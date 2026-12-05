@@ -81,5 +81,5 @@ execution and GF experiment acceptance remain separate open integration gates.
 `bash platform/scripts/test-persistence.sh` (CI suites `postgres-grounding` and
 `postgres-grounding-restore`) requires Docker/PostgreSQL 17, typechecks the integration
 suite and runs authorization/concurrency/review/correction plus restart/dump/restore
-checks against migration `0024_grounded_records`. It mocks the planner/source adapter with public
+checks against migration `0025_grounded_records`. It mocks the planner/source adapter with public
 synthetic fixtures only, never a financial or generative-model evaluation.

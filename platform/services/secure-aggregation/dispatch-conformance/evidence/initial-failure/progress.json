@@ -1,0 +1,4790 @@
+{
+  "sourceRevision": "75af47259ff31fffe1f247c21ebd6377f94c9cb0",
+  "cases": [
+    {
+      "name": "valid",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": true,
+      "rejectionStage": null,
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "code": "public_transport_delivery",
+          "dispatchAttempt": {
+            "attemptNumber": 1,
+            "grantId": "11111111-1111-4111-8111-111111111111"
+          },
+          "releaseId": "public-transport-delivery-v1",
+          "retry": false,
+          "status": "passed"
+        },
+        "startedAt": 1796465642.292363,
+        "clientPid": 70993,
+        "tls": "TLSv1.3",
+        "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+        "receivedArtifactBytes": 128
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "6a03b7d9046a20b8e9702003498a94c7",
+          "attemptNonce": "2c5fab6848080ce2adc2ff2ada7485fe817ee05264181b897a0b8bc2af91856b"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "2c5fab6848080ce2adc2ff2ada7485fe817ee05264181b897a0b8bc2af91856b",
+          "outcome": "handed_off",
+          "detailCode": "sendall_returned"
+        }
+      ],
+      "processRun": {
+        "pid": 70909,
+        "epoch": "6a03b7d9046a20b8e9702003498a94c7",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 70909,
+          "wall_seconds": 0.48427316700690426,
+          "user_cpu_seconds": 0.040368999999999995,
+          "system_cpu_seconds": 0.019028,
+          "maximum_resident_set_bytes": 29818880,
+          "application_bytes_sent": 967,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "attempt_opened"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "sendall_returned"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "dispatchOutcome": {
+                "recorded": "handed_off",
+                "status": 201
+              },
+              "recipientProcessing": "unconfirmed"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": true,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.070348,
+            "clientPid": 70914,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.116183,
+            "clientPid": 70920,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.162706,
+            "clientPid": 70924,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.209549,
+            "clientPid": 70974,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.2504199,
+            "clientPid": 70991,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_transport_delivery",
+              "dispatchAttempt": {
+                "attemptNumber": 1,
+                "grantId": "11111111-1111-4111-8111-111111111111"
+              },
+              "releaseId": "public-transport-delivery-v1",
+              "retry": false,
+              "status": "passed"
+            },
+            "startedAt": 1796465642.292363,
+            "clientPid": 70993,
+            "tls": "TLSv1.3",
+            "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+            "receivedArtifactBytes": 128
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong_binding",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "attempt_binding_unusable",
+          "status": "failed"
+        },
+        "startedAt": 1796465642.819807,
+        "clientPid": 71049,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "8dfbc3f1f6321b622f0855981981af1b",
+          "attemptNonce": "fd27e7114895ca3d482d9283367f594fe2d4d79b70e2aefa3e238d7ffc36216f"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "fd27e7114895ca3d482d9283367f594fe2d4d79b70e2aefa3e238d7ffc36216f",
+          "outcome": "not_sent",
+          "detailCode": "attempt_binding_unusable"
+        }
+      ],
+      "processRun": {
+        "pid": 71022,
+        "epoch": "8dfbc3f1f6321b622f0855981981af1b",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71022,
+          "wall_seconds": 0.44594899998628534,
+          "user_cpu_seconds": 0.032189999999999996,
+          "system_cpu_seconds": 0.009517,
+          "maximum_resident_set_bytes": 29753344,
+          "application_bytes_sent": 587,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "attempt_binding_unusable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.619325,
+            "clientPid": 71026,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.657695,
+            "clientPid": 71030,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.697802,
+            "clientPid": 71034,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.738058,
+            "clientPid": 71038,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465642.7799628,
+            "clientPid": 71045,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "attempt_binding_unusable",
+              "status": "failed"
+            },
+            "startedAt": 1796465642.819807,
+            "clientPid": 71049,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong_recipient",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "attempt_binding_unusable",
+          "status": "failed"
+        },
+        "startedAt": 1796465643.3465211,
+        "clientPid": 71099,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "eda63bc5d42d716bfd4c47997a9ea5d8",
+          "attemptNonce": "ee650a5e6cdf1c4576c4580ed88224c6611eefba90aaed1943ff79f8bf8e9f46"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "ee650a5e6cdf1c4576c4580ed88224c6611eefba90aaed1943ff79f8bf8e9f46",
+          "outcome": "not_sent",
+          "detailCode": "attempt_binding_unusable"
+        }
+      ],
+      "processRun": {
+        "pid": 71074,
+        "epoch": "eda63bc5d42d716bfd4c47997a9ea5d8",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71074,
+          "wall_seconds": 0.4539148750191089,
+          "user_cpu_seconds": 0.032614,
+          "system_cpu_seconds": 0.009342999999999999,
+          "maximum_resident_set_bytes": 29933568,
+          "application_bytes_sent": 587,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "attempt_binding_unusable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.141271,
+            "clientPid": 71078,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.183289,
+            "clientPid": 71083,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.223733,
+            "clientPid": 71087,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.263019,
+            "clientPid": 71091,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.30657,
+            "clientPid": 71095,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "attempt_binding_unusable",
+              "status": "failed"
+            },
+            "startedAt": 1796465643.3465211,
+            "clientPid": 71099,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong_artifact",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "attempt_binding_unusable",
+          "status": "failed"
+        },
+        "startedAt": 1796465643.864961,
+        "clientPid": 71147,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "940fd3e96628c40dd1fd11875d88c943",
+          "attemptNonce": "9f0315b441055c0857819809a42584c0785afbfc36829739444fc3c5d7182b23"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "9f0315b441055c0857819809a42584c0785afbfc36829739444fc3c5d7182b23",
+          "outcome": "not_sent",
+          "detailCode": "attempt_binding_unusable"
+        }
+      ],
+      "processRun": {
+        "pid": 71123,
+        "epoch": "940fd3e96628c40dd1fd11875d88c943",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71123,
+          "wall_seconds": 0.45691804197849706,
+          "user_cpu_seconds": 0.032397999999999996,
+          "system_cpu_seconds": 0.009169,
+          "maximum_resident_set_bytes": 29736960,
+          "application_bytes_sent": 587,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "attempt_binding_unusable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.6586618,
+            "clientPid": 71126,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.700353,
+            "clientPid": 71131,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.742097,
+            "clientPid": 71135,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.782828,
+            "clientPid": 71139,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465643.823978,
+            "clientPid": 71143,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "attempt_binding_unusable",
+              "status": "failed"
+            },
+            "startedAt": 1796465643.864961,
+            "clientPid": 71147,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong_epoch",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "attempt_binding_unusable",
+          "status": "failed"
+        },
+        "startedAt": 1796465644.396468,
+        "clientPid": 71196,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "6d8371e6eff386a7962f888dfb7f9e4a",
+          "attemptNonce": "f693028646daf58690cb3e74a8f7d07a67b4b65494967132b09e242c3a44e695"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "f693028646daf58690cb3e74a8f7d07a67b4b65494967132b09e242c3a44e695",
+          "outcome": "not_sent",
+          "detailCode": "attempt_binding_unusable"
+        }
+      ],
+      "processRun": {
+        "pid": 71171,
+        "epoch": "6d8371e6eff386a7962f888dfb7f9e4a",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71171,
+          "wall_seconds": 0.4608074999996461,
+          "user_cpu_seconds": 0.032628,
+          "system_cpu_seconds": 0.009214,
+          "maximum_resident_set_bytes": 29769728,
+          "application_bytes_sent": 587,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "attempt_binding_unusable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.185035,
+            "clientPid": 71175,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.228831,
+            "clientPid": 71179,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.2704482,
+            "clientPid": 71183,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.31186,
+            "clientPid": 71187,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.354532,
+            "clientPid": 71192,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "attempt_binding_unusable",
+              "status": "failed"
+            },
+            "startedAt": 1796465644.396468,
+            "clientPid": 71196,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wrong_grant",
+      "expectedOutcomeSatisfied": false,
+      "actualArtifactDelivery": true,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "code": "public_transport_delivery",
+          "dispatchAttempt": {
+            "attemptNumber": 1,
+            "grantId": "11111111-1111-4111-8111-111111111111"
+          },
+          "releaseId": "public-transport-delivery-v1",
+          "retry": false,
+          "status": "passed"
+        },
+        "startedAt": 1796465644.916522,
+        "clientPid": 71248,
+        "tls": "TLSv1.3",
+        "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+        "receivedArtifactBytes": 128
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "a538cfa5b8bd71cb0c27c2cc6b5b0572",
+          "attemptNonce": "3f936c13db571c8f5868a76174b8b1d1fc56e529e131b43b62e44b02642723e3"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "3f936c13db571c8f5868a76174b8b1d1fc56e529e131b43b62e44b02642723e3",
+          "outcome": "handed_off",
+          "detailCode": "sendall_returned"
+        }
+      ],
+      "processRun": {
+        "pid": 71222,
+        "epoch": "a538cfa5b8bd71cb0c27c2cc6b5b0572",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71222,
+          "wall_seconds": 0.446224166022148,
+          "user_cpu_seconds": 0.031111,
+          "system_cpu_seconds": 0.008513,
+          "maximum_resident_set_bytes": 29769728,
+          "application_bytes_sent": 967,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "attempt_opened"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "sendall_returned"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "dispatchOutcome": {
+                "recorded": "handed_off",
+                "status": 201
+              },
+              "recipientProcessing": "unconfirmed"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": true,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.720437,
+            "clientPid": 71226,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.7605178,
+            "clientPid": 71232,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.800328,
+            "clientPid": 71236,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.8385642,
+            "clientPid": 71239,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465644.87763,
+            "clientPid": 71243,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_transport_delivery",
+              "dispatchAttempt": {
+                "attemptNumber": 1,
+                "grantId": "11111111-1111-4111-8111-111111111111"
+              },
+              "releaseId": "public-transport-delivery-v1",
+              "retry": false,
+              "status": "passed"
+            },
+            "startedAt": 1796465644.916522,
+            "clientPid": 71248,
+            "tls": "TLSv1.3",
+            "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+            "receivedArtifactBytes": 128
+          }
+        ]
+      }
+    },
+    {
+      "name": "replay",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "attempt_binding_unusable",
+          "status": "failed"
+        },
+        "startedAt": 1796465645.423702,
+        "clientPid": 71297,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "466b1175e37ed516ab2683d9e7d322a7",
+          "attemptNonce": "380cf93243a40f7dc49a6415b6de9c32a2a7ea9a725f4e14b73fcb61da12f084"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "380cf93243a40f7dc49a6415b6de9c32a2a7ea9a725f4e14b73fcb61da12f084",
+          "outcome": "not_sent",
+          "detailCode": "attempt_binding_unusable"
+        }
+      ],
+      "processRun": {
+        "pid": 71272,
+        "epoch": "466b1175e37ed516ab2683d9e7d322a7",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71272,
+          "wall_seconds": 0.4340076669759583,
+          "user_cpu_seconds": 0.03066,
+          "system_cpu_seconds": 0.008206,
+          "maximum_resident_set_bytes": 29835264,
+          "application_bytes_sent": 587,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "attempt_binding_unusable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.236981,
+            "clientPid": 71276,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.2750971,
+            "clientPid": 71280,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.312545,
+            "clientPid": 71285,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.3496242,
+            "clientPid": 71289,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.3867142,
+            "clientPid": 71293,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "attempt_binding_unusable",
+              "status": "failed"
+            },
+            "startedAt": 1796465645.423702,
+            "clientPid": 71297,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "boolean_attempt",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "attempt_binding_unusable",
+          "status": "failed"
+        },
+        "startedAt": 1796465645.963737,
+        "clientPid": 71310,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "14c268455108ef7fadbf2f792251aea6",
+          "attemptNonce": "c907d0370683ce1ab0d8c3113b20bcb216c97cf47af2bc3a93df7f632816042d"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": true,
+          "attemptNonce": "c907d0370683ce1ab0d8c3113b20bcb216c97cf47af2bc3a93df7f632816042d",
+          "outcome": "not_sent",
+          "detailCode": "attempt_binding_unusable"
+        }
+      ],
+      "processRun": {
+        "pid": 71304,
+        "epoch": "14c268455108ef7fadbf2f792251aea6",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71304,
+          "wall_seconds": 0.4520459169871174,
+          "user_cpu_seconds": 0.041461,
+          "system_cpu_seconds": 0.013493,
+          "maximum_resident_set_bytes": 29753344,
+          "application_bytes_sent": 587,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "attempt_binding_unusable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.759088,
+            "clientPid": 71305,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.8030632,
+            "clientPid": 71306,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.845784,
+            "clientPid": 71307,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.8861482,
+            "clientPid": 71308,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465645.925353,
+            "clientPid": 71309,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "attempt_binding_unusable",
+              "status": "failed"
+            },
+            "startedAt": 1796465645.963737,
+            "clientPid": 71310,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "zero_attempt",
+      "expectedOutcomeSatisfied": false,
+      "actualArtifactDelivery": true,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "code": "public_transport_delivery",
+          "dispatchAttempt": {
+            "attemptNumber": 0,
+            "grantId": "11111111-1111-4111-8111-111111111111"
+          },
+          "releaseId": "public-transport-delivery-v1",
+          "retry": false,
+          "status": "passed"
+        },
+        "startedAt": 1796465646.4841049,
+        "clientPid": 71318,
+        "tls": "TLSv1.3",
+        "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+        "receivedArtifactBytes": 128
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "1f90300a7a5850fef7221237d7842d2d",
+          "attemptNonce": "8a2a42680aeec2ad4ffbe18a59f553c481dcd2c0d8cc3bc6eab0647228ef2eaf"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 0,
+          "attemptNonce": "8a2a42680aeec2ad4ffbe18a59f553c481dcd2c0d8cc3bc6eab0647228ef2eaf",
+          "outcome": "handed_off",
+          "detailCode": "sendall_returned"
+        }
+      ],
+      "processRun": {
+        "pid": 71311,
+        "epoch": "1f90300a7a5850fef7221237d7842d2d",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71311,
+          "wall_seconds": 0.4327314580150414,
+          "user_cpu_seconds": 0.038676999999999996,
+          "system_cpu_seconds": 0.010946,
+          "maximum_resident_set_bytes": 29753344,
+          "application_bytes_sent": 967,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 0
+              },
+              "stage": "attempt_opened"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 0
+              },
+              "stage": "sendall_returned"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 0
+              },
+              "dispatchOutcome": {
+                "recorded": "handed_off",
+                "status": 201
+              },
+              "recipientProcessing": "unconfirmed"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": true,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.3022132,
+            "clientPid": 71312,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.341608,
+            "clientPid": 71314,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.3775208,
+            "clientPid": 71315,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.413166,
+            "clientPid": 71316,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.448226,
+            "clientPid": 71317,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_transport_delivery",
+              "dispatchAttempt": {
+                "attemptNumber": 0,
+                "grantId": "11111111-1111-4111-8111-111111111111"
+              },
+              "releaseId": "public-transport-delivery-v1",
+              "retry": false,
+              "status": "passed"
+            },
+            "startedAt": 1796465646.4841049,
+            "clientPid": 71318,
+            "tls": "TLSv1.3",
+            "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+            "receivedArtifactBytes": 128
+          }
+        ]
+      }
+    },
+    {
+      "name": "negative_attempt",
+      "expectedOutcomeSatisfied": false,
+      "actualArtifactDelivery": true,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "code": "public_transport_delivery",
+          "dispatchAttempt": {
+            "attemptNumber": -1,
+            "grantId": "11111111-1111-4111-8111-111111111111"
+          },
+          "releaseId": "public-transport-delivery-v1",
+          "retry": false,
+          "status": "passed"
+        },
+        "startedAt": 1796465647.0317981,
+        "clientPid": 71325,
+        "tls": "TLSv1.3",
+        "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+        "receivedArtifactBytes": 128
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "8451a3a22229b3b965140cc74b0f4584",
+          "attemptNonce": "fc6278b20d57022145f24c49706bc28f9a4bdff5bc8c0f82392ef66b047e5a53"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": -1,
+          "attemptNonce": "fc6278b20d57022145f24c49706bc28f9a4bdff5bc8c0f82392ef66b047e5a53",
+          "outcome": "handed_off",
+          "detailCode": "sendall_returned"
+        }
+      ],
+      "processRun": {
+        "pid": 71319,
+        "epoch": "8451a3a22229b3b965140cc74b0f4584",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71319,
+          "wall_seconds": 0.45624241698533297,
+          "user_cpu_seconds": 0.043604,
+          "system_cpu_seconds": 0.014341999999999999,
+          "maximum_resident_set_bytes": 29720576,
+          "application_bytes_sent": 968,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": -1
+              },
+              "stage": "attempt_opened"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": -1
+              },
+              "stage": "sendall_returned"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": -1
+              },
+              "dispatchOutcome": {
+                "recorded": "handed_off",
+                "status": 201
+              },
+              "recipientProcessing": "unconfirmed"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": true,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.8198662,
+            "clientPid": 71320,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.8692539,
+            "clientPid": 71321,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.910516,
+            "clientPid": 71322,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.951055,
+            "clientPid": 71323,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465646.992542,
+            "clientPid": 71324,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_transport_delivery",
+              "dispatchAttempt": {
+                "attemptNumber": -1,
+                "grantId": "11111111-1111-4111-8111-111111111111"
+              },
+              "releaseId": "public-transport-delivery-v1",
+              "retry": false,
+              "status": "passed"
+            },
+            "startedAt": 1796465647.0317981,
+            "clientPid": 71325,
+            "tls": "TLSv1.3",
+            "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+            "receivedArtifactBytes": 128
+          }
+        ]
+      }
+    },
+    {
+      "name": "high_attempt",
+      "expectedOutcomeSatisfied": false,
+      "actualArtifactDelivery": true,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "code": "public_transport_delivery",
+          "dispatchAttempt": {
+            "attemptNumber": 6,
+            "grantId": "11111111-1111-4111-8111-111111111111"
+          },
+          "releaseId": "public-transport-delivery-v1",
+          "retry": false,
+          "status": "passed"
+        },
+        "startedAt": 1796465647.55733,
+        "clientPid": 71332,
+        "tls": "TLSv1.3",
+        "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+        "receivedArtifactBytes": 128
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "22ee8b6c2048995cbcfb9330427ffedb",
+          "attemptNonce": "ad704a9142be20db86b95ed042d137312fd15715e009a91a2e1d7dd9012b0aea"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 6,
+          "attemptNonce": "ad704a9142be20db86b95ed042d137312fd15715e009a91a2e1d7dd9012b0aea",
+          "outcome": "handed_off",
+          "detailCode": "sendall_returned"
+        }
+      ],
+      "processRun": {
+        "pid": 71326,
+        "epoch": "22ee8b6c2048995cbcfb9330427ffedb",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71326,
+          "wall_seconds": 0.43399979200330563,
+          "user_cpu_seconds": 0.039931999999999995,
+          "system_cpu_seconds": 0.011105,
+          "maximum_resident_set_bytes": 29818880,
+          "application_bytes_sent": 967,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 6
+              },
+              "stage": "attempt_opened"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 6
+              },
+              "stage": "sendall_returned"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 6
+              },
+              "dispatchOutcome": {
+                "recorded": "handed_off",
+                "status": 201
+              },
+              "recipientProcessing": "unconfirmed"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": true,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465647.369489,
+            "clientPid": 71327,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465647.410238,
+            "clientPid": 71328,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465647.448359,
+            "clientPid": 71329,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465647.485216,
+            "clientPid": 71330,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465647.521657,
+            "clientPid": 71331,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_transport_delivery",
+              "dispatchAttempt": {
+                "attemptNumber": 6,
+                "grantId": "11111111-1111-4111-8111-111111111111"
+              },
+              "releaseId": "public-transport-delivery-v1",
+              "retry": false,
+              "status": "passed"
+            },
+            "startedAt": 1796465647.55733,
+            "clientPid": 71332,
+            "tls": "TLSv1.3",
+            "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+            "receivedArtifactBytes": 128
+          }
+        ]
+      }
+    },
+    {
+      "name": "reserved_release",
+      "expectedOutcomeSatisfied": false,
+      "actualArtifactDelivery": true,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "code": "public_transport_delivery",
+          "dispatchAttempt": {
+            "attemptNumber": 1,
+            "grantId": "11111111-1111-4111-8111-111111111111"
+          },
+          "releaseId": "public-transport-delivery-v1",
+          "retry": false,
+          "status": "passed"
+        },
+        "startedAt": 1796465648.0772438,
+        "clientPid": 71339,
+        "tls": "TLSv1.3",
+        "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+        "receivedArtifactBytes": 128
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "bd6449e26f791f9e20d856022b345d0f",
+          "attemptNonce": "72a5cd25c2d744bdf55bafbf64ff929dea10daef9ae837aa2701ab059bed8f64"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "72a5cd25c2d744bdf55bafbf64ff929dea10daef9ae837aa2701ab059bed8f64",
+          "outcome": "handed_off",
+          "detailCode": "sendall_returned"
+        }
+      ],
+      "processRun": {
+        "pid": 71333,
+        "epoch": "bd6449e26f791f9e20d856022b345d0f",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71333,
+          "wall_seconds": 0.4303831249999348,
+          "user_cpu_seconds": 0.039737,
+          "system_cpu_seconds": 0.010797,
+          "maximum_resident_set_bytes": 29900800,
+          "application_bytes_sent": 967,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "attempt_opened"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "sendall_returned"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "dispatchOutcome": {
+                "recorded": "handed_off",
+                "status": 201
+              },
+              "recipientProcessing": "unconfirmed"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": true,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465647.895553,
+            "clientPid": 71334,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465647.9353359,
+            "clientPid": 71335,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465647.97146,
+            "clientPid": 71336,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.0068119,
+            "clientPid": 71337,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.041939,
+            "clientPid": 71338,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_transport_delivery",
+              "dispatchAttempt": {
+                "attemptNumber": 1,
+                "grantId": "11111111-1111-4111-8111-111111111111"
+              },
+              "releaseId": "public-transport-delivery-v1",
+              "retry": false,
+              "status": "passed"
+            },
+            "startedAt": 1796465648.0772438,
+            "clientPid": 71339,
+            "tls": "TLSv1.3",
+            "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+            "receivedArtifactBytes": 128
+          }
+        ]
+      }
+    },
+    {
+      "name": "naive_lease",
+      "expectedOutcomeSatisfied": false,
+      "actualArtifactDelivery": true,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "code": "public_transport_delivery",
+          "dispatchAttempt": {
+            "attemptNumber": 1,
+            "grantId": "11111111-1111-4111-8111-111111111111"
+          },
+          "releaseId": "public-transport-delivery-v1",
+          "retry": false,
+          "status": "passed"
+        },
+        "startedAt": 1796465648.601293,
+        "clientPid": 71346,
+        "tls": "TLSv1.3",
+        "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+        "receivedArtifactBytes": 128
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "c16706b16410ceb04f9fc5fe4334229b",
+          "attemptNonce": "dd0df7075df532d143a10ae75b86860162c567639d50667bc750945da4f2bafb"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "dd0df7075df532d143a10ae75b86860162c567639d50667bc750945da4f2bafb",
+          "outcome": "handed_off",
+          "detailCode": "sendall_returned"
+        }
+      ],
+      "processRun": {
+        "pid": 71340,
+        "epoch": "c16706b16410ceb04f9fc5fe4334229b",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71340,
+          "wall_seconds": 0.4332237910130061,
+          "user_cpu_seconds": 0.039668999999999996,
+          "system_cpu_seconds": 0.011939,
+          "maximum_resident_set_bytes": 29769728,
+          "application_bytes_sent": 967,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "attempt_opened"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "sendall_returned"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "dispatchOutcome": {
+                "recorded": "handed_off",
+                "status": 201
+              },
+              "recipientProcessing": "unconfirmed"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": true,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.41538,
+            "clientPid": 71341,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.4574358,
+            "clientPid": 71342,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.494005,
+            "clientPid": 71343,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.529866,
+            "clientPid": 71344,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.565755,
+            "clientPid": 71345,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_transport_delivery",
+              "dispatchAttempt": {
+                "attemptNumber": 1,
+                "grantId": "11111111-1111-4111-8111-111111111111"
+              },
+              "releaseId": "public-transport-delivery-v1",
+              "retry": false,
+              "status": "passed"
+            },
+            "startedAt": 1796465648.601293,
+            "clientPid": 71346,
+            "tls": "TLSv1.3",
+            "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+            "receivedArtifactBytes": 128
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing_lease",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "lease_insufficient",
+          "status": "failed"
+        },
+        "startedAt": 1796465649.118189,
+        "clientPid": 71355,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "5e85ad6473603343a2218b245c58ff12",
+          "attemptNonce": "908fe35957cd593f2b0bc889f050d1a983970e871cec2a8f9ccf4351ce7ec073"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "908fe35957cd593f2b0bc889f050d1a983970e871cec2a8f9ccf4351ce7ec073",
+          "outcome": "not_sent",
+          "detailCode": "lease_insufficient"
+        }
+      ],
+      "processRun": {
+        "pid": 71348,
+        "epoch": "5e85ad6473603343a2218b245c58ff12",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71348,
+          "wall_seconds": 0.445976957998937,
+          "user_cpu_seconds": 0.032996,
+          "system_cpu_seconds": 0.010477,
+          "maximum_resident_set_bytes": 29671424,
+          "application_bytes_sent": 581,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "lease_insufficient"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.9217741,
+            "clientPid": 71349,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465648.965852,
+            "clientPid": 71351,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.003653,
+            "clientPid": 71352,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.0406458,
+            "clientPid": 71353,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.077767,
+            "clientPid": 71354,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "lease_insufficient",
+              "status": "failed"
+            },
+            "startedAt": 1796465649.118189,
+            "clientPid": 71355,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "expired_lease",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "lease_insufficient",
+          "status": "failed"
+        },
+        "startedAt": 1796465649.652808,
+        "clientPid": 71362,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "772c084eb3fae04d031904ab807b5929",
+          "attemptNonce": "12535c6f60019ec1f0af6816d11e99c2646559ca5d0ed7e2a806310c26b1a3e0"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "12535c6f60019ec1f0af6816d11e99c2646559ca5d0ed7e2a806310c26b1a3e0",
+          "outcome": "not_sent",
+          "detailCode": "lease_insufficient"
+        }
+      ],
+      "processRun": {
+        "pid": 71356,
+        "epoch": "772c084eb3fae04d031904ab807b5929",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71356,
+          "wall_seconds": 0.4332753749913536,
+          "user_cpu_seconds": 0.042122,
+          "system_cpu_seconds": 0.012476,
+          "maximum_resident_set_bytes": 29704192,
+          "application_bytes_sent": 581,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "lease_insufficient"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.4659789,
+            "clientPid": 71357,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.507471,
+            "clientPid": 71358,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.544873,
+            "clientPid": 71359,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.581161,
+            "clientPid": 71360,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.616883,
+            "clientPid": 71361,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "lease_insufficient",
+              "status": "failed"
+            },
+            "startedAt": 1796465649.652808,
+            "clientPid": 71362,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "success_status_200",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "dispatch_unavailable",
+          "status": "failed"
+        },
+        "startedAt": 1796465650.208404,
+        "clientPid": 71369,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "5464c70cac4d24e26edaa253be7c7832",
+          "attemptNonce": "8190997a774dd101947fa92c2a66b252b289f45615c7824234876653ed330bc7"
+        }
+      ],
+      "processRun": {
+        "pid": 71363,
+        "epoch": "5464c70cac4d24e26edaa253be7c7832",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71363,
+          "wall_seconds": 0.4908486669883132,
+          "user_cpu_seconds": 0.031957,
+          "system_cpu_seconds": 0.009618,
+          "maximum_resident_set_bytes": 29917184,
+          "application_bytes_sent": 583,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "dispatch_unavailable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465649.974817,
+            "clientPid": 71364,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.017736,
+            "clientPid": 71365,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.063018,
+            "clientPid": 71366,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.107626,
+            "clientPid": 71367,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.155252,
+            "clientPid": 71368,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "dispatch_unavailable",
+              "status": "failed"
+            },
+            "startedAt": 1796465650.208404,
+            "clientPid": 71369,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "http_401",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "fixture_refused",
+          "status": "failed"
+        },
+        "startedAt": 1796465650.735921,
+        "clientPid": 71376,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "c704cb037836a4e0929866221fe787af",
+          "attemptNonce": "9f35b5e139bf4d0ba54dc0e29e842c719baa00554b0db8ef9816db908d46176a"
+        }
+      ],
+      "processRun": {
+        "pid": 71370,
+        "epoch": "c704cb037836a4e0929866221fe787af",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71370,
+          "wall_seconds": 0.4406677499937359,
+          "user_cpu_seconds": 0.031817,
+          "system_cpu_seconds": 0.010413,
+          "maximum_resident_set_bytes": 29704192,
+          "application_bytes_sent": 578,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "fixture_refused"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.539258,
+            "clientPid": 71371,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.586642,
+            "clientPid": 71372,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.6250901,
+            "clientPid": 71373,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.662323,
+            "clientPid": 71374,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465650.699925,
+            "clientPid": 71375,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "fixture_refused",
+              "status": "failed"
+            },
+            "startedAt": 1796465650.735921,
+            "clientPid": 71376,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "http_403",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "fixture_refused",
+          "status": "failed"
+        },
+        "startedAt": 1796465651.27052,
+        "clientPid": 71383,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "49cdf487fdf4d2d6e232983ad98acd42",
+          "attemptNonce": "f6defc1c0eeb61a5e303a7d6fd4288b5b12b33a6543edb5df6597f052e2cd7f7"
+        }
+      ],
+      "processRun": {
+        "pid": 71377,
+        "epoch": "49cdf487fdf4d2d6e232983ad98acd42",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71377,
+          "wall_seconds": 0.4561419170058798,
+          "user_cpu_seconds": 0.035115,
+          "system_cpu_seconds": 0.010957,
+          "maximum_resident_set_bytes": 29720576,
+          "application_bytes_sent": 578,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "fixture_refused"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.06773,
+            "clientPid": 71378,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.120961,
+            "clientPid": 71379,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.160154,
+            "clientPid": 71380,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.1968691,
+            "clientPid": 71381,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.232735,
+            "clientPid": 71382,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "fixture_refused",
+              "status": "failed"
+            },
+            "startedAt": 1796465651.27052,
+            "clientPid": 71383,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "http_404",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "fixture_refused",
+          "status": "failed"
+        },
+        "startedAt": 1796465651.843523,
+        "clientPid": 71390,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "2f1d5959e4b7ae857dc8554de69e13c3",
+          "attemptNonce": "1b05f4848d77f3192e66a9c42d90d980e4ec22bdcf8ace7065d21218bc92c13c"
+        }
+      ],
+      "processRun": {
+        "pid": 71384,
+        "epoch": "2f1d5959e4b7ae857dc8554de69e13c3",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71384,
+          "wall_seconds": 0.4868285419943277,
+          "user_cpu_seconds": 0.040895,
+          "system_cpu_seconds": 0.015137,
+          "maximum_resident_set_bytes": 29655040,
+          "application_bytes_sent": 578,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "fixture_refused"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.608104,
+            "clientPid": 71385,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.6638641,
+            "clientPid": 71386,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.714261,
+            "clientPid": 71387,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.758332,
+            "clientPid": 71388,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465651.8045282,
+            "clientPid": 71389,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "fixture_refused",
+              "status": "failed"
+            },
+            "startedAt": 1796465651.843523,
+            "clientPid": 71390,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "http_409",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "fixture_refused",
+          "status": "failed"
+        },
+        "startedAt": 1796465652.365652,
+        "clientPid": 71397,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "96a69bc6a189b241aef19379d5ea97bb",
+          "attemptNonce": "2d7f3adee8ae5112ab0edf98a9a52768e26d6124ce92b6769d318d35667293ad"
+        }
+      ],
+      "processRun": {
+        "pid": 71391,
+        "epoch": "96a69bc6a189b241aef19379d5ea97bb",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71391,
+          "wall_seconds": 0.4279294580046553,
+          "user_cpu_seconds": 0.039271,
+          "system_cpu_seconds": 0.012447999999999999,
+          "maximum_resident_set_bytes": 29720576,
+          "application_bytes_sent": 578,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "fixture_refused"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.184126,
+            "clientPid": 71392,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.2237508,
+            "clientPid": 71393,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.259257,
+            "clientPid": 71394,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.294687,
+            "clientPid": 71395,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.330185,
+            "clientPid": 71396,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "fixture_refused",
+              "status": "failed"
+            },
+            "startedAt": 1796465652.365652,
+            "clientPid": 71397,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "http_422",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "fixture_refused",
+          "status": "failed"
+        },
+        "startedAt": 1796465652.8952608,
+        "clientPid": 71404,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "560b042bf9fe70b3f7dc85892b4ef47c",
+          "attemptNonce": "9e1d8bff7fd6f523780d07372da458ec9eab9a90f74e85bb3e354328c807d6ce"
+        }
+      ],
+      "processRun": {
+        "pid": 71398,
+        "epoch": "560b042bf9fe70b3f7dc85892b4ef47c",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71398,
+          "wall_seconds": 0.4436638340121135,
+          "user_cpu_seconds": 0.040833999999999995,
+          "system_cpu_seconds": 0.012563,
+          "maximum_resident_set_bytes": 29818880,
+          "application_bytes_sent": 578,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "fixture_refused"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.697021,
+            "clientPid": 71399,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.7409978,
+            "clientPid": 71400,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.781983,
+            "clientPid": 71401,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.821023,
+            "clientPid": 71402,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465652.858897,
+            "clientPid": 71403,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "fixture_refused",
+              "status": "failed"
+            },
+            "startedAt": 1796465652.8952608,
+            "clientPid": 71404,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "http_503",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "dispatch_unavailable",
+          "status": "failed"
+        },
+        "startedAt": 1796465653.4227772,
+        "clientPid": 71411,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "04634bcc445d40d7ccdccd7ebb6d9bcd",
+          "attemptNonce": "963e4a19dfc4eb77d02a6c55ddd230afff7007c7b94d1b75e2de6f85ca523a6a"
+        }
+      ],
+      "processRun": {
+        "pid": 71405,
+        "epoch": "04634bcc445d40d7ccdccd7ebb6d9bcd",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71405,
+          "wall_seconds": 0.4480166249850299,
+          "user_cpu_seconds": 0.033316,
+          "system_cpu_seconds": 0.010444,
+          "maximum_resident_set_bytes": 29851648,
+          "application_bytes_sent": 583,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "dispatch_unavailable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.2181602,
+            "clientPid": 71406,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.2673979,
+            "clientPid": 71407,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.308635,
+            "clientPid": 71408,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.3491929,
+            "clientPid": 71409,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.386367,
+            "clientPid": 71410,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "dispatch_unavailable",
+              "status": "failed"
+            },
+            "startedAt": 1796465653.4227772,
+            "clientPid": 71411,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "malformed_json",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "attempt_binding_unusable",
+          "status": "failed"
+        },
+        "startedAt": 1796465653.9576519,
+        "clientPid": 71418,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "c00769fbfcf84f44b87316b4a1da5482",
+          "attemptNonce": "4a794a05f09991eac4c932df309706f1c26d94c98d2c43141f9ad8f5ff2b0349"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": null,
+          "attemptNonce": "4a794a05f09991eac4c932df309706f1c26d94c98d2c43141f9ad8f5ff2b0349",
+          "outcome": "not_sent",
+          "detailCode": "attempt_binding_unusable"
+        }
+      ],
+      "processRun": {
+        "pid": 71412,
+        "epoch": "c00769fbfcf84f44b87316b4a1da5482",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71412,
+          "wall_seconds": 0.468667707988061,
+          "user_cpu_seconds": 0.033391,
+          "system_cpu_seconds": 0.011717,
+          "maximum_resident_set_bytes": 29818880,
+          "application_bytes_sent": 587,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "attempt_binding_unusable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.744145,
+            "clientPid": 71413,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.794858,
+            "clientPid": 71414,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.845199,
+            "clientPid": 71415,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.8834949,
+            "clientPid": 71416,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465653.9202502,
+            "clientPid": 71417,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "attempt_binding_unusable",
+              "status": "failed"
+            },
+            "startedAt": 1796465653.9576519,
+            "clientPid": 71418,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "oversized_json",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "attempt_binding_unusable",
+          "status": "failed"
+        },
+        "startedAt": 1796465654.514615,
+        "clientPid": 71425,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "3cfa70b7f3d887ce34feab45fde7cdeb",
+          "attemptNonce": "f76111f11e157dd7f9281c6dbc2089ab0698886abc522764895ecc37588e4d27"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": null,
+          "attemptNonce": "f76111f11e157dd7f9281c6dbc2089ab0698886abc522764895ecc37588e4d27",
+          "outcome": "not_sent",
+          "detailCode": "attempt_binding_unusable"
+        }
+      ],
+      "processRun": {
+        "pid": 71419,
+        "epoch": "3cfa70b7f3d887ce34feab45fde7cdeb",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71419,
+          "wall_seconds": 0.449483499978669,
+          "user_cpu_seconds": 0.038929,
+          "system_cpu_seconds": 0.012544,
+          "maximum_resident_set_bytes": 29736960,
+          "application_bytes_sent": 587,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "attempt_binding_unusable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.3178382,
+            "clientPid": 71420,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.3646588,
+            "clientPid": 71421,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.404165,
+            "clientPid": 71422,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.441108,
+            "clientPid": 71423,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.477034,
+            "clientPid": 71424,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "attempt_binding_unusable",
+              "status": "failed"
+            },
+            "startedAt": 1796465654.514615,
+            "clientPid": 71425,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "disconnect",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": false,
+      "rejectionStage": "coordinator_dispatch_reply_before_artifact_send",
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "code": "dispatch_refused",
+          "dispatchError": "dispatch_unavailable",
+          "status": "failed"
+        },
+        "startedAt": 1796465655.038728,
+        "clientPid": 71432,
+        "tls": "TLSv1.3"
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "636957bb81c3e53817d0dd7f4511489d",
+          "attemptNonce": "1eacb49737f8ea2d8cb6ff6641941108b906b4ca24a7bbd4692925810c5fd2a9"
+        }
+      ],
+      "processRun": {
+        "pid": 71426,
+        "epoch": "636957bb81c3e53817d0dd7f4511489d",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71426,
+          "wall_seconds": 0.4253047500096727,
+          "user_cpu_seconds": 0.039591,
+          "system_cpu_seconds": 0.0115,
+          "maximum_resident_set_bytes": 29802496,
+          "application_bytes_sent": 583,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "dispatch_refused",
+              "status": "failed",
+              "dispatchError": "dispatch_unavailable"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": false,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.8577259,
+            "clientPid": 71427,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.897311,
+            "clientPid": 71428,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.932609,
+            "clientPid": 71429,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465654.968383,
+            "clientPid": 71430,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465655.003566,
+            "clientPid": 71431,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "code": "dispatch_refused",
+              "dispatchError": "dispatch_unavailable",
+              "status": "failed"
+            },
+            "startedAt": 1796465655.038728,
+            "clientPid": 71432,
+            "tls": "TLSv1.3"
+          }
+        ]
+      }
+    },
+    {
+      "name": "outcome_unavailable",
+      "expectedOutcomeSatisfied": true,
+      "actualArtifactDelivery": true,
+      "rejectionStage": null,
+      "recipient": {
+        "identity": "recipient-1",
+        "op": "release",
+        "clientExitCode": 0,
+        "response": {
+          "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+          "code": "public_transport_delivery",
+          "dispatchAttempt": {
+            "attemptNumber": 1,
+            "grantId": "11111111-1111-4111-8111-111111111111"
+          },
+          "releaseId": "public-transport-delivery-v1",
+          "retry": false,
+          "status": "passed"
+        },
+        "startedAt": 1796465655.597853,
+        "clientPid": 71439,
+        "tls": "TLSv1.3",
+        "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+        "receivedArtifactBytes": 128
+      },
+      "ownerFixtureCommands": [
+        {
+          "command": "open_attempt",
+          "bindingHash": "5c461cff6c0ee9ba558550fc878366b55b887e14ded384b2a8a970731cff4656",
+          "contextDigest": "7a8476eac91f4527f21d78243a46f0c19b0053dc8b7a150632b7d73a409d5390",
+          "recipientFingerprint": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+          "transportEpoch": "70e0e691524517b3e2e80ae52213a347",
+          "attemptNonce": "df96f56731a4f3a18a2ec951d4283a82531f6e32b790238ffb87ceb14893e63a"
+        },
+        {
+          "command": "record_outcome",
+          "attemptNumber": 1,
+          "attemptNonce": "df96f56731a4f3a18a2ec951d4283a82531f6e32b790238ffb87ceb14893e63a",
+          "outcome": "handed_off",
+          "detailCode": "sendall_returned"
+        }
+      ],
+      "processRun": {
+        "pid": 71433,
+        "epoch": "70e0e691524517b3e2e80ae52213a347",
+        "exitCode": 0,
+        "termination": "SIGTERM",
+        "telemetry": {
+          "pid": 71433,
+          "wall_seconds": 0.4707368749950547,
+          "user_cpu_seconds": 0.038814,
+          "system_cpu_seconds": 0.01356,
+          "maximum_resident_set_bytes": 29786112,
+          "application_bytes_sent": 967,
+          "application_bytes_received": 1620,
+          "events": [
+            {
+              "peerCertificateSha256": "b423d60211b608c0af68949c7eb091a0b9ddcf2cf95020d56bac2818574eb0e4",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "3e9f4d72ec069896a4632e3c56f4e9fc69803ef787c255487e82785435c2c23f",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "25ab2e2ded2a68c996481599ac6e4ec5453d477706043f874ce631ca01822329",
+              "tls": "TLSv1.3",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "61e94dcbe617bef82d5ab0f6539f4b161768d8a84d6bdb9b85c84b2e828cd91b",
+              "tls": "TLSv1.3",
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "attempt_opened"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "stage": "sendall_returned"
+            },
+            {
+              "peerCertificateSha256": "e2a54d9e9c91502bd033485064b6e1a8de361e42738dc851bc6dc78ca41af32e",
+              "tls": "TLSv1.3",
+              "code": "public_transport_delivery",
+              "status": "passed",
+              "dispatchAttempt": {
+                "grantId": "11111111-1111-4111-8111-111111111111",
+                "attemptNumber": 1
+              },
+              "dispatchOutcome": {
+                "recorded": null,
+                "status": 503,
+                "error": "fixture_unavailable"
+              },
+              "recipientProcessing": "unconfirmed"
+            }
+          ],
+          "participants_staged": 3,
+          "recipients_ready": 2,
+          "public_delivery_observed": true,
+          "durable_acceptance": "unavailable"
+        },
+        "recipientObservations": [
+          {
+            "identity": "participant-1",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465655.376534,
+            "clientPid": 71434,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-2",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465655.425469,
+            "clientPid": 71435,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "participant-3",
+            "op": "contribute",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_artifact_staged",
+              "status": "passed"
+            },
+            "startedAt": 1796465655.477952,
+            "clientPid": 71436,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465655.520812,
+            "clientPid": 71437,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-2",
+            "op": "ready",
+            "clientExitCode": 0,
+            "response": {
+              "code": "recipient_ready",
+              "status": "passed"
+            },
+            "startedAt": 1796465655.56005,
+            "clientPid": 71438,
+            "tls": "TLSv1.3"
+          },
+          {
+            "identity": "recipient-1",
+            "op": "release",
+            "clientExitCode": 0,
+            "response": {
+              "artifactDigest": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+              "code": "public_transport_delivery",
+              "dispatchAttempt": {
+                "attemptNumber": 1,
+                "grantId": "11111111-1111-4111-8111-111111111111"
+              },
+              "releaseId": "public-transport-delivery-v1",
+              "retry": false,
+              "status": "passed"
+            },
+            "startedAt": 1796465655.597853,
+            "clientPid": 71439,
+            "tls": "TLSv1.3",
+            "receivedArtifactSha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca",
+            "receivedArtifactBytes": 128
+          }
+        ]
+      }
+    }
+  ]
+}

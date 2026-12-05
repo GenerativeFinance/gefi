@@ -35,7 +35,7 @@ export default function DesignSystemPage() {
 <div className="split">
 <section className="card wide" aria-labelledby="h-status">
 <div className="ch"><h3 id="h-status">Status dimensions are separate badges (and separate TS types)</h3></div>
-<div className="tw"><table className="tbl"><thead><tr><th>Type</th><th>Values</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-status"><table className="tbl"><thead><tr><th>Type</th><th>Values</th></tr></thead><tbody>
 <tr><td className="mono sm">LifecycleStatus</td><td><div className="row"><span className="chip">Draft</span><span className="chip inf">Validated</span><span className="chip ok">Approved</span><span className="chip pri">Deployed</span><span className="chip wa">Paused</span><span className="chip ol">Retired</span></div></td></tr>
 <tr><td className="mono sm">ReviewStatus</td><td><div className="row"><span className="chip">Not requested</span><span className="chip wa">In review</span><span className="chip or">Changes requested</span><span className="chip ok">Approved with conditions</span><span className="chip bad">Rejected</span></div></td></tr>
 <tr><td className="mono sm">RuntimeStatus</td><td><div className="row"><span className="chip">Queued</span><span className="chip inf">Running</span><span className="chip wa">Stalled</span><span className="chip wa">Retrying</span><span className="chip">Canceled</span><span className="chip bad">Failed</span><span className="chip ok">Completed</span></div></td></tr>
@@ -89,7 +89,7 @@ export default function DesignSystemPage() {
 
 <section className="card" aria-labelledby="h-fx">
 <div className="ch"><h3 id="h-fx">Shared fixture graph (demo · totals derived from records)</h3><span className="chip ol">Separate fixture: empty-workspace</span></div>
-<div className="tw"><table className="tbl"><thead><tr><th>ID</th><th>Object</th><th>Key facts</th><th>Used by</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-fx"><table className="tbl"><thead><tr><th>ID</th><th>Object</th><th>Key facts</th><th>Used by</th></tr></thead><tbody>
 <tr><td className="mono">PRJ-014</td><td>Atlas Runway Plan</td><td className="mu">Northwind Analytics (demo) · owner Ana Ribeiro</td><td className="mu">01 03 04 05 14 15</td></tr>
 <tr><td className="mono">ASM-0007 v4</td><td>Assumption set</td><td className="mu">Opening cash $5,400,000 · revenue $180,000/mo · growth 6.0% (downside 2.0%) · GM 72% · opex $400,000/mo +1.0%</td><td className="mu">03 04 05 09</td></tr>
 <tr><td className="mono">RUN-2291 / 2292</td><td>Baseline / downside runs</td><td className="mu">Dec 2028 cash $1,196,313 / cash-out Aug 2028 (−$258,662) · runway 24+ / 19 months</td><td className="mu">03 05 09 14</td></tr>
