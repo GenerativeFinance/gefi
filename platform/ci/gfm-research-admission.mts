@@ -205,7 +205,7 @@ type SnapshotRecord = { id: string; eventTime: string; availableAt: string };
 
 /**
  * Per-origin information cutoffs. Each history read was available by its own origin (reporting lag included) and its
- * event precedes it; each target falls after it. Final origins start at or after the holdout cutoff, read only test
+ * event is not after it (a point observation at the origin, such as opening cash, is known at it); each target falls after it. Final origins start at or after the holdout cutoff, read only test
  * and context records of their own entity, and score only test records. Development origins read and score only train
  * and validation records. Every test record is a target of some final origin, and every context record is read as
  * history by one and is never a target.
@@ -230,7 +230,7 @@ function checkOrigins(split: ResearchSplit, records: Map<string, SnapshotRecord>
         || origin.history.some(id => origin.targets.includes(id))) throw fail("research_origin_invalid", unit);
     for (const id of origin.history) {
       const record = records.get(id)!;
-      if (Date.parse(record.availableAt) > at || Date.parse(record.eventTime) >= at) throw fail("research_history_unavailable", `${unit}:${id}`);
+      if (Date.parse(record.availableAt) > at || Date.parse(record.eventTime) > at) throw fail("research_history_unavailable", `${unit}:${id}`);
     }
     for (const id of origin.targets) {
       if (Date.parse(records.get(id)!.eventTime) <= at) throw fail("research_target_before_origin", `${unit}:${id}`);

@@ -45,6 +45,8 @@ export type ResearchStudy = {
     limitations: string[] };
   evaluationStartedAt: string; now: string; prior: PriorEvaluation[];
   source: { revision: string; digest: string }; environmentDigest: string;
+  /** Further identities the study's producer declared (for example a handoff's own digests), bound in the manifest. */
+  bindings?: Record<string, unknown>;
 };
 
 /**
@@ -101,7 +103,7 @@ export async function admitResearchStudy(context: Admission, study: ResearchStud
     protocolSha256: study.protocolSha256, registeredAt: study.registeredAt, baseline: study.baseline,
     splitDigest: await digest("gfm-research-split", split), exclusions,
     model: { module: study.model.module, version: study.model.version, entry: study.model.entry }, retainedAttempts: retained,
-    dataset: { snapshotId: snapshot.body.id, rowsSha256, records: records.length } };
+    dataset: { snapshotId: snapshot.body.id, rowsSha256, records: records.length }, ...(study.bindings ? { bindings: study.bindings } : {}) };
   const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
     modelDefinitionId: study.model.definitionId, modelVersionId: producerVersionId(study.model.version),
     numericalSemanticsId: study.experimentId, sourceRevision: study.source.revision, sourceDigest: study.source.digest,
@@ -189,16 +191,9 @@ export async function loadStudy(path: string): Promise<ResearchStudy> {
 export const RESEARCH_CONTEXT: Admission = { subjectId: "research-admission-cli", tenantId: "synthetic", projectIds: ["research-admission"],
   permissions: ["runs:read", "runs:write", "evidence:read", "evidence:write", "evidence:publish", "datasets:read", "datasets:write"] };
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
-  try {
-    const study = await loadStudy(process.argv[process.argv.length - 1]);
-    if (process.argv.includes("--snapshot-digest")) {
-      const { snapshot } = await registerStudySnapshot(RESEARCH_CONTEXT, study, new DatasetRepository());
-      console.log(JSON.stringify({ snapshotId: snapshot.body.id, snapshotDigest: snapshot.snapshotDigest, rowsSha256: snapshot.body.contentDigest }));
-      process.exit(0);
-    }
-    const admitted = await admitResearchStudy(RESEARCH_CONTEXT, study);
-    console.log(JSON.stringify({ admitted: true, experimentId: study.experimentId, experimentVersion: study.experimentVersion,
+/** The admitted identities and outcome, as the command prints them (and as the product reads them). */
+export function admissionReport(study: ResearchStudy, admitted: Awaited<ReturnType<typeof admitResearchStudy>>) {
+  return { admitted: true, experimentId: study.experimentId, experimentVersion: study.experimentVersion,
       status: admitted.result.wire.status, resultId: admitted.result.id, manifestId: admitted.manifest.manifestId,
       modelVersionId: admitted.manifest.body.modelVersionId, source: study.source, environmentDigest: study.environmentDigest,
       population: { datasetId: study.dataset.id, name: study.dataset.name, providerId: study.dataset.providerId,
@@ -211,7 +206,18 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
       unavailableMetrics: admitted.result.metrics.filter(m => m.value === null).map(m => m.id),
       limitations: admitted.result.limitations,
       // An admitted experiment result: it does not make the model available to any project.
-      meaning: "registered_research_experiment_result_not_project_authorization", projectAvailability: "not_activated" }, null, 2));
+      meaning: "registered_research_experiment_result_not_project_authorization", projectAvailability: "not_activated" };
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  try {
+    const study = await loadStudy(process.argv[process.argv.length - 1]);
+    if (process.argv.includes("--snapshot-digest")) {
+      const { snapshot } = await registerStudySnapshot(RESEARCH_CONTEXT, study, new DatasetRepository());
+      console.log(JSON.stringify({ snapshotId: snapshot.body.id, snapshotDigest: snapshot.snapshotDigest, rowsSha256: snapshot.body.contentDigest }));
+      process.exit(0);
+    }
+    console.log(JSON.stringify(admissionReport(study, await admitResearchStudy(RESEARCH_CONTEXT, study)), null, 2));
   } catch (error) {
     console.error(JSON.stringify({ admitted: false, reason: error instanceof Error ? error.message : String(error) }));
     process.exitCode = 1;

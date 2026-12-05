@@ -107,3 +107,53 @@ An admitted result is an experiment result, not an authorization:
 `meaning: registered_research_experiment_result_not_project_authorization`,
 `projectAvailability: not_activated`. A project makes a version available only
 through its own registry version and activation ([model capabilities](model-capabilities.md)).
+
+## ENG-28 from a snapshot handoff
+
+`ci/gfm-research-handoff.mts` admits a study from a producer's snapshot handoff,
+in the `eng28-snapshot-1.0.0` shape from #426. It works as follows:
+
+- It checks the handoff's `split.json` and `units.json` against their pinned
+  digests.
+- It expands each unit's declared history range into explicit record ids. It
+  recomputes the unit's `recordIdsSha256` from the rows and refuses a mismatch
+  with `research_handoff_history_mismatch`.
+- It adds the unit's opening-cash record. That record is observed and available
+  at the origin.
+- It reads the protocol and the producer module at the registered commit from git.
+- It binds all retained attempts.
+
+Registration and evaluation times come from git commit timestamps, because the
+protocol records only a date. The result's limitations say so.
+
+To run it, generate the record file in a checkout of #426, then admit from this
+checkout's `platform/`:
+
+```bash
+PYTHONPATH=evaluation:services/quant-engine python3 evaluation/eng28_handoff.py
+```
+
+```bash
+pnpm --filter @gefi/api exec tsx ../../ci/gfm-research-handoff.mts <that checkout>/platform
+```
+
+`eng28-research-admission.json` is the actual output for #426 at `e31fd0d`:
+
+- status `passed`; registry version `cashflow-generator-1_3_0`;
+- 22,969 records with rows sha256 `0906214c…` (the handoff's pinned value);
+- 976 final and 419 development origins, with 101,252 history reads;
+- five retained attempts: development 1 `incomplete`, 2 and 3 `failed`, 4 `passed`,
+  and final 1 `passed`;
+- primary scaled CRPS difference −0.195, interval [−0.220, −0.172].
+
+`ci/tests/gfm-research-handoff.test.mts` runs only when `ENG28_HANDOFF_ROOT`
+names that `platform/` directory, because the record file is regenerated and
+not committed. It checks the admission. It also checks that altered evidence is
+refused for its own reason:
+
+- a final origin moved before its latest report;
+- context history moved into selection;
+- substituted rows;
+- revoked rights;
+- undeclared reuse;
+- a missing primary metric.
