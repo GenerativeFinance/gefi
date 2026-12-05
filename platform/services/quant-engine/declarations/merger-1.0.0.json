@@ -1,0 +1,50 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-merger-model",
+  "experimentId": "GF-M21",
+  "issue": 134,
+  "producer": {
+    "version": "merger-1.0.0",
+    "modelVersionId": "merger-1_0_0",
+    "module": "gefi_quant.merger",
+    "entry": "gefi_quant.merger.merger",
+    "path": "services/quant-engine/gefi_quant/merger.py"
+  },
+  "evidence": {
+    "protocol": "evaluation/gfm_protocols/GF-M21.json",
+    "protocolSha256": "010357bbb2c1209e68e73a4456c284450a99af8bd11d47815ee5ba168640dbcf",
+    "referenceStudy": "merger-2026-12-04",
+    "referenceStudyInputSha256": "8273628b220fde40eec31cb1487811fa8f6b19b8f036b38502293b0bc4124037",
+    "artifactRole": "gfm-experiment-report"
+  },
+  "capability": "deterministic",
+  "input": {
+    "moneyContext": "/",
+    "schemaSource": "services/quant-engine/gefi_quant/merger.py",
+    "workedAndRejectedCases": "services/quant-engine/tests/reference_studies/merger-2026-12-04-inputs.json"
+  },
+  "output": {
+    "moneyContext": "/",
+    "computedStatus": "computed_provisional",
+    "blockedStatuses": [
+      "blocked_insufficient_funding",
+      "blocked_purchase_accounting_review"
+    ],
+    "diagnostics": "Blocked attempts retain available reconciliation fields and do not invent an EPS or balance sheet."
+  },
+  "units": {
+    "money": "Single input currency and minorDigits; posted minor units are signed base-10 integer strings. No FX conversion.",
+    "shares": "Exact share-count fractions represented by numerator and denominator integer strings.",
+    "earningsPerShare": "Exact minor currency units per weighted share; the GF-M22 relative comparison is a dimensionless ratio."
+  },
+  "horizon": "One supplied interval [periodStart, periodEndExclusive), no more than 366 days. Acquired income and newly issued shares use actual days from closingDate.",
+  "rounding": "Posted pro-forma earnings round half-even to a minor unit. Share weighting, timing, comparisons and displayed exact fractions are not rounded.",
+  "missing": "Required fields are explicit. GF-M22 relativeChange is null for zero or negative standalone EPS with a distinct status; absolute change remains available.",
+  "permittedUse": [
+    "Bounded research with caller-supplied inputs under a current project activation"
+  ],
+  "limitations": [
+    "100% acquisitions, provisional accounting, supplied financing and synergy assumptions.",
+    "No external dataset, empirical inference, realized synergies, investment utility or complete-workload proof."
+  ]
+}

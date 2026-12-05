@@ -7,6 +7,7 @@ import { runProducerCommand } from "./cash-producer.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
 const sourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
+const transactionSourceRevision = "8962b56b4671f6d2f969f2fa02467ec0a4c424b9";
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
 const catalogue = {
   "liquidation-1_0_0": {
@@ -19,6 +20,18 @@ const catalogue = {
     declarationDigest: "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
     dependencies: [],
   },
+  "merger-1_0_0": {
+    definitionId: "model-merger-model", module: "merger", tag: "merger-1.0.0",
+    declarationDigest: "c2506e7d9ab734065d84a0f7184b96d6fbf56b760ae29d8c5b0245b50edd2b72",
+    dependencies: ["cap_table", "discounting", "purchase_allocation"],
+    transactionContext: "root",
+  },
+  "accretion-dilution-1_0_0": {
+    definitionId: "model-accretion-dilution", module: "accretion_dilution", tag: "accretion-dilution-1.0.0",
+    declarationDigest: "11478fc2eac6500a0b6c8798441cf1545ddb70e9412603706f2762cb2e6ffba2",
+    dependencies: ["cap_table", "discounting", "purchase_allocation", "merger"],
+    transactionContext: "transaction",
+  },
 } as const;
 const moduleHashes = {
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
@@ -29,6 +42,9 @@ const moduleHashes = {
   waterfall: "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
+  merger: "3dc3abac120f0c3438d919f1721586d2af5765a9466daf1886cdea79eaa1a7c4",
+  accretion_dilution: "225488b0ff69298bc472c569849ce058cf42d8f23805405adf7c74f1ec48b408",
+  purchase_allocation: "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b",
 } as const;
 const run = `
 import importlib, json, sys
@@ -54,6 +70,7 @@ export type ValuationProducer = {
   engine: ModelVersion["engine"];
   configuration: ModelVersion["configuration"];
   environmentDigest: string;
+  transactionContext?: "root" | "transaction";
   produce(input: Record<string, unknown>): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
 };
 export type ValuationProducers = ReadonlyMap<string, ValuationProducer>;
@@ -80,8 +97,10 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       return [name, bytes] as const;
     }));
     const primary = entries.find(([name]) => name === spec.module)![1];
+    const transactionContext = "transactionContext" in spec ? spec.transactionContext : undefined;
     const producer: ValuationProducer = {
-      definitionId: spec.definitionId, tag: spec.tag, sourceRevision, environmentDigest,
+      definitionId: spec.definitionId, tag: spec.tag, environmentDigest, transactionContext,
+      sourceRevision: transactionContext ? transactionSourceRevision : sourceRevision,
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
