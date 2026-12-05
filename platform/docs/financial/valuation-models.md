@@ -28,7 +28,7 @@ A registry version of that producer binds the declaration file (sha256 and lengt
 The declaration's `inputSchema` and `outputSchema` are written to fill the catalogue definition's fields of the same
 names when #81/#73 publish the definition. They add no new shared contract.
 
-`services/quant-engine/tests/test_m19_liquidation_declaration.py` and `test_m20_real_options_declaration.py` hold each
+`services/quant-engine/declaration-tests/test_m19_liquidation_declaration.py` and `test_m20_real_options_declaration.py` hold each
 declaration to its producer. They run in pull-request CI as the counted group `python-valuation-model-tests`, which is
 required in the `python` lane (`ci/run.py`, `ci/aggregate.py`). They check that:
 - the declaration's producer, protocol digest and reference-study digest match the files;
