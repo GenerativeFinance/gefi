@@ -7,7 +7,9 @@ database, ledger, real worker authority or release policy. The owner database
 normally prevents these invalid replies. PR #430's real PostgreSQL crash/retry
 evidence remains necessary and retains its own source and environment.
 
-The coordinator now requires the requested `grantId`, an integer `attemptNumber`
+Session 05 incorporated the finding directly into PR #430 at `a5404867`.
+This child consumes that exact coordinator implementation; its final diff has
+no production transport change. The coordinator requires the requested `grantId`, an integer `attemptNumber`
 in 1..5, `releaseState` of `possible` or `disclosed`, and a `leaseUntil` with an
 explicit timezone. Existing status, binding, artifact, recipient, epoch, replay
 and remaining-lease checks continue to apply. An unusable reply prevents the
@@ -37,7 +39,9 @@ The original failed report is retained unchanged under `evidence/initial-failure
 Its `rejectionStage` field described the expected stage even for failed cases;
 use `expectedOutcomeSatisfied`, `actualArtifactDelivery` and recipient
 observations to assess those retained failures. New runs label an unmet
-rejection explicitly. The corrected run is under `evidence/qualified`, with
+rejection explicitly. The earlier Session 04 correction is under `evidence/qualified`;
+the independent confirmation of the owner's implementation is under
+`evidence/owner-qualified`, with
 transport regressions under `evidence/configuration-regression`. Reports record
 exact source revisions, source hashes, runtimes and actual process/TLS/resource
 observations. Temporary credentials and private keys are excluded.
