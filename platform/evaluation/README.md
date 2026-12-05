@@ -58,3 +58,22 @@ Follow-ups built only from the retained attempts (no generator run, no re-scorin
   - per-unit conditioning history at each origin, plus every excluded unit with its registered reason;
   - a manifest of 14 checks, including that every history record was available by its unit's origin.
 - Tests for all three: `tests/test_eng28_handoff.py`.
+
+## GF-M08 mortgage competing-risk study (#121, Session 09)
+
+`mortgage_competing_risk_experiment.py` runs the registered protocol `protocols/gfm08-mortgage-competing-risk-v1.json`
+on the explicit synthetic mortgage process `synthetic_mortgage_dgp.py`. It fits `gefi_quant.mortgage_hazard.fit_hazards`
+on training servicers, vintages and months only, projects each test loan with `project_mortgage` under a scenario
+matched to its realised rates and house prices, and compares against constant training hazards.
+
+Default and prepayment are scored as competing outcomes, by vintage and servicer, for:
+- later vintages;
+- held-out servicers;
+- a later calendar period.
+
+Scores use Aalen-Johansen incidence, IPCW integrated Brier scores and expected-versus-realised investor cash. Right
+censoring (servicing transfer, the data as-of date, the training cutoff) and the observation window are declared in the
+protocol.
+
+Attempts are retained under `results/gfm08-mortgage-competing-risk/`. Results and limitations are in
+`GFM08-MORTGAGE-COMPETING-RISK.md`. The PR-CI tests are `tests/test_mortgage_competing_risk_experiment.py`.
