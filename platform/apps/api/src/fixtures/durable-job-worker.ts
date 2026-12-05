@@ -5,7 +5,7 @@ import type { Scope } from "@gefi/schemas/domain/common";
 // This is only the independently killable worker used by the PostgreSQL fixture.
 const connection = process.env.TEST_RUN_MANIFEST_URL;
 if (!connection || new URL(connection).hostname !== "127.0.0.1"
-  || new URL(connection).pathname !== "/gefi_runs_test" || !process.send) {
+  || !["/gefi_runs_test", "/gefi_privacy_test"].includes(new URL(connection).pathname) || !process.send) {
   throw new Error("A dedicated loopback job fixture and parent process are required");
 }
 const args = JSON.parse(process.argv[2]) as {

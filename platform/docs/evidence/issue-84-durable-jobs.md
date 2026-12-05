@@ -18,6 +18,15 @@ retention and restored-state equality. The measurements and job-to-ledger
 reference are declared fixture values. The actual accountant and disclosure
 process are exercised independently in the #64 evidence.
 
+The PostgreSQL privacy suite also runs a worker crash with a real ledger
+receipt from the pinned conditional accountant. The owner binds one exact
+job, run and manifest to a scope, model, round, operation and artifact.
+Recovery requires the expired lease and observed process exit. The fresh
+attempt retains the selected possible-exposure receipt, excludes an unrelated
+receipt, and rejects the old fence. The ledger refuses a refund and retains
+the same charge history. The database dump/restore comparison includes both
+the ledger and job rows. Run this check with `scripts/test-privacy-ledger.sh`.
+
 | Verification | Actual scope and outcome |
 |---|---|
 | API, DB and schema typechecks and tests | 280 passing tests, including the actual fail-closed Rust v1 HTTP check. Environment-gated database tests run separately below. [Transcript](issue-84-integrated-typescript.txt) |
