@@ -306,7 +306,8 @@ def write(h: dict, checks: list[dict], out: Path = OUT) -> dict:
         "admissionNotes": [
             "split.json carries the `context` part proposed by Session 02 on #87. The merged "
             "ci/gfm-research-admission.mts (parseResearchSplit) does not accept `context` yet and would reject this file "
-            "as research_split_invalid until that proposal is implemented.",
+            "as research_split_invalid until that proposal is implemented; #432 implements it and admitted this handoff "
+            "(rows sha256 equal to files.snapshot-records.jsonl).",
             "Holdout entity membership is declared here and frozen by the split digest; snapshot records carry no entity field.",
             "The scenario condition (horizon stress flags) is a declared conditional input equal to the realised macro "
             "stress path in scoring. It is not a reported record and is not claimed available at the origin.",
