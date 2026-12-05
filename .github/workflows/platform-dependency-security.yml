@@ -19,6 +19,7 @@ jobs:
   advisory-inventory:
     name: Production advisory gate
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4.2.2
       - uses: pnpm/action-setup@v4.0.0
@@ -47,6 +48,7 @@ jobs:
   dependency-compatibility:
     name: Dependency compatibility
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       postgres:
         image: postgres:16
