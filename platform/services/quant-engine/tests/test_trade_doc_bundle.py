@@ -288,10 +288,6 @@ class TradeDocBundleTests(unittest.TestCase):
         self.assertIn('not_run', r1['notClaimed'])
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class ExtractionConfidenceCandidateTests(unittest.TestCase):
     def test_confidence_cannot_bypass_party_review_or_page_provenance(self):
         from gefi_quant.trade_doc_bundle import check_bundle_with_extraction_confidence
@@ -314,3 +310,6 @@ class ExtractionConfidenceCandidateTests(unittest.TestCase):
         self.assertEqual(checks(check_bundle_with_extraction_confidence(case))['SHIP']['outcome'], 'match')
         self.assertEqual(check_bundle_with_extraction_confidence({**case, 'requestedAssurance': 'proof_required'})['code'],
                          'UNSUPPORTED_CAPABILITY')
+
+if __name__ == '__main__':
+    unittest.main()

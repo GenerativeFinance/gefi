@@ -232,10 +232,6 @@ class TmExplainerTests(unittest.TestCase):
             self.assertEqual(a[k], b[k], k)
 
 
-if __name__ == '__main__':
-    unittest.main()
-
-
 class AttributionCandidateTests(unittest.TestCase):
     def test_long_dates_and_swapped_values_with_both_transactions_cited(self):
         from gefi_quant.tm_explainer import explain_alert_attributed
@@ -259,3 +255,6 @@ class AttributionCandidateTests(unittest.TestCase):
         case = config(draft=draft(('Adverse media was not supplied; the customer said the transfers were legitimate.', ['case:evidence'])))
         findings = explain_alert_attributed(case)['draftCheck']['sentences'][0]['findings']
         self.assertEqual(findings, [{'kind': 'absent_evidence_assertion', 'token': 'customer_statement'}])
+
+if __name__ == '__main__':
+    unittest.main()
