@@ -79,12 +79,27 @@ The accountant needs its own existing `requirements.lock` environment.
   review, exact runtime configuration, protected-unit policy and durable owner
   path are approved and composed. Library availability alone is insufficient.
 
-Retries must reuse the exact stored artifact. Resampling is a new release even
-if the bytes happen to coincide. Mark possible exposure before external delivery;
-a crash or failed response after disclosure cannot erase it. S02 owns canonical
-collection; S03 must continue displaying component, accountant and release states
-separately. No private-data, training-accuracy, proof, payment or deployed service
-result is established by the synthetic conformance run.
+### Required owner sequence
+
+1. Resolve the effective protected scope and immutable round policy from the
+   enrolled roster. The supported adjacency protects one enrolled slot across
+   its releases. The owner must verify that a protected unit cannot obtain
+   multiple slots in the same round or reset its history through another model.
+   Do not infer that mapping from submitted vectors, account IDs or a DP flag.
+2. Stage one sampled artifact privately with its SHA-256. Call
+   `privacyExposureLedger.reserve(principal, {roundId, operationKey, artifactDigest})`
+   with the durable operation key. Same-key concurrent retries must return one
+   release ID and the original artifact. Changed bytes under the same key are a
+   conflict. Resampling is a new release even if its bytes happen to coincide.
+3. Persist `markPossible(principal, releaseId)` before external delivery. Concurrent
+   callers can record that transition once. After confirmed delivery, record
+   `markDisclosed(principal, releaseId)`. A crash or failed response after possible
+   disclosure retains expenditure. `cancelBeforeDispatch` is only applicable
+   before possible disclosure.
+
+S02 owns canonical collection. S03 can display component execution,
+conditional accounting, and release approval separately. The synthetic run
+establishes neither protected-data deployment nor application acceptance.
 
 Sources: [OpenDP Gaussian API and proof](https://docs.opendp.org/en/v0.16.0/api/python/opendp.measurements.html#opendp.measurements.make_gaussian),
 [OpenDP limitations](https://docs.opendp.org/en/v0.16.0/api/user-guide/limitations.html).
