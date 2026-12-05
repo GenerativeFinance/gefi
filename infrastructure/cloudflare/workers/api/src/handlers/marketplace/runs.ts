@@ -49,6 +49,67 @@ function deps(env: {
   };
 }
 
+type RunClaims = NonNullable<ReturnType<typeof requireAuth>["claims"]>;
+type RegistryModel = NonNullable<Awaited<ReturnType<typeof getModel>>>;
+
+async function visibilityDenial(d: ReturnType<typeof deps>, model: RegistryModel, c: RunClaims) {
+  const isOwner = model.developerTenantId === c.tenant_id;
+  if (!isOwner && (model.visibility !== "public" || model.status !== "approved")) {
+    return Response.json({ ok: false, error: "model_not_runnable" }, { status: 403 });
+  }
+  // Jurisdiction policy enforcement: a model's metadata can declare
+  // `jurisdictionsSupported` (e.g. ["us"]) — direct /:id/run access
+  // must respect that even when ownership / visibility would otherwise
+  // permit the call. Owners are exempt so a developer can sandbox-run
+  // their own EU-only model from a US tenant during dev. An empty list
+  // means "all jurisdictions allowed".
+  if (!isOwner) {
+    const meta = await getMetadata(d, model.id);
+    const allowed = meta?.jurisdictionsSupported ?? [];
+    if (allowed.length > 0 && !allowed.includes(c.jurisdiction)) {
+      return Response.json(
+        { ok: false, error: "model_not_available_in_jurisdiction", jurisdiction: c.jurisdiction },
+        { status: 403 },
+      );
+    }
+  }
+  return null;
+}
+
+async function subscriptionDenial(d: ReturnType<typeof deps>, model: RegistryModel, c: RunClaims) {
+  // Per-model subscription gate. Quotas alone (requests/tokens/
+  // inferences) are tenant-wide and DO NOT prove the caller has paid
+  // for THIS model — without this check, any tenant on any tier could
+  // run any paid public model just by passing the generic quota
+  // checks below. Owners are exempt (they don't pay themselves) and
+  // free models (monthlyPriceCents == 0) are exempt by definition.
+  // Everyone else must hold an `active` or `trialing` subscription
+  // row of `kind='model'` for this model.
+  if (model.developerTenantId !== c.tenant_id && (model.monthlyPriceCents ?? 0) > 0) {
+    const sub = await d.db.prepare(
+      `SELECT id FROM subscriptions
+       WHERE tenant_id = ? AND model_id = ? AND kind = 'model'
+         AND status IN ('active','trialing')
+       LIMIT 1`,
+    )
+      .bind(c.tenant_id, model.id)
+      .first<{ id: string }>();
+    if (!sub) {
+      return Response.json(
+        {
+          ok: false,
+          error: "model_subscription_required",
+          model_id: model.id,
+          monthly_price_cents: model.monthlyPriceCents,
+        },
+        { status: 402 },
+      );
+    }
+  }
+
+  return null;
+}
+
 interface RunBody {
   prompt?: string;
   system?: string;
@@ -73,60 +134,13 @@ export const runModelHandler: Handler = async (rc) => {
   if (!model.currentVersionId) {
     return Response.json({ ok: false, error: "no_approved_version" }, { status: 409 });
   }
-  // Cross-tenant gating: the model must either be visible publicly OR
-  // belong to this tenant. Approval is implied by `currentVersionId`.
-  const isOwner = model.developerTenantId === c.tenant_id;
-  if (!isOwner && (model.visibility !== "public" || model.status !== "approved")) {
-    return Response.json({ ok: false, error: "model_not_runnable" }, { status: 403 });
-  }
-  // Jurisdiction policy enforcement: a model's metadata can declare
-  // `jurisdictionsSupported` (e.g. ["us"]) — direct /:id/run access
-  // must respect that even when ownership / visibility would otherwise
-  // permit the call. Owners are exempt so a developer can sandbox-run
-  // their own EU-only model from a US tenant during dev. An empty list
-  // means "all jurisdictions allowed".
-  if (!isOwner) {
-    const meta = await getMetadata(d, model.id);
-    const allowed = meta?.jurisdictionsSupported ?? [];
-    if (allowed.length > 0 && !allowed.includes(c.jurisdiction)) {
-      return Response.json(
-        { ok: false, error: "model_not_available_in_jurisdiction", jurisdiction: c.jurisdiction },
-        { status: 403 },
-      );
-    }
-  }
+  const denied = await visibilityDenial(d, model, c);
+  if (denied) return denied;
   const version = await getVersion(d, model.currentVersionId);
   if (!version) return Response.json({ ok: false, error: "version_missing" }, { status: 404 });
 
-  // Per-model subscription gate. Quotas alone (requests/tokens/
-  // inferences) are tenant-wide and DO NOT prove the caller has paid
-  // for THIS model — without this check, any tenant on any tier could
-  // run any paid public model just by passing the generic quota
-  // checks below. Owners are exempt (they don't pay themselves) and
-  // free models (monthlyPriceCents == 0) are exempt by definition.
-  // Everyone else must hold an `active` or `trialing` subscription
-  // row of `kind='model'` for this model.
-  if (!isOwner && (model.monthlyPriceCents ?? 0) > 0) {
-    const sub = await rc.env.DB.prepare(
-      `SELECT id FROM subscriptions
-       WHERE tenant_id = ? AND model_id = ? AND kind = 'model'
-         AND status IN ('active','trialing')
-       LIMIT 1`,
-    )
-      .bind(c.tenant_id, model.id)
-      .first<{ id: string }>();
-    if (!sub) {
-      return Response.json(
-        {
-          ok: false,
-          error: "model_subscription_required",
-          model_id: model.id,
-          monthly_price_cents: model.monthlyPriceCents,
-        },
-        { status: 402 },
-      );
-    }
-  }
+  const subscription = await subscriptionDenial(d, model, c);
+  if (subscription) return subscription;
 
   let body: RunBody;
   try {
@@ -349,7 +363,7 @@ export const runModelHandler: Handler = async (rc) => {
   });
 };
 
-/** Tenant-scoped access to a stored run: owner tenant, or admin. Returns the run's model slug for runner selection. */
+/** Recheck the stored run's tenant and its original model/version against current source rights. */
 type RunAccess =
   | { ok: false; response: Response }
   | { ok: true; claims: NonNullable<ReturnType<typeof requireAuth>["claims"]>; runId: string; slug: string | null };
@@ -359,15 +373,18 @@ async function authorizeRun(rc: Parameters<Handler>[0], runId: string | undefine
   if (auth.response) return { ok: false, response: auth.response };
   if (!runId) return { ok: false, response: Response.json({ ok: false, error: "runId_required" }, { status: 400 }) };
   const row = await rc.env.DB.prepare(
-    "SELECT r.tenant_id, m.slug FROM model_runs r LEFT JOIN models m ON m.id = r.model_id WHERE r.id = ?",
-  )
-    .bind(runId)
-    .first<{ tenant_id: string; slug: string | null }>();
-  if (!row) return { ok: false, response: Response.json({ ok: false, error: "not_found" }, { status: 404 }) };
-  if (row.tenant_id !== auth.claims.tenant_id && !auth.claims.roles.includes("admin")) {
-    return { ok: false, response: Response.json({ ok: false, error: "forbidden" }, { status: 403 }) };
-  }
-  return { ok: true, claims: auth.claims, runId, slug: row.slug };
+    "SELECT model_id, version_id FROM model_runs WHERE id = ? AND tenant_id = ?",
+  ).bind(runId, auth.claims.tenant_id).first<{ model_id: string; version_id: string }>();
+  const notFound = () => ({ ok: false as const, response: Response.json({ ok: false, error: "not_found" }, { status: 404 }) });
+  if (!row) return notFound();
+  const d = deps(rc.env);
+  const model = await getModel(d, row.model_id);
+  const version = await getVersion(d, row.version_id);
+  if (!model || model.id !== row.model_id || !version || version.modelId !== model.id) return notFound();
+  const denied = await visibilityDenial(d, model, auth.claims) ?? await subscriptionDenial(d, model, auth.claims);
+  if (denied) return { ok: false, response: denied };
+  return { ok: true, claims: auth.claims, runId, slug: model.slug };
+
 }
 
 /** GET /v1/runs/:runId — the stored evidence as recorded, with digest checks and every retained attempt. */
