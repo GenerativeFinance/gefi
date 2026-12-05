@@ -186,11 +186,27 @@ the provider entirely if the key is missing.
 
 ### 4.3 Replay
 
-`POST /v1/runs/:runId/replay` always uses `DeterministicProvider`
-regardless of what produced the original output. The endpoint
-returns `{ inputShaMatches, outputShaMatches }` so an auditor can
-verify byte-exact reproducibility from the `input_sha` recorded
-on the original run.
+Three distinct operations (#91), all limited to the run's tenant or an admin:
+
+- `GET /v1/runs/:runId` retrieves the saved evidence: recorded provider,
+  model string, input/output JSON, and recomputed `inputShaMatches` /
+  `outputShaMatches`, plus every retained attempt. It executes nothing.
+- `POST /v1/runs/:runId/replay` with `{"mode":"exact_replay"}` (the default)
+  re-executes only through a runner whose provider and model string equal the
+  run's recorded ones *and* that is deterministic (the deterministic echo, or a
+  reference model). It passes only on an identical output digest. A run
+  produced by Workers AI, OpenAI or Anthropic is `blocked`
+  (`original_provider_not_deterministic`); it is never re-run through
+  `DeterministicProvider` under another identity.
+- `{"mode":"approximate_rerun"}` calls the original provider again after the
+  normal request and inference quotas. It is recorded as `inconclusive`
+  (`new_attempt_no_exact_reproduction_claim`), never `passed`.
+
+Every replay or rerun, blocked ones included, appends one row to
+`model_run_attempts` (migration 0005). Triggers make attempts append-only,
+require each attempt to copy its parent run's tenant, provider, model string
+and digests, make the run's evidence columns immutable, and refuse to delete a
+run that has attempts.
 
 ---
 
