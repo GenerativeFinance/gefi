@@ -12,7 +12,7 @@ export default async function GovernancePage({searchParams}: {searchParams: Prom
 <div><h1>Governance</h1><p>Internal risk and compliance review for Northwind Analytics. Reviewers here are organisation roles, not government regulators.</p></div>
 <div className="acts"><a className="btn" href="#std">Standards & policies</a><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Open case</button></div>
 </div>
-<FinancialJourney view="governance" runId={value("run")} source={value("source")} modelId={value("model")} />
+<FinancialJourney view="governance" runId={value("run")} compareId={value("compare")} source={value("source")} modelId={value("model")} />
 <details className="card col"><summary>Original static governance reference examples · no live decision</summary><nav className="otabs" aria-label="Governance sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Queue 4</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Model audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Dataset audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Cases 1</span><a href="#std">Standards</a><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Correspondence</span></nav>
 
 <div className="tw"><table className="tbl">

@@ -107,9 +107,14 @@ export const GUIDES = [
     title: "Calculate and inspect a runway demo",
     task: "Model builder",
     version: "MDL-0007 v1.3 / local fixture graph",
+    compatibleWith: { modelId: "MDL-0007", modelVersion: "1.3" },
+    prerequisites: [
+      "None. It uses the labelled MDL-0007 v1.3 demo model and fixture inputs, not production accounts or protected data.",
+    ],
+    next: "evidence",
     steps: [
       "Open the baseline demo and inspect six assumptions with their source, owner, USD units and monthly rate fractions.",
-      "Enter 0.03 for revenue growth. Blank or invalid fields block calculation and keep the old snapshot marked stale.",
+      "Enter 3 for revenue growth: it is read as 3% per month and calculated as 0.03. Blank or invalid fields block calculation and keep the old snapshot marked stale.",
       "Calculate a local snapshot. Compare all 24 periods; inspect closing cash, full months before shortfall and reconciliation.",
       "Follow the same run through the deterministic explanation, review draft and JSON report. Nothing is saved to a server; refresh clears local runs.",
     ],
@@ -120,6 +125,11 @@ export const GUIDES = [
     title: "Prepare dataset metadata and inspect readiness",
     task: "Data custodian / federation operator",
     version: "DS-0102 v3 / MDL-0012 v0.5 prototype expectations",
+    compatibleWith: { modelId: "MDL-0012", modelVersion: "0.5" },
+    prerequisites: [
+      "Know which dataset version you are describing (DS-0102 v3 in the demo) and its purpose and rights references.",
+    ],
+    next: "evidence",
     steps: [
       "Keep event time separate from availability time. Enter schema names and purpose/rights references, never raw protected rows or credentials.",
       "Metadata drafts remain unregistered and unreviewed; they do not create a connector or grant.",
@@ -133,6 +143,11 @@ export const GUIDES = [
     title: "Read proof scope without trusting a badge",
     task: "Reviewer",
     version: "FR-118 / MDL-0012 v0.5 metadata inspection",
+    compatibleWith: { modelId: "MDL-0012", modelVersion: "0.5" },
+    prerequisites: [
+      "A run or dataset reference to inspect. The demo uses DS-0102 v3 and the MDL-0012 v0.5 metadata envelope.",
+    ],
+    next: "runway",
     steps: [
       "An envelope can be syntactically valid while its run, model or version is wrong.",
       "A matching context still needs authenticated artifacts and a supported verifier. Pasting verified:true cannot establish validity.",

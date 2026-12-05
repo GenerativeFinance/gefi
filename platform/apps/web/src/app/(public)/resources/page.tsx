@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { INVENTORY, countBy } from "@/lib/site/inventory";
+
+const counts = countBy(INVENTORY);
 
 export const metadata: Metadata = { title: "Resources", description: "Methods, guides and notes on how GeFi results are produced." };
 
@@ -21,15 +24,17 @@ export default function ResourcesPage() {
 <section className="sec" style={{paddingTop: "8px"}} aria-label="Featured">
 <div className="wrap g2">
 <Link className="card link" href="/resources/methods/runway-calculation" style={{padding: "28px"}}><span className="eyebrow">Method · 6 min</span><h2 className="h3" style={{marginTop: "8px"}}>How the runway calculation works</h2><p className="mu" style={{marginTop: "8px"}}>Every formula, the checks run on each result and what isn’t modelled, using the Atlas sample.</p><p className="xs mu" style={{marginTop: "12px"}}>Applies to Cash-flow &amp; runway v1.3</p></Link>
-<div className="card" style={{padding: "28px"}}><span className="eyebrow">Guide · 5 min</span><h2 className="h3" style={{marginTop: "8px"}}>Calculated, forecast or generated?</h2><p className="mu" style={{marginTop: "8px"}}>Why a deterministic result has no confidence band, a forecast does, and a generated scenario is an illustration.</p><p className="xs mu" style={{marginTop: "12px"}}>Applies to all models · in preparation</p></div>
+<div className="card" style={{padding: "28px"}}><span className="eyebrow">Guide · in preparation</span><h2 className="h3" style={{marginTop: "8px"}}>Calculated, forecast or generated?</h2><p className="mu" style={{marginTop: "8px"}}>Why a deterministic result has no confidence band, a forecast does, and a generated scenario is an illustration.</p><p className="xs mu" style={{marginTop: "12px"}}>Applies to all models · in preparation</p></div>
 </div>
 <div className="wrap" style={{marginTop: "20px"}}>
+<h2 id="in-preparation" className="h3" style={{marginBottom: "10px"}}>In preparation</h2>
+<p className="sm mu" style={{marginBottom: "12px"}}>These are not published yet, so they have no reading time. Where something related already exists, it is linked.</p>
 <div className="card" style={{padding: "8px 24px"}}>
-<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Reading a scenario comparison</span><br /><span className="sm mu">What the difference column means and why only one input should change.</span></span><span className="xs mu">In preparation</span></div>
-<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Choosing sensible runway assumptions</span><br /><span className="sm mu">Where each of the six inputs usually comes from.</span></span><span className="xs mu">In preparation</span></div>
-<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Method</span><br /><span className="b">Evaluating a credit default model out of time</span><br /><span className="sm mu">The test design behind the sample credit evaluation.</span></span><span className="xs mu">In preparation</span></div>
-<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Research note</span><br /><span className="b">Working-capital forecasting: specification notes</span><br /><span className="sm mu">Draft method for a model that isn’t runnable yet.</span></span><span className="xs mu">In preparation</span></div>
-<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Update</span><br /><span className="b">What’s runnable today, and what isn’t</span><br /><span className="sm mu">Dec 2026 inventory: 1 runnable, 1 sample, 90 specifications.</span></span><span className="xs mu">In preparation</span></div>
+<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Reading a scenario comparison</span><br /><span className="sm mu">What the difference column means and why only one input should change. Until then, <Link href="/explore/models/cash-flow-runway#ex">the worked runway example compares three scenarios</Link>.</span></span><span className="xs mu">In preparation</span></div>
+<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Choosing sensible runway assumptions</span><br /><span className="sm mu">Where each of the six inputs usually comes from. Until then, <Link href="/resources/methods/runway-calculation#m1">the runway method shows how each input is used</Link>.</span></span><span className="xs mu">In preparation</span></div>
+<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Method</span><br /><span className="b">Evaluating a credit default model out of time</span><br /><span className="sm mu">The test design behind the sample credit evaluation. Until then, <Link href="/explore/models/credit-oracle">see the sample credit evaluation</Link>.</span></span><span className="xs mu">In preparation</span></div>
+<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Research note</span><br /><span className="b">Working-capital forecasting: specification notes</span><br /><span className="sm mu">Draft method for a model that isn’t runnable yet. Until then, <Link href="/explore/models/working-capital-forecaster">read the working-capital research specification</Link>.</span></span><span className="xs mu">In preparation</span></div>
+<div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Update</span><br /><span className="b">What’s runnable today, and what isn’t</span><br /><span className="sm mu">Current inventory: {counts.run} runnable, {counts.sample} sample, {counts.spec} specifications. <Link href="/explore/models">See each model’s availability in the catalogue</Link>.</span></span><span className="xs mu">In preparation</span></div>
 </div>
 <p className="xs mu" style={{marginTop: "12px"}}>Filtering by type arrives with more articles. Old /blog, /research and /docs links will redirect here when the legacy site is retired.</p>
 </div>

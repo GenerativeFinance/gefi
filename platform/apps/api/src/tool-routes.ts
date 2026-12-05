@@ -5,6 +5,8 @@ import { z } from 'zod';
 import { invokeTool,ToolNameSchema,ToolArgumentSchemas } from '@gefi/ai-tools';
 import type { MemoryStore,MemoryModel,MemoryArtifact,MemoryToolChange } from '@gefi/db';
 import { createBudget } from './privacy-budget';
+import { financialProjectAllowed,financialProjectOf,type FinancialPermission } from './project-admission.js';
+import type { Principal } from './authorization.js';
 import type { AppEnv } from './index';
 
 const digest=(content:string)=>createHash('sha256').update(content).digest('hex');
@@ -31,10 +33,14 @@ function artifact(store:MemoryStore,model:MemoryModel,kind:string,actor:string):
  store.artifacts.push(record);return record;
 }
 const receipt=(a:MemoryArtifact)=>({artifactId:a.id,uri:`/v1/artifacts/${a.id}`,modelId:a.modelId,modelVersion:a.modelVersion,sha256:a.sha256,mediaType:a.mediaType,byteLength:Buffer.byteLength(a.content)});
+/** Every financial-tool route asks the same shared project question; a denial is indistinguishable from absence. */
+const allowed=(store:MemoryStore,principal:Principal|null,subject:{modelId:string|null;args?:Record<string,unknown>},permission:FinancialPermission)=>
+ !principal||financialProjectAllowed(store,principal,financialProjectOf(store,subject),permission);
+const toolPermission=(tool:string):FinancialPermission=>tool==='create_model'||tool==='add_assumption'?'models:write':'models:read';
 function apply(store:MemoryStore,change:MemoryToolChange,actor:string):Record<string,unknown> {
  let model=change.modelId?store.models.find(m=>m.id===change.modelId):undefined;
  if(change.tool==='create_model') {
-  model={id:randomUUID(),organizationId:change.organizationId,name:change.args.name as string,version:1,status:'draft',contentHash:null,createdAt:new Date(),updatedAt:new Date()};
+  model={id:randomUUID(),organizationId:change.organizationId,projectId:typeof change.args.projectId==='string'?change.args.projectId:null,name:change.args.name as string,version:1,status:'draft',contentHash:null,createdAt:new Date(),updatedAt:new Date()};
   store.models.push(model);store.privacyBudgets.push({id:randomUUID(),...createBudget(model.id),updatedAt:new Date()});change.modelId=model.id;
  } else {
   if(!model||model.version!==change.expectedVersion)throw new Error('stale_model_version');
@@ -63,11 +69,12 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
   const args=raw.data;
   if(!demo){
    if(args.organizationId!==undefined&&args.organizationId!==tenantId)return c.json({error:'not_found'},404);
-   if(name.data==='create_model')args.organizationId=tenantId;
+   if(name.data==='create_model'){args.organizationId=tenantId;if(typeof args.projectId!=='string')return c.json({error:'project_required'},400);}
    else if(typeof args.modelId!=='string')return c.json({error:'model_required'},400);
   }
   const model=typeof args.modelId==='string'?store.models.find(m=>m.id===args.modelId):undefined;
   if((!demo||name.data==='export_model')&&name.data!=='create_model'&&!model)return c.json({error:'not_found'},404);
+  if(!allowed(store,principal,{modelId:model?.id??null,args},toolPermission(name.data)))return c.json({error:'not_found'},404);
   if(args.scenarioId!==undefined&&!demo&&!store.scenarios.some(s=>s.id===args.scenarioId&&s.modelId===args.modelId))return c.json({error:'not_found'},404);
   const parsed=ToolArgumentSchemas[name.data].safeParse(args);if(!parsed.success)return c.json({ok:false,error:'invalid_arguments'},400);
   if(name.data==='create_model'||name.data==='add_assumption'){
@@ -89,10 +96,10 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
   if(result.ok)audit(store,model?.organizationId??tenantId??store.organizations[0]?.id??null,actor,`ai.tool.${name.data}`,result.audit.toolCallId,{ok:true,argumentHash:digest(stable(args)),modelVersion:model?.version??null});
   return c.json({...result,basis:{modelVersion:model?.version??null,assumptionSource:"request_arguments"}},result.ok?200:400);
  });
- app.get('/v1/ai/changes/:changeId',c=>{const change=c.get('store').toolChanges.find(ch=>ch.id===c.req.param('changeId'));return change?c.json(change):c.json({error:'not_found'},404);});
+ app.get('/v1/ai/changes/:changeId',c=>{const store=c.get('store'),change=store.toolChanges.find(ch=>ch.id===c.req.param('changeId'));return change&&allowed(store,c.get('principal'),change,'models:read')?c.json(change):c.json({error:'not_found'},404);});
  app.post('/v1/ai/changes/:changeId/:action',async c=>{
   const store=c.get('store'),principal=c.get('principal');if(!principal)return c.json({error:'authenticated_review_required'},403);
-  const change=store.toolChanges.find(ch=>ch.id===c.req.param('changeId'));if(!change)return c.json({error:'not_found'},404);
+  const change=store.toolChanges.find(ch=>ch.id===c.req.param('changeId'));if(!change||!allowed(store,principal,change,'models:write'))return c.json({error:'not_found'},404);
   const actor=principal.userId,action=c.req.param('action');
   let eventReason:string|null=null;
   if(action==='review'){
@@ -111,7 +118,9 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
    if(change.proposedBy!==actor&&!['owner','admin'].includes(principal.role))return c.json({error:'permission_denied'},403);
    if(change.state==='applied')return c.json(change.result);
    if(change.state!=='approved'||!change.reviewedBy||change.reviewedBy===change.proposedBy)return c.json({error:'review_required'},409);
-   if(!store.memberships.some(m=>m.userId===change.reviewedBy&&['owner','admin'].includes(m.role))||!store.users.some(u=>u.id===change.reviewedBy&&!u.disabledAt))return c.json({error:'reviewer_authority_changed'},409);
+   const reviewerMembership=store.memberships.find(m=>m.userId===change.reviewedBy&&m.organizationId===change.organizationId&&['owner','admin'].includes(m.role));
+   const reviewerUser=store.users.find(u=>u.id===change.reviewedBy&&!u.disabledAt);
+   if(!reviewerMembership||!reviewerUser||!allowed(store,{userId:reviewerUser.id,organizationId:reviewerMembership.organizationId,subject:reviewerUser.identitySubject??'',email:reviewerUser.email,role:reviewerMembership.role},change,'models:write'))return c.json({error:'reviewer_authority_changed'},409);
    if(change.tool!=='create_model'&&change.tool!=='add_assumption')return c.json({error:'unsupported_change'},409);
    const currentContract=ToolArgumentSchemas[change.tool].safeParse(change.args);
    if(!currentContract.success||stable(currentContract.data)!==stable(change.args))return c.json({error:'proposal_contract_changed'},409);
@@ -123,7 +132,7 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
   return c.json(action==='apply'?change.result:change);
  });
  app.get('/v1/artifacts/:artifactId',c=>{
-  const a=c.get('store').artifacts.find(a=>a.id===c.req.param('artifactId'));if(!a||a.kind==='cash_flow_v1')return c.json({error:'not_found'},404);
+  const store=c.get('store'),a=store.artifacts.find(a=>a.id===c.req.param('artifactId'));if(!a||a.kind==='cash_flow_v1'||!allowed(store,c.get('principal'),{modelId:a.modelId},'models:read'))return c.json({error:'not_found'},404);
   return c.body(a.content,200,{'Content-Type':a.mediaType,'Cache-Control':'private, no-store','ETag':`"sha256-${a.sha256}"`,'X-Content-SHA256':a.sha256,'X-Content-Type-Options':'nosniff'});
  });
 }

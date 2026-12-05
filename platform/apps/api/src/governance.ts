@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import type { Hono, Context } from 'hono';
-import type { MemoryStore, Repository, GovernanceReview, GovernanceEvent } from '@gefi/db';
+import type { MemoryStore, Repository, GovernanceReview, GovernanceEvent, ReleaseAuthorization, ReleaseExecution } from '@gefi/db';
 import type { AppEnv } from './index.js';
 import { AccessError, currentPrincipal, authorizeRoute, type Principal } from './authorization.js';
 import { canonical } from './contributions.js';
@@ -16,8 +16,26 @@ export type GovernanceSubject = {
     artifactId: string;
     intendedUse: string;
 };
+/** What a runtime deployment adapter is asked to do: exactly one authorized release, by its execution id. */
+export type DeploymentRequest = {
+    executionId: string;
+    organizationId: string;
+    authorizationId: string;
+    action: 'promote' | 'retire' | 'rollback';
+    environment: 'research' | 'paper';
+    artifactDigest: string;
+    monitoringPolicyDigest: string;
+    targetId: string | null;
+};
+const deploymentReportSchema = z.object({ state: z.enum(['completed', 'failed']), executionId: z.string().uuid(), action: z.enum(['promote', 'retire', 'rollback']), environment: z.enum(['research', 'paper']), artifactDigest: digest, deploymentRef: z.string().regex(/^[A-Za-z0-9:._/-]{1,200}$/).nullable(), detailCode: z.string().regex(/^[a-z0-9_]{1,64}$/) }).strict();
+export type DeploymentReport = z.infer<typeof deploymentReportSchema>;
 export interface GovernanceAdapter {
     inspect(state: MemoryStore, subject: GovernanceSubject, actor: Principal): GovernanceObservation;
+    /**
+     * Optional runtime deployment adapter. It must be idempotent on executionId: the API calls it again with the
+     * same id when an earlier call's outcome was not recorded. Without it no release is ever reported as executed.
+     */
+    deploy?(request: DeploymentRequest): Promise<DeploymentReport>;
 }
 const unavailable: GovernanceAdapter = { inspect: () => ({ supported: false, manifestDigest: null, datasetDigests: [], policyDigest: hash('unconfigured'), proof: { status: 'blocked', artifactDigest: null }, evaluation: { status: 'blocked', artifactDigest: null }, monitoringPolicyDigest: hash('unconfigured'), allowedEnvironments: [] }) };
 const createSchema = z.object({ modelId: z.string().uuid(), artifactId: z.string().uuid(), intendedUse: z.string().trim().min(1).max(256), reviewerIds: z.array(z.string().uuid()).min(1).max(10), reason }).strict();
@@ -47,6 +65,12 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         state.governanceEvents.push(row);
         state.auditEvents.push({ id: randomUUID(), organizationId: review.organizationId, actorId: actor.userId, kind: `governance.${kind}`, subjectType: 'governance_review', subjectId: review.id, payload: { eventId: row.id }, createdAt: row.createdAt });
         return row;
+    };
+    /** The recorded execution state of one authorization; never inferred from the authorization itself. */
+    const execution = (state: MemoryStore, authorization: ReleaseAuthorization) => {
+        const rows = state.releaseExecutions.filter(e => e.authorizationId === authorization.id);
+        const outcome = rows.find(e => e.kind !== 'dispatched'), dispatched = rows.find(e => e.kind === 'dispatched');
+        return { executionState: outcome ? outcome.kind : dispatched ? 'outcome_unknown' : 'not_executed', execution: outcome ?? dispatched ?? null };
     };
     function scope(state: MemoryStore, subject: GovernanceSubject, actor: Principal) {
         const model = state.models.find(m => m.id === subject.modelId), artifact = state.artifacts.find(a => a.id === subject.artifactId && a.modelId === subject.modelId);
@@ -100,7 +124,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
     }));
     app.get('/v1/governance/reviews/:id', c => run(c, async (state, actor) => {
         const review = find(state, c.req.param('id')!, actor), assessment = assess(state, review, actor);
-        return { body: { review, effectiveStatus: assessment.status, observation: assessment.current.observation, events: assessment.events, openFindings: assessment.unresolved, releases: state.releaseAuthorizations.filter(r => r.reviewId === review.id).map(r => ({ ...r, currentlyEffective: r.status === 'authorized' && assessment.status === 'approved', executionState: 'not_executed' })) }, status: 200 };
+        return { body: { review, effectiveStatus: assessment.status, observation: assessment.current.observation, events: assessment.events, openFindings: assessment.unresolved, releases: state.releaseAuthorizations.filter(r => r.reviewId === review.id).map(r => ({ ...r, currentlyEffective: r.status === 'authorized' && assessment.status === 'approved', ...execution(state, r) })) }, status: 200 };
     }));
     app.get('/v1/governance/reviews/:id/artifacts/:artifactId', async (c) => {
         try {
@@ -165,7 +189,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         if (previous) {
             if (previous.inputHash !== identity)
                 return { body: { error: 'idempotency_conflict' }, status: 409 };
-            return { body: { authorization: previous, currentlyEffective: previous.status === 'authorized' && assessment.status === 'approved', executionState: 'not_executed' }, status: previous.status === 'blocked' ? 503 : assessment.status === 'approved' ? 202 : 409 };
+            return { body: { authorization: previous, currentlyEffective: previous.status === 'authorized' && assessment.status === 'approved', ...execution(state, previous) }, status: previous.status === 'blocked' ? 503 : assessment.status === 'approved' ? 202 : 409 };
         }
         const target = input.targetId && state.releaseAuthorizations.find(r => r.id === input.targetId && r.reviewId === review.id && r.status === 'authorized' && r.artifactDigest === assessment.current.artifactDigest);
         const targetValid = input.action === 'promote' && input.environment === 'research' && !input.targetId || !!target && (input.action === 'promote' ? target.environment === 'research' && input.environment === 'paper' : target.environment === input.environment);
@@ -175,4 +199,70 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         event(state, review, actor, allowed ? 'release.authorized' : 'release.blocked', row.reason, { authorizationId: row.id });
         return { body: { authorization: row, currentlyEffective: allowed, executionState: 'not_executed', deploymentGate: 'An authorized runtime deployment adapter and confirmed outcome are required.' }, status: allowed ? 202 : 503 };
     }));
+    // #83: execute one authorized release through the runtime deployment adapter and keep what it reported.
+    // Phase 1 records the dispatch, the adapter runs outside the tenant transaction, phase 2 records its outcome.
+    // A lost outcome stays "outcome_unknown" and the same POST asks the adapter again with the same execution id.
+    app.post('/v1/governance/releases/:id/executions', async (c) => {
+        const respond = (body: Record<string, unknown>, status: 200 | 201 | 403 | 404 | 409 | 502 | 503) => c.json(body, status);
+        try {
+            const prepared = await transaction(c, async (state, actor) => {
+                if (!['owner', 'admin'].includes(actor.role))
+                    throw new AccessError(403, 'release_executor_required');
+                const authorization = state.releaseAuthorizations.find(r => r.id === c.req.param('id'));
+                if (!authorization)
+                    return { done: { body: { error: 'release_authorization_not_found' }, status: 404 as const } };
+                const review = find(state, authorization.reviewId, actor), recorded = execution(state, authorization);
+                if (recorded.execution && recorded.execution.kind !== 'dispatched')
+                    return { done: { body: { authorization, ...recorded }, status: 200 as const } };
+                if (authorization.status !== 'authorized')
+                    return { done: { body: { error: 'release_not_authorized', authorization, ...recorded }, status: 409 as const } };
+                if (!adapter.deploy)
+                    return { done: { body: { error: 'deployment_adapter_unavailable', authorization, ...recorded }, status: 503 as const } };
+                if (actor.userId === review.requestedBy || review.reviewerIds.includes(actor.userId))
+                    throw new AccessError(403, 'independent_release_executor_required');
+                const assessment = assess(state, review, actor);
+                if (assessment.status !== 'approved' || assessment.current.artifactDigest !== authorization.artifactDigest || assessment.current.observation.monitoringPolicyDigest !== authorization.monitoringPolicyDigest) {
+                    event(state, review, actor, 'release.execution_blocked', `release_gate:${assessment.status}`, { authorizationId: authorization.id });
+                    return { done: { body: { error: 'release_authorization_not_current', effectiveStatus: assessment.status, authorization, ...recorded }, status: 409 as const } };
+                }
+                let dispatched = recorded.execution;
+                if (!dispatched) {
+                    dispatched = { id: randomUUID(), organizationId: actor.organizationId, authorizationId: authorization.id, kind: 'dispatched', action: authorization.action, environment: authorization.environment, artifactDigest: authorization.artifactDigest, reportedArtifactDigest: null, deploymentRef: null, detailCode: 'dispatched', recordedBy: actor.userId, createdAt: new Date() };
+                    state.releaseExecutions.push(dispatched);
+                    event(state, review, actor, 'release.dispatched', authorization.reason, { authorizationId: authorization.id, executionId: dispatched.id });
+                }
+                const request: DeploymentRequest = { executionId: dispatched.id, organizationId: authorization.organizationId, authorizationId: authorization.id, action: authorization.action as DeploymentRequest['action'], environment: authorization.environment as DeploymentRequest['environment'], artifactDigest: authorization.artifactDigest, monitoringPolicyDigest: authorization.monitoringPolicyDigest, targetId: authorization.targetId };
+                return { request };
+            });
+            if ('done' in prepared && prepared.done) return respond(prepared.done.body, prepared.done.status);
+            if (!('request' in prepared) || !prepared.request) throw new Error('unreachable');
+            let report: DeploymentReport | null = null;
+            try {
+                report = deploymentReportSchema.parse(await adapter.deploy!(prepared.request));
+            }
+            catch {
+                report = null;
+            }
+            return await transaction(c, async (state, actor) => {
+                const authorization = state.releaseAuthorizations.find(r => r.id === prepared.request.authorizationId)!;
+                const review = find(state, authorization.reviewId, actor), recorded = execution(state, authorization);
+                if (recorded.execution && recorded.execution.kind !== 'dispatched')
+                    return respond({ authorization, ...recorded }, 200);
+                if (!report)
+                    return respond({ error: 'deployment_outcome_unknown', authorization, ...recorded }, 503);
+                const r = prepared.request;
+                const matches = report.executionId === r.executionId && report.action === r.action && report.environment === r.environment && report.artifactDigest === r.artifactDigest;
+                const kind: ReleaseExecution['kind'] = !matches ? 'identity_mismatch' : report.state === 'completed' && report.deploymentRef ? 'completed' : 'failed';
+                const row: ReleaseExecution = { id: randomUUID(), organizationId: authorization.organizationId, authorizationId: authorization.id, kind, action: authorization.action, environment: authorization.environment, artifactDigest: authorization.artifactDigest, reportedArtifactDigest: report.artifactDigest, deploymentRef: report.deploymentRef, detailCode: !matches ? 'adapter_identity_mismatch' : kind === 'failed' && report.state === 'completed' ? 'completed_without_deployment_ref' : report.detailCode, recordedBy: actor.userId, createdAt: new Date() };
+                state.releaseExecutions.push(row);
+                event(state, review, actor, `release.${kind}`, row.detailCode, { authorizationId: authorization.id, executionId: r.executionId, outcomeId: row.id });
+                return respond({ authorization, ...execution(state, authorization) }, kind === 'completed' ? 201 : kind === 'failed' ? 201 : 502);
+            });
+        }
+        catch (error) {
+            if (error instanceof AccessError)
+                return c.json({ error: error.message }, error.status);
+            throw error;
+        }
+    });
 }

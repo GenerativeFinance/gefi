@@ -154,15 +154,20 @@ allow-list. The handler:
 - **Insufficient participants** at aggregate-time → `409 insufficient_participants`.
 - **Dimension mismatch** across vectors → `500 dim_mismatch`. Orchestrator must
   re-run the round with the correct baseline pinned.
-- **On-chain commit failure** → aggregate is still persisted with `chain_tx_hash = null`;
-  operator retries the chain commit out of band.
+- **On-chain commit failure** → aggregate is still persisted with `chain_tx_hash = null`
+  and the response carries `chain_commit: "failed"`; operator retries the chain commit out of band.
+- **No chain configured** → the stub ledger's value is not recorded: `chain_tx_hash = null`,
+  `chain_commit: "not_committed"`. Only a real commit returns `chain_commit: "committed"`.
+- **No payment rail configured** → `POST /v1/federation/rewards/distribute` returns
+  `503 payment_rail_unavailable` before writing any `reward_distributions` row or closing the round.
 - **KYC miss at distribute** → the per-recipient line records `skipped: kyc_not_whitelisted`
   and the wei stays in the contract; no on-chain transfer fires.
 
 ## 11. Sandbox limitations
 
 - No Base testnet access, no Foundry binary, no SGX/Nitro hardware.
-- `chain_tx_hash` for stub paths starts with `0xstub…` so an operator scanning
-  D1 can immediately see which rows came from a non-prod path.
+- Stub clients still return `0xstub…` values, but the Worker never stores or returns them as
+  transaction hashes: `chain_tx_hash` stays null, KYC mirror rows carry `on_chain: false`, and
+  reward payouts are refused rather than recorded.
 - The integration test exercises the full round flow against the stubs — once
   contracts are deployed in CI/prod, the same flow runs end-to-end on real Base.

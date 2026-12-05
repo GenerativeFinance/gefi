@@ -37,9 +37,9 @@ export function currentPrincipal(state: MemoryStore, subject: string, organizati
   return { userId:user.id,organizationId:membership.organizationId,subject,email:user.email,role:membership.role };
 }
 export function isCashRoute(method: string, path: string) {
-  return method === "POST" && (path === "/v1/financial/cash-runs" || path === "/v1/ai/tools/project_cash") ||
+  return method === "POST" && (path === "/v1/financial/cash-runs" || path === "/v1/ai/tools/project_cash" || /^\/v1\/financial\/cash-runs\/[^/]+\/replays$/.test(path)) ||
     method === "GET" && (path === "/v1/financial/cash-runs" || path === "/v1/financial/cash-projects" ||
-      /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact)?)$/.test(path));
+      /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact|\/explanations\/first-shortfall|\/historical|\/replays\/[^/]+)?)$/.test(path));
 }
 
 /** Project-scoped review of one exact cash result; project grants decide who may review. */
@@ -54,6 +54,11 @@ export function isModelActivationRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/activations(?:\/[^/]+\/revocations)?$/.test(path);
 }
 
+/** Operator adoption of a financial-tier admission bundle into one project (owner or admin, plus project grants). */
+export function isEvidenceAdoptionRoute(method: string, path: string) {
+  return method === "POST" && /^\/v1\/projects\/[^/]+\/model-evidence\/admission-bundles$/.test(path);
+}
+
 /** Evidence-only job lifecycle observations: supervisors append, project readers retrieve. */
 export function isJobObservationRoute(method: string, path: string) {
   return (method === "GET" || method === "POST") && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/observations$/.test(path);
@@ -66,6 +71,12 @@ export function isProjectEvidenceRoute(method: string, path: string) {
 
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
+  if(path.startsWith('/v1/generative/')) {
+    if(method==='GET'&&/^\/v1\/generative\/(drafts\/[^/]+|attempts)$/.test(path)&&['owner','admin','analyst','developer','reviewer','viewer','regulator'].includes(principal.role))return;
+    if(method==='POST'&&/^\/v1\/generative\/drafts\/[^/]+\/reviews$/.test(path)&&['owner','admin','analyst','reviewer'].includes(principal.role))return;
+    if(method==='POST'&&/^\/v1\/generative\/(attempts|drafts\/[^/]+\/(revisions|exports))$/.test(path)&&['owner','admin','analyst','developer'].includes(principal.role))return;
+    throw new AccessError(403,'permission_denied');
+  }
   const governanceRead=method==='GET'&&/^\/v1\/governance\/reviews\/[^/]+(?:\/artifacts\/[^/]+)?$/.test(path);
   const governanceReview=method==='POST'&&/^\/v1\/governance\/reviews\/[^/]+\/(decisions|findings|remediation)$/.test(path);
   if (isCashReviewRoute(method, path)) {
@@ -74,7 +85,7 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || decision || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
-  if (isModelActivationRoute(method, path)) {
+  if (isModelActivationRoute(method, path) || isEvidenceAdoptionRoute(method, path)) {
     if (["owner", "admin"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
@@ -93,10 +104,11 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     throw new AccessError(403, "permission_denied");
   }
   if(method==='GET'&&path==='/v1/entitlements')return;
-  if((method==='POST'&&path==='/v1/billing/checkout'||method==='GET'&&['/v1/billing/summary','/v1/billing/products'].includes(path))&&['owner','admin'].includes(principal.role))return;
+  if((method==='POST'&&['/v1/billing/checkout','/v1/billing/reconcile'].includes(path)||method==='GET'&&(['/v1/billing/summary','/v1/billing/products'].includes(path)||/^\/v1\/billing\/operations\/[0-9a-f-]{36}\/receipts$/.test(path)))&&['owner','admin'].includes(principal.role))return;
   if(governanceRead||governanceReview)return;
   if(method==='POST'&&path==='/v1/governance/reviews'&&['owner','admin','analyst','developer'].includes(principal.role))return;
   if(method==='POST'&&path==='/v1/governance/releases'&&['owner','admin'].includes(principal.role))return;
+  if(method==='POST'&&/^\/v1\/governance\/releases\/[^/]+\/executions$/.test(path)&&['owner','admin'].includes(principal.role))return;
   if (method === "GET" && /^\/v1\/(auth\/me|projects|models|audit|artifacts\/[^/]+|ai\/changes\/[^/]+|calculations\/[^/]+|models\/[^/]+\/privacy-budget|federation\/rounds\/[^/]+)$/.test(path)) return;
   if (method === "POST" && /^\/v1\/federation\/rounds\/[^/]+\/updates$/.test(path)) throw new AccessError(403,"participant_credentials_required");
   const modelMutation = /^\/v1\/(models|models\/[^/]+\/(scenarios|calculations|validations)|ai\/tools\/[^/]+|ai\/changes\/[^/]+\/(review|apply|cancel))$/.test(path);

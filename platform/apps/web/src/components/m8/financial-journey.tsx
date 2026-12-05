@@ -1,37 +1,84 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ASM_0007_V4, usd } from "@/lib/m8/fixtures";
 import {
+  baselineDraft,
   calculateSessionRun,
+  comparisonSummary,
+  formatAssumptionValue,
   inputSignature,
+  isPercent,
+  journeyQuery,
   MODELS,
   parseInputs,
+  parsePercent,
+  percentText,
+  signedUsd,
   sourceBoundExplanation,
   summarizeRun,
   type FieldErrors,
 } from "@/lib/m8/model-workspace";
 import { ReportDownload } from "./report-download";
 import { StatePanel } from "./state-panel";
+import {
+  describeOrigin,
+  helpHref,
+  originParams,
+  originStatus,
+  parseLearningOrigin,
+  returnHref,
+  WORKED_EXAMPLE,
+  type Metric,
+} from "@/lib/m8/learning-context";
 import { useWorkspace } from "./workspace-provider";
 
 type View =
   "builder" | "scenarios" | "evaluation" | "reviews" | "reports" | "governance";
-type JourneyProps = { view: View; runId?: string; modelId?: string; source?: string };
+type JourneyProps = {
+  view: View;
+  runId?: string;
+  compareId?: string;
+  modelId?: string;
+  source?: string;
+};
+const VIEW_PATH: Record<View, string> = {
+  builder: "/models/builder",
+  scenarios: "/scenarios",
+  evaluation: "/evaluation",
+  reviews: "/reviews",
+  reports: "/reports",
+  governance: "/governance",
+};
 export function FinancialJourney(props: JourneyProps) {
-  return <SelectedRunJourney key={JSON.stringify([props.view, props.modelId, props.source, props.runId])} {...props} />;
+  return <SelectedRunJourney key={JSON.stringify([props.view, props.modelId, props.source, props.runId, props.compareId])} {...props} />;
 }
-function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", source = "demo" }: JourneyProps) {
-  const { runs, addRun, draft, setDraft, decisions, setDecision } =
-    useWorkspace();
+function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MDL-0007", source = "demo" }: JourneyProps) {
+  const {
+    runs,
+    addRun,
+    draft,
+    setDraft,
+    decisions,
+    setDecision,
+    reviewDrafts,
+    setReviewDraft,
+  } = useWorkspace();
   const router = useRouter();
+  // Set when this page was opened from the runway guide as the worked example (#111).
+  const origin = parseLearningOrigin(useSearchParams());
   const form = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [feedback, setFeedback] = useState("");
-  const [comparison, setComparison] = useState(runId === "RUN-2292" ? "RUN-2291" : "RUN-2292");
-  const [decision, setDecisionChoice] = useState("changes_requested");
-  const [reason, setReason] = useState("");
+  const comparison =
+    compareId ?? (runId === "RUN-2292" ? "RUN-2291" : "RUN-2292");
+  const reviewDraft = reviewDrafts[runId] ?? {
+    choice: "changes_requested",
+    reason: "",
+  };
+  const decision = reviewDraft.choice;
+  const reason = reviewDraft.reason;
   const [reasonError, setReasonError] = useState(false);
   const reasonInput = useRef<HTMLTextAreaElement>(null);
   const model = MODELS.find((model) => model.id === modelId);
@@ -74,27 +121,37 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
     );
   if (!run)
     return (
-      <StatePanel
-        title="Run unavailable in this demo session"
-        tone="error"
-        action={{
-          href: "/models/builder?run=RUN-2291",
-          label: "Open baseline fixture explicitly",
-        }}
-      >
-        Local runs live only in browser memory and disappear on refresh. The
-        requested run was not replaced with another result.
-      </StatePanel>
+      <AvailableRunChooser
+        title={`Run ${runId} is not available in this session`}
+        explanation="Local runs live only in browser memory and disappear on refresh. The requested run was not replaced with another result. Choose a run that is still available to continue on this page."
+        options={runs}
+        hrefFor={(id) =>
+          `${VIEW_PATH[view]}?${journeyQuery(id, id !== comparison && runs.some((item) => item.id === comparison) ? comparison : undefined)}`
+        }
+      />
     );
   const summary = summarizeRun(run);
   const explanation = sourceBoundExplanation(run);
   const parsed = parseInputs(draft);
   const stale =
     !parsed.ok || inputSignature(parsed.assumptions) !== run.signature;
-  const compare = runs.find((candidate) => candidate.id === comparison)!;
-  const compared = summarizeRun(compare);
+  const compare = runs.find((candidate) => candidate.id === comparison);
+  const delta = compare ? comparisonSummary(run, compare) : undefined;
+  const carriedCompare = compare ? compare.id : undefined;
+  // While the reader is inside the worked example, every journey link keeps the way back to their own analysis.
+  const exampleOrigin = origin && origin.run !== run.id ? origin : undefined;
+  const carry = exampleOrigin ? `&${originParams(exampleOrigin)}` : "";
   const href = (target: View) =>
-    `/${target === "builder" ? "models/builder" : target}?model=MDL-0007&source=demo&run=${encodeURIComponent(run.id)}`;
+    `${VIEW_PATH[target]}?${journeyQuery(run.id, carriedCompare)}${carry}`;
+  const go = (nextRun: string, nextCompare?: string) =>
+    router.push(`${VIEW_PATH[view]}?${journeyQuery(nextRun, nextCompare)}${carry}`);
+  const help = (metric?: Metric) =>
+    exampleOrigin
+      ? helpHref({ ...exampleOrigin, ...(metric ? { metric } : {}) })
+      : helpHref({ run: run.id, compare: carriedCompare, view, ...(metric ? { metric } : {}) });
+  const exampleStatus = exampleOrigin ? originStatus(exampleOrigin, runs.map((item) => item.id)) : undefined;
+  const otherThan = (id: string) =>
+    runs.find((item) => item.id !== id)?.id;
   function calculate(event: FormEvent) {
     event.preventDefault();
     setFeedback("");
@@ -126,7 +183,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
         ? `Opened existing ${chosen.id}; identical inputs do not create another run.`
         : `Calculated ${chosen.id} locally. No server save occurred.`,
     );
-    router.push(`/models/builder?model=MDL-0007&source=demo&run=${chosen.id}`);
+    router.push(
+      `/models/builder?${journeyQuery(chosen.id, carriedCompare && carriedCompare !== chosen.id ? carriedCompare : run?.id !== chosen.id ? run?.id : undefined)}`,
+    );
   }
   function previewDecision(event: FormEvent) {
     event.preventDefault();
@@ -138,6 +197,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
     setReasonError(false);
     if (!run) return;
     setDecision(run.id, { choice: decision, reason: reason.trim() });
+    setReviewDraft(run.id, { choice: decision, reason: "" });
     setFeedback(
       `Decision draft attached to ${run.id} in this session. No approval was recorded.`,
     );
@@ -152,7 +212,31 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
           approval.
         </span>
       </div>
-      <Link className="sm" href="/learn?guide=runway">Return to the runway guide</Link>
+      {exampleOrigin ? (
+        <div className="call inf any" role="note" data-testid="worked-example-banner">
+          <span>
+            <b>Worked example</b> · You opened {run.id} from the runway guide.
+            {run.id === WORKED_EXAMPLE.runId ? " It is a labelled demo fixture, not your analysis." : " It is not the analysis you came from."}{" "}
+            {exampleStatus === "run_lost" ? (
+              <>
+                Your analysis {exampleOrigin.run} is no longer in this browser session.{" "}
+                <Link href={help()}>See what was lost and how to recover</Link>.
+              </>
+            ) : (
+              <Link
+                href={returnHref(
+                  exampleStatus === "comparison_lost" ? { ...exampleOrigin, compare: undefined } : exampleOrigin,
+                )}
+              >
+                Return to your analysis: {describeOrigin(exampleOrigin)}
+              </Link>
+            )}{" "}
+            · <Link href={help()}>Return to the runway guide</Link>
+          </span>
+        </div>
+      ) : (
+        <Link className="sm" href={help()}>Return to the runway guide</Link>
+      )}
       <nav className="row" aria-label="Financial journey">
         {(
           [
@@ -183,11 +267,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
         <select
           className="btn"
           value={run.id}
-          onChange={(event) =>
-            router.push(
-              `/${view === "builder" ? "models/builder" : view}?model=MDL-0007&run=${event.target.value}`,
-            )
-          }
+          onChange={(event) => {
+            const next = event.target.value;
+            go(next, carriedCompare && carriedCompare !== next ? carriedCompare : otherThan(next));
+          }}
         >
           {runs.map((run) => (
             <option key={run.id} value={run.id}>
@@ -204,10 +287,23 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
         </StatePanel>
       )}
       {view === "builder" && (
+        <>
+        {reviewDrafts[run.id]?.reason.trim() && (
+          <p className="call inf" data-testid="return-to-review">
+            <span>
+              You have an unsent review rationale for {run.id}.{" "}
+              <Link href={`${href("reviews")}#decision-reason`}>
+                Return to the review packet
+              </Link>{" "}
+              to continue it. The text is kept in this session only.
+            </span>
+          </p>
+        )}
         <form noValidate ref={form} onSubmit={calculate} className="card col">
           <h2 className="b">Edit sourced assumptions</h2>
           <p className="sm mu">
-            Use fractions for rates: 0.06 = 6% per month. Fixed 24-month
+            Enter rates as percentages: 6 means 6% per month and is calculated
+            as 0.06. Fixed 24-month
             horizon, Jan 2027–Dec 2028. End-of-month cash = prior cash + revenue
             × gross margin − operating expenses. No financing or working-capital
             lag is modeled.
@@ -221,20 +317,43 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
             {ASM_0007_V4.map((assumption) => (
               <div className="col" key={assumption.id}>
                 <label htmlFor={`draft-${assumption.id}`} className="sm b">
-                  {assumption.name} · {assumption.id} ({assumption.unit})
+                  {assumption.name} · {assumption.id} (
+                  {isPercent(assumption.unit)
+                    ? assumption.unit === "%/month"
+                      ? "% per month"
+                      : "% of revenue"
+                    : assumption.unit}
+                  )
                 </label>
-                <input
-                  id={`draft-${assumption.id}`}
-                  className="btn"
-                  name={assumption.id}
-                  inputMode="decimal"
-                  value={draft[assumption.id]}
-                  onChange={(event) =>
-                    setDraft({ ...draft, [assumption.id]: event.target.value })
-                  }
-                  aria-invalid={!!errors[assumption.id]}
-                  aria-describedby={`help-${assumption.id}`}
-                />
+                <div className="row" style={{ alignItems: "center", gap: "0.375rem" }}>
+                  <input
+                    id={`draft-${assumption.id}`}
+                    className="btn"
+                    style={{ flex: 1, minWidth: 0 }}
+                    name={assumption.id}
+                    inputMode="decimal"
+                    value={draft[assumption.id]}
+                    onChange={(event) =>
+                      setDraft({ ...draft, [assumption.id]: event.target.value })
+                    }
+                    aria-invalid={!!errors[assumption.id]}
+                    aria-describedby={`help-${assumption.id} read-${assumption.id}`}
+                  />
+                  {isPercent(assumption.unit) && (
+                    <span aria-hidden="true" className="sm">%</span>
+                  )}
+                </div>
+                {isPercent(assumption.unit) &&
+                  Number.isFinite(parsePercent(draft[assumption.id] ?? "")) && (
+                    <p id={`read-${assumption.id}`} className="xs" data-testid={`reading-${assumption.id}`}>
+                      Read as{" "}
+                      {formatAssumptionValue({
+                        unit: assumption.unit,
+                        value: parsePercent(draft[assumption.id]),
+                      })}{" "}
+                      · calculated as {parsePercent(draft[assumption.id]) || 0}
+                    </p>
+                  )}
                 <p
                   id={`help-${assumption.id}`}
                   className={`xs ${errors[assumption.id] ? "bad-t" : "mu"}`}
@@ -253,11 +372,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
               className="btn"
               type="button"
               onClick={() => {
-                setDraft(
-                  Object.fromEntries(
-                    ASM_0007_V4.map((a) => [a.id, String(a.value)]),
-                  ),
-                );
+                setDraft(baselineDraft());
                 setErrors({});
               }}
             >
@@ -273,6 +388,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
             inside this workspace; they are not saved across refresh.
           </p>
         </form>
+        </>
       )}
       {feedback && (
         <p role="status" className="call inf">
@@ -286,6 +402,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
             {usd(summary.closing)}
           </div>
           <div className="ks">{run.id}/D-05/24 · local calculation</div>
+          <Link className="xs" href={help("closing")} aria-label={`How closing cash is calculated for ${run.id}`}>
+            How is this calculated?
+          </Link>
         </div>
         <div className="kpi">
           <div className="kl">Runway · full non-negative months</div>
@@ -293,6 +412,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
           <div className="ks">
             24+ means no shortfall within this horizon, not unlimited funding.
           </div>
+          <Link className="xs" href={help("runway")} aria-label={`How runway is calculated for ${run.id}`}>
+            How is this calculated?
+          </Link>
         </div>
         <div className="kpi">
           <div className="kl">C-01 reconciliation</div>
@@ -301,6 +423,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
             Opening cash + sum of net cash flows = closing cash; tolerance USD
             0.50. No forecast-quality or proof claim.
           </div>
+          <Link className="xs" href={help("reconciliation")} aria-label={`How the C-01 reconciliation is checked for ${run.id}`}>
+            How is this checked?
+          </Link>
         </div>
       </div>
       {(view === "scenarios" ||
@@ -308,31 +433,61 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
         view === "builder") && (
         <section className="card col">
           <h2 className="b">Calculated scenarios · same model v1.3</h2>
-          <label className="col sm">
-            Compare with
-            <select
+          <div className="row">
+            <label className="col sm">
+              Compare with
+              <select
+                className="btn"
+                value={compare?.id ?? ""}
+                onChange={(event) => go(run.id, event.target.value)}
+              >
+                {!compare && (
+                  <option value="" disabled>
+                    {comparison} · no longer available
+                  </option>
+                )}
+                {runs.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.id} · {item.scenario}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
               className="btn"
-              value={comparison}
-              onChange={(event) => setComparison(event.target.value)}
+              disabled={!compare || compare.id === run.id}
+              onClick={() => compare && go(compare.id, run.id)}
             >
-              {runs.map((run) => (
-                <option key={run.id} value={run.id}>
-                  {run.id} · {run.scenario}
-                </option>
-              ))}
-            </select>
-          </label>
-          <p className="sm">
-            Closing cash difference ({run.id} minus {compare.id}):{" "}
-            <b>USD {usd(summary.closing - compared.closing)}</b>. These are
-            changed-assumption calculations, not generated forecasts. Model
-            version and horizon match; assumption snapshots may differ.
-          </p>
+              Swap base and comparison
+            </button>
+          </div>
+          {compare ? (
+            <>
+              <ComparisonLine delta={delta!} />
+              <ul className="sm" aria-label="Assumptions that differ between the compared runs">
+                {run.assumptions
+                  .filter((a) => compare.assumptions.find((b) => b.id === a.id)?.value !== a.value)
+                  .map((a) => (
+                    <li key={a.id} data-testid={`differs-${a.id}`}>
+                      {a.id} {a.name}: {formatAssumptionValue(a)} ({run.id}) vs{" "}
+                      {formatAssumptionValue(compare.assumptions.find((b) => b.id === a.id)!)} ({compare.id})
+                    </li>
+                  ))}
+                {run.assumptions.every((a) => compare.assumptions.find((b) => b.id === a.id)?.value === a.value) && (
+                  <li>No assumption differs; both runs use identical inputs.</li>
+                )}
+              </ul>
+            </>
+          ) : (
+            <MissingComparison id={comparison} />
+          )}
           <div
             className="tw"
             role="region"
             tabIndex={0}
             aria-label="24-month cash-flow comparison"
+            id="comparison-table"
           >
             <table className="tbl">
               <caption>
@@ -347,11 +502,11 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
                   <th scope="col">Opex</th>
                   <th scope="col">Net cash flow</th>
                   <th scope="col">Cash · {run.id}</th>
-                  <th scope="col">Cash · {compare.id}</th>
+                  <th scope="col">Cash · {compare?.id ?? "comparison unavailable"}</th>
                 </tr>
               </thead>
               <tbody>
-                {run.periods.map((period, index) => (
+                {compare && run.periods.map((period, index) => (
                   <tr key={period.month} id={`period-${period.month}`}>
                     <th scope="row">{period.label}</th>
                     {[
@@ -379,7 +534,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
         </h2>
         <p className="sm">
           For {explanation.runId}, A-03 is{" "}
-          {(explanation.growth * 100).toFixed(2)}% monthly. Closing cash in Dec
+          {percentText(explanation.growth)}% per month. Closing cash in Dec
           2028 is USD {usd(explanation.closing)} [{explanation.citations[0]}].
           Runway is {explanation.runway} months [{explanation.citations[2]}].{" "}
           {explanation.firstNegative
@@ -402,6 +557,33 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
         </p>
       </section>
       {(view === "reviews" || view === "reports" || view === "governance") && (
+        <section className="card col" aria-labelledby="carried-comparison">
+          <h2 className="b" id="carried-comparison">
+            Comparison carried with this run
+          </h2>
+          {compare ? (
+            <>
+              <ComparisonLine delta={delta!} />
+              <div className="row">
+                <Link className="sm" href={`${href("scenarios")}#comparison-table`}>
+                  Open the period-by-period comparison
+                </Link>
+                {compare.id !== run.id && (
+                  <Link
+                    className="sm"
+                    href={`${VIEW_PATH[view]}?${journeyQuery(compare.id, run.id)}`}
+                  >
+                    Swap base and comparison
+                  </Link>
+                )}
+              </div>
+            </>
+          ) : (
+            <MissingComparison id={comparison} />
+          )}
+        </section>
+      )}
+      {(view === "reviews" || view === "reports" || view === "governance") && (
         <section className="card col">
           <h2 className="b" id="snapshot-inputs">
             Exact input and review packet
@@ -423,11 +605,15 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
                 {run.assumptions.map((a) => (
                   <tr key={a.id}>
                     <th scope="row">
-                      {a.id} · {a.name}
+                      <Link
+                        href={`${href("builder")}#draft-${a.id}`}
+                        aria-label={`${a.id} ${a.name}: open this assumption's source in the builder`}
+                      >
+                        {a.id}
+                      </Link>{" "}
+                      · {a.name}
                     </th>
-                    <td>
-                      {a.value} {a.unit}
-                    </td>
+                    <td>{formatAssumptionValue(a)}</td>
                     <td>
                       {a.source} · {a.owner}; local edits are illustrative
                       overrides
@@ -452,7 +638,9 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
                 <select
                   className="btn"
                   value={decision}
-                  onChange={(event) => setDecisionChoice(event.target.value)}
+                  onChange={(event) =>
+                    setReviewDraft(run.id, { choice: event.target.value, reason })
+                  }
                 >
                   <option value="changes_requested">Request changes</option>
                   <option value="approved_with_conditions">
@@ -473,7 +661,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
                 style={{ height: 100 }}
                 value={reason}
                 onChange={(event) => {
-                  setReason(event.target.value);
+                  setReviewDraft(run.id, { choice: decision, reason: event.target.value });
                   setReasonError(false);
                 }}
               />
@@ -484,7 +672,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
               >
                 {reasonError
                   ? "Add a reason and any remaining conditions."
-                  : "A reason is required for the local decision draft."}
+                  : "A reason is required for the local decision draft. Typed text is kept while you follow an assumption link and come back."}
               </p>
               <button className="btn" type="submit">
                 Keep decision draft in this session
@@ -517,10 +705,60 @@ function SelectedRunJourney({ view, runId = "RUN-2291", modelId = "MDL-0007", so
             labels. No public sharing, permission grant, email, schedule or
             server artifact is created.
           </p>
-          <ReportDownload run={run} decision={decisions[run.id]} />
+          <ReportDownload run={run} compare={compare} decision={decisions[run.id]} />
           <Link className="sm" href="/workspace">Retrieve a separate local API calculation by UUID</Link>
         </section>
       )}
+    </section>
+  );
+}
+
+function ComparisonLine({ delta }: { delta: ReturnType<typeof comparisonSummary> }) {
+  return (
+    <p className="sm" data-testid="comparison-delta">
+      Base <b>{delta.baseRunId}</b> closes Dec 2028 at USD {usd(delta.baseClosing)};
+      comparison <b>{delta.comparisonRunId}</b> closes at USD{" "}
+      {usd(delta.comparisonClosing)}. Signed difference (base minus comparison):{" "}
+      <b data-testid="comparison-signed">USD {signedUsd(delta.closingDifference)}</b>.
+      These are changed-assumption calculations, not generated forecasts. Model
+      version and horizon match; assumption snapshots may differ.
+    </p>
+  );
+}
+function MissingComparison({ id }: { id: string }) {
+  return (
+    <StatePanel title={`Comparison run ${id} is not available`} tone="warning">
+      Local runs exist only in this browser session and are gone after a
+      refresh. No other run was substituted. Choose an available comparison run
+      above.
+    </StatePanel>
+  );
+}
+function AvailableRunChooser({
+  title,
+  explanation,
+  options,
+  hrefFor,
+}: {
+  title: string;
+  explanation: string;
+  options: { id: string; scenario: string; assumptionVersion: string }[];
+  hrefFor: (id: string) => string;
+}) {
+  return (
+    <section className="card col" role="alert" aria-labelledby="run-unavailable" data-testid="run-unavailable">
+      <h2 className="b" id="run-unavailable">{title}</h2>
+      <p className="sm">{explanation}</p>
+      <h3 className="b sm">Available runs</h3>
+      <ul className="col sm">
+        {options.map((option) => (
+          <li key={option.id}>
+            <Link href={hrefFor(option.id)}>
+              Open {option.id} · {option.scenario} · {option.assumptionVersion}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

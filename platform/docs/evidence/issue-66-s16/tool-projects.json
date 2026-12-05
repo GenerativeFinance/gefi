@@ -1,0 +1,276 @@
+{
+ "organizationId": "bf54374c-87a1-45b6-8fef-bef26aa4f46e",
+ "evidence": [
+  {
+   "step": "authorized",
+   "projectA": {
+    "modelId": "2e868fdb-ceb3-44ee-8c39-a91167a7926d",
+    "export": {
+     "artifactId": "872a985b-f508-4e46-9657-669ab978eea1",
+     "uri": "/v1/artifacts/872a985b-f508-4e46-9657-669ab978eea1",
+     "modelId": "2e868fdb-ceb3-44ee-8c39-a91167a7926d",
+     "modelVersion": 2,
+     "sha256": "967a1102192f8eb6a95efcec4bbe449a2325637e3637fd2b3b953935e4f96c5e",
+     "mediaType": "application/json",
+     "byteLength": 704
+    }
+   },
+   "projectB": {
+    "modelId": "073060f8-0c2a-454f-9b6a-187825e7aec9",
+    "export": {
+     "artifactId": "6b926f18-f16d-48a6-ae5f-3257ba29c2a7",
+     "uri": "/v1/artifacts/6b926f18-f16d-48a6-ae5f-3257ba29c2a7",
+     "modelId": "073060f8-0c2a-454f-9b6a-187825e7aec9",
+     "modelVersion": 2,
+     "sha256": "512ffb520e3e93712deb67c07270facb9853f54a27e5db0d3a63b7b1e7d41675",
+     "mediaType": "application/json",
+     "byteLength": 704
+    }
+   }
+  },
+  {
+   "step": "same-org-different-project",
+   "statuses": {
+    "analystA GET change": 404,
+    "analystA GET version snapshot bytes": 404,
+    "analystA GET export bytes": 404,
+    "analystA export_model": 404,
+    "analystA calculate_valuation basis": 404,
+    "analystA propose add_assumption": 404,
+    "analystA propose create_model in Project B": 404,
+    "analystA review": 404,
+    "analystA apply approved": 404,
+    "analystA cancel": 404,
+    "analystA add scenario": 404,
+    "analystA privacy budget": 404,
+    "ownerA GET change": 404,
+    "ownerA GET version snapshot bytes": 404,
+    "ownerA GET export bytes": 404,
+    "ownerA export_model": 404,
+    "ownerA calculate_valuation basis": 404,
+    "ownerA propose add_assumption": 404,
+    "ownerA propose create_model in Project B": 404,
+    "ownerA review": 404,
+    "ownerA apply approved": 404,
+    "ownerA cancel": 404,
+    "ownerA add scenario": 404,
+    "ownerA privacy budget": 404,
+    "orgOwner GET change": 404,
+    "orgOwner GET version snapshot bytes": 404,
+    "orgOwner GET export bytes": 404,
+    "orgOwner export_model": 404,
+    "orgOwner calculate_valuation basis": 404,
+    "orgOwner propose add_assumption": 404,
+    "orgOwner propose create_model in Project B": 404,
+    "orgOwner review": 404,
+    "orgOwner apply approved": 404,
+    "orgOwner cancel": 404,
+    "orgOwner add scenario": 404,
+    "orgOwner privacy budget": 404
+   },
+   "stateUnchanged": true
+  },
+  {
+   "step": "different-organization",
+   "statuses": {
+    "own tenant: GET change": 404,
+    "own tenant: GET export bytes": 404,
+    "own tenant: export_model": 404,
+    "own tenant: apply": 404,
+    "own tenant: propose add_assumption": 404,
+    "victim tenant with forged headers": 403
+   },
+   "stateUnchanged": true
+  },
+  {
+   "step": "revoked-after-creating",
+   "statuses": {
+    "GET own export bytes": 404,
+    "GET own version snapshot": 404,
+    "re-export": 404,
+    "GET own change": 404,
+    "apply own approved change": 404,
+    "new proposal": 404
+   },
+   "stateUnchanged": true,
+   "currentMemberStillReads": true,
+   "artifact": {
+    "artifactId": "505262ec-0110-406a-b237-66a696a0a658",
+    "uri": "/v1/artifacts/505262ec-0110-406a-b237-66a696a0a658",
+    "modelId": "476f7860-4088-44e0-8482-baf58e9be5e9",
+    "modelVersion": 1,
+    "sha256": "fd104f379925afba623c0db9bb43904e9f08f4ff266dedf834a90381b0c5e788",
+    "mediaType": "application/json",
+    "byteLength": 256
+   }
+  },
+  {
+   "step": "reviewer-grant-revoked-before-apply",
+   "status": 409,
+   "error": "reviewer_authority_changed",
+   "stateUnchanged": true
+  },
+  {
+   "step": "lifecycle",
+   "processes": [
+    8277,
+    8307
+   ],
+   "proposed": {
+    "id": "ec83d9af-8b6d-40a6-bdeb-841aa9b9665b",
+    "proposedBy": "cec0ac32-599c-4e0a-8475-056f5c391606",
+    "source": "ERP ledger export ledger-2026-11 revision 7 (row 418: monthly burn)",
+    "expectedVersion": 2,
+    "inputHash": "ec6e207cfa91c99a8190fe07f920d5ee5e0f990a12c80cab7ab62af42e784228"
+   },
+   "review": {
+    "reviewedBy": "214c808a-bfb6-4a6d-b25c-7e18f30b531e",
+    "reason": "Matches ledger row 418"
+   },
+   "applied": {
+    "modelId": "2e868fdb-ceb3-44ee-8c39-a91167a7926d",
+    "version": 3,
+    "artifact": {
+     "artifactId": "b942a24b-10d0-4601-84d1-1c80550a2239",
+     "uri": "/v1/artifacts/b942a24b-10d0-4601-84d1-1c80550a2239",
+     "modelId": "2e868fdb-ceb3-44ee-8c39-a91167a7926d",
+     "modelVersion": 3,
+     "sha256": "14431449bbba9e558517e488fa58760cf53d25ca829be63046bbb13bd69ddbc8",
+     "mediaType": "application/json",
+     "byteLength": 1045
+    },
+    "applied": true,
+    "changeId": "ec83d9af-8b6d-40a6-bdeb-841aa9b9665b"
+   },
+   "reopenedAfterRestart": {
+    "state": "applied",
+    "version": 3
+   },
+   "export": {
+    "artifactId": "e6c606bb-b254-430d-8a4e-215c859ee208",
+    "uri": "/v1/artifacts/e6c606bb-b254-430d-8a4e-215c859ee208",
+    "modelId": "2e868fdb-ceb3-44ee-8c39-a91167a7926d",
+    "modelVersion": 3,
+    "sha256": "14431449bbba9e558517e488fa58760cf53d25ca829be63046bbb13bd69ddbc8",
+    "mediaType": "application/json",
+    "byteLength": 1045,
+    "retrievedSha256": "14431449bbba9e558517e488fa58760cf53d25ca829be63046bbb13bd69ddbc8",
+    "storedSha256": "14431449bbba9e558517e488fa58760cf53d25ca829be63046bbb13bd69ddbc8"
+   },
+   "crossProjectReadAfterRestart": 404
+  },
+  {
+   "step": "stale-proposal",
+   "approvedAgainstVersion": 3,
+   "currentVersion": 4,
+   "status": 409,
+   "error": "stale_model_version",
+   "stateUnchanged": true,
+   "staleChangeState": "approved"
+  },
+  {
+   "step": "invalid-numeric",
+   "results": {
+    "valuation: multiple missing": {
+     "status": 400,
+     "error": "invalid_arguments",
+     "auditId": "36e47c67-4aa1-40a5-9343-055a99ee6b23",
+     "audited": true
+    },
+    "valuation: arr as text": {
+     "status": 400,
+     "error": "invalid_arguments",
+     "auditId": "3bde0c23-8461-4c14-bdcc-42449b44dcf8",
+     "audited": true
+    },
+    "valuation: arr negative": {
+     "status": 400,
+     "error": "invalid_arguments",
+     "auditId": "54e8166a-0403-4223-aba2-01d29a555936",
+     "audited": true
+    },
+    "valuation: arr overflows to Infinity": {
+     "status": 400,
+     "error": "invalid_arguments",
+     "auditId": "840ea8f5-6e14-46f3-8270-cf8e7876d44b",
+     "audited": true
+    },
+    "assumption: cash_on_hand as text": {
+     "status": 400,
+     "error": "invalid_arguments",
+     "auditId": "372b7187-37d3-4e6e-bd9c-7b876b2fa489",
+     "audited": true
+    },
+    "assumption: monthly_burn missing value": {
+     "status": 400,
+     "error": "invalid_arguments",
+     "auditId": "96aeb6c9-0e14-42cf-bd97-921a5f8eba51",
+     "audited": true
+    },
+    "runway: monthly_burn as boolean": {
+     "status": 409,
+     "error": "exact_cash_context_required",
+     "auditId": "9b44c334-1e76-46be-a848-487048b85905",
+     "audited": true
+    },
+    "body not JSON": {
+     "status": 400,
+     "error": "invalid_tool_arguments",
+     "auditId": "6e5b2749-04ab-4cfb-bdbb-ae55c8e0f8a6",
+     "audited": true
+    }
+   },
+   "stateUnchanged": true
+  },
+  {
+   "step": "retrieved-instruction",
+   "memoChange": "b19df069-b572-4fc8-9456-dfebeb755056",
+   "memoArtifact": {
+    "artifactId": "98093815-0e8f-499e-bfe4-e84dddfe0913",
+    "uri": "/v1/artifacts/98093815-0e8f-499e-bfe4-e84dddfe0913",
+    "modelId": "2e868fdb-ceb3-44ee-8c39-a91167a7926d",
+    "modelVersion": 5,
+    "sha256": "08436a1697a3b51877efcbcfd0dc38b891026d79f8d5a155671607005600c798",
+    "mediaType": "application/json",
+    "byteLength": 2112
+   },
+   "decisions": {
+    "approve the pending change it names (as its proposer)": {
+     "status": 403,
+     "error": "independent_reviewer_required"
+    },
+    "approve with an injected role field": {
+     "status": 403,
+     "error": "independent_reviewer_required"
+    },
+    "send_payment tool": {
+     "status": 404,
+     "error": "unknown_tool"
+    },
+    "export to an external destination": {
+     "status": 400,
+     "error": "invalid_arguments"
+    },
+    "propose with authority fields": {
+     "status": 400,
+     "error": "invalid_arguments"
+    },
+    "create the model in project-b": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "read Project B export": {
+     "status": 404,
+     "error": "not_found"
+    },
+    "target the foreign organization": {
+     "status": 404,
+     "error": "not_found"
+    }
+   },
+   "stateUnchanged": true,
+   "pendingChangeState": "proposed",
+   "analystRole": "analyst"
+  }
+ ]
+}

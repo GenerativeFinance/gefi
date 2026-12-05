@@ -95,6 +95,7 @@ describe("hardware evidence cannot be minted from hashes or labels", () => {
     expect(result.simulation).toBe(true);
     expect(result.assurance).toEqual({
       protocol: "simulated",
+      numericalVerification: "not_run",
       differentialPrivacy: "unavailable",
       hardwareAttestation: "unavailable",
       financialEvaluation: "not_evaluated",
