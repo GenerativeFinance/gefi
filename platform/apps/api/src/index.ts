@@ -17,7 +17,7 @@ import { cors } from "hono/cors";
 import { randomUUID } from "node:crypto";
 import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
-import { runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
+import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
 import { memoryRepository, type Repository, type MemoryStore } from "@gefi/db";
 import {
   canSpend,
@@ -247,7 +247,13 @@ export function createApp(
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
     if (!store.scenarios.some(s => s.id === parsed.data.scenarioId && s.modelId === modelId)) return c.json({ error: "not_found" }, 404);
     const warnings = validateModelAssumptions(parsed.data);
-    const result = runRunwayCalculation(parsed.data);
+    let result;
+    try {
+      result = runRunwayCalculation(parsed.data);
+    } catch (error) {
+      if (!(error instanceof CalculationInputError)) throw error;
+      return c.json({ error: "calculation_input_invalid", code: error.code, key: error.key }, 400);
+    }
     result.warnings = [...warnings, ...result.warnings];
     store.calculations.push({
       id: result.calculationId,
