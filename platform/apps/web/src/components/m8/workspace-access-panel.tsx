@@ -115,7 +115,7 @@ export function WorkspaceAccessPanel() {
         : state.access.projectIds.length === 0
           ? "This session has no authorized projects."
           : state.selection
-            ? `Active project ${state.selection.projectId}.`
+            ? `Active project ${state.selection.projectId}. The server granted it in this check; the choice is kept in this tab only and is not saved.`
             : "Choose an authorized project.";
 
   return (
