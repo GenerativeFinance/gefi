@@ -80,3 +80,19 @@ test("checks on the selected run: only the browser reconciliation runs; a change
   assert.match(local.summary, /You changed assumptions/);
   assert.equal(local.rows[0].state, "failed");
 });
+
+test("#450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope", () => {
+  const [m49, m50] = built.supplemental;
+  assert.equal(m49.experimentId, "GF-M49-FA");
+  assert.equal(m49.status, "failed");
+  assert.deepEqual(m49.criteria.filter((c) => c.status !== "passed").map((c) => c.id), ["cash-gap-accuracy"]);
+  assert.ok(m49.criteria.find((c) => c.id === "cash-gap-accuracy").interval.lower > 0);
+  assert.deepEqual(m49.producer, { module: "gefi_quant.working_capital", version: "working-capital-1.0.0" });
+  assert.match(m49.scope, /synthetic invoice population/);
+  assert.deepEqual(m49.attempts.map((a) => [a.stage, a.attempt, a.status]), [["development", 1, "failed"], ["final", 1, "failed"]]);
+  assert.equal(m50.experimentId, "GF-M50-SC");
+  assert.equal(m50.status, "passed");
+  assert.deepEqual(m50.producer, { module: "gefi_quant.securitization", version: "securitization-1.1.0" });
+  assert.match(m50.scope, /^The study makes no claim about credit risk/);
+  assert.deepEqual(m50.attempts.map((a) => a.status), ["incomplete", "incomplete", "failed", "failed", "passed", "passed"]);
+});
