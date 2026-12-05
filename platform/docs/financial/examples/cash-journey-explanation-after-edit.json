@@ -1,0 +1,91 @@
+{
+  "runId": "084fbfe3-2cab-4384-be60-33fdebef928f",
+  "projectId": "portfolio",
+  "modelId": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+  "scenarioId": "b6b6b6b6-b6b6-4b6b-8b6b-b6b6b6b6b6b6",
+  "modelVersion": 2,
+  "manifestId": "ba15beb78fec63ba4a6f82e634337623036c67b9d0f8327fb780bbba81f6f4a0",
+  "source": {
+    "receiptId": "1552dfba-4102-4f50-81b2-eb766885b54c",
+    "artifact": {
+      "sha256": "2d197a38d8bfe94893201f24522167684120e4f11b6aa22e908eece836e4cb6c",
+      "bytes": 3543,
+      "mediaType": "application/json",
+      "uri": "/v1/financial/cash-runs/084fbfe3-2cab-4384-be60-33fdebef928f/artifact"
+    }
+  },
+  "explanation": {
+    "kind": "first_threshold_shortfall",
+    "status": "observed",
+    "period": {
+      "index": 4,
+      "number": 5,
+      "startDate": "2026-05-01",
+      "endExclusive": "2026-06-01"
+    },
+    "citations": [
+      {
+        "claim": "threshold",
+        "pointer": "/input/thresholdMinor",
+        "value": "250000"
+      },
+      {
+        "claim": "producer_threshold_crossing",
+        "pointer": "/result/thresholdCrossing",
+        "value": {
+          "status": "observed",
+          "date": "2026-05-31",
+          "pointIndex": 8
+        }
+      },
+      {
+        "claim": "first_shortfall_point",
+        "pointer": "/result/points/8",
+        "value": {
+          "date": "2026-05-31",
+          "kind": "posting",
+          "closingMinor": "83889"
+        }
+      },
+      {
+        "claim": "last_point_at_or_above_threshold",
+        "pointer": "/result/points/7",
+        "value": {
+          "date": "2026-05-30",
+          "closingMinor": "333889"
+        }
+      },
+      {
+        "claim": "period_containing_shortfall",
+        "pointer": "/result/periods/4",
+        "value": {
+          "startDate": "2026-05-01",
+          "endExclusive": "2026-06-01",
+          "closingMinor": "83889"
+        }
+      }
+    ],
+    "statement": "Cash first falls below the 2500.00 USD threshold on 2026-05-31, closing at 838.89 USD, after 3338.89 USD on 2026-05-30. This is in period 5 (2026-05-01 to 2026-06-01, exclusive), which closes at 838.89 USD."
+  },
+  "method": "deterministic_template_over_receipt_bytes",
+  "verification": "Fetch source.artifact.uri, check X-Content-SHA256 equals source.artifact.sha256, then resolve each citation pointer (RFC 6901) in those bytes.",
+  "revision": {
+    "status": "current",
+    "used": {
+      "modelVersion": 2,
+      "snapshotDigest": "736f55a11bd66398c42ccc14bc7cba0821a6a19ce97cc62144234decd996130b",
+      "snapshotArtifactId": "ce1aeb4d-dc53-480a-86cc-2459baa4b4e8",
+      "inputDigest": "dee7b3fb7532a7c607277a8e1a8e252d6d85d3eb7ab83593cc65881b30efab98"
+    },
+    "current": {
+      "modelVersion": 2,
+      "snapshotDigest": "736f55a11bd66398c42ccc14bc7cba0821a6a19ce97cc62144234decd996130b",
+      "snapshotArtifactId": "ce1aeb4d-dc53-480a-86cc-2459baa4b4e8"
+    },
+    "changedAssumptions": [],
+    "recalculation": null
+  },
+  "limitations": [
+    "Explains this run's reported series only; it is not a forecast, advice or an assessment of the inputs."
+  ]
+}
