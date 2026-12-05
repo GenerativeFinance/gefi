@@ -392,6 +392,9 @@ export const getRunEvidenceHandler: Handler = async (rc) => {
   const access = await authorizeRun(rc, rc.params["runId"]);
   if (!access.ok) return access.response;
   const evidence = await retrieveRun({ db: rc.env.DB }, access.runId);
+  if (!evidence.inputShaMatches || !evidence.outputShaMatches) {
+    return Response.json({ ok: false, error: "stored_evidence_digest_mismatch" }, { status: 503 });
+  }
   const attempts = await listReplayAttempts({ db: rc.env.DB }, access.runId);
   return Response.json({ ok: true, ...evidence, attempts });
 };
@@ -411,13 +414,16 @@ export const replayRunHandler: Handler = async (rc) => {
   let mode: ReplayMode = "exact_replay";
   const text = await rc.request.text();
   if (text.trim()) {
-    let body: { mode?: unknown };
+    let body: unknown;
     try {
-      body = JSON.parse(text) as { mode?: unknown };
+      body = JSON.parse(text) as unknown;
     } catch {
       return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
     }
-    if (body.mode !== undefined) {
+    if (body === null || typeof body !== "object" || Array.isArray(body)) {
+      return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
+    }
+    if ("mode" in body && body.mode !== undefined) {
       if (body.mode !== "exact_replay" && body.mode !== "approximate_rerun") {
         return Response.json({ ok: false, error: "invalid_mode", allowed: ["exact_replay", "approximate_rerun"] }, { status: 400 });
       }

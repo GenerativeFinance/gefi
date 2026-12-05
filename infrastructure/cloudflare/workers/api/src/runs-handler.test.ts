@@ -17,6 +17,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { getRunEvidenceHandler, replayRunHandler, runModelHandler } from "./handlers/marketplace/runs.js";
+import { canonicaliseRequest } from "@gefi/model-gateway";
 import { seedTierEntitlements, setApiKeyQuota } from "@gefi/billing";
 import { tierOrThrow } from "@gefi/billing";
 import type { RouteContext } from "./router.js";
@@ -61,6 +62,10 @@ function memDb() {
         }
         if (/SELECT model_id, version_id FROM model_runs WHERE id = \? AND tenant_id = \?/.test(sql)) {
           const r = runs.find(row => row.id === bindings[0] && row.tenant_id === bindings[1]);
+          return (r ? { ...r } : null) as T | null;
+        }
+        if (/SELECT \* FROM model_runs WHERE id = \?/.test(sql)) {
+          const r = runs.find(row => row.id === bindings[0]);
           return (r ? { ...r } : null) as T | null;
         }
         return null;
@@ -347,5 +352,23 @@ describe("ordinary gateway replay source rights", () => {
     }
     expect(store.ent.size).toBe(0);
     expect(store.runs).toHaveLength(1);
+  });
+
+  it("returns verified historical bytes and withholds an artifact whose digest changed", async () => {
+    const store = originalRun();
+    const input = canonicaliseRequest({ prompt: "Fixture input", region: "us" });
+    const sha256 = async (text: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
+      new TextEncoder().encode(text))), byte => byte.toString(16).padStart(2, "0")).join("");
+    const row = store.runs[0]!;
+    Object.assign(row, {
+      provider: "deterministic", model_string: "deterministic", created_at: 1,
+      input_json: input, input_sha: await sha256(input), output_json: '{"text":"original"}', output_sha: await sha256("original"),
+    });
+    const request = () => getRunEvidenceHandler(ctx(store, { tenant_id: "tenant-B" }));
+    expect(await (await request()).json()).toMatchObject({ executed: false, output: "original", outputShaMatches: true });
+    row.output_json = '{"text":"substituted"}';
+    const rejected = await request();
+    expect(rejected.status).toBe(503);
+    expect(await rejected.json()).toEqual({ ok: false, error: "stored_evidence_digest_mismatch" });
   });
 });
