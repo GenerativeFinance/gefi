@@ -36,7 +36,7 @@ const tables = {
   roundManifests: "round_manifests", roundRoster: "round_roster", clientUpdates: "client_updates",
   updateCommitments: "update_commitments", aggregationCommitments: "aggregation_commitments",
   privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
-  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes", protectedPrivacyScopes:"protected_privacy_scopes", modelPrivacyPolicies:"model_privacy_policies", privacyReleases:"privacy_releases", privacyReleaseEvents:"privacy_release_events", verifierAdmissions:"verifier_admissions", numericVerifications:"numeric_verifications", verifierRevocations:"verifier_revocations", billingProducts:"billing_products", billingOperations:"billing_operations", billingSubscriptions:"billing_subscriptions", billingEvents:"billing_events", billingLedger:"billing_ledger", governanceReviews:"governance_reviews", governanceEvents:"governance_events", releaseAuthorizations:"release_authorizations", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
+  proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", toolChanges: "tool_changes", protectedPrivacyScopes:"protected_privacy_scopes", modelPrivacyPolicies:"model_privacy_policies", privacyReleases:"privacy_releases", privacyReleaseEvents:"privacy_release_events", verifierAdmissions:"verifier_admissions", numericVerifications:"numeric_verifications", verifierRevocations:"verifier_revocations", billingProducts:"billing_products", billingOperations:"billing_operations", billingSubscriptions:"billing_subscriptions", billingEvents:"billing_events", billingObservations:"billing_observations", billingLedger:"billing_ledger", governanceReviews:"governance_reviews", governanceEvents:"governance_events", releaseAuthorizations:"release_authorizations", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
   runManifests: "domain_run_manifests", runAttempts: "domain_run_attempts", runOutputs: "domain_run_outputs",
   experimentPlans: "domain_experiment_plans", experimentResults: "domain_experiment_results",
   registryModelVersions: "domain_model_versions",
@@ -55,7 +55,7 @@ type Key = keyof typeof tables;
 const projectAuthority = new Set<Key>(["domainProjects", "projectGrants", "datasetProviderGrants", "cashPolicies"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
-const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts"]);
+const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 
 export function postgresRepository(connectionString: string): Repository {
@@ -98,7 +98,7 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              if (appendOnly.has(key)) throw new Error("transport_dispatch_append_only");
+              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : "transport_dispatch_append_only");
               if (key === "roundOperations" || key === "billingOperations" || key === "durableJobs" || key === "protectedPrivacyScopes") {
                 const previous = JSON.parse(old.get(row.id)!) as { revision: number };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId} and revision = ${previous.revision} returning id`;

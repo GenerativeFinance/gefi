@@ -147,6 +147,7 @@ export type MemoryStore = {
   billingOperations: BillingOperation[];
   billingSubscriptions: BillingSubscription[];
   billingEvents: BillingEvent[];
+  billingObservations: BillingObservation[];
   billingLedger: BillingLedger[];
   governanceReviews: GovernanceReview[];
   governanceEvents: GovernanceEvent[];
@@ -216,6 +217,7 @@ export function createMemoryStore(): MemoryStore {
     billingOperations: [],
     billingSubscriptions: [],
     billingEvents: [],
+    billingObservations: [],
     billingLedger: [],
     governanceReviews: [],
     governanceEvents: [],
@@ -286,7 +288,9 @@ export type ReleaseAuthorization={id:string;organizationId:string;reviewId:strin
 export type BillingProduct={id:string;organizationId:string;modelId:string|null;kind:string;tier:string;priceId:string;providerProductId:string;currency:string;unitAmount:number;active:boolean;createdAt:Date};
 export type BillingOperation={id:string;organizationId:string;productId:string;idempotencyKey:string;inputHash:string;snapshot:Record<string,unknown>;state:string;revision:number;leaseToken:string|null;leaseUntil:Date|null;sessionId:string|null;result:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
 export type BillingSubscription={id:string;organizationId:string;operationId:string;providerId:string;state:string;sequence:number;paid:boolean;held:boolean;validUntil:Date;createdAt:Date;updatedAt:Date};
-export type BillingEvent={id:string;organizationId:string;operationId:string;providerEventId:string;bodyHash:string;state:string;reason:string;receipt:Record<string,unknown>|null;createdAt:Date;updatedAt:Date};
+export type BillingEvent={id:string;organizationId:string;operationId:string;providerEventId:string;bodyHash:string;state:string;reason:string;receipt:Record<string,unknown>|null;attempts:number;nextAttemptAt:Date|null;createdAt:Date;updatedAt:Date};
+/** One independent provider read and the entitlement decision taken from it. Append-only. */
+export type BillingObservation={id:string;organizationId:string;operationId:string;eventId:string;revision:number;accountId:string;mode:string;sessionId:string;subscriptionId:string;objects:Record<string,unknown>;observation:Record<string,unknown>;observationHash:string;evidence:Record<string,unknown>;comparedTo:string|null;comparison:string;decision:string;reason:string;effective:boolean;entitlement:Record<string,unknown>;observedAt:Date;createdAt:Date};
 export type BillingLedger={id:string;organizationId:string;operationId:string;subscriptionId:string;kind:string;providerReference:string;invoiceReference:string|null;amount:number;currency:string;units:number;createdAt:Date};
 
 export type VerifierAdmission={id:string;organizationId:string;roundId:string;modelId:string;subject:string;applicationHash:string;request:Record<string,unknown>;expiresAt:Date;createdAt:Date};
