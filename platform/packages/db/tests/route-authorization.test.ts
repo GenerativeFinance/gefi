@@ -29,7 +29,7 @@ const TENANT = [
   "POST /v1/billing/reconcile", "GET /v1/billing/operations/:operationId/receipts",
   "POST /v1/governance/reviews", "GET /v1/governance/reviews/:id", "GET /v1/governance/reviews/:id/artifacts/:artifactId",
   "POST /v1/governance/reviews/:id/decisions", "POST /v1/governance/reviews/:id/findings",
-  "POST /v1/governance/reviews/:id/remediation", "POST /v1/governance/releases",
+  "POST /v1/governance/reviews/:id/remediation", "POST /v1/governance/releases", "POST /v1/governance/releases/:id/executions",
   "POST /v1/financial/cash-runs", "POST /v1/ai/tools/project_cash", "GET /v1/financial/cash-runs",
   "GET /v1/financial/cash-projects", "GET /v1/financial/cash-projects/:id/contexts", "GET /v1/financial/cash-runs/:id",
   "POST /v1/financial/cash-runs/:id/reviews", "GET /v1/financial/cash-runs/:id/reviews",
