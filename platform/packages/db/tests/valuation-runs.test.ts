@@ -9,8 +9,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createApp } from "../../../apps/api/src/index.js";
+import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
+import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
@@ -84,6 +86,7 @@ describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
       const bundleDirectory = process.env.TEST_VALUATION_BUNDLES_DIR;
       if (!bundleDirectory) throw new Error("TEST_VALUATION_BUNDLES_DIR required");
       const bytes = readFileSync(join(bundleDirectory, `${item.experiment}.json`));
+      const bundle = JSON.parse(bytes.toString("utf8"));
       const adoption = await app.request(`/v1/projects/${project}/model-evidence/admission-bundles`, {
         method: "POST", headers: { ...headers, "X-Content-SHA256": digest(bytes) }, body: new Uint8Array(bytes),
       });
@@ -114,6 +117,12 @@ describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
       const run = (key: string, value = request, target = app, useHeaders = headers) => target.request(`${base}/runs`, {
         method: "POST", headers: { ...useHeaders, "Idempotency-Key": key }, body: JSON.stringify(value),
       });
+      const attemptsBefore = await sql`select count(*)::int as total from domain_run_attempts where organization_id=${org}`;
+      const unavailable = await run(`${item.experiment}-unavailable`, request, unconfigured);
+      expect(unavailable.status).toBe(503);
+      expect(await unavailable.json()).toEqual({ error: "valuation_runtime_unavailable" });
+      expect((await run(`${item.experiment}-invalid-request`, { ...request, modelVersion: 0 })).status).toBe(400);
+      expect(await sql`select count(*)::int as total from domain_run_attempts where organization_id=${org}`).toEqual(attemptsBefore);
       const replies = await Promise.all([run(item.experiment), run(item.experiment, request, second)]);
       expect(replies.map(response => response.status).sort()).toEqual([200, 201]);
       const [first, repeat] = await Promise.all(replies.map(response => response.json()));
@@ -149,6 +158,26 @@ describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
         writeFileSync(join(examples, `${item.experiment}-response.json`), JSON.stringify({ runId: first.runId,
           manifest: first.manifest, attempt: first.attempt, result: first.result, receipt: first.receipt, artifact: first.artifact }, null, 2) + "\n");
       }
+      const principal = { organizationId: org, subject };
+      const services = { resolveGrants: resolveProjectGrants, checkBindings: () => true,
+        readPermittedArtifact: async () => { throw new Error("unexpected artifact fetch for a failed experiment"); } };
+      const retryId = `${item.experiment}-failed-retry`;
+      const stamp = new Date().toISOString();
+      await createRunManifestRepository(repo, principal, services).attempt({
+        id: retryId, runId: bundle.result.wire.runId, manifestId: admitted.manifestId, parentAttemptId: admitted.attemptId, createdAt: stamp,
+      });
+      await createExperimentEvidenceRepository(repo, principal, services).ingest({ ...bundle.result, scope,
+        id: `${retryId}-result`, manifestId: admitted.manifestId, attemptId: retryId, parentAttemptId: admitted.attemptId,
+        wire: { ...bundle.result.wire, status: "failed" }, artifacts: [], processExitCode: 1,
+        states: { ...bundle.result.states, computation: "failed" }, startedAt: stamp, completedAt: stamp,
+      });
+      const superseded = await second.request(base, { headers });
+      expect(await superseded.json()).toMatchObject({
+        execution: { status: "blocked", reason: "valuation_activation_unavailable" },
+        activations: expect.arrayContaining([expect.objectContaining({ activationId: active.activationId, reason: "superseded_by_later_attempt" })]),
+      });
+      expect((await run(`${item.experiment}-superseded`, request, second)).status).toBe(409);
+      expect((await second.request(first.artifact.uri, { headers })).status).toBe(200);
       const revoked = await app.request(`${base}/activations/${active.activationId}/revocations`, {
         method: "POST", headers: { ...headers, "Idempotency-Key": item.experiment + "-revoke" }, body: '{"reason":"Fixture review expired"}',
       });
