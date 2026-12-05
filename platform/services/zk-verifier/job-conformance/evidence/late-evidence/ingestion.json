@@ -1,0 +1,109 @@
+{
+  "window": {
+    "capacity": 64,
+    "evicted": 13,
+    "firstRetainedSequence": 13,
+    "nextSequence": 77
+  },
+  "snapshotSizes": {
+    "afterFirstProof": 2,
+    "afterEviction": 64,
+    "afterShutdown": 64
+  },
+  "deliveries": {
+    "first": 2,
+    "secondAccepted": 64,
+    "secondDuplicates": 2,
+    "finalBeforeRecoveryAccepted": 4,
+    "finalBeforeRecoveryDuplicates": 66,
+    "lateShutdownAccepted": 1
+  },
+  "legacyCollisionsRefused": 2,
+  "storedForOriginalAttempt": {
+    "attemptId": "attempt-1",
+    "fence": 1,
+    "workerSubject": "github|1072",
+    "records": 71,
+    "sequences": {
+      "first": 0,
+      "last": 76,
+      "lostBetweenSnapshots": 6
+    }
+  },
+  "retryAttempt": {
+    "attemptId": "attempt-2",
+    "fence": 3,
+    "records": 0
+  },
+  "killedWorkerExit": {
+    "pid": 16187,
+    "observationSequence": 72,
+    "reaped": true,
+    "cleanupComplete": true,
+    "storedBeforeRecovery": true,
+    "recoveryWithoutStopCallback": "refused_worker_stop_unconfirmed"
+  },
+  "lateShutdown": {
+    "observationSequence": 76,
+    "reaped": true,
+    "deliveredAfterRecovery": true
+  },
+  "summary": {
+    "processes": {
+      "16187:fzknum_context_8ceb681b5e5c0d18e6a5488e8d1f9c29": {
+        "residentLifetimeUserCpuSeconds": 4.452815,
+        "residentLifetimeSystemCpuSeconds": 0.016005
+      },
+      "16188:fzknum_context_3512b701b59452a2f1136c108ec7a1fd": {
+        "residentLifetimeUserCpuSeconds": 2.43604,
+        "residentLifetimeSystemCpuSeconds": 0.011989
+      }
+    },
+    "peakObservedRssBytes": 23941120,
+    "perAttemptCpuSeconds": null,
+    "costMicros": null,
+    "gpuUsage": null
+  },
+  "lateEvidence": {
+    "execution": {
+      "attemptId": "late-attempt-1",
+      "fence": 1,
+      "workerSubject": "github|1073"
+    },
+    "leaseExpiredBeforeDelivery": true,
+    "delivered": {
+      "reversedAccepted": 71,
+      "replayDuplicates": 24
+    },
+    "tablesCompared": 64,
+    "tablesChangedByRecording": [],
+    "afterRecording": {
+      "waitingJobReserve": "capacity_reserved",
+      "completion": "stale_worker_lease",
+      "recoveryWithoutStopCallback": "worker_stop_unconfirmed",
+      "supervisorShutdownStored": 76,
+      "reapedExitsStored": 2
+    },
+    "ordering": {
+      "first": 0,
+      "last": 76,
+      "stored": 71,
+      "gaps": [
+        [
+          2,
+          7
+        ]
+      ],
+      "gapsNeverDelivered": true
+    },
+    "unavailableCounts": {
+      "observedProcessPeakRssBytes": 4,
+      "wait4ResidentLifetimePeakRssBytes": 69,
+      "residentLifetimeUserCpuSeconds": 69,
+      "residentLifetimeSystemCpuSeconds": 69,
+      "nativeOperationWallSeconds": 3
+    },
+    "recoveredAfterStopCallback": true,
+    "capacityReleasedOnlyAfterRecovery": true
+  }
+}

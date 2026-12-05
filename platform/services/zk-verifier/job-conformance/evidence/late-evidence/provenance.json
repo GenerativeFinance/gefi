@@ -1,0 +1,26 @@
+{
+  "sourceRevision": "d3c885c",
+  "sourceBranch": "claude/adoring-planck-452n5r-late-evidence",
+  "command": "platform/scripts/test-native-observations.sh",
+  "results": {
+    "ringUnitTests": 1,
+    "nativeLinuxTests": 1,
+    "postgresCases": {
+      "collected": 2,
+      "passed": 2,
+      "skipped": 0
+    },
+    "wallSeconds": 20
+  },
+  "environment": {
+    "postgres": "16.15 (local cluster)",
+    "rust": "1.91.1 toolchain per repository",
+    "topology": "One Linux host; real native worker processes under the supervisor"
+  },
+  "files": {
+    "execution.txt": "6d5e053d7cc0bec281867ed89c09982c378191abb46a4983f88bb1982f43b184",
+    "ingestion.json": "edb2754adb455a88fd8e440be6105a9f85b605f36f7d337f81fd087555f2737d",
+    "native-observation-snapshots.json": "93352fc84701580c9dbd946a5d0038693922fc760f0bf2bc6967bc7e8f2d5e8e",
+    "postgres-native-observations.json": "3a0bd2c7bfbfa93042eb522fa9b4510553d745b246d703f79eac36084c10eee6"
+  }
+}

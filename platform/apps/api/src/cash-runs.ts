@@ -5,7 +5,7 @@ import { authorize, bytesDigest, canonical, Digest, digest, Id, type Admission, 
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { Attempt, buildManifest, DatasetBinding, OutputReceipt, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { ModelVersion } from "@gefi/schemas/domain/models";
-import { admitCashFlowArtifactV1, CashInputV1 } from "@gefi/schemas/financial-cash-v1";
+import { admitCashFlowArtifactV1, CashFlowArtifactV1, CashInputV1 } from "@gefi/schemas/financial-cash-v1";
 import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import type { CashProducer } from "./cash-producer.js";
@@ -13,6 +13,7 @@ import { scopedDomainId, type DomainGrants } from "./domain-access.js";
 import { boundModelEvidence } from "./registry-model-versions.js";
 import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { cashReviewMethods } from "./cash-reviews.js";
+import { assumptionChanges, firstShortfall } from "./cash-explanations.js";
 
 const Identity = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(), scenarioId: z.uuid(), projectId: Id,
@@ -102,6 +103,45 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
     return { policy, version, snapshotDigest: snapshot.sha256 };
   }
 
+  /** A model version's snapshot bytes, verified against the version's content hash; undefined when unavailable. */
+  function snapshotOf(state: MemoryStore, modelId: string, version: number) {
+    const row = state.modelVersions.find(candidate => candidate.modelId === modelId && candidate.version === version);
+    const artifact = row && state.artifacts.find(candidate => candidate.modelId === modelId && candidate.modelVersion === version &&
+      candidate.kind === "version_snapshot" && row.artifactUri === `/v1/artifacts/${candidate.id}`);
+    if (!row || !artifact || artifact.sha256 !== row.contentHash || sha256(artifact.content) !== artifact.sha256) return;
+    return { artifactId: artifact.id, sha256: artifact.sha256, content: artifact.content };
+  }
+
+  /**
+   * Which model input revision a run used, and whether the model has since changed. A stale run is never rewritten:
+   * its manifest, receipt, bytes and reviewed exports stay exactly as recorded. The response names the scenario's
+   * assumptions that changed and the revision that needs a new calculation, or the newest run that already covers it.
+   */
+  async function revisionOf(state: MemoryStore, row: CashRunRow, parameters: { modelVersion: number; modelSnapshotDigest: string; inputDigest: string }) {
+    const model = state.models.find(candidate => candidate.id === row.modelId && candidate.organizationId === tenant);
+    const usedSnapshot = snapshotOf(state, row.modelId, parameters.modelVersion);
+    const used = { modelVersion: parameters.modelVersion, snapshotDigest: parameters.modelSnapshotDigest,
+      snapshotArtifactId: usedSnapshot?.sha256 === parameters.modelSnapshotDigest ? usedSnapshot.artifactId : null, inputDigest: parameters.inputDigest };
+    const currentSnapshot = model && snapshotOf(state, row.modelId, model.version);
+    const current = { modelVersion: model?.version ?? null, snapshotDigest: model?.contentHash ?? null,
+      snapshotArtifactId: currentSnapshot && currentSnapshot.sha256 === model?.contentHash ? currentSnapshot.artifactId : null };
+    if (current.modelVersion === used.modelVersion && current.snapshotDigest === used.snapshotDigest) {
+      return { status: "current" as const, used, current, changedAssumptions: [], recalculation: null };
+    }
+    const changedAssumptions = usedSnapshot && currentSnapshot && used.snapshotArtifactId && current.snapshotArtifactId
+      ? assumptionChanges(usedSnapshot.content, currentSnapshot.content, row.scenarioId) : null;
+    let covering: string | null = null;
+    for (const candidate of state.cashRuns) {
+      if (candidate.projectId !== row.projectId || candidate.modelId !== row.modelId || candidate.scenarioId !== row.scenarioId) continue;
+      const manifest = state.runManifests.find(record => record.id === candidate.manifestId)?.manifest as { body?: { parameters?: { modelVersion?: unknown; modelSnapshotDigest?: unknown } } } | undefined;
+      const result = state.experimentResults.find(record => record.id === candidate.resultId)?.result as { wire?: { status?: unknown } } | undefined;
+      if (manifest?.body?.parameters?.modelVersion === current.modelVersion && manifest.body.parameters.modelSnapshotDigest === current.snapshotDigest &&
+        result?.wire?.status === "passed") covering = candidate.id;
+    }
+    return { status: "stale" as const, used, current, changedAssumptions,
+      recalculation: { required: covering === null, modelVersion: current.modelVersion, snapshotDigest: current.snapshotDigest, runId: covering } };
+  }
+
   async function readRecord(state: MemoryStore, actor: Principal, access: Admission, row: CashRunRow) {
     const scope = { tenantId: tenant, projectId: row.projectId };
     allowed(access, scope, "runs:read", "evidence:read", "models:read");
@@ -125,6 +165,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       runId: row.id, input, manifest, attempt, receipt, evidenceId: result.id, wire: result.wire, assurance: result.states,
       artifact: receipt ? { ...receipt.artifact, uri: `/v1/financial/cash-runs/${row.id}/artifact` } : null,
       limitations: result.limitations,
+      revision: await revisionOf(state, row, parameters as { modelVersion: number; modelSnapshotDigest: string; inputDigest: string }),
     };
   }
 
@@ -283,6 +324,30 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       return tx(principal, (state, actor, accessFor) => {
         const row = find(state, id);
         return readRecord(state, actor, accessFor(row.projectId), row);
+      });
+    },
+    /** A grounded statement about the first threshold shortfall of one exact run, cited into its receipt bytes. */
+    explainFirstShortfall(principal: Principal, id: string) {
+      return tx(principal, async (state, actor, accessFor) => {
+        const row = find(state, id);
+        const record = await readRecord(state, actor, accessFor(row.projectId), row);
+        if (!record.receipt || record.wire.status !== "passed") throw new AccessError(404, "cash_output_unavailable");
+        const bytes = bytesOf(state, row, record.receipt);
+        const artifact = CashFlowArtifactV1.parse(JSON.parse(bytes.content));
+        if (artifact.runId !== row.id || artifact.manifestId !== record.manifest.manifestId || artifact.attemptId !== record.attempt.id ||
+          canonical(artifact.scope) !== canonical({ tenantId: tenant, projectId: row.projectId })) throw new Error("cash_artifact_integrity_failed");
+        return {
+          runId: row.id, projectId: row.projectId, modelId: row.modelId, scenarioId: row.scenarioId,
+          modelVersion: record.input.modelVersion, manifestId: record.manifest.manifestId,
+          source: { receiptId: record.receipt.id, artifact: { sha256: bytes.sha256, bytes: record.receipt.artifact.bytes,
+            mediaType: record.receipt.artifact.mediaType, uri: `/v1/financial/cash-runs/${row.id}/artifact` } },
+          explanation: firstShortfall(artifact),
+          method: "deterministic_template_over_receipt_bytes",
+          verification: "Fetch source.artifact.uri, check X-Content-SHA256 equals source.artifact.sha256, then resolve each citation pointer (RFC 6901) in those bytes.",
+          revision: record.revision,
+          limitations: ["Explains this run's reported series only; it is not a forecast, advice or an assessment of the inputs.",
+            ...(record.revision.status === "stale" ? ["The model's assumptions changed after this run; see revision."] : [])],
+        };
       });
     },
     readArtifact(principal: Principal, id: string) {

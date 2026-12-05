@@ -1,0 +1,68 @@
+{
+  "runId": "b6fc48cd-3585-4236-87f2-28250ee70ec2",
+  "projectId": "portfolio",
+  "modelId": "b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1",
+  "scenarioId": "b6b6b6b6-b6b6-4b6b-8b6b-b6b6b6b6b6b6",
+  "modelVersion": 1,
+  "manifestId": "9525c19598f3f1179b17c7117667d5a8e272b1dfe7dcce715b4dc3df46cafac2",
+  "source": {
+    "receiptId": "6defb6fb-f368-4873-a82a-fd2183827669",
+    "artifact": {
+      "sha256": "ada7e032afc408c61396545fad92ef49f2b6c60868173df40e46193e25082d92",
+      "bytes": 3541,
+      "mediaType": "application/json",
+      "uri": "/v1/financial/cash-runs/b6fc48cd-3585-4236-87f2-28250ee70ec2/artifact"
+    }
+  },
+  "explanation": {
+    "kind": "first_threshold_shortfall",
+    "status": "not_reached",
+    "period": null,
+    "citations": [
+      {
+        "claim": "threshold",
+        "pointer": "/input/thresholdMinor",
+        "value": "250000"
+      },
+      {
+        "claim": "producer_threshold_crossing",
+        "pointer": "/result/thresholdCrossing",
+        "value": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        }
+      },
+      {
+        "claim": "lowest_closing_point",
+        "pointer": "/result/points/9",
+        "value": {
+          "date": "2026-06-30",
+          "closingMinor": "507195"
+        }
+      }
+    ],
+    "statement": "Closing cash stays at or above the 2500.00 USD threshold through 2026-07-01 (exclusive). The lowest reported closing balance is 5071.95 USD on 2026-06-30."
+  },
+  "method": "deterministic_template_over_receipt_bytes",
+  "verification": "Fetch source.artifact.uri, check X-Content-SHA256 equals source.artifact.sha256, then resolve each citation pointer (RFC 6901) in those bytes.",
+  "revision": {
+    "status": "current",
+    "used": {
+      "modelVersion": 1,
+      "snapshotDigest": "e8fca2e5498ec9a41e86633e685d38cdcc743a24e2ff5bf787d2918e36dc0499",
+      "snapshotArtifactId": "b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3",
+      "inputDigest": "9c696ec35c1e493f564e6520bca4d6606c146e3f05ceafc21c11ba3cb11669f0"
+    },
+    "current": {
+      "modelVersion": 1,
+      "snapshotDigest": "e8fca2e5498ec9a41e86633e685d38cdcc743a24e2ff5bf787d2918e36dc0499",
+      "snapshotArtifactId": "b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3"
+    },
+    "changedAssumptions": [],
+    "recalculation": null
+  },
+  "limitations": [
+    "Explains this run's reported series only; it is not a forecast, advice or an assessment of the inputs."
+  ]
+}
