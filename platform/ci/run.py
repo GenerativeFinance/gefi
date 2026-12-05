@@ -59,7 +59,7 @@ FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-refe
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study", "gfm-replay")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 # The registered ENG-28 study (#87), regenerated and admitted on PostgreSQL by scripts/eng28-research-admission.sh.
-ENG28_SUITE = "tests/eng28-research-admission.test.ts"
+ENG28_SUITE = "tests/eng28-research-admission.integration.ts"
 ENG28_EXPECTED_TESTS = 5
 
 

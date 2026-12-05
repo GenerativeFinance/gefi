@@ -19,7 +19,7 @@ import { postgresRepository } from "../src/repository.js";
  * The registered ENG-28 study (#87), end to end on PostgreSQL: the population regenerated from its pinned inputs
  * (`evaluation/eng28_handoff.py`, #426), checked against the pinned bytes, admitted as a project-scoped durable snapshot
  * (`admitGeneratedSnapshot`, #433), and the study admitted against that snapshot (#432). Run by
- * `scripts/eng28-research-admission.sh`, which regenerates the handoff and provides the database. Every result and
+ * `scripts/eng28-research-admission.sh` (with `vitest.eng28.config.ts`), which regenerates the handoff and provides the database. Every result and
  * refusal is written to `ENG28_OUT`.
  */
 const url = process.env.TEST_ENG28_DATABASE_URL;
@@ -48,9 +48,8 @@ describe.runIf(url && root && out)("ENG-28 research admission against the durabl
   const sql = postgres(url!);
   const repository = postgresRepository(url!);
   const datasets = createProvisionedDatasetRepository(repository, principal, () => new Date(NOW));
-  const handoffDir = resolve(root!, "evaluation/results/eng28/handoff");
-  const file = (name: string) => readFileSync(resolve(handoffDir, name));
-  const manifest = JSON.parse(file("manifest.json").toString("utf8"));
+  const file = (name: string) => readFileSync(resolve(root!, "evaluation/results/eng28/handoff", name));
+  const manifest = root ? JSON.parse(file("manifest.json").toString("utf8")) : {};
   const policy = { id: "eng28-synthetic-cashflow-rights", version: 1, validFrom: manifest.snapshot.interval.start,
     expiresAt: "2028-01-01T00:00:00Z", retentionUntil: "2028-01-01T00:00:00Z", existingArtifactAction: "quarantine" as const };
   const write = (name: string, value: unknown) => {

@@ -29,7 +29,8 @@ if [[ -z "${TEST_ENG28_DATABASE_URL:-}" ]]; then
   TEST_ENG28_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:$(docker port "$fixture" 5432/tcp | sed 's/.*://')/gefi_eng28"
 fi
 GEFI_POSTGRES_REPORT_DIR=${GEFI_POSTGRES_REPORT_DIR:-$out} TEST_ENG28_DATABASE_URL=$TEST_ENG28_DATABASE_URL \
-  ENG28_HANDOFF_ROOT=$PWD ENG28_OUT=$out run_suite postgres-eng28-research tests/eng28-research-admission.test.ts --reporter=verbose
+  ENG28_HANDOFF_ROOT=$PWD ENG28_OUT=$out run_suite postgres-eng28-research tests/eng28-research-admission.integration.ts --config vitest.eng28.config.ts \
+  --reporter=verbose --hookTimeout=60000 --testTimeout=120000
 finished=$(date +%s)
 python3 - "$out" "$started" "$generated" "$finished" <<'PY'
 import json, os, sys

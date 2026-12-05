@@ -165,11 +165,15 @@ class RunnerTests(unittest.TestCase):
               patch.object(run, "execute", return_value=(0, "")) as execute,
               patch.object(run, "write_report", return_value=1) as report):
             self.assertEqual(run.financial(), 1)
-        self.assertEqual(len(execute.call_args_list), len(run.FINANCIAL_HELPER_SUITES))
+        # The helper suites and the ENG-28 PostgreSQL run execute; the conformance run does not.
+        self.assertEqual(len(execute.call_args_list), len(run.FINANCIAL_HELPER_SUITES) + 1)
+        self.assertEqual(execute.call_args_list[-1].args[0][:2], ["bash", "scripts/eng28-research-admission.sh"])
         lane, checks = report.call_args.args
         self.assertEqual(lane, "financial")
         by_name = {check["name"]: check["status"] for check in checks}
         self.assertEqual(by_name["financial-owner-evidence-tests"], "failed")
+        # A run that wrote no vitest report collected nothing: failed, never passed.
+        self.assertEqual(by_name["eng28-research-admission"], "failed")
         self.assertEqual(by_name["financial-typescript"], "blocked")
         self.assertEqual(by_name["financial-python"], "blocked")
 

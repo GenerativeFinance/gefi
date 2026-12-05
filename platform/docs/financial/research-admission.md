@@ -184,7 +184,7 @@ It needs Python 3, the installed pnpm workspace, and either Docker or
    holds exactly the study's rows. The split must declare the platform snapshot
    digest, which is project-scoped, not the handoff's own digest.
 
-The suite is `packages/db/tests/eng28-research-admission.test.ts` (5 tests).
+The suite is `packages/db/tests/eng28-research-admission.integration.ts` (5 tests; not collected by the default vitest run).
 It checks:
 
 - status `passed`;
