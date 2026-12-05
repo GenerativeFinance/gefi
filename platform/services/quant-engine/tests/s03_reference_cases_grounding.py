@@ -164,6 +164,95 @@ def disclosure_cases():
     ]
 
 
+def disclosure_supersession_cases():
+    """#192 correction study for disclosure-facts-1.1.0: supersession is transitive through drafts."""
+    base = lambda: fixture('disclosure-facts')
+
+    def version(vid, start, status, supersedes, **lines):
+        return {'versionId': vid, 'period': {'start': start, 'end': start[:4] + '-12-31'}, 'status': status,
+                'supersedes': supersedes, 'lines': [{'metric': m, 'amountMinor': a} for m, a in lines.items()]}
+
+    def prior_draft_between(c):
+        c['financials'][1]['status'] = 'draft'  # fy2025-v2 (net income 38000) is now a draft
+        c['financials'].append(version('fy2025-v3', '2025-01-01', 'approved', 'fy2025-v2',
+                                       revenue='500000', net_income='39000', impairment='0'))
+
+    def current_two_drafts(c):
+        c['financials'] += [version('fy2026-v3', '2026-01-01', 'draft', 'fy2026-v2',
+                                    revenue='777777', net_income='50000', impairment='12000'),
+                            version('fy2026-v4', '2026-01-01', 'approved', 'fy2026-v3',
+                                    revenue='580000', net_income='50000', impairment='12000')]
+
+    def drafts_on_top(c):
+        c['financials'].append(version('fy2026-v3', '2026-01-01', 'draft', 'fy2026-v2',
+                                       revenue='777777', net_income='50000', impairment='12000'))
+
+    def fork(c):
+        prior_draft_between(c)
+        c['financials'].append(version('fy2025-v4', '2025-01-01', 'approved', 'fy2025-v1',
+                                       revenue='500000', net_income='41000', impairment='0'))
+
+    def broken(c):
+        c['financials'].append(version('fy2025-v3', '2025-01-01', 'approved', 'fy2025-missing',
+                                       revenue='500000', net_income='39000', impairment='0'))
+
+    def draft_cycle(c):
+        c['financials'] += [version('fy2026-v3', '2026-01-01', 'draft', 'fy2026-v4',
+                                    revenue='1', net_income='1', impairment='1'),
+                            version('fy2026-v4', '2026-01-01', 'draft', 'fy2026-v3',
+                                    revenue='2', net_income='2', impairment='2')]
+
+    return [
+        case('draft-between-approved-prior', mutate(base, prior_draft_between),
+             'Reported #192 chain in the prior period: approved fy2025-v1 <- draft fy2025-v2 <- approved fy2025-v3. '
+             'v1 is reachable from approved v3 through the draft, so v3 is the single head and the restatement base is '
+             'the nearest earlier approved version, v1 (the draft is skipped and never cited). Net income restated '
+             '40000->39000 = -1000 minor = -10 (fact #0; no current restatement since fy2026-v2 is a draft). Drafts sorted: '
+             'fy2025-v2, fy2026-v2. Net income change 50000-39000=11000, 11000*100/39000=1100/39=28.2051282 -> 28.205128 '
+             '(#8); comparative 39000 minor = 390 (#6). Filing states net income 40000 vs comparative 39000 -> '
+             'restated_since_filing.',
+             priorVersionId='fy2025-v3', ignoredDraftVersionIds=['fy2025-v2', 'fy2026-v2'],
+             restatements__0__supersededVersionId='fy2025-v1', restatements__0__versionId='fy2025-v3',
+             restatements__0__supersededMinor='40000', restatements__0__currentMinor='39000',
+             changes__1__deltaMinor='11000', changes__1__relativePercent=r(1100, 39),
+             financialsPayload__facts__0__value='-10', financialsPayload__facts__6__value='390',
+             financialsPayload__facts__8__value='28.205128',
+             paragraphs__0__quantities__1__status='restated_since_filing'),
+        case('two-drafts-between-approved-current', mutate(base, current_two_drafts),
+             'Current chain approved fy2026-v1 <- draft v2 <- draft v3 <- approved v4: head v4, base v1. Revenue restated '
+             '560000->580000 = +20000 minor = 200 (#0; current restatements precede the prior net income one, which '
+             'stays fy2025-v1 -> fy2025-v2). Drafts fy2026-v2, fy2026-v3 (999999, 777777 never cited). Revenue change '
+             '580000-500000=80000, 80000*100/500000=16.',
+             currentVersionId='fy2026-v4', ignoredDraftVersionIds=['fy2026-v2', 'fy2026-v3'],
+             restatements__0__period='current', restatements__0__supersededVersionId='fy2026-v1',
+             restatements__0__versionId='fy2026-v4', restatements__0__supersededMinor='560000',
+             restatements__0__currentMinor='580000', restatements__1__supersededVersionId='fy2025-v1',
+             changes__2__deltaMinor='80000', changes__2__relativePercent=r(16, 1),
+             financialsPayload__facts__0__value='200'),
+        case('drafts-on-top-keep-approved-head', mutate(base, drafts_on_top),
+             'approved fy2026-v1 <- draft v2 <- draft v3 with no approved version above: drafts supersede nothing, so the '
+             'head stays v1 and the only restatement is the prior net income fy2025-v1 -> fy2025-v2 (40000 -> 38000).',
+             currentVersionId='fy2026-v1', ignoredDraftVersionIds=['fy2026-v2', 'fy2026-v3'],
+             restatements=[{'period': 'prior', 'metric': 'net_income', 'supersededVersionId': 'fy2025-v1',
+                            'versionId': 'fy2025-v2', 'supersededMinor': '40000', 'currentMinor': '38000'}]),
+        case('ambiguous-heads-through-draft', mutate(base, fork),
+             'Prior chain v1 <- draft v2 <- approved v3 plus approved fy2025-v4 also superseding v1: v3 and v4 are both '
+             'unsuperseded approved versions, so the prior period has no single head.',
+             errorCode='APPROVED_HEAD_REQUIRED', field='2025-01-01/2025-12-31'),
+        case('broken-supersession-link', mutate(base, broken),
+             'fy2025-v3 supersedes a version id that is not supplied: the chain is broken.',
+             errorCode='SUPERSESSION_CHAIN', field='fy2025-v3'),
+        case('draft-only-cycle-rejected', mutate(base, draft_cycle),
+             'Drafts fy2026-v3 and fy2026-v4 supersede each other. Cycles are rejected wherever they occur (1.0.0 '
+             'accepted this input because no approved chain reached the cycle); the walk starts in input order, so the '
+             'first repeated version is fy2026-v3.',
+             errorCode='SUPERSESSION_CYCLE', field='fy2026-v3'),
+        case('proof-required-blocked', mutate(base, lambda c: (prior_draft_between(c), c.update(requestedAssurance='proof_required'))),
+             'Complete-workload proof is unsupported, also for the corrected chain.',
+             computationStatus='blocked', code='UNSUPPORTED_CAPABILITY'),
+    ]
+
+
 OUTCOME = {'computationStatus': None, 'code': 'capability status code',
            'errorCode': 'controlled outcome code', 'field': 'input rejection field'}
 
@@ -285,6 +374,39 @@ STUDIES = {
             'paragraphs.0.quantities.1.status': 'tagged stated-quantity status',
             'paragraphs.0.reasons': 'tagged redline reasons',
             'paragraphs.1.instructionLikeText': 'boolean instruction-like flag',
+            **outcome('disclosure-facts'),
+        },
+    },
+    'disclosure-facts-supersession': {
+        'module': 'disclosure_facts', 'entry': 'disclosure_facts', 'cases': disclosure_supersession_cases,
+        'experiment': 'GF-M80',
+        'universe': 'The disclosure-facts FY2025/FY2026 USD fixture with supersession chains through drafts (#192): '
+                    'approved-draft-approved in either period, drafts above an approved head, a fork, a broken link '
+                    'and a draft-only cycle.',
+        'costs': 'Exact integer minor units; relative changes as exact rationals displayed half-even at 6 dp; no fees.',
+        'horizon': 'Current period 2026-01-01..2026-12-31 against prior period 2025; cutoff is the current-period end.',
+        'baseline': 'session03-independent-disclosure-supersession-hand-reference',
+        'cutoff': lambda c: c['currentPeriod']['end'],
+        'vintage': lambda c: c['priorFiling']['id'],
+        'units': {
+            'currentVersionId': 'financial version identity',
+            'priorVersionId': 'financial version identity',
+            'ignoredDraftVersionIds': 'financial version identities',
+            'restatements': 'restatement records',
+            'restatements.0.period': 'tagged restatement period',
+            'restatements.0.supersededVersionId': 'financial version identity',
+            'restatements.0.versionId': 'financial version identity',
+            'restatements.0.supersededMinor': 'USD minor units',
+            'restatements.0.currentMinor': 'USD minor units',
+            'restatements.1.supersededVersionId': 'financial version identity',
+            'changes.1.deltaMinor': 'USD minor units',
+            'changes.1.relativePercent': 'percent exact rational',
+            'changes.2.deltaMinor': 'USD minor units',
+            'changes.2.relativePercent': 'percent exact rational',
+            'financialsPayload.facts.0.value': 'USD major-unit decimal string',
+            'financialsPayload.facts.6.value': 'USD major-unit decimal string',
+            'financialsPayload.facts.8.value': 'percent decimal string',
+            'paragraphs.0.quantities.1.status': 'tagged stated-quantity status',
             **outcome('disclosure-facts'),
         },
     },

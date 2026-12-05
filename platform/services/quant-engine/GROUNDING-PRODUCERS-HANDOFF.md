@@ -26,6 +26,47 @@ Ratios and relative changes are compared exactly. Their display text is
 half-even at the declared places and tagged `rounded_half_even_<n>dp` when
 inexact.
 
+## GF-M80 revision: disclosure-facts-1.1.0 (#192)
+
+1.0.0 rejected the chain approved v1 <- draft v2 <- approved v3 with
+`APPROVED_HEAD_REQUIRED`. It counted a version as superseded only when an
+approved version named it directly, so v1 stayed a second head. 1.1.0 changes
+the rule:
+
+- Every version reachable from an approved version is superseded, including
+  through drafts. The head is v3 and the restatement base is v1, the nearest
+  earlier approved version. The draft is listed in `ignoredDraftVersionIds` and
+  cited nowhere.
+- A draft still supersedes nothing: drafts above an approved head leave that
+  head in place.
+- Two unsuperseded approved versions in one period (a fork) remain
+  `APPROVED_HEAD_REQUIRED`. Missing, cross-period and self links remain
+  `SUPERSESSION_CHAIN`.
+- Supersession cycles are rejected as `SUPERSESSION_CYCLE` wherever they occur.
+  This includes a cycle among drafts only, which 1.0.0 accepted.
+
+Where 1.0.0 selected a head, 1.1.0 selects the same head and base on every
+acyclic input. `tests/test_disclosure_facts_supersession.py` checks this
+against a verbatim copy of the 1.0.0 rule on 4000 seeded version forests.
+Limitation texts are unchanged, so payload digests are unchanged.
+
+Frozen evidence:
+- `disclosure-facts-2026-12-04` (1.0.0) is kept byte-identical. It replays under
+  a declared revision (`reference_study.replay(name, revision)`,
+  `evaluation/s03_model_references.py` `REVISIONS`): only `modelVersion` may
+  differ. The owner gate binds 1.1.0.
+- The correction is a new study, `disclosure-facts-supersession-2026-12-04`:
+  7 hand-derived cases and 34 checks, recorded at `5369ea9` and admitted to the
+  owner gate.
+- GF-M80 protocol v1 on #407 takes its producer version from this plan
+  (`gfm-experiment-admission.mts` `producerIdentity`). After both changes merge,
+  v1 is admitted against the 1.1.0 module bytes as `disclosure-facts-1_1_0`; no new
+  protocol version is needed. Running #407's `gfm_experiments.py GF-M80` at
+  `5748e9a` with the 1.0.0 and the 1.1.0 module gives identical metrics, criterion
+  outcomes and status (`passed`), because its frozen cases and perturbations have
+  no draft between approved versions. #407's evidence table still lists 1.0.0 and
+  needs that row updated when the two meet.
+
 ## Evidence
 
 - 19 Python test methods across 4 suites. The 11 fixture cases have
@@ -37,6 +78,10 @@ inexact.
   and its memo/report/scenario policy invariants.
 - `tests/*-facts-observed.json` / `scenario-comparison-observed.json`: the
   actual outputs, recorded by `record_model_evidence.py`.
+  `tests/disclosure-facts-observed.json` (recorded at `329de32`) is now a
+  historical disclosure-facts-1.0.0 record. Re-running its two cases on 1.1.0
+  differs only in `modelVersion`. It is kept, not re-recorded, and no test
+  replays it.
 
 ## Not established
 
