@@ -26,6 +26,7 @@ const TENANT = [
   "POST /v1/models/:modelId/scenarios", "POST /v1/models/:modelId/calculations", "GET /v1/calculations/:calculationId",
   "POST /v1/models/:modelId/validations", "GET /v1/models/:modelId/privacy-budget", "GET /v1/audit",
   "GET /v1/billing/products", "POST /v1/billing/checkout", "GET /v1/entitlements", "GET /v1/billing/summary",
+  "POST /v1/billing/reconcile", "GET /v1/billing/operations/:operationId/receipts",
   "POST /v1/governance/reviews", "GET /v1/governance/reviews/:id", "GET /v1/governance/reviews/:id/artifacts/:artifactId",
   "POST /v1/governance/reviews/:id/decisions", "POST /v1/governance/reviews/:id/findings",
   "POST /v1/governance/reviews/:id/remediation", "POST /v1/governance/releases",

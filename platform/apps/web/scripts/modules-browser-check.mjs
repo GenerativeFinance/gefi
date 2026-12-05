@@ -229,7 +229,7 @@ try {
       "search",
     );
     await region
-      .getByRole("link", { name: "Open the supported demo step" })
+      .getByRole("link", { name: "Open the worked example: RUN-2291 baseline" })
       .click();
     await page.waitForURL(/models\/builder.*RUN-2291/);
     await page
