@@ -40,10 +40,36 @@ def execute(spec):
     return rows
 
 
-def replay(name):
+def _revised(value, before, after, hits):
+    if isinstance(value, dict):
+        out = {}
+        for key, item in value.items():
+            if key == 'modelVersion' and item == before:
+                hits.append(key)
+                out[key] = after
+            else:
+                out[key] = _revised(item, before, after, hits)
+        return out
+    if isinstance(value, list):
+        return [_revised(item, before, after, hits) for item in value]
+    return value
+
+
+def replay(name, revision=None):
+    """Re-execute a frozen study and require its complete archived observations.
+
+    ``revision=(archived, current)`` declares a producer version revision: every archived
+    ``modelVersion`` equal to ``archived`` must now read ``current`` and nothing else may differ.
+    The archive itself is never rewritten.
+    """
     data = json.loads((ROOT / 'reference_studies' / (name + '-observed.json')).read_text())
     spec_path = ROOT / 'reference_studies' / (name + '-inputs.json')
     assert hashlib.sha256(spec_path.read_bytes()).hexdigest() == data['inputSha256']
     rows = execute(json.loads(spec_path.read_text()))
-    assert rows == data['cases'], 'changed complete observations'
+    archived = data['cases']
+    if revision is not None:
+        hits = []
+        archived = _revised(archived, *revision, hits)
+        assert hits, 'declared version revision matches no archived observation'
+    assert rows == archived, 'changed complete observations'
     return rows
