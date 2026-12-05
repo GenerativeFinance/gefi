@@ -1,4 +1,4 @@
-import { expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createStripeCheckoutAdapter, type StripeCheckoutBinding } from "./stripe-checkout.js";
 
 const binding: StripeCheckoutBinding = {
@@ -67,4 +67,74 @@ it("requires a test credential and independently bound operation before dispatch
   const adapter = createStripeCheckoutAdapter({ ...opts, fetch: fetcher });
   await expect(adapter.reconcileCheckout("billing:unknown")).rejects.toThrow();
   expect(fetcher).not.toHaveBeenCalled();
+});
+
+describe("observe(): complete GET-only reads of one operation's subscription", () => {
+  const request = { eventId: "evt_test_1", eventType: "invoice.paid", operationId: binding.operationId, operationKey: key,
+    sessionId: "cs_test_session", subscriptionId: null, accountId: binding.accountId, mode: "test" as const };
+  const subscription = { id: "sub_test_1", customer: binding.customerId, livemode: false, status: "active", latest_invoice: "in_test_2",
+    metadata: { gefi_operation_id: binding.operationId, gefi_organization_id: binding.organizationId },
+    items: { has_more: false, data: [{ quantity: 1, current_period_end: 1_800_000_000, price }] } };
+  const invoices = [
+    { id: "in_test_1", customer: binding.customerId, livemode: false, created: 1_790_000_000, status: "paid", amount_paid: 2900, currency: "usd" },
+    { id: "in_test_2", customer: binding.customerId, livemode: false, created: 1_792_600_000, status: "paid", amount_paid: 2900, currency: "usd" },
+  ];
+  const world = (over: Partial<Record<string, unknown>> = {}) => {
+    const state: Record<string, unknown> = { session: { ...session, subscription: "sub_test_1" }, subscription, invoices,
+      payments: [{ id: "inpay_test_1", invoice: "in_test_1", status: "paid", payment: { type: "payment_intent", payment_intent: "pi_test_1" } }],
+      refunds: [{ id: "re_test_1", amount: 1000, currency: "usd", status: "succeeded", payment_intent: "pi_test_1" },
+        { id: "re_test_pending", amount: 500, currency: "usd", status: "pending", payment_intent: "pi_test_1" }], invoicesMore: false, ...over };
+    const fetcher = vi.fn<typeof fetch>(async (input, init) => {
+      expect(init?.method).toBe("GET");
+      const url = new URL(String(input));
+      if (url.pathname === "/v1/checkout/sessions/cs_test_session") return Response.json(state.session);
+      if (url.pathname === "/v1/subscriptions/sub_test_1") return Response.json(state.subscription);
+      if (url.pathname === "/v1/invoices") return Response.json({ has_more: state.invoicesMore, data: state.invoices });
+      if (url.pathname === "/v1/invoice_payments") return Response.json({ has_more: false,
+        data: (state.payments as { invoice: string }[]).filter(p => p.invoice === url.searchParams.get("invoice")) });
+      if (url.pathname === "/v1/refunds") return Response.json({ has_more: false, data: state.refunds });
+      return new Response("{}", { status: 404 });
+    });
+    return { adapter: createStripeCheckoutAdapter({ ...opts, fetch: fetcher }), fetcher };
+  };
+
+  it("maps the subscription, every paid invoice and each succeeded refund reached through its payment", async () => {
+    const { adapter, fetcher } = world();
+    const read = await adapter.observe(request);
+    expect(read).toMatchObject({ accountId: "acct_fixture", mode: "test", sessionId: "cs_test_session", subscriptionId: "sub_test_1", status: "active",
+      paid: true, currentInvoiceReference: "in_test_2", latestInvoiceCreated: 1_792_600_000, periodEnd: 1_800_000_000, priceId: "price_model",
+      providerProductId: "prod_model", currency: "USD", unitAmount: 2900, quantity: 1, providerRevision: null });
+    expect(read.money).toEqual([
+      { kind: "invoice", providerReference: "in_test_1", invoiceReference: null, amount: 2900, currency: "USD", units: 1 },
+      { kind: "refund", providerReference: "re_test_1", invoiceReference: "in_test_1", amount: 1000, currency: "USD", units: 1 },
+      { kind: "invoice", providerReference: "in_test_2", invoiceReference: null, amount: 2900, currency: "USD", units: 1 }]);
+    expect(read.objects).toMatchObject({ invoices: ["in_test_1", "in_test_2"], refunds: ["re_test_1"], invoicePayments: ["inpay_test_1"] });
+    expect(fetcher.mock.calls.every(([, init]) => new Headers(init?.headers).get("Stripe-Account") === "acct_fixture")).toBe(true);
+  });
+
+  it("maps incomplete_expired to canceled and an unpaid latest invoice to unpaid", async () => {
+    const { adapter } = world({ subscription: { ...subscription, status: "incomplete_expired" },
+      invoices: [invoices[0], { ...invoices[1], status: "open", amount_paid: 0 }] });
+    expect(await adapter.observe(request)).toMatchObject({ status: "canceled", paid: false, currentInvoiceReference: "in_test_2" });
+  });
+
+  it.each([
+    ["an incomplete invoice page", { invoicesMore: true }, "has_more"],
+    ["a foreign customer", { subscription: { ...subscription, customer: "cus_other" } }, "stripe_observation_binding_mismatch"],
+    ["another operation's subscription", { subscription: { ...subscription, metadata: { ...subscription.metadata, gefi_operation_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc" } } }, "stripe_observation_binding_mismatch"],
+    ["another operation's session", { session: { ...session, subscription: "sub_test_1", client_reference_id: "billing:other" } }, "stripe_observation_binding_mismatch"],
+    ["a status with no entitlement rule", { subscription: { ...subscription, status: "trialing" } }, "stripe_subscription_status_unsupported"],
+    ["a latest invoice missing from the list", { invoices: [invoices[0]] }, "stripe_observation_incomplete"],
+    ["a live-mode object", { subscription: { ...subscription, livemode: true } }, "livemode"],
+  ])("throws, so the reconciler holds and retries, on %s", async (_name, over, message) => {
+    await expect(world(over).adapter.observe(request)).rejects.toThrow(message);
+  });
+
+  it("refuses a request for another account, mode or subscription before reading", async () => {
+    const { adapter, fetcher } = world();
+    await expect(adapter.observe({ ...request, accountId: "acct_other" })).rejects.toThrow("stripe_observation_binding_mismatch");
+    await expect(adapter.observe({ ...request, mode: "live" })).rejects.toThrow("stripe_observation_binding_mismatch");
+    expect(fetcher).not.toHaveBeenCalled();
+    await expect(adapter.observe({ ...request, subscriptionId: "sub_test_other" })).rejects.toThrow("stripe_observation_binding_mismatch");
+  });
 });

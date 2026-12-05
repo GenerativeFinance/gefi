@@ -39,6 +39,51 @@ export function assumptionChanges(used: string, current: string, scenarioId: str
     .map(key => ({ key, before: view(before.get(key)), after: view(after.get(key)) }));
 }
 
+/**
+ * The cash input fields a scenario assumption sets (#88). A recorded assumption with one of these keys is the only
+ * accepted value for its field: `currency` values are integer minor units at the policy's minor digits, `ppm` and
+ * `days` are integers. Other assumption keys feed no cash input field and are reported as unbound.
+ */
+export const ASSUMPTION_INPUT_FIELDS = Object.freeze({
+  monthly_receipts: { field: "monthlyReceiptsMinor", unit: "currency", text: true },
+  monthly_payments: { field: "monthlyPaymentsMinor", unit: "currency", text: true },
+  receipts_growth_ppm: { field: "growthPpm", unit: "ppm", text: false },
+  collection_delay_days: { field: "collectionDelayDays", unit: "days", text: false },
+} as const);
+type AssumptionKey = keyof typeof ASSUMPTION_INPUT_FIELDS;
+export type BoundAssumption = { key: string; field: string; value: string | number; unit: string; source: string | null };
+export type AssumptionInputs =
+  | { status: "bound"; bound: BoundAssumption[]; unbound: string[] }
+  | { status: "unavailable"; bound: []; unbound: [] };
+export type AssumptionConflict = { key: string; field: string; assumption: string | number; input: unknown };
+
+/**
+ * The cash input values one scenario's recorded assumptions fix at one model version, read from that version's
+ * snapshot. `unavailable` when the snapshot is not a model export, so no input is claimed to reflect it.
+ * Throws `cash_assumption_unusable` when a bound assumption has the wrong unit or a non-integer value.
+ */
+export function assumptionInputs(content: string, scenarioId: string): AssumptionInputs {
+  const rows = snapshotAssumptions(content, scenarioId);
+  if (!rows) return { status: "unavailable", bound: [], unbound: [] };
+  const bound: BoundAssumption[] = [];
+  const unbound: string[] = [];
+  for (const key of [...rows.keys()].sort()) {
+    const row = rows.get(key)!;
+    const target = Object.hasOwn(ASSUMPTION_INPUT_FIELDS, key) ? ASSUMPTION_INPUT_FIELDS[key as AssumptionKey] : undefined;
+    if (!target) { unbound.push(key); continue; }
+    if (row.unit !== target.unit || typeof row.value !== "number" || !Number.isSafeInteger(row.value) ||
+      (target.text && row.value < 0)) throw new Error("cash_assumption_unusable");
+    bound.push({ key, field: target.field, value: target.text ? String(row.value) : row.value, unit: row.unit, source: row.source ?? null });
+  }
+  return { status: "bound", bound, unbound };
+}
+
+/** Each bound assumption whose value differs from the caller's input field. */
+export function assumptionConflicts(inputs: AssumptionInputs, input: Record<string, unknown>): AssumptionConflict[] {
+  return inputs.bound.filter(row => input[row.field] !== row.value)
+    .map(row => ({ key: row.key, field: row.field, assumption: row.value, input: input[row.field] }));
+}
+
 /** Exact decimal text for integer minor units: `-123456` with 2 digits is `-1234.56`. */
 export function formatMinor(minor: string, digits: number) {
   const value = BigInt(minor);

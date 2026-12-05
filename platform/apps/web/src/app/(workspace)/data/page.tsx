@@ -23,7 +23,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 <div className="kpi"><div className="kl">Provider earnings</div><div className="kv">—</div><div className="ks">Payments not implemented · illustrative records below</div></div>
 </div>
 
-<div className="tw"><table className="tbl">
+<div className="tw" role="region" tabIndex={0} aria-label="Datasets"><table className="tbl">
 <thead><tr><th>Dataset</th><th>Custodian</th><th>Current version</th><th>Availability</th><th>Rights · purpose</th><th>Connection</th><th>Quality</th><th>Downstream</th></tr></thead>
 <tbody>
 <tr className="sel"><td><b>SME repayment ledger</b><div className="xs mono mu2">DS-0102</div></td><td className="sm">Harbor Credit Union (demo)<div className="xs mu2">Leila Haddad</div></td><td className="mono">v3 <span className="mu2 xs">Nov 18, 2026</span></td><td><span className="chip inf">Compute-only</span></td><td className="sm">Credit-risk research, model training<div className="xs mu2">LIC-D-0102 · CH residency</div></td><td><span className="chip ok"><Icon name="plug" size={11} />Local · healthy</span><div className="xs mu2">CN-04 · checked 22:10</div></td><td className="sm">14/14 checks</td><td className="sm">MDL-0012 · FR-118</td></tr>
@@ -63,7 +63,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 <div className="split">
 <section className="card wide" aria-labelledby="h-use">
 <div className="ch"><h3 id="h-use">Provider usage · Harbor Credit Union (illustrative)</h3><span className="chip sim">Demo records · no payments processed</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Period</th><th>Type</th><th>Attributed to</th><th className="r">Gross</th><th className="r">Platform fee 20%</th><th className="r">Net</th><th>Status</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-use" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Period</th><th>Type</th><th>Attributed to</th><th className="r">Gross</th><th className="r">Platform fee 20%</th><th className="r">Net</th><th>Status</th></tr></thead><tbody>
 <tr><td>Nov 2026</td><td>Compute participation</td><td className="mono">FR-118 rounds 1–7</td><td className="r num">$1,400.00</td><td className="r num">−$280.00</td><td className="r num">$1,120.00</td><td><span className="chip">Pending · payouts planned</span></td></tr>
 <tr><td>Nov 2026</td><td>Access licence</td><td className="mono">LIC-D-0102 · Northwind</td><td className="r num">$900.00</td><td className="r num">−$180.00</td><td className="r num">$720.00</td><td><span className="chip">Pending · payouts planned</span></td></tr>
 <tr><td colSpan={3}><b>Total (2 records)</b></td><td className="r num b">$2,300.00</td><td className="r num">−$460.00</td><td className="r num b">$1,840.00</td><td className="xs mu2">Paid: $0.00</td></tr>
