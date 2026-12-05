@@ -97,8 +97,14 @@ function registrationTime(value: unknown) {
 }
 
 
+/**
+ * What the admission reads from a dataset repository: a snapshot by id, and the current rights decision for a use. The
+ * in-memory `DatasetRepository` has this shape; `postgresResearchDatasets` gives it for the durable repository.
+ */
+export type ResearchDatasets = Pick<DatasetRepository, "resolve" | "admitUse">;
+
 export async function admitResearchSplit(context: Admission, input: {
-  datasets: DatasetRepository; manifest: RunManifest; protocol: ResearchProtocol; prior: readonly PriorEvaluation[];
+  datasets: ResearchDatasets; manifest: RunManifest; protocol: ResearchProtocol; prior: readonly PriorEvaluation[];
   /** When the evaluation (the first holdout access) started. */
   evaluationStartedAt: string;
   /** When rights are evaluated: admission time, not earlier than the evaluation start. */

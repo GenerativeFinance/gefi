@@ -157,3 +157,69 @@ refused for its own reason:
 - revoked rights;
 - undeclared reuse;
 - a missing primary metric.
+
+## Reproduce ENG-28 on PostgreSQL (financial tier)
+
+One command, from `platform/`, reproduces the whole study:
+
+```bash
+bash scripts/eng28-research-admission.sh ci-results/eng28-research
+```
+
+It needs Python 3, the installed pnpm workspace, and either Docker or
+`TEST_ENG28_DATABASE_URL` pointing at an empty database. It runs these steps:
+
+1. It regenerates the population from its pinned inputs with
+   `evaluation/eng28_handoff.py` (#426).
+2. It checks the bytes: the committed `manifest.json`, `split.json` and
+   `units.json` must be unchanged (`git diff --exit-code`). The regenerated
+   records, split and units must have the pinned SHA-256 values
+   (`0906214c…`, `05b6fd55…`, `38855b77…`).
+3. It admits the population as a durable snapshot scoped to project
+   `eng28-research`, using `admitGeneratedSnapshot` (#433). Only a project that
+   has enrolled the generator as a provider can admit it.
+4. It admits the study against that snapshot. `ci/gfm-research-postgres.mts`
+   reads the snapshot from the durable repository and asks that repository to
+   decide each use. `admitResearchStudy` accepts the durable snapshot only if it
+   holds exactly the study's rows. The split must declare the platform snapshot
+   digest, which is project-scoped, not the handoff's own digest.
+
+The suite is `packages/db/tests/eng28-research-admission.test.ts` (5 tests).
+It checks:
+
+- status `passed`;
+- five retained attempts with their registered statuses (`incomplete`, `failed`,
+  `failed`, `passed`, `passed`);
+- 2,587 registered exclusions;
+- 976 final and 419 development origins, with 101,252 history reads;
+- each origin's own information cutoff.
+
+Each refusal is written to `refusals/<case>.json`, with the change, the reason,
+the snapshot and policy digests, and the clock:
+
+| Case | Reason |
+| --- | --- |
+| a final origin one day before its latest report was received | `research_history_unavailable` |
+| a held-out company's record moved into selection | `research_entity_leak` |
+| records changed before storage | `generated_snapshot_rejected:records_digest` |
+| study rows that differ from the durable snapshot | `research_snapshot_unbound:…:admitted` |
+| split bound to the handoff digest instead of the platform one | `research_snapshot_unbound` |
+| generator not enrolled in the project | `dataset_provider_permission_required` |
+| policy version 2 revokes the rights | `research_rights_blocked:…:training:rights_expired_revoked_or_incompatible` |
+
+The output directory also holds the admission report (`eng28-admission.json`),
+the durable snapshot identities, the handoff digests, the vitest report and
+`cost.json`.
+
+In the financial tier, `python ci/run.py financial` runs this as check
+`eng28-research-admission`. The check fails unless all 5 tests are collected and
+pass: a failure fails it, and a skipped suite (no database) fails it.
+The workflow uploads the directory as artifact `eng28-research-admission`.
+Ordinary PR checks keep the fast fixture: `ci/tests/gfm-research-study.test.mts`
+covers the durable-snapshot path with a stand-in repository, and
+`tests/generated-snapshots.test.ts` covers the PostgreSQL admission with a small
+population.
+
+Locally, on PostgreSQL 16, the run took 18 s: 6 s to regenerate and 12 s to
+admit. It wrote 22 KB of output. The regenerated records file is 5.9 MB and is
+not uploaded.

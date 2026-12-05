@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import { DatasetRepository } from "../../packages/schemas/src/domain/datasets.ts";
+import { EvidenceRepository } from "../../packages/schemas/src/domain/evidence.ts";
+import { ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
+import { postgresResearchDatasets } from "../gfm-research-postgres.mts";
 import { RESEARCH_CONTEXT, admitResearchStudy, loadStudy, registerStudySnapshot, retainedRole, type ResearchStudy } from "../gfm-research-study.mts";
 
 /**
@@ -136,4 +139,43 @@ test("the admission command's example study loads from files and admits; a chang
   cpSync(dirname(path), copy, { recursive: true });
   writeFileSync(join(copy, "protocol.json"), readFileSync(join(copy, "protocol.json"), "utf8").replace('"threshold": 1', '"threshold": 1.2'));
   await assert.rejects(loadStudy(join(copy, "study.json")), /^Error: research_protocol_digest_mismatch/);
+});
+
+test("a snapshot admitted by the durable repository is used only for the study's own rows, with that repository's rights", async () => {
+  // A stand-in for the durable repository (`createDatasetRepository`): project-scoped, asynchronous, deciding on its own clock.
+  const memory = new DatasetRepository();
+  const s = await study();
+  const registered = await registerStudySnapshot(RESEARCH_CONTEXT, s, memory);
+  s.split.snapshotDigest = registered.snapshot.snapshotDigest;
+  const scope = { tenantId: RESEARCH_CONTEXT.tenantId, projectId: RESEARCH_CONTEXT.projectIds[0] };
+  const durable = (decide: (d: any) => any = d => d) => ({
+    resolve: async (_: unknown, id: string) => memory.resolve(RESEARCH_CONTEXT, id),
+    admitUse: async (_: unknown, id: string, use: "training" | "evaluation", output: "aggregate_metrics") => {
+      const d = await memory.admitUse(RESEARCH_CONTEXT, id, use, output, s.now);
+      return decide(d.status === "permitted"
+        ? { status: "permitted", binding: { snapshotId: id, snapshotDigest: d.snapshotDigest, policyDigest: d.currentPolicyDigest } } : d);
+    },
+  });
+  const admit = async (target: ResearchStudy, decide?: (d: any) => any) => {
+    const runs = new ManifestRepository();
+    return admitResearchStudy(RESEARCH_CONTEXT, target, { runs, evidence: new EvidenceRepository(runs),
+      datasets: await postgresResearchDatasets(durable(decide), scope, [target.snapshot.id]), admitted: registered });
+  };
+  const admitted = await admit(s);
+  assert.equal(admitted.result.wire.status, "passed");
+  assert.equal(admitted.manifest.body.datasets[0].snapshotDigest, registered.snapshot.snapshotDigest);
+  assert.equal(admitted.rowsSha256, sha(rows()));
+
+  await assert.rejects(admit(s, () => ({ status: "blocked", reason: "rights_expired_revoked_or_incompatible" })),
+    /^Error: research_rights_blocked:research-rolling-fixture:training:rights_expired_revoked_or_incompatible/);
+  await assert.rejects(admit(s, d => ({ ...d, binding: { ...d.binding, snapshotDigest: "f".repeat(64) } })),
+    /^Error: research_rights_blocked:research-rolling-fixture:training:snapshot_changed/);
+  const changed = { ...s, snapshot: { ...s.snapshot, rows: rows([...ROWS.slice(0, -1), ROWS.at(-1)!.replace("2026-08-25", "2026-08-26")]) } };
+  changed.snapshot.declaredRowsSha256 = sha(changed.snapshot.rows);
+  await assert.rejects(admit(changed), /^Error: research_snapshot_unbound:research-rolling-fixture:admitted/);
+  const runs = new ManifestRepository();
+  await assert.rejects(admitResearchStudy(RESEARCH_CONTEXT, s, { runs, evidence: new EvidenceRepository(runs),
+    datasets: await postgresResearchDatasets(durable(), scope, [s.snapshot.id]) }), /^Error: research_snapshot_unbound:research-rolling-fixture:admitted/);
+  await assert.rejects(postgresResearchDatasets(durable(), scope, [s.snapshot.id])
+    .then(d => d.resolve({ ...RESEARCH_CONTEXT, projectIds: ["other"] }, s.snapshot.id)), /not_found/);
 });

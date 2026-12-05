@@ -321,6 +321,14 @@ jobs:
             platform/ci-results/financial-conformance/owner-queue-extended-2026-12-03.json
           if-no-files-found: error
           retention-days: 7
+      # The registered ENG-28 study (#87): regenerated, admitted on PostgreSQL, refusals and measured cost.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: eng28-research-admission
+          path: platform/ci-results/eng28-research/
+          if-no-files-found: error
+          retention-days: 7
 
   genuine:
     name: Platform / Genuine native proof

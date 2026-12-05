@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -57,6 +58,9 @@ POSTGRES_WITH_RESTORE = {
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study", "gfm-replay")
 FINANCIAL_LANGUAGES = ("typescript", "python")
+# The registered ENG-28 study (#87), regenerated and admitted on PostgreSQL by scripts/eng28-research-admission.sh.
+ENG28_SUITE = "tests/eng28-research-admission.test.ts"
+ENG28_EXPECTED_TESTS = 5
 
 
 def execute(command, cwd=ROOT, timeout=600, env=None):
@@ -398,6 +402,14 @@ def financial():
         code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"])
         value = node_test_counts(output, suite)
         checks.append({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
+
+    eng28 = RESULTS / "eng28-research"
+    shutil.rmtree(eng28, ignore_errors=True)
+    code, _ = execute(["bash", "scripts/eng28-research-admission.sh", str(eng28)], timeout=900)
+    value = postgres_counts([postgres_phase(eng28 / "postgres-eng28-research.json", ENG28_SUITE)])
+    if value["collected"] != ENG28_EXPECTED_TESTS:
+        value = counts(0, 0)
+    checks.append({"name": "eng28-research-admission", "status": test_status(code, value), "exit_code": code, "counts": value})
 
     code, bound, observed = None, False, {}
     if all(check["status"] == "passed" for check in checks):

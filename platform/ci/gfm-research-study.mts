@@ -2,13 +2,13 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { DOMAIN_VERSION, bytesDigest, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
+import { DOMAIN_VERSION, bytesDigest, canonical, digest, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { DatasetRepository, type DataPolicy, type Dataset } from "../packages/schemas/src/domain/datasets.ts";
 import { EvidenceRepository, evaluate, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
 import { ManifestRepository, buildManifest } from "../packages/schemas/src/domain/manifests.ts";
 import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
 import { producerVersionId } from "./gfm-experiment-admission.mts";
-import { admitResearchSplit, parseResearchSplit, type PriorEvaluation } from "./gfm-research-admission.mts";
+import { admitResearchSplit, parseResearchSplit, type PriorEvaluation, type ResearchDatasets } from "./gfm-research-admission.mts";
 
 /**
  * Research study admission (#87). One call admits a registered research experiment end to end through the shared
@@ -71,7 +71,29 @@ export async function registerStudySnapshot(context: Admission, study: ResearchS
   return { snapshot, policyDigest, rowsSha256, records };
 }
 
-type Repositories = { runs: ManifestRepository; evidence: EvidenceRepository; datasets: DatasetRepository };
+export type AdmittedStudySnapshot = Awaited<ReturnType<typeof registerStudySnapshot>>;
+
+/**
+ * A snapshot another repository already admitted (for example the durable one, through `admitGeneratedSnapshot`) is
+ * used only if it holds exactly the study's rows: their digest is the declared one, and its records are the rows' ids
+ * and times in order.
+ */
+async function matchAdmittedSnapshot(study: ResearchStudy, admitted: AdmittedStudySnapshot): Promise<AdmittedStudySnapshot> {
+  const fail = (code: string, detail?: string) => new Error(`${code}:${study.experimentId}${detail ? `:${detail}` : ""}`);
+  const rowsSha256 = await bytesDigest(study.snapshot.rows);
+  if (rowsSha256 !== study.snapshot.declaredRowsSha256) throw fail("research_dataset_digest_mismatch", rowsSha256);
+  const records = study.snapshot.rows.toString("utf8").split("\n").filter(Boolean).map(line => JSON.parse(line) as Record<string, unknown>)
+    .map(({ id, eventTime, availableAt, vintageId }) => ({ id, eventTime, availableAt, vintageId }));
+  if (admitted.rowsSha256 !== rowsSha256 || admitted.snapshot.body.id !== study.snapshot.id
+      || canonical(admitted.snapshot.body.records) !== canonical(records)) throw fail("research_snapshot_unbound", "admitted");
+  return admitted;
+}
+
+/**
+ * Repositories to admit into. Without `admitted`, the study's snapshot is registered in `datasets`, which must then be
+ * a `DatasetRepository`; with it, `datasets` only resolves the admitted snapshot and decides uses.
+ */
+type Repositories = { runs: ManifestRepository; evidence: EvidenceRepository; datasets: ResearchDatasets; admitted?: AdmittedStudySnapshot };
 
 export async function admitResearchStudy(context: Admission, study: ResearchStudy, repositories?: Repositories) {
   const { runs, evidence, datasets } = repositories ?? (() => {
@@ -81,7 +103,10 @@ export async function admitResearchStudy(context: Admission, study: ResearchStud
   const fail = (code: string, detail?: string) => new Error(`${code}:${study.experimentId}${detail ? `:${detail}` : ""}`);
   const scope = { tenantId: context.tenantId, projectId: context.projectIds[0] };
 
-  const { snapshot, policyDigest, rowsSha256, records } = await registerStudySnapshot(context, study, datasets);
+  const admitted = repositories?.admitted;
+  if (!admitted && !(datasets instanceof DatasetRepository)) throw fail("research_snapshot_unbound", "admitted");
+  const { snapshot, policyDigest, rowsSha256, records } = admitted ? await matchAdmittedSnapshot(study, admitted)
+    : await registerStudySnapshot(context, study, datasets as DatasetRepository);
   const dataset = { id: study.dataset.id };
 
   // Every retained attempt is bound, and exactly one of them is the final attempt being admitted.
@@ -151,7 +176,7 @@ export async function admitResearchStudy(context: Admission, study: ResearchStud
     artifacts, states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
     limitations: [...study.final.limitations, ...admittedSplit.limitations,
       `Retained attempts bound with this result: ${retained.map(a => `${a.id} (${a.registeredStatus})`).join(", ")}.`] });
-  return { manifest, plan, criteriaDigest, result, snapshot, split: admittedSplit, retained };
+  return { manifest, plan, criteriaDigest, result, snapshot, rowsSha256, split: admittedSplit, retained };
 }
 
 /**
@@ -200,7 +225,7 @@ export function admissionReport(study: ResearchStudy, admitted: Awaited<ReturnTy
         rights: { policyId: study.rights.id, version: study.rights.version, permittedUses: study.rights.permittedUses,
           permittedOutputs: study.rights.permittedOutputs, expiresAt: study.rights.expiresAt } },
       snapshot: { id: admitted.snapshot.body.id, digest: admitted.snapshot.snapshotDigest,
-        rowsSha256: admitted.snapshot.body.contentDigest, records: admitted.snapshot.body.records.length },
+        rowsSha256: admitted.rowsSha256, contentDigest: admitted.snapshot.body.contentDigest, records: admitted.snapshot.body.records.length },
       split: admitted.split, criteriaDigest: admitted.criteriaDigest, retainedAttempts: admitted.retained,
       baseline: study.baseline, criteria: admitted.plan.criteria, metrics: admitted.result.metrics,
       unavailableMetrics: admitted.result.metrics.filter(m => m.value === null).map(m => m.id),
