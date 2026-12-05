@@ -6,7 +6,7 @@ import { Icon } from "@/components/m8/icon";
 // Design source: M8 canvas · D12-Portfolio
 export default function PortfolioPage() {
   return (
-    <Shell active="portfolio" crumbs={["Northwind Analytics", "Portfolio (paper)", "PF-01"]} role="Analyst" mobileActions={[{"label": "Holdings", "primary": false, "href": null}, {"label": "Review rebalance", "primary": true, "href": "#rebal"}]}>
+    <Shell active="portfolio" crumbs={["Northwind Analytics", "Portfolio (paper)", "PF-01"]} role="Analyst" mobileActions={[{"label": "Holdings", "primary": false, "href": null}, {"label": "Review rebalance", "primary": true, "href": "#pf-rebalance"}]}>
 <div className="ph"><div><h1>Paper portfolio proposals</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
 <ModuleWorkbench key="portfolio" view="portfolio"/>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">

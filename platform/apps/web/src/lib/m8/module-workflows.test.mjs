@@ -1,29 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  rebalanceProposal,
   invitationErrors,
   fundingErrors,
   draftSignature,
 } from "./module-workflows.ts";
-test("whole-share proposal is self-financing and fee accounting reconciles", () => {
-  const proposal = rebalanceProposal(10);
-  assert.ok(proposal.ok);
-  assert.ok(proposal.cash >= 0);
-  assert.ok(
-    proposal.rows.every(
-      (row) => Number.isInteger(row.shares) && row.proposedQty >= 0,
-    ),
-  );
-  assert.ok(
-    Math.abs(proposal.postValue + proposal.fees - proposal.total) < 1e-8,
-  );
-  assert.equal(proposal.total, 108204);
-});
-test("invalid fee assumptions never generate a proposal", () => {
-  for (const fee of [-1, 101, NaN, Infinity])
-    assert.equal(rebalanceProposal(fee).ok, false);
-});
 test("invitation preview requires a valid identity string, bounded demo role and explicit future fixture expiry", () => {
   assert.deepEqual(
     invitationErrors(

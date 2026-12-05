@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { PF_01, portfolioValue, usd } from "@/lib/m8/fixtures";
 import { MODELS, filterModels } from "@/lib/m8/model-workspace";
 import {
   draftSignature,
@@ -10,12 +9,12 @@ import {
   GUIDES,
   invitationErrors,
   selectionPlacement,
-  rebalanceProposal,
   type LocalDraftKind,
 } from "@/lib/m8/module-workflows";
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { DraftField } from "./draft-field";
+import { PortfolioRebalance } from "./portfolio-rebalance";
 type View =
   | "marketplace"
   | "portfolio"
@@ -41,10 +40,6 @@ export function ModuleWorkbench({
   const searchInput = useRef<HTMLInputElement>(null);
   const [modelClass, setClass] = useState("");
   const [modelId, setModelId] = useState("MDL-0007");
-  const [fee, setFee] = useState("10");
-  const [proposal, setProposal] = useState<ReturnType<
-    typeof rebalanceProposal
-  > | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const form = useRef<HTMLFormElement>(null);
   const [preview, setPreview] = useState<Record<string, string> | null>(null);
@@ -288,104 +283,7 @@ export function ModuleWorkbench({
           )}
         </>
       )}
-      {view === "portfolio" && (
-        <section className="card col">
-          <h2 className="b">PF-01 · rebalance proposal</h2>
-          <p className="sm">
-            Research/paper fixture · USD {usd(portfolioValue().total, 2)} =
-            holdings {usd(portfolioValue().holdings, 2)} + cash{" "}
-            {usd(PF_01.cash, 2)}. Prices are frozen demo values as of Nov 30,
-            2026 close, not live quotes. No return or realized P&amp;L is
-            inferred.
-          </p>
-          <label className="col sm">
-            Illustrative transaction-fee assumption (basis points)
-            <input
-              className="btn"
-              inputMode="decimal"
-              value={fee}
-              onChange={(event) => {
-                setFee(event.target.value);
-                setProposal(null);
-              }}
-            />
-          </label>
-          <button
-            className="btn p"
-            type="button"
-            onClick={() =>
-              setProposal(rebalanceProposal(fee.trim() ? Number(fee) : NaN))
-            }
-          >
-            Preview whole-share rebalance
-          </button>
-          {proposal && !proposal.ok && (
-            <StatePanel title="Proposal blocked" tone="error">
-              {proposal.reason}
-            </StatePanel>
-          )}
-          {proposal?.ok && (
-            <>
-              <div className="tw">
-                <table className="tbl">
-                  <caption>
-                    Illustrative target weights, whole-share rounding toward
-                    zero; no fills or orders
-                  </caption>
-                  <thead>
-                    <tr>
-                      <th>Asset</th>
-                      <th>Current shares</th>
-                      <th>Target weight</th>
-                      <th>Proposed change</th>
-                      <th>Fee USD</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {proposal.rows.map((row) => (
-                      <tr key={row.symbol}>
-                        <th scope="row">{row.symbol}</th>
-                        <td>{row.qty}</td>
-                        <td>
-                          {((row.target / proposal.total) * 100).toFixed(1)}%
-                        </td>
-                        <td>
-                          {row.shares > 0 ? "+" : ""}
-                          {row.shares} shares
-                        </td>
-                        <td>{usd(row.fee, 2)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p className="sm">
-                Proposed residual cash USD {usd(proposal.cash, 2)}; fees USD{" "}
-                {usd(proposal.fees, 2)}. Whole-share rounding leaves residual
-                allocation drift. At unchanged fixture prices, proposed value
-                plus fees reconciles to USD {usd(proposal.total, 2)}. No trades
-                have been executed.
-              </p>
-              <button
-                className="btn"
-                type="button"
-                onClick={() =>
-                  keep("rebalance", "PF-01@2026-11-30", {
-                    feeBps: fee,
-                    proposal: JSON.stringify(proposal),
-                    state: "Unsubmitted proposal; no orders or fills",
-                  })
-                }
-              >
-                Keep unsubmitted rebalance proposal
-              </button>
-              <button className="btn" type="button" disabled>
-                Place orders · unavailable
-              </button>
-            </>
-          )}
-        </section>
-      )}
+      {view === "portfolio" && <PortfolioRebalance keep={keep} />}
       {view === "collaboration" && (
         <>
           <form
