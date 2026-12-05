@@ -18,7 +18,7 @@ CONTRACT_SOURCE = '4e29ade5200b4ac1ec609635ce3b775d53eca13f'
 UPSTREAM = '1a8192fb1552ae4e124ef305841e81f540079d43'
 HERE = Path(__file__).resolve().parent
 SCOPE = {'tenantId': 'service-release', 'projectId': 'native-service'}
-RECOVERED = HERE/'recovered-notices.json'
+RECOVERED = HERE.parents[2]/'compliance/recovered-crate-notices.json'  # outside every crate tree, so no crate scan adopts it
 
 
 def sha(data):

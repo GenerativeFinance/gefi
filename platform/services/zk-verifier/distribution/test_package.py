@@ -79,6 +79,15 @@ class ExactPackageTests(unittest.TestCase):
             self.assertEqual(record['unresolvedInterpretation'],[])
             self.assertTrue(record['shippedEvidence'][0]['origin'].startswith('recovered_upstream_vcs:https://github.com/Nugine/simd@d74c030'))
 
+    def test_first_party_components_do_not_adopt_recovered_third_party_text(self):
+        evidence=json.loads((self.out/'license-evidence.json').read_text())
+        for record in evidence:
+            if record['name'] in ('gefi-zk-verifier','gefi-service-contracts','GeFi verifier and resident worker'):
+                self.assertEqual(record['shippedEvidence'],[],record['name'])
+                self.assertIsNone(record['declaredLicense'])
+                self.assertIn('required_notice_unavailable',record['unresolvedInterpretation'])
+        self.assertFalse(RECOVERED.resolve().is_relative_to(Path(__file__).resolve().parents[1]))
+
     def test_missing_recovered_notice_in_archive_and_inventory(self):
         # The package and its own file list agree, but vsimd's declared MIT text is absent.
         path=self.recovered_component('vsimd')['requiredTexts'][0]['path']
@@ -91,7 +100,7 @@ class ExactPackageTests(unittest.TestCase):
         entries=json.loads(RECOVERED.read_text())
         entry=next(e for e in entries['entries'] if e['crate']=='vsimd')
         (crate/'.cargo_vcs_info.json').write_text(json.dumps({'git':{'sha1':entry['vcsCommit']},'path_in_vcs':entry['pathInVcs']}))
-        manifest=base/'recovered.json';(base/'recovered-notices/nugine-simd-d74c030').mkdir(parents=True)
+        manifest=base/'recovered.json';(base/entry['file']).parent.mkdir(parents=True)
         text=(RECOVERED.parent/entry['file']).read_bytes();(base/entry['file']).write_bytes(text);manifest.write_text(json.dumps(entries))
         self.assertEqual(recovered_notice('vsimd','0.8.0',entry['crateChecksum'],crate,manifest)[1],text)
         self.assertIsNone(recovered_notice('vsimd','0.9.0',entry['crateChecksum'],crate,manifest))

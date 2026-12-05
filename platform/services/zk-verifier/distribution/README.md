@@ -31,6 +31,12 @@ crate notices also remain explicit review findings. All exact-candidate trusted
 rights decisions are unavailable; the accepted owner assessment therefore
 blocks redistribution. No software license or permission is invented here.
 
+Crate archives that omit their declared license text get that text recovered from the crate's own VCS
+commit, pinned in `platform/compliance/recovered-crate-notices.json` (locked crate checksum, commit, path
+and text digest; a mismatch refuses packaging). `license-evidence.json` records the declared license, the
+text actually shipped with its origin, and unresolved interpretation separately. `findings.py` groups
+findings by cause and diffs two candidates.
+
 `package.py` prepares an **inspection-only** local tar and integrity evidence.
 `assess.mts` parses the accepted schema and invokes the accepted scanner on the
 actual tar. `release_gate.py` exits2 with requiredGateSatisfied:false while
