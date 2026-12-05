@@ -16,6 +16,11 @@ or durable protocol registry is claimed. Session 01 supplies durable atomic
 versions/holdout-use records; Session 03 supplies financial units and model-specific
 cost/return semantics and independent known-answer tests.
 
+### Holdout use and evaluation population
+
+- **One holdout evaluation per protocol version.** A second attempt on the same version is rejected. Several attempts may share a version only if every attempt id was declared in `ProtocolLedger.register(..., attempts=...)` before any read; an undeclared id is rejected. Re-evaluating after tuning needs a new version with a parent and a change reason. `use_holdout` then lists every earlier attempt on the same holdout window in `holdout_previously_used_by`, so reuse is recorded, not silent.
+- **Bound population.** `compare_mse(..., split_manifest=manifest)` requires the scored ids to equal that manifest's test split and the manifest to belong to the protocol. Without a manifest the result says `population_binding: "caller_declared_unverified"`.
+
 ## Rolling-origin backtesting (`backtest.py`, Session 09)
 
 `backtest.py` extends the harness without changing it:
