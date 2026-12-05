@@ -1,0 +1,648 @@
+{
+  "sourceRevision": "6eac223ff16c33b5aab2aafc42f13bcdc1fff868",
+  "scope": "public synthetic workerd/D1/R2 artifact integrity; no private aggregation/privacy guarantee",
+  "environment": {
+    "runtime": "local workerd via Miniflare (not a deployed Cloudflare environment)",
+    "miniflare": "5.20261127.1-beta",
+    "wrangler": "4.169.1",
+    "node": "v22.23.5"
+  },
+  "checks": 56,
+  "outcomes": [
+    {
+      "caseId": "r2-1",
+      "case": "stored bytes match receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-2",
+      "case": "key includes actual content digest",
+      "passed": true
+    },
+    {
+      "caseId": "r2-3",
+      "case": "identical retry returns original receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-4",
+      "case": "conflicting retry cannot overwrite accepted bytes",
+      "passed": true
+    },
+    {
+      "caseId": "r2-5",
+      "case": "different concurrent payloads have exactly one winner",
+      "passed": true
+    },
+    {
+      "caseId": "r2-6",
+      "case": "raced winner digest remains bound",
+      "passed": true
+    },
+    {
+      "caseId": "r2-7",
+      "case": "identical concurrent retries are idempotent",
+      "passed": true
+    },
+    {
+      "caseId": "r2-8",
+      "case": "corruption rejected before aggregate state changes",
+      "passed": true
+    },
+    {
+      "caseId": "r2-9",
+      "case": "identical retry over substituted bytes is refused, not re-receipted",
+      "passed": true
+    },
+    {
+      "caseId": "r2-10",
+      "case": "stored vector dimensions are checked",
+      "passed": true
+    },
+    {
+      "caseId": "r2-11",
+      "case": "invalid or oversized vector rejected",
+      "passed": true
+    },
+    {
+      "caseId": "r2-12",
+      "case": "invalid or oversized vector rejected",
+      "passed": true
+    },
+    {
+      "caseId": "r2-13",
+      "case": "invalid or oversized vector rejected",
+      "passed": true
+    },
+    {
+      "caseId": "r2-14",
+      "case": "zero sample count is rejected",
+      "passed": true
+    },
+    {
+      "caseId": "r2-15",
+      "case": "streaming body limit is enforced",
+      "passed": true
+    },
+    {
+      "caseId": "r2-16",
+      "case": "invalid inputs create no accepted receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-17",
+      "case": "invalid inputs write no object or upload intent",
+      "passed": true
+    },
+    {
+      "caseId": "r2-18",
+      "case": "crash cannot create accepted receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-19",
+      "case": "cleanup retains retry winner",
+      "passed": true
+    },
+    {
+      "caseId": "r2-20",
+      "case": "crash cannot create accepted receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-21",
+      "case": "cleanup retains retry winner",
+      "passed": true
+    },
+    {
+      "caseId": "r2-22",
+      "case": "trace: response receipt equals the D1 row",
+      "passed": true
+    },
+    {
+      "caseId": "r2-23",
+      "case": "trace: upload journal is accepted with the same digest and size",
+      "passed": true
+    },
+    {
+      "caseId": "r2-24",
+      "case": "trace: object key binds round, participant, digest and a fresh generation",
+      "passed": true
+    },
+    {
+      "caseId": "r2-25",
+      "case": "trace: R2 bytes are the little-endian vector and match digest, size and metadata",
+      "passed": true
+    },
+    {
+      "caseId": "r2-26",
+      "case": "trace: verified read-back returns the submitted vector",
+      "passed": true
+    },
+    {
+      "caseId": "r2-27",
+      "case": "failure: object written and intent staged, but no receipt exists",
+      "passed": true
+    },
+    {
+      "caseId": "r2-28",
+      "case": "retry after failure is accepted under a new generation with the same digest",
+      "passed": true
+    },
+    {
+      "caseId": "r2-29",
+      "case": "cleanup leaves the orphan inside the grace period",
+      "passed": true
+    },
+    {
+      "caseId": "r2-30",
+      "case": "cleanup deletes the orphan generation and keeps a tombstone",
+      "passed": true
+    },
+    {
+      "caseId": "r2-31",
+      "case": "cleanup keeps the accepted generation and its receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-32",
+      "case": "a later identical retry returns the accepted receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-33",
+      "case": "participant credential rotation fences upload acceptance",
+      "passed": true
+    },
+    {
+      "caseId": "r2-34",
+      "case": "revoked uploader creates no receipt",
+      "passed": true
+    },
+    {
+      "caseId": "r2-35",
+      "case": "stale uploader reached committed intent",
+      "passed": true
+    },
+    {
+      "caseId": "r2-36",
+      "case": "late uploader fenced after orphan cleanup",
+      "passed": true
+    },
+    {
+      "caseId": "r2-37",
+      "case": "late write is not accepted",
+      "passed": true
+    },
+    {
+      "caseId": "r2-38",
+      "case": "new generation remains safe from old cleanup",
+      "passed": true
+    },
+    {
+      "caseId": "r2-39",
+      "case": "expired cleanup claim recovers",
+      "passed": true
+    },
+    {
+      "caseId": "r2-40",
+      "case": "private aggregation unavailable",
+      "passed": true
+    },
+    {
+      "caseId": "r2-41",
+      "case": "DP unavailable",
+      "passed": true
+    },
+    {
+      "caseId": "r2-42",
+      "case": "DP claimed by uploader unavailable",
+      "passed": true
+    },
+    {
+      "caseId": "r2-43",
+      "case": "hardware attestation unavailable",
+      "passed": true
+    },
+    {
+      "caseId": "r2-44",
+      "case": "nitro attestation unavailable",
+      "passed": true
+    },
+    {
+      "caseId": "r2-45",
+      "case": "masked plaintext fallback denied",
+      "passed": true
+    },
+    {
+      "caseId": "r2-46",
+      "case": "explicit public fixture mode required",
+      "passed": true
+    },
+    {
+      "caseId": "r2-47",
+      "case": "aggregate of a private round refused",
+      "passed": true
+    },
+    {
+      "caseId": "r2-48",
+      "case": "create private round refused",
+      "passed": true
+    },
+    {
+      "caseId": "r2-49",
+      "case": "create DP round refused",
+      "passed": true
+    },
+    {
+      "caseId": "r2-50",
+      "case": "control: public reference round created with separate statuses",
+      "passed": true
+    },
+    {
+      "caseId": "r2-51",
+      "case": "control: public reference upload accepted with separate statuses",
+      "passed": true
+    },
+    {
+      "caseId": "r2-52",
+      "case": "control: public reference aggregate reports separate statuses",
+      "passed": true
+    },
+    {
+      "caseId": "r2-53",
+      "case": "stub ledger hash is neither returned nor recorded",
+      "passed": true
+    },
+    {
+      "caseId": "r2-54",
+      "case": "reward distribution without a payment rail is refused with no payout row and the round left open",
+      "passed": true
+    },
+    {
+      "caseId": "r2-55",
+      "case": "accepted database receipt cannot be updated",
+      "passed": true
+    },
+    {
+      "caseId": "r2-56",
+      "case": "accepted database receipt cannot be deleted",
+      "passed": true
+    }
+  ],
+  "trace": {
+    "accepted": {
+      "receiptId": "fu_26860d1fa53243cd8e1cf223",
+      "roundId": "r8",
+      "participantId": "p8",
+      "d1": {
+        "table": "federation_updates",
+        "r2Key": "federation/rounds/r8/updates/p8/525533e615f31e195f64d05161baee6ba23e8c28d062c3c23c38e00ae0749faa/8d952ad60c2943c8b36155e62fc9b52e.f64le",
+        "payloadSha256": "525533e615f31e195f64d05161baee6ba23e8c28d062c3c23c38e00ae0749faa",
+        "payloadSize": 24,
+        "sampleCount": 3
+      },
+      "journal": {
+        "state": "accepted",
+        "sha256": "525533e615f31e195f64d05161baee6ba23e8c28d062c3c23c38e00ae0749faa"
+      },
+      "r2": {
+        "key": "federation/rounds/r8/updates/p8/525533e615f31e195f64d05161baee6ba23e8c28d062c3c23c38e00ae0749faa/8d952ad60c2943c8b36155e62fc9b52e.f64le",
+        "generation": "8d952ad60c2943c8b36155e62fc9b52e",
+        "size": 24,
+        "etag": "41cc3197859d4ffd397b792566f414a8",
+        "customMetadata": {
+          "sha256": "525533e615f31e195f64d05161baee6ba23e8c28d062c3c23c38e00ae0749faa",
+          "encoding": "f64le"
+        },
+        "actualSha256": "525533e615f31e195f64d05161baee6ba23e8c28d062c3c23c38e00ae0749faa"
+      },
+      "readBack": {
+        "status": 200,
+        "vector": [
+          0.5,
+          -1.25,
+          3
+        ]
+      }
+    },
+    "failureBetweenUploadAndCommit": {
+      "participantId": "p9",
+      "injectedFault": "after_object_write",
+      "orphan": {
+        "r2Key": "federation/rounds/r9/updates/p9/dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae/1a9534bb85f34e18a21d642a0ce4a2c4.f64le",
+        "stateBeforeCleanup": "staging",
+        "sha256": "dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae",
+        "objectPresentBeforeCleanup": true,
+        "stateAfterCleanup": "tombstone",
+        "objectPresentAfterCleanup": false
+      },
+      "retry": {
+        "status": 201,
+        "receiptId": "fu_a6b8a241cd3146da8f88cc3e",
+        "r2Key": "federation/rounds/r9/updates/p9/dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae/82e11479323f4a4cae8523aa38ef216f.f64le",
+        "sha256": "dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae"
+      },
+      "cleanup": {
+        "withinGrace": {
+          "examined": 2,
+          "deleted": 2
+        },
+        "afterGrace": {
+          "examined": 3,
+          "deleted": 3
+        },
+        "acceptedJournalState": "accepted"
+      },
+      "laterRetry": {
+        "status": 200,
+        "receiptId": "fu_a6b8a241cd3146da8f88cc3e"
+      }
+    }
+  },
+  "capabilities": [
+    {
+      "request": "submit to a round with secure_aggregation=1",
+      "expected": "503 privateAggregation_unavailable; nothing collected or accepted",
+      "observed": {
+        "status": 503,
+        "error": "privateAggregation_unavailable",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "sideEffects": {
+          "objects": 0,
+          "intents": 0,
+          "receipts": 0,
+          "participant": "accepted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "submit to a round with dp_noise_multiplier=1",
+      "expected": "503 differentialPrivacy_unavailable; nothing collected or accepted",
+      "observed": {
+        "status": 503,
+        "error": "differentialPrivacy_unavailable",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "sideEffects": {
+          "objects": 0,
+          "intents": 0,
+          "receipts": 0,
+          "participant": "accepted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "submit with dp_noise_applied=0.5",
+      "expected": "503 differentialPrivacy_unavailable; nothing collected or accepted",
+      "observed": {
+        "status": 503,
+        "error": "differentialPrivacy_unavailable",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "sideEffects": {
+          "objects": 0,
+          "intents": 0,
+          "receipts": 0,
+          "participant": "accepted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "submit with attestation_kind=sgx",
+      "expected": "503 hardwareAttestation_unavailable; nothing collected or accepted",
+      "observed": {
+        "status": 503,
+        "error": "hardwareAttestation_unavailable",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "sideEffects": {
+          "objects": 0,
+          "intents": 0,
+          "receipts": 0,
+          "participant": "accepted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "submit with attestation_kind=nitro",
+      "expected": "503 hardwareAttestation_unavailable; nothing collected or accepted",
+      "observed": {
+        "status": 503,
+        "error": "hardwareAttestation_unavailable",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "sideEffects": {
+          "objects": 0,
+          "intents": 0,
+          "receipts": 0,
+          "participant": "accepted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "submit a masked payload to a public round",
+      "expected": "400 unexpected_masked_payload; nothing collected or accepted",
+      "observed": {
+        "status": 400,
+        "error": "unexpected_masked_payload",
+        "assurance": null,
+        "sideEffects": {
+          "objects": 0,
+          "intents": 0,
+          "receipts": 0,
+          "participant": "accepted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "submit with FEDERATION_PUBLIC_REFERENCE_MODE=false",
+      "expected": "503 public_reference_mode_required; nothing collected or accepted",
+      "observed": {
+        "status": 503,
+        "error": "public_reference_mode_required",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "sideEffects": {
+          "objects": 0,
+          "intents": 0,
+          "receipts": 0,
+          "participant": "accepted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "aggregate a round with secure_aggregation=1",
+      "expected": "503 privateAggregation_unavailable; nothing collected or accepted",
+      "observed": {
+        "status": 503,
+        "error": "privateAggregation_unavailable",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "sideEffects": {
+          "objects": 0,
+          "intents": 0,
+          "receipts": 0,
+          "participant": "accepted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "create round, secure_aggregation omitted (defaults to private)",
+      "expected": "503 privateAggregation_unavailable; no round created",
+      "observed": {
+        "status": 503,
+        "error": "privateAggregation_unavailable",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "roundsCreated": 0
+      }
+    },
+    {
+      "request": "create round, secure_aggregation=false, dp_noise_multiplier omitted (defaults to 1)",
+      "expected": "503 differentialPrivacy_unavailable; no round created",
+      "observed": {
+        "status": 503,
+        "error": "differentialPrivacy_unavailable",
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "roundsCreated": 0
+      }
+    },
+    {
+      "request": "control: create round, secure_aggregation=false, dp_noise_multiplier=0",
+      "expected": "201 with separate assurance statuses",
+      "observed": {
+        "status": 201,
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        }
+      }
+    },
+    {
+      "request": "control: submit to a public round, attestation_kind=stub",
+      "expected": "201 accepted receipt with separate assurance statuses",
+      "observed": {
+        "status": 201,
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "sideEffects": {
+          "objects": 1,
+          "intents": 1,
+          "receipts": 1,
+          "participant": "submitted",
+          "round": "collect"
+        }
+      }
+    },
+    {
+      "request": "control: aggregate the public round with no chain configured",
+      "expected": "200; chain_tx_hash null, chain_commit not_committed",
+      "observed": {
+        "status": 200,
+        "chain_tx_hash": null,
+        "chain_commit": "not_committed",
+        "storedChainTxHash": null,
+        "assurance": {
+          "protocol": "simulated",
+          "numericalVerification": "not_run",
+          "differentialPrivacy": "unavailable",
+          "hardwareAttestation": "unavailable",
+          "financialEvaluation": "not_evaluated"
+        },
+        "artifact_mode": "public_synthetic_only"
+      }
+    },
+    {
+      "request": "distribute rewards with no payment rail configured",
+      "expected": "503 payment_rail_unavailable; no payout row; round not closed",
+      "observed": {
+        "status": 503,
+        "error": "payment_rail_unavailable",
+        "payoutRows": 0,
+        "roundStatus": "distribute"
+      }
+    }
+  ],
+  "accepted": {
+    "id": "fu_c5b5297262104089ac5edf1c",
+    "roundId": "r1",
+    "participantId": "p1",
+    "r2Key": "federation/rounds/r1/updates/p1/dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae/b4323770b16346adaf8e9c4efdc2de6c.f64le",
+    "sha256": "dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae",
+    "bytes": 16
+  },
+  "racedWinner": {
+    "id": "fu_7abed58ed0b04ebeb490f41d",
+    "r2Key": "federation/rounds/r2/updates/p2/bed9efba025f2da91e4ece76e380f86ca1cd1765aea7f5bb87f607b547061efa/ac7396b9aaa947a8968142afd6841c06.f64le",
+    "sha256": "bed9efba025f2da91e4ece76e380f86ca1cd1765aea7f5bb87f607b547061efa"
+  },
+  "lateUploadRecovery": {
+    "id": "fu_482575b1470f4181ad511ae0",
+    "r2Key": "federation/rounds/r11/updates/p11/dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae/ac08ed4ac3bc4b468d10bb09fe226078.f64le",
+    "sha256": "dc91ce9a50ddc828740aa26743716897fdb2bb64f1db662fe263a59be56145ae"
+  }
+}

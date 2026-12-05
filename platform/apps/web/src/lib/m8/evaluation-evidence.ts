@@ -257,3 +257,45 @@ export function checksForSelectedRun(run: { id: string; origin: string; assumpti
     ],
   };
 }
+
+/**
+ * A registered supplemental model study (GF-M49-FA, GF-M50-SC): the final attempt's outcome per criterion with its
+ * recorded value, unit and interval, the declared scope, unavailable metrics and every retained attempt's status.
+ * A failed criterion is shown as failed; nothing is re-scored here.
+ */
+export function supplementalStudy(protocol: Obj, final: Obj, attempts: Obj[], source: Record<string, { path: string; sha256: string }>) {
+  const metrics = final.metrics as Record<string, Metric & { count?: number }>;
+  const statusRule = protocol.statusRule as string;
+  return {
+    experimentId: protocol.experimentId as string,
+    issue: protocol.issue as number,
+    question: protocol.question as string,
+    protocolId: protocol.id as string,
+    protocolVersion: protocol.version as string,
+    protocolCommit: final.protocolCommit as string,
+    protocolDigest: final.protocolDigest as string,
+    registeredAt: protocol.registeredAt as string,
+    producer: { module: final.producer.module as string, version: (final.producer.modelVersion ?? final.producer.version) as string },
+    stage: final.stage as string,
+    attempt: final.attempt as number,
+    treeDirty: final.treeDirty === true,
+    status: final.decision.status as string,
+    // GF-M49-FA declares claimsScope; GF-M50-SC states its scope in the sentence after its status rule.
+    scope: (protocol.claimsScope as string | undefined) ?? statusRule.slice(statusRule.indexOf("The study")),
+    statusRule,
+    criteria: (protocol.criteria as Obj[]).map((criterion) => {
+      const metric = metrics[criterion.metricId];
+      return {
+        id: criterion.id as string, metricId: criterion.metricId as string, operator: criterion.operator as string, threshold: criterion.threshold as number,
+        unit: (metric?.unit ?? criterion.unit ?? "") as string, value: metric?.value ?? (metric?.interval?.estimate as number | undefined) ?? null,
+        denominator: metric?.denominator ?? null,
+        interval: metric?.interval ? { level: metric.interval.level as number, lower: metric.interval.lower as number, upper: metric.interval.upper as number } : null,
+        status: (final.decision.criteria[criterion.id] ?? "not recorded") as string,
+      };
+    }),
+    unavailable: ((final.unavailableMetrics ?? []) as Obj[]).map((item) => ({ metric: item.metric as string, reason: item.reason as string })),
+    attempts: attempts.map((attempt) => ({ stage: attempt.stage as string, attempt: attempt.attempt as number, status: attempt.decision.status as string,
+      failed: Object.entries(attempt.decision.criteria as Record<string, string>).filter(([, outcome]) => outcome !== "passed").map(([id, outcome]) => `${id} (${outcome})`) })),
+    source,
+  };
+}

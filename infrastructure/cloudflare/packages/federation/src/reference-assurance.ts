@@ -1,6 +1,8 @@
 /** Reference capabilities are independent; no generic secure/compliant boolean. */
 export const REFERENCE_ASSURANCE = Object.freeze({
   protocol: "simulated",
+  // No independent numerical check of an aggregate runs on this path.
+  numericalVerification: "not_run",
   differentialPrivacy: "unavailable",
   hardwareAttestation: "unavailable",
   financialEvaluation: "not_evaluated",
