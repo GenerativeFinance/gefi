@@ -405,12 +405,12 @@ def run(protocol: dict, stage: str) -> dict:
         order = [t["id"] for t in sorted(c["deal"]["tranches"], key=lambda t: t["priority"])]
         for pos, tid in enumerate(order):
             label = "senior" if pos == 0 else "most_junior" if pos == len(order) - 1 else "mezzanine"
-            x = rank.setdefault(f"{c['scenario']}/{label}", {"tranches": 0, "openingMinor": 0, "writedownMinor": 0,
+            x = rank.setdefault(f"{c['scenario']}/{label}", {"tranches": 0, "openingMinor": 0, "principalShortfallMinor": 0,
                                                              "interestShortfallMinor": 0, "withLoss": 0})
             s = c["view"]["summary"][tid]
             x["tranches"] += 1
             x["openingMinor"] += next(t["openingBalanceMinor"] for t in c["deal"]["tranches"] if t["id"] == tid)
-            x["writedownMinor"] += s["principalShortfall"]
+            x["principalShortfallMinor"] += s["principalShortfall"]
             x["interestShortfallMinor"] += s["interestShortfall"]
             x["withLoss"] += s["principalShortfall"] > 0
     lower_under_stress = 0
