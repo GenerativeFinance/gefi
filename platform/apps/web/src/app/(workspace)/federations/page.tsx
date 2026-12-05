@@ -1,4 +1,5 @@
 import { DataWorkbench } from "@/components/m8/data-workbench";
+import { FederationReadiness } from "@/components/m8/federation-readiness";
 export const metadata = {"title": "SME default \u2014 4-bank pilot \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -10,6 +11,7 @@ export default async function FederationRunPage({searchParams}: {searchParams: P
   return (
     <Shell project="SME Credit Pilot" active="fed" crumbs={["SME Credit Pilot", "Experiments", "FED-03", "FR-118"]} role="Federation operator" axes={[{"icon": "db", "label": "Data", "value": "Demo metadata"}, {"icon": "cpu", "label": "Compute", "value": "Simulated"}, {"icon": "shield", "label": "Verification", "value": "Not integrated"}, {"icon": "flag", "label": "Environment", "value": "Research"}]}>
 <div className="ph"><div><h1>Federation readiness</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
+<FederationReadiness selected={selected}/>
 <DataWorkbench key={selected??"default"} view="federations" selected={selected}/>
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><div className="row"><span className="tag">FED-03</span><span className="chip sim"><Icon name="cpu" size={12} />Simulated federation</span><span className="chip">Verification not integrated</span></div>
