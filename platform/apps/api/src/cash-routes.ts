@@ -26,7 +26,9 @@ export function registerCashRoutes(app: Hono<AppEnv>, repo: Repository, tenant: 
       if (["idempotency_key_required", "cash_currency_metadata_mismatch"].includes(reason)) return c.json({ error: reason }, 400);
       if (["idempotency_conflict", "current_model_snapshot_required", "stale_model_context", "cash_review_stale",
         "cash_review_decision_recorded"].includes(reason)) return c.json({ error: reason }, 409);
-      if (["cash_registry_version_unavailable", "cash_artifact_integrity_failed"].includes(reason)) return c.json({ error: reason }, 503);
+      if (["cash_registry_version_unavailable", "cash_artifact_integrity_failed", "cash_explanation_inconsistent"].includes(reason)) {
+        return c.json({ error: reason }, 503);
+      }
       return c.json({ error: "cash_integrity_or_context_unavailable" }, 503);
     }
   };
@@ -56,6 +58,7 @@ export function registerCashRoutes(app: Hono<AppEnv>, repo: Repository, tenant: 
       "X-GeFi-Cash-Run": exported.runId, "X-GeFi-Cash-Review": exported.reviewId, "X-GeFi-Review-Binding": exported.bindingDigest,
     });
   }));
+  app.get(`${base}/:id/explanations/first-shortfall`, c => run(c, async (s, p) => c.json(await s.explainFirstShortfall(p, runId(c)))));
   app.get(`${base}/:id/artifact`, c => run(c, async (s, p) => {
     const artifact = await s.readArtifact(p, z.uuid().parse(c.req.param("id")));
     return c.body(artifact.content, 200, {

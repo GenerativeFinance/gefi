@@ -1,0 +1,35 @@
+{
+  "status": "stale",
+  "used": {
+    "modelVersion": 1,
+    "snapshotDigest": "184980dd886e905b9c2fd6be3c761e23cd71b6f304b415c2b30028d509b883a6",
+    "snapshotArtifactId": "b3b3b3b3-b3b3-4b3b-8b3b-b3b3b3b3b3b3",
+    "inputDigest": "e5da45770e6cf9ab570ff3c0ab25a7f4f815e78371f383e4d291653f38f43d54"
+  },
+  "current": {
+    "modelVersion": 2,
+    "snapshotDigest": "c7ad410f607a4c5b6e9be206afdfb6fd6682eb1b913799ee9129474ed7f4f8a0",
+    "snapshotArtifactId": "994e76ad-eec9-4bcd-a5a0-fe6b913a902b"
+  },
+  "changedAssumptions": [
+    {
+      "key": "monthly_payments",
+      "before": {
+        "value": 250000,
+        "unit": "currency",
+        "source": "Board plan v1"
+      },
+      "after": {
+        "value": 300000,
+        "unit": "currency",
+        "source": "Board plan v2"
+      }
+    }
+  ],
+  "recalculation": {
+    "required": true,
+    "modelVersion": 2,
+    "snapshotDigest": "c7ad410f607a4c5b6e9be206afdfb6fd6682eb1b913799ee9129474ed7f4f8a0",
+    "runId": null
+  }
+}

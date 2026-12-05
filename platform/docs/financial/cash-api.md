@@ -69,7 +69,8 @@ A successful POST returns 200 and the same envelope as the authorized GET.
 The [complete response example](cash-run-response.example.json) and
 [exact artifact bytes](cash-run-artifact.example.json) come from the live
 PostgreSQL fixture. Its fields are `runId`, `input`, `manifest`, `attempt`, `receipt`,
-`evidenceId`, `wire`, `assurance`, `artifact` and `limitations`. The
+`evidenceId`, `wire`, `assurance`, `artifact`, `limitations` and `revision`
+(see [revision status](#revision-status-after-an-assumption-edit); the example predates that field). The
 record binds the server-issued IDs and the current model version. The exact
 artifact includes the opening amount `"9007199254740993"`, static runway
 `{"status":"finite","numerator":"9007199254740993","denominator":"3","unit":"months"}`
@@ -124,6 +125,73 @@ The export response carries:
 - `Cache-Control: private, no-store`.
 
 The bytes are identical to `GET /v1/financial/cash-runs/:id/artifact`. Request, decision and export events go to `audit_events` with subject `cash_run`, so they stay out of the organization-wide `/v1/audit`. An approval covers the recorded result bytes only. It is not a proof, an empirical model evaluation or a deployment promotion, and proof stays `blocked` / `UNSUPPORTED_CAPABILITY`.
+
+## Revision status after an assumption edit
+
+Every run record (the POST response, `GET /v1/financial/cash-runs/:id` and the
+review read) carries `revision`. It is recomputed on each read from the run's
+manifest and the model's current version, so the recorded run, its receipt
+bytes, its reviews and any approved export never change.
+
+- `used` is what the run was calculated from: `modelVersion`, the
+  `snapshotDigest` bound in the manifest, the `snapshotArtifactId` of that
+  version snapshot, and the manifest's `inputDigest`.
+- `current` is the model's current `modelVersion`, `snapshotDigest` and
+  `snapshotArtifactId`.
+- `status` is `current` when both match. It is `stale` once an applied change
+  (for example `add_assumption` → review → apply) creates a later version.
+- `changedAssumptions` lists, by key, each assumption of the run's scenario
+  whose `value`, `unit` or `source` differs between the two snapshots, with
+  `before` and `after` (`null` when added or removed). It is `[]` for a current
+  run and `null` when either snapshot cannot be read as a model export, so an
+  unknown change is never reported as none.
+- `recalculation` is `null` for a current run. For a stale run it names the
+  revision that needs a new calculation (`modelVersion`, `snapshotDigest`),
+  and `runId` is the newest passed run for the same project, model and
+  scenario at that revision, or `null` with `required: true` when none exists.
+
+A stale run cannot be calculated again at its old version (`409`). A run at
+the new version needs its own approved cash policy and registry version, as
+the first one did; without them the POST returns `403`. Revision status is
+separate from review status: a review stays `approved` and its export still
+returns the recorded bytes, because the review binds the exact result, not
+the current model. See the [stale revision example](examples/cash-run-revision-stale.json).
+
+## Grounded first-shortfall explanation
+
+`GET /v1/financial/cash-runs/:id/explanations/first-shortfall` needs the same
+permissions as the run read. It explains one passed run only; a failed or
+blocked run returns `404 {"error":"cash_output_unavailable"}`.
+
+The explanation is a deterministic template over the run's receipt bytes, not
+a model output. It finds the first point whose `closingMinor` is strictly
+below `input.thresholdMinor`, which is the producer's definition, and requires
+the producer's `result.thresholdCrossing` to agree. If they disagree, or the
+point falls outside every reported period, the route returns
+`503 {"error":"cash_explanation_inconsistent"}` and does not produce a statement.
+
+The response names the exact `runId`, `projectId`, `modelId`, `scenarioId`,
+`modelVersion`, `manifestId` and `source` (receipt ID and artifact SHA-256,
+size, media type and URI). `explanation` holds:
+
+- `status`: `observed` or `not_reached`.
+- `period`: the reporting period containing the shortfall (`index`, 1-based
+  `number`, `startDate`, `endExclusive`), or `null`.
+- `citations`: each claim with an RFC 6901 `pointer` into the artifact and the
+  exact `value` found there. Observed: `threshold`,
+  `producer_threshold_crossing`, `first_shortfall_point`,
+  `last_point_at_or_above_threshold` (absent when the opening balance is already
+  below), `period_containing_shortfall`. Not reached: `threshold`,
+  `producer_threshold_crossing`, `lowest_closing_point`.
+- `statement`: one sentence built only from the cited values, with amounts as
+  exact decimals of the minor units.
+
+To verify: fetch `source.artifact.uri`, check `X-Content-SHA256` equals
+`source.artifact.sha256`, then resolve each pointer in those bytes. The
+response also carries the run's `revision`; a stale run adds the limitation
+"The model's assumptions changed after this run; see revision." Examples:
+[observed, on a stale run](examples/cash-explanation-first-shortfall-stale.json)
+and [not reached](examples/cash-explanation-first-shortfall-not-reached.json).
 
 ## Operator composition and verification
 
