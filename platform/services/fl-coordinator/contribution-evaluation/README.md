@@ -90,6 +90,15 @@ without additional holdout queries, but they still disclose derived statistics.
 Counts do not define epsilon or authorize private evaluation. The private
 mechanism remains unavailable, with epsilon null.
 
+`reward-review.json` gives a reviewer the exact manifest, result and attempt
+identity, protocol and dataset digests, and digests of the evidence export and
+actual research-report bytes. It labels the held-out score as the payoff of the
+declared synthetic game and the unverified sample share as an allocation proxy.
+It carries no payout approval. An owner-approved payout record must separately
+bind the qualifying result, reward policy, round, authorized recipients and
+amount. A legacy score row or a successful research test cannot provide that
+approval.
+
 The scoring access counter names authorized loader calls in this experiment;
 public synthetic generation, metadata fingerprinting and unit fixtures are
 separate. Original v1 evidence remains retained; new v2 evidence records the

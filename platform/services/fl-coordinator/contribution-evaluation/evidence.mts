@@ -24,7 +24,8 @@ const sourceDigest=await digest('source',await Promise.all([...sourceFiles.map(p
 const environmentDigest=await digest('environment',{python:metadata.python,platform:metadata.platform,node:process.versions.node});
 const context={subjectId:'public-research-evaluator',tenantId:'synthetic',projectIds:['contribution-research'],permissions:['runs:read','runs:write','evidence:read','evidence:write','evidence:publish']};
 const scope={tenantId:context.tenantId,projectId:context.projectIds[0]};
-const policy=await digest('policy',{data:'public_synthetic_only',payments:false,privateEvaluation:false,method:'exact-uniform-fixed-predictor-coalition-shapley-v1'});
+const method = 'exact-uniform-fixed-predictor-coalition-shapley-v1';
+const policy=await digest('policy',{data:'public_synthetic_only',payments:false,privateEvaluation:false,method});
 const engineBytes=readFileSync(join(here,'experiment.py'));
 const parameters={...metadata.configuration,protocolDigest:metadata.protocol_digest,scenarios:['baseline','manipulated_count','duplicate_content_new_identity','sybil_split_same_total_count','cohort_without_c']};
 const runs=new ManifestRepository();
@@ -49,15 +50,23 @@ if(suite.collected<=0||suite.failed||suite.skipped)throw new Error('required tes
 const run=invoke([join(here,'experiment.py'),'--out',join(out,'research-report.json')]);
 writeFileSync(join(out,'execution.txt'),run.stdout+run.stderr);
 if(run.status!==0)throw new Error('actual Python experiment failed; transcript retained');
-const report=JSON.parse(readFileSync(join(out,'research-report.json'),'utf8'));
+const reportBytes = readFileSync(join(out, 'research-report.json'));
+const report = JSON.parse(reportBytes.toString('utf8'));
 if(report.source_revision!==sourceRevision||report.snapshot_digest!==metadata.snapshot_digest||report.protocol_digest!==metadata.protocol_digest||JSON.stringify(report.configuration)!==JSON.stringify(metadata.configuration))throw new Error('experiment identity changed');
+if (report.method !== method || parameters.scenarios.some(name => report.scenarios[name]?.method !== method)) {
+    throw new Error('reported contribution method differs from the admitted method');
+}
+if (report.access_cost.private_data_read !== false || report.access_cost.private_epsilon !== null ||
+    report.access_cost.production_disclosure_authorization !== 'unavailable') {
+    throw new Error('private evaluation or disclosure is outside the admitted policy');
+}
 const completedAt=new Date().toISOString();
 const metrics: ExperimentResult['metrics']=[{id:'max-efficiency-residual',value:report.observations.max_efficiency_residual,unit:'synthetic_target^2',denominator:5,interval:null},{id:'count-manipulation-score-delta',value:report.observations.count_manipulation_score_delta,unit:'synthetic_target^2',denominator:3,interval:null}];
 for(const row of report.scenarios.baseline.contributions)metrics.push({id:'heldout-'+row.id,value:row.heldout_contribution,unit:'synthetic_target^2',denominator:96,interval:row.nominal_normal_95_interval});
 for(const [name,row] of Object.entries(report.paired_owner_contrasts) as [string,any][])metrics.push({id:'owner-a-delta-'+name,value:row.score_delta,unit:'synthetic_target^2',denominator:96,interval:row.nominal_normal_95_interval});
 writeFileSync(join(out,'export-disclosure.json'),JSON.stringify({scope:'Existing domain whitelist export only; raw report inventory is separate',metricPointValues:metrics.length,intervalEndpoints:metrics.reduce((n,m)=>n+(m.interval?2:0),0),privateEpsilon:null,privacy:'not_run'},null,2));
 const refs=[];
-for(const [role,name,bytes] of [['research-report','research-report.json',readFileSync(join(out,'research-report.json'))],['test-summary','test-summary.json',Buffer.from(JSON.stringify(suite))]] as const){
+for(const [role,name,bytes] of [['research-report','research-report.json',reportBytes],['test-summary','test-summary.json',Buffer.from(JSON.stringify(suite))]] as const){
     writeFileSync(join(out,name),bytes);
     const receiptId='receipt-'+role;
     await runs.recordOutput(context,{id:receiptId,scope,runId:'public-contribution-run-v2',attemptId:'attempt-public-v2',manifestId:manifest.manifestId,modelVersionId:'fixed-predictors-v1',artifact:{id:'artifact-'+role,sha256:await bytesDigest(bytes),bytes:bytes.length,mediaType:'application/json'},createdAt:completedAt},bytes);
@@ -66,5 +75,31 @@ for(const [role,name,bytes] of [['research-report','research-report.json',readFi
 const status=evaluate(plan,metrics);
 await repository.ingest(context,{schemaVersion:DOMAIN_VERSION,id:'contribution-result-v2',experimentId:plan.id,experimentVersion:plan.version,scope,wire:{schemaVersion:CONTRACT_VERSION,runId:'public-contribution-run-v2',sourceRevision,status},attemptId:'attempt-public-v2',parentAttemptId:null,manifestId:manifest.manifestId,environmentDigest,dataVersions:[metadata.snapshot_id],configurationDigest:await digest('configuration',parameters),criteriaDigest,metrics,artifacts:refs,suite,processExitCode:run.status,startedAt,completedAt,states:{computation:status,proof:'not_run',privacy:'not_run',review:'unreviewed'},limitations:[...report.limitations,'Manifest/evidence repositories are the existing in-memory research implementations. Declared resource ceilings are not OS-enforced memory limits.']});
 writeFileSync(join(out,'manifest.json'),JSON.stringify(manifest,null,2));
-writeFileSync(join(out,'domain-evidence.json'),JSON.stringify(repository.export(context,'contribution-result-v2',()=>true),null,2));
+const domainEvidence = Buffer.from(JSON.stringify(repository.export(context, 'contribution-result-v2', () => true), null, 2));
+writeFileSync(join(out, 'domain-evidence.json'), domainEvidence);
+const review = {
+    sourceRevision,
+    manifestId: manifest.manifestId,
+    resultId: 'contribution-result-v2',
+    attemptId: 'attempt-public-v2',
+    protocolDigest: metadata.protocol_digest,
+    snapshotDigest: metadata.snapshot_digest,
+    evaluationEvidence: { file: 'domain-evidence.json', sha256: await bytesDigest(domainEvidence) },
+    researchReport: { receiptId: 'receipt-research-report', bytes: reportBytes.length, sha256: await bytesDigest(reportBytes) },
+    evaluation: {
+        status,
+        method,
+        measures: 'declared_public_synthetic_evaluation_payoff',
+        payoff: 'zero-baseline MSE minus uniform coalition MSE',
+        unit: 'synthetic_target^2',
+    },
+    allocationReference: {
+        method: 'unverified_declared_sample_weight_share',
+        measures: 'allocation_proxy',
+        payoutEligible: false,
+    },
+    privateEvaluation: { status: 'not_run', epsilon: null },
+    payoutApproval: { status: 'not_authorized', reason: 'independent_authorization_required' },
+};
+writeFileSync(join(out, 'reward-review.json'), JSON.stringify(review, null, 2) + '\n');
 console.log(JSON.stringify({sourceRevision,status,suite,out,observations:report.observations}));
