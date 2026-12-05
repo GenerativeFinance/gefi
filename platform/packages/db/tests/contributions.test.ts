@@ -59,6 +59,32 @@ describe.skipIf(!url)('signed enrolled contribution admission',()=>{
   const {signature,...expiredBody}=expired;expired.signature=sign(null,signingBytes(expiredBody),participants[0].privateKey).toString('base64');
   expect((await submit(expired)).status).toBe(401);
  });
+ it('rejects a quorum larger than the approved roster',async()=>{
+  const approved=participants.slice(0,3).map(p=>p.id);
+  const before=(await admin`select count(*)::int as n from training_rounds`)[0].n;
+  for(const minCohortSize of [4,100]) expect((await request('/federation/rounds',{modelId,modelVersionHash:'a'.repeat(64),approvedParticipantIds:approved,minCohortSize})).status,`quorum ${minCohortSize} of 3`).toBeGreaterThanOrEqual(400);
+  expect((await admin`select count(*)::int as n from training_rounds`)[0].n).toBe(before);
+ });
+ it('rejects validly signed substitutions and empty commitments without storing them',async()=>{
+  // Each body is re-signed by the enrolled participant's own key, so only the server's binding checks can reject it.
+  const signed=(change:Partial<Contribution>,participant=participants[0])=>{
+   const {signature,...valid}=payload(participant);const body={...valid,...change} as Omit<Contribution,'signature'>;
+   return {...body,signature:sign(null,signingBytes(body),participant.privateKey).toString('base64')} as Contribution;
+  };
+  const substitutions:Array<[string,Partial<Contribution>]>=[
+   ['another tenant',{organizationId:otherOrganization}],['another model version',{modelVersionHash:'e'.repeat(64)}],
+   ['another round',{roundId:randomUUID()}],['another policy',{policyHash:'f'.repeat(64)}],['another model',{modelId:randomUUID()}],
+   ['empty update commitment',{updateCommitment:''}],['empty dataset commitment',{datasetSnapshotCommitment:''}],
+   ['empty contribution digest',{contributionDigest:''}],['malformed commitment',{updateCommitment:'z'.repeat(64)}],
+   ['DP not applied',{dpApplied:false as unknown as true}],
+  ];
+  for(const [label,change] of substitutions) expect((await submit(signed(change))).status,label).toBeGreaterThanOrEqual(400);
+  // Another participant's identity, signed with the submitter's key and presented under either identity.
+  const impersonation=signed({participantId:participants[1].id});
+  expect((await submit(impersonation,`Participant ${participants[0].id}`)).status).toBeGreaterThanOrEqual(400);
+  expect((await submit(impersonation,`Participant ${participants[1].id}`)).status).toBeGreaterThanOrEqual(400);
+  expect((await admin`select id from client_updates where round_id=${roundId}`).length).toBe(0);
+ });
  let accepted:Contribution;
  it('accepts concurrent duplicates once, returns the same immutable receipt, and rejects conflicting content',async()=>{
   accepted=payload();const [a,b]=await Promise.all([submit(accepted),submit(accepted)]);
