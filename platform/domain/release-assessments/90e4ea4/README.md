@@ -18,6 +18,10 @@ financial use was approved.
 | Database migrations | 22, through `0021_transport_dispatch_grants`; prior release `75e59a6` has 20, through `0019` |
 | Packaged files | 415; every path, digest and size is in [`package/scan.json`](package/scan.json) |
 
+**Follow-up commit `7e8e11f`.** This commit only renames the drill test to `*.integration.ts` and gives it its own
+vitest config, so the default `@gefi/db` lane no longer collects it as 4 skipped tests. The packaged tree and the
+migrations are unchanged. The drill was re-run at `7e8e11f`: 15/15 passed.
+
 The package is byte-reproducible. Building `e679ec2`, which differs only outside the packaged tree, produced the same
 SHA-256.
 
