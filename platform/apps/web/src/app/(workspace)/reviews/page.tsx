@@ -14,7 +14,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 <p><Link className="btn" href="/reports/cash-receipt">Inspect a local cash receipt</Link></p>
 <p><Link className="btn" href="/reviews/record">Read a submitted review</Link></p>
 <p><Link className="btn" href="/reviews/cash">Review and export an authorized cash result</Link></p>
-<FinancialJourney view="reviews" runId={value("run")} modelId={value("model")} source={value("source")} />
+<FinancialJourney view="reviews" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="ph">
 <div><div className="row"><span className="chip or">Predictive</span><span className="tag">REV-0058</span><span className="chip wa">In review · round 2</span></div>

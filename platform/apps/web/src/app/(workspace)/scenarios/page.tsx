@@ -16,7 +16,7 @@ export default async function ScenarioStudioPage({searchParams}: {searchParams: 
 </div>
 
 <p><Link className="btn" href="/scenarios/observed">Compare recorded cash scenarios</Link></p>
-<FinancialJourney view="scenarios" runId={value("run")} modelId={value("model")} source={value("source")} />
+<FinancialJourney view="scenarios" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
 <nav className="seg" aria-label="Scenario reference examples"><a href="#calc">Calculated · MDL-0007</a><a href="#gen">Generated · MDL-0015</a><a href="#syn">Synthetic data</a></nav>
 <p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
