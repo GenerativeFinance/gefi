@@ -40,9 +40,23 @@ export const revisionSchema = z.object({
   recalculation: z.object({ required: z.boolean(), modelVersion: z.number().int(), snapshotDigest: sha, runId: z.uuid().nullable() }).nullable(),
 });
 export type CashRevision = z.infer<typeof revisionSchema>;
+const datasetBinding = z.object({ datasetId: z.string(), snapshotId: z.string(), snapshotDigest: sha, policyDigest: sha });
+const assuranceStates = z.object({ computation: z.string(), proof: z.string(), privacy: z.string(), review: z.string() });
 export const runResponse = z.object({
   runId: z.uuid(),
-  manifest: z.object({ manifestId: sha }),
+  manifest: z.object({
+    manifestId: sha,
+    // Optional so an owner that omits it yields "unknown" answers rather than a failed read.
+    body: z.object({
+      scope: z.object({ projectId: z.string() }),
+      modelVersionId: z.string(),
+      environmentDigest: sha,
+      datasets: z.array(datasetBinding),
+    }).optional(),
+  }),
+  evidenceId: z.string().optional(),
+  assurance: assuranceStates.optional(),
+  artifact: z.object({ mediaType: z.string(), bytes: z.number().int() }).optional(),
   receipt: z.object({ id: z.string(), modelVersionId: z.string(), artifact: z.object({ sha256: sha, bytes: z.number().int() }) }).nullable(),
   wire: z.object({ status: z.string() }),
   input: z.object({ modelVersion: z.number().int() }).optional(),
@@ -80,7 +94,7 @@ export const reviewStatus = z.enum(["pending", "approved", "rejected", "stale"])
 export const reviewResponse = z.object({
   reviewId: z.uuid(), runId: z.uuid(), projectId: z.string(), bindingDigest: sha,
   binding: z.object({ artifact: z.object({ sha256: sha }) }),
-  reviewerIds: z.array(z.uuid()), reason: z.string(), effectiveStatus: reviewStatus,
+  reviewerIds: z.array(z.uuid()), reason: z.string(), effectiveStatus: reviewStatus, requestedBy: z.string().optional(),
   decisions: z.array(z.object({ reviewerId: z.uuid(), decision: z.enum(["approve", "reject"]), reason: z.string(), counted: z.boolean() })),
   export: z.object({ uri: z.string(), sha256: sha }).nullable(),
 });
@@ -221,4 +235,114 @@ export function recordedValue(entry: { value: unknown; unit: string | null; sour
   if (!entry) return "not present";
   const value = typeof entry.value === "string" ? entry.value : JSON.stringify(entry.value);
   return `${value}${entry.unit ? ` ${entry.unit}` : ""}${entry.source ? ` · source: ${entry.source}` : ""}`;
+}
+
+export type CashRun = z.infer<typeof runResponse>;
+export const receiptRecord = z.object({
+  id: z.string(), runId: z.string(), manifestId: sha, modelVersionId: z.string(),
+  artifact: z.object({ sha256: sha, bytes: z.number().int(), mediaType: z.string() }),
+});
+export const evidenceRecord = z.object({
+  id: z.string(), manifestId: sha, scope: z.object({ projectId: z.string() }), dataVersions: z.array(z.string()),
+  states: assuranceStates, artifacts: z.array(z.object({ role: z.string(), receiptId: z.string() })), limitations: z.array(z.string()),
+});
+
+export type PrivacyState = "recorded" | "checked" | "unknown" | "mismatch";
+export type PrivacyAnswer = { id: string; question: string; state: PrivacyState; summary: string; details: string[] };
+const FIELD: Record<string, (value: Record<string, unknown>) => string> = {
+  input: (value) => `the cash inputs used: ${Object.keys(value).sort().join(", ")}`,
+  result: (value) => {
+    const periods = Array.isArray(value.periods) ? value.periods.length : 0;
+    const points = Array.isArray(value.points) ? value.points.length : 0;
+    return `the calculated result: ${periods} monthly periods, ${points} dated balance points, threshold and zero-cash crossings, static runway`;
+  },
+  scope: () => "your organization (tenant) ID and the project ID",
+  runId: () => "the run ID", manifestId: () => "the run manifest digest", attemptId: () => "the attempt ID",
+  engineDigest: () => "a digest of the producer code", environmentDigest: () => "a digest of the producer environment",
+  sourceRevision: () => "the producer source revision", schemaVersion: () => "the artifact format version",
+};
+const short = (digest: string) => digest.slice(0, 12) + "…";
+
+/**
+ * Plain answers about one exact cash result before an export: which project and run, who can receive it, what it
+ * contains, recorded restrictions on input use, protections and processing location. Only the owner's records and
+ * the verified bytes are used; anything the owner does not supply is "unknown" with the reason.
+ */
+export function privacyAnswers(input: {
+  projectId: string; run: CashRun; receiptSha: string; text: string; document: Record<string, unknown>; review: CashReview | null;
+}): PrivacyAnswer[] {
+  const { run, review } = input;
+  const requestedBy = review?.requestedBy ?? null;
+  const body = run.manifest.body;
+  const answers: PrivacyAnswer[] = [];
+  const recordedProject = body?.scope.projectId ?? review?.projectId ?? null;
+  answers.push(recordedProject !== null && recordedProject !== input.projectId
+    ? { id: "applies", question: "Which project and run does this apply to?", state: "mismatch",
+        summary: `The run record names project ${recordedProject}, not the selected project ${input.projectId}. Do not export it from here.`, details: [] }
+    : { id: "applies", question: "Which project and run does this apply to?", state: "recorded",
+        summary: `Project ${input.projectId} · run ${run.runId}`,
+        details: [
+          body ? `Model version ${body.modelVersionId}` : "Model version not returned by the owner",
+          `Output SHA-256 ${input.receiptSha}`, `Run manifest ${run.manifest.manifestId}`,
+        ] });
+  answers.push({ id: "recipients", question: "Who can receive the export?", state: "unknown",
+    summary: "Unknown · the owner API does not list who may download the approved bytes.",
+    details: [
+      "This page downloads only after the owner re-reads an approved review and your current access, at the moment you ask.",
+      review
+        ? `Approval was requested${requestedBy ? ` by ${requestedBy}` : ""} from ${review.reviewerIds.join(", ")}. Reviewers approve the bytes; they are not a list of recipients.`
+        : "No review has been requested, so nothing can be downloaded yet.",
+    ] });
+  const fields = Object.keys(input.document).sort().map((key) => {
+    const value = input.document[key];
+    const describe = FIELD[key];
+    return `${key}: ${describe ? describe(value && typeof value === "object" ? (value as Record<string, unknown>) : {}) : "not described by this page"}`;
+  });
+  const leaks = review ? [review.reason, ...review.reviewerIds, ...(requestedBy ? [requestedBy] : [])]
+    .filter((value) => value.trim().length > 0 && input.text.includes(value)) : [];
+  answers.push({ id: "contents", question: "What does the export contain?", state: leaks.length ? "mismatch" : "checked",
+    summary: `Exactly the verified result bytes: ${new TextEncoder().encode(input.text).length} bytes${run.artifact ? `, ${run.artifact.mediaType}` : ""}, SHA-256 ${short(input.receiptSha)}`,
+    details: [...fields, review
+      ? leaks.length ? `The bytes contain review information: ${leaks.length} value(s) from the review were found.`
+        : "Checked in this browser: the bytes contain none of the review's reason, reviewer IDs or requester ID."
+      : "Review decisions and reasons are not part of the result bytes."] });
+  answers.push(!body
+    ? { id: "input-use", question: "Are there recorded restrictions on input use?", state: "unknown",
+        summary: "Unknown · the owner did not return the run's dataset bindings.", details: [] }
+    : body.datasets.length === 0
+      ? { id: "input-use", question: "Are there recorded restrictions on input use?", state: "recorded",
+          summary: "No dataset is bound to this run; its inputs are the values in the run request.", details: [] }
+      : { id: "input-use", question: "Are there recorded restrictions on input use?", state: "unknown",
+          summary: "Unknown terms · the run records which dataset policy governed its inputs, but no route available to you returns that policy's permitted uses, outputs, retention or training terms.",
+          details: body.datasets.map((binding) =>
+            `Bound to dataset ${binding.datasetId}, snapshot ${binding.snapshotId} (digest ${short(binding.snapshotDigest)}), under policy digest ${short(binding.policyDigest)}`) });
+  answers.push(run.assurance
+    ? { id: "protections", question: "Which privacy protections were applied?", state: "recorded",
+        summary: `Recorded privacy assurance: ${run.assurance.privacy.replaceAll("_", " ")} · proof: ${run.assurance.proof.replaceAll("_", " ")}.`,
+        details: [run.assurance.privacy === "not_run" && run.assurance.proof === "not_run"
+          ? "No differential privacy, secure aggregation or zero-knowledge proof is claimed for this result."
+          : "See the supporting evidence for what the recorded state covers."] }
+    : { id: "protections", question: "Which privacy protections were applied?", state: "unknown",
+        summary: "Unknown · the owner did not return assurance states for this run.", details: [] });
+  answers.push({ id: "location", question: "Where was it processed?", state: "unknown",
+    summary: "Unknown · the run records a producer environment digest, not a processing location or region.",
+    details: body ? [`Environment digest ${short(body.environmentDigest)}`] : [] });
+  return answers;
+}
+
+/** The owner's receipt and evidence records for a run, checked against the bytes this page verified. */
+export function checkSupportingEvidence(input: {
+  run: CashRun; receiptSha: string; receipt: z.infer<typeof receiptRecord>; evidence: z.infer<typeof evidenceRecord>;
+}) {
+  const snapshots = input.run.manifest.body?.datasets.map((binding) => binding.snapshotId) ?? null;
+  const checks = [
+    { id: "receipt-bytes", label: "The receipt names the bytes this page verified", ok: input.receipt.artifact.sha256 === input.receiptSha },
+    { id: "receipt-run", label: "The receipt belongs to this run and manifest",
+      ok: input.receipt.runId === input.run.runId && input.receipt.manifestId === input.run.manifest.manifestId },
+    { id: "evidence-run", label: "The evidence record cites this manifest and receipt",
+      ok: input.evidence.manifestId === input.run.manifest.manifestId && input.evidence.artifacts.some((artifact) => artifact.receiptId === input.receipt.id) },
+    { id: "evidence-data", label: "The evidence names the same dataset snapshots as the run",
+      ok: snapshots !== null && JSON.stringify([...input.evidence.dataVersions].sort()) === JSON.stringify([...snapshots].sort()) },
+  ];
+  return { checks, ok: checks.every((check) => check.ok), states: input.evidence.states, limitations: input.evidence.limitations };
 }

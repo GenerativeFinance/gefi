@@ -192,6 +192,37 @@ try {
     await region.getByTestId("citation-first_shortfall_point").getByText("matches").waitFor();
     journey.push(`Downside ${downside.runId}: current at v1, no changed assumptions; "${downsideStatement}" with every citation matched in the verified bytes`);
 
+    // Privacy and contents before export (#101): recorded facts, browser checks and explicit unknowns.
+    const privacy = page.getByTestId("privacy-panel");
+    const answer = (id) => privacy.getByTestId(`privacy-${id}`);
+    await answer("applies").filter({ hasText: `Recorded by the owner` }).filter({ hasText: `Project ${ids.project} · run ${downside.runId}` }).waitFor();
+    await answer("applies").getByText(`Output SHA-256 ${downside.receipt.artifact.sha256}`).waitFor();
+    await answer("recipients").filter({ hasText: "Unknown · the owner API does not list who may download the approved bytes." }).waitFor();
+    await answer("contents").filter({ hasText: "Checked in this browser" }).getByText("scope: your organization (tenant) ID and the project ID").waitFor();
+    await answer("contents").getByText(/^result: the calculated result: 4 monthly periods/).waitFor();
+    await answer("input-use").filter({ hasText: "Unknown terms" }).getByText(/Bound to dataset fixture-data, snapshot snapshot-1 .*policy digest/).waitFor();
+    await answer("protections").getByText("Recorded privacy assurance: not run · proof: not run.").waitFor();
+    await answer("location").filter({ hasText: "Unknown · the run records a producer environment digest" }).waitFor();
+    const inspect = privacy.getByRole("button", { name: "Inspect supporting evidence" });
+    await inspect.focus();
+    await page.keyboard.press("Enter");
+    const supporting = privacy.getByTestId("supporting-evidence");
+    await supporting.getByRole("heading", { name: "Supporting evidence matches this result" }).waitFor();
+    assert.ok(await supporting.evaluate((node) => node === document.activeElement), "focus moves to the evidence");
+    assert.equal(await supporting.getByText(/^Matches · /).count(), 4);
+    await supporting.getByRole("button", { name: "Close evidence and return to the answers" }).press("Enter");
+    assert.ok(await inspect.evaluate((node) => node === document.activeElement), "focus returns to the opener");
+    await page.screenshot({ path: `${output}/privacy-1440.png`, fullPage: true });
+    journey.push("privacy: project/run and output digest recorded; recipients, input-use terms and location Unknown with reasons; contents checked (tenant and project IDs included); evidence inspected by keyboard: 4 checks match, focus returned");
+    await api.revokeGrant(ids.owner);
+    await inspect.click();
+    await supporting.getByRole("heading", { name: "Supporting evidence unavailable" }).waitFor();
+    await supporting.getByText(/^The owner returned no evidence record for you\. It answers “not found” both when a record does not exist and when your access no longer covers it\./).waitFor();
+    await api.restoreGrant(ids.owner);
+    await inspect.click();
+    await supporting.getByRole("heading", { name: "Supporting evidence matches this result" }).waitFor();
+    journey.push("privacy: grant revoked → owner answers 404 not_found → 'Supporting evidence unavailable' explaining it cannot tell missing from no access, nothing exported; restored → matches again");
+
     // Historical approved run, before any edit.
     region = await open(page, ids.burnV1, historical.runId);
     await region.getByTestId("revision-status").filter({ hasText: "Current" }).waitFor();
@@ -199,7 +230,9 @@ try {
     assert.equal(before.sha256, historicalSha);
     const beforeStatement = await region.getByTestId("shortfall-statement").textContent();
     assert.match(beforeStatement, /below the 4000\.00 USD threshold/);
-    journey.push(`Burn plan ${historical.runId} approved (review ${historicalReview}); downloaded before the edit: ${before.sha256}`);
+    await page.getByTestId("privacy-contents").getByText("Checked in this browser: the bytes contain none of the review's reason, reviewer IDs or requester ID.").waitFor();
+    await page.getByTestId("privacy-recipients").getByText(new RegExp(`requested by ${ids.owner} from ${ids.reviewerOne}, ${ids.reviewerTwo}`)).waitFor();
+    journey.push(`Burn plan ${historical.runId} approved (review ${historicalReview}); privacy panel: bytes contain no review reason or identities; downloaded before the edit: ${before.sha256}`);
 
     // The assumption edit through propose → independent review → apply; the operator then admits version 2.
     const applied = await api.editBurnPlan();

@@ -5,7 +5,11 @@ import {
   artifactResponse,
   cashCall,
   checkCitations,
+  checkSupportingEvidence,
   CLAIM_LABEL,
+  evidenceRecord,
+  privacyAnswers,
+  receiptRecord,
   explanationResponse,
   recordedValue,
   contextsResponse,
@@ -24,6 +28,7 @@ import {
   type CashPeriod,
   type CashReview,
   type CashRevision,
+  type CashRun,
   type CitationCheck,
   type Recovery,
 } from "@/lib/m8/authorized-cash";
@@ -47,6 +52,10 @@ type OpenRun = {
   artifactVerified: boolean;
   revision: CashRevision | null;
   explained: Explained;
+  /** The owner's run record and the verified bytes, for the privacy and export answers. */
+  record: CashRun;
+  text: string;
+  document: Record<string, unknown>;
 };
 
 const statusText: Record<CashReview["effectiveStatus"], string> = {
@@ -189,7 +198,8 @@ export function AuthorizedCashReview() {
     }
     setRun({ runId, context, manifestId: record.data.manifest.manifestId, receiptSha: receipt.artifact.sha256,
       modelVersion: record.data.revision?.used.modelVersion ?? record.data.input?.modelVersion ?? context.modelVersion,
-      periods: parsed.data.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained });
+      periods: parsed.data.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained,
+      record: record.data, text: new TextDecoder().decode(bytes), document });
     const reviews = await cashCall(`/v1/financial/cash-runs/${runId}/reviews`, reviewsResponse);
     if (superseded()) return;
     if (!reviews.ok) return fail(reviews.status, reviews.error);
@@ -395,9 +405,10 @@ export function AuthorizedCashReview() {
       {run && (
         <ShortfallPanel run={run} />
       )}
+      {run && <PrivacyPanel run={run} projectId={projectId} review={review} />}
       {run && (
         <section className="card col" aria-label="Review of this result">
-          <h2 className="b">5 · Review and approved export</h2>
+          <h2 className="b">6 · Review and approved export</h2>
           {!review ? (
             <form className="col" onSubmit={(event) => void requestReview(event)}>
               <p className="sm">No review exists for this run. Request one from independent project reviewers.</p>
@@ -545,6 +556,102 @@ function ShortfallPanel({ run }: { run: OpenRun }) {
           </ul>
           <ul className="xs mu">{explained.data.limitations.map((limit) => <li key={limit}>{limit}</li>)}</ul>
         </>
+      )}
+    </section>
+  );
+}
+
+const PRIVACY_STATE: Record<string, { label: string; tone: string }> = {
+  recorded: { label: "Recorded by the owner", tone: "inf" },
+  checked: { label: "Checked in this browser", tone: "ok" },
+  unknown: { label: "Unknown", tone: "wa" },
+  mismatch: { label: "Does not match", tone: "bad" },
+};
+type Supporting =
+  | { state: "idle" }
+  | { state: "loading" }
+  | { state: "loaded"; result: ReturnType<typeof checkSupportingEvidence> }
+  | { state: "unavailable"; reason: string };
+
+/** What an export of this exact result applies to, who can receive it, what it contains and what is not known. */
+function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: string; review: CashReview | null }) {
+  const answers = privacyAnswers({ projectId, run: run.record, receiptSha: run.receiptSha, text: run.text, document: run.document, review });
+  const [supporting, setSupporting] = useState<Supporting>({ state: "idle" });
+  const opener = useRef<HTMLButtonElement>(null);
+  const result = useRef<HTMLElement>(null);
+  useEffect(() => setSupporting({ state: "idle" }), [run.runId]);
+  useEffect(() => { if (supporting.state === "loaded" || supporting.state === "unavailable") result.current?.focus(); }, [supporting.state]);
+  async function inspect() {
+    const receiptId = run.record.receipt?.id;
+    const evidenceId = run.record.evidenceId;
+    if (!receiptId || !evidenceId)
+      return setSupporting({ state: "unavailable", reason: "The owner did not return a receipt or evidence identity for this run." });
+    setSupporting({ state: "loading" });
+    const base = `/v1/projects/${encodeURIComponent(projectId)}`;
+    const [receipt, evidence] = await Promise.all([
+      cashCall(`${base}/receipts/${encodeURIComponent(receiptId)}`, receiptRecord),
+      cashCall(`${base}/evidence/${encodeURIComponent(evidenceId)}`, evidenceRecord),
+    ]);
+    if (!receipt.ok || !evidence.ok) {
+      const failed = !receipt.ok ? receipt : evidence;
+      if (failed.ok) return;
+      return setSupporting({ state: "unavailable", reason: failed.status === 403 || failed.status === 401
+        ? "Your current access does not allow reading this evidence. The answers above are unchanged; nothing was exported."
+        : failed.status === 404 ? "The owner returned no evidence record for you. It answers \u201cnot found\u201d both when a record does not exist and when your access no longer covers it. The answers above are unchanged and nothing was exported; reload the project to recheck your access."
+        : `The owner did not return the evidence (${failed.error}).` });
+    }
+    setSupporting({ state: "loaded", result: checkSupportingEvidence({ run: run.record, receiptSha: run.receiptSha, receipt: receipt.data, evidence: evidence.data }) });
+  }
+  return (
+    <section className="card col" aria-labelledby="privacy-heading" data-testid="privacy-panel" style={{ minWidth: 0 }}>
+      <h2 className="b" id="privacy-heading">5 · Before you export: privacy and contents</h2>
+      <p className="xs mu">Each answer says where it comes from: recorded by the owner, checked in this browser against the verified bytes, or unknown.</p>
+      <ul className="col" style={{ listStyle: "none", padding: 0, margin: 0, gap: 10 }}>
+        {answers.map((answer) => (
+          <li key={answer.id} className="sm" data-testid={`privacy-${answer.id}`} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
+            <b>{answer.question}</b> <span className={`chip ${PRIVACY_STATE[answer.state].tone}`}>{PRIVACY_STATE[answer.state].label}</span>
+            <br />
+            {answer.summary}
+            {answer.details.length > 0 && (
+              <ul className="xs mu" style={{ margin: "4px 0 0", paddingLeft: 18 }}>
+                {answer.details.map((detail) => <li key={detail}>{detail}</li>)}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+        <button ref={opener} type="button" className="btn s" onClick={() => void inspect()} disabled={supporting.state === "loading"}>
+          {supporting.state === "loading" ? "Reading supporting evidence…" : "Inspect supporting evidence"}
+        </button>
+      </div>
+      {(supporting.state === "loaded" || supporting.state === "unavailable") && (
+        <section ref={result} tabIndex={-1} aria-labelledby="supporting-heading" className="col" data-testid="supporting-evidence"
+          style={{ minWidth: 0, gap: 6 }}>
+          <h3 className="sm b" id="supporting-heading">
+            {supporting.state === "unavailable" ? "Supporting evidence unavailable"
+              : supporting.result.ok ? "Supporting evidence matches this result" : "Supporting evidence does not match this result"}
+          </h3>
+          {supporting.state === "unavailable" ? (
+            <p className="sm">{supporting.reason}</p>
+          ) : (
+            <>
+              <ul className="sm" style={{ margin: 0, paddingLeft: 18 }}>
+                {supporting.result.checks.map((check) => (
+                  <li key={check.id} data-testid={`supporting-${check.id}`}>{check.ok ? "Matches" : "Does not match"} · {check.label}</li>
+                ))}
+              </ul>
+              <p className="xs mu">
+                Evidence states recorded by the owner: computation {supporting.result.states.computation}, proof {supporting.result.states.proof},
+                privacy {supporting.result.states.privacy}, review {supporting.result.states.review}. Records read:{" "}
+                <code>/v1/projects/{projectId}/receipts/{run.record.receipt?.id}</code> and <code>/v1/projects/{projectId}/evidence/{run.record.evidenceId}</code>.
+              </p>
+            </>
+          )}
+          <button type="button" className="btn s" onClick={() => { setSupporting({ state: "idle" }); opener.current?.focus(); }}>
+            Close evidence and return to the answers
+          </button>
+        </section>
       )}
     </section>
   );
