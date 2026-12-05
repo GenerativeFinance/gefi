@@ -96,6 +96,8 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if(['reviewer','support'].includes(principal.role)) {
     if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
+    if (principal.role === "reviewer" && method === "GET" &&
+        (isCashRoute(method, path) || isProjectEvidenceRoute(method, path))) return;
     throw new AccessError(403,'permission_denied');
   }
   if (isProjectEvidenceRoute(method, path)) return;
