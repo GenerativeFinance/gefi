@@ -31,6 +31,15 @@ stays failed even if compensating rollback restores the fixture. A test-double
 driver returns fixture_only and cannot satisfy the release gate. No driver is
 blocked; no second database/schema/migration chain was created.
 
+`postgresRecoveryDriver` (`@gefi/db` `src/recovery-driver.ts`) is an actual PostgreSQL driver for that seam:
+pg_dump/pg_restore of a `release-validation-*` database, a state digest over every public table, a separate
+audit digest, and rollback to the snapshot pinned for the prior release. `scripts/test-release-recovery-drill.sh`
+runs it in a disposable cluster: the prior release's own cash suite writes an accepted, reviewed result with its
+receipt and audit events; the candidate's migrations commit; a controlled configuration fault fails the rollout's
+smoke read; rollback restores the pinned snapshot; `exerciseRecovery` then passes with `actual_persistence`; the
+prior and the candidate service each read the original result back. The drill is evidence for one candidate in a
+disposable environment. It does not change the review gate, which still needs the approved broker and plan.
+
 Local validation is policy/control-flow testing, including malformed candidate
 bindings, stale branch/artifact/config reports, missing notices/rights, zero/skipped
 tests, stub/dependency-only native reports, memory smoke, fixture-only restore and

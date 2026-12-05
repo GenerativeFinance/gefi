@@ -6,8 +6,9 @@
 # Prior release: GEFI_DRILL_PRIOR_REVISION (default 75e59a6, the last main commit before migrations 0020-0021),
 # checked out as a temporary worktree and installed from the frozen lockfile. Its own cash suite writes the accepted
 # result, receipt, review decisions and audit events, and later reads them back after recovery.
-# PostgreSQL: a postgres:17 container when a Docker daemon is reachable, otherwise a fresh initdb cluster from
-# GEFI_DRILL_PG_BIN (default: the newest /usr/lib/postgresql/*/bin); as root, GEFI_DRILL_PG_OS_USER owns it.
+# PostgreSQL: a fresh initdb cluster from GEFI_DRILL_PG_BIN (default: the newest /usr/lib/postgresql/*/bin; as root,
+# GEFI_DRILL_PG_OS_USER owns it), else a container matching the local pg_dump major version.
+# Needs the prior revision in the local object store (fetch-depth 0, or fetch it first).
 # Evidence: GEFI_DRILL_EVIDENCE_DIR (default: a temporary directory, printed). Everything else is removed on exit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -34,18 +35,10 @@ trap cleanup EXIT
 if [[ -n "$(git status --porcelain)" ]]; then echo "commit the candidate before the drill" >&2; exit 1; fi
 candidate=$(git rev-parse HEAD)
 
-# Disposable cluster.
-if docker info >/dev/null 2>&1; then
-  container="gefi-release-drill-$$"
-  docker run -d --name "$container" -e POSTGRES_USER=gefi -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=postgres \
-    -p 127.0.0.1::5432 postgres:17 >/dev/null
-  for _ in $(seq 1 60); do docker exec "$container" pg_isready -U gefi -h 127.0.0.1 >/dev/null 2>&1 && break; sleep 1; done
-  port=$(docker port "$container" 5432/tcp | sed 's/.*://')
-  admin="postgres://gefi:fixture-only@127.0.0.1:$port/postgres"
-  pg_bin=${GEFI_DRILL_PG_BIN:-$(dirname "$(command -v pg_dump)")}
-  isolation="docker postgres:17 container $container"
-else
-  pg_bin=${GEFI_DRILL_PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)}
+# Disposable cluster: a fresh initdb cluster when PostgreSQL server binaries exist (GitHub's ubuntu-24.04 image ships
+# them), otherwise a container whose major version matches the local pg_dump/pg_restore the driver uses.
+pg_bin=${GEFI_DRILL_PG_BIN:-$(ls -d /usr/lib/postgresql/*/bin 2>/dev/null | sort -V | tail -1 || true)}
+if [[ -n "$pg_bin" && -x "$pg_bin/initdb" ]]; then
   pgdata=$(mktemp -d)
   port=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1])')
   as_pg=()
@@ -54,7 +47,19 @@ else
   "${as_pg[@]}" "$pg_bin/pg_ctl" -D "$pgdata/data" -l "$pgdata/log" -w \
     -o "-p $port -k $pgdata -c listen_addresses=127.0.0.1" start >/dev/null
   admin="postgres://gefi@127.0.0.1:$port/postgres"
-  isolation="fresh initdb cluster $pgdata (port $port), removed on exit"
+  isolation="fresh initdb cluster (port $port), removed on exit"
+elif docker info >/dev/null 2>&1 && command -v pg_dump >/dev/null; then
+  pg_bin=$(dirname "$(command -v pg_dump)")
+  major=$(pg_dump --version | sed -E 's/.* ([0-9]+)\..*/\1/')
+  container="gefi-release-drill-$$"
+  docker run -d --name "$container" -e POSTGRES_USER=gefi -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=postgres \
+    -p 127.0.0.1::5432 "postgres:$major" >/dev/null
+  for _ in $(seq 1 60); do docker exec "$container" pg_isready -U gefi -h 127.0.0.1 >/dev/null 2>&1 && break; sleep 1; done
+  port=$(docker port "$container" 5432/tcp | sed 's/.*://')
+  admin="postgres://gefi:fixture-only@127.0.0.1:$port/postgres"
+  isolation="postgres:$major container, removed on exit"
+else
+  echo "need PostgreSQL server binaries (initdb) or a Docker daemon plus pg_dump/pg_restore" >&2; exit 1
 fi
 target=release-validation-drill
 url="${admin%/postgres}/$target"
