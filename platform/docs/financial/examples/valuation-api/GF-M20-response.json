@@ -1,0 +1,161 @@
+{
+  "runId": "92ed36ab263a64d4c1a7847a3611f1bb1f40ce9a0b465a81bb13fe929be94e8e",
+  "manifest": {
+    "manifestId": "34e860372c2ede3f33ef0a856b05501e525a693829b5e95b6fe28d8baf6f0d8d",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "e4110000-0000-4000-8000-000000000001",
+        "projectId": "valuation-fixture"
+      },
+      "modelDefinitionId": "model-real-options-valuation",
+      "modelVersionId": "real-options-1_0_0",
+      "sourceRevision": "fed44fd537d693ddaac007bafb2c602cd1d75c1c",
+      "sourceDigest": "6eb07b7c137454e2ce64a75ac49c5b794fe1186730f568526fd748868d0c472a",
+      "environmentDigest": "cf0a261c318b2133cfa7fedab6f676fb888e56ffdad34babb63771b6f01128c7",
+      "engine": {
+        "id": "gefi_quant-real_options",
+        "sha256": "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
+        "mediaType": "text/x-python",
+        "bytes": 6778
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "real-options-1_0_0",
+      "parameters": {
+        "input": {
+          "steps": 64,
+          "action": "abandon",
+          "currency": "USD",
+          "expiryDate": "2027-01-01",
+          "minorDigits": 2,
+          "salvageMinor": "15000",
+          "valuationDate": "2026-01-01",
+          "annualYieldPpm": 0,
+          "exercisePolicy": "every_lattice_step",
+          "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability",
+          "assetValueMinor": "10000",
+          "exerciseCostMinor": "0",
+          "annualVolatilityPpm": 200000,
+          "annualRiskFreeRatePpm": 50000,
+          "expansionMultiplierPpm": 1000000
+        },
+        "modelId": "e4110000-0000-4000-8000-000000000004",
+        "execution": "catalogue_valuation_v1",
+        "activationId": "698b24c6-2e19-46be-8cbf-0bf687809e73",
+        "modelVersion": 1,
+        "configuration": {
+          "id": "real-options-1_0_0-declaration",
+          "bytes": 10161,
+          "sha256": "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
+          "mediaType": "application/json"
+        },
+        "requestDigest": "567eb7959ed8218100ea18c26cf1cbf1ca1e10e8a6912fc75d5eda665f9ba23d",
+        "modelSnapshotDigest": "0611a6531e763f3dd4dd68d7b565c066191553a1e4ddd7e2460fe2e54044d77a",
+        "admissionEnvironment": {
+          "id": "valuation-admission-environment",
+          "bytes": 0,
+          "sha256": "6cb9b721404ab007a843b5edd480a397aaa1ff2bfdd248129a12ae70e9615d2f",
+          "mediaType": "application/json"
+        }
+      },
+      "policies": [
+        "0c524c433b15f156c46f2caa2c17f8d31dbbe30488934cfa3fa00fc6938747bc"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "0027a02e-3f06-48bf-bd22-336174590936",
+    "runId": "92ed36ab263a64d4c1a7847a3611f1bb1f40ce9a0b465a81bb13fe929be94e8e",
+    "manifestId": "34e860372c2ede3f33ef0a856b05501e525a693829b5e95b6fe28d8baf6f0d8d",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-05T22:48:57.138Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "e4801cb8-7440-4e67-9f2b-a74dd69293f7",
+    "experimentId": "92ed36ab263a64d4c1a7847a3611f1bb1f40ce9a0b465a81bb13fe929be94e8e",
+    "experimentVersion": "valuation-v1",
+    "scope": {
+      "tenantId": "e4110000-0000-4000-8000-000000000001",
+      "projectId": "valuation-fixture"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "92ed36ab263a64d4c1a7847a3611f1bb1f40ce9a0b465a81bb13fe929be94e8e",
+      "status": "passed",
+      "sourceRevision": "fed44fd537d693ddaac007bafb2c602cd1d75c1c",
+      "reason": "valuation_output_recorded"
+    },
+    "attemptId": "0027a02e-3f06-48bf-bd22-336174590936",
+    "parentAttemptId": null,
+    "manifestId": "34e860372c2ede3f33ef0a856b05501e525a693829b5e95b6fe28d8baf6f0d8d",
+    "environmentDigest": "cf0a261c318b2133cfa7fedab6f676fb888e56ffdad34babb63771b6f01128c7",
+    "dataVersions": [],
+    "configurationDigest": "899f708cfde04e80ed75b5e72a377604aaca178ec19aa7c94afe89b1b6a55460",
+    "criteriaDigest": "c317c56c637ec217c3a001ae63442a17a46d7a43e53a812bf19bd371b9b2c978",
+    "metrics": [
+      {
+        "id": "artifact_valid",
+        "value": 1,
+        "unit": "boolean",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "valuation_result",
+        "receiptId": "9b048cb2-cd50-472c-9f41-44b0bd6d04f6"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-05T22:48:57.138Z",
+    "completedAt": "2026-12-05T22:48:57.296Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
+      "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."
+    ]
+  },
+  "receipt": {
+    "id": "9b048cb2-cd50-472c-9f41-44b0bd6d04f6",
+    "scope": {
+      "tenantId": "e4110000-0000-4000-8000-000000000001",
+      "projectId": "valuation-fixture"
+    },
+    "runId": "92ed36ab263a64d4c1a7847a3611f1bb1f40ce9a0b465a81bb13fe929be94e8e",
+    "attemptId": "0027a02e-3f06-48bf-bd22-336174590936",
+    "manifestId": "34e860372c2ede3f33ef0a856b05501e525a693829b5e95b6fe28d8baf6f0d8d",
+    "modelVersionId": "real-options-1_0_0",
+    "artifact": {
+      "id": "7a9dbd4f-2077-4532-a897-476cec5aa078",
+      "sha256": "2849bb0bdb7ed612e63404f6692caacba89192eb12365f5822ded80a9325c816",
+      "mediaType": "application/json",
+      "bytes": 1288
+    },
+    "createdAt": "2026-12-05T22:48:57.295Z"
+  },
+  "artifact": {
+    "id": "7a9dbd4f-2077-4532-a897-476cec5aa078",
+    "sha256": "2849bb0bdb7ed612e63404f6692caacba89192eb12365f5822ded80a9325c816",
+    "mediaType": "application/json",
+    "bytes": 1288,
+    "uri": "/v1/projects/valuation-fixture/receipts/9b048cb2-cd50-472c-9f41-44b0bd6d04f6/artifact"
+  }
+}
