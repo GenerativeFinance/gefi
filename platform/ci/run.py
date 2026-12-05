@@ -22,6 +22,7 @@ POSTGRES_FIXTURES = {
     "test-persistence.sh": {
         "postgres-persistence": "src/repository.test.ts",
         "postgres-authorization": "tests/authorization.test.ts",
+        "postgres-route-authorization": "tests/route-authorization.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
         "postgres-tools": "tests/tools.test.ts",

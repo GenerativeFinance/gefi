@@ -36,6 +36,13 @@ export type AppEnv = {
   };
 };
 
+/** Request bodies for the model registry: rejected with 400 before they reach storage. */
+const ModelCreateSchema = z.object({ organizationId: z.string(), name: z.string().max(200).refine((value) => value.trim().length > 0, "name is required") });
+const ScenarioCreateSchema = z.object({
+  name: z.string().max(200).refine((value) => value.trim().length > 0, "name is required"),
+  description: z.string().max(2000).optional(),
+});
+
 export function createApp(
   source: Repository | MemoryStore,
   tenantId: string | null = null,
@@ -171,8 +178,13 @@ export function createApp(
 
   app.post("/v1/models", async (c) => {
     const store = c.get("store");
-    const body = await c.req.json<{ organizationId: string; name: string }>();
-    if (!store.organizations.some(o => o.id === body.organizationId)) return c.json({ error: "not_found" }, 404);
+    const raw = await c.req.json().catch(() => null);
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return c.json({ error: "validation_failed" }, 400);
+    // Ownership is resolved before the remaining fields, so a foreign organization stays indistinguishable from a missing one.
+    if (!store.organizations.some(o => o.id === (raw as { organizationId?: unknown }).organizationId)) return c.json({ error: "not_found" }, 404);
+    const parsed = ModelCreateSchema.safeParse(raw);
+    if (!parsed.success) return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
+    const body = parsed.data;
     const model = {
       id: randomUUID(),
       organizationId: body.organizationId,
@@ -194,7 +206,9 @@ export function createApp(
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
-    const body = await c.req.json<{ name: string; description?: string }>();
+    const parsed = ScenarioCreateSchema.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
+    const body = parsed.data;
     const scenario = {
       id: randomUUID(),
       modelId,
@@ -211,7 +225,8 @@ export function createApp(
     if (!demo) return c.json({ error: "exact_cash_context_required" }, 409);
     const store = c.get("store");
     const modelId = c.req.param("modelId");
-    const raw = await c.req.json();
+    const raw = await c.req.json().catch(() => null);
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return c.json({ error: "validation_failed" }, 400);
     const parsed = CalculationRequestSchema.safeParse({ ...raw, modelId });
     if (!parsed.success) {
       return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
@@ -248,7 +263,8 @@ export function createApp(
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     if (!store.models.some(m => m.id === modelId)) return c.json({ error: "not_found" }, 404);
-    const raw = await c.req.json();
+    const raw = await c.req.json().catch(() => null);
+    if (raw === null || typeof raw !== "object" || Array.isArray(raw)) return c.json({ error: "validation_failed" }, 400);
     const parsed = CalculationRequestSchema.safeParse({ ...raw, modelId });
     if (!parsed.success) {
       return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
