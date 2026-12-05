@@ -193,6 +193,8 @@
 @media (max-width: 480px) { .app .report-dialog dl { grid-template-columns: 1fr; } .app .report-dialog dd { margin-bottom: 0.25rem; } }
 
 .app .wrap-json { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Buttons that name long immutable identifiers (run and review UUIDs) wrap instead of widening the page. */
+.app .btn.wrap { white-space: normal; height: auto; text-align: left; overflow-wrap: anywhere; }
 /* Run selectors list local run IDs (UUIDs); keep them inside narrow viewports. */
 .app select.btn{max-width:100%;min-width:0;text-overflow:ellipsis}
 .app label.col:has(> select.btn){min-width:0;max-width:100%}
