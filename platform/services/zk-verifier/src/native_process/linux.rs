@@ -30,16 +30,33 @@ struct Shared {
     stop: AtomicBool,
     busy: AtomicBool,
     key: RwLock<Option<Value>>,
-    observations: Mutex<VecDeque<Value>>,
+    observations: Mutex<Ring>,
     activity: Mutex<Value>,
 }
+/// Bounded in-memory observation ring. Each record is stamped, under the ring
+/// lock, with a monotonic `observationSequence` assigned at production time, so
+/// a record keeps the same sequence (and evidence identity) whether it is read
+/// before or after older records are evicted. Sequences are unique within one
+/// Supervisor instance; eviction leaves a visible gap, never a renumbering.
+pub(crate) const OBSERVATION_RING: usize = 64;
+#[derive(Default)]
+struct Ring {
+    records: VecDeque<Value>,
+    next: u64,
+    evicted: u64,
+}
 impl Shared {
-    fn record(&self, value: Value) {
-        let mut records = self.observations.lock().unwrap();
-        if records.len() == 64 {
-            records.pop_front();
+    fn record(&self, mut value: Value) {
+        let mut ring = self.observations.lock().unwrap();
+        if let Value::Object(fields) = &mut value {
+            fields.insert("observationSequence".into(), json!(ring.next));
         }
-        records.push_back(value);
+        ring.next += 1;
+        if ring.records.len() == OBSERVATION_RING {
+            ring.records.pop_front();
+            ring.evicted += 1;
+        }
+        ring.records.push_back(value);
     }
 }
 struct Busy(Arc<Shared>);
@@ -105,7 +122,7 @@ impl Supervisor {
             stop: AtomicBool::new(false),
             busy: AtomicBool::new(false),
             key: RwLock::new(None),
-            observations: Mutex::new(VecDeque::new()),
+            observations: Mutex::new(Ring::default()),
             activity: Mutex::new(Value::Null),
         });
         let (send, receive) = mpsc::sync_channel(1);
@@ -167,9 +184,17 @@ impl Supervisor {
             .observations
             .lock()
             .unwrap()
+            .records
             .iter()
             .cloned()
             .collect()
+    }
+    /// The ring's retention window: how many records were produced and evicted,
+    /// so a consumer can tell a gap from a missing record.
+    pub fn observation_window(&self) -> Value {
+        let ring = self.shared.observations.lock().unwrap();
+        json!({"capacity":OBSERVATION_RING,"nextSequence":ring.next,"evicted":ring.evicted,
+            "firstRetainedSequence":ring.records.front().map(|r|r["observationSequence"].clone())})
     }
     pub fn is_busy(&self) -> bool {
         self.shared.busy.load(Ordering::SeqCst)
@@ -853,4 +878,55 @@ fn run_probe(
         _ => return Err("unsupported resource fixture".into()),
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod observation_ring_tests {
+    use super::*;
+
+    fn shared() -> Shared {
+        Shared {
+            stop: AtomicBool::new(false),
+            busy: AtomicBool::new(false),
+            key: RwLock::new(None),
+            observations: Mutex::new(Ring::default()),
+            activity: Mutex::new(Value::Null),
+        }
+    }
+
+    #[test]
+    fn producer_sequence_is_stable_across_eviction() {
+        let shared = shared();
+        for i in 0..10u64 {
+            shared.record(json!({"jobId":i}));
+        }
+        let early: Vec<Value> = shared
+            .observations
+            .lock()
+            .unwrap()
+            .records
+            .iter()
+            .cloned()
+            .collect();
+        for i in 10..(OBSERVATION_RING as u64 + 6) {
+            shared.record(json!({"jobId":i}));
+        }
+        let ring = shared.observations.lock().unwrap();
+        assert_eq!(ring.records.len(), OBSERVATION_RING);
+        assert_eq!((ring.next, ring.evicted), (OBSERVATION_RING as u64 + 6, 6));
+        // Position 0 now holds a different record, but every record keeps the
+        // sequence it was produced with; an index-derived id would collide here.
+        assert_eq!(ring.records[0]["observationSequence"], 6);
+        for (position, record) in ring.records.iter().enumerate() {
+            assert_eq!(record["observationSequence"], json!(position as u64 + 6));
+            assert_eq!(record["jobId"], record["observationSequence"]);
+        }
+        for record in early
+            .iter()
+            .filter(|r| r["observationSequence"].as_u64().unwrap() >= 6)
+        {
+            let seq = record["observationSequence"].as_u64().unwrap() as usize;
+            assert_eq!(&ring.records[seq - 6], record);
+        }
+    }
 }
