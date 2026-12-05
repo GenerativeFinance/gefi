@@ -9,6 +9,8 @@ import {postgresRepository} from '../src/repository';
 import {groundedDraftService,type GroundedOptions} from '../../../apps/api/src/generative/service';
 import {sourceBundle,payload,period,citationPlan} from '../../../apps/api/src/generative/test-support';
 import {createApp} from '../../../apps/api/src/index';
+import {createRuntime} from '../../../apps/api/src/runtime';
+import {scopedDomainId} from '../../../apps/api/src/domain-access';
 import type {Principal} from '../../../apps/api/src/authorization';
 const url=process.env.TEST_GROUNDED_DATABASE_URL,restore=process.env.RESTORE_GROUNDED_DATABASE_URL;
 const org=randomUUID(),foreign=randomUUID(),user=randomUUID(),reviewer=randomUUID(),viewer=randomUUID();let db:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
@@ -24,6 +26,51 @@ async function fixture(override:Partial<GroundedOptions>={}){
 describe.skipIf(!url||!!restore)('durable authorized grounding and draft review',()=>{
  beforeAll(async()=>{if(!new URL(url!).pathname.endsWith('_test'))throw new Error('dedicated *_test DB required');db=postgres(url!);repo=postgresRepository(url!);await db.unsafe('DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE');await migrate(drizzle(db),{migrationsFolder:fileURLToPath(new URL('../drizzle',import.meta.url))});await db`insert into organizations(id,name,slug) values(${org},'Draft fixtures','draft-fixtures'),(${foreign},'Other drafts','other-drafts')`;for(const [u,sub,role]of [[user,'github|501','admin'],[reviewer,'github|502','reviewer'],[viewer,'github|503','viewer']]){await db`insert into users(id,email,display_name,identity_subject) values(${u},${u+'@example.test'},'Fixture',${sub})`;await db`insert into memberships(organization_id,user_id,role) values(${org},${u},${role})`;}});
  afterAll(async()=>{await repo?.close();await db?.end();});
+ it("configures the durable receipt reader and records provider unavailability only for permitted sources", async () => {
+   const f = await fixture();
+   const project = "grounding-runtime";
+   const stamp = new Date();
+   const source = await sourceBundle(org, project, "runtime");
+   source.receipt.artifact.id = randomUUID();
+   await db`insert into domain_projects (organization_id,id) values (${org},${project})`;
+   await db`update models set project_id=${project} where id=${f.model}`;
+   await db`insert into domain_project_grants (organization_id,project_id,user_id,permissions) values
+     (${org},${project},${user},ARRAY['drafts:write','drafts:read','runs:read','evidence:read'])`;
+   await repo.transaction(org, async state => {
+     const { manifest, receipt, plan, result, bytes } = source;
+     const [attempt] = source.attempts;
+     const common = { organizationId: org, projectId: project, manifestId: manifest.manifestId, createdAt: stamp };
+     const attemptId = scopedDomainId(project, attempt.id);
+     const planId = scopedDomainId(project, `${plan.id}:${plan.version}`);
+     state.runManifests.push({ id: manifest.manifestId, organizationId: org, projectId: project, manifest, createdAt: stamp });
+     state.runAttempts.push({ ...common, id: attemptId, runId: attempt.runId, parentAttemptId: null, attempt });
+     state.experimentPlans.push({ ...common, id: planId, plan });
+     state.experimentResults.push({ ...common, id: scopedDomainId(project, result.id), planId, runId: attempt.runId, attemptId, result });
+     state.artifacts.push({ id: receipt.artifact.id, organizationId: org, modelId: f.model, modelVersion: 1, kind: "export",
+       content: Buffer.from(bytes).toString("utf8"), sha256: receipt.artifact.sha256, mediaType: receipt.artifact.mediaType, createdBy: user, createdAt: stamp });
+     state.runOutputs.push({ ...common, id: scopedDomainId(project, receipt.id), attemptId, runId: attempt.runId, receipt });
+   });
+   const runtime = createRuntime({ GEFI_MODE: "demo", DATABASE_URL: url, GEFI_ORGANIZATION_ID: org, GEFI_GROUNDED_SOURCE_REVISION: "a".repeat(40) }, {
+     mode: "authenticated", audience: "grounding-fixture",
+     verifyIdentity: async () => ({ active: true, credential_type: "user", claims: { iss: "https://github.com", sub: principal.subject,
+       aud: "grounding-fixture", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }),
+   });
+   const submit = () => runtime.app.request("/v1/generative/attempts", { method: "POST",
+     headers: { Authorization: "Bearer gho_grounding", "Content-Type": "application/json" },
+     body: JSON.stringify({ ...f.input, context: { ...f.input.context, projectId: project, sourceIds: [source.receipt.id] } }),
+   });
+   try {
+     const allowed = await submit();
+     expect({ status: allowed.status, body: await allowed.json() }).toMatchObject({ status: 200,
+       body: { draftId: null, wire: { status: "blocked", reason: "model_provider_unavailable" } } });
+     await db`update domain_project_grants set permissions=ARRAY['drafts:write','drafts:read','runs:read']
+       where organization_id=${org} and project_id=${project} and user_id=${user}`;
+     const denied = await submit();
+     expect({ status: denied.status, body: await denied.json() }).toEqual({ status: 403, body: { error: "source_not_authorized" } });
+   } finally {
+     await Promise.all([runtime.readiness.close(), runtime.repository.close()]);
+   }
+ });
  it('records actual blocked provider/proof attempts in the shared envelope and retains retry lineage',async()=>{const f=await fixture({planner:undefined}),first=await f.service.generate(principal,f.input),second=await f.service.generate(principal,{...f.input,parentAttemptId:first.attemptId,proofRequired:true});expect(first.wire).toMatchObject({schemaVersion:'gefi.contracts.v1',status:'blocked',reason:'model_provider_unavailable'});expect(first.draftId).toBeNull();expect(second.wire.reason).toBe('UNSUPPORTED_CAPABILITY');const history=await f.service.history(principal,'project-a');expect(history.find(h=>h.id===second.attemptId)).toMatchObject({parentAttemptId:first.attemptId,modelEvaluation:'not_run',observations:[]});});
  it('requires canonical tenant/project membership and rejects forged viewer authority',async()=>{const f=await fixture();await expect(f.service.generate({...principal,organizationId:foreign},f.input)).rejects.toThrow();await expect(f.service.generate({...principal,userId:viewer,subject:'github|503',role:'admin'},f.input)).rejects.toThrow();await expect(f.service.generate(principal,{...f.input,context:{...f.input.context,projectId:'project-foreign'}})).rejects.toThrow();});
  it('records denied tools without executing or admitting a draft',async()=>{const f=await fixture({planner:async({callTool})=>{try{await callTool('transfer_funds',{sourceIds:['source-a']});}catch{}return citationPlan;}}),result=await f.service.generate(principal,f.input);expect(result.draftId).toBeNull();expect(result.wire.reason).toBe('tool_denied');const h=(await f.service.history(principal,'project-a')).find(h=>h.id===result.attemptId);expect(h?.toolCalls).toEqual([{name:'transfer_funds',authorized:false}]);});

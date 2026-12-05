@@ -22,7 +22,7 @@ export type GroundedOptions={
  /** Derive from current canonical membership/project policy, never request claims. */
  resolveAdmission:(state:MemoryStore,actor:Principal,projectId:string)=>Admission;
  /** Check current data rights and return actual permitted output bytes. */
- loadSource:(state:MemoryStore,admission:Admission,sourceId:string,purpose:'draft'|'review'|'export')=>SourceBundle|undefined;
+ loadSource:(state:MemoryStore,admission:Admission,sourceId:string,purpose:'draft'|'review'|'export')=>SourceBundle|undefined|Promise<SourceBundle|undefined>;
  policies?:Record<string,DraftPolicy>;
  tools?:Record<string,ReadTool>;
  /** Component adapter only: a bounded citation planner, not evaluated language generation. */
@@ -40,7 +40,7 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
  const save=(s:MemoryStore,p:Principal,c:DraftContext,kind:string,body:Record<string,unknown>)=>{const row:GroundedRecord={id:randomUUID(),organizationId:tenantId,modelId:c.modelId,projectId:c.projectId,kind,body:structuredClone(body),sha256:hash(body),createdBy:p.userId,createdAt:new Date()};s.groundedRecords.push(row);return row;};
  async function sources(s:MemoryStore,a:Admission,c:DraftContext,ids:string[],purpose:'draft'|'review'|'export'){
   if(!s.models.some(m=>m.id===c.modelId&&m.organizationId===tenantId))throw new AccessError(403,'owned_model_required');
-  const rows:GroundedSource[]=[];for(const sourceId of ids){const b=options.loadSource(s,a,sourceId,purpose);if(!b)throw new AccessError(403,'source_not_authorized');const expectedPeriod=b.manifest.body.parameters.evidenceRole==='prior_filing'&&c.configuration.priorPeriod?Period.parse(c.configuration.priorPeriod):c.period;const row=await groundSource(a,b,c.projectId,expectedPeriod);if(row.sourceId!==sourceId)throw new Error('source_identity_mismatch');if(row.payload.facts.some(f=>!c.units.includes(f.unit)))throw new Error('source_unit_not_in_context');rows.push(row);}
+  const rows:GroundedSource[]=[];for(const sourceId of ids){const b=await options.loadSource(s,a,sourceId,purpose);if(!b)throw new AccessError(403,'source_not_authorized');const expectedPeriod=b.manifest.body.parameters.evidenceRole==='prior_filing'&&c.configuration.priorPeriod?Period.parse(c.configuration.priorPeriod):c.period;const row=await groundSource(a,b,c.projectId,expectedPeriod);if(row.sourceId!==sourceId)throw new Error('source_identity_mismatch');if(row.payload.facts.some(f=>!c.units.includes(f.unit)))throw new Error('source_unit_not_in_context');rows.push(row);}
   if(rows.reduce((n,s)=>n+Buffer.byteLength(s.bytesBase64),0)>2*1024*1024)throw new Error('source_resource_limit');return rows;
  }
  async function current(s:MemoryStore,a:Admission,body:SavedDraft,purpose:'draft'|'review'|'export'){
