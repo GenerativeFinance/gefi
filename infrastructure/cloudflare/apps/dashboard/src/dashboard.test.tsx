@@ -226,7 +226,7 @@ describe("Reference privacy counters", () => {
   ] as const)("labels %s counters without claiming a mechanism or privacy reset", async (_name, load) => {
     const { default: Page } = await load();
     const { container } = await renderWithProviders(<Page />);
-    expect(screen.getByText(/Differential privacy is unavailable/)).toBeTruthy();
+    expect(await screen.findByText(/Differential privacy is unavailable/)).toBeTruthy();
     expect(screen.getByText(/not measured privacy expenditure/)).toBeTruthy();
     expect(container.textContent).not.toMatch(/stronger privacy guarantee|Each federated round adds Gaussian noise|next (privacy )?accounting period|increase ε limit/);
   });
