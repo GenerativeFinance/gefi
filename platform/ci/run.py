@@ -250,15 +250,13 @@ output, folder, pattern, exclude, *import_paths = sys.argv[1:]
 sys.path[:0] = import_paths
 excluded = json.loads(exclude)
 
-def kept(suite):
-    # Drop only test modules another counted group already runs; loader errors are always kept.
-    for item in suite:
-        if isinstance(item, unittest.TestSuite):
-            yield from kept(item)
-        elif not any(fnmatch.fnmatch(type(item).__module__.rsplit(".", 1)[-1] + ".py", rule) for rule in excluded):
-            yield item
+class SuiteLoader(unittest.TestLoader):
+    # Partition filenames before import so a broken module is reported by only its owning suite.
+    def _match_path(self, path, full_path, pattern):
+        return super()._match_path(path, full_path, pattern) and not any(
+            fnmatch.fnmatch(path, rule) for rule in excluded)
 
-suite = unittest.TestSuite(kept(unittest.TestLoader().discover(folder, pattern=pattern, top_level_dir=folder)))
+suite = SuiteLoader().discover(folder, pattern=pattern, top_level_dir=folder)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
 skipped = len(result.skipped) + len(result.expectedFailures)
