@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../../apps/api/src/index.js";
 import type { CashProducer } from "../../../apps/api/src/cash-producer.js";
 import type { CashRunOptions } from "../../../apps/api/src/cash-runs.js";
@@ -788,9 +788,39 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(await mismatch.json()).toMatchObject({ replay: { status: "failed", reason: "output_digest_mismatch", outputMatch: false },
       output: null });
 
+    let resume!: () => void;
+    let started!: () => void;
+    const held = new Promise<void>(resolve => { resume = resolve; });
+    const dispatched = new Promise<void>(resolve => { started = resolve; });
+    const interrupted = open(first, { ...options, producer: { ...producer, async produce(...args) {
+      started();
+      await held;
+      return producer.produce(...args);
+    } } });
+    const unfinished = rerun("lost-cash", "exact_replay", interrupted);
+    const reopened = postgresRepository(process.env.TEST_CASH_DATABASE_URL!);
+    try {
+      await dispatched;
+      const [pending] = await sql`select id, created_at from domain_cash_replays where idempotency_key='lost-cash'`;
+      const clock = vi.spyOn(Date, "now").mockReturnValue(new Date(pending.created_at).getTime() + 31_000);
+      try {
+        const recovery = await open(reopened, options).request(`${url}/${pending.id}`, { headers });
+        expect(await recovery.json()).toMatchObject({ replay: { status: "failed", reason: "execution_outcome_unavailable" }, output: null });
+      } finally {
+        clock.mockRestore();
+      }
+    } finally {
+      resume();
+      await reopened.close();
+    }
+    expect((await unfinished).status).toBe(422);
+    expect((await sql`select output_receipt_id from domain_cash_replays where idempotency_key='lost-cash'`)[0].output_receipt_id).toBeNull();
+
+    const [originalPolicy] = await sql`select id from domain_cash_policies where project_id=${project} and
+      model_id=${original.input.modelId} and scenario_id=${original.input.scenarioId} and model_version=${original.input.modelVersion}`;
     const revoker = open(first, { ...options, producer: { ...producer, async produce(...args) {
       const actual = await producer.produce(...args);
-      await sql`update domain_cash_policies set revoked_at=now() where project_id=${project}`;
+      await sql`update domain_cash_policies set revoked_at=now() where id=${originalPolicy.id}`;
       return actual;
     } } });
     try {
@@ -799,7 +829,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       const [blocked] = await sql`select result,output_receipt_id from domain_cash_replays where idempotency_key='policy-lost'`;
       expect(blocked).toMatchObject({ result: { status: "blocked", reason: "rerun_policy_denied" }, output_receipt_id: null });
     } finally {
-      await sql`update domain_cash_policies set revoked_at=null where project_id=${project}`;
+      await sql`update domain_cash_policies set revoked_at=null where id=${originalPolicy.id}`;
     }
     await expect(sql`update domain_cash_replays set result='{}' where idempotency_key='exact-cash'`).rejects.toMatchObject({ code: "23514" });
   }, 30_000);
