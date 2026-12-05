@@ -237,15 +237,25 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=()):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=()):
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
-    worker = """import json, sys, unittest
+    worker = """import fnmatch, json, sys, unittest
 from pathlib import Path
 
-output, folder, pattern, *import_paths = sys.argv[1:]
+output, folder, pattern, exclude, *import_paths = sys.argv[1:]
 sys.path[:0] = import_paths
-suite = unittest.TestLoader().discover(folder, pattern=pattern, top_level_dir=folder)
+excluded = json.loads(exclude)
+
+def kept(suite):
+    # Drop only test modules another counted group already runs; loader errors are always kept.
+    for item in suite:
+        if isinstance(item, unittest.TestSuite):
+            yield from kept(item)
+        elif not any(fnmatch.fnmatch(type(item).__module__.rsplit(".", 1)[-1] + ".py", rule) for rule in excluded):
+            yield item
+
+suite = unittest.TestSuite(kept(unittest.TestLoader().discover(folder, pattern=pattern, top_level_dir=folder)))
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
 skipped = len(result.skipped) + len(result.expectedFailures)
@@ -255,7 +265,7 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern,
+        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
                            *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
         try:
             value = json.loads(report.read_text())
@@ -275,6 +285,10 @@ def python_tests():
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
         # GF-M42..M45 follow-on adapters over the merged project-finance producers.
         ("python-project-finance-adapter-tests", ROOT / "services/quant-engine/tests", "test_m4[2-5]_*.py", (ROOT / "services/quant-engine",)),
+        # Every other quant-engine test module (#67): numerical, protocol and frozen-evaluation invariants that were not
+        # collected by any required job. The two groups above keep their own counts and are excluded here.
+        ("python-quant-engine-tests", ROOT / "services/quant-engine/tests", "test_*.py", (ROOT / "services/quant-engine",),
+         ("test_m6[1-8]_*.py", "test_m4[2-5]_*.py")),
     )
     checks = []
     for name, folder, pattern, *extra in groups:

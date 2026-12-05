@@ -160,6 +160,18 @@ class RunnerTests(unittest.TestCase):
             path.write_text("{")
             self.assertEqual(run.financial_report(path, "candidate"), (False, {}))
 
+    def test_python_exclusion_drops_only_named_modules_and_keeps_import_errors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "test_m61_counted.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n")
+            (folder / "test_other.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n    def test_b(self): pass\n")
+            code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
+            self.assertEqual((code, value), (0, run.counts(2, 2)))
+            (folder / "test_m62_broken.py").write_text("import missing_module_for_runner_test\n")
+            code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
+            self.assertNotEqual(code, 0)
+            self.assertEqual(value["failed"], 1)
+
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
               patch.object(run, "execute", return_value=(0, "")) as execute,
