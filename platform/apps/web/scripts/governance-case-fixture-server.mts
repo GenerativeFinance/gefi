@@ -7,6 +7,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { GovernanceObservation } from '../../api/src/governance.ts';
 import { createApp } from '../../api/src/index.ts';
+import type { MemoryStore } from '../../../packages/db/src/index.ts';
 import { createMemoryStore, memoryRepository } from '../../../packages/db/src/index.ts';
 const hash = (v: string) => createHash('sha256').update(v).digest('hex');
 const state = createMemoryStore(), memory = memoryRepository(state);
@@ -18,7 +19,7 @@ const actors = ['developer', 'reviewer', 'admin'].map((role, index) => {
   return { id, subject, token };
 });
 const observations = new Map<string, GovernanceObservation>();
-const api = createApp({ kind: 'memory', transaction: memory.transaction.bind(memory), close: () => memory.close() }, organizationId,
+const api = createApp({ kind: 'memory', transaction<T>(tenant: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T> { assert.equal(tenant, organizationId); return memory.transaction(null, work); }, close: () => memory.close() }, organizationId,
   { mode: 'authenticated', audience: 'local-browser-fixture', async verifyIdentity(request) {
     const actor = actors.find(a => a.token === request.headers.get('authorization'));
     if (!actor) return { active: false };
@@ -55,12 +56,17 @@ for (const phase of ['blocked', 'pending', 'authorized', 'stale']) {
   assert.equal(read.status, 200);
   assert.equal(read.body.effectiveStatus, phase === 'authorized' ? 'approved' : phase);
 }
-let revoked = false;
+let removedMembership: typeof state.memberships[number] | undefined;
 const server = createServer(async (request, response) => {
   if (request.method === 'POST' && request.url?.startsWith('/__fixture/')) {
-    revoked = request.url === '/__fixture/revoke'; response.end(JSON.stringify({ revoked })); return;
+    if (request.url === '/__fixture/revoke' && !removedMembership) {
+      const index = state.memberships.findIndex(row => row.userId === actors[1].id);
+      removedMembership = state.memberships.splice(index, 1)[0];
+    } else if (request.url === '/__fixture/restore' && removedMembership) {
+      state.memberships.push(removedMembership); removedMembership = undefined;
+    }
+    response.end(JSON.stringify({ revoked: !!removedMembership })); return;
   }
-  if (revoked) { response.writeHead(403, { 'content-type': 'application/json' }); response.end('{"error":"fixture_current_access_revoked"}'); return; }
   const result = await api.request(request.url!, { method: 'GET', headers: { authorization: actors[1].token } });
   response.writeHead(result.status, Object.fromEntries(result.headers)); response.end(Buffer.from(await result.arrayBuffer()));
 });

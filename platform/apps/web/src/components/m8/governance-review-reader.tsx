@@ -39,7 +39,7 @@ function Packet({ record }: { record: ReviewRecord }) {
         <dt>Intended use</dt><dd>{scope.intendedUse}</dd>
         <dt>Request reason</dt><dd>{review.reason}</dd>
         <dt>Affected result</dt><dd>Model v{scope.modelVersion} · artifact <code>{review.artifactId}</code>. Project and run identifiers are unavailable in this response.</dd>
-        <dt>Current use</dt><dd>{effectiveStatus === "approved" ? "Review approved for its submitted scope; separate current release authorization is required." : "Release blocked for this scope. The historical artifact is not a current permission grant."}</dd>
+        <dt>Current use</dt><dd>{effectiveStatus === "approved" ? "Review approved for its submitted scope. Inspect the separate authorization and execution records below before using the result." : "Release blocked for this scope. The historical artifact is not a current permission grant."}</dd>
         <dt>Who acts next</dt><dd>{reviewNextActor(record)}</dd>
       </dl>
       <h3>Current evidence and blockers</h3>

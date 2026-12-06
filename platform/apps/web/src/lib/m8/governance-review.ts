@@ -163,6 +163,13 @@ export function reviewNextActor(record: ReviewRecord) {
     case "findings_open": return "Request author: supply remediation. The finding owner must independently resolve each blocker.";
     case "pending": return "Assigned independent reviewers: inspect this intended use and record a scoped decision.";
     case "rejected": return "Model author: address the recorded reasons and request a new review.";
-    case "approved": return "Independent release authority: recheck current rights and release scope. Approval alone does not execute a release.";
+    case "approved": {
+      const current = record.releases.find(release => release.currentlyEffective);
+      if (current?.executionState === "not_executed") return "Runtime operator: the authorization is current, but execution has not occurred. Obtain a confirmed runtime outcome.";
+      if (current?.executionState === "outcome_unknown") return "Runtime operator: reconcile the dispatched operation before retrying. Its outcome is unknown.";
+      if (current?.executionState === "failed" || current?.executionState === "identity_mismatch") return "Runtime operator: investigate the recorded failure or identity mismatch before recovery.";
+      if (current?.executionState === "completed") return "Monitoring owner: inspect current measurements and usage permissions. A completed operation is separate from monitoring confirmation.";
+      return "Independent release authority: recheck current rights and release scope. Approval alone does not execute a release.";
+    }
   }
 }
