@@ -3,10 +3,16 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BASELINE, runwayMonths } from "@/lib/m8/fixtures";
-import { MODELS, filterModels, type ModelRecord } from "@/lib/m8/model-workspace";
+import { MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
 import { draftSignature, selectionPlacement } from "@/lib/m8/module-workflows";
 import {
-  MARKET_CLASSES,
+  FACETS,
+  NO_FACETS,
+  activeFilterCount,
+  facetCounts,
+  filterMarket,
+  type FacetFilters,
+  type FacetKey,
   marketListing,
   marketQuery,
   marketSearch,
@@ -17,7 +23,8 @@ import { StatePanel } from "./state-panel";
 /**
  * Marketplace discovery for a finance team choosing a model for one question (#106).
  * Each result states its question, its result sample (or why none exists) and the verb it
- * actually supports. Search, class and selection live in the URL, so returning from a
+ * actually supports. Search, class, the orthogonal facets (task, domain, family, runtime,
+ * licence state) and the selection live in the URL, so returning from a
  * detail destination restores the original filters. Licence, price and entitlement are
  * separate facts; none is a grant, a charge or a checkout.
  */
@@ -25,6 +32,7 @@ export function MarketplaceDiscovery() {
   const { moduleDrafts, keepModuleDraft } = useWorkspace();
   const [search, setSearch] = useState("");
   const [modelClass, setClass] = useState("");
+  const [facets, setFacets] = useState<FacetFilters>(NO_FACETS);
   const [modelId, setModelId] = useState("MDL-0007");
   const [receipt, setReceipt] = useState("");
   const [restored, setRestored] = useState(false);
@@ -37,20 +45,23 @@ export function MarketplaceDiscovery() {
     const state = marketQuery(window.location.search);
     setSearch(state.q);
     setClass(state.class);
+    setFacets(Object.fromEntries(FACETS.map(({ key }) => [key, state[key]])) as FacetFilters);
     if (state.model) setModelId(state.model);
     setRestored(true);
   }, []);
   useEffect(() => {
     if (!restored) return;
-    const next = marketSearch({ q: search, class: modelClass, model: modelId });
+    const next = marketSearch({ q: search, class: modelClass, ...facets, model: modelId });
     if (next !== window.location.search) {
       window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}`);
     }
-  }, [restored, search, modelClass, modelId]);
+  }, [restored, search, modelClass, facets, modelId]);
 
   const model = MODELS.find((record) => record.id === modelId) ?? MODELS[0];
   const listing = marketListing(model.id);
-  const results = filterModels({ q: search, class: modelClass });
+  const filters = { q: search, class: modelClass, ...facets };
+  const results = filterMarket(filters);
+  const active = activeFilterCount(filters);
   const placement = selectionPlacement(results, model.id);
   // After an explicit return, focus the restored heading once it has rendered as a result.
   useEffect(() => {
@@ -62,14 +73,22 @@ export function MarketplaceDiscovery() {
   const sampleMonths = runwayMonths(BASELINE);
   const licenceDrafts = moduleDrafts.filter((draft) => draft.kind === "license");
 
-  function clearSearch(resetClass: boolean) {
+  function clearSearch(resetFilters: boolean) {
     setSearch("");
-    if (resetClass) setClass("");
+    if (resetFilters) clearFilters(false);
     searchInput.current?.focus();
+  }
+  function clearFilters(focus = true) {
+    setClass("");
+    setFacets(NO_FACETS);
+    if (focus) searchInput.current?.focus();
+  }
+  function setFacet(key: FacetKey, value: string) {
+    setFacets((current) => ({ ...current, [key]: value }));
   }
   function returnToSelection() {
     setSearch("");
-    setClass("");
+    clearFilters(false);
     setFocusDetail(true);
   }
   function keepLicenceDraft(record: ModelRecord) {
@@ -115,23 +134,51 @@ export function MarketplaceDiscovery() {
         {search && results.length > 0 && (
           <button className="btn" type="button" onClick={() => clearSearch(false)}>Clear catalogue search</button>
         )}
-        <label className="col sm">
-          Model class
-          <select className="btn" value={modelClass} onChange={(event) => setClass(event.target.value)}>
-            <option value="">All classes</option>
-            {MARKET_CLASSES.map((value) => <option key={value} value={value}>{value.replaceAll("_", " ")}</option>)}
-          </select>
-        </label>
+        <fieldset className="col market-filters">
+          <legend className="b sm">Filter by</legend>
+          <p className="xs mu">
+            Each filter is independent. Every descriptor has one value per filter, so the numbers
+            in a list add up to the descriptors the other filters leave.
+          </p>
+          <div className="market-filter-grid">
+            <label className="col sm">
+              Model class
+              <select className="btn" value={modelClass} onChange={(event) => setClass(event.target.value)}>
+                <option value="">All classes</option>
+                {facetCounts(filters, "class").map(({ value, count }) => (
+                  <option key={value} value={value}>{value.replaceAll("_", " ")} ({count})</option>
+                ))}
+              </select>
+            </label>
+            {FACETS.map(({ key, label }) => (
+              <label key={key} className="col sm">
+                {label}
+                <select className="btn" value={facets[key]} onChange={(event) => setFacet(key, event.target.value)}>
+                  <option value="">All</option>
+                  {facetCounts(filters, key).map(({ value, count }) => (
+                    <option key={value} value={value}>{value} ({count})</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          {active > 0 && (
+            <button className="btn" type="button" onClick={() => clearFilters()}>
+              Clear all filters ({active})
+            </button>
+          )}
+        </fieldset>
         <p role="status" className="sm">
-          {results.length} of {MODELS.length} demo descriptors; no subscription or performance claims.
+          {results.length} of {MODELS.length} demo descriptors
+          {active > 0 && ` · ${active} ${active === 1 ? "filter" : "filters"} applied`}; no subscription or performance claims.
         </p>
         {!results.length ? (
           <>
             <StatePanel title="No matching descriptors">
-              Clear search or choose another class. No data was fetched from a marketplace.
+              Clear the search or loosen a filter. No data was fetched from a marketplace.
             </StatePanel>
             <button className="btn" type="button" onClick={() => clearSearch(true)}>
-              {modelClass ? "Clear catalogue search and class filter" : "Clear catalogue search"}
+              {active > 0 ? (search ? "Clear catalogue search and filters" : "Clear filters") : "Clear catalogue search"}
             </button>
           </>
         ) : (
@@ -144,6 +191,7 @@ export function MarketplaceDiscovery() {
                     onClick={() => { setModelId(record.id); setReceipt(""); }}>
                     <span className="b">{record.name} · {record.id} v{record.version}</span>
                     <span className="sm">{entry.question}</span>
+                    <span className="xs">{entry.task} · {entry.domain} · {entry.family}</span>
                     <span className="xs mu">
                       {record.capability === "local_fixture"
                         ? `Result sample: ${sampleMonths === null ? "cash stays positive over the horizon" : `${sampleMonths} months of runway`} (demo baseline RUN-2291)`
@@ -160,7 +208,7 @@ export function MarketplaceDiscovery() {
         <section className="card col" aria-label="Selected descriptor outside these results">
           <h2 className="b">Selected outside these results: {model.name} v{model.version}</h2>
           <p className="sm mu">
-            The current search or class filter excludes this descriptor, so no action is offered for it
+            The current search or filters exclude this descriptor, so no action is offered for it
             here. Return to it explicitly before preparing a license-use draft or inspecting its capability.
           </p>
           <button className="btn" type="button" onClick={returnToSelection}>
