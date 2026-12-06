@@ -150,6 +150,18 @@ describe("AdminFeatureFlags", () => {
     expect(screen.getByText("Feature Flags")).toBeTruthy();
   });
 
+  it("cannot switch on unavailable private aggregation or DP", async () => {
+    const { default: AdminFeatureFlags } = await import("./pages/Admin/FeatureFlags.js");
+    await renderWithProviders(<AdminFeatureFlags />);
+    for (const name of ["federation_v2_secure_agg", "dp_per_batch_noise"]) {
+      const toggle = screen.getByRole("button", { name: `${name} unavailable` }) as HTMLButtonElement;
+      expect(toggle.disabled).toBe(true);
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+      await userEvent.click(toggle);
+      expect(toggle.getAttribute("aria-pressed")).toBe("false");
+    }
+  });
+
   it("shows toggles for flags", async () => {
     const { default: AdminFeatureFlags } = await import("./pages/Admin/FeatureFlags.js");
     await renderWithProviders(<AdminFeatureFlags />);
@@ -185,10 +197,38 @@ describe("FederationStatus", () => {
     expect(screen.getByText("Federation Status Dashboard")).toBeTruthy();
   });
 
+  it("reports each security capability separately and never shows hardware labels as verified", async () => {
+    const { default: FederationStatus } = await import("./pages/FederationStatus/index.js");
+    const { container } = await renderWithProviders(<FederationStatus />);
+    expect(screen.getByText("Security capability status")).toBeTruthy();
+    const states = Object.fromEntries([...container.querySelectorAll("[data-capability]")].map(el => [el.getAttribute("data-capability"), el.querySelector("dt")?.textContent]));
+    expect(states).toEqual({ protocol: "Private aggregationSimulated only", numericalVerification: "Numerical verificationNot run", differentialPrivacy: "Differential privacyUnavailable",
+      hardwareAttestation: "Hardware attestationUnavailable", financialEvaluation: "Financial evaluationNot evaluated" });
+    expect(screen.queryByText("TEE Attestation")).toBeNull();
+    expect(screen.getAllByText("sgx claimed · unverified").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/^(sgx|nitro)$/)).toBeNull();
+  });
+
   it("shows network topology section", async () => {
     const { default: FederationStatus } = await import("./pages/FederationStatus/index.js");
     await renderWithProviders(<FederationStatus />);
     expect(screen.getByText("Network Topology")).toBeTruthy();
+  });
+});
+
+describe("Reference privacy counters", () => {
+  it.each([
+    ["budget", () => import("./pages/DataProvider/Budget.js")],
+    ["portal", () => import("./pages/DataProvider/Portal.js")],
+    ["datasets", () => import("./pages/DataProvider/Datasets.js")],
+    ["rounds", () => import("./pages/DataProvider/Rounds.js")],
+    ["federation", () => import("./pages/FederationStatus/index.js")],
+  ] as const)("labels %s counters without claiming a mechanism or privacy reset", async (_name, load) => {
+    const { default: Page } = await load();
+    const { container } = await renderWithProviders(<Page />);
+    expect(await screen.findByText(/Differential privacy is unavailable/)).toBeTruthy();
+    expect(screen.getByText(/not measured privacy expenditure/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/stronger privacy guarantee|Each federated round adds Gaussian noise|next (privacy )?accounting period|increase ε limit/);
   });
 });
 

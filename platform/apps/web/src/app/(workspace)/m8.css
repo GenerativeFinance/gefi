@@ -44,6 +44,7 @@
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:var(--rc);border:1px solid var(--ln2);background:transparent;color:var(--tx);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.wrap{height:auto;min-height:38px;padding:8px 14px;white-space:normal;overflow-wrap:anywhere;text-align:left}.any{overflow-wrap:anywhere}
 .btn:hover{background:var(--s2);text-decoration:none}
 .btn.p{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}.btn.p:hover{background:var(--prih)}
 .btn.d{border-color:rgba(248,113,113,.5);color:var(--bad)}

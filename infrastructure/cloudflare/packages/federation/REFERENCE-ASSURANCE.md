@@ -39,7 +39,8 @@ Mechanism identifiers exported as `REFERENCE_MECHANISMS`:
 - `gefi.stub-quote-shape.v1` — fixture encoding check only.
 - Hardware quote verifier: **none**.
 
-`REFERENCE_ASSURANCE` independently reports protocol `simulated`, differential
+`REFERENCE_ASSURANCE` independently reports protocol `simulated`, numerical
+verification `not_run`, differential
 privacy `unavailable`, hardware attestation `unavailable`, and financial evaluation
 `not_evaluated`. A lower synthetic loss, valid checksum or proof of an unrelated
 relation does not promote any of the other states. The #64 accountant reference
@@ -60,7 +61,20 @@ flags. `verifyHardwareAttestation` always returns `verified: false` and
 verified in this package while the vendor verifier is absent. Actual hardware
 verification is not implemented or claimed by these negative tests.
 
-## Required integration — Session 01 / Session 02
+## Consumed integration on current main
+
+The original handoff below is historical. PR #459 wired the guard into create,
+submit and aggregate before artifact collection, retained side-effect refusal
+checks, and separated numerical verification from the other capability states.
+PR #465 removed the legacy dashboard's hardware/feature-flag success claims.
+Their combined-main follow-up is recorded in
+`apps/dashboard/evidence/issue-77-main`: the dashboard mirrors all five states
+and labels its privacy counters as illustrative, without a noise or reset promise.
+The current Worker remains a public reference path; it is not a pinned private
+aggregation service. The supported platform proof-profile view separately reports
+its bounded numeric evidence, privacy and hardware limitations.
+
+## Original required integration — Session 01 / Session 02
 
 This PR deliberately changes **only federation/node-agent reference packages and
 their tests/docs**. It does not edit the active Cloudflare identity PR's Worker
@@ -73,7 +87,7 @@ aggregation, DP, hardware attestation or financial evaluation. Catch
 `SecurityCapabilityUnavailable` and return a typed 503/unavailable result; do not
 translate it into accepted or completed state.
 
-Existing `workers/api/src/handlers/federation/rounds.ts` still needs these changes:
+At the original reference-package stage, the remaining Worker work was:
 
 1. Reject a required private capability before fetching R2 vectors or changing
    state. Do not allow the existing private-round plaintext fallback when mask

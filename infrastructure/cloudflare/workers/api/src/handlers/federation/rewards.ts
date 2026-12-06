@@ -71,6 +71,13 @@ export const distributeRewardsHandler: Handler = async (rc) => {
   if (round.status !== "distribute" && round.status !== "aggregate") {
     return Response.json({ ok: false, error: "round_not_ready_for_distribution", status: round.status }, { status: 409 });
   }
+  // Without a configured payment rail the distributor is a stub that returns
+  // a fabricated hash. Refuse before any payout row is written or the round
+  // is closed, so no stub payout is ever recorded as confirmed.
+  const distributor = rewardsClient(rc.env);
+  if (distributor instanceof StubRewardDistributor) {
+    return Response.json({ ok: false, error: "payment_rail_unavailable", payments: "not_executed" }, { status: 503 });
+  }
   const scores = await store.listContributions(body.round_id);
   const scoreByTenant = new Map(scores.map((s) => [s.tenantId, s.score] as const));
   const contributions = body.recipients.map((r) => ({
@@ -103,7 +110,6 @@ export const distributeRewardsHandler: Handler = async (rc) => {
     kycByTenant.set(row.tenant_id, row.recipient_address.toLowerCase());
   }
 
-  const distributor = rewardsClient(rc.env);
   const results: Array<{ tenant_id: string; recipient_address: string; amount_wei: string; tx_hash: string | null; skipped: string | null; address_overridden?: boolean }> = [];
   const now = Math.floor(Date.now() / 1000);
   for (const a of allocations) {
@@ -136,7 +142,7 @@ export const distributeRewardsHandler: Handler = async (rc) => {
           canonicalAddr,
           a.amountWei.toString(),
           a.score,
-          r.onChain ? "broadcast" : "confirmed",
+          "broadcast",
           r.txHash,
           now,
           now,
@@ -218,11 +224,11 @@ export const addKycWhitelistHandler: Handler = async (rc) => {
       body.recipient_address.toLowerCase(),
       auth.claims.jurisdiction,
       body.expires_at ?? null,
-      tx.txHash,
+      tx.onChain ? tx.txHash : null,
       auth.claims.sub,
       now,
       now,
     )
     .run();
-  return Response.json({ ok: true, tx_hash: tx.txHash, on_chain: tx.onChain }, { status: 201 });
+  return Response.json({ ok: true, tx_hash: tx.onChain ? tx.txHash : null, on_chain: tx.onChain }, { status: 201 });
 };

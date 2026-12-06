@@ -76,12 +76,15 @@ cargo run --manifest-path services/secure-aggregation/Cargo.toml
 GEFI_MODE=demo cargo run --manifest-path services/zk-verifier/Cargo.toml
 ```
 
-### ZK prover stub
+### ZK prover simulation fixture
+
+The legacy manifest helpers write only `prover: deterministic_stub` metadata, never proof bytes, and refuse to run without `--simulation`. See `services/zk-prover/README.md` for the genuine `fzknum-1.0.0` fixture and the capability registry.
 
 ```bash
-python3 services/zk-prover/prove.py client-update \
+python3 services/zk-prover/prove.py client-update --simulation \
   --model-hash "$(printf 'a%.0s' {1..64})" \
-  --update-commitment "$(printf 'b%.0s' {1..64})"
+  --update-commitment "$(printf 'b%.0s' {1..64})" \
+  --out "$(mktemp -d)/simulation"
 ```
 
 ## Privacy claim
