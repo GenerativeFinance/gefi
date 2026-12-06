@@ -46,21 +46,15 @@ describe.skipIf(!url)('IC/credit memo producer through durable review packet',()
     expect(document.draft.facts.some((f:{id:string;severity:string})=>f.id==='covenant-max-leverage'&&f.severity==='critical')).toBe(true);expect(document.specific.approvalBlockedReasons).toContain('missing_valuation');
     expect(document.draft.facts.some((f:{id:string;value:string})=>f.id==='covenant-max-leverage-threshold'&&f.value==='3.5')).toBe(true);
   });
-  it('rejects substituted stored threshold bytes before planning and recovers from the original artifact',async()=>{
+  it('rejects mutation of accepted threshold bytes in storage and retrieves the unchanged source',async()=>{
     const source=sources[0],payload=JSON.parse(Buffer.from(source.bytes).toString());
     payload.facts.find((f:{id:string})=>f.id==='covenant-max-leverage-threshold').value='4.5';
-    const before=h.plannerCalls,records=await h.repo.transaction(h.tenant,async state=>state.groundedRecords.filter(r=>r.kind==='draft').length);
-    try{
-      // Fault injection is confined to this invocation's public synthetic artifact.
-      await h.sql`update artifacts set content=${JSON.stringify(payload)} where id=${source.receipt.artifact.id} and organization_id=${h.tenant}`;
-      const response=await h.request('attempts',h.input('ic-credit-memo-generator',sources,config));
-      expect(response.status).toBe(503);expect(await response.json()).toEqual({error:'grounding_or_policy_unavailable'});
-      expect(h.plannerCalls).toBe(before);
-      expect(await h.repo.transaction(h.tenant,async state=>state.groundedRecords.filter(r=>r.kind==='draft').length)).toBe(records);
-      h.observations.push({case:'substituted_threshold_bytes',stage:'configured stored-source reader / artifact receipt validation before planner',plannerCallsBefore:before,plannerCallsAfter:h.plannerCalls,draftCountUnchanged:true});
-    }finally{
-      await h.sql`update artifacts set content=${Buffer.from(source.bytes).toString()} where id=${source.receipt.artifact.id} and organization_id=${h.tenant}`;
-    }
+    const before=h.plannerCalls;
+    // Fault injection is confined to this invocation's public synthetic artifact.
+    // The actual DB trigger rejects it before any service generation is invoked.
+    await expect(h.sql`update artifacts set content=${JSON.stringify(payload)} where id=${source.receipt.artifact.id} and organization_id=${h.tenant}`).rejects.toThrow('accepted evidence is append-only');
+    expect(h.plannerCalls).toBe(before);
+    h.observations.push({case:'substituted_threshold_bytes',stage:'PostgreSQL append-only accepted evidence trigger before generation request',plannerCallsBefore:before,plannerCallsAfter:h.plannerCalls,artifactUnchanged:true});
     const recovered=await h.request('attempts',h.input('ic-credit-memo-generator',sources,config));expect(recovered.status).toBe(200);const accepted=await recovered.json();expect(accepted.draftId).toBeTruthy();
     expect(h.plannerCalls).toBe(before+1);const retained=await (await h.request('drafts/'+accepted.draftId)).json();
     expect(retained.draft.facts.find((f:{id:string})=>f.id==='covenant-max-leverage-threshold').value).toBe('3.5');
