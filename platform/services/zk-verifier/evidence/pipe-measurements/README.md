@@ -1,5 +1,30 @@
 # Executed pipe measurement qualification — Refs #80
 
+## Exact hardware supplement
+
+Candidate `92d3d03842f4704784e0b545e1e25cd757920daf` adds read-only hardware
+reporting; native Rust source/lock are unchanged from `a3d76b68` below.
+[Linux run47667821802](https://github.com/GenerativeFinance/gefi/actions/runs/47667821802)
+passed **39 native +10 actual executable cases, zero skips**. Archive
+`d96f028700bdb14efc6aad544a2937325936411878b4642f8ca0eece57bbdcae`
+and all retained receipt hashes were verified; full evidence is in
+`hosted-92d3d038`. The normal worker hash remains `a95d12b5…de7bedd`.
+
+Actual reported guest: Intel Xeon Platinum8573C, GenuineIntel family6/model207/
+stepping2, x86_64, four logical and four affinity CPUs, 16,759,283,712 bytes
+guest memory. Visible cgroup cpuset is0–3; cpu.max and memory.max were
+unavailable, not measured zero or inferred limits. The service's separately
+enforced RLIMIT_AS remains536,870,912 bytes of per-process virtual address
+space, soft/hard CPU10/11seconds per resident key lifetime, setup/job wall
+ceilings10seconds each, one active native process and no queued work.
+
+Six Python calibration methods passed: three actual HTTP measurement methods
+and three hardware parser/scope methods. This supplementary run is one complete
+bounded workflow on a reported guest environment, not physical-host attestation
+or a throughput/scalability benchmark. RSS includes the resident key context;
+it does not identify a separately serialized key size. Historical measurements
+and failures below remain attributed to their original revisions.
+
 Implementation and hosted tested source:
 `a3d76b68dec0e8537cfd6833032d7c09272a58d6`, based on current main
 `e7e032f64eb2a83017abb9adf0e382b35ff8b0f3`. Upstream remains
