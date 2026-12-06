@@ -2,15 +2,29 @@ import { ModuleWorkbench } from "@/components/m8/module-workbench";
 export const metadata = {"title": "Administration \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import Link from "next/link";
+import { WorkspaceAccessPanel } from "@/components/m8/workspace-access-panel";
 
 // Design source: M8 canvas · D18-Admin
 export default function AdminPage() {
   return (
-    <Shell active="admin" crumbs={["Northwind Analytics", "Administration"]} role="Platform admin">
-<div className="ph"><div><h1>Administration state preview</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
-<ModuleWorkbench key="admin" view="admin"/>
+    <Shell active="admin" crumbs={["Northwind Analytics", "Administration"]} role="Platform admin" axes={[
+      { icon: "db", label: "Data", value: "Current grants and labelled samples" },
+      { icon: "cpu", label: "Compute", value: "Read-only access checks" },
+      { icon: "shield", label: "Verification", value: "No identity verification inferred" },
+      { icon: "flag", label: "Environment", value: "Service boundary checked below" },
+    ]}>
+<div className="ph"><div><h1>Administration and effective access</h1><p>Read the current identity and permitted projects separately from sample role proposals. Account changes and administrative writes remain unavailable.</p></div></div>
+<section className="card col" aria-labelledby="current-admin-access">
+<h2 className="b" id="current-admin-access">Current authorized access · read only</h2>
+<p className="sm">The panel below calls the owner API and rechecks current grants when you select a project, retry or return to the tab. Private identity and project details are withheld while checking. The header is demo navigation; your current project choice appears in the panel. The demo page perspective does not sign you in or grant an admin role.</p>
+<WorkspaceAccessPanel />
+<p className="sm">Available administrative actions: none. Role assignment, suspension, deletion, credentials and notices require their own authorized service interfaces. The sample selectors below cannot change effective access.</p>
+<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/workspace/access">Open the dedicated access reader</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
+</section>
+<details className="card col"><summary>Sample account, identity and project-role proposals</summary><p className="sm">These independent fictional states are local design examples, not proposals submitted for the current service user or selected project. There is no approval, invitation or access-change receipt.</p><ModuleWorkbench key="admin" view="admin"/></details>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
-<div><h2>Administration</h2><p>Northwind Analytics (demo). These controls are visual only: enforcement needs the auth and persistence backend, which isn&apos;t built yet.</p></div>
+<div><h2>Administration</h2><p>Northwind Analytics (demo). These captured reference controls are not wired to current authorization or persistence. They change no account, grant or service state.</p></div>
 <div className="acts"><span className="chip sim">Demo-only · all actions simulated</span></div>
 </div>
 <nav className="otabs" aria-label="Admin sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Users 7</span><a href="#mod">Moderation 2</a><a href="#sec">Security 1</a><a href="#sup">Support 4</a><a href="#set">Settings</a></nav>
@@ -31,7 +45,7 @@ export default function AdminPage() {
 <div className="ch"><h3 id="h-act">Review: suspend guest-7731</h3></div>
 <dl className="kvs xs"><dt>Reason *</dt><dd>Security case SEC-0004 — 41 failed export attempts</dd><dt>Affects</dt><dd>PRJ-011 viewer access; 0 running jobs; 1 open discussion</dd><dt>Duration</dt><dd>7 days, then review</dd><dt>Notice</dt><dd>In-app message (simulated); email not sent</dd><dt>Appeal</dt><dd>Via support ticket, reviewed by a different admin</dd></dl>
 <button disabled title="Prototype only — this action is not connected" className="btn d" type="button" style={{width: "100%", marginTop: "12px"}}>Suspend (simulated receipt)</button>
-<p className="xs mu2" style={{marginTop: "6px"}}>Creates audit record ADM-0193. Doesn&apos;t actually block access until auth exists.</p>
+<p className="xs mu2" style={{marginTop: "6px"}}>ADM-0193 is a fixed reference receipt. No audit record or access change is created by these disabled controls.</p>
 </aside>
 </div>
 
@@ -58,15 +72,15 @@ export default function AdminPage() {
 </div>
 
 <section className="card" id="set" aria-labelledby="h-set">
-<div className="ch"><h3 id="h-set">Organization settings</h3><span className="xs mu2"><span className="chip">Session-only</span> unless marked durable — nothing is durable yet</span></div>
+<div className="ch"><h3 id="h-set">Organization settings</h3><span className="xs mu2"><span className="chip">Fixed sample values</span> · not saved organization settings</span></div>
 <div className="g3 sm">
 <dl className="kvs"><dt>Name</dt><dd>Northwind Analytics (demo)</dd><dt>Time zone</dt><dd>Europe/Zurich</dd><dt>Base currency</dt><dd>USD</dd><dt>Date format</dt><dd>Dec 1, 2026</dd></dl>
 <dl className="kvs"><dt>Notifications</dt><dd>In-app only · email planned</dd><dt>Budgets</dt><dd>Simulated compute $200 / month</dd><dt>Retention</dt><dd>Run logs 90 days (policy draft)</dd></dl>
 <div className="col"><span className="sec">Integrations & credentials</span>
-<div className="ev"><span>GitHub</span><span className="sp"></span><span className="chip ok">Connected · read</span></div>
+<div className="ev"><span>GitHub</span><span className="sp"></span><span className="chip">Connection example · not checked</span></div>
 <div className="ev"><span>Narrative provider</span><span className="sp"></span><span className="chip">Not configured</span></div>
-<div className="ev"><span>API key</span><span className="sp"></span><span className="mono xs">gefi_demo_••••••••3f1a</span></div>
-<p className="xs mu2">Secrets are never displayed after creation.</p></div>
+<div className="ev"><span>API key</span><span className="sp"></span><span className="chip">Not configured in this example</span></div>
+<p className="xs mu2">No credential is created, stored or displayed by this reference.</p></div>
 </div>
 </section>
 
@@ -77,7 +91,7 @@ export default function AdminPage() {
 <div className="st warn"><span className="chip wa">Action conflict</span><h4>Kenji Mori changed guest-7731 a minute ago</h4><p>Review the latest state before continuing.</p></div>
 <div className="st"><span className="chip">Missing integration</span><h4>Email delivery not configured</h4><p>Notices stay in-app.</p></div>
 <div className="st warn"><span className="chip wa">Partial failure</span><h4>Role change applied to 2 of 3 projects</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Retry 1</span></div>
-<div className="st"><span className="chip sim">Simulated receipt</span><h4 className="mono">ADM-0193</h4><p>Suspension recorded in this session only.</p></div>
+<div className="st"><span className="chip sim">Reference receipt only</span><h4 className="mono">ADM-0193</h4><p>No suspension was recorded in this session.</p></div>
 <div className="st warn"><span className="chip wa">Stale record</span><h4>User list from 10:20</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Refresh</span></div>
 <div className="st"><span className="chip wa">Pending review</span><h4>Second admin must approve deletion</h4></div>
 <div className="st err"><span className="chip bad">Service error</span><h4>Directory unavailable</h4></div>

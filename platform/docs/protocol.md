@@ -58,6 +58,8 @@ Public statement (simplified):
 
 ## Privacy parameters (wire format)
 
+These are the legacy per-model counter's declared values, not the output of an executed mechanism or accountant. See `privacy-accounting.md`. Responses carrying them also return `accounting.status: "legacy_reservation_counter"`.
+
 ```json
 {
   "clipNorm": 1.0,

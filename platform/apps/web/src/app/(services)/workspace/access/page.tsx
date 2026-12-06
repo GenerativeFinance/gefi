@@ -11,7 +11,7 @@ export default function WorkspaceAccessPage() {
       <Link className="block text-cyan-300 underline" href="/workspace/models">
         Open the model versions of an authorized project
       </Link>
-      <Link className="text-cyan-300 underline" href="/models">
+      <Link className="text-cyan-300 underline" href="/explore/models">
         Browse the public model catalogue
       </Link>
     </section>
