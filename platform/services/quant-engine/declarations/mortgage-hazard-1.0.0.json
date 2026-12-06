@@ -1,0 +1,577 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-mortgage-default-prepay",
+  "experimentId": "GF-M08",
+  "issue": 121,
+  "producer": {
+    "version": "mortgage-hazard-1.0.0",
+    "modelVersionId": "mortgage-hazard-1_0_0",
+    "module": "gefi_quant.mortgage_hazard",
+    "entry": "gefi_quant.mortgage_hazard.project_mortgage",
+    "path": "services/quant-engine/gefi_quant/mortgage_hazard.py"
+  },
+  "capability": "prediction",
+  "evidence": {
+    "protocol": {
+      "path": "evaluation/protocols/gfm08-mortgage-competing-risk-v1.json",
+      "sha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9"
+    },
+    "developmentAttempt": {
+      "path": "evaluation/results/gfm08-mortgage-competing-risk/development-attempt-1.json",
+      "sha256": "dd7196042dd5f8e62c8702afde2da6dbd99367437420fff7d0e7318cf2c2f6f1"
+    },
+    "finalAttempt": {
+      "path": "evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json",
+      "sha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24"
+    },
+    "finalOutcome": "failed",
+    "population": "synthetic",
+    "productAvailability": "planned",
+    "sharedAdmission": "pending"
+  },
+  "units": {
+    "money": "Exact minor-unit strings in one currency.",
+    "scenario": "Annual rates expressed in percentage units (6.5 means 6.5%); rate shock in integer bp, HPI shock and monthly drift in percentage units, loss severity in [0,1]."
+  },
+  "horizon": {
+    "months": "Positive bounded count, at most the loan remaining term and 480. The study evaluated synthetic cohorts at 12, 24 and 36 months."
+  },
+  "rounding": {
+    "probabilities": "Internal probability allocations use a half-even 1e-40 grid, with exact mass and balance reconciliation before display. Statistical display uses 12 decimal places.",
+    "cash": "Scheduled cash and displayed expected amounts use half-even minor-unit rounding. Totals are independently rounded from exact expected flows."
+  },
+  "missingValues": {
+    "fields": "Require all listed fields and full coefficients. Null or missing inputs are rejected; no implicit scenario, default model or empirical calibration."
+  },
+  "permittedUse": [
+    "Scenario analysis under supplied assumptions and review; synthetic integration examples."
+  ],
+  "limitations": [
+    "No recovery lag, cure, modification or automated servicing action.",
+    "Surviving, prepaid and defaulted accounts are mutually exclusive; the result is conditional on the assumed coefficients and matched scenario.",
+    "The synthetic final study failed."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "minor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "number": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$"
+      },
+      "decimalOutput": {
+        "type": "string",
+        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+      },
+      "flows": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "interest",
+          "scheduledPrincipal",
+          "prepaidPrincipal",
+          "defaultedBalance",
+          "recovery",
+          "loss"
+        ],
+        "properties": {
+          "interest": {
+            "$ref": "#/$defs/minor"
+          },
+          "scheduledPrincipal": {
+            "$ref": "#/$defs/minor"
+          },
+          "prepaidPrincipal": {
+            "$ref": "#/$defs/minor"
+          },
+          "defaultedBalance": {
+            "$ref": "#/$defs/minor"
+          },
+          "recovery": {
+            "$ref": "#/$defs/minor"
+          },
+          "loss": {
+            "$ref": "#/$defs/minor"
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "loan",
+      "model",
+      "scenario",
+      "horizonMonths",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "loan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "servicerId",
+          "vintage",
+          "currency",
+          "minorDigits",
+          "balanceMinor",
+          "noteRatePercent",
+          "remainingTermMonths",
+          "loanAgeMonths",
+          "propertyValueMinor"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "servicerId": {
+            "$ref": "#/$defs/id"
+          },
+          "vintage": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "balanceMinor": {
+            "$ref": "#/$defs/minor"
+          },
+          "noteRatePercent": {
+            "$ref": "#/$defs/number"
+          },
+          "remainingTermMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 480
+          },
+          "loanAgeMonths": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 480
+          },
+          "propertyValueMinor": {
+            "$ref": "#/$defs/minor"
+          }
+        }
+      },
+      "model": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version",
+          "default",
+          "prepay"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          },
+          "default": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "intercept",
+              "age",
+              "ltv",
+              "incentive"
+            ],
+            "properties": {
+              "intercept": {
+                "$ref": "#/$defs/number"
+              },
+              "age": {
+                "$ref": "#/$defs/number"
+              },
+              "ltv": {
+                "$ref": "#/$defs/number"
+              },
+              "incentive": {
+                "$ref": "#/$defs/number"
+              }
+            }
+          },
+          "prepay": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "intercept",
+              "age",
+              "ltv",
+              "incentive"
+            ],
+            "properties": {
+              "intercept": {
+                "$ref": "#/$defs/number"
+              },
+              "age": {
+                "$ref": "#/$defs/number"
+              },
+              "ltv": {
+                "$ref": "#/$defs/number"
+              },
+              "incentive": {
+                "$ref": "#/$defs/number"
+              }
+            }
+          }
+        }
+      },
+      "scenario": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "marketRatePercent",
+          "rateShockBp",
+          "hpiShockPercent",
+          "hpiMonthlyChangePercent",
+          "lossSeverity"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "marketRatePercent": {
+            "$ref": "#/$defs/number"
+          },
+          "rateShockBp": {
+            "type": "integer",
+            "minimum": -1000,
+            "maximum": 1000
+          },
+          "hpiShockPercent": {
+            "$ref": "#/$defs/number"
+          },
+          "hpiMonthlyChangePercent": {
+            "$ref": "#/$defs/number"
+          },
+          "lossSeverity": {
+            "$ref": "#/$defs/number"
+          }
+        }
+      },
+      "horizonMonths": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 480
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "minor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "number": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$"
+      },
+      "decimalOutput": {
+        "type": "string",
+        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+      },
+      "flows": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "interest",
+          "scheduledPrincipal",
+          "prepaidPrincipal",
+          "defaultedBalance",
+          "recovery",
+          "loss"
+        ],
+        "properties": {
+          "interest": {
+            "$ref": "#/$defs/minor"
+          },
+          "scheduledPrincipal": {
+            "$ref": "#/$defs/minor"
+          },
+          "prepaidPrincipal": {
+            "$ref": "#/$defs/minor"
+          },
+          "defaultedBalance": {
+            "$ref": "#/$defs/minor"
+          },
+          "recovery": {
+            "$ref": "#/$defs/minor"
+          },
+          "loss": {
+            "$ref": "#/$defs/minor"
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M08"
+          },
+          "modelVersion": {
+            "const": "mortgage-hazard-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "loanId",
+          "servicerId",
+          "vintage",
+          "currency",
+          "scenario",
+          "scheduledPaymentMinor",
+          "periods",
+          "terminal",
+          "totalsMinor",
+          "servicingActions",
+          "limitations"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M08"
+          },
+          "modelVersion": {
+            "const": "mortgage-hazard-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "completed"
+          },
+          "loanId": {
+            "$ref": "#/$defs/id"
+          },
+          "servicerId": {
+            "$ref": "#/$defs/id"
+          },
+          "vintage": {
+            "type": "string",
+            "pattern": "^[0-9]{4}$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "scenario": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "marketRatePercent",
+              "rateShockBp",
+              "hpiShockPercent",
+              "incentivePercentagePoints"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "marketRatePercent": {
+                "$ref": "#/$defs/decimalOutput"
+              },
+              "rateShockBp": {
+                "type": "integer",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              "hpiShockPercent": {
+                "$ref": "#/$defs/number"
+              },
+              "incentivePercentagePoints": {
+                "$ref": "#/$defs/decimalOutput"
+              }
+            }
+          },
+          "scheduledPaymentMinor": {
+            "$ref": "#/$defs/minor"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "month",
+                "loanAgeMonths",
+                "ltv",
+                "defaultHazard",
+                "prepayHazard",
+                "survival",
+                "cumulativeDefault",
+                "cumulativePrepay",
+                "expectedSurvivingBalanceMinor",
+                "cashFlowsMinor",
+                "investorCashMinor"
+              ],
+              "properties": {
+                "month": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 480
+                },
+                "loanAgeMonths": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 960
+                },
+                "ltv": {
+                  "$ref": "#/$defs/decimalOutput"
+                },
+                "defaultHazard": {
+                  "$ref": "#/$defs/decimalOutput"
+                },
+                "prepayHazard": {
+                  "$ref": "#/$defs/decimalOutput"
+                },
+                "survival": {
+                  "$ref": "#/$defs/decimalOutput"
+                },
+                "cumulativeDefault": {
+                  "$ref": "#/$defs/decimalOutput"
+                },
+                "cumulativePrepay": {
+                  "$ref": "#/$defs/decimalOutput"
+                },
+                "expectedSurvivingBalanceMinor": {
+                  "$ref": "#/$defs/minor"
+                },
+                "cashFlowsMinor": {
+                  "$ref": "#/$defs/flows"
+                },
+                "investorCashMinor": {
+                  "$ref": "#/$defs/minor"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 480
+          },
+          "terminal": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "survival",
+              "cumulativeDefault",
+              "cumulativePrepay",
+              "massConserved",
+              "survivorsMatured"
+            ],
+            "properties": {
+              "survival": {
+                "$ref": "#/$defs/decimalOutput"
+              },
+              "cumulativeDefault": {
+                "$ref": "#/$defs/decimalOutput"
+              },
+              "cumulativePrepay": {
+                "$ref": "#/$defs/decimalOutput"
+              },
+              "massConserved": {
+                "const": true
+              },
+              "survivorsMatured": {
+                "type": "boolean"
+              }
+            }
+          },
+          "totalsMinor": {
+            "$ref": "#/$defs/flows"
+          },
+          "servicingActions": {
+            "const": "reviewer_decision_required"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

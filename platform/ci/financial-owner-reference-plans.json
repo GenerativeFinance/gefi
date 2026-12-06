@@ -7498,5 +7498,162 @@
       "algorithmVersion": "momentum-screener-1.0.0",
       "unitlessOutcomes": {}
     }
+  },
+  {
+    "id": "irrbb-nmd-stress-2026-12-05",
+    "modelDefinitionId": "model-irrbb-alm-modeler",
+    "producer": "gefi_quant.irrbb.irrbb",
+    "fixtureSha256": "b1b64a62fb50711121b5130ac2da7790de834f7dedcc7cf21014f5e17fe7236c",
+    "archivedObservationsSha256": "0393ea302abff2ad89e89f2879993b922e267928ce67213c62ad212dda0d0c75",
+    "archivedDifferencesSha256": "89e4aea14309b80f1598d39a810d9c04d887c1191adb9dce50692d6946e3d0fd",
+    "completeObservationsSha256": "5a590bae66ba2fb0a76d80ba99670a7eaebb743bd8716295e06c9e5ec1794f49",
+    "protocolDigest": "12d1e117368b8274aa585ad228e138cda17b1f7fe48bc3496469940124be3b2b",
+    "population": [
+      "base-not-floored-named-scenario-floored",
+      "beta-0",
+      "beta-1",
+      "beta-over-one",
+      "bullet-profile",
+      "discount-and-deposit-floors",
+      "excess-runoff",
+      "half-even-100",
+      "half-even-300",
+      "horizon-beyond-maturity-constant_balance_sheet",
+      "horizon-beyond-maturity-run_off",
+      "immediate-runoff",
+      "invalid-shock-unit",
+      "missing-rate",
+      "negative-beta",
+      "negative-notional",
+      "negative-rate",
+      "negative-runoff",
+      "nonparallel-constant",
+      "nonparallel-runoff",
+      "offsetting-book",
+      "periodic-12-constant_balance_sheet",
+      "periodic-12-run_off",
+      "periodic-2-constant_balance_sheet",
+      "periodic-2-run_off",
+      "periodic-4-constant_balance_sheet",
+      "periodic-4-run_off",
+      "proof-unavailable",
+      "raw-shock-before-discount-floor",
+      "short-runoff",
+      "terminal-remainder",
+      "unspecified-replacement-policy",
+      "zero-notional"
+    ],
+    "metrics": {
+      "results": {
+        "unit": "exact USD minor-unit EVE and NII, posted USD minor units, and zero rates in ppm",
+        "denominator": 21
+      },
+      "behaviouralSensitivity": {
+        "unit": "posted USD minor-unit behavioural and contractual deltas",
+        "denominator": 21
+      },
+      "repricingGap": {
+        "unit": "period buckets and posted USD minor units",
+        "denominator": 21
+      },
+      "balanceSheetTreatment": {
+        "unit": "declared EVE and NII balance-sheet policy",
+        "denominator": 21
+      },
+      "behaviouralAssumptions": {
+        "unit": "supplied behavioural-policy status",
+        "denominator": 21
+      },
+      "supervisoryOutlierTest": {
+        "unit": "supervisory evaluation status",
+        "denominator": 21
+      },
+      "computationStatus": {
+        "unit": "controlled computation outcome",
+        "denominator": 22
+      },
+      "errorCode": {
+        "unit": "controlled input error code",
+        "denominator": 11
+      },
+      "field": {
+        "unit": "controlled input field",
+        "denominator": 11
+      },
+      "code": {
+        "unit": "controlled capability code",
+        "denominator": 1
+      },
+      "exact-numeric-comparisons": {
+        "unit": "exact numeric leaves",
+        "denominator": 1164
+      },
+      "exact-structural-comparisons": {
+        "unit": "exact structural leaves",
+        "denominator": 315
+      }
+    },
+    "unitBinding": {
+      "inputPath": "",
+      "resultPath": "",
+      "experimentId": "GF-M82",
+      "algorithmVersion": "irrbb-1.0.0",
+      "unitlessOutcomes": {
+        "zero-notional": {
+          "errorCode": "NOTIONAL",
+          "field": "deposit"
+        },
+        "negative-notional": {
+          "errorCode": "NOTIONAL",
+          "field": "deposit"
+        },
+        "negative-beta": {
+          "errorCode": "NMD_TERMS",
+          "field": "deposit"
+        },
+        "beta-over-one": {
+          "errorCode": "NMD_TERMS",
+          "field": "deposit"
+        },
+        "negative-runoff": {
+          "errorCode": "RUN_OFF_PROFILE",
+          "field": "deposit"
+        },
+        "excess-runoff": {
+          "errorCode": "RUN_OFF_PROFILE",
+          "field": "deposit"
+        },
+        "short-runoff": {
+          "errorCode": "NMD_TERMS",
+          "field": "deposit"
+        },
+        "negative-rate": {
+          "errorCode": "INVALID_INTEGER",
+          "field": "deposit.ratePpm"
+        },
+        "missing-rate": {
+          "errorCode": "INPUT_FIELDS",
+          "field": "nmd"
+        },
+        "invalid-shock-unit": {
+          "errorCode": "INVALID_INTEGER",
+          "field": "fraction.bps"
+        },
+        "unspecified-replacement-policy": {
+          "errorCode": "BALANCE_SHEET_TREATMENT",
+          "field": "balanceSheetTreatment"
+        },
+        "proof-unavailable": {
+          "model": "GF-M82",
+          "modelVersion": "irrbb-1.0.0",
+          "configurationSha256": "57044a1ec1b567bd3d3f9791df7b0ba2f8db799532e1f4e2ebaf6b080c0bc6c7",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    }
   }
 ]
