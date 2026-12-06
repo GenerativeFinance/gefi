@@ -145,5 +145,11 @@ export class DocumentSelection {
 
 /** Quote only explicit source declarations; never infer data rights or trust from a hash. */
 export function sourceScopeDeclarations(d:VerifiedDocument['data']){
-  return d.sources.flatMap(s=>s.payload.limitations.filter(value=>/synthetic|fixture|permitted use|permitted data|data rights/i.test(value)).map(value=>({sourceId:s.sourceId,role:typeof s.manifest.body.parameters.evidenceRole==='string'?s.manifest.body.parameters.evidenceRole:'source',value})));
+  return d.sources.flatMap(s=>{
+    const parameters=s.manifest.body.parameters;
+    const values=s.payload.limitations.filter(value=>/synthetic|fixture|permitted use|permitted data|data rights/i.test(value));
+    if(typeof parameters.runRecordScope==='string')values.push(parameters.runRecordScope);
+    if(parameters.publicSynthetic===true&&!values.some(value=>/synthetic/i.test(value)))values.push('This source manifest explicitly declares publicSynthetic: true.');
+    return [...new Set(values)].map(value=>({sourceId:s.sourceId,role:typeof parameters.evidenceRole==='string'?parameters.evidenceRole:'source',value}));
+  });
 }

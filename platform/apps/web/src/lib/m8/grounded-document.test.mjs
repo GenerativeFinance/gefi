@@ -64,6 +64,7 @@ test('actual source levels, deltas, thresholds and comparatives keep distinct fi
 test('source scope quotes actual fixture declarations without assigning them to unrelated future data',async()=>{
   const d=(await verifyDocument(saved(190),expected(saved(190)))).data;
   const declarations=sourceScopeDeclarations(d);assert.ok(declarations.some(x=>/synthetic/i.test(x.value)));
-  for(const x of declarations)assert.ok(d.sources.find(s=>s.sourceId===x.sourceId).payload.limitations.includes(x.value));
-  const ordinary=structuredClone(d);for(const s of ordinary.sources)s.payload.limitations=['No valuation judgment is produced.'];assert.deepEqual(sourceScopeDeclarations(ordinary),[]);
+  for(const x of declarations){const s=d.sources.find(s=>s.sourceId===x.sourceId);assert.ok(s.payload.limitations.includes(x.value)||s.manifest.body.parameters.publicSynthetic===true);}
+  for(const issue of [190,192,189,191]){const savedDocument=saved(issue);const sourceData=(await verifyDocument(savedDocument,expected(savedDocument))).data;assert.ok(sourceScopeDeclarations(sourceData).some(x=>/synthetic/i.test(x.value)));}
+  const ordinary=structuredClone(d);for(const s of ordinary.sources){s.payload.limitations=['No valuation judgment is produced.'];s.manifest.body.parameters.publicSynthetic=false;delete s.manifest.body.parameters.runRecordScope;}assert.deepEqual(sourceScopeDeclarations(ordinary),[]);
 });
