@@ -4,6 +4,7 @@ import json
 import os
 
 from native_profiles import assess_native
+from recovery_profile import assess_recovery
 from run import (FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
                  identity, valid_counts, write_report)
 
@@ -87,6 +88,8 @@ def main():
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
     checks = assess(reports, jobs, revision, candidate["source_sha256"], tier)
     checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, tier))
+    if tier in {"recovery", "release"}:
+        checks.append(assess_recovery(RESULTS / "release-recovery-drill", jobs.get("release_drill"), revision))
     if tier == "research":
         bound = contribution_artifact_passed(RESULTS / "research-contribution.json", reports["research"])
         checks.append({"name": "research-contribution-evidence", "status": "passed" if bound else "failed", "counts": None})

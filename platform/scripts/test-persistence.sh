@@ -30,6 +30,10 @@ TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth
 docker exec "$container" createdb -U gefi gefi_route_auth_test
 TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_route_auth_test" \
   run_suite postgres-route-authorization tests/route-authorization.test.ts
+# Recovery reconciliation across additive migrations (#93): only a rewrite or backfill reads as changed state.
+docker exec "$container" createdb -U gefi gefi_recovery_driver_test
+TEST_RECOVERY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_driver_test" \
+  run_suite postgres-recovery-driver tests/recovery-driver.test.ts
 docker exec "$container" createdb -U gefi gefi_contribution_test
 TEST_CONTRIBUTION_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_contribution_test" \
   run_suite postgres-contribution tests/contributions.test.ts
