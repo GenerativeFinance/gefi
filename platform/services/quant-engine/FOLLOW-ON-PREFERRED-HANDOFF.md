@@ -76,6 +76,11 @@ and produces `follow-on-preferred-1.1.0`. The decision digest carries the
 opening `reservesMinor` as a canonical minor-unit string, the model version,
 and the unchanged 1.0.0 analysis digest. Its SHA-256 covers all three.
 
+`portfolio_follow_on_bound` applies the same handoff to each company in the
+existing portfolio input shape. It emits `follow-on-portfolio-1.1.0` with
+identical allocation economics and rankings. Use the chosen company's
+versioned digest with the bound recording entry.
+
 `record_bound_reserve_decision` accepts the new digest and the existing
 decision and ledger input shapes. A different ledger opening reserve raises
 `ANALYSIS_RESERVE_MISMATCH` before producing a ledger record. After a change

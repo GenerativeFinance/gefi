@@ -11,8 +11,11 @@ ENGINE = PLATFORM / "services/quant-engine"
 sys.path.insert(0, str(ENGINE))
 
 from gefi_quant.cash import NumericalError  # noqa: E402
+from gefi_quant.follow_on_portfolio import portfolio_follow_on  # noqa: E402
 from gefi_quant.follow_on_preferred import preferred_follow_on, record_reserve_decision  # noqa: E402
-from gefi_quant.follow_on_reserve_binding import preferred_follow_on_bound, record_bound_reserve_decision  # noqa: E402
+from gefi_quant.follow_on_reserve_binding import (  # noqa: E402
+    portfolio_follow_on_bound, preferred_follow_on_bound, record_bound_reserve_decision,
+)
 
 STUDY = ENGINE / "tests/reference_studies/follow-on-preferred-2026-12-04-inputs.json"
 
@@ -91,3 +94,25 @@ class FollowOnReserveBindingTests(unittest.TestCase):
         for result in (preferred_follow_on_bound(cfg), record_bound_reserve_decision(request)):
             self.assertEqual(result["modelVersion"], "follow-on-preferred-1.1.0")
             self.assertEqual(result["code"], "UNSUPPORTED_CAPABILITY")
+
+    def test_portfolio_options_supply_bound_decision_digests(self):
+        fixture = STUDY.with_name("follow-on-portfolio-2026-12-04-inputs.json")
+        cfg = json.loads(fixture.read_text())["cases"][0]["input"]
+        legacy = portfolio_follow_on(cfg)
+        result = portfolio_follow_on_bound(cfg)
+        self.assertEqual(result["modelVersion"], "follow-on-portfolio-1.1.0")
+        self.assertEqual(result["allocations"], legacy["allocations"])
+        self.assertEqual(result["rankings"], legacy["rankings"])
+        for company, original in zip(result["companies"], legacy["companies"], strict=True):
+            digest = company["decisionDigest"]
+            self.assertEqual(digest["legacyDecisionDigest"], original["decisionDigest"])
+            self.assertEqual(digest["reservesMinor"], "200")
+            self.assertEqual(company["analysisModelVersion"], "follow-on-preferred-1.1.0")
+
+        company = next(row for row in result["companies"] if row["companyId"] == "B")
+        digest = company["decisionDigest"]
+        with self.assertRaisesRegex(NumericalError, "ANALYSIS_RESERVE_MISMATCH"):
+            record_bound_reserve_decision(decision(digest, "half", reserves="300"))
+        recorded = record_bound_reserve_decision(decision(digest, "half", reserves="200"))
+        self.assertEqual(recorded["entry"]["amountMinor"], "100")
+        self.assertEqual(recorded["ledger"]["remainingReservesMinor"], "100")

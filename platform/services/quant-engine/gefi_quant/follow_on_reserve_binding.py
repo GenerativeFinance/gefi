@@ -4,30 +4,47 @@ from hashlib import sha256
 import json
 
 from .cash import NumericalError
+from .follow_on_portfolio import portfolio_follow_on
 from .follow_on_preferred import MODEL, preferred_follow_on, record_reserve_decision
 from .reference_common import blocked, fields, metadata, nonnegative
 
 VERSION = "follow-on-preferred-1.1.0"
+PORTFOLIO_VERSION = "follow-on-portfolio-1.1.0"
 
 
 def _digest(value):
     return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
-def preferred_follow_on_bound(c):
-    """Retain the preferred-round economics and bind the supplied opening reserve."""
-    result = preferred_follow_on(c)
-    if result["computationStatus"] == "blocked":
-        return {**result, "modelVersion": VERSION}
+def _bind(analysis_digest, reserves):
     body = {
         "modelVersion": VERSION,
-        "reservesMinor": c["fund"]["reservesMinor"],
-        "legacyDecisionDigest": result["decisionDigest"],
+        "reservesMinor": reserves,
+        "legacyDecisionDigest": analysis_digest,
     }
+    return {**body, "digestSha256": _digest(body)}
+
+
+def preferred_follow_on_bound(c):
+    """Retain the preferred-round economics and bind the supplied opening reserve."""
+    result = {**preferred_follow_on(c), "modelVersion": VERSION}
+    if result["computationStatus"] == "blocked":
+        return result
+    return {**result, "decisionDigest": _bind(result["decisionDigest"], c["fund"]["reservesMinor"])}
+
+
+def portfolio_follow_on_bound(c):
+    """Apply the reserve binding to each company's decision in the portfolio."""
+    result = {**portfolio_follow_on(c), "modelVersion": PORTFOLIO_VERSION}
+    if result["computationStatus"] == "blocked":
+        return result
     return {
         **result,
-        "modelVersion": VERSION,
-        "decisionDigest": {**body, "digestSha256": _digest(body)},
+        "companies": [
+            {**row, "analysisModelVersion": VERSION, "decisionDigest": _bind(row["decisionDigest"], result["reservesMinor"])}
+            for row in result["companies"]
+        ],
+        "recommendation": "none_team_records_decisions_with_record_bound_reserve_decision",
     }
 
 
