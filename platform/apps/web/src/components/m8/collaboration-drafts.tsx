@@ -127,6 +127,7 @@ export function CollaborationDrafts({ keep, runs }: { keep: Keep; runs: readonly
       state: "Unsubmitted invitation draft; no email, token or permission was created",
     });
     setInvReview(null);
+    focus("inv-email");
   }
   function keepTask() {
     if (!taskReview) return;
@@ -140,6 +141,7 @@ export function CollaborationDrafts({ keep, runs }: { keep: Keep; runs: readonly
       state: "Unsubmitted task draft; no task, assignment or message was created",
     });
     setTaskReview(null);
+    focus("task-comment");
   }
   function cancelInvitation() {
     setEditor(e => { const invitations = { ...e.invitations }; delete invitations[project]; return { ...e, invitations }; });

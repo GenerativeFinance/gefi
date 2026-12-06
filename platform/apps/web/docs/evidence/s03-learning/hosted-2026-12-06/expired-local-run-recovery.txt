@@ -1,0 +1,57 @@
+Local interaction demo · Existing typed fixtures and unsubmitted browser-memory drafts. There is no connected auth, entitlement, broker, payment, messaging or deployment service. Full refresh resets these drafts.
+
+Help for Closing cash · Dec 2028 · opened from LOCAL-RUN-443f911a-5afa-45a6-9395-926b818323d9 compared with RUN-2292 · Scenarios
+
+Closing cash is the end-of-month cash in period 24 (Dec 2028). Each month, cash = prior cash + revenue × gross margin − operating expenses, starting from opening cash A-01. Graph node: O-01 = D-05(24).
+
+Input convention for MDL-0007 v1.3: Rates are entered as percentages: 3 means 3% per month and is calculated as 0.03.
+
+Read the full runway method
+Your session-only run LOCAL-RUN-443f911a-5afa-45a6-9395-926b818323d9 is no longer available
+
+It existed only in this browser's memory and was cleared when the page was reloaded or opened in a new tab. What was lost:
+
+run LOCAL-RUN-443f911a-5afa-45a6-9395-926b818323d9 and its 24 calculated periods;
+the assumption inputs you entered for it;
+its comparison with RUN-2292 on the Scenarios page;
+any unsent review text or decision draft attached to it.
+
+None of it can be restored, and no other run was put in its place. Nothing was saved to a server.
+
+Recalculate a new run in the builder (starts from the baseline inputs)
+Task guides
+Search task guides
+
+3 of 3 task guides
+
+Calculate and inspect a runway demo · Model builder
+Prepare dataset metadata and inspect readiness · Data custodian / federation operator
+Read proof scope without trusting a badge · Reviewer
+Calculate and inspect a runway demo
+
+Task: Model builder · Compatibility: MDL-0007 v1.3 / local fixture graph · 4 steps
+
+Before you start
+None. It uses the labelled MDL-0007 v1.3 demo model and fixture inputs, not production accounts or protected data.
+Steps
+Open the baseline demo and inspect six assumptions with their source, owner, USD units and monthly rate fractions.
+Enter 3 for revenue growth: it is read as 3% per month and calculated as 0.03. Blank or invalid fields block calculation and keep the old snapshot marked stale.
+Calculate a local snapshot. Compare all 24 periods; inspect closing cash, full months before shortfall and reconciliation.
+Follow the same run through the deterministic explanation, review draft and JSON report. Nothing is saved to a server; refresh clears local runs.
+Choose what to work with
+
+Your analysis LOCAL-RUN-443f911a-5afa-45a6-9395-926b818323d9 is no longer available; see the recovery note above.
+
+Open the worked example: RUN-2291 baseline
+
+Baseline demo fixture RUN-2291 (compared with downside RUN-2292). A labelled demo fixture on MDL-0007 v1.3, not your analysis. Rates are entered as percentages: 3 means 3% per month and is calculated as 0.03.
+
+Mark read in this session
+
+Reading progress is not saved to an account or server. “Read in this session” records only that you marked it; it is not an assessment, course completion or certificate.
+
+Next: Read proof scope without trusting a badge
+
+Unsubmitted drafts in this browser session
+
+0 drafts for this module. Refresh clears these records.

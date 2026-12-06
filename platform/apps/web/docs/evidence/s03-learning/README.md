@@ -1,5 +1,7 @@
 # Learning and documentation: browser evidence
 
+Latest continuation: [exact Pages readback and public-navigation notice reflow](hosted-2026-12-06/README.md). The earlier full journey and authorized offline observations below remain historical evidence. Hosted readback exposed a residual desktop/tablet notice overflow, so #111 is still open pending the finishing candidate's exact Pages verification.
+
 Refs #111, #94, #96, #328. Existing #462 is merged at `2303ba61299ec9da9696298bb00f9054ee3446b7`; its task guides, context/return rules and read markers are preserved. This branch starts from main `8962b56b` and does not change Portfolio or Collaboration.
 
 ## Implementation and actual checks

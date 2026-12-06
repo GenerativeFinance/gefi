@@ -1,4 +1,3 @@
-import { PF_01, portfolioValue } from "./fixtures.ts";
 export type LocalDraftKind =
   "license" | "rebalance" | "invitation" | "task" | "funding" | "learning" | "scenario";
 export type LocalDraft = Readonly<{
@@ -15,48 +14,6 @@ export function draftSignature(
     draft.scope,
     Object.entries(draft.payload).toSorted(([a], [b]) => a.localeCompare(b)),
   ]);
-}
-export function rebalanceProposal(feeBps: number) {
-  if (!Number.isFinite(feeBps) || feeBps < 0 || feeBps > 100)
-    return {
-      ok: false as const,
-      reason: "Use a fee assumption from 0 to 100 basis points.",
-    };
-  const { total } = portfolioValue();
-  const rows = PF_01.holdings.map((holding) => {
-    const current = holding.qty * holding.price;
-    const target = total * holding.target;
-    const shares = Math.trunc((target - current) / holding.price);
-    const notional = shares * holding.price;
-    const fee = (Math.abs(notional) * feeBps) / 10000;
-    return {
-      ...holding,
-      current,
-      target,
-      shares,
-      notional,
-      fee,
-      proposedQty: holding.qty + shares,
-    };
-  });
-  const fees = rows.reduce((sum, row) => sum + row.fee, 0);
-  const cash =
-    PF_01.cash - rows.reduce((sum, row) => sum + row.notional + row.fee, 0);
-  if (cash < 0)
-    return {
-      ok: false as const,
-      reason:
-        "The proposal exceeds available demo cash after the declared fees.",
-    };
-  return {
-    ok: true as const,
-    total,
-    rows,
-    fees,
-    cash,
-    postValue:
-      rows.reduce((sum, row) => sum + row.proposedQty * row.price, 0) + cash,
-  };
 }
 export function fundingErrors(input: Record<string, string>) {
   const errors: Record<string, string> = {};

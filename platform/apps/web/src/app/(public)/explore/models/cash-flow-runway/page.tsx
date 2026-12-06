@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
+import { ExampleChecks, ExampleChecksBadge } from "@/components/site/example-checks";
 import { RunwayTry } from "@/components/site/runway-try";
-import { publishedRunwayExample } from "@/lib/site/runway-example";
 
 export const metadata: Metadata = { title: "Cash-flow & runway model", description: "How many months will our cash last, and which assumption moves that most? Try it with your own numbers in your browser." };
 
 // Design source: canvas "GeFi public website — results & privacy" · Model-Runway
 export default function CashFlowRunwayPage() {
-  const example = publishedRunwayExample();
   return (
     <>
 <section className="sec" style={{paddingTop: "40px", paddingBottom: "40px"}}>
@@ -18,7 +17,7 @@ export default function CashFlowRunwayPage() {
 <div className="a">
 <h1 className="h1" style={{fontSize: "52px"}}>Cash-flow &amp; runway</h1>
 <p className="lead" style={{marginTop: "12px", maxWidth: "640px"}}>How many months will our cash last, and which assumption moves that most?</p>
-<div className="row" style={{gap: "8px", marginTop: "18px"}}><span className="st run"><SiteIcon name="check" size={14} />Available to run</span><span className="st out">Runs in your browser</span><a className="st out" href="#example-check">{example.label}</a><span className="st out">Open to anyone</span></div>
+<div className="row" style={{gap: "8px", marginTop: "18px"}}><span className="st run"><SiteIcon name="check" size={14} />Available to run</span><span className="st out">Runs in your browser</span><ExampleChecksBadge /><span className="st out">Open to anyone</span></div>
 </div>
 <div className="b row" style={{alignSelf: "flex-end"}}><a className="btn p" href="#try">Try your own numbers</a><a className="btn" href="#method">Method</a></div>
 </div>
@@ -82,13 +81,10 @@ export default function CashFlowRunwayPage() {
 <p className="sm mu" style={{marginTop: "10px"}}>Not modelled: tax, financing, working-capital timing, seasonality. <Link href="/resources/methods/runway-calculation">Read the full method</Link></p>
 </div>
 <div className="b">
-<h2 className="h3">Evaluation</h2>
-<p id="example-check" className="sm" style={{marginTop: "8px"}}><b>{example.label}</b> · {example.model}. {example.detail}</p>
+<h2 className="h3" id="checks" tabIndex={-1}>Evaluation</h2>
 <p className="sm mu" style={{marginTop: "8px"}}>A calculation is checked for internal consistency. There is no accuracy score because there is no history to test against.</p>
-<ul className="sm" style={{listStyle: "none", padding: "0", marginTop: "12px", display: "flex", flexDirection: "column", gap: "8px"}}>
-<li className="row" style={{flexWrap: "nowrap", gap: "8px", alignItems: "flex-start"}}><span style={{color: "#047857"}}><SiteIcon name="check" size={16} /></span>Reconciles: Dec 2028 cash = $5,400,000 + Σ monthly net cash flow</li>
-<li className="row" style={{flexWrap: "nowrap", gap: "8px", alignItems: "flex-start"}}><span style={{color: "#047857"}}><SiteIcon name="check" size={16} /></span>Units and signs consistent; no circular references</li>
-<li className="row" style={{flexWrap: "nowrap", gap: "8px", alignItems: "flex-start"}}><span style={{color: "#B45309"}}><SiteIcon name="dash" size={16} /></span>Whether your assumptions are realistic is your judgement</li></ul>
+<ExampleChecks />
+<ul className="sm" style={{listStyle: "none", padding: "0", marginTop: "8px"}}><li className="row" style={{flexWrap: "nowrap", gap: "8px", alignItems: "flex-start"}}><span style={{color: "#B45309"}}><SiteIcon name="dash" size={16} /></span>Not checked: whether your assumptions are realistic. That is your judgement</li></ul>
 <details className="dis" style={{marginTop: "12px"}}><summary>Advanced details</summary><dl className="xs mono" style={{display: "grid", gridTemplateColumns: "auto 1fr", gap: "4px 12px", paddingBottom: "10px"}}><dt>Model</dt><dd style={{margin: "0"}}>MDL-0007 v1.3</dd><dt>Assumptions</dt><dd style={{margin: "0"}}>ASM-0007 v4</dd><dt>Runs</dt><dd style={{margin: "0"}}>RUN-2291 · RUN-2292 · DEMO-UPSIDE-08</dd></dl></details>
 </div>
 </div>

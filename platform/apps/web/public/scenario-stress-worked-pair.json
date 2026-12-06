@@ -1,0 +1,3024 @@
+{
+  "id": "eng28-existing-fixture-stress-pair-1",
+  "scope": "computed worked example from the repository's invented unit-test history",
+  "usedRegisteredHoldout": false,
+  "sourceRevision": "2ae511281c801990253338ecbf6901a0dcf6a95f",
+  "sourceFiles": {
+    "platform/services/quant-engine/tests/test_cashflow_generator.py": "d1913f677991074ef1c7e836eca4df54380883d6d95875233411aa7004284b38",
+    "platform/services/quant-engine/gefi_quant/cashflow_generator.py": "531fc8e31c6edad1d590731130809a0bf62e75a668ccae8a92ae6e23328da007",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+  },
+  "runtime": {
+    "implementation": "CPython",
+    "python": "3.12.16",
+    "system": "Darwin",
+    "machine": "arm64"
+  },
+  "producer": {
+    "entry": "gefi_quant.cashflow_generator.generate_cash_flow_scenarios",
+    "version": "cashflow-generator-1.3.1"
+  },
+  "onlyChangedField": "condition",
+  "sharedHistorySha256": "2b65e18571255b69a70f720806e56f5bd53a157dbfe5d68484e74572630f9354",
+  "meanSixMonthReceiptsMinor": {
+    "normal": {
+      "numerator": "47763517",
+      "denominator": "4"
+    },
+    "stress": {
+      "numerator": "76421609",
+      "denominator": "8"
+    }
+  },
+  "stressToNormalMeanReceiptsRatio": {
+    "numerator": "76421609",
+    "denominator": "95527034"
+  },
+  "variants": {
+    "normal": {
+      "input": {
+        "requestedAssurance": "none",
+        "method": "seasonal_ar_bootstrap",
+        "currency": "USD",
+        "minorDigits": 2,
+        "origin": "2025-01",
+        "history": [
+          {
+            "month": "2020-01",
+            "receiptsMinor": "1000000",
+            "paymentsMinor": "700000",
+            "stress": false
+          },
+          {
+            "month": "2020-02",
+            "receiptsMinor": "1061837",
+            "paymentsMinor": "730918",
+            "stress": false
+          },
+          {
+            "month": "2020-03",
+            "receiptsMinor": "1112492",
+            "paymentsMinor": "756246",
+            "stress": false
+          },
+          {
+            "month": "2020-04",
+            "receiptsMinor": "1138828",
+            "paymentsMinor": "769414",
+            "stress": false
+          },
+          {
+            "month": "2020-05",
+            "receiptsMinor": "1134966",
+            "paymentsMinor": "767483",
+            "stress": false
+          },
+          {
+            "month": "2020-06",
+            "receiptsMinor": "1105171",
+            "paymentsMinor": "752585",
+            "stress": false
+          },
+          {
+            "month": "2020-07",
+            "receiptsMinor": "1061837",
+            "paymentsMinor": "730918",
+            "stress": false
+          },
+          {
+            "month": "2020-08",
+            "receiptsMinor": "1020201",
+            "paymentsMinor": "710100",
+            "stress": false
+          },
+          {
+            "month": "2020-09",
+            "receiptsMinor": "993419",
+            "paymentsMinor": "696709",
+            "stress": false
+          },
+          {
+            "month": "2020-10",
+            "receiptsMinor": "990050",
+            "paymentsMinor": "695025",
+            "stress": false
+          },
+          {
+            "month": "2020-11",
+            "receiptsMinor": "1013488",
+            "paymentsMinor": "706744",
+            "stress": false
+          },
+          {
+            "month": "2020-12",
+            "receiptsMinor": "1061837",
+            "paymentsMinor": "730918",
+            "stress": false
+          },
+          {
+            "month": "2021-01",
+            "receiptsMinor": "1127497",
+            "paymentsMinor": "763748",
+            "stress": false
+          },
+          {
+            "month": "2021-02",
+            "receiptsMinor": "1197217",
+            "paymentsMinor": "798608",
+            "stress": false
+          },
+          {
+            "month": "2021-03",
+            "receiptsMinor": "1003465",
+            "paymentsMinor": "701732",
+            "stress": true
+          },
+          {
+            "month": "2021-04",
+            "receiptsMinor": "1027220",
+            "paymentsMinor": "713610",
+            "stress": true
+          },
+          {
+            "month": "2021-05",
+            "receiptsMinor": "1023736",
+            "paymentsMinor": "711868",
+            "stress": true
+          },
+          {
+            "month": "2021-06",
+            "receiptsMinor": "996861",
+            "paymentsMinor": "698430",
+            "stress": true
+          },
+          {
+            "month": "2021-07",
+            "receiptsMinor": "957774",
+            "paymentsMinor": "678887",
+            "stress": true
+          },
+          {
+            "month": "2021-08",
+            "receiptsMinor": "920219",
+            "paymentsMinor": "660109",
+            "stress": true
+          },
+          {
+            "month": "2021-09",
+            "receiptsMinor": "1120077",
+            "paymentsMinor": "760038",
+            "stress": false
+          },
+          {
+            "month": "2021-10",
+            "receiptsMinor": "1116278",
+            "paymentsMinor": "758139",
+            "stress": false
+          },
+          {
+            "month": "2021-11",
+            "receiptsMinor": "1142704",
+            "paymentsMinor": "771352",
+            "stress": false
+          },
+          {
+            "month": "2021-12",
+            "receiptsMinor": "1197217",
+            "paymentsMinor": "798608",
+            "stress": false
+          },
+          {
+            "month": "2022-01",
+            "receiptsMinor": "1271249",
+            "paymentsMinor": "835624",
+            "stress": false
+          },
+          {
+            "month": "2022-02",
+            "receiptsMinor": "1349859",
+            "paymentsMinor": "874929",
+            "stress": false
+          },
+          {
+            "month": "2022-03",
+            "receiptsMinor": "1414255",
+            "paymentsMinor": "907127",
+            "stress": false
+          },
+          {
+            "month": "2022-04",
+            "receiptsMinor": "1447735",
+            "paymentsMinor": "923867",
+            "stress": false
+          },
+          {
+            "month": "2022-05",
+            "receiptsMinor": "1442824",
+            "paymentsMinor": "921412",
+            "stress": false
+          },
+          {
+            "month": "2022-06",
+            "receiptsMinor": "1404948",
+            "paymentsMinor": "902474",
+            "stress": false
+          },
+          {
+            "month": "2022-07",
+            "receiptsMinor": "1349859",
+            "paymentsMinor": "874929",
+            "stress": false
+          },
+          {
+            "month": "2022-08",
+            "receiptsMinor": "1296930",
+            "paymentsMinor": "848465",
+            "stress": false
+          },
+          {
+            "month": "2022-09",
+            "receiptsMinor": "1262883",
+            "paymentsMinor": "831441",
+            "stress": false
+          },
+          {
+            "month": "2022-10",
+            "receiptsMinor": "1258600",
+            "paymentsMinor": "829300",
+            "stress": false
+          },
+          {
+            "month": "2022-11",
+            "receiptsMinor": "1288395",
+            "paymentsMinor": "844197",
+            "stress": false
+          },
+          {
+            "month": "2022-12",
+            "receiptsMinor": "1349859",
+            "paymentsMinor": "874929",
+            "stress": false
+          },
+          {
+            "month": "2023-01",
+            "receiptsMinor": "1433329",
+            "paymentsMinor": "916664",
+            "stress": false
+          },
+          {
+            "month": "2023-02",
+            "receiptsMinor": "1521962",
+            "paymentsMinor": "960981",
+            "stress": false
+          },
+          {
+            "month": "2023-03",
+            "receiptsMinor": "1594568",
+            "paymentsMinor": "997284",
+            "stress": false
+          },
+          {
+            "month": "2023-04",
+            "receiptsMinor": "1632316",
+            "paymentsMinor": "1016158",
+            "stress": false
+          },
+          {
+            "month": "2023-05",
+            "receiptsMinor": "1626780",
+            "paymentsMinor": "1013390",
+            "stress": false
+          },
+          {
+            "month": "2023-06",
+            "receiptsMinor": "1584074",
+            "paymentsMinor": "992037",
+            "stress": false
+          },
+          {
+            "month": "2023-07",
+            "receiptsMinor": "1521962",
+            "paymentsMinor": "960981",
+            "stress": false
+          },
+          {
+            "month": "2023-08",
+            "receiptsMinor": "1462285",
+            "paymentsMinor": "931142",
+            "stress": false
+          },
+          {
+            "month": "2023-09",
+            "receiptsMinor": "1423897",
+            "paymentsMinor": "911948",
+            "stress": false
+          },
+          {
+            "month": "2023-10",
+            "receiptsMinor": "1419068",
+            "paymentsMinor": "909534",
+            "stress": false
+          },
+          {
+            "month": "2023-11",
+            "receiptsMinor": "1452662",
+            "paymentsMinor": "926331",
+            "stress": false
+          },
+          {
+            "month": "2023-12",
+            "receiptsMinor": "1521962",
+            "paymentsMinor": "960981",
+            "stress": false
+          },
+          {
+            "month": "2024-01",
+            "receiptsMinor": "1616074",
+            "paymentsMinor": "1008037",
+            "stress": false
+          },
+          {
+            "month": "2024-02",
+            "receiptsMinor": "1716007",
+            "paymentsMinor": "1058003",
+            "stress": false
+          },
+          {
+            "month": "2024-03",
+            "receiptsMinor": "1797870",
+            "paymentsMinor": "1098935",
+            "stress": false
+          },
+          {
+            "month": "2024-04",
+            "receiptsMinor": "1840431",
+            "paymentsMinor": "1120215",
+            "stress": false
+          },
+          {
+            "month": "2024-05",
+            "receiptsMinor": "1834189",
+            "paymentsMinor": "1117094",
+            "stress": false
+          },
+          {
+            "month": "2024-06",
+            "receiptsMinor": "1786038",
+            "paymentsMinor": "1093019",
+            "stress": false
+          },
+          {
+            "month": "2024-07",
+            "receiptsMinor": "1716007",
+            "paymentsMinor": "1058003",
+            "stress": false
+          },
+          {
+            "month": "2024-08",
+            "receiptsMinor": "1648721",
+            "paymentsMinor": "1024360",
+            "stress": false
+          },
+          {
+            "month": "2024-09",
+            "receiptsMinor": "1605439",
+            "paymentsMinor": "1002719",
+            "stress": false
+          },
+          {
+            "month": "2024-10",
+            "receiptsMinor": "1599994",
+            "paymentsMinor": "999997",
+            "stress": false
+          },
+          {
+            "month": "2024-11",
+            "receiptsMinor": "1637871",
+            "paymentsMinor": "1018935",
+            "stress": false
+          },
+          {
+            "month": "2024-12",
+            "receiptsMinor": "1716007",
+            "paymentsMinor": "1058003",
+            "stress": false
+          }
+        ],
+        "openingCashMinor": "5000000",
+        "condition": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "paths": 40,
+        "seed": 7,
+        "minHistoryMonths": 24
+      },
+      "output": {
+        "model": "ENG-28",
+        "modelVersion": "cashflow-generator-1.3.1",
+        "configurationSha256": "c80737a5602c38a6a593a05d9b657fe786af11a1b7814b7034995744f5c7085f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "method": "seasonal_ar_bootstrap",
+        "currency": "USD",
+        "minorDigits": 2,
+        "origin": "2025-01",
+        "horizonMonths": [
+          "2025-01",
+          "2025-02",
+          "2025-03",
+          "2025-04",
+          "2025-05",
+          "2025-06"
+        ],
+        "condition": [
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "staticRunwayBasis": "opening_cash_over_last_observed_month_net_burn_excludes_financing",
+        "limitations": [
+          "Generated paths are synthetic scenarios conditional on the supplied history and condition; they are not forecasts of record.",
+          "Parameter uncertainty is a Gaussian approximation with an AR(1) variance inflation, not a full refit per path.",
+          "Paths exclude equity and debt financing; a zero-cash crossing means operating cash exhaustion absent new financing.",
+          "Bitwise reproducibility holds for one platform and Python build; libm differences can move a rounded minor unit."
+        ],
+        "computationStatus": "computed",
+        "pathLabel": "generated_synthetic_scenario",
+        "fit": {
+          "observedMonths": 60,
+          "draws": 59,
+          "rho": 0.06612376760801615,
+          "stressLogEffect": -0.2231437509745443,
+          "stressMonths": 6,
+          "jumpMonths": 0
+        },
+        "paths": [
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934793",
+              "2027092",
+              "2075081",
+              "2068043",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206877"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292002",
+              "8129543",
+              "8963565",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027093",
+              "2075081",
+              "2068043",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167397",
+              "1213547",
+              "1237540",
+              "1234022",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292001",
+              "8129542",
+              "8963563",
+              "9770439"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027093",
+              "2075080",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167396",
+              "1213546",
+              "1237539",
+              "1234020",
+              "1206875"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292003",
+              "8129544",
+              "8963566",
+              "9770443"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027093",
+              "2075081",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213547",
+              "1237540",
+              "1234020",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292003",
+              "8129544",
+              "8963566",
+              "9770442"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075081",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167395",
+              "1213545",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292004",
+              "8129545",
+              "8963567",
+              "9770444"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075080",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167395",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292002",
+              "8129542",
+              "8963563",
+              "9770439"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027093",
+              "2075080",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167396",
+              "1213547",
+              "1237540",
+              "1234022",
+              "1206877"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292002",
+              "8129542",
+              "8963563",
+              "9770439"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027093",
+              "2075081",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167395",
+              "1213546",
+              "1237541",
+              "1234020",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292004",
+              "8129544",
+              "8963566",
+              "9770442"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934793",
+              "2027092",
+              "2075081",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167397",
+              "1213546",
+              "1237541",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292001",
+              "8129541",
+              "8963562",
+              "9770438"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027093",
+              "2075081",
+              "2068042",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167396",
+              "1213545",
+              "1237541",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292004",
+              "8129544",
+              "8963565",
+              "9770442"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027092",
+              "2075081",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167397",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206877"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292001",
+              "8129542",
+              "8963564",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027093",
+              "2075081",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213546",
+              "1237540",
+              "1234020",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292004",
+              "8129545",
+              "8963567",
+              "9770443"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027092",
+              "2075080",
+              "2068043",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167396",
+              "1213545",
+              "1237539",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292003",
+              "8129544",
+              "8963566",
+              "9770442"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075080",
+              "2068042",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167395",
+              "1213545",
+              "1237540",
+              "1234020",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292004",
+              "8129544",
+              "8963566",
+              "9770443"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075081",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213546",
+              "1237541",
+              "1234022",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478456",
+              "7292002",
+              "8129542",
+              "8963563",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027093",
+              "2075081",
+              "2068042",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167395",
+              "1213546",
+              "1237540",
+              "1234020",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292004",
+              "8129545",
+              "8963567",
+              "9770444"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027093",
+              "2075080",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167396",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292002",
+              "8129542",
+              "8963563",
+              "9770439"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934793",
+              "2027092",
+              "2075080",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111058",
+              "1167397",
+              "1213546",
+              "1237539",
+              "1234022",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478456",
+              "7292002",
+              "8129543",
+              "8963564",
+              "9770441"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075081",
+              "2068043",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167395",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292003",
+              "8129544",
+              "8963566",
+              "9770442"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075080",
+              "2068042",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167396",
+              "1213545",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292002",
+              "8129542",
+              "8963563",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822120",
+              "1934793",
+              "2027093",
+              "2075081",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213547",
+              "1237541",
+              "1234022",
+              "1206877"
+            ],
+            "closingCashMinor": [
+              "5711061",
+              "6478458",
+              "7292004",
+              "8129544",
+              "8963565",
+              "9770441"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934793",
+              "2027092",
+              "2075080",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167397",
+              "1213545",
+              "1237539",
+              "1234022",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292002",
+              "8129543",
+              "8963564",
+              "9770441"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075081",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213545",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478456",
+              "7292003",
+              "8129544",
+              "8963566",
+              "9770443"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934792",
+              "2027093",
+              "2075081",
+              "2068043",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167395",
+              "1213546",
+              "1237540",
+              "1234022",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292003",
+              "8129544",
+              "8963565",
+              "9770441"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027093",
+              "2075081",
+              "2068042",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206877"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478456",
+              "7292003",
+              "8129544",
+              "8963565",
+              "9770441"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934792",
+              "2027092",
+              "2075081",
+              "2068042",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213546",
+              "1237541",
+              "1234020",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292001",
+              "8129541",
+              "8963563",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027093",
+              "2075081",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111060",
+              "1167396",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292002",
+              "8129543",
+              "8963564",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934792",
+              "2027093",
+              "2075080",
+              "2068042",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292002",
+              "8129542",
+              "8963563",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075080",
+              "2068042",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167395",
+              "1213545",
+              "1237539",
+              "1234020",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292004",
+              "8129545",
+              "8963567",
+              "9770444"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934792",
+              "2027092",
+              "2075081",
+              "2068043",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213545",
+              "1237540",
+              "1234021",
+              "1206875"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292002",
+              "8129543",
+              "8963565",
+              "9770442"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822120",
+              "1934793",
+              "2027092",
+              "2075080",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167397",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206875"
+            ],
+            "closingCashMinor": [
+              "5711061",
+              "6478457",
+              "7292003",
+              "8129543",
+              "8963564",
+              "9770441"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934792",
+              "2027092",
+              "2075080",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206875"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292001",
+              "8129541",
+              "8963562",
+              "9770439"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934793",
+              "2027093",
+              "2075081",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213547",
+              "1237540",
+              "1234021",
+              "1206877"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292002",
+              "8129543",
+              "8963565",
+              "9770441"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027092",
+              "2075080",
+              "2068043",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167397",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478456",
+              "7292002",
+              "8129542",
+              "8963564",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027093",
+              "2075081",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167397",
+              "1213547",
+              "1237541",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478456",
+              "7292002",
+              "8129542",
+              "8963563",
+              "9770439"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027092",
+              "2075080",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167395",
+              "1213545",
+              "1237540",
+              "1234021",
+              "1206876"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478457",
+              "7292004",
+              "8129544",
+              "8963566",
+              "9770443"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934793",
+              "2027093",
+              "2075080",
+              "2068043",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213547",
+              "1237540",
+              "1234022",
+              "1206875"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478456",
+              "7292002",
+              "8129542",
+              "8963563",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934793",
+              "2027093",
+              "2075080",
+              "2068042",
+              "2013752"
+            ],
+            "paymentsMinor": [
+              "1111058",
+              "1167396",
+              "1213545",
+              "1237540",
+              "1234021",
+              "1206875"
+            ],
+            "closingCashMinor": [
+              "5711061",
+              "6478458",
+              "7292006",
+              "8129546",
+              "8963567",
+              "9770444"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822118",
+              "1934792",
+              "2027092",
+              "2075080",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213545",
+              "1237540",
+              "1234021",
+              "1206877"
+            ],
+            "closingCashMinor": [
+              "5711059",
+              "6478455",
+              "7292002",
+              "8129542",
+              "8963564",
+              "9770440"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1822119",
+              "1934792",
+              "2027093",
+              "2075081",
+              "2068043",
+              "2013753"
+            ],
+            "paymentsMinor": [
+              "1111059",
+              "1167396",
+              "1213546",
+              "1237540",
+              "1234021",
+              "1206877"
+            ],
+            "closingCashMinor": [
+              "5711060",
+              "6478456",
+              "7292003",
+              "8129544",
+              "8963566",
+              "9770442"
+            ]
+          }
+        ],
+        "cumulativeNetMinorQuantiles": {
+          "0.05": "4770439",
+          "0.5": "4770441",
+          "0.95": "4770444"
+        },
+        "projectedZeroCash": {
+          "pathsCrossing": 0,
+          "paths": 40,
+          "probability": {
+            "numerator": "0",
+            "denominator": "40"
+          },
+          "firstCrossingMonthCounts": {},
+          "definition": "closing operating cash <= 0 in any horizon month, absent new financing"
+        }
+      },
+      "outputSha256": "95445fb5a5df28df230840f19be2863d57d76f41550b0650318fe99ed382e9de"
+    },
+    "stress": {
+      "input": {
+        "requestedAssurance": "none",
+        "method": "seasonal_ar_bootstrap",
+        "currency": "USD",
+        "minorDigits": 2,
+        "origin": "2025-01",
+        "history": [
+          {
+            "month": "2020-01",
+            "receiptsMinor": "1000000",
+            "paymentsMinor": "700000",
+            "stress": false
+          },
+          {
+            "month": "2020-02",
+            "receiptsMinor": "1061837",
+            "paymentsMinor": "730918",
+            "stress": false
+          },
+          {
+            "month": "2020-03",
+            "receiptsMinor": "1112492",
+            "paymentsMinor": "756246",
+            "stress": false
+          },
+          {
+            "month": "2020-04",
+            "receiptsMinor": "1138828",
+            "paymentsMinor": "769414",
+            "stress": false
+          },
+          {
+            "month": "2020-05",
+            "receiptsMinor": "1134966",
+            "paymentsMinor": "767483",
+            "stress": false
+          },
+          {
+            "month": "2020-06",
+            "receiptsMinor": "1105171",
+            "paymentsMinor": "752585",
+            "stress": false
+          },
+          {
+            "month": "2020-07",
+            "receiptsMinor": "1061837",
+            "paymentsMinor": "730918",
+            "stress": false
+          },
+          {
+            "month": "2020-08",
+            "receiptsMinor": "1020201",
+            "paymentsMinor": "710100",
+            "stress": false
+          },
+          {
+            "month": "2020-09",
+            "receiptsMinor": "993419",
+            "paymentsMinor": "696709",
+            "stress": false
+          },
+          {
+            "month": "2020-10",
+            "receiptsMinor": "990050",
+            "paymentsMinor": "695025",
+            "stress": false
+          },
+          {
+            "month": "2020-11",
+            "receiptsMinor": "1013488",
+            "paymentsMinor": "706744",
+            "stress": false
+          },
+          {
+            "month": "2020-12",
+            "receiptsMinor": "1061837",
+            "paymentsMinor": "730918",
+            "stress": false
+          },
+          {
+            "month": "2021-01",
+            "receiptsMinor": "1127497",
+            "paymentsMinor": "763748",
+            "stress": false
+          },
+          {
+            "month": "2021-02",
+            "receiptsMinor": "1197217",
+            "paymentsMinor": "798608",
+            "stress": false
+          },
+          {
+            "month": "2021-03",
+            "receiptsMinor": "1003465",
+            "paymentsMinor": "701732",
+            "stress": true
+          },
+          {
+            "month": "2021-04",
+            "receiptsMinor": "1027220",
+            "paymentsMinor": "713610",
+            "stress": true
+          },
+          {
+            "month": "2021-05",
+            "receiptsMinor": "1023736",
+            "paymentsMinor": "711868",
+            "stress": true
+          },
+          {
+            "month": "2021-06",
+            "receiptsMinor": "996861",
+            "paymentsMinor": "698430",
+            "stress": true
+          },
+          {
+            "month": "2021-07",
+            "receiptsMinor": "957774",
+            "paymentsMinor": "678887",
+            "stress": true
+          },
+          {
+            "month": "2021-08",
+            "receiptsMinor": "920219",
+            "paymentsMinor": "660109",
+            "stress": true
+          },
+          {
+            "month": "2021-09",
+            "receiptsMinor": "1120077",
+            "paymentsMinor": "760038",
+            "stress": false
+          },
+          {
+            "month": "2021-10",
+            "receiptsMinor": "1116278",
+            "paymentsMinor": "758139",
+            "stress": false
+          },
+          {
+            "month": "2021-11",
+            "receiptsMinor": "1142704",
+            "paymentsMinor": "771352",
+            "stress": false
+          },
+          {
+            "month": "2021-12",
+            "receiptsMinor": "1197217",
+            "paymentsMinor": "798608",
+            "stress": false
+          },
+          {
+            "month": "2022-01",
+            "receiptsMinor": "1271249",
+            "paymentsMinor": "835624",
+            "stress": false
+          },
+          {
+            "month": "2022-02",
+            "receiptsMinor": "1349859",
+            "paymentsMinor": "874929",
+            "stress": false
+          },
+          {
+            "month": "2022-03",
+            "receiptsMinor": "1414255",
+            "paymentsMinor": "907127",
+            "stress": false
+          },
+          {
+            "month": "2022-04",
+            "receiptsMinor": "1447735",
+            "paymentsMinor": "923867",
+            "stress": false
+          },
+          {
+            "month": "2022-05",
+            "receiptsMinor": "1442824",
+            "paymentsMinor": "921412",
+            "stress": false
+          },
+          {
+            "month": "2022-06",
+            "receiptsMinor": "1404948",
+            "paymentsMinor": "902474",
+            "stress": false
+          },
+          {
+            "month": "2022-07",
+            "receiptsMinor": "1349859",
+            "paymentsMinor": "874929",
+            "stress": false
+          },
+          {
+            "month": "2022-08",
+            "receiptsMinor": "1296930",
+            "paymentsMinor": "848465",
+            "stress": false
+          },
+          {
+            "month": "2022-09",
+            "receiptsMinor": "1262883",
+            "paymentsMinor": "831441",
+            "stress": false
+          },
+          {
+            "month": "2022-10",
+            "receiptsMinor": "1258600",
+            "paymentsMinor": "829300",
+            "stress": false
+          },
+          {
+            "month": "2022-11",
+            "receiptsMinor": "1288395",
+            "paymentsMinor": "844197",
+            "stress": false
+          },
+          {
+            "month": "2022-12",
+            "receiptsMinor": "1349859",
+            "paymentsMinor": "874929",
+            "stress": false
+          },
+          {
+            "month": "2023-01",
+            "receiptsMinor": "1433329",
+            "paymentsMinor": "916664",
+            "stress": false
+          },
+          {
+            "month": "2023-02",
+            "receiptsMinor": "1521962",
+            "paymentsMinor": "960981",
+            "stress": false
+          },
+          {
+            "month": "2023-03",
+            "receiptsMinor": "1594568",
+            "paymentsMinor": "997284",
+            "stress": false
+          },
+          {
+            "month": "2023-04",
+            "receiptsMinor": "1632316",
+            "paymentsMinor": "1016158",
+            "stress": false
+          },
+          {
+            "month": "2023-05",
+            "receiptsMinor": "1626780",
+            "paymentsMinor": "1013390",
+            "stress": false
+          },
+          {
+            "month": "2023-06",
+            "receiptsMinor": "1584074",
+            "paymentsMinor": "992037",
+            "stress": false
+          },
+          {
+            "month": "2023-07",
+            "receiptsMinor": "1521962",
+            "paymentsMinor": "960981",
+            "stress": false
+          },
+          {
+            "month": "2023-08",
+            "receiptsMinor": "1462285",
+            "paymentsMinor": "931142",
+            "stress": false
+          },
+          {
+            "month": "2023-09",
+            "receiptsMinor": "1423897",
+            "paymentsMinor": "911948",
+            "stress": false
+          },
+          {
+            "month": "2023-10",
+            "receiptsMinor": "1419068",
+            "paymentsMinor": "909534",
+            "stress": false
+          },
+          {
+            "month": "2023-11",
+            "receiptsMinor": "1452662",
+            "paymentsMinor": "926331",
+            "stress": false
+          },
+          {
+            "month": "2023-12",
+            "receiptsMinor": "1521962",
+            "paymentsMinor": "960981",
+            "stress": false
+          },
+          {
+            "month": "2024-01",
+            "receiptsMinor": "1616074",
+            "paymentsMinor": "1008037",
+            "stress": false
+          },
+          {
+            "month": "2024-02",
+            "receiptsMinor": "1716007",
+            "paymentsMinor": "1058003",
+            "stress": false
+          },
+          {
+            "month": "2024-03",
+            "receiptsMinor": "1797870",
+            "paymentsMinor": "1098935",
+            "stress": false
+          },
+          {
+            "month": "2024-04",
+            "receiptsMinor": "1840431",
+            "paymentsMinor": "1120215",
+            "stress": false
+          },
+          {
+            "month": "2024-05",
+            "receiptsMinor": "1834189",
+            "paymentsMinor": "1117094",
+            "stress": false
+          },
+          {
+            "month": "2024-06",
+            "receiptsMinor": "1786038",
+            "paymentsMinor": "1093019",
+            "stress": false
+          },
+          {
+            "month": "2024-07",
+            "receiptsMinor": "1716007",
+            "paymentsMinor": "1058003",
+            "stress": false
+          },
+          {
+            "month": "2024-08",
+            "receiptsMinor": "1648721",
+            "paymentsMinor": "1024360",
+            "stress": false
+          },
+          {
+            "month": "2024-09",
+            "receiptsMinor": "1605439",
+            "paymentsMinor": "1002719",
+            "stress": false
+          },
+          {
+            "month": "2024-10",
+            "receiptsMinor": "1599994",
+            "paymentsMinor": "999997",
+            "stress": false
+          },
+          {
+            "month": "2024-11",
+            "receiptsMinor": "1637871",
+            "paymentsMinor": "1018935",
+            "stress": false
+          },
+          {
+            "month": "2024-12",
+            "receiptsMinor": "1716007",
+            "paymentsMinor": "1058003",
+            "stress": false
+          }
+        ],
+        "openingCashMinor": "5000000",
+        "condition": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "paths": 40,
+        "seed": 7,
+        "minHistoryMonths": 24
+      },
+      "output": {
+        "model": "ENG-28",
+        "modelVersion": "cashflow-generator-1.3.1",
+        "configurationSha256": "99349b7eef3cf712a70459ed315d94b9188c32fc842d8415cef122b2f1bea409",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "method": "seasonal_ar_bootstrap",
+        "currency": "USD",
+        "minorDigits": 2,
+        "origin": "2025-01",
+        "horizonMonths": [
+          "2025-01",
+          "2025-02",
+          "2025-03",
+          "2025-04",
+          "2025-05",
+          "2025-06"
+        ],
+        "condition": [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "staticRunway": {
+          "status": "unbounded",
+          "numerator": null,
+          "denominator": null,
+          "unit": "months"
+        },
+        "staticRunwayBasis": "opening_cash_over_last_observed_month_net_burn_excludes_financing",
+        "limitations": [
+          "Generated paths are synthetic scenarios conditional on the supplied history and condition; they are not forecasts of record.",
+          "Parameter uncertainty is a Gaussian approximation with an AR(1) variance inflation, not a full refit per path.",
+          "Paths exclude equity and debt financing; a zero-cash crossing means operating cash exhaustion absent new financing.",
+          "Bitwise reproducibility holds for one platform and Python build; libm differences can move a rounded minor unit."
+        ],
+        "computationStatus": "computed",
+        "pathLabel": "generated_synthetic_scenario",
+        "fit": {
+          "observedMonths": 60,
+          "draws": 59,
+          "rho": 0.06612376760801615,
+          "stressLogEffect": -0.2231437509745443,
+          "stressMonths": 6,
+          "jumpMonths": 0
+        },
+        "paths": [
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547834",
+              "1621673",
+              "1660064",
+              "1654434",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010837",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102765",
+              "6713601",
+              "7343633",
+              "7970851",
+              "8576351"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660065",
+              "1654434",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928848",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713601",
+              "7343634",
+              "7970851",
+              "8576351"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660063",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928848",
+              "973917",
+              "1010837",
+              "1030031",
+              "1027216",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713601",
+              "7343633",
+              "7970850",
+              "8576351"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010837",
+              "1030032",
+              "1027216",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102766",
+              "6713603",
+              "7343635",
+              "7970853",
+              "8576355"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547833",
+              "1621673",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713601",
+              "7343633",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621673",
+              "1660064",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713601",
+              "7343633",
+              "7970849",
+              "8576349"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928848",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713601",
+              "7343633",
+              "7970850",
+              "8576351"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621674",
+              "1660065",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010837",
+              "1030032",
+              "1027216",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343635",
+              "7970853",
+              "8576355"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547834",
+              "1621673",
+              "1660064",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928846",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027216",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713601",
+              "7343633",
+              "7970850",
+              "8576351"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660065",
+              "1654433",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928848",
+              "973916",
+              "1010836",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102765",
+              "6713603",
+              "7343636",
+              "7970852",
+              "8576353"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611003"
+            ],
+            "paymentsMinor": [
+              "928848",
+              "973917",
+              "1010836",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713602",
+              "7343634",
+              "7970851",
+              "8576353"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102766",
+              "6713604",
+              "7343636",
+              "7970853",
+              "8576353"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621673",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928848",
+              "973916",
+              "1010836",
+              "1030031",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102765",
+              "6713602",
+              "7343635",
+              "7970852",
+              "8576353"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621673",
+              "1660064",
+              "1654433",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030031",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343635",
+              "7970852",
+              "8576353"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621674",
+              "1660065",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030033",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713603",
+              "7343635",
+              "7970852",
+              "8576353"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660065",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010837",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102766",
+              "6713603",
+              "7343636",
+              "7970854",
+              "8576355"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547833",
+              "1621674",
+              "1660063",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102763",
+              "6713600",
+              "7343631",
+              "7970848",
+              "8576348"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547834",
+              "1621673",
+              "1660063",
+              "1654434",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928846",
+              "973917",
+              "1010836",
+              "1030031",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343634",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547833",
+              "1621673",
+              "1660064",
+              "1654434",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010837",
+              "1030031",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713600",
+              "7343633",
+              "7970851",
+              "8576351"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621673",
+              "1660064",
+              "1654433",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030032",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343634",
+              "7970850",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343634",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010836",
+              "1030031",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713603",
+              "7343636",
+              "7970853",
+              "8576354"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621673",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010836",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102764",
+              "6713601",
+              "7343633",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660065",
+              "1654435",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102766",
+              "6713603",
+              "7343636",
+              "7970854",
+              "8576355"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547833",
+              "1621674",
+              "1660064",
+              "1654433",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713602",
+              "7343634",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547833",
+              "1621673",
+              "1660064",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010836",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102763",
+              "6713600",
+              "7343632",
+              "7970849",
+              "8576349"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621674",
+              "1660064",
+              "1654433",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928848",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102763",
+              "6713600",
+              "7343632",
+              "7970848",
+              "8576349"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547833",
+              "1621674",
+              "1660064",
+              "1654433",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010837",
+              "1030031",
+              "1027216",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102763",
+              "6713600",
+              "7343633",
+              "7970850",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621673",
+              "1660063",
+              "1654433",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030031",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343634",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547833",
+              "1621673",
+              "1660065",
+              "1654434",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030032",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713601",
+              "7343634",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457696",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010836",
+              "1030032",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528849",
+              "6102766",
+              "6713604",
+              "7343636",
+              "7970853",
+              "8576354"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547834",
+              "1621673",
+              "1660064",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030032",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102765",
+              "6713602",
+              "7343634",
+              "7970850",
+              "8576351"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713601",
+              "7343633",
+              "7970850",
+              "8576351"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343634",
+              "7970851",
+              "8576353"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660065",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343635",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621673",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973916",
+              "1010836",
+              "1030032",
+              "1027216",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343634",
+              "7970852",
+              "8576354"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547834",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010837",
+              "1030032",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102765",
+              "6713602",
+              "7343634",
+              "7970851",
+              "8576352"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547834",
+              "1621674",
+              "1660063",
+              "1654433",
+              "1611001"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010836",
+              "1030032",
+              "1027217",
+              "1005500"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102764",
+              "6713602",
+              "7343633",
+              "7970849",
+              "8576350"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457694",
+              "1547833",
+              "1621673",
+              "1660063",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010836",
+              "1030032",
+              "1027216",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528847",
+              "6102763",
+              "6713600",
+              "7343631",
+              "7970849",
+              "8576350"
+            ]
+          },
+          {
+            "receiptsMinor": [
+              "1457695",
+              "1547833",
+              "1621674",
+              "1660064",
+              "1654434",
+              "1611002"
+            ],
+            "paymentsMinor": [
+              "928847",
+              "973917",
+              "1010836",
+              "1030032",
+              "1027217",
+              "1005501"
+            ],
+            "closingCashMinor": [
+              "5528848",
+              "6102764",
+              "6713602",
+              "7343634",
+              "7970851",
+              "8576352"
+            ]
+          }
+        ],
+        "cumulativeNetMinorQuantiles": {
+          "0.05": "3576349",
+          "0.5": "3576352",
+          "0.95": "3576355"
+        },
+        "projectedZeroCash": {
+          "pathsCrossing": 0,
+          "paths": 40,
+          "probability": {
+            "numerator": "0",
+            "denominator": "40"
+          },
+          "firstCrossingMonthCounts": {},
+          "definition": "closing operating cash <= 0 in any horizon month, absent new financing"
+        }
+      },
+      "outputSha256": "928f007b98a5c38aa7b3e9a40bd52b574407640ff6dfdb812c2a664498265828"
+    }
+  }
+}

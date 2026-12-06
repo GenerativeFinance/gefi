@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import manifest from "@/lib/m8/scenario-reference-manifest.json";
 import { DEFAULT_SCENARIO_DRAFT, decodeScenarioRecord, decodeStudyComparison, referenceChartValues, scenarioDraftErrors, scenarioMoney, type ScenarioDraft, type ScenarioReference, type StudyScenarioComparison } from "@/lib/m8/scenario-reference";
 import { useWorkspace } from "./workspace-provider";
+import { ScenarioControlledComparison } from "./scenario-controlled-comparison";
 
 type Loaded = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; record: ScenarioReference; comparison: StudyScenarioComparison };
 const producer = "cashflow-generator-1.3.1";
@@ -49,6 +50,7 @@ export function ScenarioStudioReference() {
       <details><summary>Execution and recovery states</summary><p className="sm">Queued, running, canceled and failed jobs cannot be observed without a supported job interface; no progress or completion receipt is simulated. Unsupported task, no eligible data, stale source, access-denied and proof-required selections above are labelled examples that block configuration review. The recorded reference loader below refuses missing, incomplete, altered or non-reconciling data and offers a retry. New private-data export remains unavailable.</p></details>
     </section>
     <RecordedScenarioReference />
+    <ScenarioControlledComparison />
   </section>;
 }
 

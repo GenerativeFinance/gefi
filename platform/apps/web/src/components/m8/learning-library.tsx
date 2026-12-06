@@ -3,6 +3,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LEARNING_DOCS, searchLearningDocs } from "@/lib/m8/learning-content";
 
+// The public site's compact .st badges remain loaded after client navigation.
+// Learning notices are prose, including at desktop/tablet widths.
+const noticeStyle = { whiteSpace: "normal", overflowWrap: "anywhere" } as const;
+
 function useBrowserOffline() {
   const [offline, setOffline] = useState(false);
   useEffect(() => {
@@ -18,7 +22,7 @@ function LearningDiagram({ offline }: { offline: boolean }) {
   const [attempt, setAttempt] = useState(0);
   const caption = useRef<HTMLElement>(null);
   return <figure className="col" style={{ margin: 0 }}>
-    {failed ? <><p className="st sm" role="status">Diagram unavailable. Text equivalent: opening cash plus inflows minus outflows equals closing cash, which becomes the next period&apos;s opening cash.</p><button type="button" className="btn" disabled={offline} onClick={() => { setAttempt(n => n + 1); setFailed(false); }}>Retry diagram{offline ? " after reconnecting" : ""}</button></>
+    {failed ? <><p className="st sm" style={noticeStyle} role="status">Diagram unavailable. Text equivalent: opening cash plus inflows minus outflows equals closing cash, which becomes the next period&apos;s opening cash.</p><button type="button" className="btn" disabled={offline} onClick={() => { setAttempt(n => n + 1); setFailed(false); }}>Retry diagram{offline ? " after reconnecting" : ""}</button></>
       // The caption is always available, including when an image cannot be retrieved.
       // eslint-disable-next-line @next/next/no-img-element
       : <img src={`/learning/runway-flow.svg${attempt ? `?retry=${attempt}` : ""}`} width={720} height={160} style={{ width: "100%", height: "auto" }} alt="Opening cash and net cash flow feed closing cash, which opens the next period." onError={() => setFailed(true)} onLoad={() => { if (attempt) caption.current?.focus(); }} />}
@@ -42,18 +46,18 @@ export function LearningLibrary({ documentId }: { documentId?: string }) {
   return <section className="col" aria-labelledby="learning-reference-heading">
     <h2 id="learning-reference-heading" className="b">Documentation and reference</h2>
     <p className="sm mu">Read supported behavior, input conventions, errors and limits. These references explain the current interfaces; they do not grant access or imply an action has run.</p>
-    {offline && <p className="st warn sm" role="status">Your browser reports offline. Loaded reference text and search still work; related-page actions are withheld until you reconnect. Being online later does not itself establish current service access.</p>}
-    {documentId && !initial && <p className="st warn sm" role="alert">Reference “{documentId}” was not found. The default runway reference is shown explicitly; choose a published reference below.</p>}
+    {offline && <p className="st warn sm" style={noticeStyle} role="status">Your browser reports offline. Loaded reference text and search still work; related-page actions are withheld until you reconnect. Being online later does not itself establish current service access.</p>}
+    {documentId && !initial && <p className="st warn sm" style={noticeStyle} role="alert">Reference “{documentId}” was not found. The default runway reference is shown explicitly; choose a published reference below.</p>}
     <label className="col sm">Search documentation<input ref={search} className="btn" type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>
     <p className="sm" role="status">{matches.length} of {LEARNING_DOCS.length} references</p>
     {query && <button className="btn" type="button" onClick={clear}>Clear documentation search</button>}
     <div className="g2" style={{ alignItems: "start" }}>
       <nav className="col" aria-label="Documentation results">
         {matches.length ? matches.map(item => <button className="btn wrap" style={{ textAlign: "left", justifyContent: "flex-start" }} key={item.id} type="button" aria-pressed={item.id === selected} onClick={() => { setSelected(item.id); setMoveFocus(true); }}>{item.title} · {item.role}</button>)
-          : <p className="st sm">No matching documentation. Try cash, rights, proof or release, or clear the search. The currently open reference is identified separately.</p>}
+          : <p className="st sm" style={noticeStyle}>No matching documentation. Try cash, rights, proof or release, or clear the search. The currently open reference is identified separately.</p>}
       </nav>
       <article className="card col" aria-labelledby="open-reference-heading" style={{ minWidth: 0 }}>
-        {outside && <p className="st warn sm">Open reference outside these search results. Clear search to put it back in the results; its content has not changed.</p>}
+        {outside && <p className="st warn sm" style={noticeStyle}>Open reference outside these search results. Clear search to put it back in the results; its content has not changed.</p>}
         <h3 className="b" id="open-reference-heading" tabIndex={-1} ref={heading}>{doc.title}</h3>
         <p className="sm"><b>Applies to:</b> {doc.contract}</p>
         <p className="xs mu">{doc.scope}</p>
