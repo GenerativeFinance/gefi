@@ -109,6 +109,8 @@ pub enum Operation {
 
 #[cfg(target_os = "linux")]
 mod linux;
+#[cfg(any(target_os = "linux", all(test, unix)))]
+mod pipe_measurements;
 #[cfg(target_os = "linux")]
 pub use linux::{run_worker, Supervisor};
 
