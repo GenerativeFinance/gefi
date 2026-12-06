@@ -179,4 +179,4 @@ provider, permitted document-quality/reviewer study and shared browser document
 journey remain required. This gate validates public synthetic producer/packet
 mechanics and durable authorization, not investment or credit approval.
 
-Run `tests/document-workflow-memo.test.ts` with the same required environment.
+Run `tests/document-workflow-memo.integration.ts` with the same required environment.
