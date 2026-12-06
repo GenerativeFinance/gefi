@@ -1,0 +1,39 @@
+# Governance #104 browser evidence
+
+Design source: issue #104 Claude Design brief, comment 7411936524 (4 December 2026), plus the user's 6 December case-journey instructions. Base main: 62fc9d2242bc4deb54bfe93ca020dd3633111a96. Implementation: 9bdb7c33e184a032921410672fc383b5ca79c6aa; reader next-actor and fixture correction: b396632f (full SHA in Git history). Evidence captured 6 December 2026 with connected Chrome through CUA, against the Next production build at localhost:3866. No standalone Playwright browser was launched.
+
+## Routes and observed results
+
+- `/governance`: the first case answers intended use, affected financial result, missing evidence and next actor. Technical sample identities and policy applicability remain inspectable. The separate cash-flow example and original static reference catalogue remain labeled and collapsed.
+- The page-local, explicitly **simulated** journey passed at **1440/1024/390 × 1000**: missing dataset training permission → blocked research release → author supplies EVD-0091 → independent reviewer resolves/approves research only → separate release authority authorizes → **Authorized, awaiting execution** (`not_executed`) → later policy change blocks release and retains the original decision → renewed evidence requests reassessment. Author self-approval and reviewer release authorization controls were disabled.
+- Every action was activated with Enter. After success, staleness, reassessment, access loss and restoration, focus moved to the resulting case heading. No page-level horizontal overflow at any requested width. See `browser-results.json`, `authorized-*.jpg`, `stale-*.jpg`.
+- `/reviews/record`: actual canonical Hono governance handlers generated blocked, pending, approved/authorized and policy-stale records. All four records were read through the normal form/proxy at all three widths. Intended use/reason/result/current use/next actor precede the technical disclosure. Current evidence is separate from submitted evidence; stale history retains the independent approval and original scope. A current authorization points to the runtime operator, not back to an already completed authorization step.
+- The API's authorized + `not_executed` response displays **Authorized, awaiting execution**. Historical authorization on the stale record is explicitly not current permission. No execution or monitoring success is inferred. Audit disclosure opened by keyboard retains `review.requested`, `decision.recorded`, `release.authorized`, actor IDs and UTC times. See `service-browser-results.json`, `record-stale-*.jpg`, `audit-stale-390.jpg`.
+- The disposable in-memory reviewer membership was removed through the local fixture control. A direct read through the actual API returned **403**. Refresh in the UI removed the private record, evidence and history at each width, focused `Review read outcome`, and showed the current-membership/assignment error. The entered ID and public shell remained. Immediately restoring that membership and retrying recovered the stale record with its earlier approval intact. See `access-loss-results.json`, `access-lost-390.jpg`. No shared PostgreSQL or real organization grant changed.
+- Chrome error logs: none during these checks.
+
+## Reproduction and actual commands
+
+From `platform`:
+
+```
+pnpm install --offline --frozen-lockfile --ignore-scripts
+pnpm --filter @gefi/web test
+pnpm --filter @gefi/web typecheck
+pnpm --filter @gefi/web lint
+pnpm --filter @gefi/web build
+pnpm --filter @gefi/api exec tsx ../web/scripts/governance-case-fixture-server.mts
+GEFI_MODE=demo API_INTERNAL_URL=http://127.0.0.1:3867 pnpm --filter @gefi/web exec next start --hostname 127.0.0.1 --port 3866
+```
+
+Actual results: **87 tests passed, zero failed/skipped; typecheck passed; build passed; lint zero errors, one existing `pages-entry.mjs` anonymous-default-export warning**. Locked dependencies installed from the local pnpm store. Build needed network permission for existing Google Fonts. Logs retained here. API fixture startup asserts the real create/read/independent-review/release responses before serving; it prints the generated review IDs. Only loopback synthetic identities/evidence are used; the repository wrapper is test-only memory, not durable tenant evidence. OAuth, production evidence adapters, database persistence and runtime execution are not claimed.
+
+For access loss, POST only to the disposable fixture's `http://127.0.0.1:3867/__fixture/revoke`, refresh the record normally, then POST `/__fixture/restore` immediately and retry. Never use these fixture controls against another service.
+
+## Design acceptance and service boundaries
+
+The working sample demonstrates the complete #104 design journey, owners/due date/remediation/closure criteria, independent actors, current-vs-historical permissions and policy staleness. The existing draft standards catalogue preserves internal-policy vs external-regulation vs contractual source/version/applicability distinctions; it is not a legal certification. Unsupported correspondence and production actions remain unavailable. The service-backed reader explicitly reports missing project/run/individual dataset version identifiers and due dates rather than inventing them. Viewer access loss clears the displayed record when current authorization is checked; previously seen/downloaded information cannot be recalled from the viewer.
+
+#83 runtime deployment, durable service integrations and owner decisions remain with Session 1. Their absence is not relabeled as a failed design interaction or simulated service success.
+
+Pages preview and hosted revision verification are recorded separately when available; this local execution alone does not establish a hosted preview pass or issue closure.
