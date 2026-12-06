@@ -26,19 +26,35 @@ const platform = fileURLToPath(new URL("../../../", import.meta.url));
 const definition = catalogue.find(item => item.experimentId === "GF-M92")!;
 const study = "gfm92-truncation-intervals";
 const protocolId = study + "-v1";
+const read = (path: string) => readFileSync(join(platform, path));
 const version = "reserving-intervals-1.0.0";
 const modelVersionId = version.replaceAll(".", "_");
 const role = "registered-synthetic-method-evaluation";
 const jsonIdentity = (id: string, bytes: Uint8Array) =>
   ({ id, bytes: bytes.byteLength, sha256: sha256(bytes), mediaType: "application/json" });
 
-describe.skipIf(!database)("Supplemental GF-M92 project evidence", () => {
-  it("serves the exact failed replay with its candidate version under live project authorization", async () => {
+describe("Supplemental GF-M92 project evidence", () => {
+  it("retains the two measured outcomes under the original protocol", () => {
+    const protocolBytes = read(`evaluation/protocols/${protocolId}.json`);
+    const protocol = JSON.parse(protocolBytes.toString("utf8"));
+    const protocolSha256 = sha256(protocolBytes);
+    for (const [stage, observations] of [["development", 24], ["final", 84]] as const) {
+      const attempt = JSON.parse(read(`evaluation/results/${study}/${stage}-attempt-1.json`).toString("utf8"));
+      expect(attempt).toMatchObject({ stage, status: "failed", integrity: true, protocolSha256 });
+      expect(attempt.observations).toHaveLength(observations);
+      expect(attempt.sparseStress).toHaveLength(6);
+      for (const row of attempt.sparseStress)
+        expect(row).toMatchObject({ covered: null, unavailableReason: "insufficient_resolved_cohorts" });
+    }
+    expect(protocol.interval).toMatchObject({ nominalCoverage: "0.90", tailAssumptions: ["1", "1.05"] });
+  });
+
+  // Live project authorization needs a separately provisioned loopback database.
+  if (database) it("serves the exact failed replay with its candidate version under live project authorization", async () => {
     const url = new URL(database!);
     if (url.hostname !== "127.0.0.1" || url.pathname !== "/gefi_reserving_evidence_test") {
       throw new Error("Use an isolated loopback reserving evidence database");
     }
-    const read = (path: string) => readFileSync(join(platform, path));
     const protocolBytes = read(`evaluation/protocols/${protocolId}.json`);
     const protocol = JSON.parse(protocolBytes.toString("utf8"));
     const finalArchive = read(`evaluation/results/${study}/final-attempt-1.json`);
