@@ -166,13 +166,13 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         };
         state.durableJobs.push(row);
         return commit(state, row, job, timestamp);
-      });
+      }, spec.scope.projectId);
     },
     get(scope: Scope, id: string) {
       return transaction(async (state, access) => {
         const { row, job } = target(state, access, scope, id, "jobs:write");
         return result(state, row, job);
-      });
+      }, scope.projectId);
     },
     reserve(scope: Scope, id: string, attemptId: string) {
       return transaction(async (state, access, principal) => {
@@ -213,7 +213,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
           workerSubject: principal.subject, fence: job.fence, revision: row.revision, createdAt: new Date(time),
         });
         return view;
-      });
+      }, scope.projectId);
     },
     heartbeat(scope: Scope, id: string, fence: number) {
       return transaction(async (state, access, principal) => {
@@ -227,7 +227,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         if (Date.parse(renewed) <= Date.parse(job.leaseUntil!)) return result(state, row, job);
         job.leaseUntil = renewed;
         return commit(state, row, job, time, "lease_renewed");
-      });
+      }, scope.projectId);
     },
     activeReceipt(scope: Scope, id: string, fence: number, receiptId: string) {
       return transaction(async (state, access, principal) => {
@@ -237,7 +237,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         if (services.approveRun(state, job.spec, principal) !== true) throw new Error("job_policy_unavailable");
         requireReceipt(state, row, job, receiptId);
         return true;
-      });
+      }, scope.projectId);
     },
     advance(scope: Scope, id: string, fence: number, stage: JobStage, receiptId?: string) {
       return transaction(async (state, access, principal) => {
@@ -255,7 +255,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         }
         job.stage = stage;
         return commit(state, row, job, time);
-      });
+      }, scope.projectId);
     },
     measure(scope: Scope, id: string, fence: number, value: unknown) {
       const observed = Measurements.parse(value);
@@ -272,7 +272,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
           return commit(state, row, job, time, "resource_limit_exceeded");
         }
         return commit(state, row, job, time, "measurements_recorded");
-      });
+      }, scope.projectId);
     },
     cancel(scope: Scope, id: string) {
       return transaction(async (state, access) => {
@@ -280,7 +280,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         if (terminal(job.stage) || job.stage === "cancel_requested") return result(state, row, job);
         job.stage = job.leaseUntil === null ? "canceled" : "cancel_requested";
         return commit(state, row, job, now());
-      });
+      }, scope.projectId);
     },
     acknowledgeCancel(scope: Scope, id: string, fence: number) {
       return transaction(async (state, access, principal) => {
@@ -294,7 +294,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         job.leaseUntil = null;
         job.fence++;
         return commit(state, row, job, time);
-      });
+      }, scope.projectId);
     },
     recover(scope: Scope, id: string) {
       return transaction(async (state, access) => {
@@ -310,7 +310,7 @@ export function createDurableJobs(repository: Repository, verifiedPrincipal: Ver
         job.leaseUntil = null;
         job.fence++;
         return commit(state, row, job, time, "lease_expired");
-      });
+      }, scope.projectId);
     },
   };
 }

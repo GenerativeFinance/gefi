@@ -111,6 +111,23 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     }
   });
 
+  it("keeps identical dataset, policy and snapshot IDs usable in the other organization after revocation", async () => {
+    const foreignScope = { ...scope, tenantId: tenantB };
+    const foreign = createProvisionedDatasetRepository(other, { ...principal, organizationId: tenantB }, () => now);
+    await sql`insert into domain_dataset_provider_grants (organization_id,project_id,user_id,provider_id)
+      values (${tenantB},${foreignScope.projectId},${userId},${dataset.providerId})`;
+    await foreign.register({ ...dataset, scope: foreignScope });
+    const foreignPolicy = { ...policy, scope: foreignScope };
+    await foreign.policy(foreignPolicy);
+    const snapshot = await foreign.snapshot({ ...first, scope: foreignScope, schemaDigest: await schemaDigest,
+      policyDigest: await digest("data-policy", foreignPolicy), contentDigest: "e".repeat(64) });
+    expect((await foreign.resolve(foreignScope, first.id)).snapshotDigest).toBe(snapshot.snapshotDigest);
+    expect((await left.resolve(scope, first.id)).snapshotDigest).not.toBe(snapshot.snapshotDigest);
+    await expect(left.resolvePolicy(scope, await digest("data-policy", foreignPolicy))).rejects.toThrow("not_found");
+    await expect(left.admitUse(scope, first.id, "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status: "blocked" });
+    await expect(foreign.admitUse(foreignScope, first.id, "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status: "permitted" });
+  });
+
   it("serves scoped provider metadata and current use decisions without revealing record identities", async () => {
     const security: ApiSecurity = {
       mode: "authenticated", audience: "dataset-fixture",
@@ -133,7 +150,11 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     ], next: null });
     expect(JSON.stringify(detail)).not.toContain("private_commitment_1");
     expect((await app.request("/v1/projects/other/datasets/ledger", { headers })).status).toBe(404);
-    expect((await unrelated.request(path + "/ledger", { headers })).status).toBe(404);
+    const otherTenant = await unrelated.request(path + "/ledger", { headers });
+    expect(otherTenant.status).toBe(200);
+    expect(await otherTenant.json()).toMatchObject({ policy: { version: 1, revoked: false },
+      snapshots: [{ id: "vintage-1", parentSnapshotId: null }] });
+    expect((await unrelated.request(path + "/ledger?snapshotId=vintage-2", { headers })).status).toBe(404);
     const selected = path + "/ledger?snapshotId=vintage-2";
     expect((await app.request(selected + "&use=evaluation", { headers })).status).toBe(400);
     const evaluation = selected + "&use=evaluation&output=aggregate_metrics";
