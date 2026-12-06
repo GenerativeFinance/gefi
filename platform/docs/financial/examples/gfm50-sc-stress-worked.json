@@ -1,0 +1,36 @@
+{
+  "declaration": "securitization-stress-1.1.0.json",
+  "scope": "Synthetic deal in USD with one principal payment period, one tranche, zero fee, coupon and recovery.",
+  "input": {
+    "currency": "USD", "minorDigits": 2, "closingDate": "2026-01-01",
+    "waterfallVersion": "sequential_pay_oc_ic_turbo_v1", "dayCountConvention": "actual_365_fixed",
+    "fees": {"servicingFeePpmAnnual": 0, "trusteeFeeMinorPerPeriod": "0"},
+    "reserve": {"openingMinor": "0", "targetMinor": "0"},
+    "tranches": [{"id": "senior", "priority": 1, "openingBalanceMinor": "10000", "couponPpmAnnual": 0}],
+    "triggers": [],
+    "requestedAssurance": "none",
+    "pool": {
+      "kind": "constant_rate_projection", "openingBalanceMinor": "10000", "periodCount": 1, "periodDays": 30,
+      "couponPpmAnnual": 0, "scheduledAmortisationPpm": 1000000, "prepaymentPpm": 0, "defaultPpm": 500000,
+      "recoveryRatePpm": 0, "recoveryLagPeriods": 1
+    },
+    "scenarios": [
+      {"id": "base", "defaultMultiplierPpm": 1000000, "prepaymentMultiplierPpm": 1000000, "recoveryRatePpm": 0},
+      {"id": "total-loss", "defaultMultiplierPpm": 2000000, "prepaymentMultiplierPpm": 1000000, "recoveryRatePpm": 0}
+    ]
+  },
+  "handDerivation": "Base loses half of the 10000 minor units and pays the other 5000 as principal at day 30. Its WAL is 30/365 = 6/73 years. Doubling the 50 percent default gives a full 10000 write-down and no principal payment. The total-loss WAL is therefore null. Neither scenario has an interest shortfall or a trigger diversion.",
+  "output": {
+    "model": "GF-M50", "modelVersion": "securitization-1.1.0",
+    "configurationSha256": "619437320eab8832946c9867b5e692c963f48ab135a6b7fba3d93a006a2d1dbe",
+    "experimentStatus": "not_run", "assurance": "unsupported_complete_workload", "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed", "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+    "scenarios": [
+      {"id": "base", "defaultMultiplierPpm": "1000000", "prepaymentMultiplierPpm": "1000000", "recoveryRatePpm": "0", "firstDiversion": null,
+       "tranches": [{"trancheId": "senior", "writedownMinor": "5000", "interestShortfallMinor": "0", "principalShortfallMinor": "5000", "weightedAverageLifeYears": {"numerator": "6", "denominator": "73"}}]},
+      {"id": "total-loss", "defaultMultiplierPpm": "2000000", "prepaymentMultiplierPpm": "1000000", "recoveryRatePpm": "0", "firstDiversion": null,
+       "tranches": [{"trancheId": "senior", "writedownMinor": "10000", "interestShortfallMinor": "0", "principalShortfallMinor": "10000", "weightedAverageLifeYears": null}]}
+    ],
+    "stressInterpretation": "caller_declared_joint_shock_not_estimated_correlation"
+  }
+}

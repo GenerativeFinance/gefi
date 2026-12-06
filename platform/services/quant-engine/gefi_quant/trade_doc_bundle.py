@@ -15,7 +15,7 @@ Slice 1 (`trade-doc-recon-1.0.0`) is reused unchanged.
 import re
 import unicodedata
 from fractions import Fraction as F
-from .reference_common import fields, identity, ratio, metadata, blocked, integer, NumericalError
+from .reference_common import fields, identity, ratio, metadata, blocked, integer, decimal, NumericalError
 from .cash import day
 from .trade_doc_recon import (DOCUMENT_TYPES, FIELD_KINDS, _party, _source, _config as _recon_config,
                               _field_results, reconcile_documents)
@@ -157,7 +157,14 @@ def _fingerprints(value, upper, code, field):
     return [identity(x, field) for x in value]
 
 
-def _documents(docs):
+def _confidence(value, field):
+    score = decimal(value, field)
+    if not 0 <= score <= 1:
+        _err('CONFIDENCE_RANGE', field)
+    return score
+
+
+def _documents(docs, with_confidence=False):
     if not isinstance(docs, list) or not 1 <= len(docs) <= MAX_DOCUMENTS:
         _err('DOCUMENT_COUNT', 'documents')
     out = {}
@@ -178,7 +185,7 @@ def _documents(docs):
         flds = {}
         for j, x in enumerate(d['fields']):
             g = f'{f}.fields[{j}]'
-            fields(x, 'field rawValue source', g)
+            fields(x, 'field rawValue source confidence' if with_confidence else 'field rawValue source', g)
             if x['field'] not in FIELD_KINDS:
                 _err('UNKNOWN_FIELD', g + '.field')
             if x['field'] in flds:
@@ -186,6 +193,8 @@ def _documents(docs):
             if not isinstance(x['rawValue'], str) or not 1 <= len(x['rawValue']) <= 500:
                 _err('INVALID_RAW_VALUE', g + '.rawValue')
             flds[x['field']] = {'raw': x['rawValue'], 'source': _source(x['source'], len(received), g + '.source')}
+            if with_confidence:
+                flds[x['field']]['confidence'] = None if x['confidence'] is None else _confidence(x['confidence'], g + '.confidence')
         out[did] = {'documentId': did, 'documentType': d['documentType'],
                     'received': day(d['receivedDate'], f + '.receivedDate'), 'manifest': manifest,
                     'pages': received, 'fields': flds}
@@ -235,14 +244,15 @@ def _references(refs):
     return out
 
 
-def _parse(c):
-    fields(c, CONFIG_FIELDS, 'tradeDocBundle')
+def _parse(c, with_confidence=False):
+    fields(c, CONFIG_FIELDS + (' minConfidence' if with_confidence else ''), 'tradeDocBundle')
     suffixes = _suffixes(c['partySuffixes'])
-    docs = _documents(c['documents'])
+    docs = _documents(c['documents'], with_confidence)
     return {'bundleId': identity(c['bundleId'], 'bundleId'), 'cutoff': day(c['informationCutoff'], 'informationCutoff'),
             'suffixes': suffixes, 'table': _table(c['transliterationTable'], suffixes),
             'registry': _registry(c['screeningRegistry']), 'references': _references(c['screeningReferences']),
-            'checks': _party_checks(c['partyChecks'], docs), 'documents': docs}
+            'checks': _party_checks(c['partyChecks'], docs), 'documents': docs,
+            'minConfidence': _confidence(c['minConfidence'], 'minConfidence') if with_confidence else None}
 
 
 def _page_findings(present):
@@ -281,7 +291,7 @@ def _page_findings(present):
     return findings, swaps
 
 
-def _fields(present):
+def _fields(present, threshold):
     rows = []
     for did in sorted(present):
         d = present[did]
@@ -290,10 +300,19 @@ def _fields(present):
             x = d['fields'][name]
             fp = d['pages'][x['source']['page'] - 1]
             ok = fp in own
+            reasons = [] if ok else ['source_page_not_in_document']
+            confidence = {}
+            if threshold is not None:
+                score = x['confidence']
+                confidence['extractionConfidence'] = None if score is None else ratio(score)
+                if score is None:
+                    reasons.append('extraction_confidence_unavailable')
+                elif score < threshold:
+                    reasons.append('extraction_confidence_below_threshold')
             rows.append({'documentId': did, 'field': name, 'source': x['source'],
                          'manifestPage': d['manifest'].index(fp) + 1 if ok else None,
-                         'status': 'source_verified' if ok else 'review',
-                         'reviewReasons': [] if ok else ['source_page_not_in_document'], '_raw': x['raw']})
+                         'status': 'review' if reasons else 'source_verified',
+                         'reviewReasons': reasons, '_raw': x['raw'], **confidence})
     return rows
 
 
@@ -304,7 +323,7 @@ def _party_side(row, doc_id, name, present, p):
     if row is None:
         return None, f'missing_field:{label}'
     if row['status'] != 'source_verified':
-        return None, f'source_page_not_in_document:{label}'
+        return None, f"{row['reviewReasons'][0]}:{label}"
     value, problem = _party(row['_raw'], p['suffixes'])
     if problem == 'unsupported_characters':
         entry = p['table']['entries'].get(_key(row['_raw']))
@@ -381,7 +400,7 @@ def _run(p):
     present = {k: v for k, v in docs.items() if v['received'] <= p['cutoff']}
     withheld = sorted(k for k in docs if k not in present)
     findings, swaps = _page_findings(present)
-    rows = _fields(present)
+    rows = _fields(present, p['minConfidence'])
     parties = _party_results(p, present, rows)
     refs = _screening(p)
     issues = (len(findings) + sum(1 for x in parties if x['status'] == 'issue')
@@ -397,13 +416,25 @@ def _run(p):
 
 def check_bundle(c):
     """Page-manifest integrity, source-page ownership, table-only transliterated party matching, registry checks."""
-    fields(c, CONFIG_FIELDS, 'tradeDocBundle')
-    meta = metadata(c, MODEL, VERSION)
+    return _check_bundle(c, VERSION, False)
+
+
+def check_bundle_with_extraction_confidence(c):
+    """Bundle validation with an explicit threshold and nullable extraction confidence on each field."""
+    return _check_bundle(c, 'trade-doc-bundle-confidence-1.0.0', True)
+
+
+def _check_bundle(c, version, with_confidence):
+    fields(c, CONFIG_FIELDS + (' minConfidence' if with_confidence else ''), 'tradeDocBundle')
+    meta = metadata(c, MODEL, version)
     if c['requestedAssurance'] == 'proof_required':
         return blocked(meta)
-    p = _parse(c)
+    p = _parse(c, with_confidence)
     r = _run(p)
+    confidence = {'policy': {'minExtractionConfidence': ratio(p['minConfidence']),
+                             'missingConfidence': 'review_required'}} if with_confidence else {}
     return {**meta, 'computationStatus': 'computed_provisional', 'units': dict(UNITS), 'rules': dict(RULES),
+            **confidence,
             'extraction': 'caller_supplied_not_performed', 'screening': 'not_performed',
             'complianceDetermination': 'not_made', 'exportStatus': 'requires_reviewer_approval',
             'bundleId': p['bundleId'], 'informationCutoff': p['cutoff'].isoformat(),

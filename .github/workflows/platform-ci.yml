@@ -250,7 +250,9 @@ jobs:
         if: always()
         with:
           name: research-summary
-          path: platform/ci-results/research.json
+          path: |
+            platform/ci-results/research.json
+            platform/ci-results/research-contribution.json
           if-no-files-found: error
           retention-days: 7
 
@@ -333,8 +335,6 @@ jobs:
           name: financial-conformance-summary
           path: |
             platform/ci-results/financial-conformance/summary.json
-            platform/ci-results/financial-conformance/gfm-experiment-*.json
-            platform/ci-results/financial-conformance/experiment-coverage.json
             platform/ci-results/financial-conformance/owner-model-reference.json
             platform/ci-results/financial-conformance/owner-model-study-*.json
             platform/ci-results/financial-conformance/receipt-status-projection.json
