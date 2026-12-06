@@ -1,0 +1,79 @@
+{
+  "testedCombinedRevision": "2eb5d930017c8d4d732c8b186926da8f099068b2",
+  "mainBase": "e7e032f64eb2a83017abb9adf0e382b35ff8b0f3",
+  "nextBuildId": "TdLdacPOfy7cTFij_SEu8",
+  "heads": {
+    "573": {
+      "branch": "codex/s03/190-grounded-report-workflow",
+      "head": "d4af12ba1d2c4acccfefeaab8a4afc9e1f3b55a9"
+    },
+    "574": {
+      "branch": "codex/s03/192-disclosure-workflow",
+      "head": "a2780f2a77312b59480e5799d21712095c868f25"
+    },
+    "575": {
+      "branch": "codex/s03/189-memo-review-workflow",
+      "head": "2755d3e37208acf8c3f36d6790c748ade5fb2a21"
+    },
+    "576": {
+      "branch": "codex/s03/191-scenario-document-workflow",
+      "head": "5127959db9d28a7e7b69b80d1b6f214be844c9d8"
+    },
+    "582": {
+      "branch": "codex/s03/189-covenant-threshold-projection",
+      "head": "29eead8ca96d27d85d2b87a5b860f6d5800244ab"
+    },
+    "583": {
+      "branch": "codex/s03/190-report-model-contract",
+      "head": "8fd2a553b72a14942c9ccc077623574a1ac9f9ac"
+    },
+    "584": {
+      "branch": "codex/s03/192-disclosure-model-contract",
+      "head": "f53a7d6aea8884fe93732fad093d620fc2941bf7"
+    },
+    "585": {
+      "branch": "codex/s03/189-memo-model-contract",
+      "head": "59d9c27c4ae6c096b8a5e0d25f3c9213239efcbc"
+    },
+    "586": {
+      "branch": "codex/s03/191-scenario-model-contract",
+      "head": "746cb09ded7cb20691ba0979bcaff7ca0c8a0086"
+    },
+    "587": {
+      "branch": "codex/s03/191-bound-comparison-projection",
+      "head": "2b8b82d821312c6cf8a838c9307b52d1279992da"
+    }
+  },
+  "tests": {
+    "modelDeclarations": 32,
+    "composedService": 23,
+    "web": 132,
+    "skipped": 0,
+    "webTypecheck": "passed",
+    "productionBuild": "passed",
+    "changedFileLint": "passed"
+  },
+  "topology": "Separate genuine Python producer -> configured durable source reader -> actual authenticated in-process Hono routes -> PostgreSQL18.6. Existing Next reader validated by real retained packets; current-main build, no new browser round.",
+  "environment": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "python": "3.11.14",
+    "postgres": "18.6",
+    "next": "15.5.29",
+    "jsonschema": "4.23.0"
+  },
+  "retainedPriorBrowser": "#580 actual browser at distinct revisions; review/exportefeb8e9b, final source-scope/12 layouts13eabab0, not this combined SHA.",
+  "mergeResolution": "Preserve main serviceScope default notices and reader-specific optional notices. Propagated main through existing stack without force-push; #580 merged into #576, not main.",
+  "closureDecisions": {
+    "190": "open: production scoped report grants, authority/activation, evaluated language and permitted quality/reviewer evidence; cumulative input horizon/fund IRR scope declared.",
+    "192": "open: production jurisdiction grants/activation, actual applicable requirements and evaluated language/permitted legal-quality review.",
+    "189": "open: production activation, evaluated language/permitted reviewer-quality evidence;1.1 component is not replacement GF-M77.",
+    "191": "open: authorized actual upstream stress results/activation, S01/S02 qualified conflict semantics, evaluated language/register/comprehension;1.1 component is not replacement GF-M79."
+  },
+  "globalOwnerGaps": [
+    "Literal reviewer workspace discovery403; successful independent browser actor was explicitly analyst.",
+    "No current latest-report/draft-link discovery.",
+    "Configured/evaluated provider unavailable; wire/language/modelEvaluation remain blocked/not_run.",
+    "No deployed identity-provider, financial approval, distribution or full-workload native proof claim."
+  ]
+}
