@@ -415,6 +415,22 @@ export const domainRunOutputs = pgTable("domain_run_outputs", {
   }),
 ]);
 
+export const domainRunOutputArtifacts = pgTable("domain_run_output_artifacts", {
+  id: text("id").notNull(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  artifactId: text("artifact_id").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  foreignKey({
+    name: "domain_output_artifact_receipt",
+    columns: [table.organizationId, table.id],
+    foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id],
+  }),
+]);
+
 export const domainExperimentPlans = pgTable("domain_experiment_plans", {
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull(),

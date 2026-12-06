@@ -29,8 +29,13 @@ export function targetUrl(adminUrl: string, target: string) {
   return url.toString();
 }
 
-/** Digest every row of every public table (or the given subset), plus audit rows and migration history. */
-export async function reconcileDatabase(url: string, only?: readonly string[]): Promise<Reconciliation> {
+/**
+ * Digest every row of every public table (or the given subset), plus audit rows and migration history.
+ * `ignoreColumns` leaves the named columns out of each row: a later schema compares only the columns an earlier
+ * reconciliation could see. Without it a row is its full `to_jsonb` form.
+ */
+export async function reconcileDatabase(url: string, only?: readonly string[],
+  ignoreColumns: Readonly<Record<string, readonly string[]>> = {}): Promise<Reconciliation> {
   const sql = postgres(url, { max: 1, onnotice: () => undefined });
   try {
     return await sql.begin("isolation level repeatable read read only", async tx => {
@@ -42,8 +47,8 @@ export async function reconcileDatabase(url: string, only?: readonly string[]): 
       const rows: Record<string, string[]> = {}, rowCounts: Record<string, number> = {};
       for (const name of tables) {
         // jsonb normalizes key order; ordering by the text form makes the digest independent of physical order.
-        const result = await tx.unsafe(`select coalesce(array_agg(to_jsonb(t)::text order by to_jsonb(t)::text), '{}') as rows
-          from public."${name.replace(/"/g, '""')}" t`);
+        const result = await tx.unsafe(`select coalesce(array_agg(r::text order by r::text), '{}') as rows
+          from (select to_jsonb(t) - $1::text[] as r from public."${name.replace(/"/g, '""')}" t) t`, [[...(ignoreColumns[name] ?? [])]]);
         rows[name] = result[0].rows;
         rowCounts[name] = rows[name].length;
       }
@@ -52,11 +57,45 @@ export async function reconcileDatabase(url: string, only?: readonly string[]): 
         select hash, created_at::text from drizzle.__drizzle_migrations order by created_at, id`)
         .map(row => ({ hash: row.hash, createdAt: String(row.created_at) }));
       const ordered = tables.includes("audit_events")
-        ? await tx<{ id: string; row: string }[]>`select id::text, to_jsonb(a)::text as row from audit_events a order by created_at, id` : [];
+        ? await tx<{ id: string; row: string }[]>`select id::text, (to_jsonb(a) - ${[...(ignoreColumns.audit_events ?? [])]}::text[])::text as row
+            from audit_events a order by created_at, id` : [];
       const tableDigests = Object.fromEntries(tables.map(name => [name, sha(JSON.stringify(rows[name]))]));
       return { stateDigest: sha(JSON.stringify(rows)), auditDigest: sha(JSON.stringify(audit)), tables, rowCounts, tableDigests, migrations,
         auditEventIds: ordered.map(row => row.id), auditRowDigests: ordered.map(row => sha(row.row)) };
     });
+  } finally { await sql.end({ timeout: 1 }); }
+}
+
+/** Column names of each named public table. */
+export async function tableColumns(url: string, tables: readonly string[]): Promise<Record<string, string[]>> {
+  const sql = postgres(url, { max: 1, onnotice: () => undefined });
+  try {
+    const rows = await sql<{ table_name: string; column_name: string }[]>`select table_name, column_name from information_schema.columns
+      where table_schema='public' and table_name in ${sql([...tables])} order by table_name, column_name`;
+    const columns: Record<string, string[]> = Object.fromEntries(tables.map(name => [name, []]));
+    for (const row of rows) columns[row.table_name].push(row.column_name);
+    return columns;
+  } finally { await sql.end({ timeout: 1 }); }
+}
+
+/** Columns present after a migration that were not there before, per pre-existing table (tables without any are omitted). */
+export function addedColumns(before: Record<string, readonly string[]>, after: Record<string, readonly string[]>) {
+  return Object.fromEntries(Object.keys(before).sort()
+    .map(name => [name, (after[name] ?? []).filter(column => !before[name].includes(column)).sort()] as const)
+    .filter(([, columns]) => columns.length > 0));
+}
+
+/** Added columns that hold a value on any row: a migration that backfills (or defaults) pre-existing rows. */
+export async function backfilledColumns(url: string, added: Readonly<Record<string, readonly string[]>>) {
+  const sql = postgres(url, { max: 1, onnotice: () => undefined });
+  try {
+    const filled: { table: string; column: string; rows: number }[] = [];
+    for (const [table, columns] of Object.entries(added)) for (const column of columns) {
+      const quote = (name: string) => `"${name.replace(/"/g, '""')}"`;
+      const [{ count }] = await sql.unsafe(`select count(*)::int as count from public.${quote(table)} where ${quote(column)} is not null`);
+      if (count > 0) filled.push({ table, column, rows: count });
+    }
+    return filled;
   } finally { await sql.end({ timeout: 1 }); }
 }
 

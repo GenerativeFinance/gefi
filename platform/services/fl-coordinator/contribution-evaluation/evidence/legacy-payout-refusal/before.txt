@@ -1,0 +1,25 @@
+PASS: immutable upload, duplicate, corruption and bounded-input checks (32)
+[gefi-api] reward distribute failed TypeError: Illegal invocation: function called with incorrect `this` reference. See https://developers.cloudflare.com/workers/observability/errors/#illegal-invocation-errors for details.
+    at rpcCall2 (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/script-2.mjs:8099:28)
+    at broadcastBaseTx (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/script-2.mjs:8119:5)
+    at RealRewardDistributor.distribute (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/script-2.mjs:8223:26)
+    at distributeRewardsHandler (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/script-2.mjs:9147:35)
+    at async Object.fetch (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/script-2.mjs:9403:24)
+{"configuredRewardObservation":{"status":200,"error":null,"rows":0,"round":"closed","externalCalls":0}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: configured rail refuses unapproved legacy scores before RPC, payout rows or round closure
+    at check (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/scripts/test-artifact-runtime.mjs:34:42)
+    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/scripts/test-artifact-runtime.mjs:115:2
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

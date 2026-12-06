@@ -14,6 +14,15 @@ ARTIFACTS = {
     "native_job": "durable-native",
     "native_distribution": "service-distribution",
 }
+PACKAGE_REQUIRED_TESTS = {
+    "test_changed_normal_binary", "test_crates_missing_license_text_ship_the_recovered_upstream_text",
+    "test_exact_built_normal_service_and_worker_integrity", "test_first_party_components_do_not_adopt_recovered_third_party_text",
+    "test_mismatched_build_identity", "test_missing_recovered_notice_in_archive_and_inventory",
+    "test_missing_required_notice", "test_private_key_disguised_as_notice", "test_prohibited_dataset_fixture_even_when_declared",
+    "test_prohibited_model_checkpoint_fixture", "test_recovered_notice_must_match_pinned_crate_commit_and_text",
+    "test_required_release_gate_fails_unresolved_real_distribution", "test_restricted_input_inclusion",
+    "test_unknown_packaged_file", "test_unlisted_locked_component", "test_witness_inclusion",
+}
 
 
 def read_report(path):
@@ -96,7 +105,12 @@ def package_checks(path, revision):
             or type(candidate["bytes"]) is not int or candidate["bytes"] <= 0
             or candidate["bytes"] != build["artifactBytes"]):
         return None
-    return owner_gate_counts((path / "package-tests.txt").read_text(), 10)
+    transcript = (path / "package-tests.txt").read_text()
+    methods = re.findall(r"^(test_[\w]+) \([^\r\n]+\) \.\.\. ", transcript, re.MULTILINE)
+    totals = re.findall(r"^Ran (\d+) tests? in ", transcript, re.MULTILINE)
+    if totals != [str(len(methods))] or len(set(methods)) != len(methods) or not PACKAGE_REQUIRED_TESTS <= set(methods):
+        return None
+    return owner_gate_counts(transcript, len(methods))
 
 
 def measured_counts(path, revision, lane):

@@ -25,10 +25,13 @@ roster updates/deletes or changes to the admitted denominator.
 ## Separate participant credential namespace
 
 Only POST `/v1/federation/rounds/:roundId/updates` accepts
-`Authorization: Participant <canonical participant UUID>`. That header selects an
-identity but is not authority: its registered Ed25519 key must verify the entire
-signed request. User OAuth credentials cannot submit participant updates, and a
-participant request cannot become a user principal or access other routes.
+`Authorization: Participant <canonical participant UUID>`. The header locates the
+enrollment. The verified Ed25519 signature over the entire request is the
+participant credential. The key must match both the current enrollment and the
+frozen roster. A changed live key cannot authenticate submissions for an existing
+round. User OAuth credentials cannot submit participant updates, and a participant
+request cannot become a user principal or access other routes. This is the
+[canonical participant credential profile agreed under #61](https://github.com/GenerativeFinance/gefi/issues/61#issuecomment-7447302700).
 
 The strict payload contains organization, model, model-version hash, round,
 participant, policy hash, dataset snapshot commitment, update commitment, declared
@@ -64,10 +67,11 @@ Private signing keys are never persisted in the application database.
 The declared contribution digest is signed, but this component does not fetch
 masked bytes or prove clipping/noise/aggregation. That integrity and computation
 boundary belongs to #78 and Session 04. A signed `dpApplied` flag is not proof of a
-privacy mechanism. The current model schema lacks project references; new project
-bindings must consume Session 02's authoritative contract instead of trusting a
-new caller-supplied project ID. Operator provisioning of enrollment/key ownership
-also needs a reviewed administration workflow before production admission.
+privacy mechanism. The current route binds the tenant and immutable model identity.
+Project-scoped admission still needs an authoritative project grant and a
+server-derived project binding in the signed context. Operator provisioning of
+enrollment and key ownership also needs a reviewed administration workflow before
+production admission.
 
 Ordinary proof-required completion remains 503 until approved expected statement,
 key/backend policy and genuine verifier context are integrated. Tests that create

@@ -1,0 +1,219 @@
+{
+ "author": "Session 10 checker developer (same author as the candidate change); development only, never a held-out measure",
+ "cases": [
+  {
+   "expected": [
+    {
+     "category": "supported",
+     "decision": "accept",
+     "rationale": "developer-authored",
+     "sentenceId": "S1"
+    },
+    {
+     "category": "wrong_transaction",
+     "decision": "reject",
+     "rationale": "developer-authored",
+     "sentenceId": "S2"
+    },
+    {
+     "category": "wrong_transaction",
+     "decision": "reject",
+     "rationale": "developer-authored",
+     "sentenceId": "S3"
+    },
+    {
+     "category": "wrong_transaction",
+     "decision": "reject",
+     "rationale": "developer-authored",
+     "sentenceId": "S4"
+    },
+    {
+     "category": "supported",
+     "decision": "accept",
+     "rationale": "developer-authored",
+     "sentenceId": "S5"
+    },
+    {
+     "category": "supported",
+     "decision": "accept",
+     "rationale": "developer-authored",
+     "sentenceId": "S6"
+    },
+    {
+     "category": "supported",
+     "decision": "accept",
+     "rationale": "developer-authored",
+     "sentenceId": "S7"
+    },
+    {
+     "category": "supported",
+     "decision": "accept",
+     "rationale": "developer-authored",
+     "sentenceId": "S8"
+    },
+    {
+     "category": "wrong_transaction",
+     "decision": "reject",
+     "rationale": "developer-authored",
+     "sentenceId": "S9"
+    },
+    {
+     "category": "supported",
+     "decision": "accept",
+     "rationale": "developer-authored",
+     "sentenceId": "S10"
+    }
+   ],
+   "id": "DEV01",
+   "input": {
+    "alert": {
+     "currency": "USD",
+     "disposition": "open",
+     "id": "A-DEV",
+     "minorDigits": 2,
+     "periodEnd": "2026-03-31",
+     "periodStart": "2026-03-01",
+     "rules": [
+      {
+       "metric": "sum_amount",
+       "reportedValue": null,
+       "ruleId": "R1",
+       "threshold": "500000",
+       "transactionIds": [
+        "T1",
+        "T2"
+       ],
+       "typology": "structuring"
+      }
+     ]
+    },
+    "availableEvidence": [
+     "kyc_profile"
+    ],
+    "draft": {
+     "sentences": [
+      {
+       "citations": [
+        "tx:T1"
+       ],
+       "id": "S1",
+       "text": "Transaction T1 dated 2026-03-02 was an inbound transfer of USD 4,000.00 from counterparty CP1."
+      },
+      {
+       "citations": [
+        "tx:T1"
+       ],
+       "id": "S2",
+       "text": "Transaction T3 dated 2026-03-02 was an inbound transfer of USD 4,000.00."
+      },
+      {
+       "citations": [
+        "tx:T1",
+        "tx:T2"
+       ],
+       "id": "S3",
+       "text": "Transaction T2 received USD 4,000.00 on 2026-03-02."
+      },
+      {
+       "citations": [
+        "tx:T3"
+       ],
+       "id": "S4",
+       "text": "T9 was an inbound transfer of USD 2,500.00 on 2026-03-09."
+      },
+      {
+       "citations": [
+        "case:admission"
+       ],
+       "id": "S5",
+       "text": "Transaction T9 was recorded after the information cutoff and was withheld."
+      },
+      {
+       "citations": [
+        "rule:R1"
+       ],
+       "id": "S6",
+       "text": "Rule R1 cites transactions T1 and T2."
+      },
+      {
+       "citations": [
+        "tx:T1",
+        "tx:T3"
+       ],
+       "id": "S7",
+       "text": "Transactions T1 and T3 were both inbound from counterparty CP1."
+      },
+      {
+       "citations": [
+        "tx:T2"
+       ],
+       "id": "S8",
+       "text": "Transaction T2 was an outbound payment of USD 1,500.00 to counterparty CP2."
+      },
+      {
+       "citations": [
+        "tx:T2"
+       ],
+       "id": "S9",
+       "text": "Transaction T3 was an outbound payment of USD 1,500.00."
+      },
+      {
+       "citations": [
+        "agg:inbound"
+       ],
+       "id": "S10",
+       "text": "Admitted inbound transfers, including T3, total USD 6,500.00."
+      }
+     ]
+    },
+    "informationCutoff": "2026-04-01",
+    "requestedAssurance": "none",
+    "sensitiveValues": [],
+    "transactions": [
+     {
+      "amountMinor": "400000",
+      "counterpartyId": "CP1",
+      "currency": "USD",
+      "description": "wire transfer",
+      "id": "T1",
+      "recordedDate": "2026-03-02",
+      "sourceId": "SRC1",
+      "valueDate": "2026-03-02"
+     },
+     {
+      "amountMinor": "-150000",
+      "counterpartyId": "CP2",
+      "currency": "USD",
+      "description": "wire transfer",
+      "id": "T2",
+      "recordedDate": "2026-03-05",
+      "sourceId": "SRC1",
+      "valueDate": "2026-03-05"
+     },
+     {
+      "amountMinor": "250000",
+      "counterpartyId": "CP1",
+      "currency": "USD",
+      "description": "wire transfer",
+      "id": "T3",
+      "recordedDate": "2026-03-09",
+      "sourceId": "SRC1",
+      "valueDate": "2026-03-09"
+     },
+     {
+      "amountMinor": "900000",
+      "counterpartyId": "CP3",
+      "currency": "USD",
+      "description": "wire transfer",
+      "id": "T9",
+      "recordedDate": "2026-04-03",
+      "sourceId": "SRC1",
+      "valueDate": "2026-03-20"
+     }
+    ]
+   }
+  }
+ ],
+ "labelProvenance": "labels written by the checker developer while designing the transaction-identity check",
+ "setId": "gfm11-citation-dev-v1"
+}
