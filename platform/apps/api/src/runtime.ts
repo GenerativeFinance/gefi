@@ -6,6 +6,7 @@ import { registerTransportDispatchRoutes, type TransportDispatchRouteOptions } f
 import { createMemoryStore, memoryRepository, postgresRepository } from "@gefi/db";
 import type { BillingOptions } from "./billing.js";
 import type { GovernanceAdapter } from "./governance.js";
+import { governanceOptionsFromEnvironment } from "./governance-authority.js";
 import { createDurableGovernanceAdapter, type GovernanceEvidenceServices } from "./governance-evidence.js";
 import type { AcceptanceOptions } from "./acceptance.js";
 import type { ApiSecurity } from "./authorization.js";
@@ -53,9 +54,13 @@ export function createRuntime(
   const readiness = createReadiness(config, repository.kind, security?.mode === "authenticated" ? security.checkAvailability : undefined);
   if (cash && repository.kind !== "postgres") throw new Error("Exact cash requires authenticated PostgreSQL");
   if (valuations && repository.kind !== "postgres") throw new Error("Catalogue valuations require authenticated PostgreSQL");
-  const governanceAdapter = governance && "currentPolicy" in governance
-    ? createDurableGovernanceAdapter(governance)
-    : governance;
+  const configuredGovernance = governance ?? governanceOptionsFromEnvironment(env);
+  if (env.GEFI_GOVERNANCE_POLICIES !== undefined && repository.kind !== "postgres") {
+    throw new Error("Configured governance requires authenticated PostgreSQL");
+  }
+  const governanceAdapter = configuredGovernance && "currentPolicy" in configuredGovernance
+    ? createDurableGovernanceAdapter(configuredGovernance)
+    : configuredGovernance;
   const grounded = groundedOptionsFromEnvironment(env, repository);
   const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations);
   if (jobs) {
