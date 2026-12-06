@@ -1,0 +1,58 @@
+[
+  {
+    "capability": "workspace-access",
+    "revision": "e9268c8",
+    "date": "2026-12-05",
+    "command": "node scripts/workspace-access-browser-check.mjs",
+    "result": "passed",
+    "summary": "Production web proxy with a synthetic upstream at 1440, 768 and 390 px and native 200% zoom."
+  },
+  {
+    "capability": "cash-artifact",
+    "revision": "e9268c8",
+    "date": "2026-12-05",
+    "command": "node scripts/cash-transport-browser-check.mjs",
+    "result": "passed",
+    "summary": "Production Next route with a local HTTP fixture: 401, 403, then 200 with the expected artifact digest."
+  },
+  {
+    "capability": "cash-receipt",
+    "revision": "e9268c8",
+    "date": "2026-12-05",
+    "command": "WEB_TEST_URL=<next start at e9268c8> node scripts/cash-receipt-browser-check.mjs",
+    "result": "passed",
+    "summary": "1440, 1024 and 390 px with a synthetic receipt."
+  },
+  {
+    "capability": "dataset-versions",
+    "revision": "e9268c8",
+    "date": "2026-12-05",
+    "command": "WEB_TEST_URL=<next start at e9268c8> node scripts/dataset-versions-browser-check.mjs",
+    "result": "failed",
+    "summary": "Back restored DS-0102 v2 in 1 of 3 runs; twice the selector still read v3 after Back."
+  },
+  {
+    "capability": "job-history",
+    "revision": "e9268c8",
+    "date": "2026-12-05",
+    "command": "WEB_TEST_URL=<next start at e9268c8> node scripts/job-history-browser-check.mjs",
+    "result": "passed",
+    "summary": "Snapshot history at 1440, 768 and 390 px."
+  },
+  {
+    "capability": "experiment-receipt",
+    "revision": "e9268c8",
+    "date": "2026-12-05",
+    "command": "WEB_TEST_URL=<next start at e9268c8> node scripts/experiment-receipt-browser-check.mjs",
+    "result": "passed",
+    "summary": "Receipt evidence at 1440, 768 and 390 px."
+  },
+  {
+    "capability": "shared-reflow",
+    "revision": "e9268c8",
+    "date": "2026-12-05",
+    "command": "WEB_TEST_URL=<next start at e9268c8> node scripts/reflow-browser-check.mjs",
+    "result": "passed",
+    "summary": "33 routes at 1440/1024/720/390/320 px; 0 failures; unnamed regions remain only in files open PRs are changing."
+  }
+]

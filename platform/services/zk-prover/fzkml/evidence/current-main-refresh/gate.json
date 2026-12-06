@@ -1,0 +1,32 @@
+{
+  "researchGate": "passed",
+  "exitCode": 0,
+  "productionIntegration": "blocked",
+  "testMethods": 23,
+  "python": "3.11.14",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "wallSeconds": 5.143825082981493,
+  "limits": {
+    "wallSeconds": 300,
+    "cpuSeconds": 300,
+    "logFileBytes": 16777216
+  },
+  "command": [
+    "/private/tmp/gefi-s04-adapter-refresh-venv/bin/python",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-bounded-verification/platform/services/zk-prover/fzkml",
+    "-p",
+    "test_*.py",
+    "-v"
+  ],
+  "blockedCases": [
+    "approved production key/context",
+    "private application-round proof and acceptance",
+    "protected private Packet transport",
+    "financial utility"
+  ],
+  "separateServiceGate": "packages/db/tests/genuine-verifier-live.test.ts exercises broker admission, tenant/context policy and durable numeric receipts; it does not promote the local fixture to application acceptance"
+}
