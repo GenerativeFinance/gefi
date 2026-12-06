@@ -1,0 +1,49 @@
+{
+  "scope": "Required strict-mTLS Packet gate (#596) executed in linux-users-netns topology on one trusted Linux host. Separate Unix users and network namespaces per role. No cryptographic review, production release, application acceptance or DP sampler.",
+  "command": "GEFI_PACKET_PYTHON=python3.13 bash platform/services/secure-aggregation/packet-transport/qualify_v2.sh --allow-unreviewed-upstream --native-profile gefi.upstream-hpke-preflight-candidate.v1 --topology linux-users-netns --bin <preflight-binaries> --out <run-dir>",
+  "commandExit": 0,
+  "sourceRevision": "36be27f95ac7ecbbc3b7df3fb012d13e4608ba72",
+  "sourceSha256": {
+    "pilot_v2.py": "d9e727caf8a04f671c290fe7fe120a459a3d02a2787a81d46d5130e58f555dfd",
+    "pilot.py": "a2e9aec1d6e8eb0e90b7369cd102c78012b4f4034d7acdd507f55aa526beda9b",
+    "bridge.py": "d2fa82bde46f68e815f8d49ea97a5f5f770221a27662f53b97b61077f5dfe58b",
+    "build_v2.py": "2af76c24ab83bcc210fdb45225dd15845b9e90212d58d875891bc96d8b96fbe0",
+    "credential-preflight.patch": "1be9ca23d994070e6e203022de87bb3da86c1838797bd2ccb12a5676427df7ac"
+  },
+  "profile": "gefi.upstream-hpke-preflight-candidate.v1",
+  "upstreamRevision": "90c4bc94edbd48db827f4af1bbe33813e01f180a",
+  "binarySha256": {
+    "fzkml-run": "5c61f1f16cec1352623bb40caa2e7afefebd86efaccda5559f33b9dc39dea63f",
+    "fzkml-verify": "591ffcb43ccd458785d605dc0cdfe1ffe5f2f2565904a7976a2fc7cb3a18951e"
+  },
+  "runtime": {
+    "kernel": "6.18.44-fc-v1252",
+    "python": "3.13.18",
+    "pythonSsl": "OpenSSL 3.5.9 29 Sep 2026"
+  },
+  "topology": {
+    "profile": "linux-users-netns",
+    "separateRoleProcesses": true,
+    "oneTrustedHost": true,
+    "sameUid": false,
+    "unixUserOrNetworkNamespaceIsolation": true,
+    "operatorHoldsBootstrapKeys": true
+  },
+  "componentMethods": {
+    "python3.13.18/OpenSSL 3.5.9": "32/32 (inside required command)",
+    "python3.12.3/OpenSSL 3.0.13": "32/32",
+    "python3.11.18/OpenSSL 3.0.13": "32/32"
+  },
+  "nativeCases": {
+    "passed": 17,
+    "total": 17,
+    "skipped": 0,
+    "status": "passed"
+  },
+  "receiptsReverified": "7/7",
+  "notCounted": "Per-runtime method counts are not summed. Receipts re-verify the same run's 7 released cases.",
+  "cryptographicReview": "not_established",
+  "productionRelease": "unavailable",
+  "applicationAcceptance": "not_integrated",
+  "differentialPrivacy": "not_run"
+}

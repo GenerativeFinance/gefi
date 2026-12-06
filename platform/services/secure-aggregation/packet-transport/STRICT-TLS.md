@@ -88,8 +88,60 @@ different profile. The normal numerical verifier stays at `1a8192fb`, public
 Actual topology, timings, communication, runtime and results are retained under
 `evidence/strict-packet-tls`. Measurements are observations, not new enforced
 resource limits. Same-host role processes share UID, kernel, filesystem and
-bootstrap operator; they do not isolate hostile code. No independent-host or
-Linux-netns execution is inferred from a local run. No S01 application
+bootstrap operator; they do not isolate hostile code. No independent-host
+execution is inferred from a local run; the separate Linux Unix-user/netns
+execution is recorded below. No S01 application
 acceptance/exposure ledger or privacy sampler is exercised. Production remains
 `blocked_sampler_unavailable`; protected enrollment, approved application
 receipt/release mapping and upstream review remain owner dependencies.
+
+## Linux Unix-user/netns execution
+
+#596 merged into #591's branch after #591 had already reached main, so its
+commits were carried to main by merging that branch head (`c1b983e5`) without
+changes. The required command then ran unchanged, at that merge
+(`36be27f95ac7ecbbc3b7df3fb012d13e4608ba72`), with `--topology linux-users-netns`.
+This is the topology of the merged #505 pilot, described in [README.md](README.md): each role
+runs as its own Unix user (`gefi-pk-<role>`) in its own network namespace, with
+a 0700 home holding only its own keys. Bridges are the only path between roles.
+The pilot never falls back to same-UID mode.
+
+| Item | Result |
+| --- | --- |
+| Required command exit | 0 |
+| Python methods (inside the command, CPython 3.13.18/OpenSSL 3.5.9) | 32/32 |
+| Same methods, CPython 3.12.3 and 3.11.18 (OpenSSL 3.0.13), separately | 32/32 each |
+| Native cases | 17/17, 0 skips |
+| Released cases matching `36 / 4 = 9` | 7/7; each receipt re-verifies with `fzkml-verify` |
+| Revoked before admission | refused at native authority credential validation; 0 recipient frames from the revoked client |
+| Revoked transport certificate | 0 frames and 0 splices from the revoked client |
+| Threshold failure / revoked before freeze | no release; coordinator exits 3 |
+| Coordinator restart | admissions retained, cache unchanged, exact release |
+
+Every role certificate in this run was issued by the strict generator, which
+checks each chain with `openssl verify -x509_strict` for its declared purposes
+before any role starts. Both bridge contexts set `VERIFY_X509_STRICT`. The run
+therefore exercises strict mTLS between separate Unix users and namespaces.
+The negative strict-chain cases (missing AKI, foreign CA, wrong purpose or name)
+remain the in-process socket-pair tests; they were not repeated across
+namespaces. Binaries are the Linux preflight build also used in
+[#606](https://github.com/GenerativeFinance/gefi/pull/606): `fzkml-run`
+`5c61f1f1…`, `fzkml-verify` `591ffcb4…`; full hashes are in
+`evidence/linux-netns-strict/summary.json`.
+
+Limits are unchanged: one trusted host, a shared kernel and clock, a bootstrap
+operator that holds every key, unmerged and unreviewed upstream, and no S01
+application acceptance, exposure ledger or sampler. Evidence is in
+`evidence/linux-netns-strict`.
+
+Reproduce as root on Linux, after building the preflight candidate per
+[CREDENTIAL-PREFLIGHT.md](CREDENTIAL-PREFLIGHT.md):
+
+```sh
+GEFI_PACKET_PYTHON=python3.13 bash \
+  platform/services/secure-aggregation/packet-transport/qualify_v2.sh \
+  --allow-unreviewed-upstream \
+  --native-profile gefi.upstream-hpke-preflight-candidate.v1 \
+  --topology linux-users-netns \
+  --bin /path/to/linux-preflight-binaries --out /tmp/strict-linux-run
+```
