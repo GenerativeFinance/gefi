@@ -1,0 +1,14 @@
+# Portfolio optimiser and liquidity stress model declarations
+
+| Issue | Producer version and declared registry ID | Recorded reference |
+| --- | --- | --- |
+| #115 · GF-M02 | `portfolio-optimiser-1.0.0` and `portfolio-optimiser-1_0_0` | [Inputs](../../services/quant-engine/tests/reference_studies/portfolio-2026-12-03-inputs.json) · [Observations](../../services/quant-engine/tests/reference_studies/portfolio-2026-12-03-observed.json) · [Declaration](../../services/quant-engine/declarations/portfolio-optimiser-1.0.0.json) |
+| #120 · GF-M07 | `liquidity-stress-1.0.0` and `liquidity-stress-1_0_0` | [Inputs](../../services/quant-engine/tests/reference_studies/liquidity-2026-12-03-inputs.json) · [Observations](../../services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json) · [Declaration](../../services/quant-engine/declarations/liquidity-stress-1.0.0.json) |
+
+The declarations pin the producer, its numerical dependencies and the original study bytes. Canonical Python evaluation tests validate all 20 frozen inputs and outcomes, repeat proof refusal and check that unavailable quantities cannot be replaced by fabricated outputs. The producer enforces rules that cross input fields, including covariance alignment, budget identity, collateral identity, currency and date relationships.
+
+The portfolio `two_asset` case assigns exact weights `9/13` and `4/13`. At 1,300 USD minor units of capital, the exposures are 900 and 400. Period variance is `9/325`. Keep the period and covariance source in view, and render the infeasible case without weights or an objective value.
+
+The liquidity `leap_ladder` case covers four calendar days and finishes with 10 free and 40 restricted USD minor units. In `clustered`, the first unmet obligation on 2024-02-29 requires 40 and has 20 available in the free account. The result retains the 20-unit gap and pending events. LCR and NSFR remain unavailable until an approved jurisdiction-specific rule pack is present.
+
+Both populations are public synthetic numerical references. The primary GF-M02 and GF-M07 experiments remain `not_run`. The portfolio experiment still requires approved held-out returns and an independently specified comparison baseline. The liquidity experiment needs a permitted adverse funding population and a reviewed rule pack for regulatory ratios. The declaration digests are available for S01's authorized model-version and run binding and for S03's presentation work.
