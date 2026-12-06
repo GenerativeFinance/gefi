@@ -1,0 +1,38 @@
+   Compiling gefi-zk-verifier v0.1.0 (/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-current-queue-20261206/platform/services/zk-verifier)
+    Finished `release` profile [optimized] target(s) in 4.46s
+     Running unittests src/lib.rs (/private/tmp/gefi-s04-resume-native-target/release/deps/gefi_zk_verifier-413e80acde4f2de1)
+
+running 11 tests
+test native_process::tests::other_runtimes_never_substitute_an_unenforced_worker ... ok
+test job_worker::tests::approved_fractional_budgets_do_not_expand_to_default_limits ... ok
+test native_process::pipe_measurements::tests::partial_write_then_failure_retains_actual_count ... ok
+test native_process::tests::invalid_limits_and_cancellation_do_not_coerce_or_escalate ... ok
+test native_process::pipe_measurements::tests::actual_nonblocking_failure_and_reset_keep_only_transferred_bytes ... ok
+test native_process::pipe_measurements::tests::actual_pipe_counts_partial_consumption_and_eof_once ... ok
+test genuine::tests::actual_prover_capacity_survives_client_cancellation ... FAILED
+test genuine::tests::native_proof_and_independent_broker_over_real_http ... FAILED
+test job_worker::tests::binding_drift_and_reclaim_reject_before_authority_io ... ok
+test genuine::tests::absent_backend_never_satisfies_genuine_gate ... ok
+test genuine::tests::agreed_structural_fixtures_and_canonical_vectors ... ok
+
+failures:
+
+---- genuine::tests::actual_prover_capacity_survives_client_cancellation stdout ----
+
+thread 'genuine::tests::actual_prover_capacity_survives_client_cancellation' (14709569) panicked at src/genuine/tests.rs:121:82:
+called `Result::unwrap()` on an `Err` value: Os { code: 1, kind: PermissionDenied, message: "Operation not permitted" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- genuine::tests::native_proof_and_independent_broker_over_real_http stdout ----
+
+thread 'genuine::tests::native_proof_and_independent_broker_over_real_http' (14709571) panicked at src/genuine/tests.rs:121:82:
+called `Result::unwrap()` on an `Err` value: Os { code: 1, kind: PermissionDenied, message: "Operation not permitted" }
+
+
+failures:
+    genuine::tests::actual_prover_capacity_survives_client_cancellation
+    genuine::tests::native_proof_and_independent_broker_over_real_http
+
+test result: FAILED. 9 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`

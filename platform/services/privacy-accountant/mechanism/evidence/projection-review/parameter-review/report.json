@@ -1,0 +1,721 @@
+{
+  "sourceRevision": "0aa4fa212643067990e20381a23d2228f6264120",
+  "status": "passed",
+  "cases": [
+    {
+      "name": "minimum_noise_multiplier",
+      "outcome": "dominated_at_all_declared_orders",
+      "components": [
+        {
+          "policy": {
+            "clip_norm": 1,
+            "noise_multiplier": 0.01,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1.0
+          },
+          "clippingRadiusUnits": 65536,
+          "noiseScaleUnits": 655.3600000000001,
+          "actualOpenDPRhoUpperBound": 4999.999999999998
+        }
+      ],
+      "composedRhoUpperBoundExact": "2748779069439999/549755813888",
+      "orders": [
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        3.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0,
+        256.0,
+        512.0
+      ],
+      "rdpMarginsExact": [
+        "5/2199023255552",
+        "3/1099511627776",
+        "7/2199023255552",
+        "1/274877906944",
+        "3/549755813888",
+        "1/137438953472",
+        "1/68719476736",
+        "1/34359738368",
+        "1/17179869184",
+        "1/8589934592",
+        "1/4294967296",
+        "1/2147483648",
+        "1/1073741824"
+      ],
+      "accountantResult": {
+        "protected_scope_id": "public-discrete-projection-review",
+        "epsilon": 6293.54968974219,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          6250.0,
+          7500.0,
+          8750.0,
+          10000.0,
+          15000.0,
+          20000.0,
+          40000.0,
+          80000.0,
+          160000.0,
+          320000.0,
+          640000.0,
+          1280000.0,
+          2560000.0
+        ],
+        "optimal_order": 1.25,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      }
+    },
+    {
+      "name": "half_noise_multiplier",
+      "outcome": "dominated_at_all_declared_orders",
+      "components": [
+        {
+          "policy": {
+            "clip_norm": 1,
+            "noise_multiplier": 0.5,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1.0
+          },
+          "clippingRadiusUnits": 65536,
+          "noiseScaleUnits": 32768.00000000001,
+          "actualOpenDPRhoUpperBound": 1.9999999999999993
+        }
+      ],
+      "composedRhoUpperBoundExact": "9007199254740989/4503599627370496",
+      "orders": [
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        3.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0,
+        256.0,
+        512.0
+      ],
+      "rdpMarginsExact": [
+        "15/18014398509481984",
+        "9/9007199254740992",
+        "21/18014398509481984",
+        "3/2251799813685248",
+        "9/4503599627370496",
+        "3/1125899906842624",
+        "3/562949953421312",
+        "3/281474976710656",
+        "3/140737488355328",
+        "3/70368744177664",
+        "3/35184372088832",
+        "3/17592186044416",
+        "3/8796093022208"
+      ],
+      "accountantResult": {
+        "protected_scope_id": "public-discrete-projection-review",
+        "epsilon": 10.801691480042894,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          2.5,
+          3.0,
+          3.5,
+          4.0,
+          6.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0,
+          1024.0
+        ],
+        "optimal_order": 3.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      }
+    },
+    {
+      "name": "ordinary_component",
+      "outcome": "dominated_at_all_declared_orders",
+      "components": [
+        {
+          "policy": {
+            "clip_norm": 1,
+            "noise_multiplier": 2,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1.0
+          },
+          "clippingRadiusUnits": 65536,
+          "noiseScaleUnits": 131072.00000000003,
+          "actualOpenDPRhoUpperBound": 0.12499999999999996
+        }
+      ],
+      "composedRhoUpperBoundExact": "9007199254740989/72057594037927936",
+      "orders": [
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        3.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0,
+        256.0,
+        512.0
+      ],
+      "rdpMarginsExact": [
+        "15/288230376151711744",
+        "9/144115188075855872",
+        "21/288230376151711744",
+        "3/36028797018963968",
+        "9/72057594037927936",
+        "3/18014398509481984",
+        "3/9007199254740992",
+        "3/4503599627370496",
+        "3/2251799813685248",
+        "3/1125899906842624",
+        "3/562949953421312",
+        "3/281474976710656",
+        "3/140737488355328"
+      ],
+      "accountantResult": {
+        "protected_scope_id": "public-discrete-projection-review",
+        "epsilon": 2.2141091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      }
+    },
+    {
+      "name": "maximum_noise_multiplier",
+      "outcome": "dominated_at_all_declared_orders",
+      "components": [
+        {
+          "policy": {
+            "clip_norm": 1,
+            "noise_multiplier": 1000,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1.0
+          },
+          "clippingRadiusUnits": 65536,
+          "noiseScaleUnits": 65536000.00000001,
+          "actualOpenDPRhoUpperBound": 5e-07
+        }
+      ],
+      "composedRhoUpperBoundExact": "4722366482869645/9444732965739290427392",
+      "orders": [
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        3.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0,
+        256.0,
+        512.0
+      ],
+      "rdpMarginsExact": [
+        "3/37778931862957161709568",
+        "1/18889465931478580854784",
+        "1/37778931862957161709568",
+        "0",
+        "1/9444732965739290427392",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "accountantResult": {
+        "protected_scope_id": "public-discrete-projection-review",
+        "epsilon": 0.008623080310832112,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          6.25e-07,
+          7.5e-07,
+          8.75e-07,
+          1e-06,
+          1.5e-06,
+          2e-06,
+          4e-06,
+          8e-06,
+          1.6e-05,
+          3.2e-05,
+          6.4e-05,
+          0.000128,
+          0.000256
+        ],
+        "optimal_order": 512.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      }
+    },
+    {
+      "name": "mixed_model_composition",
+      "outcome": "dominated_at_all_declared_orders",
+      "components": [
+        {
+          "policy": {
+            "clip_norm": 1,
+            "noise_multiplier": 2,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1.0
+          },
+          "clippingRadiusUnits": 65536,
+          "noiseScaleUnits": 131072.00000000003,
+          "actualOpenDPRhoUpperBound": 0.12499999999999996
+        },
+        {
+          "policy": {
+            "clip_norm": 1,
+            "noise_multiplier": 4,
+            "dimensions": 2,
+            "roster_size": 3,
+            "query": "sum",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1.0
+          },
+          "clippingRadiusUnits": 65536,
+          "noiseScaleUnits": 262144.00000000006,
+          "actualOpenDPRhoUpperBound": 0.03124999999999999
+        }
+      ],
+      "composedRhoUpperBoundExact": "45035996273704945/288230376151711744",
+      "orders": [
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        3.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0,
+        256.0,
+        512.0
+      ],
+      "rdpMarginsExact": [
+        "75/1152921504606846976",
+        "45/576460752303423488",
+        "105/1152921504606846976",
+        "15/144115188075855872",
+        "45/288230376151711744",
+        "15/72057594037927936",
+        "15/36028797018963968",
+        "15/18014398509481984",
+        "15/9007199254740992",
+        "15/4503599627370496",
+        "15/2251799813685248",
+        "15/1125899906842624",
+        "15/562949953421312"
+      ],
+      "accountantResult": {
+        "protected_scope_id": "public-discrete-projection-review",
+        "epsilon": 2.4641091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.1953125,
+          0.234375,
+          0.2734375,
+          0.3125,
+          0.46875,
+          0.625,
+          1.25,
+          2.5,
+          5.0,
+          10.0,
+          20.0,
+          40.0,
+          80.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 2,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      }
+    },
+    {
+      "name": "minimum_grid_radius",
+      "outcome": "dominated_at_all_declared_orders",
+      "components": [
+        {
+          "policy": {
+            "clip_norm": 1.52587890625e-05,
+            "noise_multiplier": 2,
+            "dimensions": 1,
+            "roster_size": 1,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1.0
+          },
+          "clippingRadiusUnits": 1,
+          "noiseScaleUnits": 2.0000000000000004,
+          "actualOpenDPRhoUpperBound": 0.12499999999999996
+        }
+      ],
+      "composedRhoUpperBoundExact": "9007199254740989/72057594037927936",
+      "orders": [
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        3.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0,
+        256.0,
+        512.0
+      ],
+      "rdpMarginsExact": [
+        "15/288230376151711744",
+        "9/144115188075855872",
+        "21/288230376151711744",
+        "3/36028797018963968",
+        "9/72057594037927936",
+        "3/18014398509481984",
+        "3/9007199254740992",
+        "3/4503599627370496",
+        "3/2251799813685248",
+        "3/1125899906842624",
+        "3/562949953421312",
+        "3/281474976710656",
+        "3/140737488355328"
+      ],
+      "accountantResult": {
+        "protected_scope_id": "public-discrete-projection-review",
+        "epsilon": 2.2141091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      }
+    },
+    {
+      "name": "maximum_shape_radius",
+      "outcome": "dominated_at_all_declared_orders",
+      "components": [
+        {
+          "policy": {
+            "clip_norm": 1024,
+            "noise_multiplier": 2,
+            "dimensions": 64,
+            "roster_size": 64,
+            "query": "mean",
+            "profile": "gefi.central-gaussian.zero-out.v1",
+            "adjacency": "zero_out_one_participant_slot",
+            "sampling_rate": 1.0
+          },
+          "clippingRadiusUnits": 67108864,
+          "noiseScaleUnits": 134217728.00000003,
+          "actualOpenDPRhoUpperBound": 0.12499999999999996
+        }
+      ],
+      "composedRhoUpperBoundExact": "9007199254740989/72057594037927936",
+      "orders": [
+        1.25,
+        1.5,
+        1.75,
+        2.0,
+        3.0,
+        4.0,
+        8.0,
+        16.0,
+        32.0,
+        64.0,
+        128.0,
+        256.0,
+        512.0
+      ],
+      "rdpMarginsExact": [
+        "15/288230376151711744",
+        "9/144115188075855872",
+        "21/288230376151711744",
+        "3/36028797018963968",
+        "9/72057594037927936",
+        "3/18014398509481984",
+        "3/9007199254740992",
+        "3/4503599627370496",
+        "3/2251799813685248",
+        "3/1125899906842624",
+        "3/562949953421312",
+        "3/281474976710656",
+        "3/140737488355328"
+      ],
+      "accountantResult": {
+        "protected_scope_id": "public-discrete-projection-review",
+        "epsilon": 2.2141091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      }
+    },
+    {
+      "name": "understated_curve",
+      "outcome": "rejected"
+    },
+    {
+      "name": "changed_noise_requires_reaccounting",
+      "outcome": "rejected"
+    },
+    {
+      "name": "wrong_protected_scope",
+      "outcome": "rejected"
+    },
+    {
+      "name": "wrong_accountant_version",
+      "outcome": "rejected"
+    },
+    {
+      "name": "lost_composed_release",
+      "outcome": "rejected"
+    },
+    {
+      "name": "unsupported_component_shape",
+      "outcome": "rejected"
+    },
+    {
+      "name": "actual_accountant_backend_absent",
+      "outcome": "rejected"
+    },
+    {
+      "name": "actual_sampler_backend_absent",
+      "outcome": "rejected"
+    }
+  ],
+  "skipped": 0,
+  "python": "3.11.14",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "mechanismVersion": "gefi.central-discrete-gaussian.zero-out.v1",
+  "opendpVersion": "0.16.0",
+  "opendpLibrarySha256": "b44e8ee7c965558fe7b810cb9ad1bcebbad41df09bc105c158ff8322567e4cf3",
+  "sourceSha256": {
+    "services/privacy-accountant/mechanism/projection_review.py": "64878157bda8d6de7bc3ff5f2fc55db694f5c23494d1c3774fc35f3d1f260fb4",
+    "services/privacy-accountant/mechanism/mechanism.py": "3a3091c56417a58b28f875d4e459640e0ba87350e0696b9213d1557ae5d0aeaf",
+    "services/privacy-accountant/mechanism/requirements.lock": "7cbce83cce5d13ba2ce5b6f649cd4b9692ccd588c0e865896c148465c04ea2a7",
+    "apps/api/scripts/accountant-reference.py": "7155a082acbe48ec601c9ada6bee10a2b85dfd48fdfda02259202158a53618e1",
+    "services/privacy-accountant/requirements.lock": "8fb1fd5102a1e6d36663e05d742785130bb043cc83769ea3be95678ee3d6e0c5",
+    "services/privacy-accountant/gefi_privacy_accountant/__init__.py": "08c8b3e659558924e7f0655ae790a5e6b5f122a8f5b6122986972dde8fd8db54"
+  },
+  "scope": "public parameter-only projection review; seven configurations, thirteen existing RDP orders each",
+  "samplerExecution": "not_run_by_this_review",
+  "durableLedger": "not_run_by_this_review",
+  "projectionApproval": "requires_owner_review",
+  "productionRelease": "blocked_sampler_unavailable",
+  "limitations": [
+    "Selected cases do not exhaust continuous parameters.",
+    "No protected-unit enrollment, policy approval, legacy-counter switch or release authorization.",
+    "OpenDP contrib and clipping/composition assumptions still require review."
+  ]
+}

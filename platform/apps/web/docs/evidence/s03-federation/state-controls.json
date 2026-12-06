@@ -1,0 +1,72 @@
+[
+  {
+    "state": "training",
+    "title": "Training in progress",
+    "continue": false,
+    "retry": false,
+    "refresh": false
+  },
+  {
+    "state": "quorum",
+    "title": "Quorum failure",
+    "continue": false,
+    "retry": true,
+    "refresh": false
+  },
+  {
+    "state": "stalled",
+    "title": "Stalled round",
+    "continue": false,
+    "retry": true,
+    "refresh": false
+  },
+  {
+    "state": "partial",
+    "title": "Partial aggregate",
+    "continue": false,
+    "retry": true,
+    "refresh": false
+  },
+  {
+    "state": "aggregation_failed",
+    "title": "Aggregation failed",
+    "continue": false,
+    "retry": true,
+    "refresh": false
+  },
+  {
+    "state": "verification_failed",
+    "title": "Verification failed (illustration only)",
+    "continue": false,
+    "retry": false,
+    "refresh": false
+  },
+  {
+    "state": "completed",
+    "title": "Completed simulation",
+    "continue": false,
+    "retry": false,
+    "refresh": false
+  },
+  {
+    "state": "canceled",
+    "title": "Canceled simulation",
+    "continue": false,
+    "retry": true,
+    "refresh": false
+  },
+  {
+    "state": "disconnected",
+    "title": "Service outage example",
+    "continue": false,
+    "retry": false,
+    "refresh": true
+  },
+  {
+    "state": "stale",
+    "title": "Stale status example",
+    "continue": false,
+    "retry": false,
+    "refresh": true
+  }
+]

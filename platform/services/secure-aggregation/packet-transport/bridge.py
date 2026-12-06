@@ -32,6 +32,8 @@ import time
 # Upstream `SealedPacket` frames begin with the 8-byte magic b"FZKPKT01" and travel hex-encoded inside JSON.
 FRAME_MARKERS = (b'FZKPKT01', b'FZKPKT01'.hex().encode())
 MARKER_TAIL = max(len(m) for m in FRAME_MARKERS) - 1
+PACKET_PROFILES = {'fzkml-standin-v1': FRAME_MARKERS,
+                   'fzkml-hpke-v1': (b'"type":"packet"',)}
 
 # Which dialing roles each server role accepts. This is upstream's own call graph (fzkml-run roles.rs):
 # client -> coordinator and recipients; coordinator -> authority and recipients; operator -> authority.
@@ -101,6 +103,9 @@ def validate(config):
     need(isinstance(config, dict), 'configuration must be an object')
     role = config.get('role')
     need(role in ROLES, f'unknown role {role!r}')
+    need(type(config.get('packetProfile', 'fzkml-standin-v1')) is str
+         and config.get('packetProfile', 'fzkml-standin-v1') in PACKET_PROFILES,
+         'unsupported packet observation profile')
     for key in ('ca', 'cert', 'key', 'sockets', 'observations'):
         need(isinstance(config.get(key), str) and config[key], f'{key} must be a path')
     peers = config.get('peers', {})
@@ -180,7 +185,7 @@ class Guarded:
             self.sock.close()
 
 
-def pump(source, sink, counter, key):
+def pump(source, sink, counter, key, markers=FRAME_MARKERS):
     """Copy until EOF; count bytes and look for the frame marker across chunk boundaries."""
     tail = b''
     try:
@@ -190,9 +195,9 @@ def pump(source, sink, counter, key):
                 break
             counter[key + 'Bytes'] += len(chunk)
             window = tail + chunk
-            if any(m in window for m in FRAME_MARKERS):
+            if any(m in window for m in markers):
                 counter[key + 'FrameMarker'] = True
-            tail = window[-MARKER_TAIL:]
+            tail = window[-(max(len(m) for m in markers) - 1):]
             sink.sendall(chunk)
     except OSError:
         pass
@@ -203,13 +208,13 @@ def pump(source, sink, counter, key):
             pass
 
 
-def splice(local, remote, record, observations, forwarded=b''):
+def splice(local, remote, record, observations, forwarded=b'', markers=FRAME_MARKERS):
     counter = {'sentBytes': len(forwarded), 'receivedBytes': 0, 'sentFrameMarker': False, 'receivedFrameMarker': False}
     started = time.monotonic()
     local, remote = (Guarded(s) if isinstance(s, ssl.SSLSocket) else s for s in (local, remote))
-    back = threading.Thread(target=pump, args=(remote, local, counter, 'received'), daemon=True)
+    back = threading.Thread(target=pump, args=(remote, local, counter, 'received', markers), daemon=True)
     back.start()
-    pump(local, remote, counter, 'sent')
+    pump(local, remote, counter, 'sent', markers)
     back.join()
     for s in (local, remote):
         try:
@@ -254,7 +259,8 @@ def dial(config, name, peer, local, observations):
         local.close()
         return
     record['outcome'] = 'spliced'
-    splice(local, remote, record, observations)
+    splice(local, remote, record, observations,
+           markers=PACKET_PROFILES[config.get('packetProfile', 'fzkml-standin-v1')])
 
 
 def serve_outbound(config, name, peer, observations):
@@ -314,7 +320,8 @@ def accept(config, context, raw, address, observations):
         local.close()
         return
     record['outcome'] = 'spliced'
-    splice(tls, local, record, observations, forwarded=frame)
+    splice(tls, local, record, observations, forwarded=frame,
+           markers=PACKET_PROFILES[config.get('packetProfile', 'fzkml-standin-v1')])
 
 
 def serve_inbound(config, observations):
