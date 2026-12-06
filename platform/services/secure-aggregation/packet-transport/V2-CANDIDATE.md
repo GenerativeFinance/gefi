@@ -1,5 +1,10 @@
 # Opt-in HPKE Packet/key integration candidate — Refs #78 #79
 
+This page retains the **unpatched** upstream candidate and its failed revocation
+gate. The separately selected [credential-preflight overlay](CREDENTIAL-PREFLIGHT.md)
+corrects that native pre-delivery refusal using the same codec, relation and store.
+It does not erase the unpatched result or imply production/profile approval.
+
 This profile consumes FZKML's existing Rust HPKE codec and typed persisted keys,
 without adding a GeFi serializer or cryptography. It exercises actual participant,
 coordinator, recipient and authority processes through the existing mutually

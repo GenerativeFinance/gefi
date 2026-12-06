@@ -4,7 +4,9 @@ The historical Linux profile below pins301d56cb. The new explicit
 [HPKE candidate](V2-CANDIDATE.md) pins90c4bc94 and adds actual encrypted frames,
 typed recipient keys, cached retry and successful coordinator recovery. Its
 upstream changes are unmerged/unreviewed. Neither profile is a production
-release or a GeFi application-acceptance receipt. All historical outcomes below
+release or a GeFi application-acceptance receipt. The explicit [Rust credential-preflight overlay](CREDENTIAL-PREFLIGHT.md) fixes
+the new candidate's known-revoked-before-hello delivery gap; the unpatched failing
+profile remains available. All historical outcomes below
 remain attributed to301d56cb; they are not current claims about the candidate.
 
 Current-main handoff: [CURRENT-HANDOFF.md](../CURRENT-HANDOFF.md) distinguishes

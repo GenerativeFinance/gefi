@@ -26,7 +26,10 @@ pin does not upgrade that receipt or authorize application-round completion.
 opt-in upstream #244/#272 implementation, exact pin/build artifacts and genuine
 14-case execution plus the three-case revocation extension (two pass, one fails
 because a revoked credential is refused only after recipient Packet delivery).
-The default extended candidate gate remains red. It supersedes neither the old Linux profile nor its retained
+The unpatched default extended candidate gate remains red. A separately named
+[Rust credential-preflight overlay](packet-transport/CREDENTIAL-PREFLIGHT.md) now
+checks the same signed credential and current authority revocation store before
+Packet delivery; the original failed profile remains retained. It supersedes neither the old Linux profile nor its retained
 failures. Coordinator recovery succeeds in the candidate using cached exact
 submissions; the older301d56cb run still fails as originally observed.
 Software/key review, production enrollment and owner release composition remain
@@ -90,8 +93,9 @@ The clean aggregate itself can reveal information, and no DP is established.
 
 Concrete next deliverables:
 
-1. Reviewed upstream Packet/key protection and approved versioned integration
-   profile, preserving the accepted codec rather than adding a GeFi encoding.
+1. Review the Packet/key and explicit credential-preflight candidate profiles,
+   preserving the existing codec and unpatched failure. The native pre-hello
+   revocation correction adds no GeFi encoding or ledger.
 2. Review/promote the candidate recovery profile. Successful coordinator
    reconstruction with exact cached resubmissions is now observed at90c4bc94;
    the old301d56cb profile still fails closed. Neither is a GeFi ledger receipt.
