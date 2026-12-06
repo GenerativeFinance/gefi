@@ -99,6 +99,15 @@ bind the qualifying result, reward policy, round, authorized recipients and
 amount. A legacy score row or a successful research test cannot provide that
 approval.
 
+The legacy Cloudflare reward route now refuses a configured rail with
+`503 reward_approval_unavailable`: its score table has neither versioned
+evaluation evidence nor an independent reward approval. It creates no payout
+row and leaves the round open. Missing rails retain `payment_rail_unavailable`.
+Legacy contribution responses identify unversioned, unreviewed proxy rows as
+ineligible; caller `verified`, method or payout-approval flags cannot override
+the refusal. This is a non-durable guard, not the missing positive approval
+workflow. [The S01 handoff](./REWARD-APPROVAL-HANDOFF.md) records that boundary.
+
 The review consumer now reads the existing permissioned result, manifest and
 output receipt, checks the supplied report bytes at consumption, and validates
 `gefi.public-synthetic-contribution-review.v1`. The admitted policy names the
