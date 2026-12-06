@@ -68,14 +68,16 @@ cd platform
 GEFI_DOCUMENT_PYTHON=/absolute/path/to/python \
 TEST_DOCUMENT_DATABASE_URL=postgres://user@127.0.0.1:port/document_workflow_test \
 DOCUMENT_EVIDENCE_DIR=/absolute/path/to/evidence \
-pnpm --filter @gefi/db exec vitest run tests/document-workflow-report.test.ts \
+pnpm --filter @gefi/db exec vitest run --config vitest.document-workflow.config.ts tests/document-workflow-report.integration.ts \
   --reporter=verbose --reporter=json --outputFile=/absolute/path/to/report-tests.json
 ```
 
-No configured test database means Vitest skips the optional local suite; that is
-**not acceptance evidence**. When the database is configured, a missing Python
-executable, failed producer, changed frozen input, schema failure or failed
-assertion fails the gate. S02 owns canonical CI promotion.
+The explicit configuration fails immediately without both the test database and
+Python executable. A failed producer, changed frozen input, schema failure or
+failed assertion fails the gate. These integration files are outside the default
+unit-test pattern; no skip is used to satisfy either lane. S02 owns canonical CI
+promotion. Earlier archived runs used the prior test filename; their evidence
+remains unchanged.
 
 ### Closure decision and owner handoffs
 
