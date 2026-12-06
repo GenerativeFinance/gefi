@@ -27,7 +27,7 @@
     "platform": "macOS-26.5.2-arm64-arm-64bit",
     "wallSeconds": 0.36416891700355336
   },
-  "node": "v26.8.1",
+  "node": "v24.22.3",
   "accountant": "dp-accounting0.6.0, separate CPython3.11.14",
   "database": "task-owned PostgreSQL18.6 on127.0.0.1:57424, dedicatedgefi_transport_strict_test",
   "accountingScope": "conditional continuous Gaussian/RDP public-fixture costs only; no discrete sampler or protected-data privacy established",
@@ -41,5 +41,11 @@
     "before.json",
     "sandbox-denied-methods.txt",
     "offline-install-failed.txt"
-  ]
+  ],
+  "metadataCollectorNode": "v26.8.1",
+  "nodeRuntimeEvidence": {
+    "command": "pnpm --filter @gefi/db exec node -p process.version",
+    "execPath": "/Users/guillaumelauzier/.npm/_npx/c14248b9e8a95ad3/node_modules/node/bin/node",
+    "scope": "actual pnpm test runtime; distinct from the default-shell metadata collector"
+  }
 }
