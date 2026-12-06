@@ -1,5 +1,12 @@
 # Isolated authenticated transport component — #79
 
+Current-main follow-up: #505's [separate Packet pilot](../packet-transport/README.md)
+now runs real upstream frames under a distinct pin. It does not make the
+protected profile of this older public-artifact component available: packet
+protection remains unreviewed and the frame is an unencrypted stand-in.
+See [CURRENT-HANDOFF.md](../CURRENT-HANDOFF.md) for exact pins, owner boundaries
+and fresh public-component evidence; historical reports below are unchanged.
+
 This independently executable component exchanges **public artifact bytes**
 between separate coordinator, participant and recipient processes over actual
 mutually authenticated TLS 1.3. It fills the transport-test gap without claiming
