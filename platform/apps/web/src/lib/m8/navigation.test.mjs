@@ -15,7 +15,14 @@ test('every shared destination resolves to an existing route and anchor', () => 
     const [route, anchor] = item.href.split('#');
     const path = new URL(`../../app/(workspace)${route}/page.tsx`, import.meta.url);
     assert.ok(existsSync(path), item.href);
-    if (anchor) assert.match(readFileSync(path, 'utf8'), new RegExp(`id=["']${anchor}["']`), item.href);
+    if (anchor) {
+      const page = readFileSync(path, 'utf8');
+      // A route may compose its anchor from a rendered, directly imported component.
+      const components = [...page.matchAll(/import \{ (\w+) \} from "@\/components\/([^";]+)"/g)]
+        .filter(([, name]) => page.includes(`<${name}`))
+        .map(([, , file]) => readFileSync(new URL(`../../components/${file}.tsx`, import.meta.url), 'utf8'));
+      assert.match([page, ...components].join('\n'), new RegExp(`id=["']${anchor}["']`), item.href);
+    }
   }
 });
 test('known breadcrumb parents resolve to pages without fabricated hierarchy', () => {

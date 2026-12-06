@@ -77,7 +77,7 @@ export function participantReadiness(dataset: DatasetVersion, dropped: boolean):
   };
 }
 
-export type BlockerKind = "insufficient_quorum" | "missing_authorization" | "unsupported_verification" | "service_not_integrated";
+export type BlockerKind = "insufficient_quorum" | "missing_authorization" | "incompatible_metadata" | "unsupported_verification" | "service_not_integrated";
 
 export interface Blocker {
   kind: BlockerKind;
@@ -114,6 +114,13 @@ export function federationState({ dropped = [] as string[], proofRequired = fals
       nextOwner: "Each listed custodian",
     });
   }
+  const incompatible = participants.filter((p) => p.failing.some((reason) => conditionOf(reason) === "incompatible"));
+  if (incompatible.length) blockers.push({
+    kind: "incompatible_metadata",
+    title: `Incompatible metadata: ${incompatible.length} participant${incompatible.length === 1 ? "" : "s"}`,
+    detail: incompatible.map((p) => `${p.key}: ${p.failing.filter((reason) => conditionOf(reason) === "incompatible").join(" ")}`).join("; "),
+    nextOwner: "Listed custodians: publish corrected versions; never overwrite the bound versions",
+  });
   if (proofRequired) {
     blockers.push({
       kind: "unsupported_verification",
@@ -125,7 +132,7 @@ export function federationState({ dropped = [] as string[], proofRequired = fals
   blockers.push({
     kind: "service_not_integrated",
     title: "Start service not integrated",
-    detail: "This deployment has no federation start service. This is not an outage: there is nothing to retry until the service exists.",
+    detail: "No start adapter is connected to this page. The canonical API has federation round endpoints, but these fixture IDs are not bound to an owned model, roster or policy hash. This is not an outage; a fixture toggle cannot submit or retry a real round.",
     nextOwner: "Engineering (owner API federation rounds)",
   });
   return { participants, eligible, blockers };
