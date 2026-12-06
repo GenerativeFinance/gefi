@@ -1,4 +1,4 @@
-import { ModuleWorkbench } from "@/components/m8/module-workbench";
+import { MarketplaceDiscovery } from "@/components/m8/marketplace-discovery";
 export const metadata = {"title": "Marketplace \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -8,7 +8,7 @@ export default function MarketplacePage() {
   return (
     <Shell active="market" crumbs={["Northwind Analytics", "Marketplace"]} role="Analyst">
 <div className="ph"><div><h1>Demo model discovery</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
-<ModuleWorkbench key="marketplace" view="marketplace"/>
+<MarketplaceDiscovery/>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><h2>Marketplace</h2><p>Find templates and models by what they do and what has been shown about them. Popularity and ratings are not validation.</p></div>
 <div className="acts"><a className="btn" href="#pub">Publish a listing</a><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Set preferences (optional)</span></div>
@@ -50,7 +50,7 @@ export default function MarketplacePage() {
 
 <section className="card" aria-labelledby="h-cmp">
 <div className="ch"><h3 id="h-cmp">Compare · same task, different protocols</h3><span className="chip wa"><Icon name="warn" size={11} />Metrics not directly comparable</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th></th><th>LST-0031 · v0.5</th><th>LST-0029 · v2.1</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-label="Evaluation comparison of LST-0031 and LST-0029" style={{border: "0"}}><table className="tbl sm"><thead><tr><th></th><th>LST-0031 · v0.5</th><th>LST-0029 · v2.1</th></tr></thead><tbody>
 <tr><td className="mu">Test protocol</td><td>Out-of-time, 6 months</td><td>Random 20% holdout</td></tr>
 <tr><td className="mu">Test period</td><td>Jan–Jun 2025</td><td>2019–2023 pooled</td></tr>
 <tr><td className="mu">AUC</td><td className="mono">0.781 (0.769–0.793)</td><td className="mono">0.752 (CI not reported)</td></tr>

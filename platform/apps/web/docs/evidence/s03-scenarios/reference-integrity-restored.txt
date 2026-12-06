@@ -1,0 +1,62 @@
+Recorded synthetic reference · independent of the request draft
+
+ENG-28 holdout example e089@2025-07, generator 1.3.0, three retained paths. This screen reads a recorded output; it does not generate new paths or evaluate a changed draft. The method is a recorded seasonal AR bootstrap fit on synthetic history, with the limitations shown below.
+
+Recorded model and baseline distributions · 500 paths each
+
+Same synthetic unit e089@2025-07, USD cumulative operating net, July–December 2025; generator cashflow-generator-1.3.0. These are registered study observations, separate from the three display paths below and from a new request. Both methods use the same history, opening cash and horizon; the seasonal-naive baseline ignores stress by design. Changing method and method-derived seed is not a causal test of one assumption.
+
+Seasonal AR model
+Seasonal naive baseline
+Cumulative net · USD · common axis, not closing cash
+e089@2025-07 · 500 paths per method · p5, p50 and p95 cumulative operating net in USD
+Method	p5 USD	p50 USD	p95 USD
+seasonal_ar_bootstrap	−122,595.81 USD	−96,099.93 USD	−50,701.50 USD
+seasonal_naive_bootstrap	−99,503.69 USD	−42,536.27 USD	80,363.10 USD
+
+Median difference, model minus baseline: −53,563.66 USD. Subtracted in integer minor units before display. Synthetic realised net: −101,610.03 USD. A single held-out unit does not establish population coverage or real-world forecast accuracy.
+
+Registered comparison provenance
+Currency / horizon
+USD, two decimal minor units · 2025-07–2025-12 · monthly
+Opening cash
+235,932.16 USD
+Condition
+Stress in all six recorded months
+Recorded static runway
+unbounded under the last-observed-month burn definition; it is not the generated cash trajectory.
+Generated crossing count
+0 of 3 retained paths at or below zero. This is not a real-world risk estimate.
+0 USD
+Closing cash · USD
+July 2025
+December 2025
+Path 1 solid purple · Path 2 dashed yellow · Path 3 dotted cyan. All three retained trajectories are shown, not a population fan or calibrated interval. Historical observations are not included in this artifact.
+Recorded cumulative net p5 · six months
+−125,916.88 USD
+Recorded cumulative net p50 · six months
+−111,755.55 USD
+Recorded cumulative net p95 · six months
+−95,817.85 USD
+
+These nearest-rank quantiles use three paths; p5 and p95 are their extreme order statistics. They are not 90% coverage of actual future cash. Cumulative operating net differs from closing cash and from static opening-cash/burn runway. No distribution is attached to the deterministic model above.
+
+Synthetic-process realised comparison: cumulative operating net −101,610.03 USD; zero-cash crossing no. This is a held-out synthetic truth, not real customer history or an observed future financial outcome.
+
+Recorded path to inspect
+Path 1 · retained synthetic output
+Path 2 · retained synthetic output
+Path 3 · retained synthetic output
+Path 1 · exact USD values. Closing cash = previous closing cash + receipts − payments.
+Month	Receipts USD	Payments USD	Net USD	Closing USD
+2025-07	51,999.86 USD	66,057.82 USD	−14,057.96 USD	221,874.20 USD
+2025-08	55,373.56 USD	85,502.15 USD	−30,128.59 USD	191,745.61 USD
+2025-09	56,181.31 USD	69,223.14 USD	−13,041.83 USD	178,703.78 USD
+2025-10	48,067.13 USD	64,179.05 USD	−16,111.92 USD	162,591.86 USD
+2025-11	44,117.20 USD	62,438.62 USD	−18,321.42 USD	144,270.44 USD
+2025-12	46,573.64 USD	66,667.47 USD	−20,093.83 USD	124,176.61 USD
+Source identities, limits and scope
+Download recorded public reference
+Read exact path table
+
+Download contains the public synthetic input summary, three generated paths, synthetic-process comparison and provenance; no new draft result or private history. It retains the repository publication terms and issues no additional data-license grant. Actual private/new-generation export is unavailable.

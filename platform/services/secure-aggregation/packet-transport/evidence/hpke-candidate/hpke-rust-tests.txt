@@ -1,0 +1,14 @@
+   Compiling fzkml-core v0.1.0 (/private/tmp/gefi-s04-fzkml-90c4bc94/crates/fzkml-core)
+    Finished `release` profile [optimized] target(s) in 7.82s
+     Running unittests src/lib.rs (/private/tmp/gefi-s04-v2-packet-target/release/deps/fzkml_core-127becaa78c92138)
+
+running 6 tests
+test aggregation::tests::sealed_packet_oversized_rejected ... ok
+test aggregation::tests::sealed_packet_wrong_recipient_key_fails ... ok
+test aggregation::tests::sealed_packet_rebound_to_other_context_rejected ... ok
+test aggregation::tests::sealed_packet_opens_for_addressed_recipient ... ok
+test aggregation::tests::sealed_packet_tampered_ciphertext_rejected ... ok
+test aggregation::tests::redelivered_sealed_packet_acknowledged_once_after_recipient_restart ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 92 filtered out; finished in 0.58s
+

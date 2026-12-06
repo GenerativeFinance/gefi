@@ -1,0 +1,11 @@
+.view{min-width:0}
+.facts{display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,3fr);gap:8px 16px;margin:0}
+.facts dt{color:var(--mu)}
+.facts dd{margin:0;overflow-wrap:anywhere}
+.field{display:flex;flex-direction:column;gap:6px;max-width:100%;min-width:0}
+.field select,.field textarea{max-width:100%;white-space:normal;min-height:40px}
+.field textarea{padding:10px;border:1px solid var(--control-border,#7180ac);background:var(--bg);border-radius:var(--rc)}
+.table.table.table{min-width:760px}
+.table.table th:first-child{position:sticky;left:0;background:var(--s1);width:150px;min-width:150px;max-width:150px;white-space:normal}
+.copy{max-width:72ch}
+@media(max-width:700px){.facts{grid-template-columns:1fr;gap:4px}.facts dd{margin-bottom:10px}.field{width:100%}}

@@ -1,0 +1,31 @@
+{
+  "status": "three_same_host_builds_bit_identical",
+  "builds": {
+    "canonical-a": {
+      "binarySha256": {
+        "fzkml-run": "70a2b47b289eab0a2b570d6b983e4ecf7c602822f86c5e9f8ffc90d326bf9bce",
+        "fzkml-verify": "3be0362734aa77f7c5e6772cd37376e88efe6b474f4d727929d0777fcbe5305e"
+      },
+      "patchSha256": "1be9ca23d994070e6e203022de87bb3da86c1838797bd2ccb12a5676427df7ac",
+      "sourcePathRemap": "/fzkml/90c4bc94edbd48db827f4af1bbe33813e01f180a"
+    },
+    "canonical-b": {
+      "binarySha256": {
+        "fzkml-run": "70a2b47b289eab0a2b570d6b983e4ecf7c602822f86c5e9f8ffc90d326bf9bce",
+        "fzkml-verify": "3be0362734aa77f7c5e6772cd37376e88efe6b474f4d727929d0777fcbe5305e"
+      },
+      "patchSha256": "1be9ca23d994070e6e203022de87bb3da86c1838797bd2ccb12a5676427df7ac",
+      "sourcePathRemap": "/fzkml/90c4bc94edbd48db827f4af1bbe33813e01f180a"
+    },
+    "final": {
+      "binarySha256": {
+        "fzkml-run": "70a2b47b289eab0a2b570d6b983e4ecf7c602822f86c5e9f8ffc90d326bf9bce",
+        "fzkml-verify": "3be0362734aa77f7c5e6772cd37376e88efe6b474f4d727929d0777fcbe5305e"
+      },
+      "patchSha256": "1be9ca23d994070e6e203022de87bb3da86c1838797bd2ccb12a5676427df7ac",
+      "sourcePathRemap": "/fzkml/90c4bc94edbd48db827f4af1bbe33813e01f180a"
+    }
+  },
+  "scope": "same AppleM3Pro host/compiler/locked dependencies; not cross-platform reproducibility",
+  "initialPathAliasDifference": "retained-path-alias-build-difference.json"
+}

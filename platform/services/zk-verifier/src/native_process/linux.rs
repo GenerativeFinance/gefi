@@ -1,6 +1,7 @@
 //! Supported profile: 64-bit Linux, trusted native executable, one resident
 //! worker, zero queued jobs. RLIMIT_AS is virtual address space per process;
 //! RLIMIT_CPU is cumulative for the resident key context, not reset per job.
+use super::pipe_measurements::Counted;
 use super::*;
 use crate::genuine::{validate, NativeContext};
 use base64::{engine::general_purpose::STANDARD, Engine};
@@ -263,7 +264,7 @@ fn supervisor_loop(
             *actor = Actor::spawn(binary, limits, shared.clone(), false).ok();
         }
         let key_before = shared.key.read().unwrap().clone();
-        let (result, native_started, native_finished, pid, snapshot) =
+        let (result, native_started, native_finished, pid, snapshot, ipc) =
             if let Some(worker) = actor.as_mut() {
                 worker.native_started = false;
                 worker.native_finished = false;
@@ -274,9 +275,17 @@ fn supervisor_loop(
                     worker.native_finished,
                     worker.pid(),
                     proc_observation(worker.pid()),
+                    worker.ipc_measurement(),
                 )
             } else {
-                (Err(Fault::Backend), false, false, 0, Value::Null)
+                (
+                    Err(Fault::Backend),
+                    false,
+                    false,
+                    0,
+                    Value::Null,
+                    Value::Null,
+                )
             };
         let failed = result.is_err();
         let exit = if failed {
@@ -291,6 +300,7 @@ fn supervisor_loop(
             "nativeFinished":native_finished,"wallSeconds":started.elapsed().as_secs_f64(),
             "result":match &result{Ok(_)=>"completed",Err(Fault::Deadline)=>"deadline_exceeded",Err(_)=>"backend_unavailable"},
             "cancellation":job.control.reason(),"processObservation":snapshot,"exit":exit,
+            "ipcMeasurement":ipc,
             "lastEvent":shared.activity.lock().unwrap().clone(),
             "resourceFixture":matches_probe(&job.op)}));
         *shared.activity.lock().unwrap() = Value::Null;
@@ -322,8 +332,8 @@ fn matches_probe(op: &Operation) -> bool {
 
 struct Actor {
     child: Option<Child>,
-    input: ChildStdin,
-    output: ChildStdout,
+    input: Counted<ChildStdin>,
+    output: Counted<ChildStdout>,
     shared: Arc<Shared>,
     native_started: bool,
     native_finished: bool,
@@ -386,14 +396,14 @@ impl Actor {
         let output = child.stdout.take().ok_or(Fault::Backend)?;
         let mut worker = Self {
             child: Some(child),
-            input,
-            output,
+            input: Counted::new(input),
+            output: Counted::new(output),
             shared,
             native_started: false,
             native_finished: false,
         };
-        nonblocking(worker.input.as_raw_fd())?;
-        nonblocking(worker.output.as_raw_fd())?;
+        nonblocking(worker.input.inner.as_raw_fd())?;
+        nonblocking(worker.output.inner.as_raw_fd())?;
         let control = Control::default();
         let hello = worker.read_frame(
             Instant::now() + Duration::from_millis(limits.setup_wall_ms),
@@ -410,11 +420,17 @@ impl Actor {
             return Err(Fault::Unsupported);
         }
         *worker.shared.key.write().unwrap() = Some(hello["key"].clone());
-        worker.shared.record(json!({"event":"worker_ready","pid":worker.pid(),"limits":hello["limits"],"key":hello["key"]}));
+        worker.shared.record(json!({"event":"worker_ready","pid":worker.pid(),"limits":hello["limits"],"key":hello["key"],
+            "ipcMeasurement":worker.ipc_measurement()}));
         Ok(worker)
     }
     fn pid(&self) -> u32 {
         self.child.as_ref().map_or(0, Child::id)
+    }
+    fn ipc_measurement(&self) -> Value {
+        json!({"supervisorToWorkerBytes":self.input.observed_bytes(),"workerToSupervisorBytes":self.output.observed_bytes(),
+            "scope":"successful_parent_pipe_io_including_frame_prefixes",
+            "delivery":"worker_consumption_not_established_by_write"})
     }
     fn check(&self, end: Instant, control: &Control) -> Result<(), Fault> {
         if self.shared.stop.load(Ordering::SeqCst) {
@@ -451,9 +467,9 @@ impl Actor {
                 Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
                 Err(e) if e.kind() == io::ErrorKind::WouldBlock => {
                     let fd = if writing {
-                        self.input.as_raw_fd()
+                        self.input.inner.as_raw_fd()
                     } else {
-                        self.output.as_raw_fd()
+                        self.output.inner.as_raw_fd()
                     };
                     let mut poll = libc::pollfd {
                         fd,
@@ -489,6 +505,10 @@ impl Actor {
         end: Instant,
         control: &Control,
     ) -> Result<Value, Fault> {
+        // Setup and each operation have separate observations. Even a partial
+        // read/write before cancellation or malformed-frame rejection is kept.
+        self.input.reset();
+        self.output.reset();
         let mut frame =
             serde_json::to_vec(&json!({"id":id,"operation":op})).map_err(|_| Fault::Internal)?;
         if frame.len() > FRAME {

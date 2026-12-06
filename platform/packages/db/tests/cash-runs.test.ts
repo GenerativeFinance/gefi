@@ -881,12 +881,19 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(bytes)).toBe(run.artifact.sha256);
     expect(Buffer.byteLength(bytes)).toBe(run.artifact.bytes);
     expect(CashFlowArtifactV1.parse(JSON.parse(bytes)).input.openingCashMinor).toBe("9007199254740993");
+  });
+
+  it.runIf(restored)("reopens the exact cash replay and its linked attempt after restore", async () => {
+    const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
+    const original = await another.request(`${base}/${row.id}`, { headers });
+    expect(original.status).toBe(200);
+    const run = await original.json();
     const [replay] = await sql`select id from domain_cash_replays where idempotency_key='exact-cash'`;
+    expect(replay).toBeDefined();
     const restoredReplay = await another.request(`${base}/${row.id}/replays/${replay.id}`, { headers });
     expect(restoredReplay.status).toBe(200);
-    expect(await restoredReplay.json()).toMatchObject({ replay: { status: "passed", outputMatch: true, outputDigest: hash(bytes) },
+    expect(await restoredReplay.json()).toMatchObject({ replay: { status: "passed", outputMatch: true, outputDigest: run.artifact.sha256 },
       attempt: { parentAttemptId: run.attempt.id } });
-
   });
   /** The grounded first-shortfall explanation of one run, checked only against that run's artifact bytes. */
   async function checkExplanation(runId: string, target = app) {

@@ -1,0 +1,30 @@
+Aggregation failed
+Attempt identity
+SIM-FED-03-AGGREGATION_FAILED
+Binding
+MDL-0012 v0.5 · C-12 · SIM-AGR-FED-03 v2 · quorum 4 · 10 rounds
+Progress
+7 / 10 last-known story rounds aggregated. This is not a percentage of training, verification or evaluation.
+Current readiness
+3 of 4 available in the story
+Time · resource use · losses
+Unknown · no participant measurements
+Resulting model version
+Not created; example completion cannot publish a registry artifact
+Stage status for SIM-FED-03-AGGREGATION_FAILED; no private records or per-row metrics
+Stage	Separate status
+Local training	Contributions received in the story
+Aggregation	Rejected: incompatible configuration C-11
+Verification	Not integrated for this classifier workload
+Evaluation	Not run
+Contributions and policy coverage for this story
+
+A mismatched update cannot be combined with C-12. No accepted round-8 output exists.
+
+Next: Correct the configuration and recheck the roster in a live service. Previewing retry creates a different attempt, not a new model version.
+
+Preview same-attempt continuation
+Preview new-attempt retry
+Preview status refresh
+
+Continuation requires a paused story and quorum. Retry is limited to recoverable stories and always creates a distinct SIM attempt. Verification failures have no bypass. Status refresh is illustrative. No controls submit to a service.

@@ -1,0 +1,80 @@
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-current-queue-20261206/platform/packages/db
+
+stdout | tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rechecks revoked membership before requesting native key or proof work
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > proves and binds a real receipt, retains one pass across client reconnect, and leaves the round unaccepted
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a bad contribution signature even when the same round has a valid native numeric proof
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > separates service and broker credentials and detects altered proof bytes and claimed context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered output
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered count
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered weight
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects revoked admissions at the real broker and native verifier
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > propagates broker deadline expiry through the native HTTP verifier
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists blocked status during a real broker outage and verifies after recovery
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > blocks old receipts after a native process restart and verifies only fresh admissions on the new key
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed tenantId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed modelId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed modelVersionId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed roundId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed parent that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed rosterDigest that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed policyDigest that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed admissionContextId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a replayed request id and a substituted artifact even when its digest is rewritten
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a rogue verifying key and forged key identity metadata
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects malformed, truncated, oversized and unsupported-relation requests before native verification
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a changed roster at the service recheck without starting native verification
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker
+PostgresError: duplicate key value violates unique constraint "organizations_slug_unique"
+ ❯ ErrorResponse ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:818:30
+ ❯ handle ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:492:6
+ ❯ Socket.data ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:327:9
+ ❯ cachedError ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/query.js:170:23
+ ❯ new Query ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/query.js:36:24
+ ❯ sql ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/index.js:112:11
+ ❯ tests/genuine-verifier-live.test.ts:167:15
+    165|         db = postgres(databaseUrl);
+    166|         await migrate(drizzle(db), { migrationsFolder: fileURLToPath(n…
+    167|         await db`insert into organizations(id,name,slug) values (${org…
+       |               ^
+    168|         await db`insert into users(id,email,display_name,identity_subj…
+    169|             values (${principal.userId},${principal.email},'Native fix…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { severity_local: 'ERROR', severity: 'ERROR', code: '23505', detail: 'Key (slug)=(native-fixtures) already exists.', schema_name: 'public', table_name: 'organizations', constraint_name: 'organizations_slug_unique', file: 'nbtinsert.c', routine: '_bt_check_unique', query: 'insert into organizations(id,name,slug) values ($1,\'Native fixtures\',\'native-fixtures\')', parameters: [ '588475ca-d439-4043-8891-81c2696e3573' ], args: [ '588475ca-d439-4043-8891-81c2696e3573' ], types: [ 2950 ] }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  23 skipped (23)
+   Start at  18:20:35
+   Duration  887ms (transform 397ms, setup 0ms, import 775ms, tests 29ms, environment 0ms)
+
+undefined
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-current-queue-20261206/platform/packages/db:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run tests/genuine-verifier-live.test.ts --reporter=verbose
