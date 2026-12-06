@@ -1,7 +1,6 @@
 // Build-only reader; no model, evaluation study or experiment executes here.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import {fileURLToPath} from 'node:url';
 import { decodeScenarioRecord, decodeStudyComparison } from '../src/lib/m8/scenario-reference.ts';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const pins=JSON.parse(readFileSync(new URL('../src/lib/m8/scenario-reference-sources.json',import.meta.url)));
