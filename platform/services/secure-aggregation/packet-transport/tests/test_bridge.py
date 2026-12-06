@@ -139,7 +139,11 @@ class FirstHello(unittest.TestCase):
                 self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
 
     def test_deeply_nested_json_rejects_without_recursion_escape(self):
-        body = b'{"type":"hello","hello":' + b'[' * 2000 + b'0' + b']' * 2000 + b'}'
+        # 30000 levels exceed the JSON decoder's nesting limit on Python 3.11-3.13 (2000 does not on 3.12+)
+        # while the frame stays under FIRST_FRAME_LIMIT, so the parser path, not the size check, is exercised.
+        depth = 30000
+        body = b'{"type":"hello","hello":' + b'[' * depth + b'0' + b']' * depth + b'}'
+        self.assertLess(len(body), bridge.FIRST_FRAME_LIMIT)
         with self.assertRaisesRegex(ValueError, 'invalid-hello-json'):
             self.read(len(body).to_bytes(4, 'big') + body)
 
