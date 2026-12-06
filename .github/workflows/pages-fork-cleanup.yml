@@ -10,6 +10,7 @@ jobs:
   cleanup:
     if: github.event.pull_request.head.repo.id != github.event.repository.id
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: read

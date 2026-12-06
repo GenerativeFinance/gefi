@@ -1,0 +1,444 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-reserving-engine",
+  "experimentId": "GF-M92",
+  "issue": 204,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/reserving_intervals.py",
+    "sha256": "8bb326b7b90b76bb2bb49e520b22b1ac11a18e020c5fab9e4a0f358a8ef72938",
+    "version": "reserving-intervals-1.0.0",
+    "modelVersionId": "reserving-intervals-1_0_0",
+    "entry": "gefi_quant.reserving_intervals.reserve_interval",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      }
+    ]
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "one declared currency in exact signed int64 minor units, no FX",
+    "maturity": "12, 24 or 36 months on annual paid triangles",
+    "target": "48-month net paid runoff"
+  },
+  "horizon": {
+    "minResolvedCohorts": 12,
+    "maxResolvedCohorts": 50,
+    "targetDevelopmentMonths": 48
+  },
+  "rounding": {
+    "money": "no rounding; checked integer addition, subtraction and width",
+    "nominalOrderStatistic": "ceil((n+1)*9/10)"
+  },
+  "missingValues": {
+    "sparseInterval": "tagged unavailable with null bounds and width",
+    "completeWorkloadProof": "blocked without numerical bounds"
+  },
+  "permittedUse": [
+    "Synthetic research or separately authorized sensitivity analysis of provisional signed reserve bounds."
+  ],
+  "limitations": [
+    "Nominal 90 percent is a method parameter; the synthetic registered coverage threshold was missed in every evaluated group.",
+    "Input point reserves, source rights, observed errors and insurer provenance must be authorized and independently bound at execution."
+  ],
+  "evidence": {
+    "pointProducer": {
+      "version": "reserving-1.0.1",
+      "path": "services/quant-engine/gefi_quant/reserving.py",
+      "sha256": "23066fc5ef322a718a2d98373d42838181e75e769f8dfcfb77794f249c2670af"
+    },
+    "intervalProtocol": {
+      "path": "evaluation/protocols/gfm92-truncation-intervals-v1.json",
+      "sha256": "a5e51f667259d0d3f3d1bf4c8be71ba729f1147fa94dcfa4d4e2095ba5418197"
+    },
+    "intervalFinalReport": {
+      "status": "failed",
+      "path": "evaluation/results/gfm92-truncation-intervals/final-attempt-1.json",
+      "sha256": "31dd3bab5156053057e985f8393440eab8be505c404ff414fe167a1ea0d622ca"
+    }
+  },
+  "crossFieldValidation": [
+    "Calibration years are distinct and earlier than the target; their 48-month resolution date cannot exceed the as-of valuation.",
+    "Every calibration row shares the method and maturity. Producer validates actual dates, year relation, and int64 bounds."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "currency",
+      "minorDigits",
+      "method",
+      "maturityMonths",
+      "valuationDate",
+      "targetAccidentYear",
+      "outstandingMinor",
+      "requestedAssurance",
+      "calibration"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "method": {
+        "enum": [
+          "chain_ladder",
+          "bornhuetter_ferguson"
+        ]
+      },
+      "maturityMonths": {
+        "enum": [
+          12,
+          24,
+          36
+        ]
+      },
+      "valuationDate": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "targetAccidentYear": {
+        "type": "integer",
+        "minimum": 1900,
+        "maximum": 9996
+      },
+      "outstandingMinor": {
+        "type": "string",
+        "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "calibration": {
+        "type": "array",
+        "maxItems": 50,
+        "items": {
+          "type": "object",
+          "required": [
+            "accidentYear",
+            "maturityMonths",
+            "method",
+            "resolvedDate",
+            "signedErrorMinor"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "accidentYear": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 9996
+            },
+            "maturityMonths": {
+              "enum": [
+                12,
+                24,
+                36
+              ]
+            },
+            "method": {
+              "enum": [
+                "chain_ladder",
+                "bornhuetter_ferguson"
+              ]
+            },
+            "resolvedDate": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "signedErrorMinor": {
+              "type": "string",
+              "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "const": "GF-M92"
+          },
+          "modelVersion": {
+            "const": "reserving-intervals-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "method",
+          "maturityMonths",
+          "valuationDate",
+          "targetAccidentYear",
+          "outstandingMinor",
+          "targetDevelopmentMonths",
+          "nominalCoverage",
+          "calibrationCount",
+          "computationStatus",
+          "reason",
+          "lowerMinor",
+          "upperMinor",
+          "widthMinor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "const": "GF-M92"
+          },
+          "modelVersion": {
+            "const": "reserving-intervals-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "method": {
+            "enum": [
+              "chain_ladder",
+              "bornhuetter_ferguson"
+            ]
+          },
+          "maturityMonths": {
+            "enum": [
+              12,
+              24,
+              36
+            ]
+          },
+          "valuationDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "targetAccidentYear": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 9996
+          },
+          "outstandingMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "targetDevelopmentMonths": {
+            "const": 48
+          },
+          "nominalCoverage": {
+            "const": "0.90"
+          },
+          "calibrationCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "computationStatus": {
+            "const": "unavailable"
+          },
+          "reason": {
+            "const": "insufficient_resolved_cohorts"
+          },
+          "lowerMinor": {
+            "type": "null"
+          },
+          "upperMinor": {
+            "type": "null"
+          },
+          "widthMinor": {
+            "type": "null"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "method",
+          "maturityMonths",
+          "valuationDate",
+          "targetAccidentYear",
+          "outstandingMinor",
+          "targetDevelopmentMonths",
+          "nominalCoverage",
+          "calibrationCount",
+          "computationStatus",
+          "orderStatisticRank",
+          "lowerMinor",
+          "upperMinor",
+          "widthMinor"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {
+            "const": "GF-M92"
+          },
+          "modelVersion": {
+            "const": "reserving-intervals-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "method": {
+            "enum": [
+              "chain_ladder",
+              "bornhuetter_ferguson"
+            ]
+          },
+          "maturityMonths": {
+            "enum": [
+              12,
+              24,
+              36
+            ]
+          },
+          "valuationDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "targetAccidentYear": {
+            "type": "integer",
+            "minimum": 1900,
+            "maximum": 9996
+          },
+          "outstandingMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "targetDevelopmentMonths": {
+            "const": 48
+          },
+          "nominalCoverage": {
+            "const": "0.90"
+          },
+          "calibrationCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "orderStatisticRank": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "lowerMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "upperMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "widthMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          }
+        }
+      }
+    ]
+  }
+}
