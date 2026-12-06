@@ -9,6 +9,7 @@ from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
 from liquidity_reference import run_liquidity_reference
 from portfolio_optimiser_reference import run_portfolio_reference
+from gefi_quant.cash import NumericalError
 from gefi_quant.liquidity_stress import liquidity_stress
 from gefi_quant.portfolio_optimiser import portfolio_optimiser
 
@@ -82,3 +83,39 @@ class PortfolioAndLiquidityDeclarations(unittest.TestCase):
         amended["regulatory"]["LCR"] = {"numerator": "1", "denominator": "1"}
         with self.assertRaises(ValidationError):
             outputs.validate(amended)
+
+    def test_liquidity_runoff_sensitivity_preserves_scenario_and_truncation(self):
+        declaration = read_declaration("liquidity-stress-1.0.0")
+        inputs = Draft202012Validator(declaration["inputSchema"], format_checker=FormatChecker())
+        outputs = Draft202012Validator(declaration["outputSchema"], format_checker=FormatChecker())
+        row = next(r for r in run_liquidity_reference()["observations"] if r["id"] == "clustered")
+        base = row["input"]
+        revisions = set()
+        for multiplier, name, free, unmet in (
+            ("1", "outflow-base", "20", ("b", "40", "20", "20")),
+            ("1.5", "outflow-plus-half", "100", ("a", "120", "100", "20")),
+            ("2", "outflow-double", "100", ("a", "160", "100", "60")),
+        ):
+            scenario = {**base["scenario"], "id": name, "outflowMultiplier": multiplier}
+            supplied = {**base, "scenario": scenario}
+            with self.subTest(multiplier=multiplier):
+                inputs.validate(supplied)
+                observed = liquidity_stress(supplied)
+                outputs.validate(observed)
+                self.assertEqual(observed["scenario"], scenario)
+                revisions.add(observed["configurationSha256"])
+                self.assertEqual((observed["daysCovered"], observed["closingFreeMinor"],
+                                  observed["closingRestrictedMinor"]), (1, free, "40"))
+                self.assertEqual(observed["regulatory"], {
+                    "LCR": None, "NSFR": None, "reason": "approved_jurisdiction_rule_pack_required",
+                })
+                obligation = observed["firstUnmetObligation"]
+                self.assertEqual(observed["computationStatus"], "truncated_first_unmet_obligation")
+                self.assertEqual(obligation["date"], "2024-02-29")
+                self.assertEqual(tuple(obligation[key] for key in ("id", "requiredMinor", "availableMinor", "gapMinor")),
+                                 unmet)
+                self.assertEqual(observed["unprocessedEvents"][0]["id"], obligation["id"])
+        self.assertEqual(len(revisions), 3)
+        relief = {**base, "scenario": {**base["scenario"], "outflowMultiplier": "0.5"}}
+        with self.assertRaisesRegex(NumericalError, "STRESS_COEFFICIENT"):
+            liquidity_stress(relief)

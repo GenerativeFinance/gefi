@@ -11,4 +11,22 @@ The portfolio `two_asset` case assigns exact weights `9/13` and `4/13`. At 1,300
 
 The liquidity `leap_ladder` case covers four calendar days and finishes with 10 free and 40 restricted USD minor units. In `clustered`, the first unmet obligation on 2024-02-29 requires 40 and has 20 available in the free account. The result retains the 20-unit gap and pending events. LCR and NSFR remain unavailable until an approved jurisdiction-specific rule pack is present.
 
-Both populations are public synthetic numerical references. The primary GF-M02 and GF-M07 experiments remain `not_run`. The portfolio experiment still requires approved held-out returns and an independently specified comparison baseline. The liquidity experiment needs a permitted adverse funding population and a reviewed rule pack for regulatory ratios. The declaration digests are available for S01's authorized model-version and run binding and for S03's presentation work.
+Both populations are public synthetic numerical references. The primary GF-M02 and GF-M07 experiments remain `not_run`. The portfolio's held-out performance claim requires approved returns and an independently specified comparison baseline. An empirical liquidity study needs a permitted adverse funding population. Regulatory ratio claims require a separately reviewed rule pack. The declaration digests are available for S01's authorized model-version and run binding and for S03's presentation work.
+
+## Liquidity outflow sensitivity
+
+The bounded GF-M07 worked comparison varies only the scenario ID and outflow multiplier
+in the frozen `clustered` case. Each request has a separate configuration digest and
+the same source, effective date, currency and horizon. Amounts are USD minor units.
+
+| Supplied outflow multiplier | Fully covered calendar days | Closing free cash | First unmet obligation on 2024-02-29 |
+| --- | --- | --- | --- |
+| 1 | 1 | 20 | Second obligation. 40 required, 20 available, gap 20. |
+| 1.5 | 1 | 100 | First obligation. 120 required, 100 available, gap 20. |
+| 2 | 1 | 100 | First obligation. 160 required, 100 available, gap 60. |
+
+Every row keeps 40 restricted and both regulatory ratios unavailable. The larger shock
+can leave more cash at truncation because the producer stops before posting an indivisible
+payment it cannot fund. Show the stop and pending obligations alongside closing cash.
+The producer rejects outflow multipliers below one. The collected arithmetic,
+collateral and scenario-lineage checks support this bounded scope.
