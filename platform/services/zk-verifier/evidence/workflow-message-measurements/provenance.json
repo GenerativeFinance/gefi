@@ -1,0 +1,69 @@
+{
+  "testedSource": "8b9cc198463bc36b81b6f88fd1a96ba042e68458",
+  "binarySource": "76d858b93ece8b6f25f264e7eb997aeec093a9d6",
+  "binarySha256": "023c360a4752970df870ff18231ee323326892ffeb15f81ecc15843c814773b6",
+  "unchangedNativeSourceAndLock": "git diff76d858b9..8b9cc198 is empty for zk-verifier/src and Cargo.lock",
+  "toolchain": "rustc1.91.1 (ed61e7d7e2025-11-07), --offline --locked --release",
+  "hardware": {
+    "cpu": "Apple M3 Pro",
+    "logicalCpu": 12,
+    "ramBytes": 19327352832,
+    "os": "macOS26.5.2 arm64",
+    "source": "selective sysctl earlier in this S04 session; no hardware attestation"
+  },
+  "python": "3.11.14",
+  "calibration": {
+    "collected": 3,
+    "passed": 3,
+    "skipped": 0
+  },
+  "nativeExecutable": {
+    "cases": 10,
+    "skipped": 0,
+    "mode": "research_loopback",
+    "repetitions": 1
+  },
+  "readback": "Per-call request/response totals match whole client-edge counts. Separate broker edge counted once.",
+  "unavailable": [
+    "serialized resident-key lengths",
+    "TCP/IP/TLS overhead",
+    "child stdio bytes",
+    "per-job CPU",
+    "cost"
+  ],
+  "nonQualifyingSetup": "Supplemental defaultPython3.9 py_compile could not write its user cache; actual runtime was3.11.14 and executed every reported case.",
+  "files": {
+    "request.json": {
+      "sha256": "c12463361dea5e68a3079e69a0665420975f911c44d1b5e9ce3d254e63fa8d83",
+      "bytes": 2003
+    },
+    "report.json": {
+      "sha256": "9417823cc47280438ab6a07ec225ef635cad180ea911db9f3de203ebb31fd113",
+      "bytes": 11054
+    },
+    "service-unconfigured.stderr.txt": {
+      "sha256": "37e38e7b86c9cc9ccefa6b3e41fafe4f4d5ca5303efa4d55ea95f6d5335b6240",
+      "bytes": 46
+    },
+    "statement.json": {
+      "sha256": "2e0f94b18927a96636db0e2be45a0935e9468c2c718a89051d99ebc85655ccc4",
+      "bytes": 318
+    },
+    "service-research_loopback.stderr.txt": {
+      "sha256": "dbb83d78d7a8ecd2dfed51bde8b6e4d0fffce51826a87602dfec8c2e69b26f36",
+      "bytes": 46
+    },
+    "proof.bin": {
+      "sha256": "67acbaeed8fcf9db35cb81c530058304534b7efe3f3d906437b66a55e8c28209",
+      "bytes": 128
+    },
+    "calibration-tests.txt": {
+      "sha256": "a907c9c3539227b616443e95cc7f16d283242f217448d274d5cf5c70dd11dac6",
+      "bytes": 607
+    },
+    "admission.json": {
+      "sha256": "141f13877097b8fcf405216e03686b14841ce6ed270ccec98f4cc9562ace7855",
+      "bytes": 1587
+    }
+  }
+}

@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: readback binds actual admitted bytes, payoff, proxy and non-payment policy
+ok 1 - readback binds actual admitted bytes, payoff, proxy and non-payment policy
+  ---
+  duration_ms: 100.036042
+  type: 'test'
+  ...
+# Subtest: substituted or truncated bytes fail at receipt consumption
+ok 2 - substituted or truncated bytes fail at receipt consumption
+  ---
+  duration_ms: 6.801375
+  type: 'test'
+  ...
+# Subtest: a receipt from another attempt fails in owner evidence admission
+ok 3 - a receipt from another attempt fails in owner evidence admission
+  ---
+  duration_ms: 3.704
+  type: 'test'
+  ...
+# Subtest: same bytes and digest under a foreign tenant/project or missing permission are denied
+ok 4 - same bytes and digest under a foreign tenant/project or missing permission are denied
+  ---
+  duration_ms: 28.055
+  type: 'test'
+  ...
+# Subtest: versioned policy and selected method must match before reviewing
+ok 5 - versioned policy and selected method must match before reviewing
+  ---
+  duration_ms: 20.361916
+  type: 'test'
+  ...
+# Subtest: even admitted producer bytes cannot substitute method or undeclared cohort
+ok 6 - even admitted producer bytes cannot substitute method or undeclared cohort
+  ---
+  duration_ms: 12.671458
+  type: 'test'
+  ...
+# Subtest: source, protocol, snapshot or configuration substitutions are rejected
+ok 7 - source, protocol, snapshot or configuration substitutions are rejected
+  ---
+  duration_ms: 190.216958
+  type: 'test'
+  ...
+# Subtest: private evaluation or zero-epsilon claims never become approved review output
+ok 8 - private evaluation or zero-epsilon claims never become approved review output
+  ---
+  duration_ms: 21.707875
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 805.402125

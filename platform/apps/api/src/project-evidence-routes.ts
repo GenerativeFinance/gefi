@@ -35,7 +35,14 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
       return await currentCashManifestPolicy(state, actor, manifest) &&
         matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date());
     },
-    readPermittedArtifact: (scope, reference, limitBytes) => repository.transaction(scope.tenantId, async state => {
+    readPermittedArtifact: (scope, reference, limitBytes, receiptId) => repository.transaction(scope.tenantId, async state => {
+      const report = receiptId && state.runOutputArtifacts.find(row =>
+        row.id === scopedDomainId(scope.projectId, receiptId) && row.projectId === scope.projectId && row.organizationId === scope.tenantId);
+      if (report) {
+        if (report.artifactId !== reference.id || Buffer.byteLength(report.content) !== reference.bytes ||
+          reference.bytes > limitBytes) throw new Error("artifact_digest_or_size_mismatch");
+        return Buffer.from(report.content);
+      }
       const artifact = state.artifacts.find(item => item.id === reference.id && item.organizationId === scope.tenantId);
       if (!artifact) throw new Error("artifact_bytes_unavailable");
       if (artifact.sha256 !== reference.sha256 || artifact.mediaType !== reference.mediaType ||
