@@ -74,8 +74,13 @@ The local production landing page's actual **Demo workspace** link reached `/hom
 ```sh
 CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
 WEB_TEST_URL=http://127.0.0.1:3237 \
-WEB_TEST_EVIDENCE=platform/apps/web/docs/evidence/s03-learning/offline-authorized \
+WEB_TEST_EVIDENCE='/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-ui-learning/platform/apps/web/docs/evidence/s03-learning/offline-authorized' \
 node scripts/learning-offline-browser-check.mjs
 ```
 
-The command ran from `platform/apps/web` with an absolute evidence output path (the shortened path above names the resulting repository location). Actual output: `{"cases":3,"widths":[1440,1024,390],"pageErrors":0}`. Browser contexts route only loopback requests, block owner-API paths and have no personal profile or credentials. This is a documentation UI test, not an owner-API or identity test.
+The command ran from `platform/apps/web` using Node24.22.3 and the absolute evidence output path shown above. Actual output: `{"cases":3,"widths":[1440,1024,390],"pageErrors":0}`. Browser contexts route only loopback requests, block owner-API paths and have no personal profile or credentials. This is a documentation UI test, not an owner-API or identity test.
+
+
+## Current-main integration and repeated offline result
+
+Current main `f33630fa06456e24970c66b054db2fc88f0b2188` integrated cleanly as **`092dac73a61c75b7a48e731df72fddef9ed99099`**; no Learning library/event/community/content file changed in that merge. The integrated candidate passed **73/73 web tests** and the production lint/type/build checks. The user-authorized isolated offline script then repeated all three widths successfully on that exact source. The script now blocks **all `/api/` paths**, a stronger safeguard than its original owner-control-path guard; no API request was attempted. The refreshed screenshots/JSON and command output are in `offline-authorized/`; full integration command logs are adjacent. No browser profile, credential, global network setting or owner API was used.

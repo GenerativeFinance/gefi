@@ -17,8 +17,8 @@ try {
       const blockedRequests = [];
       await context.route("**/*", route => {
         const url = new URL(route.request().url());
-        if (!["127.0.0.1", "localhost"].includes(url.hostname) || url.pathname.startsWith("/api/control/")) {
-          blockedRequests.push({ url: url.origin + url.pathname, ownerApi: url.pathname.startsWith("/api/control/") });
+        if (!["127.0.0.1", "localhost"].includes(url.hostname) || url.pathname.startsWith("/api/")) {
+          blockedRequests.push({ url: url.origin + url.pathname, ownerApi: url.pathname.startsWith("/api/") });
           return route.abort("blockedbyclient");
         }
         return route.continue();
