@@ -298,6 +298,10 @@ def python_tests():
         # collected by any required job. The two groups above keep their own counts and are excluded here.
         ("python-quant-engine-tests", ROOT / "services/quant-engine/tests", "test_*.py", (ROOT / "services/quant-engine",),
          ("test_m6[1-8]_*.py", "test_m4[2-5]_*.py")),
+        # GF-M19 liquidation and GF-M20 real options: version declarations held to their producers, reconciliation and
+        # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
+        # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.
+        ("python-valuation-model-tests", ROOT / "services/quant-engine/declaration-tests", "test_m[12][90]_*_declaration.py", (ROOT / "services/quant-engine",)),
     )
     checks = []
     for name, folder, pattern, *extra in groups:

@@ -1,6 +1,6 @@
 import copy
 import unittest
-from gefi_quant.commodity_flows import estimate_flows, evaluate_flows
+from gefi_quant.commodity_flows import estimate_flows, estimate_flows_v1_1, evaluate_flows
 from gefi_quant.cash import NumericalError
 
 
@@ -55,6 +55,36 @@ class CommodityFlowTests(unittest.TestCase):
         c = config(); c['asOf'] = '2024-03-20T00:00:00Z'; r = estimate_flows(c)
         self.assertEqual(cell(r, '2024-W08')['estimate'], '2993760.000000000000')  # 272000*7.33 + 1e6
         self.assertEqual(r['counts']['supersededRevisions'], 1)
+
+    def test_new_version_excludes_provisional_arrival_until_confirmed(self):
+        c = config()
+        c['observations'] = [
+            obs('planned', 'V1', 'ais', 200, received='2024-02-19T00:00:00Z'),
+            obs('confirmed', 'V1', 'ais', 150, received='2024-03-01T00:00:00Z', revision='planned'),
+        ]
+        c['asOf'] = '2024-02-27T00:00:00Z'
+        legacy = estimate_flows(c)
+        self.assertEqual(legacy['modelVersion'], 'commodity-flows-1.0.0')
+        self.assertEqual(cell(legacy, '2024-W08')['observedQuantity'], '200.000000000000')
+        revised = estimate_flows_v1_1(c)
+        self.assertEqual(revised['modelVersion'], 'commodity-flows-1.1.0')
+        self.assertEqual(revised['counts']['provisionalArrival'], 1)
+        self.assertEqual(cell(revised, '2024-W08')['observedQuantity'], '0.000000000000')
+        c['asOf'] = '2024-03-01T00:00:00Z'
+        revised = estimate_flows_v1_1(c)
+        self.assertEqual(cell(revised, '2024-W08')['observedQuantity'], '150.000000000000')
+        self.assertEqual(revised['voyages'][0]['voyageId'], 'confirmed')
+
+    def test_new_version_missing_coverage_is_unavailable_even_at_zero_floor(self):
+        c = config()
+        c['coverage'] = []
+        c['minCoverage'] = '0'
+        revised = estimate_flows_v1_1(c)
+        self.assertEqual(revised['priceImpact']['status'], 'unavailable')
+        w8 = cell(revised, '2024-W08')
+        self.assertEqual(w8['observedQuantity'], '2979100.000000000000')
+        self.assertEqual((w8['coverage'], w8['coverageFlag'], w8['estimate'], w8['interval']),
+                         (None, 'coverage_unavailable', None, None))
 
     def test_definitional_unit_conversion(self):
         c = config(); c['observations'] = [obs('m', 'V9', 'ais', '158.987294928', 'm3')]

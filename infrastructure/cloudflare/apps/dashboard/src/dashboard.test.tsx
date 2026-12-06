@@ -216,6 +216,22 @@ describe("FederationStatus", () => {
   });
 });
 
+describe("Reference privacy counters", () => {
+  it.each([
+    ["budget", () => import("./pages/DataProvider/Budget.js")],
+    ["portal", () => import("./pages/DataProvider/Portal.js")],
+    ["datasets", () => import("./pages/DataProvider/Datasets.js")],
+    ["rounds", () => import("./pages/DataProvider/Rounds.js")],
+    ["federation", () => import("./pages/FederationStatus/index.js")],
+  ] as const)("labels %s counters without claiming a mechanism or privacy reset", async (_name, load) => {
+    const { default: Page } = await load();
+    const { container } = await renderWithProviders(<Page />);
+    expect(await screen.findByText(/Differential privacy is unavailable/)).toBeTruthy();
+    expect(screen.getByText(/not measured privacy expenditure/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/stronger privacy guarantee|Each federated round adds Gaussian noise|next (privacy )?accounting period|increase ε limit/);
+  });
+});
+
 describe("ComponentShowcase", () => {
   it("renders the component showcase page", async () => {
     const { default: ComponentShowcase } = await import("./pages/Components/index.js");

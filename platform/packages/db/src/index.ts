@@ -48,6 +48,8 @@ export type MemoryCalculation = {
   version: number;
   engine: string;
   metrics: Record<string, number>;
+  /** Additive presentation data on in-memory demo results. */
+  runway?: unknown;
   series: unknown;
   warnings: string[];
   artifactUri: string | null;

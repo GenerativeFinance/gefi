@@ -32,6 +32,8 @@ export const STATUS_TEXT: Record<string, string> = {
   not_evaluated: "Not evaluated",
 };
 
+export const REFERENCE_BUDGET_NOTICE = "Differential privacy is unavailable. These illustrative counters are not measured privacy expenditure and establish no privacy guarantee. A new accounting period does not erase exposure.";
+
 /** A node-reported attestation kind is shown as an unverified claim. */
 export function attestationClaim(kind: string): string {
   return kind === "stub" || kind === "" ? "none claimed" : `${kind} claimed · unverified`;
