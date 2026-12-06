@@ -1,0 +1,78 @@
+{
+  "collected": 14,
+  "passed": 1,
+  "failed": 0,
+  "notSelected": 13,
+  "cases": [
+    {
+      "name": "durable verifier-v2 admission and numeric scope authenticates the private broker independently from user/participant credentials",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope persists exact public bytes and a numeric-only receipt without completing an application round",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope rejects a rebound verifier response rather than trusting a success flag",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope keeps a fresh proof rejection distinct from an earlier passing receipt",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope classifies a non-2xx verifier error for a different request as a context mismatch",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope does not issue an admission when the resident key changes during proof preparation",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope blocks previous evidence after active key context loss, including a retained prior numeric receipt",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope rechecks active native key after verification and preserves the distinct observed outcome",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope retains the numeric observation when the application context changes before commit",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope invalidates broker context after project/policy or enrolled-key change",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope retains revocation and expiry across repository reconnect",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope denies cross-tenant users and unconfigured/missing private transport",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "durable verifier-v2 admission and numeric scope rejects oversized response bodies and protects immutable admission/result records",
+      "status": "skipped",
+      "durationMs": null
+    },
+    {
+      "name": "restored numeric verification metadata retains public proof bytes, immutable admissions, revocations and distinct blocked/observed outcomes",
+      "status": "passed",
+      "durationMs": 329.1918330000003
+    }
+  ]
+}

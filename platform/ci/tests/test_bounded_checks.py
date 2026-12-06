@@ -1,5 +1,6 @@
 """The bounded-check wrapper tells a run that executed its cases from one that ran nothing or skipped them."""
 import json
+import re
 import sys
 import tempfile
 import unittest
@@ -61,6 +62,18 @@ class BoundedChecks(unittest.TestCase):
                 self.assertEqual(bc.judge(bc.vitest_counts(path, suite), 1), expected, statuses)
             path.write_text(json.dumps({"testResults": []}))
             self.assertIsNone(bc.vitest_counts(path, suite))
+
+    def test_native_observation_inventory_matches_its_suite(self):
+        part = bc.CHECKS["native-observations"]["parts"]["postgres-native-observations"]
+        source = (bc.ROOT / "packages/db" / part["suite"]).read_text(encoding="utf-8")
+        # The suite declares each case directly (no generated cases), so the declaration must equal its `it(` count.
+        self.assertEqual(len(re.findall(r"^\s*it(?:\.\w+)?\(", source, re.M)), part["expected"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "report.json"
+            for passed, verdict in ((part["expected"], "passed"), (part["expected"] - 1, "incomplete")):
+                path.write_text(json.dumps({"testResults": [{"name": f"/x/{part['suite']}",
+                                                              "assertionResults": [{"status": "passed"}] * passed}]}))
+                self.assertEqual(bc.judge(bc.vitest_counts(path, part["suite"]), part["expected"]), verdict, passed)
 
     def test_expected_sizes_are_declared_for_each_part(self):
         for check in bc.CHECKS.values():

@@ -1,0 +1,133 @@
+{
+  "sourceRevision": "3215826d7044fa310035c7e1904469cbe9ec4d78",
+  "ownerRevision": "90d8e4a20ba614fc294f1ba47597d93a6ecace53",
+  "status": "passed",
+  "cases": [
+    "actual_randomized_artifact_staged_and_digest_checked",
+    "two_concurrent_identical_reservations_share_one_identity",
+    "new_randomized_bytes_cannot_reuse_release_identity",
+    "two_possible_disclosure_racers_charge_once",
+    "failure_after_disclosure_does_not_refund",
+    "new_repository_retry_preserves_receipt_and_expenditure"
+  ],
+  "skipped": 0,
+  "accountant": {
+    "protected_scope_id": "8371dff8-a6e8-4d2d-b2fd-f872b1a86d03",
+    "epsilon": 2.2141091678455336,
+    "delta": 0.00001,
+    "orders": [
+      1.25,
+      1.5,
+      1.75,
+      2,
+      3,
+      4,
+      8,
+      16,
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "rdp": [
+      0.15625,
+      0.1875,
+      0.21875,
+      0.25,
+      0.375,
+      0.5,
+      1,
+      2,
+      4,
+      8,
+      16,
+      32,
+      64
+    ],
+    "optimal_order": 8,
+    "exposure_count": 1,
+    "duplicate_deliveries": 0,
+    "accountant": "dp-accounting/0.6.0:RdpAccountant",
+    "assurance": "conditional_accounting_only"
+  },
+  "releaseId": "df819913-89e0-48d7-8b7e-dffbba9486d5",
+  "scopeId": "8371dff8-a6e8-4d2d-b2fd-f872b1a86d03",
+  "modelId": "096f5018-1352-416e-aacd-eef1a6e0ee68",
+  "roundId": "2dbe0879-4ab4-4638-bb1b-a544ba6f3aae",
+  "operationKey": "mechanism-public-release",
+  "releaseState": "disclosed",
+  "artifactSha256": "35ac639b7dd26a95c3da53cb6e204821cd3a859c438adb4c5d444662c6dfa223",
+  "events": [
+    "release.reserved",
+    "disclosure.possible",
+    "disclosure.confirmed"
+  ],
+  "parallelReservations": 2,
+  "parallelPossibleTransitions": 2,
+  "accountantObservations": [
+    {
+      "wallMs": 3330.878917,
+      "status": "passed"
+    },
+    {
+      "wallMs": 3869.4527080000007,
+      "status": "passed"
+    },
+    {
+      "wallMs": 2608.720165999999,
+      "status": "passed"
+    },
+    {
+      "wallMs": 2697.0472090000003,
+      "status": "passed"
+    },
+    {
+      "wallMs": 1306.4438750000008,
+      "status": "passed"
+    },
+    {
+      "wallMs": 837.1061250000002,
+      "status": "passed"
+    },
+    {
+      "wallMs": 761.6900409999998,
+      "status": "passed"
+    },
+    {
+      "wallMs": 646.162875,
+      "status": "passed"
+    }
+  ],
+  "mechanism": {
+    "version": "gefi.central-discrete-gaussian.zero-out.v1",
+    "backend": "opendp/0.16.0:make_gaussian<i64,L2Distance<f64>>",
+    "policy": {
+      "clip_norm": 1,
+      "noise_multiplier": 2,
+      "dimensions": 2,
+      "roster_size": 3,
+      "query": "mean",
+      "profile": "gefi.central-gaussian.zero-out.v1",
+      "adjacency": "zero_out_one_participant_slot",
+      "sampling_rate": 1
+    },
+    "clippingRadiusUnits": 65536,
+    "noiseScaleUnits": 131072.00000000003,
+    "rhoUpperBound": 0.12499999999999996,
+    "clipExecuted": true,
+    "samplerExecuted": true,
+    "backendFeature": "contrib_explicit_review_required",
+    "accountingProjection": "requires_owner_approval_zcdp_dominates_gaussian_rdp",
+    "scope": "trusted_curator_component_only",
+    "productionRelease": "blocked_sampler_unavailable",
+    "productionBlockReason": "component_review_and_protected_scope_approval_required"
+  },
+  "scope": "public synthetic trusted-curator component plus actual PostgreSQL conditional ledger; fixture-approved accounting projection only",
+  "productionRelease": "blocked_sampler_unavailable",
+  "limitations": [
+    "No enrolled protected data or production sampler approval.",
+    "No legacy-round counter replacement or application acceptance.",
+    "contrib opt-in remains explicit; a library privacy map is not deployment approval."
+  ]
+}
