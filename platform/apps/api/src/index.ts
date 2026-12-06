@@ -1,16 +1,18 @@
+import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.js";
 import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
 import type { AdmissionBundleOptions } from "./admission-bundle-adoption.js";
+import type { ValuationProducers } from "./valuation-producer.js";
 import {registerBillingRoutes,type BillingOptions} from "./billing.js";
 import {registerGovernanceRoutes,type GovernanceAdapter} from "./governance.js";
 import { acceptanceCoordinator, type AcceptanceOptions } from "./acceptance.js";
 import { registerToolRoutes } from "./tool-routes.js";
 import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
-import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isEvidenceAdoptionRoute, isJobObservationRoute, isProjectEvidenceRoute, type ApiSecurity, type Principal } from "./authorization.js";
+import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isEvidenceAdoptionRoute, isJobObservationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono, type Context } from "hono";
 import { Id } from "@gefi/schemas/domain/common";
 import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
@@ -56,6 +58,8 @@ export function createApp(
   checkReadiness?: () => Promise<Readiness>,
   cash?: CashRunOptions,
   bundles?: AdmissionBundleOptions,
+  grounded?: GroundedOptions,
+  valuations?: ValuationProducers,
 ) {
   const repository = "transaction" in source ? source : memoryRepository(source);
   tenantId = tenantId?.toLowerCase() ?? null;
@@ -109,7 +113,7 @@ export function createApp(
         if (principal) authorizeRoute(principal, c.req.method, c.req.path);
         c.set("store", store);
         c.set("tenantId", tenantId);
-        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
+        if(managedAcceptance||isCashRoute(c.req.method,c.req.path)||isCashReviewRoute(c.req.method,c.req.path)||isModelActivationRoute(c.req.method,c.req.path)||isEvidenceAdoptionRoute(c.req.method,c.req.path)||isJobObservationRoute(c.req.method,c.req.path)||isProjectEvidenceRoute(c.req.method,c.req.path)||isValuationRunRoute(c.req.method,c.req.path)||c.req.path.startsWith("/v1/generative/")||c.req.path.startsWith("/v1/governance/")||c.req.path.startsWith("/v1/billing/")||c.req.path==="/v1/entitlements"){delegated=true;return;}
         await next();
         // Hono converts thrown handler errors to responses. Propagate them to roll back.
         if (c.error) throw c.error;
@@ -237,7 +241,7 @@ export function createApp(
 
   // --- Calculations (Track A) ---
   app.post("/v1/models/:modelId/calculations", async (c) => {
-    if (!demo) return c.json({ error: "exact_cash_context_required" }, 409);
+    if (!demo || repository.kind !== "memory") return c.json({ error: "exact_cash_context_required" }, 409);
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     const raw = await c.req.json().catch(() => null);
@@ -264,6 +268,7 @@ export function createApp(
       version: result.version,
       engine: result.engine,
       metrics: result.metrics,
+      runway: result.runway,
       series: result.series ?? null,
       warnings: result.warnings,
       artifactUri: null,
@@ -296,9 +301,10 @@ export function createApp(
   // --- AI tools ---
   app.use("/v1/ai/*", bodyLimit({maxSize:256*1024,onError:(c)=>c.json({error:"tool_payload_too_large"},413)}));
   registerBillingRoutes(app,repository,tenantId,billing);
+  registerGroundedRoutes(app,repository,tenantId,grounded);
   registerGovernanceRoutes(app,repository,tenantId,governance);
   registerCashRoutes(app, repository, tenantId, cash);
-  registerProjectModelRoutes(app, repository, cash, bundles);
+  registerProjectModelRoutes(app, repository, cash, bundles, valuations);
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);
   registerProjectEvidenceRoutes(app, repository);

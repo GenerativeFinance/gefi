@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../../../apps/api/src/index.js";
 import type { CashProducer } from "../../../apps/api/src/cash-producer.js";
 import type { CashRunOptions } from "../../../apps/api/src/cash-runs.js";
@@ -154,7 +154,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       (${org},${project},${reviewerTwo},ARRAY['runs:read','evidence:read','models:read','results:review']),
       (${org},${project},${readOnly},ARRAY['runs:read','evidence:read','models:read'])`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
-      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
+      values (${org},${project},${user},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write','replay:read','replay:run']),
         (${org},'limited',${user},ARRAY['runs:read'])`;
     await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
       values (${org},${project},${user},'fixture')`;
@@ -393,6 +393,32 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     const bytes = await (await another.request(body.artifact.uri, { headers })).json();
     expect(bytes.result.staticRunway).toEqual({ status: "unbounded", unit: "months", numerator: null, denominator: null });
   }, 30_000);
+
+  it.runIf(!restored)("opens the cash workspace for a scoped reviewer and preserves support and write boundaries", async () => {
+    const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
+    const reviewer = as("reviewerone");
+    const projects = "/v1/financial/cash-projects";
+    const runUrl = `${base}/${row.id}`;
+    const list = await app.request(projects, { headers: reviewer });
+    expect(list.status).toBe(200);
+    expect(await list.json()).toEqual({ projectIds: [project] });
+    const paths = [`${projects}/${project}/contexts`, `${base}?projectId=${project}`, runUrl,
+      `${runUrl}/artifact`, `/v1/projects/${project}/model-registry`];
+    for (const path of paths) expect((await app.request(path, { headers: reviewer })).status, path).toBe(200);
+    expect((await app.request(`${projects}/limited/contexts`, { headers: reviewer })).status).toBe(403);
+    expect((await app.request(base, { method: "POST", headers: reviewer, body: JSON.stringify(input) })).status).toBe(403);
+
+    await sql`update domain_project_grants set expires_at=now() where user_id=${reviewerOne}`;
+    try {
+      expect(await (await app.request(projects, { headers: reviewer })).json()).toEqual({ projectIds: [] });
+      expect((await app.request(runUrl, { headers: reviewer })).status).toBe(403);
+    } finally { await sql`update domain_project_grants set expires_at=null where user_id=${reviewerOne}`; }
+
+    await sql`update memberships set role='support' where organization_id=${org} and user_id=${reviewerOne}`;
+    try {
+      for (const path of [projects, ...paths]) expect((await app.request(path, { headers: reviewer })).status, path).toBe(403);
+    } finally { await sql`update memberships set role='reviewer' where organization_id=${org} and user_id=${reviewerOne}`; }
+  });
 
   it.runIf(!restored)("reviews one exact cash result and exports only the approved bytes", async () => {
     const [row] = await sql`select id, receipt_id, attempt_id, result_id from domain_cash_runs where idempotency_key='durable-main'`;
@@ -737,6 +763,113 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(await exported.text())).toBe(review.artifact_sha256);
   });
 
+  it.runIf(!restored)("replays actual exact and approximate cash with fenced durable outcomes", async () => {
+    const [source] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
+    const original = await (await app.request(`${base}/${source.id}`, { headers })).json();
+    const url = `${base}/${source.id}/replays`;
+    const rerun = (key: string, mode: string, target = app) => target.request(url, {
+      method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify({ mode }),
+    });
+    const historical = await app.request(`${base}/${source.id}/historical`, { headers });
+    expect(historical.status).toBe(200);
+    expect(await historical.json()).toMatchObject({ mode: "retrieve_evidence", executed: false,
+      artifactDigestVerified: true, output: original.receipt });
+    expect((await sql`select id from domain_cash_replays`).length).toBe(0);
+
+    const duplicate = await Promise.all([rerun("exact-cash", "exact_replay"), rerun("exact-cash", "exact_replay", another)]);
+    expect(duplicate.map(result => result.status).sort()).toEqual([200, 202]);
+    const [left, right] = await Promise.all(duplicate.map(result => result.json()));
+    expect(left.replay.requestAttemptId).toBe(right.replay.requestAttemptId);
+    const savedUrl = `${url}/${left.replay.requestAttemptId}`;
+    const saved = await (await another.request(savedUrl, { headers })).json();
+    expect(saved).toMatchObject({ replay: { mode: "exact_replay", status: "passed", inputMatch: true, outputMatch: true,
+      outputDigest: original.receipt.artifact.sha256 }, attempt: { parentAttemptId: original.attempt.id },
+      output: { artifact: { sha256: original.receipt.artifact.sha256 } } });
+    const replayBytes = await another.request(`/v1/projects/${project}/receipts/${saved.output.id}/artifact`, { headers });
+    expect(replayBytes.status).toBe(200);
+    expect(hash(await replayBytes.text())).toBe(original.receipt.artifact.sha256);
+    expect((await another.request(`/v1/projects/${project}/receipts/${saved.output.id}/artifact`, { headers: as("readonly") })).status).toBe(403);
+    expect((await rerun("exact-cash", "approximate_rerun")).status).toBe(409);
+    expect((await sql`select id from domain_cash_replays where idempotency_key='exact-cash'`).length).toBe(1);
+
+    const approximate = await rerun("approx-cash", "approximate_rerun");
+    expect(approximate.status).toBe(200);
+    expect(await approximate.json()).toMatchObject({ replay: { status: "inconclusive", outputMatch: null,
+      reason: "new_attempt_no_exact_reproduction_claim" }, attempt: { parentAttemptId: original.attempt.id },
+      output: { id: expect.any(String) } });
+    const unavailable = open(first, { ...options, producer: { ...producer, engineDigest: "d".repeat(64) } });
+    const missing = await rerun("missing-engine", "exact_replay", unavailable);
+    expect(missing.status).toBe(503);
+    expect(await missing.json()).toMatchObject({ replay: { status: "blocked", outputMatch: null,
+      reason: "exact_engine_environment_or_determinism_unavailable" }, attempt: { parentAttemptId: original.attempt.id }, output: null });
+
+    const changed = open(first, { ...options, producer: { ...producer, async produce(...args) {
+      const actual = await producer.produce(...args);
+      if ("reason" in actual) return actual;
+      const artifact = CashFlowArtifactV1.parse(actual.artifact);
+      return { ...actual, artifact: { ...artifact, result: { ...artifact.result, currentNetBurnMinor: "4" } } };
+    } } });
+    const mismatch = await rerun("changed-output", "exact_replay", changed);
+    expect(mismatch.status).toBe(422);
+    expect(await mismatch.json()).toMatchObject({ replay: { status: "failed", reason: "output_digest_mismatch", outputMatch: false },
+      output: null });
+
+    let resume!: () => void;
+    let started!: () => void;
+    const held = new Promise<void>(resolve => { resume = resolve; });
+    const dispatched = new Promise<void>(resolve => { started = resolve; });
+    const interrupted = open(first, { ...options, producer: { ...producer, async produce(...args) {
+      started();
+      await held;
+      return producer.produce(...args);
+    } } });
+    const unfinished = rerun("lost-cash", "exact_replay", interrupted);
+    const reopened = postgresRepository(process.env.TEST_CASH_DATABASE_URL!);
+    try {
+      await dispatched;
+      const [pending] = await sql`select id, created_at from domain_cash_replays where idempotency_key='lost-cash'`;
+      const clock = vi.spyOn(Date, "now").mockReturnValue(new Date(pending.created_at).getTime() + 31_000);
+      try {
+        const recovery = await open(reopened, options).request(`${url}/${pending.id}`, { headers });
+        expect(await recovery.json()).toMatchObject({ replay: { status: "failed", reason: "execution_outcome_unavailable" }, output: null });
+      } finally {
+        clock.mockRestore();
+      }
+    } finally {
+      resume();
+      await reopened.close();
+    }
+    expect((await unfinished).status).toBe(422);
+    expect((await sql`select output_receipt_id from domain_cash_replays where idempotency_key='lost-cash'`)[0].output_receipt_id).toBeNull();
+
+    const [originalPolicy] = await sql`select id from domain_cash_policies where project_id=${project} and
+      model_id=${original.input.modelId} and scenario_id=${original.input.scenarioId} and model_version=${original.input.modelVersion}`;
+    const revoker = open(first, { ...options, producer: { ...producer, async produce(...args) {
+      const actual = await producer.produce(...args);
+      await sql`update domain_cash_policies set revoked_at=now() where id=${originalPolicy.id}`;
+      return actual;
+    } } });
+    try {
+      expect((await rerun("policy-lost", "exact_replay", revoker)).status).toBe(403);
+      expect((await another.request(savedUrl, { headers })).status).toBe(403);
+      const [blocked] = await sql`select result,output_receipt_id from domain_cash_replays where idempotency_key='policy-lost'`;
+      expect(blocked).toMatchObject({ result: { status: "blocked", reason: "rerun_policy_denied" }, output_receipt_id: null });
+      const counts = () => sql`select (select count(*) from domain_cash_replays) as replays,
+        (select count(*) from domain_run_attempts) as attempts, (select count(*) from domain_run_outputs) as receipts`;
+      const beforeDenial = await counts();
+      const produce = vi.fn(producer.produce);
+      const guarded = open(first, { ...options, producer: { ...producer, produce } });
+      expect((await guarded.request(`${base}/${source.id}/historical`, { headers })).status).toBe(403);
+      expect((await rerun("already-revoked", "exact_replay", guarded)).status).toBe(403);
+      expect((await rerun("already-revoked-approximate", "approximate_rerun", guarded)).status).toBe(403);
+      expect(produce).not.toHaveBeenCalled();
+      expect(await counts()).toEqual(beforeDenial);
+    } finally {
+      await sql`update domain_cash_policies set revoked_at=null where id=${originalPolicy.id}`;
+    }
+    await expect(sql`update domain_cash_replays set result='{}' where idempotency_key='exact-cash'`).rejects.toMatchObject({ code: "23514" });
+  }, 30_000);
+
   it.runIf(restored)("returns identical bytes from the restored database with a new API instance", async () => {
     const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
     const result = await another.request(`${base}/${row.id}`, { headers });
@@ -748,6 +881,19 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(bytes)).toBe(run.artifact.sha256);
     expect(Buffer.byteLength(bytes)).toBe(run.artifact.bytes);
     expect(CashFlowArtifactV1.parse(JSON.parse(bytes)).input.openingCashMinor).toBe("9007199254740993");
+  });
+
+  it.runIf(restored)("reopens the exact cash replay and its linked attempt after restore", async () => {
+    const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
+    const original = await another.request(`${base}/${row.id}`, { headers });
+    expect(original.status).toBe(200);
+    const run = await original.json();
+    const [replay] = await sql`select id from domain_cash_replays where idempotency_key='exact-cash'`;
+    expect(replay).toBeDefined();
+    const restoredReplay = await another.request(`${base}/${row.id}/replays/${replay.id}`, { headers });
+    expect(restoredReplay.status).toBe(200);
+    expect(await restoredReplay.json()).toMatchObject({ replay: { status: "passed", outputMatch: true, outputDigest: run.artifact.sha256 },
+      attempt: { parentAttemptId: run.attempt.id } });
   });
   /** The grounded first-shortfall explanation of one run, checked only against that run's artifact bytes. */
   async function checkExplanation(runId: string, target = app) {
@@ -1057,6 +1203,20 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     const again = await adopt(gfm38.authorized);
     expect(again.status).toBe(200);
     expect(await again.json()).toEqual({ ...adopted, status: "already_adopted" });
+    const download = `/v1/projects/${gfm38.authorized}/receipts/${bundle.receipt.id}/artifact`;
+    const reader = createApp(second, org, security);
+    const reportResponse = await reader.request(download, { headers });
+    expect(reportResponse.status).toBe(200);
+    expect(reportResponse.headers.get("x-content-sha256")).toBe(bundle.report.sha256);
+    expect(Buffer.from(await reportResponse.arrayBuffer())).toEqual(Buffer.from(bundle.report.content, "utf8"));
+    expect((await reader.request(download, { headers: as("readonly") })).status).toBe(404);
+    const [stored] = await sql`select id, content from domain_run_output_artifacts where project_id=${gfm38.authorized}`;
+    expect(stored).toEqual({ id: `${gfm38.authorized}:${bundle.receipt.id}`, content: bundle.report.content });
+    await expect(sql`update domain_run_output_artifacts set content='substituted' where id=${stored.id}`)
+      .rejects.toMatchObject({ code: "23514" });
+    await expect(sql`insert into domain_run_output_artifacts (id, organization_id, project_id, artifact_id, content, created_at)
+      values (${stored.id}, ${org}, ${gfm38.authorized}, ${bundle.receipt.artifact.id}, 'forged bytes', now())`)
+      .rejects.toMatchObject({ code: "23514" });
     await registry.append({ tenantId: org, projectId: gfm38.authorized }, versionBody(adopted));
     // An adopted result authorizes nothing: the capability stays blocked until an owner or admin activates it.
     expect(await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json())
@@ -1198,6 +1358,12 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   it.runIf(restored)("reopens the GF-M38 adoption, activations, revoked access and supersession after restore", async () => {
     const { bytes } = gfm38Bundle();
     const bundle = JSON.parse(bytes.toString("utf8"));
+    const reader = createApp(second, org, security);
+    const retained = await reader.request(`/v1/projects/${gfm38.authorized}/receipts/${bundle.receipt.id}/artifact`, { headers });
+    expect(retained.status).toBe(200);
+    expect(retained.headers.get("x-content-sha256")).toBe(bundle.report.sha256);
+    expect(Buffer.from(await retained.arrayBuffer())).toEqual(Buffer.from(bundle.report.content, "utf8"));
+    expect((await reader.request(`/v1/projects/${gfm38.revoked}/receipts/${bundle.receipt.id}/artifact`, { headers })).status).toBe(404);
     const [renewed] = await sql`select id, record_digest from domain_model_activations where idempotency_key='gfm38-renewed'`;
     const reopened = await another.request(gfm38Capability(gfm38.authorized), { headers });
     expect(await reopened.json()).toMatchObject({ status: "available", activationId: renewed.id, versionId: gfm38Version,

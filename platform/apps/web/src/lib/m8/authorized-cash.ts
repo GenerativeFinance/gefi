@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { activationView } from "./model-activation.ts";
 // Same-origin control proxy (see @/lib/utils API_BASE); kept local so node --test can load this module.
 const API_BASE = "/api/control";
 
@@ -12,11 +13,19 @@ export const registryResponse = z.object({
   definitions: z.array(z.object({ id: z.string(), name: z.string(), experimentId: z.string(), projectAvailability: z.string() })),
 });
 export const versionResponse = z.object({
+  version: z.object({ id: z.string(), definitionId: z.string() }),
   evidenceStatus: z.string(),
+  // Every activation of this version in this project, re-evaluated by the owner on this read.
+  activations: z.array(activationView).default([]),
   exactCash: z.discriminatedUnion("status", [
     z.object({ status: z.literal("available"), profile: z.string() }),
     z.object({ status: z.literal("blocked"), reason: z.string() }),
   ]),
+}).superRefine((value, ctx) => {
+  for (const activation of value.activations) {
+    if (activation.record && (activation.record.modelVersion.id !== value.version.id || activation.record.definitionId !== value.version.definitionId || activation.record.capability !== activation.capability))
+      ctx.addIssue({ code: "custom", message: "Activation evidence belongs to another version or capability" });
+  }
 });
 export const contextsResponse = z.object({
   contexts: z.array(z.object({
@@ -40,6 +49,64 @@ export const revisionSchema = z.object({
   recalculation: z.object({ required: z.boolean(), modelVersion: z.number().int(), snapshotDigest: sha, runId: z.uuid().nullable() }).nullable(),
 });
 export type CashRevision = z.infer<typeof revisionSchema>;
+/** Read adapters for the existing reviewed-change API; these grant no authority. */
+export const cashSnapshotResponse = z.object({
+  model: z.object({ id: z.uuid(), version: z.number().int().positive() }),
+  assumptions: z.array(z.object({ scenarioId: z.uuid(), key: z.string(), value: z.unknown(), unit: z.string(), source: z.string().nullable() })),
+});
+export const cashChangeResponse = z.object({
+  id: z.uuid(), tool: z.literal("add_assumption"), modelId: z.uuid(),
+  args: z.object({ modelId: z.uuid(), scenarioId: z.uuid(), key: z.string(), value: z.unknown(), unit: z.string() }),
+  state: z.enum(["proposed", "approved", "cancelled", "applied"]), expectedVersion: z.number().int(),
+  proposedBy: z.string(), reviewedBy: z.string().nullable(), source: z.string().nullable(),
+});
+export const appliedCashChangeResponse = z.object({
+  applied: z.literal(true), changeId: z.uuid(), modelId: z.uuid(), version: z.number().int().positive(),
+});
+/** Decimal-string conversion: the reviewed-assumption contract accepts safe integer minor units. */
+export function cashAmountMinor(text: string, digits: number) {
+  const value = text.trim();
+  if (!Number.isInteger(digits) || digits < 0 || digits > 6) throw new Error("Currency decimal places are unavailable.");
+  if (!/^\d+(?:\.\d+)?$/.test(value)) throw new Error("Enter a nonnegative currency amount without commas or exponent notation.");
+  const [whole, fraction = ""] = value.split(".");
+  if (fraction.length > digits) throw new Error(`Use at most ${digits} decimal places for this currency.`);
+  const minor = BigInt(whole) * 10n ** BigInt(digits) + BigInt(fraction.padEnd(digits, "0") || "0");
+  if (minor > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("This amount exceeds the exact recorded-assumption limit. Enter a smaller amount.");
+  return Number(minor);
+}
+const cashInputRead = z.object({
+  currency: z.string().regex(/^[A-Z]{3}$/), minorDigits: z.number().int().min(0).max(6),
+  startDate: z.string(), horizonMonths: z.number().int().min(1).max(600),
+  openingCashMinor: minor, thresholdMinor: minor, monthlyReceiptsMinor: minor, monthlyPaymentsMinor: minor,
+  growthPpm: z.number().int().min(-1_000_000).max(1_000_000), collectionDelayDays: z.number().int().min(0).max(3660),
+  events: z.array(z.object({ id: z.string(), date: z.string(), amountMinor: minor, currency: z.string() })),
+});
+/** Keep untouched inputs from the verified run; replace bound fields only from the verified current snapshot. */
+export function currentCashInput(input: unknown, snapshot: z.infer<typeof cashSnapshotResponse>, scenarioId: string) {
+  const next = cashInputRead.parse(input);
+  const bindings = [
+    ["monthly_receipts", "monthlyReceiptsMinor", "currency"], ["monthly_payments", "monthlyPaymentsMinor", "currency"],
+    ["receipts_growth_ppm", "growthPpm", "ppm"], ["collection_delay_days", "collectionDelayDays", "days"],
+  ] as const;
+  for (const [key, field, unit] of bindings) {
+    const matches = snapshot.assumptions.filter(a => a.scenarioId === scenarioId && a.key === key);
+    if (matches.length > 1) throw new Error(`Ambiguous recorded assumption: ${key}`);
+    if (!matches.length) continue;
+    const value = matches[0].value;
+    if (matches[0].unit !== unit || typeof value !== "number" || !Number.isSafeInteger(value))
+      throw new Error(`Recorded assumption is not a usable ${unit} integer: ${key}`);
+    const text = String(value);
+    if (unit === "currency") {
+      if (BigInt(text) < 0n || BigInt(text) > 9223372036854775807n) throw new Error(`Amount outside the cash contract: ${key}`);
+      next[field as "monthlyReceiptsMinor" | "monthlyPaymentsMinor"] = text;
+    } else {
+      const number = Number(text);
+      if (!Number.isSafeInteger(number)) throw new Error(`Recorded assumption exceeds an exact integer: ${key}`);
+      next[field as "growthPpm" | "collectionDelayDays"] = number;
+    }
+  }
+  return cashInputRead.parse(next);
+}
 const datasetBinding = z.object({ datasetId: z.string(), snapshotId: z.string(), snapshotDigest: sha, policyDigest: sha });
 const assuranceStates = z.object({ computation: z.string(), proof: z.string(), privacy: z.string(), review: z.string() });
 export const runResponse = z.object({
@@ -62,6 +129,9 @@ export const runResponse = z.object({
   input: z.object({ modelVersion: z.number().int() }).optional(),
   // Absent from an owner without #429: shown as "not reported", never as current.
   revision: revisionSchema.optional(),
+});
+export const createdCashRunResponse = runResponse.extend({
+  input: z.object({ modelId: z.uuid(), scenarioId: z.uuid(), projectId: z.string(), modelVersion: z.number().int().positive() }),
 });
 export const explanationResponse = z.object({
   runId: z.uuid(),

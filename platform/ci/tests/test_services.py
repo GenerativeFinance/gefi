@@ -25,6 +25,17 @@ class QuantContractTests(unittest.TestCase):
     def test_health_identifies_quant_backend(self):
         self.assertEqual(self.client.get("/health").json()["service"], "gefi-quant-engine")
 
+    def test_shared_deterministic_summary_is_separate_from_stochastic_demo(self):
+        request = self.fixture["request"]
+        for case in json.loads((ROOT / "ci/fixtures/legacy-runway-states.json").read_text()):
+            with self.subTest(case=case["case"]):
+                response = self.client.post(f'/v1/models/{request["modelId"]}/calculations',
+                                            json={**request, "assumptions": case["assumptions"]})
+                self.assertEqual(response.status_code, 200)
+                result = response.json()
+                self.assertEqual(result["runway"], case["expected"])
+                self.assertEqual(result["simulation"]["receiptTiming"], "growth_and_shock_before_first_receipt")
+
     def test_shared_typescript_python_runway_fixture(self):
         request = self.fixture["request"]
         response = self.client.post(f'/v1/models/{request["modelId"]}/calculations', json=request)
@@ -42,6 +53,71 @@ class QuantContractTests(unittest.TestCase):
         request = {**self.fixture["request"], "assumptions": []}
         result = self.client.post("/v1/models/synthetic/validations", json=request).json()
         self.assertEqual(len(result["warnings"]), 2)
+
+    def test_missing_and_invalid_inputs_cannot_produce_a_demo_result(self):
+        request = self.fixture["request"]
+        route = f'/v1/models/{request["modelId"]}/calculations'
+        base = request["assumptions"]
+        def assumption(key, value):
+            return {"key": key, "value": value, "unit": "ratio"}
+
+        cases = [
+            (base[1:], "missing_required_assumption", "cash_on_hand"),
+            (base[:1], "missing_required_assumption", "monthly_burn"),
+            ([assumption("cash_on_hand", -1), *base[1:]], "negative_assumption", "cash_on_hand"),
+            ([*base[:2], assumption("monthly_revenue", -1)], "negative_assumption", "monthly_revenue"),
+            ([*base, assumption("revenue_growth_mom", -1.01)], "assumption_out_of_domain", "revenue_growth_mom"),
+            ([*base, assumption("revenue_vol", -0.01)], "negative_assumption", "revenue_vol"),
+        ]
+        cases.extend(([*base[:2], assumption("monthly_revenue", value)], "non_numeric_assumption", "monthly_revenue")
+                     for value in ("50000", True, None, float("nan"), float("inf")))
+        for assumptions, code, key in cases:
+            with self.subTest(code=code, key=key, value=assumptions[-1]["value"]):
+                response = self.client.post(route, content=json.dumps({**request, "assumptions": assumptions}),
+                                            headers={"content-type": "application/json"})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json()["detail"], {"error": "calculation_input_invalid", "code": code, "key": key})
+
+    def test_omitted_revenue_growth_and_volatility_are_explicit_zero(self):
+        request = self.fixture["request"]
+        response = self.client.post(f'/v1/models/{request["modelId"]}/calculations',
+                                    json={**request, "assumptions": request["assumptions"][:2]})
+        self.assertEqual(response.status_code, 200)
+        result = response.json()
+        self.assertEqual(result["version"], 2)
+        self.assertEqual(result["metrics"], {"runway_months": 10, "mc_p05_cash": -1_400_000,
+                                             "mc_p50_cash": -1_400_000, "mc_p95_cash": -1_400_000})
+        self.assertEqual(result["warnings"], [f"assumption {key} not supplied; 0 used"
+                                             for key in ("monthly_revenue", "revenue_growth_mom", "revenue_vol")])
+
+    def test_python_demo_applies_growth_before_the_first_receipt(self):
+        request = self.fixture["request"]
+        cash, burn, revenue = request["assumptions"]
+        assumptions = [{**cash, "value": 100}, {**burn, "value": 20}, {**revenue, "value": 10},
+                       {"key": "revenue_growth_mom", "value": -1, "unit": "percentage"}]
+        response = self.client.post(f'/v1/models/{request["modelId"]}/calculations',
+                                    json={**request, "assumptions": assumptions})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["metrics"], {"runway_months": 10, "mc_p05_cash": -380,
+                                                     "mc_p50_cash": -380, "mc_p95_cash": -380})
+
+    def test_unbounded_flat_burn_is_distinct_from_an_out_of_range_number(self):
+        request = self.fixture["request"]
+        route = f'/v1/models/{request["modelId"]}/calculations'
+        cash, burn, revenue = request["assumptions"]
+        unbounded = self.client.post(route, json={**request, "assumptions": [cash, burn, {**revenue, "value": burn["value"]}]})
+        self.assertEqual(unbounded.status_code, 200)
+        self.assertIsNone(unbounded.json()["metrics"]["runway_months"])
+        self.assertIn("runway_months is unbounded under flat net burn", unbounded.json()["warnings"])
+        for assumptions, key in [
+            ([{**cash, "value": 1e308}, {**burn, "value": 1e-308}], "runway_months"),
+            ([cash, burn, {**revenue, "value": 1e308}], "mc_cash"),
+        ]:
+            with self.subTest(key=key):
+                overflow = self.client.post(route, json={**request, "assumptions": assumptions})
+                self.assertEqual(overflow.status_code, 400)
+                self.assertEqual(overflow.json()["detail"],
+                                 {"error": "calculation_input_invalid", "code": "calculation_out_of_range", "key": key})
 
 
 class FederatedReferenceTests(unittest.TestCase):

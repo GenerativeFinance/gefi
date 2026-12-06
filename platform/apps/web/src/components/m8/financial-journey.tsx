@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ASM_0007_V4, usd } from "@/lib/m8/fixtures";
 import {
@@ -21,7 +21,14 @@ import {
   type FieldErrors,
 } from "@/lib/m8/model-workspace";
 import { ReportDownload } from "./report-download";
+import {
+  checkDecision,
+  earlierDecisions,
+  reviewFindings,
+  type Finding,
+} from "@/lib/m8/review-packet";
 import { StatePanel } from "./state-panel";
+import { ComparisonOutcome } from "./comparison-outcome";
 import {
   describeOrigin,
   helpHref,
@@ -79,7 +86,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   };
   const decision = reviewDraft.choice;
   const reason = reviewDraft.reason;
-  const [reasonError, setReasonError] = useState(false);
+  const [reasonError, setReasonError] = useState<{
+    message: string;
+    findingIds: string[];
+  } | null>(null);
   const reasonInput = useRef<HTMLTextAreaElement>(null);
   const model = MODELS.find((model) => model.id === modelId);
   const run = runs.find((run) => run.id === runId);
@@ -137,6 +147,11 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
     !parsed.ok || inputSignature(parsed.assumptions) !== run.signature;
   const compare = runs.find((candidate) => candidate.id === comparison);
   const delta = compare ? comparisonSummary(run, compare) : undefined;
+  const findings = view === "reviews" ? reviewFindings(run) : [];
+  const critical = findings.filter((f) => f.severity === "critical").length;
+  const major = findings.filter((f) => f.severity === "major").length;
+  const previousDecisions =
+    view === "reviews" ? earlierDecisions(run.id, decisions, runs) : [];
   const carriedCompare = compare ? compare.id : undefined;
   // While the reader is inside the worked example, every journey link keeps the way back to their own analysis.
   const exampleOrigin = origin && origin.run !== run.id ? origin : undefined;
@@ -189,12 +204,14 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   }
   function previewDecision(event: FormEvent) {
     event.preventDefault();
-    if (!reason.trim()) {
-      setReasonError(true);
+    const check = checkDecision(decision, reason, findings);
+    if (!check.ok) {
+      setReasonError({ message: check.message, findingIds: check.findingIds });
+      setFeedback("");
       reasonInput.current?.focus();
       return;
     }
-    setReasonError(false);
+    setReasonError(null);
     if (!run) return;
     setDecision(run.id, { choice: decision, reason: reason.trim() });
     setReviewDraft(run.id, { choice: decision, reason: "" });
@@ -204,6 +221,47 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   }
   return (
     <section className="col" aria-label="Connected financial demo">
+      {view === "reviews" && (
+        <section
+          className="card col"
+          aria-labelledby="review-summary-title"
+          data-testid="review-summary"
+        >
+          <h2 className="b" id="review-summary-title">
+            Review summary · {run.id}
+          </h2>
+          <p className="xs mu">
+            Local demo run · browser memory only · no reviewer identity or
+            recorded approval
+          </p>
+          <dl className="kvs">
+            <dt>Outcome</dt>
+            <dd>
+              Closes Dec 2028 at USD {usd(summary.closing)} · runway{" "}
+              {summary.runway} months
+            </dd>
+            <dt>First shortfall</dt>
+            <dd>
+              {summary.firstNegative
+                ? `${summary.firstNegative.label} (USD ${usd(summary.firstNegative.cash)})`
+                : "None through Dec 2028"}
+            </dd>
+            <dt>Decision</dt>
+            <dd data-testid="review-summary-decision">
+              {decisions[run.id]
+                ? `Draft kept in this session: ${decisions[run.id].choice.replaceAll("_", " ")} · not recorded`
+                : "Unresolved · no decision draft and no recorded decision"}
+            </dd>
+            <dt>Findings</dt>
+            <dd>
+              <FocusLink target="findings">
+                {critical} critical · {major} major ·{" "}
+                {findings.length - critical - major} note
+              </FocusLink>
+            </dd>
+          </dl>
+        </section>
+      )}
       <div className="call sim">
         <span>
           <b>Local financial demo</b> · {run.modelId} v{run.modelVersion} ·{" "}
@@ -464,6 +522,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           </div>
           {compare ? (
             <>
+              <ComparisonOutcome base={run} comparison={compare} />
               <ComparisonLine delta={delta!} />
               <ul className="sm" aria-label="Assumptions that differ between the compared runs">
                 {run.assumptions
@@ -631,6 +690,28 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             is established.
           </p>
           {view === "reviews" && (
+            <ReviewFindings
+              findings={findings}
+              citationHref={(f) => `${href(f.citation.view)}#${f.citation.anchor}`}
+            />
+          )}
+          {view === "reviews" && previousDecisions.length > 0 && (
+            <div className="call inf" data-testid="earlier-decisions">
+              <span>
+                {previousDecisions.map((item) => (
+                  <span key={item.runId}>
+                    The decision draft on{" "}
+                    <Link href={`${VIEW_PATH.reviews}?${journeyQuery(item.runId, run.id)}`}>
+                      {item.runId}
+                    </Link>{" "}
+                    ({item.choice.replaceAll("_", " ")}) stays with that run.{" "}
+                  </span>
+                ))}
+                {run.id} has different inputs and needs its own review.
+              </span>
+            </div>
+          )}
+          {view === "reviews" && (
             <form noValidate className="col" onSubmit={previewDecision}>
               <h3 className="b sm">Prepare a decision draft</h3>
               <label className="col sm">
@@ -654,7 +735,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               </label>
               <textarea
                 ref={reasonInput}
-                aria-invalid={reasonError}
+                aria-invalid={reasonError !== null}
                 aria-describedby="decision-help"
                 id="decision-reason"
                 className="resize-none btn"
@@ -662,7 +743,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                 value={reason}
                 onChange={(event) => {
                   setReviewDraft(run.id, { choice: decision, reason: event.target.value });
-                  setReasonError(false);
+                  setReasonError(null);
                 }}
               />
               <p
@@ -671,9 +752,18 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                 className={reasonError ? "bad-t sm" : "mu sm"}
               >
                 {reasonError
-                  ? "Add a reason and any remaining conditions."
-                  : "A reason is required for the local decision draft. Typed text is kept while you follow an assumption link and come back."}
+                  ? reasonError.message
+                  : "A reason is required for the local decision draft. A conditional approval must name each open critical finding it depends on. Typed text is kept while you follow an assumption link and come back."}
               </p>
+              {reasonError && reasonError.findingIds.length > 0 && (
+                <p className="sm" data-testid="blocked-findings">
+                  {reasonError.findingIds.map((id) => (
+                    <FocusLink key={id} target={`finding-${id}`}>
+                      Read {id}
+                    </FocusLink>
+                  ))}
+                </p>
+              )}
               <button className="btn" type="submit">
                 Keep decision draft in this session
               </button>
@@ -760,5 +850,82 @@ function AvailableRunChooser({
         ))}
       </ul>
     </section>
+  );
+}
+
+const SEVERITY_LABEL = { critical: "Critical", major: "Major", note: "Note" } as const;
+const SEVERITY_CHIP = { critical: "bad", major: "wa", note: "inf" } as const;
+
+function ReviewFindings({
+  findings,
+  citationHref,
+}: {
+  findings: readonly Finding[];
+  citationHref: (finding: Finding) => string;
+}) {
+  return (
+    <section className="col" aria-labelledby="findings">
+      <h3 className="b sm" id="findings" tabIndex={-1}>
+        Findings · {findings.length}
+      </h3>
+      <StatePanel title="AI review provider not connected" tone="warning">
+        No model provider is configured, so there are no AI suggestions in this
+        packet and none can approve anything. Each finding below is a
+        deterministic template over this run’s frozen values.
+      </StatePanel>
+      <ol className="col" data-testid="review-findings" style={{ listStyle: "none", padding: 0, gap: 12 }}>
+        {findings.map((finding) => (
+          <li
+            key={finding.id}
+            id={`finding-${finding.id}`}
+            tabIndex={-1}
+            className="card col"
+            aria-labelledby={`finding-${finding.id}-title`}
+          >
+            <h4 className="sm b" id={`finding-${finding.id}-title`}>
+              {finding.id} ·{" "}
+              <span className={`chip ${SEVERITY_CHIP[finding.severity]}`}>
+                {SEVERITY_LABEL[finding.severity]}
+              </span>{" "}
+              {finding.category}
+            </h4>
+            <p className="sm">{finding.statement}</p>
+            <dl className="kvs sm">
+              <dt>Financial implication</dt>
+              <dd>{finding.implication}</dd>
+              <dt>Cited source</dt>
+              <dd>
+                <Link href={citationHref(finding)}>{finding.citation.label}</Link>
+              </dd>
+              <dt>Statement from</dt>
+              <dd>{finding.origin}</dd>
+              <dt>Remediation</dt>
+              <dd>{finding.remediation}</dd>
+              <dt>Remaining uncertainty</dt>
+              <dd>{finding.uncertainty}</dd>
+            </dl>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+// In-page link that moves focus to its target without adding a history entry: a bare hash entry is not one the
+// router created, so Back from a later page would restore the URL without the page.
+function FocusLink({ target, children }: { target: string; children: ReactNode }) {
+  return (
+    <a
+      href={`#${target}`}
+      onClick={(event) => {
+        const element = document.getElementById(target);
+        if (!element) return;
+        event.preventDefault();
+        element.scrollIntoView({ block: "start" });
+        element.focus({ preventScroll: true });
+      }}
+    >
+      {children}
+    </a>
   );
 }

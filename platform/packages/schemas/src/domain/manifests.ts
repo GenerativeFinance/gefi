@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOMAIN_VERSION, Digest, Id, Revision, Scope, Timestamp, authorize, bytesDigest, digest, immutable, type Admission } from "./common";
+import { DOMAIN_VERSION, Digest, Id, Revision, Scope, Timestamp, authorize, bytesDigest, digest, immutable, type Admission, tenantKey } from "./common";
 import { ArtifactIdentity } from "./models";
 
 export const ResourceCeilings = z.object({ cpuSeconds: z.number().positive().finite(), memoryBytes: z.number().int().positive().safe(), wallSeconds: z.number().positive().finite(), artifactBytes: z.number().int().positive().safe(), gpuCount: z.number().int().nonnegative(), spendingMicros: z.string().regex(/^(0|[1-9][0-9]*)$/) }).strict();
@@ -54,31 +54,33 @@ export class ManifestRepository {
     const attempt = Attempt.parse(input);
     const manifest = this.get(context, attempt.manifestId);
     authorize(context, manifest.body.scope, "runs:write");
-    if (this.attempts.has(attempt.id)) throw new Error("attempt_exists");
+    const tenant = manifest.body.scope.tenantId;
+    const sameTenant = [...this.attempts.values()].filter((a) => this.manifests.get(a.manifestId)!.body.scope.tenantId === tenant);
+    if (this.attempts.has(tenantKey(tenant, attempt.id))) throw new Error("attempt_exists");
     if (attempt.parentAttemptId) {
-      const parent = this.attempts.get(attempt.parentAttemptId);
+      const parent = this.attempts.get(tenantKey(tenant, attempt.parentAttemptId));
       if (!parent || parent.manifestId !== attempt.manifestId || parent.runId !== attempt.runId || Date.parse(parent.createdAt) > Date.parse(attempt.createdAt)) throw new Error("invalid_attempt_lineage");
-    } else if ([...this.attempts.values()].some((a) => a.runId === attempt.runId)) throw new Error("retry_requires_parent");
-    if ([...this.attempts.values()].some((a) => a.runId === attempt.runId && a.manifestId !== attempt.manifestId)) throw new Error("run_manifest_mismatch");
-    this.attempts.set(attempt.id, immutable(attempt));
+    } else if (sameTenant.some((a) => a.runId === attempt.runId)) throw new Error("retry_requires_parent");
+    if (sameTenant.some((a) => a.runId === attempt.runId && a.manifestId !== attempt.manifestId)) throw new Error("run_manifest_mismatch");
+    this.attempts.set(tenantKey(tenant, attempt.id), immutable(attempt));
     return immutable(attempt);
   }
   async recordOutput(context: Admission, input: unknown, permittedBytes: Uint8Array): Promise<OutputReceipt> {
     const receipt = OutputReceipt.parse(input);
     const manifest = this.get(context, receipt.manifestId);
     authorize(context, manifest.body.scope, "runs:write");
-    const attempt = this.attempts.get(receipt.attemptId);
+    const attempt = this.attempts.get(tenantKey(manifest.body.scope.tenantId, receipt.attemptId));
     if (!attempt || attempt.manifestId !== receipt.manifestId || attempt.runId !== receipt.runId
       || receipt.scope.tenantId !== manifest.body.scope.tenantId || receipt.scope.projectId !== manifest.body.scope.projectId
       || receipt.modelVersionId !== manifest.body.modelVersionId || Date.parse(receipt.createdAt) < Date.parse(attempt.createdAt)) throw new Error("output_binding_mismatch");
     if (permittedBytes.byteLength > manifest.body.ceilings.artifactBytes || receipt.artifact.bytes !== permittedBytes.byteLength
       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256) throw new Error("artifact_digest_or_size_mismatch");
-    if (this.outputs.has(receipt.id)) throw new Error("receipt_exists");
-    this.outputs.set(receipt.id, immutable(receipt));
+    if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id))) throw new Error("receipt_exists");
+    this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), immutable(receipt));
     return immutable(receipt);
   }
   receipt(context: Admission, id: string): OutputReceipt {
-    const receipt = this.outputs.get(id);
+    const receipt = this.outputs.get(tenantKey(context.tenantId, id));
     if (!receipt) throw new Error("not_found");
     authorize(context, receipt.scope, "runs:read");
     return immutable(receipt);

@@ -16,14 +16,15 @@
  * billing wiring.
  */
 import { describe, expect, it } from "vitest";
-import { runModelHandler } from "./handlers/marketplace/runs.js";
+import { getRunEvidenceHandler, replayRunHandler, runModelHandler } from "./handlers/marketplace/runs.js";
+import { canonicaliseRequest } from "@gefi/model-gateway";
 import { seedTierEntitlements, setApiKeyQuota } from "@gefi/billing";
 import { tierOrThrow } from "@gefi/billing";
 import type { RouteContext } from "./router.js";
 import type { GefiAuthClaims } from "@gefi/auth/types";
 
 // --- in-memory D1 ---------------------------------------------------------
-function memDb() {
+function memDb(afterRunRead?: () => void) {
   const ent = new Map<string, Record<string, unknown>>();
   const keyQ = new Map<string, Record<string, unknown>>();
   const models = new Map<string, Record<string, unknown>>();
@@ -57,6 +58,15 @@ function memDb() {
         }
         if (/FROM model_metadata WHERE model_id = \?/.test(sql)) {
           const r = metadata.get(String(bindings[0]));
+          return (r ? { ...r } : null) as T | null;
+        }
+        if (/SELECT model_id, version_id FROM model_runs WHERE id = \? AND tenant_id = \?/.test(sql)) {
+          const r = runs.find(row => row.id === bindings[0] && row.tenant_id === bindings[1]);
+          return (r ? { ...r } : null) as T | null;
+        }
+        if (/SELECT \* FROM model_runs WHERE id = \?/.test(sql)) {
+          const r = runs.find(row => row.id === bindings[0]);
+          afterRunRead?.();
           return (r ? { ...r } : null) as T | null;
         }
         return null;
@@ -302,5 +312,96 @@ describe("runModelHandler quota pre-flight", () => {
     // less than the 1024 pre-charge — so net charge must be < 1024.
     expect(after - before).toBeLessThan(1024);
     expect(after - before).toBeGreaterThan(0);
+  });
+});
+
+describe("ordinary gateway replay source rights", () => {
+  const handlers = [getRunEvidenceHandler, replayRunHandler];
+  const ctx = (store: ReturnType<typeof memDb>, claims: Partial<GefiAuthClaims>, body: unknown = { mode: "approximate_rerun" }) => ({
+    ...makeCtx({ db: store.db, kv: memKv(), body, claims }),
+    params: { runId: "r1" },
+  });
+  function originalRun(afterRunRead?: () => void) {
+    const store = memDb(afterRunRead);
+    seedModel(store);
+    store.runs.push({ id: "r1", tenant_id: "tenant-B", model_id: "m1", version_id: "v1" });
+    return store;
+  }
+
+  it("hides another tenant's run even from an admin of the model's tenant", async () => {
+    const store = originalRun();
+    for (const handler of handlers) expect((await handler(ctx(store, { tenant_id: "tenant-A", roles: ["admin"] }))).status).toBe(404);
+  });
+
+  it("rechecks current model visibility and the original version binding", async () => {
+    const store = originalRun();
+    const actor = { tenant_id: "tenant-B" };
+    store.models.get("m1")!.visibility = "private";
+    for (const handler of handlers) expect((await handler(ctx(store, actor))).status).toBe(403);
+    store.models.get("m1")!.visibility = "public";
+    store.versions.get("v1")!.model_id = "foreign-model";
+    for (const handler of handlers) expect((await handler(ctx(store, actor))).status).toBe(404);
+  });
+
+  it("refuses saved output and reruns when the original paid model lacks a current subscription", async () => {
+    const store = originalRun();
+    store.models.get("m1")!.monthly_price_cents = 500;
+    for (const handler of handlers) {
+      const refused = await handler(ctx(store, { tenant_id: "tenant-B" }));
+      expect(refused.status).toBe(402);
+      expect(await refused.json()).toMatchObject({ error: "model_subscription_required" });
+    }
+    expect(store.ent.size).toBe(0);
+    expect(store.runs).toHaveLength(1);
+  });
+
+  async function storeOriginalBytes(store: ReturnType<typeof originalRun>) {
+    const input = canonicaliseRequest({ prompt: "Fixture input", region: "us" });
+    const sha256 = async (text: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
+      new TextEncoder().encode(text))), byte => byte.toString(16).padStart(2, "0")).join("");
+    const row = store.runs[0]!;
+    Object.assign(row, {
+      provider: "deterministic", model_string: "deterministic", created_at: 1,
+      input_json: input, input_sha: await sha256(input), output_json: '{"text":"original"}', output_sha: await sha256("original"),
+    });
+    return row;
+  }
+
+  it("returns verified historical bytes and withholds an artifact whose digest changed", async () => {
+    const store = originalRun();
+    const row = await storeOriginalBytes(store);
+    const request = () => getRunEvidenceHandler(ctx(store, { tenant_id: "tenant-B" }));
+    expect(await (await request()).json()).toMatchObject({ executed: false, output: "original", outputShaMatches: true });
+    row.output_json = '{"text":"substituted"}';
+    const rejected = await request();
+    expect(rejected.status).toBe(503);
+    expect(await rejected.json()).toEqual({ ok: false, error: "stored_evidence_digest_mismatch" });
+  });
+
+  it("rejects replacement inputs before reading the original run or recording an attempt", async () => {
+    let reads = 0;
+    const store = originalRun(() => { reads++; });
+    await storeOriginalBytes(store);
+    const response = await replayRunHandler(ctx(store, { tenant_id: "tenant-B" }, {
+      mode: "exact_replay", prompt: "replacement",
+    }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: "replay_inputs_must_match_original" });
+    expect(reads).toBe(0);
+  });
+
+  it.each([
+    { mode: "historical retrieval", handler: getRunEvidenceHandler, body: {} },
+    { mode: "exact replay", handler: replayRunHandler, body: { mode: "exact_replay" } },
+    { mode: "approximate rerun", handler: replayRunHandler, body: { mode: "approximate_rerun" } },
+  ])("withholds $mode output when source visibility changes after reading evidence", async ({ handler, body }) => {
+    const store = originalRun(() => { store.models.get("m1")!.visibility = "private"; });
+    await storeOriginalBytes(store);
+    const response = await handler(ctx(store, { tenant_id: "tenant-B" }, body));
+    expect(response.status).toBe(403);
+    const result = await response.json();
+    expect(result).not.toHaveProperty("output");
+    expect(result).not.toHaveProperty("originalOutputSha");
+    expect(store.ent.size).toBe(0);
   });
 });

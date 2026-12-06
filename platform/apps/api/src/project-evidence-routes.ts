@@ -1,23 +1,48 @@
 import type { Hono } from "hono";
 import type { Repository } from "@gefi/db";
 import { Digest, Id } from "@gefi/schemas/domain/common";
+import { DataPolicy, DataUse } from "@gefi/schemas/domain/datasets";
 import type { AppEnv } from "./index.js";
 import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
-import { currentCashManifestPolicy, discoverProjectIds, resolveProjectGrants } from "./project-admission.js";
+import { createProvisionedDatasetRepository, currentCashManifestPolicy, discoverProjectIds, resolveProjectGrants } from "./project-admission.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
+import { scopedDomainId } from "./domain-access.js";
 import { z } from "zod";
+import { valuationExecution } from "./valuation-runs.js";
+
+const datasetPath = z.object({ projectId: Id, datasetId: Id.optional() });
+const datasetQuery = z.strictObject({ after: Id.optional(), snapshotId: Id.optional(),
+  use: DataUse.optional(), output: DataPolicy.shape.permittedOutputs.element.optional() });
 
 export function projectEvidenceServices(repository: Repository): RunManifestServices {
   return {
     resolveGrants: resolveProjectGrants,
     checkBindings: () => false,
-    async approveArtifactRead(state, actor, manifest) {
+    async approveArtifactRead(state, actor, manifest, receipt) {
       const { body } = manifest;
+      if (receipt && state.cashReplays.some(row => row.organizationId === body.scope.tenantId &&
+        row.projectId === body.scope.projectId && row.outputReceiptId === scopedDomainId(row.projectId, receipt.id))) {
+        const grants = resolveProjectGrants(state, actor, body.scope.projectId);
+        if (!grants.projectIds.includes(body.scope.projectId) || !grants.permissions.includes("replay:read")) return false;
+      }
+      if (body.parameters.execution === valuationExecution) {
+        const grants = resolveProjectGrants(state, actor, body.scope.projectId);
+        return body.datasets.length === 0 && grants.projectIds.includes(body.scope.projectId) && grants.permissions.includes("models:read") &&
+          state.models.some(model => model.id === body.parameters.modelId && model.organizationId === body.scope.tenantId &&
+            model.projectId === body.scope.projectId);
+      }
       return await currentCashManifestPolicy(state, actor, manifest) &&
         matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date());
     },
-    readPermittedArtifact: (scope, reference, limitBytes) => repository.transaction(scope.tenantId, async state => {
+    readPermittedArtifact: (scope, reference, limitBytes, receiptId) => repository.transaction(scope.tenantId, async state => {
+      const report = receiptId && state.runOutputArtifacts.find(row =>
+        row.id === scopedDomainId(scope.projectId, receiptId) && row.projectId === scope.projectId && row.organizationId === scope.tenantId);
+      if (report) {
+        if (report.artifactId !== reference.id || Buffer.byteLength(report.content) !== reference.bytes ||
+          reference.bytes > limitBytes) throw new Error("artifact_digest_or_size_mismatch");
+        return Buffer.from(report.content);
+      }
       const artifact = state.artifacts.find(item => item.id === reference.id && item.organizationId === scope.tenantId);
       if (!artifact) throw new Error("artifact_bytes_unavailable");
       if (artifact.sha256 !== reference.sha256 || artifact.mediaType !== reference.mediaType ||
@@ -35,6 +60,30 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
     const principal = c.get("principal");
     if (!principal || repository.kind !== "postgres") return c.json({ error: "project_access_unavailable" }, 503);
     return c.json({ organizationId: principal.organizationId, projectIds: discoverProjectIds(c.get("store"), principal) });
+  });
+
+  app.get("/v1/projects/:projectId/datasets/:datasetId?", async c => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "dataset_metadata_unavailable" }, 503);
+    c.header("Cache-Control", "private, no-store");
+    const params = datasetPath.safeParse(c.req.param());
+    const query = datasetQuery.safeParse(c.req.query());
+    if (!params.success || !query.success) return c.json({ error: "invalid_dataset_query" }, 400);
+    const { projectId, datasetId } = params.data;
+    const { after, snapshotId, use, output } = query.data;
+    if (Boolean(use) !== Boolean(output) || ((snapshotId || use) && !datasetId) ||
+        (use && !snapshotId) || (after && snapshotId)) return c.json({ error: "invalid_dataset_query" }, 400);
+    try {
+      const scope = { tenantId: principal.organizationId, projectId };
+      const datasets = createProvisionedDatasetRepository(repository, principal);
+      const data = datasetId ? await datasets.describe(scope, datasetId, {
+        after, snapshotId, request: use && output ? { use, output } : undefined,
+      }) : await datasets.discover(scope, after);
+      return c.json(data);
+    } catch (error) {
+      if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
+      return c.json({ error: "dataset_metadata_integrity_unavailable" }, 503);
+    }
   });
 
   app.get("/v1/projects/:projectId/:resource/:resourceId/:view?", async c => {

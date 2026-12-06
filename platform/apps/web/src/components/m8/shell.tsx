@@ -29,6 +29,7 @@ export function Shell({
   role = "Model builder",
   project,
   axes = DEFAULT_AXES,
+  serviceScope = false,
   mobileActions,
   children,
 }: {
@@ -37,6 +38,8 @@ export function Shell({
   role?: string;
   project?: "Atlas Runway Plan" | "SME Credit Pilot" | "Synthetic Ledger Study" | "All demo projects";
   axes?: Axis[];
+  /** Service pages resolve identity, persistence and assurance from their owner API. */
+  serviceScope?: boolean;
   mobileActions?: MobileAction[];
   children: ReactNode;
 }) {
@@ -100,10 +103,10 @@ export function Shell({
           </span>
         ))}
         <span className="mu2 xs hide-sm" style={{ marginLeft: 4 }}>
-          Session-only demo · changes are not saved
+            {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
         </span>
       </div>
-      <p className="prototype-boundary xs mu">Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected. <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
+      <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected."} <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
       <div className="lay">
         <button ref={menuButton} className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
         <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation" onKeyDown={event => {

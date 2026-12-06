@@ -18,7 +18,7 @@ import { JurisdictionBadge } from "@gefi/ui/primitives/JurisdictionBadge.js";
 import { Button } from "@gefi/ui/Button.js";
 import { Spinner } from "@gefi/ui/Spinner.js";
 import { Badge } from "@gefi/ui/Badge.js";
-import { CAPABILITY_ROWS, DASHBOARD_ASSURANCE, STATUS_TEXT, attestationClaim } from "../../assurance.js";
+import { CAPABILITY_ROWS, DASHBOARD_ASSURANCE, STATUS_TEXT, REFERENCE_BUDGET_NOTICE, attestationClaim } from "../../assurance.js";
 
 const STATUS_COLOR: Record<string, string> = {
   init:       "var(--color-muted)",
@@ -223,6 +223,7 @@ export default function FederationStatus(): React.ReactElement {
           {datasets.data && (
             <div className="gf-card">
               <div className="gf-card__header"><h3 className="gf-card__title">Privacy Budgets</h3></div>
+              <p>{REFERENCE_BUDGET_NOTICE}</p>
               <div style={{ display:"flex", gap:"var(--space-4)", justifyContent:"center", flexWrap:"wrap" }}>
                 {datasets.data.map((d) => (
                   <div key={d.id} style={{ textAlign:"center" }}>

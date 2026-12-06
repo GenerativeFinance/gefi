@@ -8,11 +8,12 @@ import { createDomainAccess, scopedDomainId, type DomainGrants } from "./domain-
 export type RunManifestServices = {
   resolveGrants: DomainGrants;
   checkBindings(state: MemoryStore, principal: Principal, manifest: RunManifest): boolean;
-  approveArtifactRead?(state: MemoryStore, principal: Principal, manifest: RunManifest): boolean | Promise<boolean>;
+  approveArtifactRead?(state: MemoryStore, principal: Principal, manifest: RunManifest, receipt?: OutputReceipt): boolean | Promise<boolean>;
   readPermittedArtifact(
     scope: Scope,
     artifact: Readonly<OutputReceipt["artifact"]>,
     limitBytes: number,
+    receiptId?: string,
   ): Promise<Uint8Array>;
 };
 
@@ -183,11 +184,11 @@ export function createRunManifestRepository(
         const row = state.runAttempts.find(candidate => candidate.id === scopedDomainId(scope.projectId, receipt.attemptId));
         if (!row || row.runId !== receipt.runId || row.manifestId !== receipt.manifestId ||
           receipt.modelVersionId !== manifest.body.modelVersionId) throw new Error("output_binding_mismatch");
-        if (services.approveArtifactRead && !await services.approveArtifactRead(state, principal, manifest)) throw new Error("artifact_use_denied");
+        if (services.approveArtifactRead && !await services.approveArtifactRead(state, principal, manifest, receipt)) throw new Error("artifact_use_denied");
         return { receipt, manifest };
       }, scope.projectId);
       const { receipt, manifest } = await checkedReceipt();
-      const bytes = Uint8Array.from(await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes));
+      const bytes = Uint8Array.from(await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes, receipt.id));
       await checkBytes(receipt, manifest, bytes);
       await checkedReceipt();
       return { receipt, bytes };
