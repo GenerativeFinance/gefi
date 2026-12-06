@@ -118,9 +118,10 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
     void refresh();
     const clear=()=>{selection.clear();setLoaded(null);setAttempts([]);setAccess(null);setBusy('Checking access');};
     const restore=()=>{const url=new URL(window.location.href);void refresh({projectId:url.searchParams.get('project')??'',draftId:url.searchParams.get('draft')??''});};
+    const restoreSelection=()=>{const url=new URL(window.location.href),next={projectId:url.searchParams.get('project')??'',draftId:url.searchParams.get('draft')??''};if(next.projectId!==requested.current.projectId||next.draftId!==requested.current.draftId)void refresh(next);};
     const visibility=()=>{if(document.visibilityState==='visible')restore();else clear();};
-    document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',clear);window.addEventListener('pageshow',restore);window.addEventListener('popstate',restore);
-    return()=>{selection.clear();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',clear);window.removeEventListener('pageshow',restore);window.removeEventListener('popstate',restore);};
+    document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',clear);window.addEventListener('pageshow',restore);window.addEventListener('popstate',restoreSelection);
+    return()=>{selection.clear();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',clear);window.removeEventListener('pageshow',restore);window.removeEventListener('popstate',restoreSelection);};
   },[refresh]);
   useEffect(()=>{if(loaded&&focusedDocument.current!==loaded.data.id){const heading=document.getElementById('document-heading');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});focusedDocument.current=loaded.data.id;}},[loaded]);
   const open=(event:FormEvent)=>{event.preventDefault();if(!z.uuid().safeParse(draftInput).success){setFieldError('Enter the complete saved document UUID.');draftField.current?.focus();return;}const next={projectId:scope.projectId,draftId:draftInput};updateUrl(next);void refresh(next);};
