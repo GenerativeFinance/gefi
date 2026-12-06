@@ -1,0 +1,89 @@
+
+> @gefi/web@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-document-reader/platform/apps/web
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 3.0s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/144) ...
+   Generating static pages (36/144) 
+   Generating static pages (72/144) 
+   Generating static pages (108/144) 
+ ✓ Generating static pages (144/144)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                      Size  First Load JS
+┌ ○ /                                           196 B         106 kB
+├ ○ /_not-found                                 994 B         104 kB
+├ ○ /about                                      196 B         106 kB
+├ ○ /admin                                      189 B         128 kB
+├ ƒ /api/control/[...path]                      137 B         103 kB
+├ ƒ /api/workspace/access                       137 B         103 kB
+├ ○ /collaboration                              195 B         128 kB
+├ ƒ /contact                                   4.2 kB         110 kB
+├ ƒ /data                                       193 B         163 kB
+├ ○ /data/rights                              5.61 kB         145 kB
+├ ○ /deployments                                195 B         128 kB
+├ ƒ /deployments/jobs                           187 B         111 kB
+├ ○ /design-system                            1.54 kB         112 kB
+├ ƒ /evaluation                                 200 B         128 kB
+├ ƒ /evaluation/evidence                      2.14 kB         121 kB
+├ ƒ /evaluation/owner-reference                1.7 kB         112 kB
+├ ƒ /evaluation/runway-reference              1.64 kB         112 kB
+├ ƒ /evidence                                 3.54 kB         167 kB
+├ ○ /evidence/experiment                      7.26 kB         147 kB
+├ ƒ /evidence/proof-profile                   1.64 kB         112 kB
+├ ƒ /explore/models                             196 B         106 kB
+├ ● /explore/models/[slug]                      196 B         106 kB
+├   ├ /explore/models/macro-nowcast
+├   ├ /explore/models/portfolio-optimiser
+├   ├ /explore/models/sentiment-from-filings
+├   └ [+88 more paths]
+├ ○ /explore/models/cash-flow-runway           8.6 kB         115 kB
+├ ○ /federation                                 137 B         103 kB
+├ ƒ /federations                               3.3 kB         166 kB
+├ ○ /funding                                    189 B         128 kB
+├ ƒ /governance                                 178 B         128 kB
+├ ○ /home                                       965 B         120 kB
+├ ○ /integration-review                         187 B         111 kB
+├ ƒ /learn                                      195 B         128 kB
+├ ○ /legal                                      196 B         106 kB
+├ ○ /marketplace                                189 B         128 kB
+├ ƒ /models                                   7.09 kB         118 kB
+├ ƒ /models/[slug]                              187 B         111 kB
+├ ƒ /models/[slug]/compare                    4.05 kB         143 kB
+├ ƒ /models/[slug]/versions/[versionId]         180 B         111 kB
+├ ƒ /models/builder                             200 B         128 kB
+├ ○ /onboarding                                 187 B         111 kB
+├ ○ /portfolio                                  189 B         128 kB
+├ ○ /pricing                                    196 B         106 kB
+├ ○ /privacy                                    196 B         106 kB
+├ ○ /programme                                  180 B         111 kB
+├ ƒ /ready                                      137 B         103 kB
+├ ƒ /reports                                    929 B         128 kB
+├ ○ /reports/cash-receipt                     9.79 kB         154 kB
+├ ƒ /reports/documents                        12.5 kB         152 kB
+├ ○ /resources                                  196 B         106 kB
+├ ○ /resources/methods/runway-calculation       196 B         106 kB
+├ ƒ /reviews                                    200 B         128 kB
+├ ○ /reviews/cash                             7.56 kB         152 kB
+├ ○ /reviews/record                           3.85 kB         143 kB
+├ ƒ /scenarios                                  200 B         128 kB
+├ ƒ /scenarios/observed                       1.64 kB         112 kB
+├ ○ /use-cases/forecast-cash-runway             196 B         106 kB
+├ ƒ /workspace                                6.17 kB         141 kB
+└ ○ /workspace/access                         2.54 kB         137 kB
++ First Load JS shared by all                  103 kB
+  ├ chunks/5000-1e68c565ced44139.js           46.3 kB
+  ├ chunks/e64953ca-b31d8ff4d274ff15.js       54.2 kB
+  └ other shared chunks (total)               2.01 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

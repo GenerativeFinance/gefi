@@ -1,0 +1,4307 @@
+{
+  "producer": {
+    "cases": [
+      {
+        "id": "reference-adverse",
+        "input": {
+          "attributionMetric": "cet1_ratio",
+          "baseline": {
+            "contributors": null,
+            "currency": "EUR",
+            "horizonMonths": 12,
+            "numericalSemanticsId": "stress-semantics-v3",
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "results": [
+              {
+                "metric": "cet1_ratio",
+                "unit": "percent",
+                "value": "14.2"
+              },
+              {
+                "metric": "net_income",
+                "unit": "currency_amount",
+                "value": "1200.50"
+              },
+              {
+                "metric": "provisions",
+                "unit": "currency_amount",
+                "value": "0"
+              }
+            ],
+            "runId": "run-base",
+            "scenarioManifestId": "manifest-base",
+            "status": "completed",
+            "thresholds": []
+          },
+          "comparisonId": "cmp-2026-adverse",
+          "places": 6,
+          "requestedAssurance": "none",
+          "scenario": {
+            "contributors": [
+              {
+                "contribution": "-1.8",
+                "id": "credit_losses"
+              },
+              {
+                "contribution": "-0.5",
+                "id": "market_risk"
+              },
+              {
+                "contribution": "-0.2",
+                "id": "rwa_inflation"
+              }
+            ],
+            "currency": "EUR",
+            "horizonMonths": 12,
+            "numericalSemanticsId": "stress-semantics-v3",
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "results": [
+              {
+                "metric": "cet1_ratio",
+                "unit": "percent",
+                "value": "11.7"
+              },
+              {
+                "metric": "net_income",
+                "unit": "currency_amount",
+                "value": "-300.25"
+              },
+              {
+                "metric": "provisions",
+                "unit": "currency_amount",
+                "value": "450"
+              }
+            ],
+            "runId": "run-adverse",
+            "scenarioManifestId": "manifest-adverse",
+            "status": "completed",
+            "thresholds": [
+              {
+                "comparison": "min",
+                "id": "cet1-floor",
+                "limit": "12",
+                "metric": "cet1_ratio"
+              }
+            ]
+          }
+        },
+        "inputSha256": "5f359f3c4574941470184eb32ca7798f60e66aea350aa3ff437e94e69ac1e550",
+        "result": {
+          "assurance": "unsupported_complete_workload",
+          "attribution": {
+            "metric": "cet1_ratio",
+            "residual": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "status": "reconciled"
+          },
+          "baselinePayload": {
+            "facts": [
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "cet1_ratio-level",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "baseline_level"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": "14.2"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "net_income-level",
+                "metric": "net_income",
+                "missingReason": null,
+                "qualifiers": [
+                  "baseline_level"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "1200.5"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "provisions-level",
+                "metric": "provisions",
+                "missingReason": null,
+                "qualifiers": [
+                  "baseline_level"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "0"
+              }
+            ],
+            "limitations": [
+              "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+              "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+              "Relative change is unavailable at a zero baseline or when the value changes sign.",
+              "A missing contributor decomposition is unavailable, never inferred."
+            ],
+            "paragraphs": [],
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            }
+          },
+          "baselineRunId": "run-base",
+          "causalClaims": "unsupported",
+          "comparisonId": "cmp-2026-adverse",
+          "comparisonManifest": {
+            "algorithmVersion": "scenario-comparison-1.0.0",
+            "attributionMetric": "cet1_ratio",
+            "baseline": {
+              "results": {
+                "cet1_ratio": [
+                  "percent",
+                  "14.2"
+                ],
+                "net_income": [
+                  "currency_amount",
+                  "1200.50"
+                ],
+                "provisions": [
+                  "currency_amount",
+                  "0"
+                ]
+              },
+              "runId": "run-base",
+              "scenarioManifestId": "manifest-base"
+            },
+            "comparisonId": "cmp-2026-adverse",
+            "horizonMonths": 12,
+            "numericalSemanticsId": "stress-semantics-v3",
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "scenario": {
+              "results": {
+                "cet1_ratio": [
+                  "percent",
+                  "11.7"
+                ],
+                "net_income": [
+                  "currency_amount",
+                  "-300.25"
+                ],
+                "provisions": [
+                  "currency_amount",
+                  "450"
+                ]
+              },
+              "runId": "run-adverse",
+              "scenarioManifestId": "manifest-adverse"
+            }
+          },
+          "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25",
+          "computationStatus": "computed",
+          "configurationSha256": "5f359f3c4574941470184eb32ca7798f60e66aea350aa3ff437e94e69ac1e550",
+          "deltas": [
+            {
+              "delta": {
+                "denominator": "2",
+                "numerator": "-5"
+              },
+              "direction": "decrease",
+              "kind": "delta_percentage_point",
+              "metric": "cet1_ratio",
+              "relativePercentReason": null,
+              "relativePercentStatus": "computed",
+              "signReversal": false,
+              "unit": "percent"
+            },
+            {
+              "delta": {
+                "denominator": "4",
+                "numerator": "-6003"
+              },
+              "direction": "decrease",
+              "kind": "delta_absolute",
+              "metric": "net_income",
+              "relativePercentReason": "sign_change_or_negative_baseline",
+              "relativePercentStatus": "unavailable",
+              "signReversal": true,
+              "unit": "currency_amount"
+            },
+            {
+              "delta": {
+                "denominator": "1",
+                "numerator": "450"
+              },
+              "direction": "increase",
+              "kind": "delta_absolute",
+              "metric": "provisions",
+              "relativePercentReason": "zero_baseline",
+              "relativePercentStatus": "unavailable",
+              "signReversal": false,
+              "unit": "currency_amount"
+            }
+          ],
+          "experimentStatus": "not_run",
+          "model": "GF-M79",
+          "modelVersion": "scenario-comparison-1.0.0",
+          "projectionVersion": "grounding-payload-projection-1.0.0",
+          "scenarioPayload": {
+            "facts": [
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "cet1_ratio-level",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "scenario_level"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": "11.7"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "cet1_ratio-delta-percentage-point",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "delta_percentage_point",
+                  "direction_decrease"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "-2.5"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "cet1_ratio-delta-percent",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "delta_percent",
+                  "direction_decrease",
+                  "relative_change",
+                  "rounded_half_even_6dp"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": "-17.605634"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "net_income-level",
+                "metric": "net_income",
+                "missingReason": null,
+                "qualifiers": [
+                  "scenario_level"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "-300.25"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "net_income-delta-absolute",
+                "metric": "net_income",
+                "missingReason": null,
+                "qualifiers": [
+                  "delta_absolute",
+                  "direction_decrease",
+                  "sign_reversal"
+                ],
+                "severity": "critical",
+                "unit": "currency_amount",
+                "value": "-1500.75"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "net_income-delta-percent",
+                "metric": "net_income",
+                "missingReason": "sign_change_or_negative_baseline",
+                "qualifiers": [
+                  "delta_percent",
+                  "relative_change"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": null
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "provisions-level",
+                "metric": "provisions",
+                "missingReason": null,
+                "qualifiers": [
+                  "scenario_level"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "450"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "provisions-delta-absolute",
+                "metric": "provisions",
+                "missingReason": null,
+                "qualifiers": [
+                  "delta_absolute",
+                  "direction_increase"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "450"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "provisions-delta-percent",
+                "metric": "provisions",
+                "missingReason": "zero_baseline",
+                "qualifiers": [
+                  "delta_percent",
+                  "relative_change"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": null
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "threshold-cet1-floor",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "breached_in_scenario",
+                  "limit_min",
+                  "threshold"
+                ],
+                "severity": "critical",
+                "unit": "percent",
+                "value": "12"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "contributor-credit_losses",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "contributor"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "-1.8"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "contributor-market_risk",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "contributor"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "-0.5"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "contributor-rwa_inflation",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "contributor"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "-0.2"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "attribution-residual",
+                "metric": "attribution_residual",
+                "missingReason": null,
+                "qualifiers": [
+                  "attribution_of_cet1_ratio"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "0"
+              }
+            ],
+            "limitations": [
+              "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+              "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+              "Relative change is unavailable at a zero baseline or when the value changes sign.",
+              "A missing contributor decomposition is unavailable, never inferred."
+            ],
+            "paragraphs": [],
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            }
+          },
+          "scenarioRunId": "run-adverse",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "thresholds": [
+            {
+              "id": "cet1-floor",
+              "metric": "cet1_ratio",
+              "status": "breached_in_scenario"
+            }
+          ]
+        },
+        "resultSha256": "6a6a200064ae5424a31a1bf361b057e4f2047b8512278c6f1fac681c795f2885",
+        "sources": [
+          {
+            "parameters": {
+              "comparisonId": "cmp-2026-adverse",
+              "comparisonManifest": {
+                "algorithmVersion": "scenario-comparison-1.0.0",
+                "attributionMetric": "cet1_ratio",
+                "baseline": {
+                  "results": {
+                    "cet1_ratio": [
+                      "percent",
+                      "14.2"
+                    ],
+                    "net_income": [
+                      "currency_amount",
+                      "1200.50"
+                    ],
+                    "provisions": [
+                      "currency_amount",
+                      "0"
+                    ]
+                  },
+                  "runId": "run-base",
+                  "scenarioManifestId": "manifest-base"
+                },
+                "comparisonId": "cmp-2026-adverse",
+                "horizonMonths": 12,
+                "numericalSemanticsId": "stress-semantics-v3",
+                "period": {
+                  "end": "2026-12-31",
+                  "start": "2026-01-01"
+                },
+                "scenario": {
+                  "results": {
+                    "cet1_ratio": [
+                      "percent",
+                      "11.7"
+                    ],
+                    "net_income": [
+                      "currency_amount",
+                      "-300.25"
+                    ],
+                    "provisions": [
+                      "currency_amount",
+                      "450"
+                    ]
+                  },
+                  "runId": "run-adverse",
+                  "scenarioManifestId": "manifest-adverse"
+                }
+              },
+              "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25",
+              "runRecordScope": "public_synthetic_input_not_executed_stress_engine",
+              "upstreamBaselineRunId": "run-base",
+              "upstreamScenarioRunId": "run-adverse"
+            },
+            "payload": {
+              "facts": [
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "cet1_ratio-level",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": "14.2"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "net_income-level",
+                  "metric": "net_income",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "1200.5"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "provisions-level",
+                  "metric": "provisions",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "0"
+                }
+              ],
+              "limitations": [
+                "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+                "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+                "Relative change is unavailable at a zero baseline or when the value changes sign.",
+                "A missing contributor decomposition is unavailable, never inferred."
+              ],
+              "paragraphs": [],
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              }
+            },
+            "role": "baseline"
+          },
+          {
+            "parameters": {
+              "comparisonId": "cmp-2026-adverse",
+              "comparisonManifest": {
+                "algorithmVersion": "scenario-comparison-1.0.0",
+                "attributionMetric": "cet1_ratio",
+                "baseline": {
+                  "results": {
+                    "cet1_ratio": [
+                      "percent",
+                      "14.2"
+                    ],
+                    "net_income": [
+                      "currency_amount",
+                      "1200.50"
+                    ],
+                    "provisions": [
+                      "currency_amount",
+                      "0"
+                    ]
+                  },
+                  "runId": "run-base",
+                  "scenarioManifestId": "manifest-base"
+                },
+                "comparisonId": "cmp-2026-adverse",
+                "horizonMonths": 12,
+                "numericalSemanticsId": "stress-semantics-v3",
+                "period": {
+                  "end": "2026-12-31",
+                  "start": "2026-01-01"
+                },
+                "scenario": {
+                  "results": {
+                    "cet1_ratio": [
+                      "percent",
+                      "11.7"
+                    ],
+                    "net_income": [
+                      "currency_amount",
+                      "-300.25"
+                    ],
+                    "provisions": [
+                      "currency_amount",
+                      "450"
+                    ]
+                  },
+                  "runId": "run-adverse",
+                  "scenarioManifestId": "manifest-adverse"
+                }
+              },
+              "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25",
+              "runRecordScope": "public_synthetic_input_not_executed_stress_engine",
+              "upstreamBaselineRunId": "run-base",
+              "upstreamScenarioRunId": "run-adverse"
+            },
+            "payload": {
+              "facts": [
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "cet1_ratio-level",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": "11.7"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "cet1_ratio-delta-percentage-point",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "delta_percentage_point",
+                    "direction_decrease"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "-2.5"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "cet1_ratio-delta-percent",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "delta_percent",
+                    "direction_decrease",
+                    "relative_change",
+                    "rounded_half_even_6dp"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": "-17.605634"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "net_income-level",
+                  "metric": "net_income",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "-300.25"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "net_income-delta-absolute",
+                  "metric": "net_income",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "delta_absolute",
+                    "direction_decrease",
+                    "sign_reversal"
+                  ],
+                  "severity": "critical",
+                  "unit": "currency_amount",
+                  "value": "-1500.75"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "net_income-delta-percent",
+                  "metric": "net_income",
+                  "missingReason": "sign_change_or_negative_baseline",
+                  "qualifiers": [
+                    "delta_percent",
+                    "relative_change"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": null
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "provisions-level",
+                  "metric": "provisions",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "450"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "provisions-delta-absolute",
+                  "metric": "provisions",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "delta_absolute",
+                    "direction_increase"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "450"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "provisions-delta-percent",
+                  "metric": "provisions",
+                  "missingReason": "zero_baseline",
+                  "qualifiers": [
+                    "delta_percent",
+                    "relative_change"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": null
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "threshold-cet1-floor",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "breached_in_scenario",
+                    "limit_min",
+                    "threshold"
+                  ],
+                  "severity": "critical",
+                  "unit": "percent",
+                  "value": "12"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "contributor-credit_losses",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "-1.8"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "contributor-market_risk",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "-0.5"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "contributor-rwa_inflation",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "-0.2"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "attribution-residual",
+                  "metric": "attribution_residual",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "attribution_of_cet1_ratio"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "0"
+                }
+              ],
+              "limitations": [
+                "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+                "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+                "Relative change is unavailable at a zero baseline or when the value changes sign.",
+                "A missing contributor decomposition is unavailable, never inferred."
+              ],
+              "paragraphs": [],
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              }
+            },
+            "role": "scenario"
+          }
+        ]
+      },
+      {
+        "id": "contradictory-attribution",
+        "input": {
+          "attributionMetric": "cet1_ratio",
+          "baseline": {
+            "contributors": null,
+            "currency": "EUR",
+            "horizonMonths": 12,
+            "numericalSemanticsId": "stress-semantics-v3",
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "results": [
+              {
+                "metric": "cet1_ratio",
+                "unit": "percent",
+                "value": "14.2"
+              },
+              {
+                "metric": "net_income",
+                "unit": "currency_amount",
+                "value": "1200.50"
+              },
+              {
+                "metric": "provisions",
+                "unit": "currency_amount",
+                "value": "0"
+              }
+            ],
+            "runId": "run-base",
+            "scenarioManifestId": "manifest-base",
+            "status": "completed",
+            "thresholds": []
+          },
+          "comparisonId": "cmp-2026-adverse",
+          "places": 6,
+          "requestedAssurance": "none",
+          "scenario": {
+            "contributors": [
+              {
+                "contribution": "-1.8",
+                "id": "credit_losses"
+              },
+              {
+                "contribution": "-0.5",
+                "id": "market_risk"
+              },
+              {
+                "contribution": "0",
+                "id": "rwa_inflation"
+              }
+            ],
+            "currency": "EUR",
+            "horizonMonths": 12,
+            "numericalSemanticsId": "stress-semantics-v3",
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "results": [
+              {
+                "metric": "cet1_ratio",
+                "unit": "percent",
+                "value": "11.7"
+              },
+              {
+                "metric": "net_income",
+                "unit": "currency_amount",
+                "value": "-300.25"
+              },
+              {
+                "metric": "provisions",
+                "unit": "currency_amount",
+                "value": "450"
+              }
+            ],
+            "runId": "run-adverse",
+            "scenarioManifestId": "manifest-adverse",
+            "status": "completed",
+            "thresholds": [
+              {
+                "comparison": "min",
+                "id": "cet1-floor",
+                "limit": "12",
+                "metric": "cet1_ratio"
+              }
+            ]
+          }
+        },
+        "inputSha256": "d830efaf920e71552a0d44e78f404c3978fa36fbc70860cf1df57de8cf9121f3",
+        "result": {
+          "assurance": "unsupported_complete_workload",
+          "attribution": {
+            "metric": "cet1_ratio",
+            "residual": {
+              "denominator": "5",
+              "numerator": "-1"
+            },
+            "status": "contradictory_totals"
+          },
+          "baselinePayload": {
+            "facts": [
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "cet1_ratio-level",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "baseline_level"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": "14.2"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "net_income-level",
+                "metric": "net_income",
+                "missingReason": null,
+                "qualifiers": [
+                  "baseline_level"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "1200.5"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "provisions-level",
+                "metric": "provisions",
+                "missingReason": null,
+                "qualifiers": [
+                  "baseline_level"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "0"
+              }
+            ],
+            "limitations": [
+              "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+              "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+              "Relative change is unavailable at a zero baseline or when the value changes sign.",
+              "A missing contributor decomposition is unavailable, never inferred."
+            ],
+            "paragraphs": [],
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            }
+          },
+          "baselineRunId": "run-base",
+          "causalClaims": "unsupported",
+          "comparisonId": "cmp-2026-adverse",
+          "comparisonManifest": {
+            "algorithmVersion": "scenario-comparison-1.0.0",
+            "attributionMetric": "cet1_ratio",
+            "baseline": {
+              "results": {
+                "cet1_ratio": [
+                  "percent",
+                  "14.2"
+                ],
+                "net_income": [
+                  "currency_amount",
+                  "1200.50"
+                ],
+                "provisions": [
+                  "currency_amount",
+                  "0"
+                ]
+              },
+              "runId": "run-base",
+              "scenarioManifestId": "manifest-base"
+            },
+            "comparisonId": "cmp-2026-adverse",
+            "horizonMonths": 12,
+            "numericalSemanticsId": "stress-semantics-v3",
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "scenario": {
+              "results": {
+                "cet1_ratio": [
+                  "percent",
+                  "11.7"
+                ],
+                "net_income": [
+                  "currency_amount",
+                  "-300.25"
+                ],
+                "provisions": [
+                  "currency_amount",
+                  "450"
+                ]
+              },
+              "runId": "run-adverse",
+              "scenarioManifestId": "manifest-adverse"
+            }
+          },
+          "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25",
+          "computationStatus": "computed",
+          "configurationSha256": "d830efaf920e71552a0d44e78f404c3978fa36fbc70860cf1df57de8cf9121f3",
+          "deltas": [
+            {
+              "delta": {
+                "denominator": "2",
+                "numerator": "-5"
+              },
+              "direction": "decrease",
+              "kind": "delta_percentage_point",
+              "metric": "cet1_ratio",
+              "relativePercentReason": null,
+              "relativePercentStatus": "computed",
+              "signReversal": false,
+              "unit": "percent"
+            },
+            {
+              "delta": {
+                "denominator": "4",
+                "numerator": "-6003"
+              },
+              "direction": "decrease",
+              "kind": "delta_absolute",
+              "metric": "net_income",
+              "relativePercentReason": "sign_change_or_negative_baseline",
+              "relativePercentStatus": "unavailable",
+              "signReversal": true,
+              "unit": "currency_amount"
+            },
+            {
+              "delta": {
+                "denominator": "1",
+                "numerator": "450"
+              },
+              "direction": "increase",
+              "kind": "delta_absolute",
+              "metric": "provisions",
+              "relativePercentReason": "zero_baseline",
+              "relativePercentStatus": "unavailable",
+              "signReversal": false,
+              "unit": "currency_amount"
+            }
+          ],
+          "experimentStatus": "not_run",
+          "model": "GF-M79",
+          "modelVersion": "scenario-comparison-1.0.0",
+          "projectionVersion": "grounding-payload-projection-1.0.0",
+          "scenarioPayload": {
+            "facts": [
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "cet1_ratio-level",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "scenario_level"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": "11.7"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "cet1_ratio-delta-percentage-point",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "delta_percentage_point",
+                  "direction_decrease"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "-2.5"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "cet1_ratio-delta-percent",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "delta_percent",
+                  "direction_decrease",
+                  "relative_change",
+                  "rounded_half_even_6dp"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": "-17.605634"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "net_income-level",
+                "metric": "net_income",
+                "missingReason": null,
+                "qualifiers": [
+                  "scenario_level"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "-300.25"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "net_income-delta-absolute",
+                "metric": "net_income",
+                "missingReason": null,
+                "qualifiers": [
+                  "delta_absolute",
+                  "direction_decrease",
+                  "sign_reversal"
+                ],
+                "severity": "critical",
+                "unit": "currency_amount",
+                "value": "-1500.75"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "net_income-delta-percent",
+                "metric": "net_income",
+                "missingReason": "sign_change_or_negative_baseline",
+                "qualifiers": [
+                  "delta_percent",
+                  "relative_change"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": null
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "provisions-level",
+                "metric": "provisions",
+                "missingReason": null,
+                "qualifiers": [
+                  "scenario_level"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "450"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "provisions-delta-absolute",
+                "metric": "provisions",
+                "missingReason": null,
+                "qualifiers": [
+                  "delta_absolute",
+                  "direction_increase"
+                ],
+                "severity": "normal",
+                "unit": "currency_amount",
+                "value": "450"
+              },
+              {
+                "basis": "scenario",
+                "currency": "EUR",
+                "id": "provisions-delta-percent",
+                "metric": "provisions",
+                "missingReason": "zero_baseline",
+                "qualifiers": [
+                  "delta_percent",
+                  "relative_change"
+                ],
+                "severity": "normal",
+                "unit": "percent",
+                "value": null
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "threshold-cet1-floor",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "breached_in_scenario",
+                  "limit_min",
+                  "threshold"
+                ],
+                "severity": "critical",
+                "unit": "percent",
+                "value": "12"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "contributor-credit_losses",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "contributor"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "-1.8"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "contributor-market_risk",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "contributor"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "-0.5"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "contributor-rwa_inflation",
+                "metric": "cet1_ratio",
+                "missingReason": null,
+                "qualifiers": [
+                  "contributor"
+                ],
+                "severity": "normal",
+                "unit": "percentage_point",
+                "value": "0"
+              },
+              {
+                "basis": "scenario",
+                "currency": null,
+                "id": "attribution-residual",
+                "metric": "attribution_residual",
+                "missingReason": null,
+                "qualifiers": [
+                  "attribution_contradiction",
+                  "attribution_of_cet1_ratio"
+                ],
+                "severity": "critical",
+                "unit": "percentage_point",
+                "value": "-0.2"
+              }
+            ],
+            "limitations": [
+              "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+              "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+              "Relative change is unavailable at a zero baseline or when the value changes sign.",
+              "A missing contributor decomposition is unavailable, never inferred."
+            ],
+            "paragraphs": [],
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            }
+          },
+          "scenarioRunId": "run-adverse",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "thresholds": [
+            {
+              "id": "cet1-floor",
+              "metric": "cet1_ratio",
+              "status": "breached_in_scenario"
+            }
+          ]
+        },
+        "resultSha256": "1e93be7fc96a94f3c9c02d270a20f07b7f3f24c35056f360539fd9a3fa4a9528",
+        "sources": [
+          {
+            "parameters": {
+              "comparisonId": "cmp-2026-adverse",
+              "comparisonManifest": {
+                "algorithmVersion": "scenario-comparison-1.0.0",
+                "attributionMetric": "cet1_ratio",
+                "baseline": {
+                  "results": {
+                    "cet1_ratio": [
+                      "percent",
+                      "14.2"
+                    ],
+                    "net_income": [
+                      "currency_amount",
+                      "1200.50"
+                    ],
+                    "provisions": [
+                      "currency_amount",
+                      "0"
+                    ]
+                  },
+                  "runId": "run-base",
+                  "scenarioManifestId": "manifest-base"
+                },
+                "comparisonId": "cmp-2026-adverse",
+                "horizonMonths": 12,
+                "numericalSemanticsId": "stress-semantics-v3",
+                "period": {
+                  "end": "2026-12-31",
+                  "start": "2026-01-01"
+                },
+                "scenario": {
+                  "results": {
+                    "cet1_ratio": [
+                      "percent",
+                      "11.7"
+                    ],
+                    "net_income": [
+                      "currency_amount",
+                      "-300.25"
+                    ],
+                    "provisions": [
+                      "currency_amount",
+                      "450"
+                    ]
+                  },
+                  "runId": "run-adverse",
+                  "scenarioManifestId": "manifest-adverse"
+                }
+              },
+              "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25",
+              "runRecordScope": "public_synthetic_input_not_executed_stress_engine",
+              "upstreamBaselineRunId": "run-base",
+              "upstreamScenarioRunId": "run-adverse"
+            },
+            "payload": {
+              "facts": [
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "cet1_ratio-level",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": "14.2"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "net_income-level",
+                  "metric": "net_income",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "1200.5"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "provisions-level",
+                  "metric": "provisions",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "0"
+                }
+              ],
+              "limitations": [
+                "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+                "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+                "Relative change is unavailable at a zero baseline or when the value changes sign.",
+                "A missing contributor decomposition is unavailable, never inferred."
+              ],
+              "paragraphs": [],
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              }
+            },
+            "role": "baseline"
+          },
+          {
+            "parameters": {
+              "comparisonId": "cmp-2026-adverse",
+              "comparisonManifest": {
+                "algorithmVersion": "scenario-comparison-1.0.0",
+                "attributionMetric": "cet1_ratio",
+                "baseline": {
+                  "results": {
+                    "cet1_ratio": [
+                      "percent",
+                      "14.2"
+                    ],
+                    "net_income": [
+                      "currency_amount",
+                      "1200.50"
+                    ],
+                    "provisions": [
+                      "currency_amount",
+                      "0"
+                    ]
+                  },
+                  "runId": "run-base",
+                  "scenarioManifestId": "manifest-base"
+                },
+                "comparisonId": "cmp-2026-adverse",
+                "horizonMonths": 12,
+                "numericalSemanticsId": "stress-semantics-v3",
+                "period": {
+                  "end": "2026-12-31",
+                  "start": "2026-01-01"
+                },
+                "scenario": {
+                  "results": {
+                    "cet1_ratio": [
+                      "percent",
+                      "11.7"
+                    ],
+                    "net_income": [
+                      "currency_amount",
+                      "-300.25"
+                    ],
+                    "provisions": [
+                      "currency_amount",
+                      "450"
+                    ]
+                  },
+                  "runId": "run-adverse",
+                  "scenarioManifestId": "manifest-adverse"
+                }
+              },
+              "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25",
+              "runRecordScope": "public_synthetic_input_not_executed_stress_engine",
+              "upstreamBaselineRunId": "run-base",
+              "upstreamScenarioRunId": "run-adverse"
+            },
+            "payload": {
+              "facts": [
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "cet1_ratio-level",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": "11.7"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "cet1_ratio-delta-percentage-point",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "delta_percentage_point",
+                    "direction_decrease"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "-2.5"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "cet1_ratio-delta-percent",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "delta_percent",
+                    "direction_decrease",
+                    "relative_change",
+                    "rounded_half_even_6dp"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": "-17.605634"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "net_income-level",
+                  "metric": "net_income",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "-300.25"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "net_income-delta-absolute",
+                  "metric": "net_income",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "delta_absolute",
+                    "direction_decrease",
+                    "sign_reversal"
+                  ],
+                  "severity": "critical",
+                  "unit": "currency_amount",
+                  "value": "-1500.75"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "net_income-delta-percent",
+                  "metric": "net_income",
+                  "missingReason": "sign_change_or_negative_baseline",
+                  "qualifiers": [
+                    "delta_percent",
+                    "relative_change"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": null
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "provisions-level",
+                  "metric": "provisions",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "450"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "provisions-delta-absolute",
+                  "metric": "provisions",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "delta_absolute",
+                    "direction_increase"
+                  ],
+                  "severity": "normal",
+                  "unit": "currency_amount",
+                  "value": "450"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": "EUR",
+                  "id": "provisions-delta-percent",
+                  "metric": "provisions",
+                  "missingReason": "zero_baseline",
+                  "qualifiers": [
+                    "delta_percent",
+                    "relative_change"
+                  ],
+                  "severity": "normal",
+                  "unit": "percent",
+                  "value": null
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "threshold-cet1-floor",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "breached_in_scenario",
+                    "limit_min",
+                    "threshold"
+                  ],
+                  "severity": "critical",
+                  "unit": "percent",
+                  "value": "12"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "contributor-credit_losses",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "-1.8"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "contributor-market_risk",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "-0.5"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "contributor-rwa_inflation",
+                  "metric": "cet1_ratio",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "severity": "normal",
+                  "unit": "percentage_point",
+                  "value": "0"
+                },
+                {
+                  "basis": "scenario",
+                  "currency": null,
+                  "id": "attribution-residual",
+                  "metric": "attribution_residual",
+                  "missingReason": null,
+                  "qualifiers": [
+                    "attribution_contradiction",
+                    "attribution_of_cet1_ratio"
+                  ],
+                  "severity": "critical",
+                  "unit": "percentage_point",
+                  "value": "-0.2"
+                }
+              ],
+              "limitations": [
+                "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+                "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+                "Relative change is unavailable at a zero baseline or when the value changes sign.",
+                "A missing contributor decomposition is unavailable, never inferred."
+              ],
+              "paragraphs": [],
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              }
+            },
+            "role": "scenario"
+          }
+        ]
+      }
+    ],
+    "issue": 191,
+    "originalExperiment": {
+      "id": "GF-M79",
+      "inputsSha256": "2a872eb00fe82ecd144ff755384312edfdb225a2d71df67dbfa1e59f322359fb",
+      "modified": false,
+      "study": "scenario-comparison-2026-12-04-inputs.json"
+    },
+    "producerErrors": [
+      {
+        "code": "INCOMPLETE_RUN",
+        "id": "incomplete-run-blocked",
+        "input": {
+          "attributionMetric": "cet1_ratio",
+          "baseline": {
+            "contributors": null,
+            "currency": "EUR",
+            "horizonMonths": 12,
+            "numericalSemanticsId": "stress-semantics-v3",
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "results": [
+              {
+                "metric": "cet1_ratio",
+                "unit": "percent",
+                "value": "14.2"
+              },
+              {
+                "metric": "net_income",
+                "unit": "currency_amount",
+                "value": "1200.50"
+              },
+              {
+                "metric": "provisions",
+                "unit": "currency_amount",
+                "value": "0"
+              }
+            ],
+            "runId": "run-base",
+            "scenarioManifestId": "manifest-base",
+            "status": "completed",
+            "thresholds": []
+          },
+          "comparisonId": "cmp-2026-adverse",
+          "places": 6,
+          "requestedAssurance": "none",
+          "scenario": {
+            "contributors": [
+              {
+                "contribution": "-1.8",
+                "id": "credit_losses"
+              },
+              {
+                "contribution": "-0.5",
+                "id": "market_risk"
+              },
+              {
+                "contribution": "-0.2",
+                "id": "rwa_inflation"
+              }
+            ],
+            "currency": "EUR",
+            "horizonMonths": 12,
+            "numericalSemanticsId": "stress-semantics-v3",
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "results": [
+              {
+                "metric": "cet1_ratio",
+                "unit": "percent",
+                "value": "11.7"
+              },
+              {
+                "metric": "net_income",
+                "unit": "currency_amount",
+                "value": "-300.25"
+              },
+              {
+                "metric": "provisions",
+                "unit": "currency_amount",
+                "value": "450"
+              }
+            ],
+            "runId": "run-adverse",
+            "scenarioManifestId": "manifest-adverse",
+            "status": "incomplete",
+            "thresholds": [
+              {
+                "comparison": "min",
+                "id": "cet1-floor",
+                "limit": "12",
+                "metric": "cet1_ratio"
+              }
+            ]
+          }
+        },
+        "result": {
+          "assurance": "unsupported_complete_workload",
+          "code": "INCOMPLETE_RUN",
+          "comparisonId": "cmp-2026-adverse",
+          "computationStatus": "blocked",
+          "configurationSha256": "f4f21b2d6d0a3b4073bc38ab62bf1cd93afd7e821c5e237ab55c3d76c4f72b5a",
+          "experimentStatus": "not_run",
+          "incompleteRunIds": [
+            "run-adverse"
+          ],
+          "model": "GF-M79",
+          "modelVersion": "scenario-comparison-1.0.0",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified"
+        },
+        "stage": "Python producer before any completed grounding artifact"
+      }
+    ],
+    "provenance": {
+      "completeWorkloadProof": "unsupported",
+      "engine": {
+        "bytes": 11666,
+        "id": "scenario-comparison-python",
+        "mediaType": "text/x-python",
+        "sha256": "7c6df51247ee5af94ffc51298af919affba82da40d083a9cf2e8f80c76483d97"
+      },
+      "environment": {
+        "platform": "macOS-26.5.2-arm64-arm-64bit",
+        "python": "3.11.14 (main, Nov 19 2025, 23:12:58) [Clang 21.1.4 ]"
+      },
+      "inventory": [
+        {
+          "bytes": 85,
+          "path": "gefi_quant/__init__.py",
+          "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+        },
+        {
+          "bytes": 7204,
+          "path": "gefi_quant/accretion_dated.py",
+          "sha256": "e14e042de517d59c9440ea209a56a5b81dff281086e890f284c4cba2727a7bf8"
+        },
+        {
+          "bytes": 2322,
+          "path": "gefi_quant/accretion_dilution.py",
+          "sha256": "225488b0ff69298bc472c569849ce058cf42d8f23805405adf7c74f1ec48b408"
+        },
+        {
+          "bytes": 9374,
+          "path": "gefi_quant/accretion_forecast.py",
+          "sha256": "37b59e3c30cbb21c13c253211a2c7f19c53e0ebf68ef4db427ff42a134f04387"
+        },
+        {
+          "bytes": 19462,
+          "path": "gefi_quant/alt_data.py",
+          "sha256": "f8f1d9aeb64ea7e7c9e74243bf573266123fd9e594e0cc3832d97f2a4297f4d2"
+        },
+        {
+          "bytes": 18477,
+          "path": "gefi_quant/alt_data_panel.py",
+          "sha256": "1d0ade445c273d057035ce635ee072a0356bdd8e38a8d5aecebbf7f9d1becfe0"
+        },
+        {
+          "bytes": 14445,
+          "path": "gefi_quant/basel_rwa.py",
+          "sha256": "86e27bdb07bc2ad3267942c0aa526e56ba482645ac938ac3dc9377efe1e6dc0e"
+        },
+        {
+          "bytes": 22486,
+          "path": "gefi_quant/black_variance_curve.py",
+          "sha256": "caa2b5f61b89ab90ace4825c95ec7f9a3a03b7a6c26eb0ef15dad45ff2d75799"
+        },
+        {
+          "bytes": 16561,
+          "path": "gefi_quant/boosted_alpha.py",
+          "sha256": "50cd450a9aefeb751c6f76f862d01a88f6ee9ccdac20eab29246327fdc861ba5"
+        },
+        {
+          "bytes": 13998,
+          "path": "gefi_quant/boosted_alpha_evaluation.py",
+          "sha256": "b9a3b28ea0e423919930571dd1ac02ad9e6a3a2a5d6938e95a9ef24bffba42b0"
+        },
+        {
+          "bytes": 13038,
+          "path": "gefi_quant/breakout.py",
+          "sha256": "a462cd09fab78f9b128fa0461e6ec95b4455bf9fb7875a77b5411730382c6202"
+        },
+        {
+          "bytes": 10652,
+          "path": "gefi_quant/calendar_roll_attribution.py",
+          "sha256": "50ff21997d8b5bf27e7f7f2dc5ddd7eeeea7b2c9003a581e2bf326ac6481d379"
+        },
+        {
+          "bytes": 11290,
+          "path": "gefi_quant/calendar_spread.py",
+          "sha256": "2325882ed398025f6a9e715f306eaae514e9232b070bc38bd0a93c5fe18277e6"
+        },
+        {
+          "bytes": 12618,
+          "path": "gefi_quant/cap_table.py",
+          "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+        },
+        {
+          "bytes": 16908,
+          "path": "gefi_quant/cap_table_ledger.py",
+          "sha256": "a1759245a94599ece1b6d5b364ae1e4265c80a6a7a6e2517978564fb0750f64b"
+        },
+        {
+          "bytes": 15452,
+          "path": "gefi_quant/cap_table_retirement.py",
+          "sha256": "452224c2c2a1a2bca8d85041cadfa41bc5cea2fecb7ab6c6f6da6c0e5ad2ef39"
+        },
+        {
+          "bytes": 6719,
+          "path": "gefi_quant/capital_budgeting.py",
+          "sha256": "0e296de5a76223256ba276ec8d5f517c5b8487af7beb503e81ef31a5fc0942c8"
+        },
+        {
+          "bytes": 11464,
+          "path": "gefi_quant/capital_budgeting_dates.py",
+          "sha256": "a26fa028321f98b6c989122127cf7992d2caa610e094d3d78fbdcfbc7c4e3dcf"
+        },
+        {
+          "bytes": 11762,
+          "path": "gefi_quant/capital_budgeting_sensitivity.py",
+          "sha256": "606cf217cafd0126e40bfc9ab7a0192785ae292525995e813cf8c952d718f26b"
+        },
+        {
+          "bytes": 11156,
+          "path": "gefi_quant/carry_trade.py",
+          "sha256": "b552617b785df0c4e463f1c85e442607400dbb997e640218fbe94de7d73f0d29"
+        },
+        {
+          "bytes": 5395,
+          "path": "gefi_quant/carve_out.py",
+          "sha256": "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc"
+        },
+        {
+          "bytes": 8072,
+          "path": "gefi_quant/cash.py",
+          "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+        },
+        {
+          "bytes": 1451,
+          "path": "gefi_quant/cash_artifact.py",
+          "sha256": "433f525ba0d276d6c114e8d468b6ff119ccffb20bd1bafc6401a92cee488c9d4"
+        },
+        {
+          "bytes": 18159,
+          "path": "gefi_quant/cashflow_generator.py",
+          "sha256": "531fc8e31c6edad1d590731130809a0bf62e75a668ccae8a92ae6e23328da007"
+        },
+        {
+          "bytes": 24331,
+          "path": "gefi_quant/claim_anomaly.py",
+          "sha256": "6298bafdb39775c26bf2f50f7e5399d8cee17a5d132ffa51ef68692476d71101"
+        },
+        {
+          "bytes": 16086,
+          "path": "gefi_quant/claim_image_eval.py",
+          "sha256": "b42adb170f9aa73d728e84e8d8bd3404858bbd5c46dc88ee1af7d38014c32e3f"
+        },
+        {
+          "bytes": 14490,
+          "path": "gefi_quant/claim_score_eval.py",
+          "sha256": "93b3efa08243d9cc8ff1cd7504d7de376d0a3a52e592cd37f96d8f7f5d6dcacd"
+        },
+        {
+          "bytes": 14280,
+          "path": "gefi_quant/commodity_flows.py",
+          "sha256": "5ade9d9e1a30eeb0a183dbc69d6cc000d83081a5af4fd70e65b2c524aa52ebe6"
+        },
+        {
+          "bytes": 10044,
+          "path": "gefi_quant/conversion.py",
+          "sha256": "1b13872c453abd506ca30e48e2914b6ffb308f7e03e2a9e6def8ebc1a5752f9b"
+        },
+        {
+          "bytes": 11281,
+          "path": "gefi_quant/conversion_scenarios.py",
+          "sha256": "44216fc6874a67e98325e69412ae90b7e2f63ae1ba39fbdd872b7701b866150d"
+        },
+        {
+          "bytes": 9800,
+          "path": "gefi_quant/conversion_settlement.py",
+          "sha256": "c6f6e12c97b2a9f9e059893eef480a987568b0308d109257fc9ad94bb5f0e7cf"
+        },
+        {
+          "bytes": 11897,
+          "path": "gefi_quant/convertible_arb.py",
+          "sha256": "e4fd5f48e64968136f5f3b30b8de927ed6f56846fb75d7c73f2fb2d04791be53"
+        },
+        {
+          "bytes": 12338,
+          "path": "gefi_quant/credit_memo_facts.py",
+          "sha256": "0f7f2e50f343c3b0a83a7c08accf400e7373a244b815752606c7f01b8583f493"
+        },
+        {
+          "bytes": 16818,
+          "path": "gefi_quant/credit_oracle.py",
+          "sha256": "f420d96bfc1ea6a7e8e320e00da0fcfb5db29a6ebeed2fa29f3c84e28c5b91f2"
+        },
+        {
+          "bytes": 19972,
+          "path": "gefi_quant/cross_sectional_reversion.py",
+          "sha256": "1eb43874e475c20eb2959dff0471514139c3f384800a6a368ba0529b9ea299d0"
+        },
+        {
+          "bytes": 2600,
+          "path": "gefi_quant/dated_returns.py",
+          "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+        },
+        {
+          "bytes": 17670,
+          "path": "gefi_quant/debt.py",
+          "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+        },
+        {
+          "bytes": 20480,
+          "path": "gefi_quant/defi_protocol_risk.py",
+          "sha256": "11faed29d5a3d932a1a271bbd7a911c6a4e4b89364e3391a636bc40359e0a362"
+        },
+        {
+          "bytes": 14718,
+          "path": "gefi_quant/depeg_monitor.py",
+          "sha256": "6f37a6cbf1c047f72a7695a35c088298e963440b99643c0e16040b64c66173c5"
+        },
+        {
+          "bytes": 10546,
+          "path": "gefi_quant/deposit_behavior.py",
+          "sha256": "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a"
+        },
+        {
+          "bytes": 8193,
+          "path": "gefi_quant/directional_common.py",
+          "sha256": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e"
+        },
+        {
+          "bytes": 12675,
+          "path": "gefi_quant/disclosure_facts.py",
+          "sha256": "5eb944bb277d1b94418c19055984cf3b2be42ed34bbff44bcee6a52eef217f98"
+        },
+        {
+          "bytes": 4352,
+          "path": "gefi_quant/discounting.py",
+          "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+        },
+        {
+          "bytes": 13360,
+          "path": "gefi_quant/document_workflow.py",
+          "sha256": "6b075be92582a9503069c484174c8c001f8041a0060964bb91c1c09bca95e2b8"
+        },
+        {
+          "bytes": 11650,
+          "path": "gefi_quant/ecl.py",
+          "sha256": "1beeeb12d1ea0ebafe87112d7abe4f74cfa13bda6759cb5a9c17769cf21d0820"
+        },
+        {
+          "bytes": 14311,
+          "path": "gefi_quant/esg_materiality.py",
+          "sha256": "8f374d39c59344cd94f9bd1cef94ed68653e3aee3fe4d36397c3a6ed770067e4"
+        },
+        {
+          "bytes": 18210,
+          "path": "gefi_quant/execution_policy.py",
+          "sha256": "81b2d78f913d9b606ecfc10bee4fa8a05824200a7313ce34ca6bd83d1ec51c81"
+        },
+        {
+          "bytes": 14179,
+          "path": "gefi_quant/execution_sim.py",
+          "sha256": "fe5b812aab97930b31735801e2165bf4ca76067468bd9828a3899ab9d53537a1"
+        },
+        {
+          "bytes": 17441,
+          "path": "gefi_quant/execution_stress.py",
+          "sha256": "b458c797298af2e359bdbc268cfd085ef22cb5f896c4a18bc223336b2a1c7450"
+        },
+        {
+          "bytes": 13091,
+          "path": "gefi_quant/filing_sentiment.py",
+          "sha256": "f01d4fe03546bf66e92eec0f997a6f0ee81d4fe34f65ad3d8542b1286d2cc06b"
+        },
+        {
+          "bytes": 10528,
+          "path": "gefi_quant/financed_startup.py",
+          "sha256": "8e7c4a31c67bce90039bfd049f70e03bfa9cdd6d007060defdf8f2e160b173b2"
+        },
+        {
+          "bytes": 12030,
+          "path": "gefi_quant/fixed_income_arb.py",
+          "sha256": "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03"
+        },
+        {
+          "bytes": 8227,
+          "path": "gefi_quant/follow_on.py",
+          "sha256": "5b194c403e469336d5f4e8a7add7b683c4fa55e88a9dd0d4df0ae452687fefb2"
+        },
+        {
+          "bytes": 16120,
+          "path": "gefi_quant/follow_on_portfolio.py",
+          "sha256": "563cbaf430a49d3faf2632ada46e5e710a18994300781e45b6d7ec649bd0bd3b"
+        },
+        {
+          "bytes": 21177,
+          "path": "gefi_quant/follow_on_preferred.py",
+          "sha256": "fcce9bb93cfdab438a92bf0d1adfe9def9b789ba9e559b162f0c99dd2826a862"
+        },
+        {
+          "bytes": 3282,
+          "path": "gefi_quant/follow_on_reserve_binding.py",
+          "sha256": "8baea94a2c216d29becc65244535369e29e629420a3c8daf43d87afedd0cf696"
+        },
+        {
+          "bytes": 5792,
+          "path": "gefi_quant/forecast_common.py",
+          "sha256": "ef8438dcbc7be2adc02c7bb952f5ee4d3058a35b41af9f8ef7192551f1590fb9"
+        },
+        {
+          "bytes": 16662,
+          "path": "gefi_quant/fraud_graph.py",
+          "sha256": "0ab2cb204b2b735fbd343d497af39d0faeb6833387d642047c275c3b3dbc05a4"
+        },
+        {
+          "bytes": 16072,
+          "path": "gefi_quant/fraud_graph_eval.py",
+          "sha256": "3d6085b41435fb27bfaba1ae0261577f026f8b21b1675eedec3abf9739a1a971"
+        },
+        {
+          "bytes": 13178,
+          "path": "gefi_quant/fraud_graph_latency.py",
+          "sha256": "0b7388cb16cf38c1d2c0e79c510538500eeacaef0cf38f3149fe1950251ff27b"
+        },
+        {
+          "bytes": 10260,
+          "path": "gefi_quant/fund_cash.py",
+          "sha256": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8"
+        },
+        {
+          "bytes": 10254,
+          "path": "gefi_quant/fund_cash_dispersion.py",
+          "sha256": "0b1c5b1ae44044f6a0417515e1c6baafa34ca555bb48ab34f841a2cf991b5c45"
+        },
+        {
+          "bytes": 1144,
+          "path": "gefi_quant/fund_cash_dispersion_text_seed.py",
+          "sha256": "398ec178f2d0f527f4099fc58acf372735081ded92fb28eca283d00145409e1a"
+        },
+        {
+          "bytes": 15893,
+          "path": "gefi_quant/fund_cash_scenarios.py",
+          "sha256": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e"
+        },
+        {
+          "bytes": 14910,
+          "path": "gefi_quant/fund_cash_stress.py",
+          "sha256": "db693d57128f963d5b492326332ceac217856c881b8ee2945de7981faf0f6a7b"
+        },
+        {
+          "bytes": 12722,
+          "path": "gefi_quant/fund_fx.py",
+          "sha256": "4918c97ec57c9cb171c8a1fc233f5c20bef4c508a852f6da10548e96ead3d6cb"
+        },
+        {
+          "bytes": 5576,
+          "path": "gefi_quant/fund_performance.py",
+          "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+        },
+        {
+          "bytes": 8008,
+          "path": "gefi_quant/fund_pme.py",
+          "sha256": "afec992202fbc527b64b369e1ca7920c7b707937788bc85990547cb269f6f610"
+        },
+        {
+          "bytes": 10750,
+          "path": "gefi_quant/fx_depth_ladder.py",
+          "sha256": "a33dbda0d141f64dcba1a05fdb406ebc2d8cd970c4416a8680e43b5ac7a56c68"
+        },
+        {
+          "bytes": 9967,
+          "path": "gefi_quant/fx_triangular.py",
+          "sha256": "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf"
+        },
+        {
+          "bytes": 5785,
+          "path": "gefi_quant/glm_fit.py",
+          "sha256": "68504c989576fe258942c7ee6f199e20ab07165fe77c87191ee718607163dc77"
+        },
+        {
+          "bytes": 4805,
+          "path": "gefi_quant/grounding.py",
+          "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+        },
+        {
+          "bytes": 5379,
+          "path": "gefi_quant/growth_equity.py",
+          "sha256": "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3"
+        },
+        {
+          "bytes": 10823,
+          "path": "gefi_quant/hawkes_fit.py",
+          "sha256": "5d7ca41812ece4faafaa8b0729591dca789e799ba7c1f02fec7821d24e960ea2"
+        },
+        {
+          "bytes": 11763,
+          "path": "gefi_quant/hft_signal.py",
+          "sha256": "718c276b9211d5395e4f3bc4593ba554bbe835468edec944a5b1c40ff914aa8e"
+        },
+        {
+          "bytes": 5969,
+          "path": "gefi_quant/infrastructure.py",
+          "sha256": "e9a8d39eee9c7e0ffad508731b26402cfc9763a1c1de40d4d86c3b40a6310294"
+        },
+        {
+          "bytes": 6148,
+          "path": "gefi_quant/ipo.py",
+          "sha256": "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9"
+        },
+        {
+          "bytes": 12712,
+          "path": "gefi_quant/irrbb.py",
+          "sha256": "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099"
+        },
+        {
+          "bytes": 27083,
+          "path": "gefi_quant/kyb_graph.py",
+          "sha256": "3c2e9c1b21f2c31a85140c9fe69f1dbc5d1b1a99d5718cdee7e9914cbf60f359"
+        },
+        {
+          "bytes": 27805,
+          "path": "gefi_quant/kyb_review_metrics.py",
+          "sha256": "29f17706b24a364ad6e924e23ecbc023815607652565aae42738298961a88caf"
+        },
+        {
+          "bytes": 15468,
+          "path": "gefi_quant/kyb_source_freshness.py",
+          "sha256": "2be054e1092a8065be86adff9af258d0636dbcb400042cdb0a1e764fc5ab785f"
+        },
+        {
+          "bytes": 2928,
+          "path": "gefi_quant/latency_probe.py",
+          "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+        },
+        {
+          "bytes": 4968,
+          "path": "gefi_quant/lbo.py",
+          "sha256": "0957d99edc0a90d1d4517414d3b85d8cc3df1e1c9614c75e242bafd4f5edfaba"
+        },
+        {
+          "bytes": 6490,
+          "path": "gefi_quant/lease_buy.py",
+          "sha256": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209"
+        },
+        {
+          "bytes": 5844,
+          "path": "gefi_quant/liquidation.py",
+          "sha256": "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1"
+        },
+        {
+          "bytes": 9935,
+          "path": "gefi_quant/liquidity_stress.py",
+          "sha256": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208"
+        },
+        {
+          "bytes": 8873,
+          "path": "gefi_quant/lp_report_facts.py",
+          "sha256": "c09c912c30e3135c14afa5b59a036ba04d14e9731d8cb87075efdd056d3bc6cb"
+        },
+        {
+          "bytes": 27168,
+          "path": "gefi_quant/lp_treasury.py",
+          "sha256": "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e"
+        },
+        {
+          "bytes": 13062,
+          "path": "gefi_quant/macro_nowcast.py",
+          "sha256": "d7ffb6374ec10786abd5c30c293794f082cec3fc7ec6330c5807766821f52f23"
+        },
+        {
+          "bytes": 12207,
+          "path": "gefi_quant/macro_signal.py",
+          "sha256": "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb"
+        },
+        {
+          "bytes": 12874,
+          "path": "gefi_quant/market_making.py",
+          "sha256": "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d"
+        },
+        {
+          "bytes": 10608,
+          "path": "gefi_quant/market_making_stochastic.py",
+          "sha256": "f9c91150fcafaea226da1c15b7baf17eb41a340f8f0a63611704644df3ba6d62"
+        },
+        {
+          "bytes": 5888,
+          "path": "gefi_quant/mbo.py",
+          "sha256": "62b50707d12ff08b6b6d11407c164c32c81115e97640df8e8fb6f05733739180"
+        },
+        {
+          "bytes": 9318,
+          "path": "gefi_quant/merger.py",
+          "sha256": "3dc3abac120f0c3438d919f1721586d2af5765a9466daf1886cdea79eaa1a7c4"
+        },
+        {
+          "bytes": 16849,
+          "path": "gefi_quant/merger_accrual.py",
+          "sha256": "d18e8f19d99f619cf3829df46689d94f7a93b3e7d6ba65a29cb3f27c87501378"
+        },
+        {
+          "bytes": 14066,
+          "path": "gefi_quant/merger_arbitrage.py",
+          "sha256": "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34"
+        },
+        {
+          "bytes": 12444,
+          "path": "gefi_quant/merger_forecast.py",
+          "sha256": "a79477f2f3a21a6e92efaf15cd2cd477bc2f75fb5ac274a57207aa5963834722"
+        },
+        {
+          "bytes": 8296,
+          "path": "gefi_quant/merger_outcome_eval.py",
+          "sha256": "b47322e003626aafb6497ee040c90849d93249279382b13e68b4155a1818977f"
+        },
+        {
+          "bytes": 13776,
+          "path": "gefi_quant/momentum_screener.py",
+          "sha256": "2851407c66935b3a911cf180a8e07b21c687df992ba501564d344a7cd28db55d"
+        },
+        {
+          "bytes": 10585,
+          "path": "gefi_quant/monte_carlo.py",
+          "sha256": "712dd169623a6937a554797d8c1b8dd22428fa7de52f5c524408dbc37c29e22b"
+        },
+        {
+          "bytes": 1095,
+          "path": "gefi_quant/monte_carlo_run.py",
+          "sha256": "9e643c5a36a3ec21266cb57633e711dac45a556e36f47e978089812dadc802be"
+        },
+        {
+          "bytes": 18849,
+          "path": "gefi_quant/mortgage_hazard.py",
+          "sha256": "ff61cae7f4f61ec60b6376c5fb18164ed8e95ea7bcc536a06fdf52e2b7489f1d"
+        },
+        {
+          "bytes": 10732,
+          "path": "gefi_quant/multifactor_ranking.py",
+          "sha256": "b793936470d988da2599e5684b6bb72164ed9993dba2416db7b3b47d799da055"
+        },
+        {
+          "bytes": 10018,
+          "path": "gefi_quant/pairs_trading.py",
+          "sha256": "0c3a98df694f950b32db99fc4f31630ac728bf84eb466980867e9a5b66dc2b07"
+        },
+        {
+          "bytes": 22644,
+          "path": "gefi_quant/payment_calendar.py",
+          "sha256": "f1dc3f96b6d142441a288de5355e22d463af1fa67691c0466f21ed432c47a8ac"
+        },
+        {
+          "bytes": 19380,
+          "path": "gefi_quant/payment_route_eval.py",
+          "sha256": "18e64b94cedd9a62ecde5b609aa93f55b5cc3b34e70ed9d561a62c22a94e7719"
+        },
+        {
+          "bytes": 22886,
+          "path": "gefi_quant/payment_router.py",
+          "sha256": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19"
+        },
+        {
+          "bytes": 6890,
+          "path": "gefi_quant/portfolio_math.py",
+          "sha256": "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc"
+        },
+        {
+          "bytes": 3648,
+          "path": "gefi_quant/portfolio_optimiser.py",
+          "sha256": "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3"
+        },
+        {
+          "bytes": 6801,
+          "path": "gefi_quant/ppa_settlement.py",
+          "sha256": "993f94ba96a2637dba1136435138318459ce5b89feb8fb693f96f0a39f68c57f"
+        },
+        {
+          "bytes": 10916,
+          "path": "gefi_quant/project_finance.py",
+          "sha256": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5"
+        },
+        {
+          "bytes": 6903,
+          "path": "gefi_quant/project_finance_sensitivity.py",
+          "sha256": "92f97704888f9882b211b8abcc9fd946b781fb5e9c9bcddacae8485fe087e5d1"
+        },
+        {
+          "bytes": 6659,
+          "path": "gefi_quant/purchase_allocation.py",
+          "sha256": "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b"
+        },
+        {
+          "bytes": 5695,
+          "path": "gefi_quant/purchase_allocation_stepup.py",
+          "sha256": "7ae94cf3f338370fe6e9ce03dd26946d08df05082d91e8a93f07b42fcde76ae4"
+        },
+        {
+          "bytes": 9713,
+          "path": "gefi_quant/purchase_journals.py",
+          "sha256": "e6e10e007e24970b325582045fb3520bedd159813728e1a3df69e4293086b00e"
+        },
+        {
+          "bytes": 13676,
+          "path": "gefi_quant/quote_iv.py",
+          "sha256": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877"
+        },
+        {
+          "bytes": 2608,
+          "path": "gefi_quant/ranking_eval.py",
+          "sha256": "b35983814f82d99661e54b0855cc8546c1551987714612bf613dde7c96e4f7f7"
+        },
+        {
+          "bytes": 9733,
+          "path": "gefi_quant/ranking_walk_forward.py",
+          "sha256": "11d3706623d565ca98672f765ba036df05d2db0f680659cce74fff41f57c2809"
+        },
+        {
+          "bytes": 10442,
+          "path": "gefi_quant/re_development.py",
+          "sha256": "05ee9d3273131966fbb86e937719e6c76c111121e85cbe9baf06329803c54ae1"
+        },
+        {
+          "bytes": 6034,
+          "path": "gefi_quant/re_development_appraisal.py",
+          "sha256": "0054a24b663605132e429637ac43a63211f69046e20cf7a85085ece7867621c8"
+        },
+        {
+          "bytes": 14444,
+          "path": "gefi_quant/real_estate.py",
+          "sha256": "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc"
+        },
+        {
+          "bytes": 6778,
+          "path": "gefi_quant/real_options.py",
+          "sha256": "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209"
+        },
+        {
+          "bytes": 5429,
+          "path": "gefi_quant/recapitalization.py",
+          "sha256": "261a1cbe56f352781e25b85072efc2f3ce8f4179f74e247db5e5cee164620694"
+        },
+        {
+          "bytes": 2098,
+          "path": "gefi_quant/reference_common.py",
+          "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+        },
+        {
+          "bytes": 11685,
+          "path": "gefi_quant/regulatory_change.py",
+          "sha256": "866c6f7774a75b414ffd5736701f057d809bec73c712bf66f0008ca489d67c07"
+        },
+        {
+          "bytes": 6270,
+          "path": "gefi_quant/renewable.py",
+          "sha256": "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693"
+        },
+        {
+          "bytes": 10978,
+          "path": "gefi_quant/reserving.py",
+          "sha256": "23066fc5ef322a718a2d98373d42838181e75e769f8dfcfb77794f249c2670af"
+        },
+        {
+          "bytes": 3052,
+          "path": "gefi_quant/reserving_intervals.py",
+          "sha256": "8bb326b7b90b76bb2bb49e520b22b1ac11a18e020c5fab9e4a0f358a8ef72938"
+        },
+        {
+          "bytes": 15249,
+          "path": "gefi_quant/reversal_detector.py",
+          "sha256": "6882f4a9965dbee116714638ecfba1b84da5250349318a66c7c629510afc672a"
+        },
+        {
+          "bytes": 8188,
+          "path": "gefi_quant/risk_parity.py",
+          "sha256": "673ebe12a7a8e1ee2548ce1bd29b045480f00cc29d3a730d8b0bdcf996983bf8"
+        },
+        {
+          "bytes": 8869,
+          "path": "gefi_quant/risk_parity_costs.py",
+          "sha256": "44e89f17f655b2bb899893082b1ecdc4503c777978d0c6a3062ee1201d72851c"
+        },
+        {
+          "bytes": 6911,
+          "path": "gefi_quant/risk_parity_realised.py",
+          "sha256": "9cf8f86d910e32aa99a71cc5f73542b225728ef5180e314dad0e97e32f7f9182"
+        },
+        {
+          "bytes": 4597,
+          "path": "gefi_quant/runway.py",
+          "sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075"
+        },
+        {
+          "bytes": 11666,
+          "path": "gefi_quant/scenario_comparison.py",
+          "sha256": "7c6df51247ee5af94ffc51298af919affba82da40d083a9cf2e8f80c76483d97"
+        },
+        {
+          "bytes": 25401,
+          "path": "gefi_quant/securitization.py",
+          "sha256": "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e"
+        },
+        {
+          "bytes": 17719,
+          "path": "gefi_quant/sentiment_outcomes.py",
+          "sha256": "055fbeab8e60a712cf22685491fa6d454905b59940b32d9ec8cd14c9239a336e"
+        },
+        {
+          "bytes": 23077,
+          "path": "gefi_quant/sentiment_signal.py",
+          "sha256": "377671e4215f299f3890b8e69de151617b5f983090939f698520b3ca0dc0935a"
+        },
+        {
+          "bytes": 6730,
+          "path": "gefi_quant/sparse_dated_returns.py",
+          "sha256": "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31"
+        },
+        {
+          "bytes": 9174,
+          "path": "gefi_quant/spin_off.py",
+          "sha256": "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638"
+        },
+        {
+          "bytes": 10976,
+          "path": "gefi_quant/startup.py",
+          "sha256": "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01"
+        },
+        {
+          "bytes": 12377,
+          "path": "gefi_quant/stat_arb.py",
+          "sha256": "0eaaf02e42082d89998cf80d22c10d345487b8e36455912c96b137013ab2f8cf"
+        },
+        {
+          "bytes": 3948,
+          "path": "gefi_quant/strategy_common.py",
+          "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+        },
+        {
+          "bytes": 18042,
+          "path": "gefi_quant/strategy_construction.py",
+          "sha256": "44cc482db23082de5290df61bbfa84f1336bf8f63fbe093420542780e1227b16"
+        },
+        {
+          "bytes": 18390,
+          "path": "gefi_quant/strategy_nonlinear_costs.py",
+          "sha256": "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c"
+        },
+        {
+          "bytes": 13911,
+          "path": "gefi_quant/strategy_outcomes.py",
+          "sha256": "71d8ab995cde84839c4f6611baf0c524e045005e560516daaeeee0db233e6b4a"
+        },
+        {
+          "bytes": 12458,
+          "path": "gefi_quant/svi_fit.py",
+          "sha256": "75f0bf1c4196f5453e9043896019d7f344ca3ffd2567dbe41bfd9aeca8ee53ba"
+        },
+        {
+          "bytes": 7860,
+          "path": "gefi_quant/tariff_escalation.py",
+          "sha256": "23bfec00acf158da264696dcb6d3769718185e27266b85df3ee9e5d2a670622f"
+        },
+        {
+          "bytes": 19542,
+          "path": "gefi_quant/tax_residency.py",
+          "sha256": "44550018daa9d7d4c8187643031d35412f535f5fbb065d37545b1a180f571e10"
+        },
+        {
+          "bytes": 29375,
+          "path": "gefi_quant/tax_residency_tests.py",
+          "sha256": "13e3f8d5e9a19a0ba54085448faa871357a6f3ef86620a38f726899262e3958c"
+        },
+        {
+          "bytes": 23296,
+          "path": "gefi_quant/tax_rule_coverage.py",
+          "sha256": "a8171924c101f08944c22b317925ce8dddb0fe2cf78ef51b1bb1b33ca90a0562"
+        },
+        {
+          "bytes": 5329,
+          "path": "gefi_quant/tm_claim_review.py",
+          "sha256": "634b6c64ecbd06c762a8cb1b9fb0d3dcde9261741488f4d2daa3e4ac208d8c32"
+        },
+        {
+          "bytes": 41979,
+          "path": "gefi_quant/tm_explainer.py",
+          "sha256": "447c06e8bfc6f7595f305e46cd1178d0f2407fc4e1774ce859d64921be79ab2f"
+        },
+        {
+          "bytes": 1526,
+          "path": "gefi_quant/tm_grounding_diagnostics.py",
+          "sha256": "89c5f5247fd0da34e215f9b71b84a7f2550b811b8a12c930eb4c693ee070c3c2"
+        },
+        {
+          "bytes": 7008,
+          "path": "gefi_quant/tm_grounding_eval.py",
+          "sha256": "5a5c97b3f8c2c932eac7f7aee5669903e4df70f27c887895d14cb4a4c0539203"
+        },
+        {
+          "bytes": 25420,
+          "path": "gefi_quant/tm_review_metrics.py",
+          "sha256": "ca267ea108fc11955810fa144de7de6024a557d1953d496dcf2329ce691d128e"
+        },
+        {
+          "bytes": 33012,
+          "path": "gefi_quant/trade_doc_bundle.py",
+          "sha256": "c273b04057d188885b520615fbf98c4a2851bce893ac23c11f5ef286a1b19689"
+        },
+        {
+          "bytes": 18732,
+          "path": "gefi_quant/trade_doc_corpus.py",
+          "sha256": "3155ccad0b243591505ad0a7563f35c8f2c058173f7f3fe0be0669f0944a3304"
+        },
+        {
+          "bytes": 9032,
+          "path": "gefi_quant/trade_doc_corpus_eval.py",
+          "sha256": "b425b4eebbeb81636f22d1d611cad76d2de7c4db7254494754c2d48b64828a20"
+        },
+        {
+          "bytes": 2306,
+          "path": "gefi_quant/trade_doc_ocr.py",
+          "sha256": "c48af86708cfeca0873ddfb7e82c8d876045455f91f520e75314d16b336daf3e"
+        },
+        {
+          "bytes": 33972,
+          "path": "gefi_quant/trade_doc_presentation.py",
+          "sha256": "f44421e3faf3303d5d0492eb8b0fbb6f66a62720db8c08eefa3789a75ba59cb6"
+        },
+        {
+          "bytes": 30623,
+          "path": "gefi_quant/trade_doc_recon.py",
+          "sha256": "246503bb28185a6d2e2162030ac53611960001d1f0d209924c38e3d68f992e45"
+        },
+        {
+          "bytes": 9248,
+          "path": "gefi_quant/trend_following.py",
+          "sha256": "5442d2491e629357d4d6330125d010a3106f925c65f4b1eee128b275c045d711"
+        },
+        {
+          "bytes": 13091,
+          "path": "gefi_quant/underwriting_pricing.py",
+          "sha256": "676bd26ee3b479318ee14b3f0edb173d4b273ab453184fe7f70cba5e54f6cc69"
+        },
+        {
+          "bytes": 20421,
+          "path": "gefi_quant/value_low_vol.py",
+          "sha256": "d160bed7f965b6b24b6690eef640c1ab7b7624b1423659f46413f07f69b6f481"
+        },
+        {
+          "bytes": 12449,
+          "path": "gefi_quant/value_low_vol_analysis.py",
+          "sha256": "3e20b2ce3426d279d501e4afa7265356b6eb7823bf13aae996e7197cc16b768a"
+        },
+        {
+          "bytes": 11705,
+          "path": "gefi_quant/vc_portfolio.py",
+          "sha256": "0807d67ce6a7a6db3c3935e51c8c152bbed3fddd7b77999a3c179a15a00f5393"
+        },
+        {
+          "bytes": 10102,
+          "path": "gefi_quant/vc_portfolio_attribution.py",
+          "sha256": "3abdf4ff333e481f5ae33b9ee7dfde26f26ee29f810dcbfcda347fcd9db947e4"
+        },
+        {
+          "bytes": 11087,
+          "path": "gefi_quant/vc_portfolio_net.py",
+          "sha256": "bac6783cf8adfaf434ea2615b3b4c53daeecae05be47063417569ca6bbab866a"
+        },
+        {
+          "bytes": 5087,
+          "path": "gefi_quant/vc_valuation.py",
+          "sha256": "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017"
+        },
+        {
+          "bytes": 28860,
+          "path": "gefi_quant/vendor_dependencies.py",
+          "sha256": "63f7a7ec18e0959514eaa73a9a0222649e4f9d4b463014c33de8e86939b38acd"
+        },
+        {
+          "bytes": 14447,
+          "path": "gefi_quant/vendor_identity_eval.py",
+          "sha256": "77611c13aedec6be825ea536773d9a1539db42542321c088ae5c6bdd8ff3f8ff"
+        },
+        {
+          "bytes": 25666,
+          "path": "gefi_quant/vendor_risk.py",
+          "sha256": "a5129619eb0de15ab01e0bd5ef99acff9aed728abc2dd80c45ff37692ce7257b"
+        },
+        {
+          "bytes": 10690,
+          "path": "gefi_quant/vol_arb.py",
+          "sha256": "8f2ddebd2f4b3de1e34f036be146e8e70850c5503e2b8f839b3239cd085c430b"
+        },
+        {
+          "bytes": 21332,
+          "path": "gefi_quant/wallet_risk.py",
+          "sha256": "308ff5b76cd1e61a0d389a882b0bc6064dca7718cfe2edffe3e445d6b0445b97"
+        },
+        {
+          "bytes": 8078,
+          "path": "gefi_quant/waterfall.py",
+          "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+        },
+        {
+          "bytes": 12505,
+          "path": "gefi_quant/waterfall_checks.py",
+          "sha256": "8b2cacd1ca9a04504e794bc1be4e278ac13fb1af674159c515f7da95b1b8bd59"
+        },
+        {
+          "bytes": 11959,
+          "path": "gefi_quant/waterfall_grid.py",
+          "sha256": "5d5d1893ff41594ed77b0f1a982a626809e7519c0ff19c24d001005c8015060c"
+        },
+        {
+          "bytes": 11400,
+          "path": "gefi_quant/working_capital.py",
+          "sha256": "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28"
+        },
+        {
+          "bytes": 12751,
+          "path": "gefi_quant/yield_curve.py",
+          "sha256": "355c986481bc9c4d4b0c06c85b0a213cdb26ea548884485e57288f9cfde23c8f"
+        },
+        {
+          "bytes": 312,
+          "path": "requirements.txt",
+          "sha256": "430c72792a39c18c5c1b132b943a7087ad0ad7c9adac66688edeb20c849d3f06"
+        }
+      ],
+      "languageEvaluation": "not_run",
+      "mode": "public_synthetic_citation_component_only",
+      "sourceDigest": "74d58e3eb5d0ca1f3470432df81c721ad25a695944de17cb6b17a36abfecf4d6",
+      "sourceRevision": "8b005dfd97bba93eadf53ddd70470545d0f0d540"
+    }
+  },
+  "observations": [
+    {
+      "path": "attempts",
+      "actorRole": "admin",
+      "request": {
+        "capability": "scenario-narrative-engine",
+        "context": {
+          "modelId": "a37ebd23-43bd-48f5-a92b-ae8846fd29b3",
+          "projectId": "document-191",
+          "period": {
+            "end": "2026-12-31",
+            "start": "2026-01-01"
+          },
+          "units": [
+            "percent",
+            "currency_amount",
+            "percentage_point"
+          ],
+          "sourceIds": [
+            "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5",
+            "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+          ],
+          "configuration": {
+            "comparisonId": "cmp-2026-adverse",
+            "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25",
+            "baselineRunId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+            "scenarioRunId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+            "metric": "net_income",
+            "register": "board"
+          }
+        },
+        "question": "Prepare a source-bound review document and retain critical findings and missing information.",
+        "proofRequired": false,
+        "parentAttemptId": null
+      },
+      "status": 200,
+      "response": {
+        "attemptId": "db90ecfe-ddc1-49de-87f7-352b425f9995",
+        "wire": {
+          "schemaVersion": "gefi.contracts.v1",
+          "runId": "34f3f0f3-5d8a-4a00-8d98-099415c0eb71",
+          "status": "blocked",
+          "sourceRevision": "8b005dfd97bba93eadf53ddd70470545d0f0d540",
+          "reason": "language_generation_and_permitted_evaluation_unavailable"
+        },
+        "draftId": "85e85486-36b0-4a88-aaee-4535a75b2fc0",
+        "draftDigest": "9439f7aeb5a3b4c926982c13b7d01db25ff7aefa336897f901e44d7948cedb0b"
+      }
+    }
+  ],
+  "records": [
+    {
+      "id": "db90ecfe-ddc1-49de-87f7-352b425f9995",
+      "organizationId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+      "modelId": "a37ebd23-43bd-48f5-a92b-ae8846fd29b3",
+      "projectId": "document-191",
+      "kind": "attempt",
+      "body": {
+        "wire": {
+          "runId": "34f3f0f3-5d8a-4a00-8d98-099415c0eb71",
+          "reason": "language_generation_and_permitted_evaluation_unavailable",
+          "status": "blocked",
+          "schemaVersion": "gefi.contracts.v1",
+          "sourceRevision": "8b005dfd97bba93eadf53ddd70470545d0f0d540"
+        },
+        "input": {
+          "context": {
+            "units": [
+              "percent",
+              "currency_amount",
+              "percentage_point"
+            ],
+            "period": {
+              "end": "2026-12-31",
+              "start": "2026-01-01"
+            },
+            "modelId": "a37ebd23-43bd-48f5-a92b-ae8846fd29b3",
+            "projectId": "document-191",
+            "sourceIds": [
+              "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5",
+              "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            ],
+            "configuration": {
+              "metric": "net_income",
+              "register": "board",
+              "comparisonId": "cmp-2026-adverse",
+              "baselineRunId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+              "scenarioRunId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25"
+            }
+          },
+          "question": "Prepare a source-bound review document and retain critical findings and missing information.",
+          "capability": "scenario-narrative-engine",
+          "proofRequired": false,
+          "parentAttemptId": null
+        },
+        "latencyMs": null,
+        "toolCalls": [],
+        "capability": "scenario-narrative-engine",
+        "costMicros": null,
+        "limitations": [
+          "Bounded grounding component only; no evaluated language model or permitted statistical dataset.",
+          "Full-workload FZKML unsupported; source proofs do not prove generated text."
+        ],
+        "experimentId": "GF-M79",
+        "observations": [],
+        "modelEvaluation": "not_run",
+        "parentAttemptId": null
+      },
+      "sha256": "cb26d7db4de340536a5d37397b94cc358f73479ff8320a7f887642fbf5d7ec59",
+      "createdBy": "ab7ae200-d1c4-49e2-b800-54b669ec8031",
+      "createdAt": "2026-12-06T12:04:15.259Z"
+    },
+    {
+      "id": "85e85486-36b0-4a88-aaee-4535a75b2fc0",
+      "organizationId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+      "modelId": "a37ebd23-43bd-48f5-a92b-ae8846fd29b3",
+      "projectId": "document-191",
+      "kind": "draft",
+      "body": {
+        "plan": {
+          "quotes": [],
+          "citations": [
+            {
+              "unit": "percent",
+              "factId": "cet1_ratio-level",
+              "currency": null,
+              "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+            },
+            {
+              "unit": "currency_amount",
+              "factId": "net_income-level",
+              "currency": "EUR",
+              "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+            },
+            {
+              "unit": "currency_amount",
+              "factId": "provisions-level",
+              "currency": "EUR",
+              "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+            },
+            {
+              "unit": "percent",
+              "factId": "cet1_ratio-level",
+              "currency": null,
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percentage_point",
+              "factId": "cet1_ratio-delta-percentage-point",
+              "currency": null,
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percent",
+              "factId": "cet1_ratio-delta-percent",
+              "currency": null,
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "currency_amount",
+              "factId": "net_income-level",
+              "currency": "EUR",
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "currency_amount",
+              "factId": "net_income-delta-absolute",
+              "currency": "EUR",
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percent",
+              "factId": "net_income-delta-percent",
+              "currency": "EUR",
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "currency_amount",
+              "factId": "provisions-level",
+              "currency": "EUR",
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "currency_amount",
+              "factId": "provisions-delta-absolute",
+              "currency": "EUR",
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percent",
+              "factId": "provisions-delta-percent",
+              "currency": "EUR",
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percent",
+              "factId": "threshold-cet1-floor",
+              "currency": null,
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percentage_point",
+              "factId": "contributor-credit_losses",
+              "currency": null,
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percentage_point",
+              "factId": "contributor-market_risk",
+              "currency": null,
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percentage_point",
+              "factId": "contributor-rwa_inflation",
+              "currency": null,
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            },
+            {
+              "unit": "percentage_point",
+              "factId": "attribution-residual",
+              "currency": null,
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+            }
+          ]
+        },
+        "draft": {
+          "kind": "grounded_citation_draft",
+          "facts": [
+            {
+              "id": "cet1_ratio-level",
+              "unit": "percent",
+              "basis": "scenario",
+              "runId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+              "value": "14.2",
+              "metric": "cet1_ratio",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percent",
+                "factId": "cet1_ratio-level",
+                "currency": null,
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "currency": null,
+              "resultId": "result-c13660b5-a5cd-4cb1-aaa9-4ef139752ca9",
+              "severity": "normal",
+              "receiptId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5",
+              "qualifiers": [
+                "baseline_level"
+              ],
+              "missingReason": null,
+              "artifactDigest": "eaba0a69b75805bfda983393571b6bf3228a821c35c745b016a1703f8cd0e196"
+            },
+            {
+              "id": "net_income-level",
+              "unit": "currency_amount",
+              "basis": "scenario",
+              "runId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+              "value": "1200.5",
+              "metric": "net_income",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "currency_amount",
+                "factId": "net_income-level",
+                "currency": "EUR",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "currency": "EUR",
+              "resultId": "result-c13660b5-a5cd-4cb1-aaa9-4ef139752ca9",
+              "severity": "normal",
+              "receiptId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5",
+              "qualifiers": [
+                "baseline_level"
+              ],
+              "missingReason": null,
+              "artifactDigest": "eaba0a69b75805bfda983393571b6bf3228a821c35c745b016a1703f8cd0e196"
+            },
+            {
+              "id": "provisions-level",
+              "unit": "currency_amount",
+              "basis": "scenario",
+              "runId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+              "value": "0",
+              "metric": "provisions",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "currency_amount",
+                "factId": "provisions-level",
+                "currency": "EUR",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "currency": "EUR",
+              "resultId": "result-c13660b5-a5cd-4cb1-aaa9-4ef139752ca9",
+              "severity": "normal",
+              "receiptId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5",
+              "qualifiers": [
+                "baseline_level"
+              ],
+              "missingReason": null,
+              "artifactDigest": "eaba0a69b75805bfda983393571b6bf3228a821c35c745b016a1703f8cd0e196"
+            },
+            {
+              "id": "cet1_ratio-level",
+              "unit": "percent",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "11.7",
+              "metric": "cet1_ratio",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percent",
+                "factId": "cet1_ratio-level",
+                "currency": null,
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": null,
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "scenario_level"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "cet1_ratio-delta-percentage-point",
+              "unit": "percentage_point",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "-2.5",
+              "metric": "cet1_ratio",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percentage_point",
+                "factId": "cet1_ratio-delta-percentage-point",
+                "currency": null,
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": null,
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "delta_percentage_point",
+                "direction_decrease"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "cet1_ratio-delta-percent",
+              "unit": "percent",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "-17.605634",
+              "metric": "cet1_ratio",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percent",
+                "factId": "cet1_ratio-delta-percent",
+                "currency": null,
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": null,
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "delta_percent",
+                "direction_decrease",
+                "relative_change",
+                "rounded_half_even_6dp"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "net_income-level",
+              "unit": "currency_amount",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "-300.25",
+              "metric": "net_income",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "currency_amount",
+                "factId": "net_income-level",
+                "currency": "EUR",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": "EUR",
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "scenario_level"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "net_income-delta-absolute",
+              "unit": "currency_amount",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "-1500.75",
+              "metric": "net_income",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "currency_amount",
+                "factId": "net_income-delta-absolute",
+                "currency": "EUR",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": "EUR",
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "critical",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "delta_absolute",
+                "direction_decrease",
+                "sign_reversal"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "net_income-delta-percent",
+              "unit": "percent",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": null,
+              "metric": "net_income",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percent",
+                "factId": "net_income-delta-percent",
+                "currency": "EUR",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": "EUR",
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "delta_percent",
+                "relative_change"
+              ],
+              "missingReason": "sign_change_or_negative_baseline",
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "provisions-level",
+              "unit": "currency_amount",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "450",
+              "metric": "provisions",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "currency_amount",
+                "factId": "provisions-level",
+                "currency": "EUR",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": "EUR",
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "scenario_level"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "provisions-delta-absolute",
+              "unit": "currency_amount",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "450",
+              "metric": "provisions",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "currency_amount",
+                "factId": "provisions-delta-absolute",
+                "currency": "EUR",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": "EUR",
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "delta_absolute",
+                "direction_increase"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "provisions-delta-percent",
+              "unit": "percent",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": null,
+              "metric": "provisions",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percent",
+                "factId": "provisions-delta-percent",
+                "currency": "EUR",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": "EUR",
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "delta_percent",
+                "relative_change"
+              ],
+              "missingReason": "zero_baseline",
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "threshold-cet1-floor",
+              "unit": "percent",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "12",
+              "metric": "cet1_ratio",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percent",
+                "factId": "threshold-cet1-floor",
+                "currency": null,
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": null,
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "critical",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "breached_in_scenario",
+                "limit_min",
+                "threshold"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "contributor-credit_losses",
+              "unit": "percentage_point",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "-1.8",
+              "metric": "cet1_ratio",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percentage_point",
+                "factId": "contributor-credit_losses",
+                "currency": null,
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": null,
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "contributor"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "contributor-market_risk",
+              "unit": "percentage_point",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "-0.5",
+              "metric": "cet1_ratio",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percentage_point",
+                "factId": "contributor-market_risk",
+                "currency": null,
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": null,
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "contributor"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "contributor-rwa_inflation",
+              "unit": "percentage_point",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "-0.2",
+              "metric": "cet1_ratio",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percentage_point",
+                "factId": "contributor-rwa_inflation",
+                "currency": null,
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": null,
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "contributor"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            },
+            {
+              "id": "attribution-residual",
+              "unit": "percentage_point",
+              "basis": "scenario",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "value": "0",
+              "metric": "attribution_residual",
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "citation": {
+                "unit": "percentage_point",
+                "factId": "attribution-residual",
+                "currency": null,
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "currency": null,
+              "resultId": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "severity": "normal",
+              "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "qualifiers": [
+                "attribution_of_cet1_ratio"
+              ],
+              "missingReason": null,
+              "artifactDigest": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a"
+            }
+          ],
+          "quotes": [],
+          "conflicts": [
+            {
+              "left": {
+                "factId": "cet1_ratio-level",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "right": {
+                "factId": "cet1_ratio-level",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "metric": "cet1_ratio",
+              "reason": "contradictory_source_values"
+            },
+            {
+              "left": {
+                "factId": "cet1_ratio-level",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "right": {
+                "factId": "cet1_ratio-delta-percent",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "metric": "cet1_ratio",
+              "reason": "contradictory_source_values"
+            },
+            {
+              "left": {
+                "factId": "cet1_ratio-level",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "right": {
+                "factId": "threshold-cet1-floor",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "metric": "cet1_ratio",
+              "reason": "contradictory_source_values"
+            },
+            {
+              "left": {
+                "factId": "net_income-level",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "right": {
+                "factId": "net_income-level",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "metric": "net_income",
+              "reason": "contradictory_source_values"
+            },
+            {
+              "left": {
+                "factId": "net_income-level",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "right": {
+                "factId": "net_income-delta-absolute",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "metric": "net_income",
+              "reason": "contradictory_source_values"
+            },
+            {
+              "left": {
+                "factId": "provisions-level",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "right": {
+                "factId": "provisions-level",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "metric": "provisions",
+              "reason": "contradictory_source_values"
+            },
+            {
+              "left": {
+                "factId": "provisions-level",
+                "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+              },
+              "right": {
+                "factId": "provisions-delta-absolute",
+                "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+              },
+              "metric": "provisions",
+              "reason": "contradictory_source_values"
+            }
+          ],
+          "watermark": "DRAFT",
+          "limitations": [
+            "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+            "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+            "Relative change is unavailable at a zero baseline or when the value changes sign.",
+            "A missing contributor decomposition is unavailable, never inferred."
+          ],
+          "languageGeneration": "not_run",
+          "completeWorkloadProof": "unsupported_complete_workload"
+        },
+        "context": {
+          "units": [
+            "percent",
+            "currency_amount",
+            "percentage_point"
+          ],
+          "period": {
+            "end": "2026-12-31",
+            "start": "2026-01-01"
+          },
+          "modelId": "a37ebd23-43bd-48f5-a92b-ae8846fd29b3",
+          "projectId": "document-191",
+          "sourceIds": [
+            "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5",
+            "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+          ],
+          "configuration": {
+            "metric": "net_income",
+            "register": "board",
+            "comparisonId": "cmp-2026-adverse",
+            "baselineRunId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+            "scenarioRunId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+            "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25"
+          }
+        },
+        "sources": [
+          {
+            "plan": {
+              "id": "document-191-baseline",
+              "scope": {
+                "tenantId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+                "projectId": "document-191"
+              },
+              "version": "v1-5f359f3c45749414",
+              "criteria": [
+                {
+                  "id": "payload-schema",
+                  "unit": "count",
+                  "metricId": "payload-schema",
+                  "operator": "eq",
+                  "threshold": 1,
+                  "description": "Actual Python-produced source payload conforms to the existing private grounding schema; no language-quality claim."
+                }
+              ],
+              "manifestId": "1a8c26bd191d75808fadb59f411048736351ed11f330557813689ecf0375c47a",
+              "requiredSuite": true,
+              "schemaVersion": "gefi.domain.v1",
+              "requiredArtifactRoles": [
+                "grounding-payload"
+              ]
+            },
+            "result": {
+              "id": "result-c13660b5-a5cd-4cb1-aaa9-4ef139752ca9",
+              "wire": {
+                "runId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+                "status": "passed",
+                "schemaVersion": "gefi.contracts.v1",
+                "sourceRevision": "8b005dfd97bba93eadf53ddd70470545d0f0d540"
+              },
+              "scope": {
+                "tenantId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+                "projectId": "document-191"
+              },
+              "suite": {
+                "failed": 0,
+                "passed": 1,
+                "skipped": 0,
+                "collected": 1
+              },
+              "states": {
+                "proof": "not_run",
+                "review": "unreviewed",
+                "privacy": "not_run",
+                "computation": "passed"
+              },
+              "metrics": [
+                {
+                  "id": "payload-schema",
+                  "unit": "count",
+                  "value": 1,
+                  "interval": null,
+                  "denominator": 1
+                }
+              ],
+              "artifacts": [
+                {
+                  "role": "grounding-payload",
+                  "receiptId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5"
+                }
+              ],
+              "attemptId": "attempt-f59f6056-b84e-4f1a-9b9b-0e577486a1cb",
+              "startedAt": "2026-12-06T12:04:15.215Z",
+              "manifestId": "1a8c26bd191d75808fadb59f411048736351ed11f330557813689ecf0375c47a",
+              "completedAt": "2026-12-06T12:04:15.215Z",
+              "limitations": [
+                "Executed source-schema conformance over public synthetic producer bytes. Not the registered GF model experiment, model-language evaluation, or human review."
+              ],
+              "dataVersions": [],
+              "experimentId": "document-191-baseline",
+              "schemaVersion": "gefi.domain.v1",
+              "criteriaDigest": "29710a38c672c21e2f10f3836d39f45929ea6c220612407d22482254a0e46b11",
+              "parentAttemptId": null,
+              "processExitCode": 0,
+              "environmentDigest": "8c18b207b6aa351683e10b14844acf96bacc4d3a6d95e8aef9d3f3216c5c458b",
+              "experimentVersion": "v1-5f359f3c45749414",
+              "configurationDigest": "39163ac232f074ecf71d372515c80e97afe9b6a1e5fb4e9a8ad572fe9831f46a"
+            },
+            "payload": {
+              "facts": [
+                {
+                  "id": "cet1_ratio-level",
+                  "unit": "percent",
+                  "basis": "scenario",
+                  "value": "14.2",
+                  "metric": "cet1_ratio",
+                  "currency": null,
+                  "severity": "normal",
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "net_income-level",
+                  "unit": "currency_amount",
+                  "basis": "scenario",
+                  "value": "1200.5",
+                  "metric": "net_income",
+                  "currency": "EUR",
+                  "severity": "normal",
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "provisions-level",
+                  "unit": "currency_amount",
+                  "basis": "scenario",
+                  "value": "0",
+                  "metric": "provisions",
+                  "currency": "EUR",
+                  "severity": "normal",
+                  "qualifiers": [
+                    "baseline_level"
+                  ],
+                  "missingReason": null
+                }
+              ],
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "paragraphs": [],
+              "limitations": [
+                "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+                "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+                "Relative change is unavailable at a zero baseline or when the value changes sign.",
+                "A missing contributor decomposition is unavailable, never inferred."
+              ]
+            },
+            "receipt": {
+              "id": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5",
+              "runId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+              "scope": {
+                "tenantId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+                "projectId": "document-191"
+              },
+              "artifact": {
+                "id": "61c0639d-08f8-4ed7-8ae7-af7726a84c13",
+                "bytes": 1055,
+                "sha256": "eaba0a69b75805bfda983393571b6bf3228a821c35c745b016a1703f8cd0e196",
+                "mediaType": "application/json"
+              },
+              "attemptId": "attempt-f59f6056-b84e-4f1a-9b9b-0e577486a1cb",
+              "createdAt": "2026-12-06T12:04:15.215Z",
+              "manifestId": "1a8c26bd191d75808fadb59f411048736351ed11f330557813689ecf0375c47a",
+              "modelVersionId": "scenario-comparison-1_0_0"
+            },
+            "attempts": [
+              {
+                "id": "attempt-f59f6056-b84e-4f1a-9b9b-0e577486a1cb",
+                "runId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+                "createdAt": "2026-12-06T12:04:15.215Z",
+                "manifestId": "1a8c26bd191d75808fadb59f411048736351ed11f330557813689ecf0375c47a",
+                "parentAttemptId": null
+              }
+            ],
+            "manifest": {
+              "body": {
+                "scope": {
+                  "tenantId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+                  "projectId": "document-191"
+                },
+                "engine": {
+                  "id": "scenario-comparison-python",
+                  "bytes": 11666,
+                  "sha256": "7c6df51247ee5af94ffc51298af919affba82da40d083a9cf2e8f80c76483d97",
+                  "mediaType": "text/x-python"
+                },
+                "ceilings": {
+                  "gpuCount": 0,
+                  "cpuSeconds": 30,
+                  "memoryBytes": 268435456,
+                  "wallSeconds": 60,
+                  "artifactBytes": 1048576,
+                  "spendingMicros": "0"
+                },
+                "datasets": [],
+                "policies": [
+                  "2b6c416ed162f83259117e3e7bd4fd4960e0e9803ef62930c4976fa266f0f9fe"
+                ],
+                "parameters": {
+                  "caseId": "reference-adverse",
+                  "inputSha256": "5f359f3c4574941470184eb32ca7798f60e66aea350aa3ff437e94e69ac1e550",
+                  "comparisonId": "cmp-2026-adverse",
+                  "evidenceRole": "baseline",
+                  "runRecordScope": "public_synthetic_input_not_executed_stress_engine",
+                  "producerVersion": "scenario-comparison-1.0.0",
+                  "publicSynthetic": true,
+                  "comparisonManifest": {
+                    "period": {
+                      "end": "2026-12-31",
+                      "start": "2026-01-01"
+                    },
+                    "baseline": {
+                      "runId": "run-base",
+                      "results": {
+                        "cet1_ratio": [
+                          "percent",
+                          "14.2"
+                        ],
+                        "net_income": [
+                          "currency_amount",
+                          "1200.50"
+                        ],
+                        "provisions": [
+                          "currency_amount",
+                          "0"
+                        ]
+                      },
+                      "scenarioManifestId": "manifest-base"
+                    },
+                    "scenario": {
+                      "runId": "run-adverse",
+                      "results": {
+                        "cet1_ratio": [
+                          "percent",
+                          "11.7"
+                        ],
+                        "net_income": [
+                          "currency_amount",
+                          "-300.25"
+                        ],
+                        "provisions": [
+                          "currency_amount",
+                          "450"
+                        ]
+                      },
+                      "scenarioManifestId": "manifest-adverse"
+                    },
+                    "comparisonId": "cmp-2026-adverse",
+                    "horizonMonths": 12,
+                    "algorithmVersion": "scenario-comparison-1.0.0",
+                    "attributionMetric": "cet1_ratio",
+                    "numericalSemanticsId": "stress-semantics-v3"
+                  },
+                  "originalExperiment": {
+                    "id": "GF-M79",
+                    "study": "scenario-comparison-2026-12-04-inputs.json",
+                    "modified": false,
+                    "inputsSha256": "2a872eb00fe82ecd144ff755384312edfdb225a2d71df67dbfa1e59f322359fb"
+                  },
+                  "producerResultSha256": "6a6a200064ae5424a31a1bf361b057e4f2047b8512278c6f1fac681c795f2885",
+                  "upstreamBaselineRunId": "run-base",
+                  "upstreamScenarioRunId": "run-adverse",
+                  "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25"
+                },
+                "transforms": [],
+                "sourceDigest": "74d58e3eb5d0ca1f3470432df81c721ad25a695944de17cb6b17a36abfecf4d6",
+                "schemaVersion": "gefi.domain.v1",
+                "modelVersionId": "scenario-comparison-1_0_0",
+                "sourceRevision": "8b005dfd97bba93eadf53ddd70470545d0f0d540",
+                "environmentDigest": "8c18b207b6aa351683e10b14844acf96bacc4d3a6d95e8aef9d3f3216c5c458b",
+                "modelDefinitionId": "document-workflow-191",
+                "requestedAssurance": "none",
+                "numericalSemanticsId": "grounding-payload-projection-1_0_0"
+              },
+              "manifestId": "1a8c26bd191d75808fadb59f411048736351ed11f330557813689ecf0375c47a"
+            },
+            "sourceId": "receipt-5cd62e49-360b-4ace-bafa-ac55885c10f5",
+            "bytesBase64": "eyJmYWN0cyI6W3siYmFzaXMiOiJzY2VuYXJpbyIsImN1cnJlbmN5IjpudWxsLCJpZCI6ImNldDFfcmF0aW8tbGV2ZWwiLCJtZXRyaWMiOiJjZXQxX3JhdGlvIiwibWlzc2luZ1JlYXNvbiI6bnVsbCwicXVhbGlmaWVycyI6WyJiYXNlbGluZV9sZXZlbCJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJwZXJjZW50IiwidmFsdWUiOiIxNC4yIn0seyJiYXNpcyI6InNjZW5hcmlvIiwiY3VycmVuY3kiOiJFVVIiLCJpZCI6Im5ldF9pbmNvbWUtbGV2ZWwiLCJtZXRyaWMiOiJuZXRfaW5jb21lIiwibWlzc2luZ1JlYXNvbiI6bnVsbCwicXVhbGlmaWVycyI6WyJiYXNlbGluZV9sZXZlbCJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJjdXJyZW5jeV9hbW91bnQiLCJ2YWx1ZSI6IjEyMDAuNSJ9LHsiYmFzaXMiOiJzY2VuYXJpbyIsImN1cnJlbmN5IjoiRVVSIiwiaWQiOiJwcm92aXNpb25zLWxldmVsIiwibWV0cmljIjoicHJvdmlzaW9ucyIsIm1pc3NpbmdSZWFzb24iOm51bGwsInF1YWxpZmllcnMiOlsiYmFzZWxpbmVfbGV2ZWwiXSwic2V2ZXJpdHkiOiJub3JtYWwiLCJ1bml0IjoiY3VycmVuY3lfYW1vdW50IiwidmFsdWUiOiIwIn1dLCJsaW1pdGF0aW9ucyI6WyJTY2VuYXJpbyBjaGFuZ2VzIGFyZSBjb25kaXRpb25hbCBlbmdpbmUgb3V0cHV0cyB1bmRlciBzdXBwbGllZCBhc3N1bXB0aW9uczsgbm8gcmVhbC1lY29ub215IGNhdXNhbCBjbGFpbSBpcyBtYWRlLiIsIlBlcmNlbnRhZ2UtcG9pbnQgY2hhbmdlcyBhcHBseSB0byBwZXJjZW50LXZhbHVlZCBtZXRyaWNzOyByZWxhdGl2ZSBwZXJjZW50IGNoYW5nZXMgYXJlIHJlcG9ydGVkIHNlcGFyYXRlbHkuIiwiUmVsYXRpdmUgY2hhbmdlIGlzIHVuYXZhaWxhYmxlIGF0IGEgemVybyBiYXNlbGluZSBvciB3aGVuIHRoZSB2YWx1ZSBjaGFuZ2VzIHNpZ24uIiwiQSBtaXNzaW5nIGNvbnRyaWJ1dG9yIGRlY29tcG9zaXRpb24gaXMgdW5hdmFpbGFibGUsIG5ldmVyIGluZmVycmVkLiJdLCJwYXJhZ3JhcGhzIjpbXSwicGVyaW9kIjp7ImVuZCI6IjIwMjYtMTItMzEiLCJzdGFydCI6IjIwMjYtMDEtMDEifX0=",
+            "fingerprint": "231a3b4efbba518228acd47b03f5e4c2aba7f262fb3b5975553d8d10ddd0f537"
+          },
+          {
+            "plan": {
+              "id": "document-191-scenario",
+              "scope": {
+                "tenantId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+                "projectId": "document-191"
+              },
+              "version": "v1-5f359f3c45749414",
+              "criteria": [
+                {
+                  "id": "payload-schema",
+                  "unit": "count",
+                  "metricId": "payload-schema",
+                  "operator": "eq",
+                  "threshold": 1,
+                  "description": "Actual Python-produced source payload conforms to the existing private grounding schema; no language-quality claim."
+                }
+              ],
+              "manifestId": "ffa21d4a4c2ee8c2c995ab3355fbb610539baa22631e4e147e102f87e5bc9d75",
+              "requiredSuite": true,
+              "schemaVersion": "gefi.domain.v1",
+              "requiredArtifactRoles": [
+                "grounding-payload"
+              ]
+            },
+            "result": {
+              "id": "result-96cf1ccd-2c3d-4f9e-b30c-161b7aed3528",
+              "wire": {
+                "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+                "status": "passed",
+                "schemaVersion": "gefi.contracts.v1",
+                "sourceRevision": "8b005dfd97bba93eadf53ddd70470545d0f0d540"
+              },
+              "scope": {
+                "tenantId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+                "projectId": "document-191"
+              },
+              "suite": {
+                "failed": 0,
+                "passed": 1,
+                "skipped": 0,
+                "collected": 1
+              },
+              "states": {
+                "proof": "not_run",
+                "review": "unreviewed",
+                "privacy": "not_run",
+                "computation": "passed"
+              },
+              "metrics": [
+                {
+                  "id": "payload-schema",
+                  "unit": "count",
+                  "value": 1,
+                  "interval": null,
+                  "denominator": 1
+                }
+              ],
+              "artifacts": [
+                {
+                  "role": "grounding-payload",
+                  "receiptId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e"
+                }
+              ],
+              "attemptId": "attempt-bffc982b-6067-439f-8d45-9cc4b5dc3c6a",
+              "startedAt": "2026-12-06T12:04:15.215Z",
+              "manifestId": "ffa21d4a4c2ee8c2c995ab3355fbb610539baa22631e4e147e102f87e5bc9d75",
+              "completedAt": "2026-12-06T12:04:15.215Z",
+              "limitations": [
+                "Executed source-schema conformance over public synthetic producer bytes. Not the registered GF model experiment, model-language evaluation, or human review."
+              ],
+              "dataVersions": [],
+              "experimentId": "document-191-scenario",
+              "schemaVersion": "gefi.domain.v1",
+              "criteriaDigest": "29710a38c672c21e2f10f3836d39f45929ea6c220612407d22482254a0e46b11",
+              "parentAttemptId": null,
+              "processExitCode": 0,
+              "environmentDigest": "8c18b207b6aa351683e10b14844acf96bacc4d3a6d95e8aef9d3f3216c5c458b",
+              "experimentVersion": "v1-5f359f3c45749414",
+              "configurationDigest": "effaba74c4e31f0987f8d31a9089c1565a5b00353171fd76a43ed986e0ba81c8"
+            },
+            "payload": {
+              "facts": [
+                {
+                  "id": "cet1_ratio-level",
+                  "unit": "percent",
+                  "basis": "scenario",
+                  "value": "11.7",
+                  "metric": "cet1_ratio",
+                  "currency": null,
+                  "severity": "normal",
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "cet1_ratio-delta-percentage-point",
+                  "unit": "percentage_point",
+                  "basis": "scenario",
+                  "value": "-2.5",
+                  "metric": "cet1_ratio",
+                  "currency": null,
+                  "severity": "normal",
+                  "qualifiers": [
+                    "delta_percentage_point",
+                    "direction_decrease"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "cet1_ratio-delta-percent",
+                  "unit": "percent",
+                  "basis": "scenario",
+                  "value": "-17.605634",
+                  "metric": "cet1_ratio",
+                  "currency": null,
+                  "severity": "normal",
+                  "qualifiers": [
+                    "delta_percent",
+                    "direction_decrease",
+                    "relative_change",
+                    "rounded_half_even_6dp"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "net_income-level",
+                  "unit": "currency_amount",
+                  "basis": "scenario",
+                  "value": "-300.25",
+                  "metric": "net_income",
+                  "currency": "EUR",
+                  "severity": "normal",
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "net_income-delta-absolute",
+                  "unit": "currency_amount",
+                  "basis": "scenario",
+                  "value": "-1500.75",
+                  "metric": "net_income",
+                  "currency": "EUR",
+                  "severity": "critical",
+                  "qualifiers": [
+                    "delta_absolute",
+                    "direction_decrease",
+                    "sign_reversal"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "net_income-delta-percent",
+                  "unit": "percent",
+                  "basis": "scenario",
+                  "value": null,
+                  "metric": "net_income",
+                  "currency": "EUR",
+                  "severity": "normal",
+                  "qualifiers": [
+                    "delta_percent",
+                    "relative_change"
+                  ],
+                  "missingReason": "sign_change_or_negative_baseline"
+                },
+                {
+                  "id": "provisions-level",
+                  "unit": "currency_amount",
+                  "basis": "scenario",
+                  "value": "450",
+                  "metric": "provisions",
+                  "currency": "EUR",
+                  "severity": "normal",
+                  "qualifiers": [
+                    "scenario_level"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "provisions-delta-absolute",
+                  "unit": "currency_amount",
+                  "basis": "scenario",
+                  "value": "450",
+                  "metric": "provisions",
+                  "currency": "EUR",
+                  "severity": "normal",
+                  "qualifiers": [
+                    "delta_absolute",
+                    "direction_increase"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "provisions-delta-percent",
+                  "unit": "percent",
+                  "basis": "scenario",
+                  "value": null,
+                  "metric": "provisions",
+                  "currency": "EUR",
+                  "severity": "normal",
+                  "qualifiers": [
+                    "delta_percent",
+                    "relative_change"
+                  ],
+                  "missingReason": "zero_baseline"
+                },
+                {
+                  "id": "threshold-cet1-floor",
+                  "unit": "percent",
+                  "basis": "scenario",
+                  "value": "12",
+                  "metric": "cet1_ratio",
+                  "currency": null,
+                  "severity": "critical",
+                  "qualifiers": [
+                    "breached_in_scenario",
+                    "limit_min",
+                    "threshold"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "contributor-credit_losses",
+                  "unit": "percentage_point",
+                  "basis": "scenario",
+                  "value": "-1.8",
+                  "metric": "cet1_ratio",
+                  "currency": null,
+                  "severity": "normal",
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "contributor-market_risk",
+                  "unit": "percentage_point",
+                  "basis": "scenario",
+                  "value": "-0.5",
+                  "metric": "cet1_ratio",
+                  "currency": null,
+                  "severity": "normal",
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "contributor-rwa_inflation",
+                  "unit": "percentage_point",
+                  "basis": "scenario",
+                  "value": "-0.2",
+                  "metric": "cet1_ratio",
+                  "currency": null,
+                  "severity": "normal",
+                  "qualifiers": [
+                    "contributor"
+                  ],
+                  "missingReason": null
+                },
+                {
+                  "id": "attribution-residual",
+                  "unit": "percentage_point",
+                  "basis": "scenario",
+                  "value": "0",
+                  "metric": "attribution_residual",
+                  "currency": null,
+                  "severity": "normal",
+                  "qualifiers": [
+                    "attribution_of_cet1_ratio"
+                  ],
+                  "missingReason": null
+                }
+              ],
+              "period": {
+                "end": "2026-12-31",
+                "start": "2026-01-01"
+              },
+              "paragraphs": [],
+              "limitations": [
+                "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+                "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+                "Relative change is unavailable at a zero baseline or when the value changes sign.",
+                "A missing contributor decomposition is unavailable, never inferred."
+              ]
+            },
+            "receipt": {
+              "id": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+              "scope": {
+                "tenantId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+                "projectId": "document-191"
+              },
+              "artifact": {
+                "id": "fc805642-5dae-4faa-a092-7ff68ead2d0b",
+                "bytes": 3553,
+                "sha256": "39c561cf963a45af87f52e1e3d5fc1e63977ee5d5849aa3ffc765bf799810f8a",
+                "mediaType": "application/json"
+              },
+              "attemptId": "attempt-bffc982b-6067-439f-8d45-9cc4b5dc3c6a",
+              "createdAt": "2026-12-06T12:04:15.215Z",
+              "manifestId": "ffa21d4a4c2ee8c2c995ab3355fbb610539baa22631e4e147e102f87e5bc9d75",
+              "modelVersionId": "scenario-comparison-1_0_0"
+            },
+            "attempts": [
+              {
+                "id": "attempt-bffc982b-6067-439f-8d45-9cc4b5dc3c6a",
+                "runId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+                "createdAt": "2026-12-06T12:04:15.215Z",
+                "manifestId": "ffa21d4a4c2ee8c2c995ab3355fbb610539baa22631e4e147e102f87e5bc9d75",
+                "parentAttemptId": null
+              }
+            ],
+            "manifest": {
+              "body": {
+                "scope": {
+                  "tenantId": "76d56061-fb15-4aa9-83fd-59dc90427190",
+                  "projectId": "document-191"
+                },
+                "engine": {
+                  "id": "scenario-comparison-python",
+                  "bytes": 11666,
+                  "sha256": "7c6df51247ee5af94ffc51298af919affba82da40d083a9cf2e8f80c76483d97",
+                  "mediaType": "text/x-python"
+                },
+                "ceilings": {
+                  "gpuCount": 0,
+                  "cpuSeconds": 30,
+                  "memoryBytes": 268435456,
+                  "wallSeconds": 60,
+                  "artifactBytes": 1048576,
+                  "spendingMicros": "0"
+                },
+                "datasets": [],
+                "policies": [
+                  "2b6c416ed162f83259117e3e7bd4fd4960e0e9803ef62930c4976fa266f0f9fe"
+                ],
+                "parameters": {
+                  "caseId": "reference-adverse",
+                  "inputSha256": "5f359f3c4574941470184eb32ca7798f60e66aea350aa3ff437e94e69ac1e550",
+                  "comparisonId": "cmp-2026-adverse",
+                  "evidenceRole": "scenario",
+                  "runRecordScope": "public_synthetic_input_not_executed_stress_engine",
+                  "producerVersion": "scenario-comparison-1.0.0",
+                  "publicSynthetic": true,
+                  "comparisonManifest": {
+                    "period": {
+                      "end": "2026-12-31",
+                      "start": "2026-01-01"
+                    },
+                    "baseline": {
+                      "runId": "run-base",
+                      "results": {
+                        "cet1_ratio": [
+                          "percent",
+                          "14.2"
+                        ],
+                        "net_income": [
+                          "currency_amount",
+                          "1200.50"
+                        ],
+                        "provisions": [
+                          "currency_amount",
+                          "0"
+                        ]
+                      },
+                      "scenarioManifestId": "manifest-base"
+                    },
+                    "scenario": {
+                      "runId": "run-adverse",
+                      "results": {
+                        "cet1_ratio": [
+                          "percent",
+                          "11.7"
+                        ],
+                        "net_income": [
+                          "currency_amount",
+                          "-300.25"
+                        ],
+                        "provisions": [
+                          "currency_amount",
+                          "450"
+                        ]
+                      },
+                      "scenarioManifestId": "manifest-adverse"
+                    },
+                    "comparisonId": "cmp-2026-adverse",
+                    "horizonMonths": 12,
+                    "algorithmVersion": "scenario-comparison-1.0.0",
+                    "attributionMetric": "cet1_ratio",
+                    "numericalSemanticsId": "stress-semantics-v3"
+                  },
+                  "originalExperiment": {
+                    "id": "GF-M79",
+                    "study": "scenario-comparison-2026-12-04-inputs.json",
+                    "modified": false,
+                    "inputsSha256": "2a872eb00fe82ecd144ff755384312edfdb225a2d71df67dbfa1e59f322359fb"
+                  },
+                  "producerResultSha256": "6a6a200064ae5424a31a1bf361b057e4f2047b8512278c6f1fac681c795f2885",
+                  "upstreamBaselineRunId": "run-base",
+                  "upstreamScenarioRunId": "run-adverse",
+                  "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25"
+                },
+                "transforms": [],
+                "sourceDigest": "74d58e3eb5d0ca1f3470432df81c721ad25a695944de17cb6b17a36abfecf4d6",
+                "schemaVersion": "gefi.domain.v1",
+                "modelVersionId": "scenario-comparison-1_0_0",
+                "sourceRevision": "8b005dfd97bba93eadf53ddd70470545d0f0d540",
+                "environmentDigest": "8c18b207b6aa351683e10b14844acf96bacc4d3a6d95e8aef9d3f3216c5c458b",
+                "modelDefinitionId": "document-workflow-191",
+                "requestedAssurance": "none",
+                "numericalSemanticsId": "grounding-payload-projection-1_0_0"
+              },
+              "manifestId": "ffa21d4a4c2ee8c2c995ab3355fbb610539baa22631e4e147e102f87e5bc9d75"
+            },
+            "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+            "bytesBase64": "eyJmYWN0cyI6W3siYmFzaXMiOiJzY2VuYXJpbyIsImN1cnJlbmN5IjpudWxsLCJpZCI6ImNldDFfcmF0aW8tbGV2ZWwiLCJtZXRyaWMiOiJjZXQxX3JhdGlvIiwibWlzc2luZ1JlYXNvbiI6bnVsbCwicXVhbGlmaWVycyI6WyJzY2VuYXJpb19sZXZlbCJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJwZXJjZW50IiwidmFsdWUiOiIxMS43In0seyJiYXNpcyI6InNjZW5hcmlvIiwiY3VycmVuY3kiOm51bGwsImlkIjoiY2V0MV9yYXRpby1kZWx0YS1wZXJjZW50YWdlLXBvaW50IiwibWV0cmljIjoiY2V0MV9yYXRpbyIsIm1pc3NpbmdSZWFzb24iOm51bGwsInF1YWxpZmllcnMiOlsiZGVsdGFfcGVyY2VudGFnZV9wb2ludCIsImRpcmVjdGlvbl9kZWNyZWFzZSJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJwZXJjZW50YWdlX3BvaW50IiwidmFsdWUiOiItMi41In0seyJiYXNpcyI6InNjZW5hcmlvIiwiY3VycmVuY3kiOm51bGwsImlkIjoiY2V0MV9yYXRpby1kZWx0YS1wZXJjZW50IiwibWV0cmljIjoiY2V0MV9yYXRpbyIsIm1pc3NpbmdSZWFzb24iOm51bGwsInF1YWxpZmllcnMiOlsiZGVsdGFfcGVyY2VudCIsImRpcmVjdGlvbl9kZWNyZWFzZSIsInJlbGF0aXZlX2NoYW5nZSIsInJvdW5kZWRfaGFsZl9ldmVuXzZkcCJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJwZXJjZW50IiwidmFsdWUiOiItMTcuNjA1NjM0In0seyJiYXNpcyI6InNjZW5hcmlvIiwiY3VycmVuY3kiOiJFVVIiLCJpZCI6Im5ldF9pbmNvbWUtbGV2ZWwiLCJtZXRyaWMiOiJuZXRfaW5jb21lIiwibWlzc2luZ1JlYXNvbiI6bnVsbCwicXVhbGlmaWVycyI6WyJzY2VuYXJpb19sZXZlbCJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJjdXJyZW5jeV9hbW91bnQiLCJ2YWx1ZSI6Ii0zMDAuMjUifSx7ImJhc2lzIjoic2NlbmFyaW8iLCJjdXJyZW5jeSI6IkVVUiIsImlkIjoibmV0X2luY29tZS1kZWx0YS1hYnNvbHV0ZSIsIm1ldHJpYyI6Im5ldF9pbmNvbWUiLCJtaXNzaW5nUmVhc29uIjpudWxsLCJxdWFsaWZpZXJzIjpbImRlbHRhX2Fic29sdXRlIiwiZGlyZWN0aW9uX2RlY3JlYXNlIiwic2lnbl9yZXZlcnNhbCJdLCJzZXZlcml0eSI6ImNyaXRpY2FsIiwidW5pdCI6ImN1cnJlbmN5X2Ftb3VudCIsInZhbHVlIjoiLTE1MDAuNzUifSx7ImJhc2lzIjoic2NlbmFyaW8iLCJjdXJyZW5jeSI6IkVVUiIsImlkIjoibmV0X2luY29tZS1kZWx0YS1wZXJjZW50IiwibWV0cmljIjoibmV0X2luY29tZSIsIm1pc3NpbmdSZWFzb24iOiJzaWduX2NoYW5nZV9vcl9uZWdhdGl2ZV9iYXNlbGluZSIsInF1YWxpZmllcnMiOlsiZGVsdGFfcGVyY2VudCIsInJlbGF0aXZlX2NoYW5nZSJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJwZXJjZW50IiwidmFsdWUiOm51bGx9LHsiYmFzaXMiOiJzY2VuYXJpbyIsImN1cnJlbmN5IjoiRVVSIiwiaWQiOiJwcm92aXNpb25zLWxldmVsIiwibWV0cmljIjoicHJvdmlzaW9ucyIsIm1pc3NpbmdSZWFzb24iOm51bGwsInF1YWxpZmllcnMiOlsic2NlbmFyaW9fbGV2ZWwiXSwic2V2ZXJpdHkiOiJub3JtYWwiLCJ1bml0IjoiY3VycmVuY3lfYW1vdW50IiwidmFsdWUiOiI0NTAifSx7ImJhc2lzIjoic2NlbmFyaW8iLCJjdXJyZW5jeSI6IkVVUiIsImlkIjoicHJvdmlzaW9ucy1kZWx0YS1hYnNvbHV0ZSIsIm1ldHJpYyI6InByb3Zpc2lvbnMiLCJtaXNzaW5nUmVhc29uIjpudWxsLCJxdWFsaWZpZXJzIjpbImRlbHRhX2Fic29sdXRlIiwiZGlyZWN0aW9uX2luY3JlYXNlIl0sInNldmVyaXR5Ijoibm9ybWFsIiwidW5pdCI6ImN1cnJlbmN5X2Ftb3VudCIsInZhbHVlIjoiNDUwIn0seyJiYXNpcyI6InNjZW5hcmlvIiwiY3VycmVuY3kiOiJFVVIiLCJpZCI6InByb3Zpc2lvbnMtZGVsdGEtcGVyY2VudCIsIm1ldHJpYyI6InByb3Zpc2lvbnMiLCJtaXNzaW5nUmVhc29uIjoiemVyb19iYXNlbGluZSIsInF1YWxpZmllcnMiOlsiZGVsdGFfcGVyY2VudCIsInJlbGF0aXZlX2NoYW5nZSJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJwZXJjZW50IiwidmFsdWUiOm51bGx9LHsiYmFzaXMiOiJzY2VuYXJpbyIsImN1cnJlbmN5IjpudWxsLCJpZCI6InRocmVzaG9sZC1jZXQxLWZsb29yIiwibWV0cmljIjoiY2V0MV9yYXRpbyIsIm1pc3NpbmdSZWFzb24iOm51bGwsInF1YWxpZmllcnMiOlsiYnJlYWNoZWRfaW5fc2NlbmFyaW8iLCJsaW1pdF9taW4iLCJ0aHJlc2hvbGQiXSwic2V2ZXJpdHkiOiJjcml0aWNhbCIsInVuaXQiOiJwZXJjZW50IiwidmFsdWUiOiIxMiJ9LHsiYmFzaXMiOiJzY2VuYXJpbyIsImN1cnJlbmN5IjpudWxsLCJpZCI6ImNvbnRyaWJ1dG9yLWNyZWRpdF9sb3NzZXMiLCJtZXRyaWMiOiJjZXQxX3JhdGlvIiwibWlzc2luZ1JlYXNvbiI6bnVsbCwicXVhbGlmaWVycyI6WyJjb250cmlidXRvciJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJwZXJjZW50YWdlX3BvaW50IiwidmFsdWUiOiItMS44In0seyJiYXNpcyI6InNjZW5hcmlvIiwiY3VycmVuY3kiOm51bGwsImlkIjoiY29udHJpYnV0b3ItbWFya2V0X3Jpc2siLCJtZXRyaWMiOiJjZXQxX3JhdGlvIiwibWlzc2luZ1JlYXNvbiI6bnVsbCwicXVhbGlmaWVycyI6WyJjb250cmlidXRvciJdLCJzZXZlcml0eSI6Im5vcm1hbCIsInVuaXQiOiJwZXJjZW50YWdlX3BvaW50IiwidmFsdWUiOiItMC41In0seyJiYXNpcyI6InNjZW5hcmlvIiwiY3VycmVuY3kiOm51bGwsImlkIjoiY29udHJpYnV0b3ItcndhX2luZmxhdGlvbiIsIm1ldHJpYyI6ImNldDFfcmF0aW8iLCJtaXNzaW5nUmVhc29uIjpudWxsLCJxdWFsaWZpZXJzIjpbImNvbnRyaWJ1dG9yIl0sInNldmVyaXR5Ijoibm9ybWFsIiwidW5pdCI6InBlcmNlbnRhZ2VfcG9pbnQiLCJ2YWx1ZSI6Ii0wLjIifSx7ImJhc2lzIjoic2NlbmFyaW8iLCJjdXJyZW5jeSI6bnVsbCwiaWQiOiJhdHRyaWJ1dGlvbi1yZXNpZHVhbCIsIm1ldHJpYyI6ImF0dHJpYnV0aW9uX3Jlc2lkdWFsIiwibWlzc2luZ1JlYXNvbiI6bnVsbCwicXVhbGlmaWVycyI6WyJhdHRyaWJ1dGlvbl9vZl9jZXQxX3JhdGlvIl0sInNldmVyaXR5Ijoibm9ybWFsIiwidW5pdCI6InBlcmNlbnRhZ2VfcG9pbnQiLCJ2YWx1ZSI6IjAifV0sImxpbWl0YXRpb25zIjpbIlNjZW5hcmlvIGNoYW5nZXMgYXJlIGNvbmRpdGlvbmFsIGVuZ2luZSBvdXRwdXRzIHVuZGVyIHN1cHBsaWVkIGFzc3VtcHRpb25zOyBubyByZWFsLWVjb25vbXkgY2F1c2FsIGNsYWltIGlzIG1hZGUuIiwiUGVyY2VudGFnZS1wb2ludCBjaGFuZ2VzIGFwcGx5IHRvIHBlcmNlbnQtdmFsdWVkIG1ldHJpY3M7IHJlbGF0aXZlIHBlcmNlbnQgY2hhbmdlcyBhcmUgcmVwb3J0ZWQgc2VwYXJhdGVseS4iLCJSZWxhdGl2ZSBjaGFuZ2UgaXMgdW5hdmFpbGFibGUgYXQgYSB6ZXJvIGJhc2VsaW5lIG9yIHdoZW4gdGhlIHZhbHVlIGNoYW5nZXMgc2lnbi4iLCJBIG1pc3NpbmcgY29udHJpYnV0b3IgZGVjb21wb3NpdGlvbiBpcyB1bmF2YWlsYWJsZSwgbmV2ZXIgaW5mZXJyZWQuIl0sInBhcmFncmFwaHMiOltdLCJwZXJpb2QiOnsiZW5kIjoiMjAyNi0xMi0zMSIsInN0YXJ0IjoiMjAyNi0wMS0wMSJ9fQ==",
+            "fingerprint": "bbe771063ede9e130f4b87beb242693523af4838d9cab9da943e8ab116a21e6a"
+          }
+        ],
+        "specific": {
+          "register": "board",
+          "statements": [
+            {
+              "kind": "delta_absolute",
+              "unit": "currency_amount",
+              "value": "-1500.75",
+              "factId": "net_income-delta-absolute",
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "assurance": "conditional_scenario_output",
+              "direction": "decrease",
+              "missingReason": null
+            },
+            {
+              "kind": "delta_percent",
+              "unit": "percent",
+              "value": null,
+              "factId": "net_income-delta-percent",
+              "sourceId": "receipt-36969bc9-c027-4bcd-a01e-04a299837a7e",
+              "assurance": "conditional_scenario_output",
+              "direction": "unavailable",
+              "missingReason": "sign_change_or_negative_baseline"
+            }
+          ],
+          "limitations": [
+            "Scenario changes are conditional engine outputs; no real-economy causal claim.",
+            "Missing contributor decomposition is unavailable, never inferred."
+          ],
+          "causalClaims": "unsupported",
+          "comparisonId": "cmp-2026-adverse",
+          "baselineRunId": "run-da020176-bf3f-4fee-8a73-380ecb63ffb9",
+          "decomposition": "engine_reconciled",
+          "scenarioRunId": "run-b4f5fdfc-038f-4ccd-8f1b-b6186d010716",
+          "comparisonManifestDigest": "602b408219838ef698439296c64f44acda363f78d4f3929f11c8dc1c9c5c3b25"
+        },
+        "attemptId": "db90ecfe-ddc1-49de-87f7-352b425f9995",
+        "capability": "scenario-narrative-engine",
+        "parentDraftId": null
+      },
+      "sha256": "9439f7aeb5a3b4c926982c13b7d01db25ff7aefa336897f901e44d7948cedb0b",
+      "createdBy": "ab7ae200-d1c4-49e2-b800-54b669ec8031",
+      "createdAt": "2026-12-06T12:04:15.260Z"
+    }
+  ],
+  "topology": "separate Python process + in-process authenticated Hono HTTP routes + PostgreSQL",
+  "authority": "current durable grants; no extra scope",
+  "planner": "citation-only integration fixture; not deployed/evaluated language"
+}
