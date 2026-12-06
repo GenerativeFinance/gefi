@@ -28,6 +28,12 @@ function SourceFacts({document:verified}:{document:VerifiedDocument}){
   </table></div>;
 }
 
+function ReportTotals({document:verified}:{document:VerifiedDocument}){
+  const s=verified.data.sources.find(s=>s.manifest.body.parameters.evidenceRole==='performance');if(!s)return null;
+  const metrics=[['paid_in','Paid in'],['distributed','Distributed · realised'],['residual_value','Residual mark · unrealised']];
+  return <div className="tw" tabIndex={0} role="region" aria-label="Source performance totals"><table className="tbl"><caption>Source performance totals · gross before fees, net after supplied fees and carry</caption><thead><tr><th scope="col">Measure</th><th scope="col">Gross</th><th scope="col">Net</th></tr></thead><tbody>{metrics.map(([metric,label])=><tr key={metric}><th scope="row">{label}</th>{['gross','net'].map(basis=>{const f=s.payload.facts.find(f=>f.metric===metric&&f.qualifiers.includes(basis));return <td key={basis} className={styles.value}>{f?<a href={`#source-${s.sourceId}`} title={f.id}>{factValue(f)}</a>:'Not supplied for this scope'}</td>;})}</tr>)}</tbody></table></div>;
+}
+
 function DisclosureRedlines({document:verified}:{document:VerifiedDocument}){
   const d=verified.data,changes=records(d.specific.redlines),unchanged=records(d.specific.unchangedParagraphs);
   if(!changes.length)return null;
@@ -47,16 +53,17 @@ function DocumentBody({document:verified}:{document:VerifiedDocument}){
   const d=verified.data,critical=d.draft.facts.filter(f=>f.severity==='critical'),missing=records(d.specific.missingInformation),parameters=d.sources[0].manifest.body.parameters;
   return <article className="col" aria-labelledby="document-heading">
     <header className="col"><div className="row" style={{flexWrap:'wrap'}}><span className={`chip ${d.status==='approved'?'ok':d.status==='rejected'?'bad':'wa'}`}>{d.status==='approved'?'Review recorded':d.status==='rejected'?'Rejected revision':'Unreviewed revision'}</span><span className="chip">Citation component · language unavailable</span></div>
-      <h2 id="document-heading" tabIndex={-1}>{documentCapabilities[d.capability]}</h2><p>{d.context.period.start} to {d.context.period.end}</p>
+      <h2 id="document-heading" tabIndex={-1}>{documentCapabilities[d.capability]}</h2><p>{d.context.period.start} to {d.context.period.end} · {[...new Set(d.sources.map(s=>text(s.manifest.body.parameters.producerVersion)??s.manifest.body.modelVersionId))].join(' · ')}</p>
+      {d.capability==='board-lp-report-generator'&&<ReportTotals document={verified}/>}
       <p className="sm mu">Saved source version. The service does not report whether this is the latest report. Review status applies to this exact revision; it does not establish financial approval, legal sufficiency or a full-workload proof.</p>
-      <dl className="kvs"><dt>Model versions</dt><dd>{[...new Set(d.sources.map(s=>text(s.manifest.body.parameters.producerVersion)??s.manifest.body.modelVersionId))].join(' · ')}</dd>
+      <details><summary>Document identity and source-version bindings</summary><dl className="kvs"><dt>Model versions</dt><dd>{[...new Set(d.sources.map(s=>text(s.manifest.body.parameters.producerVersion)??s.manifest.body.modelVersionId))].join(' · ')}</dd>
         <dt>Document identity</dt><dd className="mono any">{d.id}</dd><dt>Saved record SHA-256</dt><dd className="mono xs any">{d.digest}</dd>
         {text(d.specific.investorScope)&&<><dt>Investor scope</dt><dd>{text(d.specific.investorScope)}</dd></>}
         {text(d.specific.markSnapshotId)&&<><dt>Mark snapshot</dt><dd>{text(d.specific.markSnapshotId)}</dd></>}
         {text(parameters.currentVersionId)&&<><dt>Current source version</dt><dd>{text(parameters.currentVersionId)}</dd><dt>Approved comparative source</dt><dd>{text(parameters.priorVersionId)??'not reported'}</dd></>}
         {text(parameters.upstreamBaselineRunId)&&<><dt>Supplied baseline run record</dt><dd>{text(parameters.upstreamBaselineRunId)}</dd><dt>Supplied scenario run record</dt><dd>{text(parameters.upstreamScenarioRunId)}</dd></>}
         {d.parentDraftId&&<><dt>Earlier draft</dt><dd><Link href={`/reports/documents?project=${encodeURIComponent(d.context.projectId)}&draft=${d.parentDraftId}`}>{d.parentDraftId}</Link></dd></>}
-      </dl>
+      </dl></details>
     </header>
     {critical.length>0&&<section className="call wa col" aria-labelledby="critical-findings"><h3 id="critical-findings">Critical findings retained in this packet</h3><ul>{critical.map((f,i)=><li key={i}><b>{words(f.metric)}</b>: {factValue(f)} · <a href={`#source-${f.citation.sourceId}`}>{f.id}</a></li>)}</ul></section>}
     {(missing.length>0||strings(d.specific.approvalBlockedReasons).length>0)&&<section className="call wa col" aria-labelledby="missing-sections"><h3 id="missing-sections">Outstanding evidence</h3><ul>{strings(d.specific.approvalBlockedReasons).map(reason=><li key={reason}>{words(reason)}</li>)}</ul><p className="sm">This exact revision cannot be approved while these gaps remain.</p></section>}
@@ -83,7 +90,7 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
   const [draftInput,setDraftInput]=useState(initialDraft),[loaded,setLoaded]=useState<VerifiedDocument|null>(null),[attempts,setAttempts]=useState<DocumentAttempt[]>([]);
   const [busy,setBusy]=useState<string|null>('Checking access'),[issue,setIssue]=useState<ReturnType<typeof documentRecovery>|null>(null),[notice,setNotice]=useState('');
   const [reason,setReason]=useState(''),[recipient,setRecipient]=useState(''),[approvedOnly,setApprovedOnly]=useState(true),[requestText,setRequestText]=useState(''),[fieldError,setFieldError]=useState('');
-  const requests=useRef(new DocumentSelection()),mutation=useRef(false),requested=useRef<Scope>({projectId:initialProject,draftId:initialDraft});
+  const requests=useRef(new DocumentSelection()),mutation=useRef(false),requested=useRef<Scope>({projectId:initialProject,draftId:initialDraft}),focusedDocument=useRef('');
   const reasonField=useRef<HTMLTextAreaElement>(null),recipientField=useRef<HTMLInputElement>(null),requestField=useRef<HTMLTextAreaElement>(null),draftField=useRef<HTMLInputElement>(null);
   const updateUrl=(next:Scope)=>{const url=new URL(window.location.href);url.searchParams.delete('project');url.searchParams.delete('draft');if(next.projectId)url.searchParams.set('project',next.projectId);if(next.draftId)url.searchParams.set('draft',next.draftId);window.history.pushState(window.history.state,'',url);};
   const refresh=useCallback(async(next:Scope=requested.current)=>{
@@ -115,7 +122,7 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
     document.addEventListener('visibilitychange',visibility);window.addEventListener('pagehide',clear);window.addEventListener('pageshow',restore);window.addEventListener('popstate',restore);
     return()=>{selection.clear();document.removeEventListener('visibilitychange',visibility);window.removeEventListener('pagehide',clear);window.removeEventListener('pageshow',restore);window.removeEventListener('popstate',restore);};
   },[refresh]);
-  useEffect(()=>{if(loaded)document.getElementById('document-heading')?.focus();},[loaded]);
+  useEffect(()=>{if(loaded&&focusedDocument.current!==loaded.data.id){const heading=document.getElementById('document-heading');heading?.focus({preventScroll:true});heading?.scrollIntoView({block:'start'});focusedDocument.current=loaded.data.id;}},[loaded]);
   const open=(event:FormEvent)=>{event.preventDefault();if(!z.uuid().safeParse(draftInput).success){setFieldError('Enter the complete saved document UUID.');draftField.current?.focus();return;}const next={projectId:scope.projectId,draftId:draftInput};updateUrl(next);void refresh(next);};
 
   async function act(kind:'review'|'export',decision?:'approve'|'reject'){
@@ -156,14 +163,14 @@ export function GroundedDocumentWorkflow({initialProject='',initialDraft=''}:{in
   }
 
   return <div className={`col ${styles.workflow}`}>
-    <section className="card col" aria-labelledby="open-document"><h2 id="open-document">Open a saved document</h2>
+    <details className="card col" open={!loaded}><summary>{loaded?'Change saved document selection':'Open a saved document'}</summary><h2 id="open-document">Open a saved document</h2>
       <p className="sm mu">Use a document identity returned by the authorized model workflow. This service currently lists attempts without their document links; it does not provide a latest-report index.</p>
       <form onSubmit={open} noValidate className={styles.openForm}><label className="col">Project<select className="btn" value={scope.projectId} disabled={!access||!!busy} onChange={event=>{const next={projectId:event.target.value,draftId:''};setScope(next);setDraftInput('');setReason('');setRequestText('');updateUrl(next);void refresh(next);}}><option value="">Choose a project</option>{access?.projectIds.map(id=><option key={id} value={id}>{id}</option>)}</select></label>
         <label className="col">Saved document identity<input className="btn" ref={draftField} value={draftInput} onChange={event=>setDraftInput(event.target.value)} disabled={!access||!scope.projectId||!!busy} autoComplete="off" spellCheck={false} aria-describedby="document-form-feedback"/></label>
         <button className="btn p" disabled={!access||!scope.projectId||!!busy}>Open document</button>
-      </form><p id="document-form-feedback" className="sm" role="status">{fieldError||busy||notice}</p>
-      <button className="btn" type="button" onClick={()=>void refresh()} disabled={!!busy}>Check access and sources again</button>
-    </section>
+      </form>
+    </details><p id="document-form-feedback" className="sm any" role="status">{fieldError||busy||notice}</p>
+    <div><button className="btn" type="button" onClick={()=>void refresh()} disabled={!!busy}>Check access and sources again</button></div>
     {issue&&<section className="call wa col" role="alert"><h2>{issue.title}</h2><p>{issue.detail}</p><p><Link href="/workspace/access">Workspace access</Link></p></section>}
     {loaded&&<><DocumentBody document={loaded}/><section className="card col" aria-labelledby="document-review"><h2 id="document-review">Review this exact revision</h2><p className="sm mu">Only an authorized reviewer independent of the author can record a decision. After an interrupted request, reload before retrying: a server event may already exist. This reader does not assign a financial or legal approval.</p>
       <label className="col">Decision reason<textarea className="btn" ref={reasonField} value={reason} maxLength={2048} onChange={event=>setReason(event.target.value)} aria-describedby="document-form-feedback"/></label>

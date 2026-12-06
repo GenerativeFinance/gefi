@@ -30,6 +30,8 @@ export function Shell({
   project,
   axes = DEFAULT_AXES,
   mobileActions,
+  persistenceNotice = "Session-only demo · changes are not saved",
+  workspaceNotice = "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.",
   children,
 }: {
   active: string;
@@ -38,6 +40,8 @@ export function Shell({
   project?: "Atlas Runway Plan" | "SME Credit Pilot" | "Synthetic Ledger Study" | "All demo projects";
   axes?: Axis[];
   mobileActions?: MobileAction[];
+  persistenceNotice?: string;
+  workspaceNotice?: string;
   children: ReactNode;
 }) {
   const contextProject=project??(crumbs.includes("Atlas Runway Plan")?"Atlas Runway Plan":crumbs.includes("SME Credit Pilot")?"SME Credit Pilot":"All demo projects");
@@ -100,10 +104,10 @@ export function Shell({
           </span>
         ))}
         <span className="mu2 xs hide-sm" style={{ marginLeft: 4 }}>
-          Session-only demo · changes are not saved
+          {persistenceNotice}
         </span>
       </div>
-      <p className="prototype-boundary xs mu">Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected. <Link href="/integration-review">Integration status</Link></p>
+      <p className="prototype-boundary xs mu">{workspaceNotice} <Link href="/integration-review">Integration status</Link></p>
       <div className="lay">
         <button ref={menuButton} className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
         <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation" onKeyDown={event => {

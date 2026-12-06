@@ -1,5 +1,5 @@
 .workflow { min-width:0; gap:24px; }
-.workflow :is(input,select,textarea) { width:100%; text-align:left; background:var(--bg); border-color:var(--control-border); }
+.workflow input:global(.btn),.workflow select:global(.btn),.workflow textarea:global(.btn) { width:100%; text-align:left; background:var(--bg); border-color:var(--control-border); }
 .workflow textarea { padding:12px; min-height:112px; resize:vertical; }
 .workflow input[type='checkbox'] { width:auto; accent-color:var(--pri); }
 .workflow :is(p,li,dd,th,td,summary) { overflow-wrap:anywhere; }
