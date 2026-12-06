@@ -47,7 +47,7 @@ export async function documentHarness(issue:number,scopePermission?:string) {
       return actor?{active:true,credential_type:'user',claims:{iss:'https://github.com',sub:actor.subject,aud:'document-fixture',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}}:{active:false};
     }},undefined,undefined,undefined,undefined,undefined,undefined,options);
     return {
-      producer,sql,repo,tenant,model,project,actors,permissions,observations,
+      producer,sql,repo,tenant,model,project,actors,permissions,observations,app,
       enableFixtureScope(){fixtureScopeAuthority=true;},setPlan(value?:CitationPlan){proposal=value;},
       setPlannerAvailable(value:boolean){options.planner=value?fixturePlanner:undefined;},
       async sources(caseIndex=0){const item=producer.cases[caseIndex],sources=await Promise.all(item.sources.map(s=>bundle(producer,item,s,tenant,project)));await persist(repo,tenant,model,actors[0].id,sources,new Date());return sources;},
