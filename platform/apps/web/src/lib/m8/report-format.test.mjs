@@ -37,14 +37,14 @@ test("the conclusion comes from the fixture's own result", () => {
   const text = reportConclusion(artifact.result, artifact.input.thresholdMinor);
   assert.equal(
     text,
-    "Over Jan 2027 – Dec 2028, cash closes at USD 90,071,983,255,670.63. Cash stays at or above zero for the whole period. It stays at or above the USD 500.00 threshold.",
+    "Over Jan 2027 – Dec 2028, cash closes at USD 90,071,983,255,670.63. Cash stays above zero for the whole period. It stays at or above the USD 500.00 threshold.",
   );
   const falling = {
     ...artifact.result,
     zeroCashCrossing: { status: "observed", date: "2028-08-01", pointIndex: 1 },
     thresholdCrossing: { status: "observed", date: "2028-07-01", pointIndex: 1 },
   };
-  assert.match(reportConclusion(falling, "50000"), /at or below zero on 2028-08-01\. It falls below the USD 500\.00 threshold on 2028-07-01\.$/);
+  assert.match(reportConclusion(falling, "50000"), /reaches zero or below on 2028-08-01\. It falls below the USD 500\.00 threshold on 2028-07-01\.$/);
 });
 
 test("the report states what it contains, ending with provenance", () => {
@@ -60,7 +60,7 @@ test("zero and threshold equality never become strict inequalities in report pro
   result.zeroCashCrossing = { status: "observed", date: "2028-12-31", pointIndex: 24 };
   result.thresholdCrossing = { status: "not_reached", date: null, pointIndex: null };
   const text = reportConclusion(result, "0");
-  assert.match(text, /at or below zero on 2028-12-31/);
+  assert.match(text, /reaches zero or below on 2028-12-31/);
   assert.match(text, /stays at or above the USD 0\.00 threshold/);
   assert.doesNotMatch(text, /falls below zero/);
 });

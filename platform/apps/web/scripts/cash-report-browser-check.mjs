@@ -69,7 +69,7 @@ try {
     const conclusion = preview.getByTestId("report-conclusion");
     assert.equal(
       await conclusion.innerText(),
-      "Over Jan 2027 – Dec 2028, cash closes at USD 90,071,983,255,670.63. Cash stays at or above zero for the whole period. It stays at or above the USD 500.00 threshold.",
+      "Over Jan 2027 – Dec 2028, cash closes at USD 90,071,983,255,670.63. Cash stays above zero for the whole period. It stays at or above the USD 500.00 threshold.",
     );
     const last = artifact.result.periods.at(-1).closingMinor;
     await preview.getByText(last, { exact: true }).waitFor();
