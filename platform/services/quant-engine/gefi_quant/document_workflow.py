@@ -18,6 +18,7 @@ import sys
 from .grounding import canonical, fact, money_text, payload
 from .lp_report_facts import lp_report_facts
 from .disclosure_facts import disclosure_facts
+from .credit_memo_facts import credit_memo_facts
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -122,19 +123,49 @@ def disclosures():
                                    source("risk", risk, reviewed=True)]}]}
 
 
+def memos():
+    study = ROOT / "tests/reference_studies/credit-memo-facts-2026-12-04-inputs.json"
+    frozen = json.loads(study.read_text())
+    data = deepcopy(next(c["input"] for c in frozen["cases"] if c["id"] == "leverage-breach"))
+    obsolete = deepcopy(data["documents"][0])
+    obsolete.update(id="prior-period-financials", period={"start": "2025-01-01", "end": "2025-12-31"})
+    obsolete["lines"][0]["amountMinor"] = "999999999"
+    data["documents"].append(obsolete)
+    result = credit_memo_facts(data)
+    assert result["covenants"][0]["status"] == "breached"
+    assert result["documents"][1]["status"] == "excluded_period_mismatch"
+    period = data["reportingPeriod"]
+    limitation = ["Public synthetic credit review fixture. No real issuer, professional judgment or measured reviewer correction rate."]
+    template = payload(period, [], [{"id": "credit-template", "text":
+        "Review financial figures, valuation, covenants, risks, assumptions and unresolved diligence."}], limitation)
+    deal = payload(period, [], [{"id": "deal-file", "text": "Public synthetic issuer; investment decision not performed."}], limitation)
+    risk = payload(period, [f for f in result["groundingPayload"]["facts"] if "covenant_breached" in f["qualifiers"]], [], limitation)
+    valuation = payload(period, [fact("valuation-pending", "valuation", None, "currency_amount", "USD", "historical",
+                                    severity="critical", missing="valuation_not_supplied", qualifiers=["missing_information"])], [], limitation)
+    return {"issue": 189, "originalExperiment": {"id": "GF-M77", "study": study.name,
+              "inputsSha256": sha256(study.read_bytes()).hexdigest(), "modified": False},
+            "cases": [{"id": "mixed-period-adverse-covenant", "input": data, "result": result,
+                       "inputSha256": sha256(json_bytes(data)).hexdigest(), "resultSha256": sha256(json_bytes(result)).hexdigest(),
+                       "sources": [source("financials", result["groundingPayload"], reviewed=True, documentVersions=result["documents"]),
+                                   source("template", template, reviewed=True, templateId="credit-review", templateVersion="public-v1"),
+                                   source("deal_file", deal, reviewed=True), source("risk", risk, reviewed=True),
+                                   source("valuation", valuation, reviewed=False)]}]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--issue", type=int, choices=[190, 192], required=True)
+    parser.add_argument("--issue", type=int, choices=[190, 192, 189], required=True)
     parser.add_argument("--source-revision", required=True)
     args = parser.parse_args()
     import re
     if not re.fullmatch("[0-9a-f]{40}", args.source_revision):
         parser.error("--source-revision must be the exact checkout commit")
-    result = reports() if args.issue == 190 else disclosures()
+    producers = {190: (reports, "lp_report_facts"), 192: (disclosures, "disclosure_facts"), 189: (memos, "credit_memo_facts")}
+    make, engine_name = producers[args.issue]
+    result = make()
     files = sorted((ROOT / "gefi_quant").glob("*.py")) + [ROOT / "requirements.txt"]
     inventory = [{"path": str(p.relative_to(ROOT)), "sha256": sha256(p.read_bytes()).hexdigest(),
                   "bytes": p.stat().st_size} for p in files]
-    engine_name = "lp_report_facts" if args.issue == 190 else "disclosure_facts"
     engine = ROOT / f"gefi_quant/{engine_name}.py"
     result["provenance"] = {"sourceRevision": args.source_revision,
                             "inventory": inventory,
