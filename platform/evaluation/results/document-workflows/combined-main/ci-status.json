@@ -1,0 +1,629 @@
+{
+  "observedAtUTC": "2026-12-06 15:05:32 UTC",
+  "scope": "Latest workflow run per name for each exact published head; all applicable GitHub Actions passed. Fork-only preview workflows skipped by condition. Cloudflare Pages is a separate check and remained building for #587 at final readback.",
+  "pullRequests": [
+    {
+      "pr": 573,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "d4af12ba1d2c4acccfefeaab8a4afc9e1f3b55a9",
+      "base": "main",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/573"
+    },
+    {
+      "pr": 574,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "a2780f2a77312b59480e5799d21712095c868f25",
+      "base": "codex/s03/190-grounded-report-workflow",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/574"
+    },
+    {
+      "pr": 575,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "2755d3e37208acf8c3f36d6790c748ade5fb2a21",
+      "base": "codex/s03/192-disclosure-workflow",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/575"
+    },
+    {
+      "pr": 576,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "5127959db9d28a7e7b69b80d1b6f214be844c9d8",
+      "base": "codex/s03/189-memo-review-workflow",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/576"
+    },
+    {
+      "pr": 582,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "29eead8ca96d27d85d2b87a5b860f6d5800244ab",
+      "base": "codex/s03/191-scenario-document-workflow",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/582"
+    },
+    {
+      "pr": 583,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "8fd2a553b72a14942c9ccc077623574a1ac9f9ac",
+      "base": "main",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/583"
+    },
+    {
+      "pr": 584,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "f53a7d6aea8884fe93732fad093d620fc2941bf7",
+      "base": "main",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/584"
+    },
+    {
+      "pr": 585,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "59d9c27c4ae6c096b8a5e0d25f3c9213239efcbc",
+      "base": "codex/s03/189-covenant-threshold-projection",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/585"
+    },
+    {
+      "pr": 586,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "746cb09ded7cb20691ba0979bcaff7ca0c8a0086",
+      "base": "main",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/586"
+    },
+    {
+      "pr": 587,
+      "state": "open",
+      "merged": false,
+      "mergeable": true,
+      "head": "2b8b82d821312c6cf8a838c9307b52d1279992da",
+      "base": "codex/s03/189-covenant-threshold-projection",
+      "url": "https://github.com/GenerativeFinance/gefi/pull/587"
+    }
+  ],
+  "actions": [
+    {
+      "pr": 573,
+      "head": "d4af12ba1d2c4acccfefeaab8a4afc9e1f3b55a9",
+      "workflows": [
+        {
+          "id": 47662290219,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290219"
+        },
+        {
+          "id": 47662290238,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290238"
+        },
+        {
+          "id": 47662290235,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290235"
+        },
+        {
+          "id": 47662290296,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290296"
+        },
+        {
+          "id": 47662290337,
+          "name": "Durable PostgreSQL native job composition",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290337"
+        },
+        {
+          "id": 47662290295,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290295"
+        },
+        {
+          "id": 47662290254,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290254"
+        }
+      ]
+    },
+    {
+      "pr": 574,
+      "head": "a2780f2a77312b59480e5799d21712095c868f25",
+      "workflows": [
+        {
+          "id": 47662288394,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288394"
+        },
+        {
+          "id": 47662288415,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288415"
+        },
+        {
+          "id": 47662288454,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288454"
+        },
+        {
+          "id": 47662288447,
+          "name": "Durable PostgreSQL native job composition",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288447"
+        },
+        {
+          "id": 47662288436,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288436"
+        },
+        {
+          "id": 47662288413,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288413"
+        },
+        {
+          "id": 47662288578,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288578"
+        }
+      ]
+    },
+    {
+      "pr": 575,
+      "head": "2755d3e37208acf8c3f36d6790c748ade5fb2a21",
+      "workflows": [
+        {
+          "id": 47662290011,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290011"
+        },
+        {
+          "id": 47662289867,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662289867"
+        },
+        {
+          "id": 47662289671,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662289671"
+        },
+        {
+          "id": 47662289698,
+          "name": "Durable PostgreSQL native job composition",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662289698"
+        },
+        {
+          "id": 47662289652,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662289652"
+        },
+        {
+          "id": 47662289678,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662289678"
+        },
+        {
+          "id": 47662289629,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662289629"
+        }
+      ]
+    },
+    {
+      "pr": 576,
+      "head": "5127959db9d28a7e7b69b80d1b6f214be844c9d8",
+      "workflows": [
+        {
+          "id": 47662288792,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288792"
+        },
+        {
+          "id": 47662288807,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288807"
+        },
+        {
+          "id": 47662289010,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662289010"
+        },
+        {
+          "id": 47662288845,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288845"
+        },
+        {
+          "id": 47662288834,
+          "name": "Durable PostgreSQL native job composition",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288834"
+        },
+        {
+          "id": 47662288823,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288823"
+        },
+        {
+          "id": 47662288919,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288919"
+        }
+      ]
+    },
+    {
+      "pr": 582,
+      "head": "29eead8ca96d27d85d2b87a5b860f6d5800244ab",
+      "workflows": [
+        {
+          "id": 47662290860,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290860"
+        },
+        {
+          "id": 47662290874,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290874"
+        },
+        {
+          "id": 47662290853,
+          "name": "Durable PostgreSQL native job composition",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290853"
+        },
+        {
+          "id": 47662290725,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290725"
+        },
+        {
+          "id": 47662290763,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290763"
+        },
+        {
+          "id": 47662290802,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290802"
+        },
+        {
+          "id": 47662290923,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290923"
+        }
+      ]
+    },
+    {
+      "pr": 583,
+      "head": "8fd2a553b72a14942c9ccc077623574a1ac9f9ac",
+      "workflows": [
+        {
+          "id": 47658609088,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47658609088"
+        },
+        {
+          "id": 47658609154,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47658609154"
+        },
+        {
+          "id": 47658609043,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47658609043"
+        },
+        {
+          "id": 47658609053,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47658609053"
+        },
+        {
+          "id": 47658609138,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47658609138"
+        },
+        {
+          "id": 47658609115,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47658609115"
+        }
+      ]
+    },
+    {
+      "pr": 584,
+      "head": "f53a7d6aea8884fe93732fad093d620fc2941bf7",
+      "workflows": [
+        {
+          "id": 47659135143,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47659135143"
+        },
+        {
+          "id": 47659135159,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47659135159"
+        },
+        {
+          "id": 47659135181,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47659135181"
+        },
+        {
+          "id": 47659135142,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47659135142"
+        },
+        {
+          "id": 47659135179,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47659135179"
+        },
+        {
+          "id": 47659135209,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47659135209"
+        }
+      ]
+    },
+    {
+      "pr": 585,
+      "head": "59d9c27c4ae6c096b8a5e0d25f3c9213239efcbc",
+      "workflows": [
+        {
+          "id": 47662288023,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288023"
+        },
+        {
+          "id": 47662288193,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288193"
+        },
+        {
+          "id": 47662288137,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288137"
+        },
+        {
+          "id": 47662288067,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288067"
+        },
+        {
+          "id": 47662288038,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288038"
+        },
+        {
+          "id": 47662288092,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662288092"
+        }
+      ]
+    },
+    {
+      "pr": 586,
+      "head": "746cb09ded7cb20691ba0979bcaff7ca0c8a0086",
+      "workflows": [
+        {
+          "id": 47660273205,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47660273205"
+        },
+        {
+          "id": 47660273217,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47660273217"
+        },
+        {
+          "id": 47660273220,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47660273220"
+        },
+        {
+          "id": 47660273064,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47660273064"
+        },
+        {
+          "id": 47660273253,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47660273253"
+        },
+        {
+          "id": 47660273100,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47660273100"
+        }
+      ]
+    },
+    {
+      "pr": 587,
+      "head": "2b8b82d821312c6cf8a838c9307b52d1279992da",
+      "workflows": [
+        {
+          "id": 47662290017,
+          "name": "Build fork Pages preview",
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290017"
+        },
+        {
+          "id": 47662290056,
+          "name": "Platform dependency security",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290056"
+        },
+        {
+          "id": 47662290157,
+          "name": "Platform container stack",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290157"
+        },
+        {
+          "id": 47662290110,
+          "name": "Service contract conformance",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290110"
+        },
+        {
+          "id": 47662290135,
+          "name": "Durable PostgreSQL native job composition",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290135"
+        },
+        {
+          "id": 47662290108,
+          "name": "Dependency security and platform checks",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290108"
+        },
+        {
+          "id": 47662290196,
+          "name": "Canonical platform CI",
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/GenerativeFinance/gefi/actions/runs/47662290196"
+        }
+      ]
+    }
+  ],
+  "scenarioExternalChecks": [
+    {
+      "name": "Cloudflare Pages: gefi",
+      "status": "in_progress",
+      "conclusion": null,
+      "id": 146122301264,
+      "url": "https://github.com/GenerativeFinance/gefi/runs/146122301264"
+    }
+  ]
+}
