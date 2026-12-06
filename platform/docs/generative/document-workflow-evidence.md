@@ -141,3 +141,40 @@ handoff, alongside the configured/evaluated provider and a shared browser reader
 that presents the approved chain, redlines, outstanding sections and citations.
 The original numeric experiment and the new citation-component results are
 different evidence scopes. Browser and deployed user acceptance are unexecuted.
+
+## #189 IC and Credit Memo Generator
+
+The `--issue 189` adapter starts from the registered GF-M77 leverage-breach
+input and adds an explicitly identified prior-period statement whose revenue
+differs. The original eight-case experiment and its receipt remain untouched.
+
+Four composed cases cover the actual `credit_memo_facts` producer:
+
+1. Current durable grants and the configured source reader work without an extra
+   memo permission. With no planner, the ordinary route retains
+   `blocked:model_provider_unavailable` and no draft. The remaining component
+   cases enable only the citation-only fixture planner.
+2. The producer excludes the off-period amounts and emits a critical null fact
+   with the excluded period. Current revenue/opex/EBITDA/debt/interest match the
+   identified source input and every packet figure resolves to a fact, receipt,
+   run and artifact digest. Document-version metadata remains in the manifest.
+   Leverage 4 exceeds 3.5 with −0.5 headroom. Even when the citation plan requests
+   only favorable revenue, the adverse covenant and period-mismatch marker are
+   appended by the shared assembler and remain visible in the review packet.
+3. Missing valuation is an explicit missing source, blocks approval (409), and
+   prevents approved export. A failed approval creates no review event. Only an
+   actually executed independent synthetic rejection creates a reviewer record.
+   No professional judgment, real-world reviewer correction or correction-rate
+   metric is claimed.
+4. Revising the rejected packet to select only favorable revenue creates a new
+   unapproved revision; it cannot suppress the critical covenant or missing-source
+   flags. It does not modify the source figures or invent a corrected financial
+   statement.
+
+**#189 remains open.** Unlike report/disclosure scope provisioning, the generic
+memo route reaches the ordinary missing-provider outcome. A configured/evaluated
+provider, permitted document-quality/reviewer study and shared browser document
+journey remain required. This gate validates public synthetic producer/packet
+mechanics and durable authorization, not investment or credit approval.
+
+Run `tests/document-workflow-memo.test.ts` with the same required environment.
