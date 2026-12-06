@@ -1,0 +1,78 @@
+{
+  "readerRevision": "278efbe33223ad36c417709b2a14391098312e71",
+  "producerAndApiFixtureRevision": "8b005dfd97bba93eadf53ddd70470545d0f0d540",
+  "combinedServiceRegressionRevision": "7895263ba6d65e6aaf461e1b509a2578689fbfd5",
+  "mainConsumed": "62fc9d2242bc4deb54bfe93ca020dd3633111a96",
+  "nextBuildId": "G51yDZ7Elkndhd1Z5eyBQ",
+  "toolchain": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "next": "15.5.29",
+    "python": "3.11.14",
+    "postgres": "18.6",
+    "chrome": "158.0.8127.108"
+  },
+  "topology": "Chrome -> loopback synthetic identity gateway3840 -> production-built Next3841 -> existing control proxy -> actual authenticated Hono API3842 -> PostgreSQL57404; separate real Python producer process",
+  "scope": "public synthetic sources and identity fixtures; not deployed identity, production scope grants, language evaluation, professional review, distribution or financial approval",
+  "browserLayoutCases": 12,
+  "pageWidthOverflowCases": 0,
+  "consoleErrors": [],
+  "webTests": 94,
+  "webSkipped": 0,
+  "composedServiceTests": 20,
+  "serviceSkipped": 0,
+  "downloads": [
+    {
+      "path": "downloaded-report.json",
+      "bytes": 36125,
+      "fileSha256": "7af41bd22973b2d9dedc92de66850e18a763a7278f5d8cb91b996d783d0abcf5",
+      "recordDigest": "4e32d4e8c03308f685e89bd160d22460ea2c1221a9f596aebdd254a7dda4cbd1",
+      "draftId": "c368f913-2d80-49ea-99de-b61ced06fdcf",
+      "status": "approved",
+      "watermark": "REVIEWED",
+      "distribution": "not_performed"
+    },
+    {
+      "path": "downloaded-disclosure-draft.json",
+      "bytes": 18934,
+      "fileSha256": "71e6b7ff784db08778e77d8849f59ae6465a46d5da8e15cba6323247981c5b2a",
+      "recordDigest": "a9f843a50c9969451ef44acda0cc695d3537e1e5bb4beb32458ce26d60588cee",
+      "draftId": "5e9685aa-dbad-4b7f-884d-abb2399f87d0",
+      "status": "draft",
+      "watermark": "DRAFT",
+      "distribution": "not_performed"
+    }
+  ],
+  "retainedBrowserToolFailure": {
+    "operation": "waitForEvent(download) registration before click",
+    "result": "connection lost before download click; no export route called and no file created",
+    "elapsedSeconds": 2258.1785,
+    "recovery": "bounded direct UI click plus actual filesystem hash verification; event wait was not retried"
+  },
+  "retainedProductionGaps": [
+    "reports/disclosures scope permission not provisionable under domain_project_permissions",
+    "reviewer role denied auth/me and projects discovery before allowed document review route",
+    "generic conflict detector reports7 legitimate scenario differences as contradictory",
+    "no configured/evaluated language provider",
+    "history has no draft links/latest-report index",
+    "upstream stress runs are synthetic records; no deployed stress-engine admission proven"
+  ],
+  "browserActionRevisions": {
+    "initialReader": "8b005dfd97bba93eadf53ddd70470545d0f0d540",
+    "reviewExportRetryRecovery": "efeb8e9b",
+    "financialLabelsKeyboardSourceFocusAndFinalLayouts": "278efbe33223ad36c417709b2a14391098312e71"
+  },
+  "shutdown": "Task-owned gateway/API3840/3842 and Next3841 stopped after browser completion; final database records retained; shared PostgreSQL left running.",
+  "finishReview": "ship: three listed fixes resolved by independent verdict; not production activation or whole-model acceptance",
+  "finishReaderRevision": "13eabab0e2bdda242cd2f63271b24c5f8d4f07e1",
+  "finishBuildId": "W0YANO3rtI5qA1qCTuxKH",
+  "finishWebTests": 95,
+  "finishLayouts": 12,
+  "finishPageOverflow": 0,
+  "finishConsoleErrors": [],
+  "retainedFixtureStartupFailures": [
+    "DB package does not provide tsx; use existing API package dependency",
+    "Explicit fixture flag was omitted; guard rejected start before gateway listener",
+    "Browser connection refusal before corrected fixture start; reloaded after listener ready"
+  ]
+}
