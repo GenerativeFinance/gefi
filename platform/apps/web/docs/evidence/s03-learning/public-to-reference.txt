@@ -1,0 +1,182 @@
+- alert: Learning & docs — GeFi
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Northwind Analytics":
+        - /url: /home
+      - listitem: /Learning & docs
+  - heading "Learn a supported task" [level=1]
+  - paragraph: Understand a result, try a labelled example and return to your analysis. Read markers and local drafts are session-only; they are not assessments or certificates.
+  - region "Connected module demo":
+    - paragraph: Local interaction demo · Existing typed fixtures and unsubmitted browser-memory drafts. There is no connected auth, entitlement, broker, payment, messaging or deployment service. Full refresh resets these drafts.
+    - heading "Task guides" [level=2]
+    - text: Search task guides
+    - searchbox "Search task guides"
+    - status: 3 of 3 task guides
+    - list:
+      - link "Calculate and inspect a runway demo":
+        - /url: /learn?guide=runway
+      - text: · Model builder
+      - link "Prepare dataset metadata and inspect readiness":
+        - /url: /learn?guide=metadata
+      - text: · Data custodian / federation operator
+      - link "Read proof scope without trusting a badge":
+        - /url: /learn?guide=evidence
+      - text: · Reviewer
+    - article "Open guide":
+      - heading "Calculate and inspect a runway demo" [level=2]
+      - paragraph: "Task: Model builder · Compatibility: MDL-0007 v1.3 / local fixture graph · 4 steps"
+      - heading "Before you start" [level=3]
+      - list:
+        - listitem: None. It uses the labelled MDL-0007 v1.3 demo model and fixture inputs, not production accounts or protected data.
+      - heading "Steps" [level=3]
+      - list:
+        - listitem: Open the baseline demo and inspect six assumptions with their source, owner, USD units and monthly rate fractions.
+        - listitem: "Enter 3 for revenue growth: it is read as 3% per month and calculated as 0.03. Blank or invalid fields block calculation and keep the old snapshot marked stale."
+        - listitem: Calculate a local snapshot. Compare all 24 periods; inspect closing cash, full months before shortfall and reconciliation.
+        - listitem: Follow the same run through the deterministic explanation, review draft and JSON report. Nothing is saved to a server; refresh clears local runs.
+      - region "Choose what to work with":
+        - heading "Choose what to work with" [level=3]
+        - paragraph: You have no calculated run of your own in this session. Calculate one in the builder and the guide will offer it here.
+        - 'link "Open the worked example: RUN-2291 baseline"':
+          - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292
+        - paragraph: "Baseline demo fixture RUN-2291 (compared with downside RUN-2292). A labelled demo fixture on MDL-0007 v1.3, not your analysis. Rates are entered as percentages: 3 means 3% per month and is calculated as 0.03."
+      - button "Mark read in this session"
+      - paragraph: Reading progress is not saved to an account or server. “Read in this session” records only that you marked it; it is not an assessment, course completion or certificate.
+      - paragraph:
+        - text: "Next:"
+        - link "Read proof scope without trusting a badge":
+          - /url: /learn?guide=evidence
+    - heading "Unsubmitted drafts in this browser session" [level=2]
+    - paragraph: 0 drafts for this module. Refresh clears these records.
+  - region "Documentation and reference":
+    - heading "Documentation and reference" [level=2]
+    - paragraph: Read supported behavior, input conventions, errors and limits. These references explain the current interfaces; they do not grant access or imply an action has run.
+    - text: Search documentation
+    - searchbox "Search documentation"
+    - status: 6 of 6 references
+    - navigation "Documentation results":
+      - button "Read a cash-flow calculation · Model builder / analyst"
+      - button "Review and export an authorized cash result · Project member / reviewer"
+      - button "Read dataset rights and federation readiness · Data custodian / federation operator" [pressed]
+      - button "Distinguish scenarios, generated paths and forecasts · Analyst / model builder"
+      - button "Read evidence and proof scope · Reviewer / data custodian"
+      - button "Prepare a review and read a release decision · Reviewer / operator"
+    - article "Read dataset rights and federation readiness":
+      - heading "Read dataset rights and federation readiness" [level=3]
+      - paragraph: "Applies to: DS-0102 v3 · labelled metadata examples"
+      - paragraph: Engineering reference · metadata inspection and local drafts do not authorize a data transfer.
+      - paragraph: Keep event time, availability time, vintage and dataset version distinct. Inspect permitted purpose, outputs, expiry, retention and training terms. An earlier completed run does not establish permission to use the source again today.
+      - paragraph: A metadata-compatible participant is not a connected or authorized participant. Quorum, dropout and policy readiness must be evaluated separately from a label saying participant-local storage.
+      - heading "Worked convention / interface reference" [level=4]
+      - generic: Dataset version → recorded rights → current permission check → proposed task Metadata match ≠ current grant ≠ a completed federation round
+      - heading "Errors and recovery" [level=4]
+      - list:
+        - listitem: "Missing rights or current permission: show unknown/unavailable and ask the data owner; do not infer consent."
+        - listitem: "Schema mismatch or expired terms: explain which version cannot be used and select a compatible, currently permitted version."
+      - heading "Limits" [level=4]
+      - list:
+        - listitem: Never paste raw protected rows, credentials or personal data into a metadata draft.
+        - listitem: Joining a learning group does not grant dataset access or enroll a federation participant.
+      - navigation "Related learning actions":
+        - link "Inspect dataset versions and rights":
+          - /url: /data?dataset=DS-0102%403
+        - link "Inspect labelled federation readiness":
+          - /url: /federations
+  - region "Event times and availability":
+    - heading "Event times and availability" [level=2]
+    - paragraph: Labelled schedule examples, not an announced webinar programme. No speakers, attendance, registration or recording receipts are claimed.
+    - text: Display event timezone
+    - combobox "Display event timezone":
+      - option "Europe/Istanbul · browser timezone" [selected]
+      - option "UTC"
+      - option "Europe/Zurich"
+      - option "America/New_York"
+      - option "Asia/Tokyo"
+    - status: Times in Europe/Istanbul. Original UTC instants are available in each event's details.
+    - article "Evaluating a model out of time":
+      - heading "Evaluating a model out of time" [level=3]
+      - paragraph: Upcoming · example
+      - paragraph:
+        - time: 10 Dec 2026, 18:00 GMT+3
+        - text: –
+        - time: 10 Dec 2026, 19:00 GMT+3
+      - paragraph: Illustrative schedule only. No event registration or speaker is confirmed.
+      - generic "Original schedule (UTC)"
+    - article "Reading a scenario comparison":
+      - heading "Reading a scenario comparison" [level=3]
+      - paragraph: Registration closed
+      - paragraph:
+        - time: 19 Nov 2026, 18:00 GMT+3
+        - text: –
+        - time: 19 Nov 2026, 19:00 GMT+3
+      - paragraph: Historical example. Registration is closed; no recording has been supplied.
+      - generic "Original schedule (UTC)"
+    - article "Dataset rights clinic":
+      - heading "Dataset rights clinic" [level=3]
+      - paragraph: Cancelled
+      - paragraph:
+        - time: 12 Dec 2026, 18:00 GMT+3
+        - text: –
+        - time: 12 Dec 2026, 19:00 GMT+3
+      - paragraph: Cancelled example. No joining or registration action is offered.
+      - generic "Original schedule (UTC)"
+    - article "Platform tour":
+      - heading "Platform tour" [level=3]
+      - paragraph: Recording unavailable
+      - paragraph:
+        - time: 12 Jun 2025, 17:00 GMT+3
+        - text: –
+        - time: 12 Jun 2025, 18:00 GMT+3
+      - paragraph: Recording-state example. No media file is attached; a recording cannot be played here.
+      - generic "Original schedule (UTC)"
+  - region "Discuss the evidence · labelled examples":
+    - heading "Discuss the evidence · labelled examples" [level=2]
+    - paragraph: These are sample discussion prompts, not live posts or endorsements. Popularity is not technical validation. Joining a group grants no data access and commits no capital. Live posting, membership and moderation are not connected.
+    - article:
+      - heading "Why did this changed-assumption case cross zero?" [level=3]
+      - paragraph:
+        - text: "Model/version:"
+        - link "MDL-0007 v1.3":
+          - /url: /models/builder?run=RUN-2292
+      - paragraph: "Evidence to inspect: RUN-2292, compared with RUN-2291: inspect all 24 periods and the changed growth input."
+      - paragraph: "Conflict / authorship disclosure: Illustrative model-builder author; assumes the sample input sources. No real person or community activity is represented."
+      - button "Prepare a report draft for “Why did this changed-assumption case cross zero?”"
+    - article:
+      - heading "Does a matching digest prove the financial calculation?" [level=3]
+      - paragraph:
+        - text: "Model/version:"
+        - link "MDL-0012 v0.5":
+          - /url: /evidence?dataset=DS-0102%403
+      - paragraph: "Evidence to inspect: DS-0102 v3 metadata envelope: byte and context checks are separate from runtime proof and current permission."
+      - paragraph: "Conflict / authorship disclosure: Illustrative reviewer author; no independent verifier result, certification or commercial relationship is asserted."
+      - button "Prepare a report draft for “Does a matching digest prove the financial calculation?”"

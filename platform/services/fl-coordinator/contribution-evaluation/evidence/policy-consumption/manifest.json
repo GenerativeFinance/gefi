@@ -1,0 +1,61 @@
+{
+  "manifestId": "4982d3c0c9f0613902c3e639fcdcc4b97f86a15b866fed7535894705dc779ef3",
+  "body": {
+    "schemaVersion": "gefi.domain.v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "contribution-research"
+    },
+    "modelDefinitionId": "bounded-contribution-research",
+    "modelVersionId": "fixed-predictors-v1",
+    "sourceRevision": "2773ef53c7370618c514b96b92a7f47ab7967b69",
+    "sourceDigest": "2d759019955ca68ef49f7834810610e47c0eb45de00c2b80489314e052e4ea37",
+    "environmentDigest": "e5373ae8bceb64a83c2bd8031a6e8f93c58507e6ff7bca6395c5f1c0ae45a1a9",
+    "engine": {
+      "id": "python-fixed-predictor-game",
+      "sha256": "930566ffe4a9f4e2eb8be8581140870764c78f0c6f150b1d2d2210e5505398fd",
+      "mediaType": "text/x-python",
+      "bytes": 17225
+    },
+    "datasets": [
+      {
+        "datasetId": "public-synthetic",
+        "snapshotId": "public-synthetic-v1",
+        "snapshotDigest": "cd50bcb59d4933158a1495819e5610fd851a1df4fd31a7d6981f1ebb21014972",
+        "schemaDigest": "6648d8f35a0815611dbbb7261a79b9c63f6403d8c1a1f51148780b06f761d188",
+        "policyDigest": "1a5edc7024a760f3f84e86e5a860c4142409f2989e63438584186c58c6419c94"
+      }
+    ],
+    "transforms": [],
+    "numericalSemanticsId": "python-binary64-fsum-mse",
+    "parameters": {
+      "bootstrap": 80,
+      "seed": 701,
+      "coefficients_fixed_before_holdout": true,
+      "training_runs": 0,
+      "uncertainty": "paired_row_bootstrap_nominal_normal_v1",
+      "protocolDigest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+      "scenarios": [
+        "baseline",
+        "manipulated_count",
+        "duplicate_content_new_identity",
+        "sybil_split_same_total_count",
+        "cohort_without_c"
+      ],
+      "reviewPolicy": "gefi.public-synthetic-contribution-review.v1",
+      "method": "exact-uniform-fixed-predictor-coalition-shapley-v1"
+    },
+    "policies": [
+      "1a5edc7024a760f3f84e86e5a860c4142409f2989e63438584186c58c6419c94"
+    ],
+    "ceilings": {
+      "cpuSeconds": 120,
+      "memoryBytes": 1073741824,
+      "wallSeconds": 120,
+      "artifactBytes": 1048576,
+      "gpuCount": 0,
+      "spendingMicros": "0"
+    },
+    "requestedAssurance": "none"
+  }
+}

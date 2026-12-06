@@ -1,0 +1,8 @@
+{
+  "sourceRevision": "998eb867",
+  "status": "failed",
+  "cause": "harness expected a different owner error code after disclosure",
+  "expected": "release_already_possibly_disclosed",
+  "observed": "possible_exposure_cannot_be_refunded",
+  "correction": "use the actual owner refusal, preserving the no-refund invariant"
+}

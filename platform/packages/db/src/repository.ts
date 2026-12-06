@@ -38,6 +38,7 @@ const tables = {
   privacyBudgets: "privacy_budgets", budgetReservations: "budget_reservations",
   proofArtifacts: "proof_artifacts", auditEvents: "audit_events", artifacts: "artifacts", groundedRecords:"grounded_records", toolChanges: "tool_changes", protectedPrivacyScopes:"protected_privacy_scopes", modelPrivacyPolicies:"model_privacy_policies", privacyReleases:"privacy_releases", privacyReleaseEvents:"privacy_release_events", verifierAdmissions:"verifier_admissions", numericVerifications:"numeric_verifications", verifierRevocations:"verifier_revocations", billingProducts:"billing_products", billingOperations:"billing_operations", billingSubscriptions:"billing_subscriptions", billingEvents:"billing_events", billingObservations:"billing_observations", billingLedger:"billing_ledger", governanceReviews:"governance_reviews", governanceEvents:"governance_events", releaseAuthorizations:"release_authorizations", releaseExecutions:"release_executions", roundOperations:"round_operations", roundEffects:"round_effects", roundEvents:"round_events", exposureEvents:"exposure_events",
   runManifests: "domain_run_manifests", runAttempts: "domain_run_attempts", runOutputs: "domain_run_outputs",
+  runOutputArtifacts: "domain_run_output_artifacts",
   experimentPlans: "domain_experiment_plans", experimentResults: "domain_experiment_results",
   registryModelVersions: "domain_model_versions",
   modelActivations: "domain_model_activations", modelActivationRevocations: "domain_model_activation_revocations",

@@ -1,0 +1,132 @@
+// #102: why fixture run FR-118 cannot start, who can fix each reason, and what the policy lets participants share.
+// Built on the shared dataset preflight (lib/m8/data-workspace.ts). Every value is demo fixture metadata: nothing here
+// observes a live participant, grant, aggregation, proof or service.
+import { DATASETS, datasetKey, datasetPreflight, type DatasetVersion } from "./data-workspace";
+
+export const POLICY = {
+  id: "AGR-FED-03 v2",
+  /** Fixture policy date. It is not a signed agreement. */
+  date: "2026-11-20",
+  run: "FR-118",
+  model: "MDL-0012 v0.5",
+  configuration: "C-12",
+  purpose: "credit_research_training",
+  quorum: 3,
+  participantLocal: [
+    "Raw repayment-ledger rows",
+    "loan_status_12m outcome labels",
+    "Borrower identifiers and account numbers",
+  ],
+  shared: [
+    "One model update per round for MDL-0012 v0.5 / C-12",
+    "The count of local training examples used for that update",
+  ],
+  coordinatorNeverReceives: ["Any raw row, label or identifier", "Per-borrower predictions or gradients"],
+} as const;
+
+export type Condition = "ready" | "incompatible" | "authorization" | "connectivity";
+
+export interface ParticipantReadiness {
+  key: string;
+  owner: string;
+  dataset: DatasetVersion;
+  condition: Condition;
+  failing: string[];
+  recovery: string;
+  /** Who can act on the first failing condition. */
+  nextOwner: string;
+}
+
+const CONDITION_ORDER: Condition[] = ["authorization", "incompatible", "connectivity"];
+
+function conditionOf(reason: string): Condition {
+  if (/purpose|consent|rights/i.test(reason)) return "authorization";
+  if (/currency|schema/i.test(reason)) return "incompatible";
+  return "connectivity";
+}
+
+const RECOVERY: Record<Exclude<Condition, "ready">, { recovery: string; nextOwner: (owner: string) => string }> = {
+  authorization: {
+    recovery: "Custodian approves the credit-research training purpose and records consent for this exact dataset version.",
+    nextOwner: (owner) => `${owner} custodian`,
+  },
+  incompatible: {
+    recovery: "Custodian publishes a new dataset version in USD with loan_status_12m; the run then binds that new version.",
+    nextOwner: (owner) => `${owner} custodian`,
+  },
+  connectivity: {
+    recovery: "Participant restores its connector; the federation operator then rechecks readiness. A fixture toggle cannot do this.",
+    nextOwner: (owner) => `${owner} operator, then the federation operator`,
+  },
+};
+
+export function participantReadiness(dataset: DatasetVersion, dropped: boolean): ParticipantReadiness {
+  const failing = [...datasetPreflight(dataset).reasons];
+  if (dropped) failing.unshift("Dropped out of the preview: no connector answered.");
+  const conditions = failing.map(conditionOf);
+  const condition = CONDITION_ORDER.find((c) => conditions.includes(c)) ?? "ready";
+  const step = condition === "ready" ? null : RECOVERY[condition];
+  return {
+    key: datasetKey(dataset),
+    owner: dataset.owner,
+    dataset,
+    condition,
+    failing,
+    recovery: step?.recovery ?? "No action: fixture metadata passes. Live readiness is still unobserved.",
+    nextOwner: step?.nextOwner(dataset.owner.replace(/ \(demo\)$/, "")) ?? "None",
+  };
+}
+
+export type BlockerKind = "insufficient_quorum" | "missing_authorization" | "unsupported_verification" | "service_not_integrated";
+
+export interface Blocker {
+  kind: BlockerKind;
+  title: string;
+  detail: string;
+  nextOwner: string;
+}
+
+export interface FederationState {
+  participants: ParticipantReadiness[];
+  eligible: number;
+  blockers: Blocker[];
+}
+
+/** Distinct reasons the run cannot start, most actionable first. The start service is unintegrated, which is not an outage. */
+export function federationState({ dropped = [] as string[], proofRequired = false } = {}): FederationState {
+  const participants = DATASETS.map((dataset) => participantReadiness(dataset, dropped.includes(dataset.id)));
+  const eligible = participants.filter((p) => p.condition === "ready").length;
+  const blockers: Blocker[] = [];
+  if (eligible < POLICY.quorum) {
+    blockers.push({
+      kind: "insufficient_quorum",
+      title: `Insufficient quorum: ${eligible} of ${participants.length} participants eligible, ${POLICY.quorum} required`,
+      detail: `${POLICY.quorum - eligible} more participant${POLICY.quorum - eligible === 1 ? " needs" : "s need"} to pass before any round can start.`,
+      nextOwner: "Participant custodians listed below",
+    });
+  }
+  const unauthorized = participants.filter((p) => p.condition === "authorization");
+  if (unauthorized.length) {
+    blockers.push({
+      kind: "missing_authorization",
+      title: `Missing authorization: ${unauthorized.length} participant${unauthorized.length === 1 ? "" : "s"}`,
+      detail: unauthorized.map((p) => `${p.owner.replace(/ \(demo\)$/, "")} (${p.key})`).join(", "),
+      nextOwner: "Each listed custodian",
+    });
+  }
+  if (proofRequired) {
+    blockers.push({
+      kind: "unsupported_verification",
+      title: "Unsupported verification: proof required for classifier training",
+      detail: "The standalone bounded proof relation does not cover MDL-0012 training. Requiring it blocks the run regardless of quorum.",
+      nextOwner: "Federation operator (turn off the requirement) or the proof owner (support the workload)",
+    });
+  }
+  blockers.push({
+    kind: "service_not_integrated",
+    title: "Start service not integrated",
+    detail: "This deployment has no federation start service. This is not an outage: there is nothing to retry until the service exists.",
+    nextOwner: "Engineering (owner API federation rounds)",
+  });
+  return { participants, eligible, blockers };
+}

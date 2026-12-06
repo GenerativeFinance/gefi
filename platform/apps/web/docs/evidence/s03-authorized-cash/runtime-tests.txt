@@ -1,0 +1,20 @@
+
+> @gefi/web@0.1.0 test:runtime /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-ui-cash/platform/apps/web
+> node --test scripts/runtime-config.test.mjs
+
+(node:49086) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-ui-cash/platform/apps/web/src/lib/control-proxy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-ui-cash/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ web config cannot silently embed localhost in production (8.238833ms)
+✔ same-origin proxy uses runtime address, retains validation errors, and fails closed on outage (244.066291ms)
+✔ cash artifact responses preserve exact bytes and digest across the proxy (18.275208ms)
+✔ aborting a control read closes the upstream request and allows a new read (7.82175ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 734.46675

@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
 import { chromium } from "playwright";
 
 const base = process.env.WEB_TEST_URL || "http://localhost:3000";
 const route = "/deployments/jobs";
+mkdirSync("/tmp/gefi-s05-jobs-shots", { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
 });
 
 try {
-  for (const width of [1440, 768, 390]) {
+  for (const width of [1440, 1024, 768, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -27,22 +29,38 @@ try {
       await history.getByRole("row", { name: /12:01:22/ }).innerText(),
       /2\s+Evaluating/,
     );
+    // #105: the three operator questions are answered before any table, and the snapshot is labelled as a sample.
+    const summary = page.getByTestId("job-summary");
+    assert.match(await page.getByTestId("job-sample-label").innerText(), /Sample snapshot — not a live job/);
+    assert.match(await summary.innerText(), /Affected model run\s+sample-run-retry-running/);
+    assert.match(await summary.innerText(), /No result: this job has not recorded an output receipt/);
+    assert.match(await summary.innerText(), /Attempt 2 of 2 is running; no attempts remain/);
+    const summaryTop = (await summary.boundingBox()).y;
+    assert.ok(summaryTop < (await measurements.boundingBox()).y, "summary precedes the tables");
     assert.match(
-      await measurements.getByRole("row", { name: /CPU seconds/ }).innerText(),
-      /6\s+90/,
+      await measurements.getByRole("row", { name: /CPU time/ }).innerText(),
+      /6 s\s+1 min 30 s\s+Within ceiling/,
     );
     assert.match(
-      await measurements
-        .getByRole("row", { name: /Cost \(micros\)/ })
-        .innerText(),
-      /Unavailable\s+500000/,
+      await measurements.getByRole("row", { name: /Cost/ }).innerText(),
+      /Not measured\s+0\.5 units · currency not recorded\s+Not measured/,
     );
     assert.match(
-      await measurements
-        .getByRole("row", { name: /Wall duration/ })
-        .innerText(),
-      /Unavailable\s+300/,
+      await measurements.getByRole("row", { name: /Wall time/ }).innerText(),
+      /Not measured\s+5 min/,
     );
+    // Raw contract values stay available, but only inside the closed technical disclosure.
+    const technical = page.getByTestId("job-technical-details");
+    assert.equal(await technical.evaluate((el) => el.open), false);
+    assert.equal(await page.getByRole("region", { name: "Raw measurements" }).isVisible(), false);
+    await technical.locator("summary").focus();
+    await page.keyboard.press("Enter");
+    const rawTable = page.getByRole("region", { name: "Raw measurements" });
+    assert.match(await rawTable.getByRole("row", { name: /cpuSeconds/ }).innerText(), /6\s+90/);
+    assert.match(await rawTable.getByRole("row", { name: /costMicros/ }).innerText(), /null\s+500000/);
+    assert.match(await technical.innerText(), /Manifest digest\s+a{64}/);
+    await page.keyboard.press("Enter");
+    assert.match(await page.getByTestId("job-review-boundary").innerText(), /no output receipt and no linkage to a financial run/);
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -72,22 +90,23 @@ try {
       .getByRole("heading", { name: "Resource limit exceeded" })
       .waitFor();
     await snapshot.getByText(/Recovery requires the supervisor/).waitFor();
+    // A one-byte overrun rounds to the same GiB figure, so the status column states it exactly.
     assert.match(
       await measurements.getByRole("row", { name: /Peak memory/ }).innerText(),
-      /1073741825\s+1073741824/,
+      /1\.00 GiB\s+1 GiB\s+Over by 1 byte/,
     );
     assert.match(
-      await measurements
-        .getByRole("row", { name: /Cost \(micros\)/ })
-        .innerText(),
-      /\s0\s+500000/,
+      await measurements.getByRole("row", { name: /Cost/ }).innerText(),
+      /^Cost\s+0 units · currency not recorded\s+0\.5 units · currency not recorded\s+Within ceiling/,
     );
+    assert.match(await summary.innerText(), /Who acts\s+The supervisor/);
     await examples
       .getByRole("link", { name: "Cancellation requested" })
       .click();
     await snapshot
       .getByRole("heading", { name: "Worker acknowledgement pending" })
       .waitFor();
+    assert.match(await summary.innerText(), /Who acts\s+The job's worker acknowledges/);
     assert.equal(
       await history.getByText("Canceled", { exact: true }).count(),
       0,
@@ -100,9 +119,8 @@ try {
       .getByText("Cancellation requested", { exact: true })
       .waitFor();
     await history.getByText("Canceled", { exact: true }).waitFor();
-    await snapshot
-      .getByText("No active lease in snapshot", { exact: true })
-      .waitFor();
+    assert.match(await summary.innerText(), /Next step\s+None\. The worker acknowledged the cancellation\.\s+Who acts\s+No one/);
+    assert.match(await technical.textContent(), /No active lease in snapshot/);
     assert.equal(
       await snapshot
         .getByRole("heading", { name: "Worker acknowledgement pending" })
@@ -121,6 +139,8 @@ try {
         .click();
       await snapshot.getByRole("heading", { name: "Evaluating" }).waitFor();
     }
+    await page.goto(base + route + "?example=resource-limit");
+    await page.screenshot({ path: `${process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s05-jobs-shots/jobs"}-resource-limit-${width}.png`, fullPage: true });
     assert.deepEqual(errors, []);
     await page.close();
     console.log("Job snapshot history verified at " + width + "px");

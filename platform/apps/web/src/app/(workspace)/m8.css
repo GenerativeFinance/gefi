@@ -204,6 +204,10 @@
 .app .btn.s{min-height:32px}
 /* #96 reflow: object tabs wrap onto a second line on narrow screens, so no tab label is clipped out of keyboard and touch reach. */
 @media (max-width:720px){.app .otabs{flex-wrap:wrap;overflow-x:visible}.app .otabs a,.app .otabs span{padding:8px 10px}}
+/* #112 capability register: label/value pairs side by side when there is room, stacked on a phone. */
+.app [data-testid^="capability-"] dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:6px 0 0}
+.app [data-testid^="capability-"] dd{margin:0;min-width:0}
+@media (max-width:560px){.app [data-testid^="capability-"] dl{grid-template-columns:1fr}.app [data-testid^="capability-"] dd{margin-bottom:6px}}
 
 /* Keep the current project and primary task ahead of expanded status on phones. */
 .app .scope-mobile{display:none}

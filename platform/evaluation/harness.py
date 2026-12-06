@@ -114,10 +114,23 @@ def fit_normalizer(samples: list[Sample], split_manifest: dict, protocol: Protoc
     return {"fit_ids": sorted(ids), "means": means, "scales": scales, "protocol_digest": split_manifest["protocol_digest"]}
 
 
-def compare_mse(protocol: Protocol, actual: list[float], predictions: list[float], baseline: list[float], population_ids: list[str], *, proof_status="not_run"):
+def compare_mse(protocol: Protocol, actual: list[float], predictions: list[float], baseline: list[float], population_ids: list[str], *, proof_status="not_run", split_manifest=None, samples=None):
+    """Bind scores to the test split reproduced from admitted source samples."""
     protocol.validate()
     if not actual or len(actual) != len(predictions) or len(actual) != len(baseline) or len(actual) != len(population_ids) or len(set(population_ids)) != len(population_ids):
         raise ValueError("unaligned evaluation population")
+    if (split_manifest is None) != (samples is None):
+        raise ValueError("population binding requires a split manifest and source samples")
+    if split_manifest is not None:
+        if split_manifest.get("protocol_digest") != protocol.digest():
+            raise ValueError("split manifest belongs to another protocol")
+        if split(samples, protocol) != split_manifest:
+            raise ValueError("forged or stale split manifest")
+        if sorted(population_ids) != sorted(split_manifest["splits"]["test"]):
+            raise ValueError("evaluation population differs from the declared holdout")
+        labels = {sample.id: sample.actual for sample in samples}
+        if any(value != labels[identifier] for identifier, value in zip(population_ids, actual)):
+            raise ValueError("evaluation labels differ from the declared holdout")
     if not all(math.isfinite(v) for v in actual + predictions + baseline):
         raise ValueError("nonfinite observations")
     errors = [(a - p) ** 2 for a, p in zip(actual, predictions)]
@@ -126,7 +139,8 @@ def compare_mse(protocol: Protocol, actual: list[float], predictions: list[float
     status = "inconclusive" if len(actual) < 2 else "passed" if mse <= baseline_mse else "failed"
     return {"status": status, "protocol_digest": protocol.digest(), "metrics": {"mse": mse, "baseline_mse": baseline_mse},
             "unit": protocol.metric_unit + "^2", "horizon": protocol.horizon, "denominator": len(actual),
-            "population_ids": population_ids, "cost_basis": protocol.cost_basis, "proof_status": proof_status,
+            "population_ids": population_ids,
+            "population_binding": "test_split" if split_manifest is not None else "caller_declared_unverified", "cost_basis": protocol.cost_basis, "proof_status": proof_status,
             "baseline_id": protocol.baseline_id,
             "uncertainty": None, "limitations": ["Generic synthetic MSE only; no calibration/tail/regime or financial strategy acceptance.", "A proof status never overrides the evaluation outcome."]}
 
@@ -145,12 +159,18 @@ def reconcile_costs(gross: str, declared_costs: dict[str, str], reported_net: st
 
 
 class ProtocolLedger:
-    """Reference ledger; production store must make version/holdout checks atomic."""
+    """Reference ledger; production store must make version/holdout checks atomic.
+
+    A protocol version evaluates its holdout once. Several attempts on one version
+    are allowed only when every attempt id was declared when the version was
+    registered; anything else needs a new version with a recorded change reason.
+    Earlier uses of overlapping holdout windows by ancestor versions are reported.
+    """
     def __init__(self):
         self.versions = {}
         self.holdout_uses = {}
 
-    def register(self, protocol: Protocol, *, parent_version=None, change_reason=None):
+    def register(self, protocol: Protocol, *, parent_version=None, change_reason=None, attempts=()):
         key = (protocol.id, protocol.version)
         if key in self.versions:
             raise ValueError("protocol version immutable")
@@ -158,7 +178,13 @@ class ProtocolLedger:
             raise ValueError("protocol change requires parent and reason")
         if any(k[0] == protocol.id for k in self.versions) and not parent_version:
             raise ValueError("protocol change requires parent and reason")
-        self.versions[key] = {"digest": protocol.digest(), "parent_version": parent_version, "change_reason": change_reason}
+        if isinstance(attempts, str):
+            raise ValueError("declared attempts must be distinct non-empty ids")
+        attempts = tuple(attempts)
+        if not all(isinstance(a, str) and a.strip() for a in attempts) or len(set(attempts)) != len(attempts):
+            raise ValueError("declared attempts must be distinct non-empty ids")
+        self.versions[key] = {"digest": protocol.digest(), "parent_version": parent_version, "change_reason": change_reason,
+                              "attempts": attempts, "holdout_window": (instant(protocol.validation_end), instant(protocol.test_end))}
 
     def use_holdout(self, protocol: Protocol, attempt_id: str, *, purpose="evaluation"):
         key = (protocol.id, protocol.version)
@@ -166,7 +192,24 @@ class ProtocolLedger:
             raise ValueError("stale protocol identity")
         if purpose != "evaluation":
             raise ValueError("holdout tuning requires a new reviewed protocol")
+        if not isinstance(attempt_id, str) or not attempt_id.strip():
+            raise ValueError("holdout attempt id must be non-empty")
+        record = self.versions[key]
         uses = self.holdout_uses.setdefault(key, [])
         if attempt_id in uses:
             raise ValueError("attempt already evaluated holdout")
+        if record["attempts"] and attempt_id not in record["attempts"]:
+            raise ValueError("holdout attempt was not declared when this protocol version was registered")
+        if not record["attempts"] and uses:
+            raise ValueError("holdout already evaluated by this protocol version; register a new version with a change reason")
         uses.append(attempt_id)
+        earlier, parent = [], record["parent_version"]
+        start, end = record["holdout_window"]
+        while parent:
+            ancestor = self.versions[(protocol.id, parent)]
+            ancestor_start, ancestor_end = ancestor["holdout_window"]
+            if start < ancestor_end and ancestor_start < end:
+                earlier += [{"version": parent, "attempt_id": a} for a in self.holdout_uses.get((protocol.id, parent), [])]
+            parent = ancestor["parent_version"]
+        return {"protocol_id": protocol.id, "version": protocol.version, "attempt_id": attempt_id,
+                "holdout_previously_used_by": earlier, "change_reason": record["change_reason"]}

@@ -1,0 +1,239 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Model builder
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+  - generic: Session-only demo · changes are not saved
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Northwind Analytics":
+        - /url: /home
+      - listitem: /Learning & docs
+  - heading "Learn a supported task" [level=1]
+  - paragraph: Understand a result, try a labelled example and return to your analysis. Read markers and local drafts are session-only; they are not assessments or certificates.
+  - region "Connected module demo":
+    - paragraph: Local interaction demo · Existing typed fixtures and unsubmitted browser-memory drafts. There is no connected auth, entitlement, broker, payment, messaging or deployment service. Full refresh resets these drafts.
+    - heading "Task guides" [level=2]
+    - text: Search task guides
+    - searchbox "Search task guides"
+    - status: 3 of 3 task guides
+    - list:
+      - link "Calculate and inspect a runway demo":
+        - /url: /learn?guide=runway
+      - text: · Model builder
+      - link "Prepare dataset metadata and inspect readiness":
+        - /url: /learn?guide=metadata
+      - text: · Data custodian / federation operator
+      - link "Read proof scope without trusting a badge":
+        - /url: /learn?guide=evidence
+      - text: · Reviewer
+    - heading "Guide not found" [level=2]
+    - generic: This guide identifier is not available.
+    - link "Open the runway guide explicitly":
+      - /url: /learn?guide=runway
+    - heading "Unsubmitted drafts in this browser session" [level=2]
+    - paragraph: 0 drafts for this module. Refresh clears these records.
+  - region "Documentation and reference":
+    - heading "Documentation and reference" [level=2]
+    - paragraph: Read supported behavior, input conventions, errors and limits. These references explain the current interfaces; they do not grant access or imply an action has run.
+    - text: Search documentation
+    - searchbox "Search documentation"
+    - status: 6 of 6 references
+    - navigation "Documentation results":
+      - button "Read a cash-flow calculation · Model builder / analyst" [pressed]
+      - button "Review and export an authorized cash result · Project member / reviewer"
+      - button "Read dataset rights and federation readiness · Data custodian / federation operator"
+      - button "Distinguish scenarios, generated paths and forecasts · Analyst / model builder"
+      - button "Read evidence and proof scope · Reviewer / data custodian"
+      - button "Prepare a review and read a release decision · Reviewer / operator"
+    - article "Read a cash-flow calculation":
+      - heading "Read a cash-flow calculation" [level=3]
+      - paragraph: "Applies to: MDL-0007 v1.3 · browser demo graph"
+      - paragraph: Engineering reference · fictional Atlas inputs; calculation in this tab, no server persistence.
+      - paragraph: Inspect the input, unit, period and source before reading a total. The demo uses USD per month over 24 periods. Enter 3 for a 3% monthly growth assumption; the calculation uses the fraction 0.03.
+      - paragraph: Closing cash is opening cash plus inflows minus outflows. Changing an assumption marks the earlier local snapshot stale; Calculate creates a new local run. A changed-assumption case is not a forecast or a probability distribution.
+      - 'figure "Text equivalent: opening cash + inflows − outflows = closing cash. Carry that balance into the next period. All amounts must share the same currency and period convention."':
+        - img "Opening cash and net cash flow feed closing cash, which opens the next period."
+        - generic: "Text equivalent: opening cash + inflows − outflows = closing cash. Carry that balance into the next period. All amounts must share the same currency and period convention."
+      - heading "Worked convention / interface reference" [level=4]
+      - generic: Opening 10,000 USD + receipts 1,000 USD − payments 2,500 USD = closing 8,500 USD. The next period opens at 8,500 USD. This arithmetic example is not a stored GeFi run.
+      - heading "Errors and recovery" [level=4]
+      - list:
+        - listitem: "Blank, non-finite or out-of-range input: correct the named field before calculating."
+        - listitem: "A LOCAL-RUN ID disappears after reload: return to the builder and calculate a new run. No baseline is substituted for the lost result."
+      - heading "Limits" [level=4]
+      - list:
+        - listitem: Local snapshots and read markers live in browser memory only. They are not approvals, saved projects or certificates.
+        - listitem: The demo does not model tax, working capital or customer-specific accounting policy. No confidence band or predictive accuracy is established.
+      - navigation "Related learning actions":
+        - link "Read every runway formula and input convention":
+          - /url: /resources/methods/runway-calculation
+        - link "Open the labelled baseline example":
+          - /url: /models/builder?model=MDL-0007&run=RUN-2291
+  - region "Event times and availability":
+    - heading "Event times and availability" [level=2]
+    - paragraph: Labelled schedule examples, not an announced webinar programme. No speakers, attendance, registration or recording receipts are claimed.
+    - text: Display event timezone
+    - combobox "Display event timezone":
+      - option "Europe/Istanbul · browser timezone" [selected]
+      - option "UTC"
+      - option "Europe/Zurich"
+      - option "America/New_York"
+      - option "Asia/Tokyo"
+    - status: Times in Europe/Istanbul. Original UTC instants are available in each event's details.
+    - article "Evaluating a model out of time":
+      - heading "Evaluating a model out of time" [level=3]
+      - paragraph: Upcoming · example
+      - paragraph:
+        - time: 10 Dec 2026, 18:00 GMT+3
+        - text: –
+        - time: 10 Dec 2026, 19:00 GMT+3
+      - paragraph: Illustrative schedule only. No event registration or speaker is confirmed.
+      - generic "Original schedule (UTC)"
+    - article "Reading a scenario comparison":
+      - heading "Reading a scenario comparison" [level=3]
+      - paragraph: Registration closed
+      - paragraph:
+        - time: 19 Nov 2026, 18:00 GMT+3
+        - text: –
+        - time: 19 Nov 2026, 19:00 GMT+3
+      - paragraph: Historical example. Registration is closed; no recording has been supplied.
+      - generic "Original schedule (UTC)"
+    - article "Dataset rights clinic":
+      - heading "Dataset rights clinic" [level=3]
+      - paragraph: Cancelled
+      - paragraph:
+        - time: 12 Dec 2026, 18:00 GMT+3
+        - text: –
+        - time: 12 Dec 2026, 19:00 GMT+3
+      - paragraph: Cancelled example. No joining or registration action is offered.
+      - generic "Original schedule (UTC)"
+    - article "Platform tour":
+      - heading "Platform tour" [level=3]
+      - paragraph: Recording unavailable
+      - paragraph:
+        - time: 12 Jun 2025, 17:00 GMT+3
+        - text: –
+        - time: 12 Jun 2025, 18:00 GMT+3
+      - paragraph: Recording-state example. No media file is attached; a recording cannot be played here.
+      - generic "Original schedule (UTC)"
+  - region "Discuss the evidence · labelled examples":
+    - heading "Discuss the evidence · labelled examples" [level=2]
+    - paragraph: These are sample discussion prompts, not live posts or endorsements. Popularity is not technical validation. Joining a group grants no data access and commits no capital. Live posting, membership and moderation are not connected.
+    - article:
+      - heading "Why did this changed-assumption case cross zero?" [level=3]
+      - paragraph:
+        - text: "Model/version:"
+        - link "MDL-0007 v1.3":
+          - /url: /models/builder?run=RUN-2292
+      - paragraph: "Evidence to inspect: RUN-2292, compared with RUN-2291: inspect all 24 periods and the changed growth input."
+      - paragraph: "Conflict / authorship disclosure: Illustrative model-builder author; assumes the sample input sources. No real person or community activity is represented."
+      - button "Prepare a report draft for “Why did this changed-assumption case cross zero?”"
+    - article:
+      - heading "Does a matching digest prove the financial calculation?" [level=3]
+      - paragraph:
+        - text: "Model/version:"
+        - link "MDL-0012 v0.5":
+          - /url: /evidence?dataset=DS-0102%403
+      - paragraph: "Evidence to inspect: DS-0102 v3 metadata envelope: byte and context checks are separate from runtime proof and current permission."
+      - paragraph: "Conflict / authorship disclosure: Illustrative reviewer author; no independent verifier result, certification or commercial relationship is asserted."
+      - button "Prepare a report draft for “Does a matching digest prove the financial calculation?”"
+- alert
