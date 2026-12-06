@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { NAV, breadcrumbHref, searchDestinations } from "@/lib/m8/navigation";
 import { Icon } from "./icon";
+import { FinancialNavLink } from "./financial-nav-link";
 
 /**
  * Shared GeFi workspace shell (DESIGN-01).
@@ -76,7 +77,7 @@ export function Shell({
           {query && <section className="search-results" aria-label="Page search results">
             <p id={`${id}-search-help`} className="xs mu">Local page search · demo workspace</p>
             <p className="sm" role="status">{results.length ? `${results.length} pages found` : "No matching pages. Try models, data or reviews."}</p>
-            <ul>{results.map(item => <li key={item.key}><Link href={item.href} onClick={() => setQuery("")}>{item.label}</Link></li>)}</ul>
+            <ul>{results.map(item => <li key={item.key}><FinancialNavLink href={item.href} onClick={() => setQuery("")}>{item.label}</FinancialNavLink></li>)}</ul>
           </section>}
           {!query && <span id={`${id}-search-help`} className="sr-only">Search navigation pages, not private model or run records.</span>}
         </div>
@@ -135,7 +136,7 @@ export function Shell({
             <div key={g.group} style={{ display: "contents" }}>
               <h4>{g.group}</h4>
               {g.items.map((it) => (
-                <Link
+                <FinancialNavLink
                   key={it.key}
                   className={`nv${it.key === active ? " on" : ""}`}
                   href={it.href}
@@ -143,7 +144,7 @@ export function Shell({
                 >
                   <Icon name={it.icon} />
                   {it.label}
-                </Link>
+                </FinancialNavLink>
               ))}
             </div>
           ))}
