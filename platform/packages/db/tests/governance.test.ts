@@ -432,6 +432,68 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             }
             expect(calls.map(c => [c.action, c.targetId])).toEqual([['promote', research.authorization.id], ['rollback', paper.authorization.id], ['retire', paper.authorization.id]]);
         });
+        it('executes historical rollback only for a confirmed promotion with current approval and bytes', async () => {
+            const promotion = await authorized('exec-historical-promotion');
+            expect((await execute(promotion.authorization.id)).status).toBe(201);
+            const unconfirmed = await authorized('exec-historical-unconfirmed', 'research', null, 'promote', promotion.reviewId);
+            const retired = await authorized('exec-historical-retired', 'research', null, 'promote', promotion.reviewId);
+            await authorized('exec-historical-retirement', 'research', retired.authorization.id, 'retire', promotion.reviewId);
+            await db`update models set version=2 where id=${model}`;
+            try {
+                const requested = release(promotion.reviewId, 'research', promotion.authorization.id, 'rollback');
+                const authorizeRollback = (key: string, targetId = promotion.authorization.id) =>
+                    request(2, '/governance/releases', 'POST', { ...requested, targetId }, key);
+                const rejected = await authorizeRollback('exec-historical-unknown', randomUUID());
+                expect(rejected.status).toBe(503);
+                expect(await rejected.json()).toMatchObject({ authorization: { status: 'blocked', targetId: null } });
+                expect((await request(2, '/governance/releases', 'POST', release(promotion.reviewId), 'exec-historical-promote-stale')).status).toBe(503);
+                expect((await authorizeRollback('exec-historical-retired-target', retired.authorization.id)).status).toBe(503);
+
+                const pending = await authorizeRollback('exec-historical-rollback-pending', unconfirmed.authorization.id);
+                expect(pending.status).toBe(202);
+                const pendingId = (await pending.json()).authorization.id;
+                const refused = await execute(pendingId);
+                expect(refused.status).toBe(409);
+                expect(await refused.json()).toMatchObject({ error: 'rollback_target_not_deployed', executionState: 'not_executed' });
+                expect(await rows(pendingId)).toHaveLength(0);
+
+                const response = await authorizeRollback('exec-historical-rollback');
+                expect(response.status).toBe(202);
+                const { authorization } = await response.json();
+                expect(authorization).toMatchObject({ targetId: promotion.authorization.id, artifactDigest: fixtureDigest });
+                const detail = await (await request(1, `/governance/reviews/${promotion.reviewId}`)).json();
+                expect(detail.effectiveStatus).toBe('stale');
+                expect(detail.releases.find((row: { id: string }) => row.id === authorization.id)).toMatchObject({
+                    currentlyEffective: true, executionState: 'not_executed',
+                });
+                expect((await authorizeRollback('exec-historical-other-target', authorization.id)).status).toBe(503);
+
+                observation.policyDigest = sha('historical policy changed');
+                expect((await authorizeRollback('exec-historical-rollback')).status).toBe(409);
+                expect((await execute(authorization.id)).status).toBe(409);
+                expect(await rows(authorization.id)).toHaveLength(0);
+                observation = baseObservation();
+                await db`delete from memberships where organization_id=${org} and user_id=${users[1]}`;
+                try {
+                    expect((await execute(authorization.id)).status).toBe(409);
+                    expect(await rows(authorization.id)).toHaveLength(0);
+                } finally {
+                    await db`insert into memberships (organization_id,user_id,role) values (${org},${users[1]},'reviewer')`;
+                }
+                const completed = await execute(authorization.id);
+                expect(completed.status).toBe(201);
+                expect(await completed.json()).toMatchObject({
+                    executionState: 'completed', execution: { action: 'rollback', artifactDigest: fixtureDigest },
+                });
+                expect((await execute(authorization.id)).status).toBe(200);
+                expect(calls.map(({ action, targetId }) => ({ action, targetId }))).toEqual([
+                    { action: 'promote', targetId: null },
+                    { action: 'rollback', targetId: promotion.authorization.id },
+                ]);
+            } finally {
+                await db`update models set version=1 where id=${model}`;
+            }
+        });
         it('refuses blocked, stale, unknown and unauthorized executions without dispatching', async () => {
             const r = await approved();
             const blocked = await request(2, '/governance/releases', 'POST', release(r.id, 'live'), 'exec-live-blocked');

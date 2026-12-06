@@ -1,0 +1,2463 @@
+{
+  "sourceRevision": "a113f38f4643e4bb8683337afca37c4b078758ec",
+  "profile": "gefi.upstream-hpke-preflight-candidate.v1",
+  "nativeMatrix": {
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0
+  },
+  "rustCredentialMethods": {
+    "passed": 4,
+    "filteredNotExecuted": 63
+  },
+  "pythonMethods": {
+    "passed": 26,
+    "skipped": 0
+  },
+  "publicReceiptsIndependentlyReverified": 7,
+  "nativeBinarySha256": {
+    "fzkml-run": "70a2b47b289eab0a2b570d6b983e4ecf7c602822f86c5e9f8ffc90d326bf9bce",
+    "fzkml-verify": "3be0362734aa77f7c5e6772cd37376e88efe6b474f4d727929d0777fcbe5305e"
+  },
+  "overlaySha256": "1be9ca23d994070e6e203022de87bb3da86c1838797bd2ccb12a5676427df7ac",
+  "revokedBeforeAdmission": {
+    "recipientFramesFromRevoked": 0,
+    "observedRejectionBoundary": "native_authority_before_packet_delivery",
+    "revokedClient": {
+      "exit": 3,
+      "outcome": {
+        "accepted": false,
+        "code": "revoked-credential",
+        "serial": "0303030303030303030303030303030303030303030303030303030303030303"
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "release",
+      "passed": true
+    },
+    {
+      "case": "recipient-dropout",
+      "passed": true
+    },
+    {
+      "case": "insufficient-recipients",
+      "passed": true
+    },
+    {
+      "case": "participant-dropout",
+      "passed": true
+    },
+    {
+      "case": "threshold-failure",
+      "passed": true
+    },
+    {
+      "case": "duplicate-delivery",
+      "passed": true
+    },
+    {
+      "case": "recipient-restart",
+      "passed": true
+    },
+    {
+      "case": "authority-restart",
+      "passed": true
+    },
+    {
+      "case": "coordinator-restart",
+      "passed": true
+    },
+    {
+      "case": "changed-context",
+      "passed": true
+    },
+    {
+      "case": "changed-roster",
+      "passed": true
+    },
+    {
+      "case": "wrong-recipient-key",
+      "passed": true
+    },
+    {
+      "case": "transport-identity",
+      "passed": true
+    },
+    {
+      "case": "postrelease-restart",
+      "passed": true
+    },
+    {
+      "case": "revoked-transport",
+      "passed": true
+    },
+    {
+      "case": "revoked-before-admission",
+      "passed": true
+    },
+    {
+      "case": "revoked-before-freeze",
+      "passed": true
+    }
+  ],
+  "releaseCommunication": {
+    "connections": 17,
+    "applicationBytesSent": 101542,
+    "applicationBytesReceived": 19095,
+    "excludes": "TLS/certificates/TCP/IP and retransmission overhead"
+  },
+  "processes": [
+    {
+      "case": "release",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 44.32,
+      "observedPeakRssBytes": 25870336,
+      "lifetimeUserSeconds": 0.046,
+      "lifetimeSystemSeconds": 0.028
+    },
+    {
+      "case": "release",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 44.314,
+      "observedPeakRssBytes": 26558464,
+      "lifetimeUserSeconds": 0.057,
+      "lifetimeSystemSeconds": 0.039
+    },
+    {
+      "case": "release",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 44.303,
+      "observedPeakRssBytes": 26148864,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "release",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 44.3,
+      "observedPeakRssBytes": 23609344,
+      "lifetimeUserSeconds": 0.033,
+      "lifetimeSystemSeconds": 0.018
+    },
+    {
+      "case": "release",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 44.273,
+      "observedPeakRssBytes": 23511040,
+      "lifetimeUserSeconds": 0.031,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "release",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 44.268,
+      "observedPeakRssBytes": 25788416,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "release",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 44.233,
+      "observedPeakRssBytes": 25116672,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "release",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 44.203,
+      "observedPeakRssBytes": 25133056,
+      "lifetimeUserSeconds": 0.029,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "release",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 44.201,
+      "observedPeakRssBytes": 23412736,
+      "lifetimeUserSeconds": 0.023,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "release",
+      "name": "authority",
+      "waitedWallSeconds": 44.198,
+      "observedPeakRssBytes": 6275072,
+      "lifetimeUserSeconds": 0.019,
+      "lifetimeSystemSeconds": 0.024
+    },
+    {
+      "case": "release",
+      "name": "recipient-1",
+      "waitedWallSeconds": 44.167,
+      "observedPeakRssBytes": 10731520,
+      "lifetimeUserSeconds": 0.691,
+      "lifetimeSystemSeconds": 0.021
+    },
+    {
+      "case": "release",
+      "name": "recipient-2",
+      "waitedWallSeconds": 43.491,
+      "observedPeakRssBytes": 10698752,
+      "lifetimeUserSeconds": 0.689,
+      "lifetimeSystemSeconds": 0.021
+    },
+    {
+      "case": "release",
+      "name": "recipient-3",
+      "waitedWallSeconds": 42.83,
+      "observedPeakRssBytes": 10780672,
+      "lifetimeUserSeconds": 0.69,
+      "lifetimeSystemSeconds": 0.02
+    },
+    {
+      "case": "release",
+      "name": "coordinator",
+      "waitedWallSeconds": 40.771,
+      "observedPeakRssBytes": 3211264,
+      "lifetimeUserSeconds": 0.005,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "release",
+      "name": "client-1",
+      "waitedWallSeconds": 9.166,
+      "observedPeakRssBytes": 24903680,
+      "lifetimeUserSeconds": 0.949,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "release",
+      "name": "client-2",
+      "waitedWallSeconds": 11.255,
+      "observedPeakRssBytes": 24641536,
+      "lifetimeUserSeconds": 0.947,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "release",
+      "name": "client-3",
+      "waitedWallSeconds": 10.84,
+      "observedPeakRssBytes": 24641536,
+      "lifetimeUserSeconds": 0.943,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 24.057,
+      "observedPeakRssBytes": 25149440,
+      "lifetimeUserSeconds": 0.039,
+      "lifetimeSystemSeconds": 0.024
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 24.024,
+      "observedPeakRssBytes": 25296896,
+      "lifetimeUserSeconds": 0.049,
+      "lifetimeSystemSeconds": 0.03
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 24.018,
+      "observedPeakRssBytes": 23511040,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 23.996,
+      "observedPeakRssBytes": 23560192,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 23.991,
+      "observedPeakRssBytes": 23478272,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 23.992,
+      "observedPeakRssBytes": 25149440,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 23.97,
+      "observedPeakRssBytes": 25133056,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 23.942,
+      "observedPeakRssBytes": 25067520,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 23.936,
+      "observedPeakRssBytes": 23527424,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "authority",
+      "waitedWallSeconds": 23.929,
+      "observedPeakRssBytes": 6225920,
+      "lifetimeUserSeconds": 0.017,
+      "lifetimeSystemSeconds": 0.02
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "recipient-1",
+      "waitedWallSeconds": 23.893,
+      "observedPeakRssBytes": 10158080,
+      "lifetimeUserSeconds": 0.704,
+      "lifetimeSystemSeconds": 0.018
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "recipient-2",
+      "waitedWallSeconds": 23.163,
+      "observedPeakRssBytes": 10108928,
+      "lifetimeUserSeconds": 0.703,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "recipient-3",
+      "waitedWallSeconds": 16.592,
+      "observedPeakRssBytes": 10125312,
+      "lifetimeUserSeconds": 0.704,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "coordinator",
+      "waitedWallSeconds": 20.98,
+      "observedPeakRssBytes": 3112960,
+      "lifetimeUserSeconds": 0.004,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "client-1",
+      "waitedWallSeconds": 6.705,
+      "observedPeakRssBytes": 24608768,
+      "lifetimeUserSeconds": 0.965,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "client-2",
+      "waitedWallSeconds": 6.373,
+      "observedPeakRssBytes": 24887296,
+      "lifetimeUserSeconds": 0.965,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "recipient-dropout",
+      "name": "client-3",
+      "waitedWallSeconds": 2.604,
+      "observedPeakRssBytes": 24788992,
+      "lifetimeUserSeconds": 0.964,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 13.308,
+      "observedPeakRssBytes": 25853952,
+      "lifetimeUserSeconds": 0.031,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 13.288,
+      "observedPeakRssBytes": 26460160,
+      "lifetimeUserSeconds": 0.036,
+      "lifetimeSystemSeconds": 0.018
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 13.263,
+      "observedPeakRssBytes": 26722304,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 13.241,
+      "observedPeakRssBytes": 26755072,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 13.213,
+      "observedPeakRssBytes": 23412736,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 13.209,
+      "observedPeakRssBytes": 25886720,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 13.2,
+      "observedPeakRssBytes": 25853952,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 13.166,
+      "observedPeakRssBytes": 25018368,
+      "lifetimeUserSeconds": 0.02,
+      "lifetimeSystemSeconds": 0.006
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 13.141,
+      "observedPeakRssBytes": 23314432,
+      "lifetimeUserSeconds": 0.021,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "authority",
+      "waitedWallSeconds": 13.108,
+      "observedPeakRssBytes": 5718016,
+      "lifetimeUserSeconds": 0.006,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "recipient-1",
+      "waitedWallSeconds": 13.066,
+      "observedPeakRssBytes": 10911744,
+      "lifetimeUserSeconds": 0.702,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "coordinator",
+      "waitedWallSeconds": 12.353,
+      "observedPeakRssBytes": 3162112,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "client-1",
+      "waitedWallSeconds": 4.556,
+      "observedPeakRssBytes": 24887296,
+      "lifetimeUserSeconds": 0.965,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "client-2",
+      "waitedWallSeconds": 3.193,
+      "observedPeakRssBytes": 24772608,
+      "lifetimeUserSeconds": 0.964,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "insufficient-recipients",
+      "name": "client-3",
+      "waitedWallSeconds": 3.029,
+      "observedPeakRssBytes": 24805376,
+      "lifetimeUserSeconds": 0.963,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 13.104,
+      "observedPeakRssBytes": 25870336,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 13.063,
+      "observedPeakRssBytes": 26558464,
+      "lifetimeUserSeconds": 0.033,
+      "lifetimeSystemSeconds": 0.017
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 13.036,
+      "observedPeakRssBytes": 26787840,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 13.035,
+      "observedPeakRssBytes": 26361856,
+      "lifetimeUserSeconds": 0.031,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 13.008,
+      "observedPeakRssBytes": 23560192,
+      "lifetimeUserSeconds": 0.018,
+      "lifetimeSystemSeconds": 0.006
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 13.008,
+      "observedPeakRssBytes": 25886720,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 13.001,
+      "observedPeakRssBytes": 25886720,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 12.999,
+      "observedPeakRssBytes": 25755648,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "participant-dropout",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 12.992,
+      "observedPeakRssBytes": 23429120,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "participant-dropout",
+      "name": "authority",
+      "waitedWallSeconds": 12.958,
+      "observedPeakRssBytes": 6045696,
+      "lifetimeUserSeconds": 0.01,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "participant-dropout",
+      "name": "recipient-1",
+      "waitedWallSeconds": 12.933,
+      "observedPeakRssBytes": 10895360,
+      "lifetimeUserSeconds": 0.701,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "participant-dropout",
+      "name": "recipient-2",
+      "waitedWallSeconds": 12.233,
+      "observedPeakRssBytes": 10829824,
+      "lifetimeUserSeconds": 0.699,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "participant-dropout",
+      "name": "recipient-3",
+      "waitedWallSeconds": 11.519,
+      "observedPeakRssBytes": 10698752,
+      "lifetimeUserSeconds": 0.702,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "participant-dropout",
+      "name": "coordinator",
+      "waitedWallSeconds": 10.845,
+      "observedPeakRssBytes": 3227648,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "participant-dropout",
+      "name": "client-1",
+      "waitedWallSeconds": 2.943,
+      "observedPeakRssBytes": 24788992,
+      "lifetimeUserSeconds": 0.969,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "participant-dropout",
+      "name": "client-2",
+      "waitedWallSeconds": 5.958,
+      "observedPeakRssBytes": 24625152,
+      "lifetimeUserSeconds": 0.964,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 20.627,
+      "observedPeakRssBytes": 25198592,
+      "lifetimeUserSeconds": 0.041,
+      "lifetimeSystemSeconds": 0.025
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 20.598,
+      "observedPeakRssBytes": 25182208,
+      "lifetimeUserSeconds": 0.049,
+      "lifetimeSystemSeconds": 0.029
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 20.598,
+      "observedPeakRssBytes": 23543808,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 20.593,
+      "observedPeakRssBytes": 23511040,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 20.591,
+      "observedPeakRssBytes": 23461888,
+      "lifetimeUserSeconds": 0.033,
+      "lifetimeSystemSeconds": 0.019
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 20.551,
+      "observedPeakRssBytes": 25165824,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 20.519,
+      "observedPeakRssBytes": 25083904,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 20.494,
+      "observedPeakRssBytes": 25067520,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "threshold-failure",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 20.461,
+      "observedPeakRssBytes": 23298048,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "threshold-failure",
+      "name": "authority",
+      "waitedWallSeconds": 20.454,
+      "observedPeakRssBytes": 6193152,
+      "lifetimeUserSeconds": 0.015,
+      "lifetimeSystemSeconds": 0.021
+    },
+    {
+      "case": "threshold-failure",
+      "name": "recipient-1",
+      "waitedWallSeconds": 20.417,
+      "observedPeakRssBytes": 10092544,
+      "lifetimeUserSeconds": 0.704,
+      "lifetimeSystemSeconds": 0.018
+    },
+    {
+      "case": "threshold-failure",
+      "name": "recipient-2",
+      "waitedWallSeconds": 15.192,
+      "observedPeakRssBytes": 10141696,
+      "lifetimeUserSeconds": 0.731,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "threshold-failure",
+      "name": "recipient-3",
+      "waitedWallSeconds": 14.481,
+      "observedPeakRssBytes": 10108928,
+      "lifetimeUserSeconds": 0.706,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "threshold-failure",
+      "name": "coordinator",
+      "waitedWallSeconds": 16.95,
+      "observedPeakRssBytes": 3194880,
+      "lifetimeUserSeconds": 0.005,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "threshold-failure",
+      "name": "client-1",
+      "waitedWallSeconds": 4.11,
+      "observedPeakRssBytes": 24510464,
+      "lifetimeUserSeconds": 0.971,
+      "lifetimeSystemSeconds": 0.017
+    },
+    {
+      "case": "threshold-failure",
+      "name": "client-2",
+      "waitedWallSeconds": 5.612,
+      "observedPeakRssBytes": 25755648,
+      "lifetimeUserSeconds": 0.975,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "threshold-failure",
+      "name": "client-3",
+      "waitedWallSeconds": 3.826,
+      "observedPeakRssBytes": 24330240,
+      "lifetimeUserSeconds": 0.967,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 22.723,
+      "observedPeakRssBytes": 25051136,
+      "lifetimeUserSeconds": 0.039,
+      "lifetimeSystemSeconds": 0.021
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 22.696,
+      "observedPeakRssBytes": 25214976,
+      "lifetimeUserSeconds": 0.049,
+      "lifetimeSystemSeconds": 0.029
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 22.696,
+      "observedPeakRssBytes": 23707648,
+      "lifetimeUserSeconds": 0.032,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 22.693,
+      "observedPeakRssBytes": 23461888,
+      "lifetimeUserSeconds": 0.028,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 22.686,
+      "observedPeakRssBytes": 23543808,
+      "lifetimeUserSeconds": 0.029,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 22.679,
+      "observedPeakRssBytes": 25772032,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 22.679,
+      "observedPeakRssBytes": 25051136,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 22.674,
+      "observedPeakRssBytes": 25198592,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 22.654,
+      "observedPeakRssBytes": 23445504,
+      "lifetimeUserSeconds": 0.023,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "authority",
+      "waitedWallSeconds": 22.654,
+      "observedPeakRssBytes": 6291456,
+      "lifetimeUserSeconds": 0.02,
+      "lifetimeSystemSeconds": 0.021
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "recipient-1",
+      "waitedWallSeconds": 22.619,
+      "observedPeakRssBytes": 10780672,
+      "lifetimeUserSeconds": 0.706,
+      "lifetimeSystemSeconds": 0.017
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "recipient-2",
+      "waitedWallSeconds": 21.879,
+      "observedPeakRssBytes": 10911744,
+      "lifetimeUserSeconds": 0.705,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "recipient-3",
+      "waitedWallSeconds": 21.155,
+      "observedPeakRssBytes": 10895360,
+      "lifetimeUserSeconds": 0.704,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "coordinator",
+      "waitedWallSeconds": 19.33,
+      "observedPeakRssBytes": 3309568,
+      "lifetimeUserSeconds": 0.005,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "client-1",
+      "waitedWallSeconds": 6.165,
+      "observedPeakRssBytes": 24887296,
+      "lifetimeUserSeconds": 0.964,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "client-2",
+      "waitedWallSeconds": 4.455,
+      "observedPeakRssBytes": 24788992,
+      "lifetimeUserSeconds": 0.964,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "client-1-retry",
+      "waitedWallSeconds": 1.372,
+      "observedPeakRssBytes": 3948544,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.002
+    },
+    {
+      "case": "duplicate-delivery",
+      "name": "client-3",
+      "waitedWallSeconds": 4.908,
+      "observedPeakRssBytes": 24936448,
+      "lifetimeUserSeconds": 0.965,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 25.216,
+      "observedPeakRssBytes": 25133056,
+      "lifetimeUserSeconds": 0.04,
+      "lifetimeSystemSeconds": 0.022
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 25.184,
+      "observedPeakRssBytes": 25329664,
+      "lifetimeUserSeconds": 0.05,
+      "lifetimeSystemSeconds": 0.03
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 25.181,
+      "observedPeakRssBytes": 23412736,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 25.16,
+      "observedPeakRssBytes": 23592960,
+      "lifetimeUserSeconds": 0.028,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 25.153,
+      "observedPeakRssBytes": 23560192,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 25.14,
+      "observedPeakRssBytes": 25067520,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 25.111,
+      "observedPeakRssBytes": 24952832,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 25.084,
+      "observedPeakRssBytes": 25165824,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "recipient-restart",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 25.081,
+      "observedPeakRssBytes": 23412736,
+      "lifetimeUserSeconds": 0.023,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "recipient-restart",
+      "name": "authority",
+      "waitedWallSeconds": 25.079,
+      "observedPeakRssBytes": 6193152,
+      "lifetimeUserSeconds": 0.018,
+      "lifetimeSystemSeconds": 0.022
+    },
+    {
+      "case": "recipient-restart",
+      "name": "recipient-1",
+      "waitedWallSeconds": 25.046,
+      "observedPeakRssBytes": 10125312,
+      "lifetimeUserSeconds": 0.704,
+      "lifetimeSystemSeconds": 0.018
+    },
+    {
+      "case": "recipient-restart",
+      "name": "recipient-2",
+      "waitedWallSeconds": 19.164,
+      "observedPeakRssBytes": 10092544,
+      "lifetimeUserSeconds": 0.706,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "recipient-restart",
+      "name": "recipient-3",
+      "waitedWallSeconds": 23.61,
+      "observedPeakRssBytes": 10108928,
+      "lifetimeUserSeconds": 0.709,
+      "lifetimeSystemSeconds": 0.017
+    },
+    {
+      "case": "recipient-restart",
+      "name": "coordinator",
+      "waitedWallSeconds": 20.937,
+      "observedPeakRssBytes": 3162112,
+      "lifetimeUserSeconds": 0.005,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "recipient-restart",
+      "name": "client-1",
+      "waitedWallSeconds": 6.436,
+      "observedPeakRssBytes": 24723456,
+      "lifetimeUserSeconds": 0.965,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "recipient-restart",
+      "name": "client-2",
+      "waitedWallSeconds": 4.713,
+      "observedPeakRssBytes": 25673728,
+      "lifetimeUserSeconds": 0.995,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "recipient-restart",
+      "name": "client-3",
+      "waitedWallSeconds": 6.233,
+      "observedPeakRssBytes": 24756224,
+      "lifetimeUserSeconds": 0.966,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "recipient-restart",
+      "name": "recipient-2-restarted",
+      "waitedWallSeconds": 5.233,
+      "observedPeakRssBytes": 10862592,
+      "lifetimeUserSeconds": 0.701,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 21.588,
+      "observedPeakRssBytes": 25886720,
+      "lifetimeUserSeconds": 0.038,
+      "lifetimeSystemSeconds": 0.019
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 21.571,
+      "observedPeakRssBytes": 26263552,
+      "lifetimeUserSeconds": 0.047,
+      "lifetimeSystemSeconds": 0.025
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 21.567,
+      "observedPeakRssBytes": 23379968,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 21.565,
+      "observedPeakRssBytes": 23511040,
+      "lifetimeUserSeconds": 0.028,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 21.563,
+      "observedPeakRssBytes": 23543808,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 21.561,
+      "observedPeakRssBytes": 25231360,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 21.559,
+      "observedPeakRssBytes": 25165824,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 21.562,
+      "observedPeakRssBytes": 25198592,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "authority-restart",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 21.562,
+      "observedPeakRssBytes": 23445504,
+      "lifetimeUserSeconds": 0.023,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "authority-restart",
+      "name": "authority",
+      "waitedWallSeconds": 16.7,
+      "observedPeakRssBytes": 5799936,
+      "lifetimeUserSeconds": 0.012,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "authority-restart",
+      "name": "recipient-1",
+      "waitedWallSeconds": 21.498,
+      "observedPeakRssBytes": 10452992,
+      "lifetimeUserSeconds": 0.703,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "authority-restart",
+      "name": "recipient-2",
+      "waitedWallSeconds": 20.78,
+      "observedPeakRssBytes": 10076160,
+      "lifetimeUserSeconds": 0.704,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "authority-restart",
+      "name": "recipient-3",
+      "waitedWallSeconds": 20.049,
+      "observedPeakRssBytes": 10108928,
+      "lifetimeUserSeconds": 0.709,
+      "lifetimeSystemSeconds": 0.017
+    },
+    {
+      "case": "authority-restart",
+      "name": "coordinator",
+      "waitedWallSeconds": 18.758,
+      "observedPeakRssBytes": 3194880,
+      "lifetimeUserSeconds": 0.004,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "authority-restart",
+      "name": "client-1",
+      "waitedWallSeconds": 6.005,
+      "observedPeakRssBytes": 24608768,
+      "lifetimeUserSeconds": 0.966,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "authority-restart",
+      "name": "client-2",
+      "waitedWallSeconds": 5.136,
+      "observedPeakRssBytes": 24870912,
+      "lifetimeUserSeconds": 0.948,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "authority-restart",
+      "name": "client-3",
+      "waitedWallSeconds": 3.108,
+      "observedPeakRssBytes": 24920064,
+      "lifetimeUserSeconds": 0.977,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "authority-restart",
+      "name": "authority-restarted",
+      "waitedWallSeconds": 4.935,
+      "observedPeakRssBytes": 6373376,
+      "lifetimeUserSeconds": 0.009,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 51.855,
+      "observedPeakRssBytes": 25919488,
+      "lifetimeUserSeconds": 0.054,
+      "lifetimeSystemSeconds": 0.033
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 51.823,
+      "observedPeakRssBytes": 26558464,
+      "lifetimeUserSeconds": 0.067,
+      "lifetimeSystemSeconds": 0.045
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 51.798,
+      "observedPeakRssBytes": 26968064,
+      "lifetimeUserSeconds": 0.034,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 51.801,
+      "observedPeakRssBytes": 26378240,
+      "lifetimeUserSeconds": 0.032,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 51.799,
+      "observedPeakRssBytes": 23412736,
+      "lifetimeUserSeconds": 0.029,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 51.8,
+      "observedPeakRssBytes": 26001408,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 51.78,
+      "observedPeakRssBytes": 25788416,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 51.749,
+      "observedPeakRssBytes": 25837568,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 51.751,
+      "observedPeakRssBytes": 24281088,
+      "lifetimeUserSeconds": 0.028,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "authority",
+      "waitedWallSeconds": 51.72,
+      "observedPeakRssBytes": 6275072,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.029
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "recipient-1",
+      "waitedWallSeconds": 51.697,
+      "observedPeakRssBytes": 10928128,
+      "lifetimeUserSeconds": 0.718,
+      "lifetimeSystemSeconds": 0.024
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "recipient-2",
+      "waitedWallSeconds": 50.975,
+      "observedPeakRssBytes": 10862592,
+      "lifetimeUserSeconds": 0.711,
+      "lifetimeSystemSeconds": 0.026
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "recipient-3",
+      "waitedWallSeconds": 50.253,
+      "observedPeakRssBytes": 10862592,
+      "lifetimeUserSeconds": 0.71,
+      "lifetimeSystemSeconds": 0.022
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "coordinator",
+      "waitedWallSeconds": 15.054,
+      "observedPeakRssBytes": 3260416,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "client-1",
+      "waitedWallSeconds": 7.899,
+      "observedPeakRssBytes": 24903680,
+      "lifetimeUserSeconds": 0.989,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "client-2",
+      "waitedWallSeconds": 5.95,
+      "observedPeakRssBytes": 24903680,
+      "lifetimeUserSeconds": 0.948,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "coordinator-restarted",
+      "waitedWallSeconds": 33.313,
+      "observedPeakRssBytes": 3260416,
+      "lifetimeUserSeconds": 0.005,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "client-1-retry",
+      "waitedWallSeconds": 7.684,
+      "observedPeakRssBytes": 3948544,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.002
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "client-2-retry",
+      "waitedWallSeconds": 5.751,
+      "observedPeakRssBytes": 3948544,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.003
+    },
+    {
+      "case": "coordinator-restart",
+      "name": "client-3",
+      "waitedWallSeconds": 7.633,
+      "observedPeakRssBytes": 24870912,
+      "lifetimeUserSeconds": 0.948,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 25.165,
+      "observedPeakRssBytes": 25116672,
+      "lifetimeUserSeconds": 0.035,
+      "lifetimeSystemSeconds": 0.022
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 25.133,
+      "observedPeakRssBytes": 25395200,
+      "lifetimeUserSeconds": 0.04,
+      "lifetimeSystemSeconds": 0.024
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 25.111,
+      "observedPeakRssBytes": 23379968,
+      "lifetimeUserSeconds": 0.018,
+      "lifetimeSystemSeconds": 0.006
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 25.104,
+      "observedPeakRssBytes": 23609344,
+      "lifetimeUserSeconds": 0.032,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 25.094,
+      "observedPeakRssBytes": 23445504,
+      "lifetimeUserSeconds": 0.029,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 25.086,
+      "observedPeakRssBytes": 25116672,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 25.083,
+      "observedPeakRssBytes": 25149440,
+      "lifetimeUserSeconds": 0.023,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 25.08,
+      "observedPeakRssBytes": 25149440,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "changed-context",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 25.053,
+      "observedPeakRssBytes": 23298048,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "changed-context",
+      "name": "authority",
+      "waitedWallSeconds": 25.049,
+      "observedPeakRssBytes": 5980160,
+      "lifetimeUserSeconds": 0.011,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "changed-context",
+      "name": "recipient-1",
+      "waitedWallSeconds": 25.016,
+      "observedPeakRssBytes": 10108928,
+      "lifetimeUserSeconds": 0.699,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "changed-context",
+      "name": "recipient-2",
+      "waitedWallSeconds": 24.283,
+      "observedPeakRssBytes": 10092544,
+      "lifetimeUserSeconds": 0.7,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "changed-context",
+      "name": "recipient-3",
+      "waitedWallSeconds": 23.552,
+      "observedPeakRssBytes": 10485760,
+      "lifetimeUserSeconds": 0.705,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "changed-context",
+      "name": "coordinator",
+      "waitedWallSeconds": 22.842,
+      "observedPeakRssBytes": 3162112,
+      "lifetimeUserSeconds": 0.004,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "changed-context",
+      "name": "client-1-changed",
+      "waitedWallSeconds": 0.031,
+      "observedPeakRssBytes": 3538944,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.001
+    },
+    {
+      "case": "changed-context",
+      "name": "client-2",
+      "waitedWallSeconds": 12.434,
+      "observedPeakRssBytes": 24788992,
+      "lifetimeUserSeconds": 0.954,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "changed-context",
+      "name": "client-3",
+      "waitedWallSeconds": 7.785,
+      "observedPeakRssBytes": 24739840,
+      "lifetimeUserSeconds": 0.957,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 12.713,
+      "observedPeakRssBytes": 25722880,
+      "lifetimeUserSeconds": 0.028,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 12.68,
+      "observedPeakRssBytes": 26427392,
+      "lifetimeUserSeconds": 0.034,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 12.679,
+      "observedPeakRssBytes": 26214400,
+      "lifetimeUserSeconds": 0.021,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 12.653,
+      "observedPeakRssBytes": 23527424,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 12.655,
+      "observedPeakRssBytes": 23429120,
+      "lifetimeUserSeconds": 0.028,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 12.655,
+      "observedPeakRssBytes": 25198592,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 12.645,
+      "observedPeakRssBytes": 25034752,
+      "lifetimeUserSeconds": 0.023,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 12.641,
+      "observedPeakRssBytes": 25116672,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "changed-roster",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 12.64,
+      "observedPeakRssBytes": 23330816,
+      "lifetimeUserSeconds": 0.021,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "changed-roster",
+      "name": "authority",
+      "waitedWallSeconds": 12.635,
+      "observedPeakRssBytes": 6012928,
+      "lifetimeUserSeconds": 0.01,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "changed-roster",
+      "name": "recipient-1",
+      "waitedWallSeconds": 12.597,
+      "observedPeakRssBytes": 10092544,
+      "lifetimeUserSeconds": 0.702,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "changed-roster",
+      "name": "recipient-2",
+      "waitedWallSeconds": 11.887,
+      "observedPeakRssBytes": 10141696,
+      "lifetimeUserSeconds": 0.7,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "changed-roster",
+      "name": "recipient-3",
+      "waitedWallSeconds": 11.172,
+      "observedPeakRssBytes": 10125312,
+      "lifetimeUserSeconds": 0.694,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "changed-roster",
+      "name": "coordinator",
+      "waitedWallSeconds": 10.444,
+      "observedPeakRssBytes": 3227648,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "changed-roster",
+      "name": "client-1-changed",
+      "waitedWallSeconds": 1.578,
+      "observedPeakRssBytes": 24739840,
+      "lifetimeUserSeconds": 0.972,
+      "lifetimeSystemSeconds": 0.006
+    },
+    {
+      "case": "changed-roster",
+      "name": "client-2",
+      "waitedWallSeconds": 4.479,
+      "observedPeakRssBytes": 24772608,
+      "lifetimeUserSeconds": 0.98,
+      "lifetimeSystemSeconds": 0.006
+    },
+    {
+      "case": "changed-roster",
+      "name": "client-3",
+      "waitedWallSeconds": 3.538,
+      "observedPeakRssBytes": 24805376,
+      "lifetimeUserSeconds": 0.97,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 12.018,
+      "observedPeakRssBytes": 25051136,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.017
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 11.996,
+      "observedPeakRssBytes": 25378816,
+      "lifetimeUserSeconds": 0.038,
+      "lifetimeSystemSeconds": 0.02
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 11.968,
+      "observedPeakRssBytes": 23461888,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 11.965,
+      "observedPeakRssBytes": 23412736,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 11.927,
+      "observedPeakRssBytes": 23543808,
+      "lifetimeUserSeconds": 0.031,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 11.862,
+      "observedPeakRssBytes": 25214976,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 11.828,
+      "observedPeakRssBytes": 25149440,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 11.8,
+      "observedPeakRssBytes": 25133056,
+      "lifetimeUserSeconds": 0.019,
+      "lifetimeSystemSeconds": 0.006
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 11.795,
+      "observedPeakRssBytes": 23396352,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "authority",
+      "waitedWallSeconds": 11.788,
+      "observedPeakRssBytes": 5472256,
+      "lifetimeUserSeconds": 0.007,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "recipient-1",
+      "waitedWallSeconds": 11.756,
+      "observedPeakRssBytes": 10125312,
+      "lifetimeUserSeconds": 0.715,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "recipient-3",
+      "waitedWallSeconds": 11.03,
+      "observedPeakRssBytes": 10141696,
+      "lifetimeUserSeconds": 0.72,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "coordinator",
+      "waitedWallSeconds": 10.262,
+      "observedPeakRssBytes": 3080192,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "recipient-2-invalid-key",
+      "waitedWallSeconds": 0.023,
+      "observedPeakRssBytes": 2785280,
+      "lifetimeUserSeconds": 0.001,
+      "lifetimeSystemSeconds": 0.001
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "client-1",
+      "waitedWallSeconds": 1.883,
+      "observedPeakRssBytes": 24510464,
+      "lifetimeUserSeconds": 0.982,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "client-2",
+      "waitedWallSeconds": 2.254,
+      "observedPeakRssBytes": 25378816,
+      "lifetimeUserSeconds": 1.037,
+      "lifetimeSystemSeconds": 0.017
+    },
+    {
+      "case": "wrong-recipient-key",
+      "name": "client-3",
+      "waitedWallSeconds": 3.774,
+      "observedPeakRssBytes": 24772608,
+      "lifetimeUserSeconds": 0.983,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 5.281,
+      "observedPeakRssBytes": 25919488,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 5.272,
+      "observedPeakRssBytes": 26361856,
+      "lifetimeUserSeconds": 0.023,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 5.267,
+      "observedPeakRssBytes": 23511040,
+      "lifetimeUserSeconds": 0.018,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 5.261,
+      "observedPeakRssBytes": 23527424,
+      "lifetimeUserSeconds": 0.018,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 5.255,
+      "observedPeakRssBytes": 23592960,
+      "lifetimeUserSeconds": 0.018,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 5.251,
+      "observedPeakRssBytes": 25116672,
+      "lifetimeUserSeconds": 0.019,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 5.242,
+      "observedPeakRssBytes": 25018368,
+      "lifetimeUserSeconds": 0.019,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 5.241,
+      "observedPeakRssBytes": 25165824,
+      "lifetimeUserSeconds": 0.019,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 5.232,
+      "observedPeakRssBytes": 26116096,
+      "lifetimeUserSeconds": 0.021,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "transport-identity",
+      "name": "authority",
+      "waitedWallSeconds": 5.233,
+      "observedPeakRssBytes": 5783552,
+      "lifetimeUserSeconds": 0.004,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "recipient-1",
+      "waitedWallSeconds": 5.205,
+      "observedPeakRssBytes": 10141696,
+      "lifetimeUserSeconds": 0.691,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "recipient-2",
+      "waitedWallSeconds": 4.485,
+      "observedPeakRssBytes": 10125312,
+      "lifetimeUserSeconds": 0.69,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "transport-identity",
+      "name": "recipient-3",
+      "waitedWallSeconds": 3.775,
+      "observedPeakRssBytes": 10108928,
+      "lifetimeUserSeconds": 0.687,
+      "lifetimeSystemSeconds": 0.004
+    },
+    {
+      "case": "transport-identity",
+      "name": "coordinator",
+      "waitedWallSeconds": 3.075,
+      "observedPeakRssBytes": 2867200,
+      "lifetimeUserSeconds": 0.002,
+      "lifetimeSystemSeconds": 0.002
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 34.227,
+      "observedPeakRssBytes": 25870336,
+      "lifetimeUserSeconds": 0.042,
+      "lifetimeSystemSeconds": 0.024
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 34.205,
+      "observedPeakRssBytes": 26460160,
+      "lifetimeUserSeconds": 0.052,
+      "lifetimeSystemSeconds": 0.032
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 34.181,
+      "observedPeakRssBytes": 26689536,
+      "lifetimeUserSeconds": 0.029,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 34.156,
+      "observedPeakRssBytes": 26230784,
+      "lifetimeUserSeconds": 0.028,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 34.155,
+      "observedPeakRssBytes": 23511040,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 34.153,
+      "observedPeakRssBytes": 25870336,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 34.147,
+      "observedPeakRssBytes": 25903104,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 34.142,
+      "observedPeakRssBytes": 25821184,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 34.13,
+      "observedPeakRssBytes": 23429120,
+      "lifetimeUserSeconds": 0.024,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "authority",
+      "waitedWallSeconds": 33.755,
+      "observedPeakRssBytes": 6225920,
+      "lifetimeUserSeconds": 0.018,
+      "lifetimeSystemSeconds": 0.021
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "recipient-1",
+      "waitedWallSeconds": 34.047,
+      "observedPeakRssBytes": 10780672,
+      "lifetimeUserSeconds": 0.703,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "recipient-2",
+      "waitedWallSeconds": 33.323,
+      "observedPeakRssBytes": 10698752,
+      "lifetimeUserSeconds": 0.701,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "recipient-3",
+      "waitedWallSeconds": 32.61,
+      "observedPeakRssBytes": 10731520,
+      "lifetimeUserSeconds": 0.701,
+      "lifetimeSystemSeconds": 0.017
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "coordinator",
+      "waitedWallSeconds": 31.047,
+      "observedPeakRssBytes": 3227648,
+      "lifetimeUserSeconds": 0.005,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "client-1",
+      "waitedWallSeconds": 7.213,
+      "observedPeakRssBytes": 24887296,
+      "lifetimeUserSeconds": 0.957,
+      "lifetimeSystemSeconds": 0.006
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "client-2",
+      "waitedWallSeconds": 5.26,
+      "observedPeakRssBytes": 24461312,
+      "lifetimeUserSeconds": 0.966,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "client-3",
+      "waitedWallSeconds": 10.406,
+      "observedPeakRssBytes": 24248320,
+      "lifetimeUserSeconds": 0.971,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "postrelease-restart",
+      "name": "authority-released-restart",
+      "waitedWallSeconds": 0.434,
+      "observedPeakRssBytes": 5324800,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.003
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 14.21,
+      "observedPeakRssBytes": 25772032,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.015
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 14.17,
+      "observedPeakRssBytes": 26673152,
+      "lifetimeUserSeconds": 0.034,
+      "lifetimeSystemSeconds": 0.016
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 14.171,
+      "observedPeakRssBytes": 26509312,
+      "lifetimeUserSeconds": 0.03,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 14.16,
+      "observedPeakRssBytes": 23543808,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 14.153,
+      "observedPeakRssBytes": 23543808,
+      "lifetimeUserSeconds": 0.021,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 14.149,
+      "observedPeakRssBytes": 25837568,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 14.142,
+      "observedPeakRssBytes": 25165824,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 14.143,
+      "observedPeakRssBytes": 25018368,
+      "lifetimeUserSeconds": 0.021,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-transport",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 14.114,
+      "observedPeakRssBytes": 23281664,
+      "lifetimeUserSeconds": 0.021,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-transport",
+      "name": "authority",
+      "waitedWallSeconds": 14.108,
+      "observedPeakRssBytes": 6045696,
+      "lifetimeUserSeconds": 0.01,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "revoked-transport",
+      "name": "recipient-1",
+      "waitedWallSeconds": 14.077,
+      "observedPeakRssBytes": 10797056,
+      "lifetimeUserSeconds": 0.688,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "revoked-transport",
+      "name": "recipient-2",
+      "waitedWallSeconds": 13.401,
+      "observedPeakRssBytes": 10797056,
+      "lifetimeUserSeconds": 0.689,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "revoked-transport",
+      "name": "recipient-3",
+      "waitedWallSeconds": 12.737,
+      "observedPeakRssBytes": 10108928,
+      "lifetimeUserSeconds": 0.686,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "revoked-transport",
+      "name": "coordinator",
+      "waitedWallSeconds": 12.027,
+      "observedPeakRssBytes": 3129344,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "revoked-transport",
+      "name": "client-1",
+      "waitedWallSeconds": 7.583,
+      "observedPeakRssBytes": 24723456,
+      "lifetimeUserSeconds": 0.95,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "revoked-transport",
+      "name": "client-2",
+      "waitedWallSeconds": 2.005,
+      "observedPeakRssBytes": 23674880,
+      "lifetimeUserSeconds": 0.976,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "revoked-transport",
+      "name": "client-3",
+      "waitedWallSeconds": 1.057,
+      "observedPeakRssBytes": 24592384,
+      "lifetimeUserSeconds": 0.967,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 10.808,
+      "observedPeakRssBytes": 25755648,
+      "lifetimeUserSeconds": 0.031,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 10.775,
+      "observedPeakRssBytes": 26411008,
+      "lifetimeUserSeconds": 0.032,
+      "lifetimeSystemSeconds": 0.014
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 10.749,
+      "observedPeakRssBytes": 26869760,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.011
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 10.724,
+      "observedPeakRssBytes": 23412736,
+      "lifetimeUserSeconds": 0.026,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 10.723,
+      "observedPeakRssBytes": 23429120,
+      "lifetimeUserSeconds": 0.021,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 10.71,
+      "observedPeakRssBytes": 25821184,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 10.694,
+      "observedPeakRssBytes": 25903104,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 10.671,
+      "observedPeakRssBytes": 25919488,
+      "lifetimeUserSeconds": 0.022,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 10.639,
+      "observedPeakRssBytes": 23248896,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "authority",
+      "waitedWallSeconds": 7.906,
+      "observedPeakRssBytes": 6242304,
+      "lifetimeUserSeconds": 0.009,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "recipient-1",
+      "waitedWallSeconds": 10.558,
+      "observedPeakRssBytes": 10797056,
+      "lifetimeUserSeconds": 0.699,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "recipient-2",
+      "waitedWallSeconds": 9.859,
+      "observedPeakRssBytes": 10895360,
+      "lifetimeUserSeconds": 0.701,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "recipient-3",
+      "waitedWallSeconds": 9.151,
+      "observedPeakRssBytes": 10797056,
+      "lifetimeUserSeconds": 0.698,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "coordinator",
+      "waitedWallSeconds": 8.467,
+      "observedPeakRssBytes": 3293184,
+      "lifetimeUserSeconds": 0.003,
+      "lifetimeSystemSeconds": 0.006
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "client-1",
+      "waitedWallSeconds": 2.606,
+      "observedPeakRssBytes": 24903680,
+      "lifetimeUserSeconds": 0.963,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "client-2",
+      "waitedWallSeconds": 2.585,
+      "observedPeakRssBytes": 24903680,
+      "lifetimeUserSeconds": 0.962,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "authority-after-revocation",
+      "waitedWallSeconds": 2.814,
+      "observedPeakRssBytes": 6045696,
+      "lifetimeUserSeconds": 0.005,
+      "lifetimeSystemSeconds": 0.005
+    },
+    {
+      "case": "revoked-before-admission",
+      "name": "client-3",
+      "waitedWallSeconds": 1.388,
+      "observedPeakRssBytes": 24772608,
+      "lifetimeUserSeconds": 0.96,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-authority",
+      "waitedWallSeconds": 16.449,
+      "observedPeakRssBytes": 26066944,
+      "lifetimeUserSeconds": 0.037,
+      "lifetimeSystemSeconds": 0.018
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-coordinator",
+      "waitedWallSeconds": 16.413,
+      "observedPeakRssBytes": 26509312,
+      "lifetimeUserSeconds": 0.04,
+      "lifetimeSystemSeconds": 0.019
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-client-1",
+      "waitedWallSeconds": 16.388,
+      "observedPeakRssBytes": 26722304,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-client-2",
+      "waitedWallSeconds": 16.381,
+      "observedPeakRssBytes": 26836992,
+      "lifetimeUserSeconds": 0.029,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-client-3",
+      "waitedWallSeconds": 16.372,
+      "observedPeakRssBytes": 26804224,
+      "lifetimeUserSeconds": 0.027,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-recipient-1",
+      "waitedWallSeconds": 16.367,
+      "observedPeakRssBytes": 25772032,
+      "lifetimeUserSeconds": 0.023,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-recipient-2",
+      "waitedWallSeconds": 16.328,
+      "observedPeakRssBytes": 25903104,
+      "lifetimeUserSeconds": 0.024,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-recipient-3",
+      "waitedWallSeconds": 16.32,
+      "observedPeakRssBytes": 25903104,
+      "lifetimeUserSeconds": 0.024,
+      "lifetimeSystemSeconds": 0.009
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "bridge-operator",
+      "waitedWallSeconds": 16.316,
+      "observedPeakRssBytes": 26263552,
+      "lifetimeUserSeconds": 0.025,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "authority",
+      "waitedWallSeconds": 15.336,
+      "observedPeakRssBytes": 6340608,
+      "lifetimeUserSeconds": 0.012,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "recipient-1",
+      "waitedWallSeconds": 16.23,
+      "observedPeakRssBytes": 10846208,
+      "lifetimeUserSeconds": 0.699,
+      "lifetimeSystemSeconds": 0.013
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "recipient-2",
+      "waitedWallSeconds": 15.506,
+      "observedPeakRssBytes": 11010048,
+      "lifetimeUserSeconds": 0.7,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "recipient-3",
+      "waitedWallSeconds": 14.805,
+      "observedPeakRssBytes": 10977280,
+      "lifetimeUserSeconds": 0.698,
+      "lifetimeSystemSeconds": 0.012
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "coordinator",
+      "waitedWallSeconds": 13.449,
+      "observedPeakRssBytes": 3358720,
+      "lifetimeUserSeconds": 0.004,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "client-1",
+      "waitedWallSeconds": 4.096,
+      "observedPeakRssBytes": 24887296,
+      "lifetimeUserSeconds": 0.962,
+      "lifetimeSystemSeconds": 0.01
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "client-2",
+      "waitedWallSeconds": 4.575,
+      "observedPeakRssBytes": 24920064,
+      "lifetimeUserSeconds": 0.956,
+      "lifetimeSystemSeconds": 0.007
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "client-3",
+      "waitedWallSeconds": 3.391,
+      "observedPeakRssBytes": 24788992,
+      "lifetimeUserSeconds": 0.953,
+      "lifetimeSystemSeconds": 0.008
+    },
+    {
+      "case": "revoked-before-freeze",
+      "name": "authority-after-revocation",
+      "waitedWallSeconds": 1.022,
+      "observedPeakRssBytes": 6078464,
+      "lifetimeUserSeconds": 0.005,
+      "lifetimeSystemSeconds": 0.004
+    }
+  ],
+  "topology": {
+    "profile": "trusted-processes",
+    "separateRoleProcesses": true,
+    "oneTrustedHost": true,
+    "sameUid": true,
+    "unixUserOrNetworkNamespaceIsolation": false,
+    "operatorHoldsBootstrapKeys": true
+  },
+  "resourceScope": "waited process lifetime observations; no enforced bounds or general throughput; final run had no overlapping native builds",
+  "linuxUsersNetnsCandidate": "not_executed",
+  "production": "unavailable",
+  "sampler": "not_run",
+  "applicationAcceptance": "not_integrated",
+  "midFlightRevocation": "not_established"
+}

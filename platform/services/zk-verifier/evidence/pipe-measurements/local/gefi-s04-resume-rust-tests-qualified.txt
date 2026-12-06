@@ -1,0 +1,28 @@
+    Finished `release` profile [optimized] target(s) in 0.54s
+     Running unittests src/lib.rs (/private/tmp/gefi-s04-resume-native-target/release/deps/gefi_zk_verifier-413e80acde4f2de1)
+
+running 11 tests
+test native_process::tests::invalid_limits_and_cancellation_do_not_coerce_or_escalate ... ok
+test native_process::tests::other_runtimes_never_substitute_an_unenforced_worker ... ok
+test native_process::pipe_measurements::tests::partial_write_then_failure_retains_actual_count ... ok
+test native_process::pipe_measurements::tests::actual_nonblocking_failure_and_reset_keep_only_transferred_bytes ... ok
+test native_process::pipe_measurements::tests::actual_pipe_counts_partial_consumption_and_eof_once ... ok
+test job_worker::tests::approved_fractional_budgets_do_not_expand_to_default_limits ... ok
+test job_worker::tests::binding_drift_and_reclaim_reject_before_authority_io ... ok
+test genuine::tests::absent_backend_never_satisfies_genuine_gate ... ok
+test genuine::tests::agreed_structural_fixtures_and_canonical_vectors ... ok
+test genuine::tests::actual_prover_capacity_survives_client_cancellation ... ok
+test genuine::tests::native_proof_and_independent_broker_over_real_http ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.27s
+
+     Running unittests src/main.rs (/private/tmp/gefi-s04-resume-native-target/release/deps/gefi_zk_verifier-2ed3291401607b82)
+
+running 4 tests
+test tests::unconfigured_readiness_preserves_explicit_unavailable_scope ... ok
+test tests::oversized_json_is_rejected_before_processing ... ok
+test tests::uri_hash_and_cohort_shapes_never_verify ... ok
+test tests::http_contract_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

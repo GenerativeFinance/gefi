@@ -1,0 +1,30 @@
+Canceled simulation
+Attempt identity
+SIM-FED-03-CANCELED
+Binding
+MDL-0012 v0.5 · C-12 · SIM-AGR-FED-03 v2 · quorum 4 · 10 rounds
+Progress
+7 / 10 last-known story rounds aggregated. This is not a percentage of training, verification or evaluation.
+Current readiness
+3 of 4 available in the story
+Time · resource use · losses
+Unknown · no participant measurements
+Resulting model version
+Not created; example completion cannot publish a registry artifact
+Stage status for SIM-FED-03-CANCELED; no private records or per-row metrics
+Stage	Separate status
+Local training	Canceled before round 8
+Aggregation	No round-8 output accepted
+Verification	Not integrated for this classifier workload
+Evaluation	Not run
+Contributions and policy coverage for this story
+
+The canceled record retains its 7 completed story rounds. It cannot be resumed or edited.
+
+Next: A retry is a new attempt from the round-4 checkpoint. The canceled source record stays unchanged.
+
+Preview same-attempt continuation
+Preview new-attempt retry
+Preview status refresh
+
+Continuation requires a paused story and quorum. Retry is limited to recoverable stories and always creates a distinct SIM attempt. Verification failures have no bypass. Status refresh is illustrative. No controls submit to a service.
