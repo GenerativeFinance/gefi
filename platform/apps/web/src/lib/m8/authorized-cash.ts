@@ -115,7 +115,7 @@ export const runResponse = z.object({
     manifestId: sha,
     // Optional so an owner that omits it yields "unknown" answers rather than a failed read.
     body: z.object({
-      scope: z.object({ projectId: z.string() }),
+      scope: z.object({ projectId: z.string(), tenantId: z.string().optional() }),
       modelVersionId: z.string(),
       environmentDigest: sha,
       datasets: z.array(datasetBinding),
@@ -402,7 +402,7 @@ export function privacyAnswers(input: {
       ? { id: "input-use", question: "Are there recorded restrictions on input use?", state: "recorded",
           summary: "No dataset is bound to this run; its inputs are the values in the run request.", details: [] }
       : { id: "input-use", question: "Are there recorded restrictions on input use?", state: "unknown",
-          summary: "Unknown terms · the run records which dataset policy governed its inputs, but no route available to you returns that policy's permitted uses, outputs, retention or training terms.",
+          summary: "The run records a policy digest. Read the policy with current dataset access before attributing permitted uses, outputs, retention or training terms to this result.",
           details: body.datasets.map((binding) =>
             `Bound to dataset ${binding.datasetId}, snapshot ${binding.snapshotId} (digest ${short(binding.snapshotDigest)}), under policy digest ${short(binding.policyDigest)}`) });
   answers.push(run.assurance
