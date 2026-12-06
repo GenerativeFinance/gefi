@@ -1,0 +1,366 @@
+{
+  "sourceRevision": "3a55ac8e171cceb0cfeeb25ac8fb963a2fddb226",
+  "baseRevision": "76d858b93ece8b6f25f264e7eb997aeec093a9d6",
+  "runtime": {
+    "node": "v24.22.3",
+    "pnpm": "10.26.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "suites": [
+    {
+      "suite": "dashboard",
+      "collected": 44,
+      "passed": 44,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "dashboard assurance mirrors the API shows exactly the reference capability states the API returns",
+          "status": "passed"
+        },
+        {
+          "name": "dashboard assurance mirrors the API never turns a hardware label into verified attestation",
+          "status": "passed"
+        },
+        {
+          "name": "InvestorDashboard renders page header with Investor label",
+          "status": "passed"
+        },
+        {
+          "name": "InvestorDashboard shows model positions table after loading",
+          "status": "passed"
+        },
+        {
+          "name": "InvestorDashboard shows risk exposure heatmap section",
+          "status": "passed"
+        },
+        {
+          "name": "DeveloperPortal renders Developer portal header",
+          "status": "passed"
+        },
+        {
+          "name": "DeveloperPortal shows quick action buttons",
+          "status": "passed"
+        },
+        {
+          "name": "DeveloperPortal shows earnings metrics",
+          "status": "passed"
+        },
+        {
+          "name": "DeveloperIDE renders Cloud IDE stub with deferred notice",
+          "status": "passed"
+        },
+        {
+          "name": "RegulatorConsole renders Regulator heading",
+          "status": "passed"
+        },
+        {
+          "name": "RegulatorConsole shows audit log section after loading",
+          "status": "passed"
+        },
+        {
+          "name": "RegulatorConsole renders quick action buttons",
+          "status": "passed"
+        },
+        {
+          "name": "ProofViewer renders cryptographic proof viewer",
+          "status": "passed"
+        },
+        {
+          "name": "ProofViewer shows entry lookup input",
+          "status": "passed"
+        },
+        {
+          "name": "DataProviderPortal renders Data Provider portal",
+          "status": "passed"
+        },
+        {
+          "name": "DataProviderPortal shows privacy budget gauge",
+          "status": "passed"
+        },
+        {
+          "name": "AdminConsole renders Admin console header",
+          "status": "passed"
+        },
+        {
+          "name": "AdminConsole shows quick action links",
+          "status": "passed"
+        },
+        {
+          "name": "AdminFeatureFlags renders feature flags page",
+          "status": "passed"
+        },
+        {
+          "name": "AdminFeatureFlags cannot switch on unavailable private aggregation or DP",
+          "status": "passed"
+        },
+        {
+          "name": "AdminFeatureFlags shows toggles for flags",
+          "status": "passed"
+        },
+        {
+          "name": "ComplianceCenter renders Compliance Status Center",
+          "status": "passed"
+        },
+        {
+          "name": "ComplianceCenter shows notify all button",
+          "status": "passed"
+        },
+        {
+          "name": "ComplianceCenter shows upcoming audit calendar",
+          "status": "passed"
+        },
+        {
+          "name": "FederationStatus renders Federation Status Dashboard",
+          "status": "passed"
+        },
+        {
+          "name": "FederationStatus reports each security capability separately and never shows hardware labels as verified",
+          "status": "passed"
+        },
+        {
+          "name": "FederationStatus shows network topology section",
+          "status": "passed"
+        },
+        {
+          "name": "Reference privacy counters labels budget counters without claiming a mechanism or privacy reset",
+          "status": "passed"
+        },
+        {
+          "name": "Reference privacy counters labels portal counters without claiming a mechanism or privacy reset",
+          "status": "passed"
+        },
+        {
+          "name": "Reference privacy counters labels datasets counters without claiming a mechanism or privacy reset",
+          "status": "passed"
+        },
+        {
+          "name": "Reference privacy counters labels rounds counters without claiming a mechanism or privacy reset",
+          "status": "passed"
+        },
+        {
+          "name": "Reference privacy counters labels federation counters without claiming a mechanism or privacy reset",
+          "status": "passed"
+        },
+        {
+          "name": "ComponentShowcase renders the component showcase page",
+          "status": "passed"
+        },
+        {
+          "name": "ComponentShowcase shows all component sections",
+          "status": "passed"
+        },
+        {
+          "name": "Onboarding preserves the selected jurisdiction across nested forward and back navigation",
+          "status": "passed"
+        },
+        {
+          "name": "Onboarding renders step 1 jurisdiction picker",
+          "status": "passed"
+        },
+        {
+          "name": "Onboarding shows continue button disabled with no jurisdiction selected",
+          "status": "passed"
+        },
+        {
+          "name": "RoleGate hides content for investor when action is publish:model",
+          "status": "passed"
+        },
+        {
+          "name": "RoleGate shows content for investor when action is read:model",
+          "status": "passed"
+        },
+        {
+          "name": "canPerform (RoleGate) investor can read models",
+          "status": "passed"
+        },
+        {
+          "name": "canPerform (RoleGate) investor cannot publish models",
+          "status": "passed"
+        },
+        {
+          "name": "canPerform (RoleGate) admin can do everything",
+          "status": "passed"
+        },
+        {
+          "name": "canPerform (RoleGate) regulator can read audit log but not create subscriptions",
+          "status": "passed"
+        },
+        {
+          "name": "canPerform (RoleGate) developer can publish model",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "suite": "reference",
+      "collected": 35,
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "name": "required reference security fails closed rejects required privateAggregation",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects required differentialPrivacy",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects required hardwareAttestation",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects required financialEvaluation",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects malformed or downgrade requirements 0",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects malformed or downgrade requirements 1",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects malformed or downgrade requirements 2",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects malformed or downgrade requirements 3",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects malformed or downgrade requirements 4",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects malformed or downgrade requirements 5",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects malformed or downgrade requirements 6",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed reports independent capability states without a secure boolean",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed never selects public-seed masking implicitly or trusts an injected source",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed proves the fixture mask is reconstructible from public context",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects required DP/noise/accounting instead of returning seeded success",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed seeded fixture noise remains publicly reproducible and carries no DP status",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects invalid reference vectors 0",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects invalid reference vectors 1",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects invalid reference vectors 2",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects invalid reference vectors 3",
+          "status": "passed"
+        },
+        {
+          "name": "required reference security fails closed rejects invalid fixture parameters rather than disabling clipping",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels refuses unavailable hardware generators",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels keeps stub output explicitly simulated with no fake measurement",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects forged sgx labels over a hash-shaped fixture",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects forged nitro labels over a hash-shaped fixture",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects malformed quote 0 without throwing",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects malformed quote 1 without throwing",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects malformed quote 2 without throwing",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects malformed quote 3 without throwing",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects malformed quote 4 without throwing",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects malformed quote 5 without throwing",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels refuses caller verification flags on stub quotes",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels does not read participant data for an unavailable private trainer",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels labels numerical training results independently from security and financial validation",
+          "status": "passed"
+        },
+        {
+          "name": "hardware evidence cannot be minted from hashes or labels rejects invalid simulation parameters before reading fixture data",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "initialFailures": {
+    "dashboardTotal": 44,
+    "passed": 37,
+    "failed": 7,
+    "skipped": 0,
+    "source": "main plus the new render assertions; no production correction",
+    "equalityFailure": "API numericalVerification:not_run missing from dashboard mirror",
+    "renderFailures": "five counter scope assertions plus five-state capability assertion"
+  },
+  "build": "dashboard tsc --noEmit and Vite production build passed",
+  "supportedUI": "source-reviewed proof-profile/evidence views; no fresh browser or deployed-cloud run",
+  "scope": "public reference capabilities only; no production DP, private aggregation or vendor attestation",
+  "sourceSha256": {
+    "infrastructure/cloudflare/apps/dashboard/src/assurance.ts": "071d52fa25d4746a14a48baa8f10e17f8ff6bc17773c9cda14388b1fcafc5e28",
+    "infrastructure/cloudflare/apps/dashboard/src/pages/DataProvider/Budget.tsx": "aa3691056a8fa2c1f0a2d1aebc611cdea1bf3c1bbd2efac64cf917158a9891d6",
+    "infrastructure/cloudflare/apps/dashboard/src/pages/DataProvider/Datasets.tsx": "6303c8b4405d04004eb30c2d51a13068b11e9ccc6846dddc0b5fd280fff99ce4",
+    "infrastructure/cloudflare/apps/dashboard/src/pages/DataProvider/Portal.tsx": "d8361dad6a2e600343c3452a105443480138406732e06cd57eb8db2d4d10c97c",
+    "infrastructure/cloudflare/apps/dashboard/src/pages/DataProvider/Rounds.tsx": "67d51f966a0edbfb83aa50960b434b8cf18f6cf575c5543e98c50b987e96db36",
+    "infrastructure/cloudflare/apps/dashboard/src/pages/FederationStatus/index.tsx": "9201c4713bb1b8008959805c03287740c0cfa53a9792bda880be786fdae6e49e",
+    "infrastructure/cloudflare/apps/dashboard/src/dashboard.test.tsx": "db46b5c408a1e5b7da320567b7db4e1913ec0f35b027035eaa5b19dc773c423c"
+  }
+}
