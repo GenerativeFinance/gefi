@@ -8,6 +8,7 @@ import { currentCashManifestPolicy, discoverProjectIds, resolveProjectGrants } f
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
 import { scopedDomainId } from "./domain-access.js";
 import { z } from "zod";
+import { valuationExecution } from "./valuation-runs.js";
 
 export function projectEvidenceServices(repository: Repository): RunManifestServices {
   return {
@@ -19,6 +20,12 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
         row.projectId === body.scope.projectId && row.outputReceiptId === scopedDomainId(row.projectId, receipt.id))) {
         const grants = resolveProjectGrants(state, actor, body.scope.projectId);
         if (!grants.projectIds.includes(body.scope.projectId) || !grants.permissions.includes("replay:read")) return false;
+      }
+      if (body.parameters.execution === valuationExecution) {
+        const grants = resolveProjectGrants(state, actor, body.scope.projectId);
+        return body.datasets.length === 0 && grants.projectIds.includes(body.scope.projectId) && grants.permissions.includes("models:read") &&
+          state.models.some(model => model.id === body.parameters.modelId && model.organizationId === body.scope.tenantId &&
+            model.projectId === body.scope.projectId);
       }
       return await currentCashManifestPolicy(state, actor, manifest) &&
         matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date());

@@ -1,0 +1,22 @@
+{
+  "modelId": "e4110000-0000-4000-8000-000000000004",
+  "modelVersion": 1,
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-01-01",
+    "expiryDate": "2027-01-01",
+    "assetValueMinor": "10000",
+    "exerciseCostMinor": "0",
+    "salvageMinor": "15000",
+    "expansionMultiplierPpm": 1000000,
+    "annualRiskFreeRatePpm": 50000,
+    "annualYieldPpm": 0,
+    "annualVolatilityPpm": 200000,
+    "steps": 64,
+    "action": "abandon",
+    "exercisePolicy": "every_lattice_step",
+    "pricingMeasure": "assumed_spanned_asset_risk_neutral_not_physical_probability"
+  },
+  "proofRequired": false
+}
