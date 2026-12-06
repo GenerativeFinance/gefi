@@ -1,0 +1,113 @@
+[
+  {
+    "actual": {
+      "focus": "pf-preview",
+      "height": 1000,
+      "scrollWidth": 1440,
+      "width": 1440
+    },
+    "cases": [
+      {
+        "value": "101",
+        "invalidated": true,
+        "actual": {
+          "focused": true,
+          "invalid": "true",
+          "value": "101"
+        },
+        "message": "101 basis points is above the 100 basis-point maximum. Use 0 to 100."
+      },
+      {
+        "value": "",
+        "invalidated": true,
+        "actual": {
+          "focused": true,
+          "invalid": "true",
+          "value": ""
+        },
+        "message": "Enter a fee assumption from 0 to 100 basis points."
+      }
+    ],
+    "proposal": "PF-01 · paper rebalance proposal\nAccount\nPF-01 paper portfolio (fixture)\nMode\nPaper · simulated. Live orders are unavailable: no broker or account is connected.\nCurrency\nUSD\nPrice date\nNov 30, 2026 close. Frozen fixture prices, not live quotes.\n1\nProposal\n2\nReview\n3\nSimulated receipt\nIllustrative transaction-fee assumption (basis points)\n\n0 to 100 basis points, applied to each order’s notional. 10 bps = 0.10%.\n\nCash to keep after the rebalance (USD)\n\nInsufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash.\n\nPrice and holdings snapshot\nPF-01 · all six prices at Nov 30, 2026 close\nDemo condition · NVDA price unavailable\nDemo condition · NVDA price loading\nDemo condition · NVDA quote marked stale\nDemo condition · imported BTC position\n\nEvery holding has a frozen fixture price.\n\nPreview whole-share rebalance\nProposal PF01-4C8A0845 · before and after\n\nUSD · Nov 30, 2026 close fixture prices · fee 10 bps · paper proposal, not orders.\n\nPF-01 before and after the proposal, USD\nMeasure\tBefore\tAfter\nCash\t12,750.00\t5,433.99\nHoldings value\t95,454.00\t102,755.90\nTotal fees\t—\t14.11\nPortfolio value\t108,204.00\t108,189.89 (after fees)\nCash weight (implied target 5.00%)\t11.78%\t5.02%\nLargest residual drift\t—\t0.11 pp\n\nReconciles: ending cash 5,433.9945 + holdings 102,755.9000 + fees 14.1055 = 108,204.0000; starting value 108,204.0000; difference 0.0000 USD, checked before display rounding.\n\nPer holding: target change, whole-share change (rounded toward zero) and resulting weight. Drift is resulting weight minus target, in percentage points.\nHolding\tPrice\tShares before\tExact change to target\tWhole-share change\tShares after\tWeight before\tTarget\tWeight after\tResidual drift\tFee\nVTI\t292.80\t90\t+2.387\t+2\t92\t24.35%\t25.00%\t24.90%\t−0.10 pp\t0.59\nMSFT\t430.10\t40\t−2.263\t−2\t38\t15.90%\t15.00%\t15.11%\t+0.11 pp\t0.86\nAAPL\t231.40\t70\t+0.141\t0\t70\t14.97%\t15.00%\t14.97%\t−0.03 pp\t0.00\nNVDA\t141.20\t95\t−18.368\t−18\t77\t12.40%\t10.00%\t10.05%\t+0.05 pp\t2.54\nBND\t73.10\t160\t+136.044\t+136\t296\t10.81%\t20.00%\t20.00%\t0.00 pp\t9.94\nGOOGL\t176.50\t60\t+1.305\t+1\t61\t9.79%\t10.00%\t9.95%\t−0.05 pp\t0.18\nCash\t—\t12,750.00\t—\t—\t5,433.99\t11.78%\t5.00%\t5.02%\t+0.02 pp\t14.11 total\n\nWhy drift remains. Orders are whole shares, so each change is rounded toward zero (AAPL’s +0.141 shares becomes no order). The targets sum to 95%, leaving an implied 5% cash target; rounding leaves cash at 5.02%. Residual drift totals 0.36 pp across all lines.\n\nWhole-share rounding, holding by holding\nReview simulated orders\nKeep unsubmitted rebalance proposal\nLive orders · unavailable\n\nKeeping a proposal stores it in this browser session only (cleared on refresh). Live orders need a connected, authorized broker, which does not exist here.",
+    "table": {
+      "focused": true,
+      "scrollLeft": 0,
+      "scrollWidth": 1123,
+      "width": 1123
+    }
+  },
+  {
+    "actual": {
+      "focus": "pf-preview",
+      "height": 1000,
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    "cases": [
+      {
+        "value": "101",
+        "invalidated": true,
+        "actual": {
+          "focused": true,
+          "invalid": "true",
+          "value": "101"
+        },
+        "message": "101 basis points is above the 100 basis-point maximum. Use 0 to 100."
+      },
+      {
+        "value": "",
+        "invalidated": true,
+        "actual": {
+          "focused": true,
+          "invalid": "true",
+          "value": ""
+        },
+        "message": "Enter a fee assumption from 0 to 100 basis points."
+      }
+    ],
+    "proposal": "PF-01 · paper rebalance proposal\nAccount\nPF-01 paper portfolio (fixture)\nMode\nPaper · simulated. Live orders are unavailable: no broker or account is connected.\nCurrency\nUSD\nPrice date\nNov 30, 2026 close. Frozen fixture prices, not live quotes.\n1\nProposal\n2\nReview\n3\nSimulated receipt\nIllustrative transaction-fee assumption (basis points)\n\n0 to 100 basis points, applied to each order’s notional. 10 bps = 0.10%.\n\nCash to keep after the rebalance (USD)\n\nInsufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash.\n\nPrice and holdings snapshot\nPF-01 · all six prices at Nov 30, 2026 close\nDemo condition · NVDA price unavailable\nDemo condition · NVDA price loading\nDemo condition · NVDA quote marked stale\nDemo condition · imported BTC position\n\nEvery holding has a frozen fixture price.\n\nPreview whole-share rebalance\nProposal PF01-4C8A0845 · before and after\n\nUSD · Nov 30, 2026 close fixture prices · fee 10 bps · paper proposal, not orders.\n\nPF-01 before and after the proposal, USD\nMeasure\tBefore\tAfter\nCash\t12,750.00\t5,433.99\nHoldings value\t95,454.00\t102,755.90\nTotal fees\t—\t14.11\nPortfolio value\t108,204.00\t108,189.89 (after fees)\nCash weight (implied target 5.00%)\t11.78%\t5.02%\nLargest residual drift\t—\t0.11 pp\n\nReconciles: ending cash 5,433.9945 + holdings 102,755.9000 + fees 14.1055 = 108,204.0000; starting value 108,204.0000; difference 0.0000 USD, checked before display rounding.\n\nPer holding: target change, whole-share change (rounded toward zero) and resulting weight. Drift is resulting weight minus target, in percentage points.\nHolding\tPrice\tShares before\tExact change to target\tWhole-share change\tShares after\tWeight before\tTarget\tWeight after\tResidual drift\tFee\nVTI\t292.80\t90\t+2.387\t+2\t92\t24.35%\t25.00%\t24.90%\t−0.10 pp\t0.59\nMSFT\t430.10\t40\t−2.263\t−2\t38\t15.90%\t15.00%\t15.11%\t+0.11 pp\t0.86\nAAPL\t231.40\t70\t+0.141\t0\t70\t14.97%\t15.00%\t14.97%\t−0.03 pp\t0.00\nNVDA\t141.20\t95\t−18.368\t−18\t77\t12.40%\t10.00%\t10.05%\t+0.05 pp\t2.54\nBND\t73.10\t160\t+136.044\t+136\t296\t10.81%\t20.00%\t20.00%\t0.00 pp\t9.94\nGOOGL\t176.50\t60\t+1.305\t+1\t61\t9.79%\t10.00%\t9.95%\t−0.05 pp\t0.18\nCash\t—\t12,750.00\t—\t—\t5,433.99\t11.78%\t5.00%\t5.02%\t+0.02 pp\t14.11 total\n\nWhy drift remains. Orders are whole shares, so each change is rounded toward zero (AAPL’s +0.141 shares becomes no order). The targets sum to 95%, leaving an implied 5% cash target; rounding leaves cash at 5.02%. Residual drift totals 0.36 pp across all lines.\n\nWhole-share rounding, holding by holding\nReview simulated orders\nKeep unsubmitted rebalance proposal\nLive orders · unavailable\n\nKeeping a proposal stores it in this browser session only (cleared on refresh). Live orders need a connected, authorized broker, which does not exist here.",
+    "table": {
+      "focused": true,
+      "scrollLeft": 0.5,
+      "scrollWidth": 1066,
+      "width": 944
+    }
+  },
+  {
+    "actual": {
+      "focus": "pf-preview",
+      "height": 1000,
+      "scrollWidth": 390,
+      "width": 390
+    },
+    "cases": [
+      {
+        "value": "101",
+        "invalidated": true,
+        "actual": {
+          "focused": true,
+          "invalid": "true",
+          "value": "101"
+        },
+        "message": "101 basis points is above the 100 basis-point maximum. Use 0 to 100."
+      },
+      {
+        "value": "",
+        "invalidated": true,
+        "actual": {
+          "focused": true,
+          "invalid": "true",
+          "value": ""
+        },
+        "message": "Enter a fee assumption from 0 to 100 basis points."
+      }
+    ],
+    "proposal": "PF-01 · paper rebalance proposal\nAccount\nPF-01 paper portfolio (fixture)\nMode\nPaper · simulated. Live orders are unavailable: no broker or account is connected.\nCurrency\nUSD\nPrice date\nNov 30, 2026 close. Frozen fixture prices, not live quotes.\n1\nProposal\n2\nReview\n3\nSimulated receipt\nIllustrative transaction-fee assumption (basis points)\n\n0 to 100 basis points, applied to each order’s notional. 10 bps = 0.10%.\n\nCash to keep after the rebalance (USD)\n\nInsufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash.\n\nPrice and holdings snapshot\nPF-01 · all six prices at Nov 30, 2026 close\nDemo condition · NVDA price unavailable\nDemo condition · NVDA price loading\nDemo condition · NVDA quote marked stale\nDemo condition · imported BTC position\n\nEvery holding has a frozen fixture price.\n\nPreview whole-share rebalance\nProposal PF01-4C8A0845 · before and after\n\nUSD · Nov 30, 2026 close fixture prices · fee 10 bps · paper proposal, not orders.\n\nPF-01 before and after the proposal, USD\nMeasure\tBefore\tAfter\nCash\t12,750.00\t5,433.99\nHoldings value\t95,454.00\t102,755.90\nTotal fees\t—\t14.11\nPortfolio value\t108,204.00\t108,189.89 (after fees)\nCash weight (implied target 5.00%)\t11.78%\t5.02%\nLargest residual drift\t—\t0.11 pp\n\nReconciles: ending cash 5,433.9945 + holdings 102,755.9000 + fees 14.1055 = 108,204.0000; starting value 108,204.0000; difference 0.0000 USD, checked before display rounding.\n\nPer holding: target change, whole-share change (rounded toward zero) and resulting weight. Drift is resulting weight minus target, in percentage points.\nHolding\tPrice\tShares before\tExact change to target\tWhole-share change\tShares after\tWeight before\tTarget\tWeight after\tResidual drift\tFee\nVTI\t292.80\t90\t+2.387\t+2\t92\t24.35%\t25.00%\t24.90%\t−0.10 pp\t0.59\nMSFT\t430.10\t40\t−2.263\t−2\t38\t15.90%\t15.00%\t15.11%\t+0.11 pp\t0.86\nAAPL\t231.40\t70\t+0.141\t0\t70\t14.97%\t15.00%\t14.97%\t−0.03 pp\t0.00\nNVDA\t141.20\t95\t−18.368\t−18\t77\t12.40%\t10.00%\t10.05%\t+0.05 pp\t2.54\nBND\t73.10\t160\t+136.044\t+136\t296\t10.81%\t20.00%\t20.00%\t0.00 pp\t9.94\nGOOGL\t176.50\t60\t+1.305\t+1\t61\t9.79%\t10.00%\t9.95%\t−0.05 pp\t0.18\nCash\t—\t12,750.00\t—\t—\t5,433.99\t11.78%\t5.00%\t5.02%\t+0.02 pp\t14.11 total\n\nWhy drift remains. Orders are whole shares, so each change is rounded toward zero (AAPL’s +0.141 shares becomes no order). The targets sum to 95%, leaving an implied 5% cash target; rounding leaves cash at 5.02%. Residual drift totals 0.36 pp across all lines.\n\nWhole-share rounding, holding by holding\nReview simulated orders\nKeep unsubmitted rebalance proposal\nLive orders · unavailable\n\nKeeping a proposal stores it in this browser session only (cleared on refresh). Live orders need a connected, authorized broker, which does not exist here.",
+    "table": {
+      "focused": true,
+      "scrollLeft": 0.5,
+      "scrollWidth": 1066,
+      "width": 322
+    }
+  }
+]

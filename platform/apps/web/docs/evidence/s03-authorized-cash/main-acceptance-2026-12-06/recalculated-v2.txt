@@ -1,0 +1,138 @@
+Reviews
+Authorized cash result
+Authorized cash result review
+
+Open a recorded exact cash run in a project you are authorized for, request an independent review, and download only the approved bytes. The owner API decides access on every request; the browser re-verifies each SHA-256.
+
+An approved review attests the exact recorded result bytes only. It is not a proof, a model evaluation or a deployment promotion. Return to the demo review packet
+
+1 · Authorized project and returned model version
+Authorized project
+Choose a project
+portfolio
+Returned model version
+Choose a version
+model-startup-runway-tracker · v1 · 33333333-3333-4333-8333-333333333333-v1
+model-startup-runway-tracker · vcash-b1b1b1b1-1 · b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v1
+model-startup-runway-tracker · vcash-b1b1b1b1-2 · b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v2
+No model capability is activated for this version
+This project has no activation for this version. Passing evidence alone does not make a model available.
+
+Exact cash available · deterministic_calendar_cash. Recorded project results below retain the version that produced each run.
+
+Recorded project results
+
+Historical results can be reviewed even when new calculations are unavailable. Opening a run checks current access and verifies its original version and currency against the recorded bytes.
+
+Open run 4076c828-b313-434d-bc21-2715fbeb0d87 · Burn plan · Plan · passed
+Open run ec0f5ee8-3bae-4793-bb63-7551a4d16a6e · Burn plan · Plan · passed
+Open run cfc3ecf2-d175-40fb-b786-2ff5c93da32f · Burn plan · Plan · passed
+2 · Result of run 4076c828-b313-434d-bc21-2715fbeb0d87
+
+Burn plan v2 · Plan · USD · manifest f284631ac5a84f1078e44dd1e0451bd8dbcbc93d9b73154140382f52f2be35e8
+
+Result bytes verified against the receipt · SHA-256 7a62a8c928b7aff2be391633065da868b5c9147916323f3df2dcd9ca2448192f
+
+Closing cash · period ending 2026-07-01 (exclusive)
+-2,000.00 USD
+Monthly periods in USD, exact minor units
+Period	Opening	Inflows	Outflows	Closing
+2026-01-01	10,000.00 USD	1,000.00 USD	3,000.00 USD	8,000.00 USD
+2026-02-01	8,000.00 USD	1,000.00 USD	3,000.00 USD	6,000.00 USD
+2026-03-01	6,000.00 USD	1,000.00 USD	3,000.00 USD	4,000.00 USD
+2026-04-01	4,000.00 USD	1,000.00 USD	3,000.00 USD	2,000.00 USD
+2026-05-01	2,000.00 USD	1,000.00 USD	3,000.00 USD	0.00 USD
+2026-06-01	0.00 USD	1,000.00 USD	3,000.00 USD	-2,000.00 USD
+3 · Which input revision produced this result?
+
+Current · calculated at model version 2.
+
+Model snapshot used
+ab6490763546e85be16019a947d9ae76d88c708a3abec76557aa334c7b0b261e
+Input digest
+6e711e77e642d89a87863bf5dd4740da39fbfe9b95d71ca9e15a00085487a7bb
+Which assumption changed?
+
+None · the model's assumptions for this scenario are the ones this run used.
+
+Edit inputs and calculate a new result
+
+Changes are proposed for this model and scenario, independently reviewed, then applied as a new version. The historical result and its approved bytes stay attached to their original version.
+
+Current input snapshot verified · model version 2 · ab6490763546e85be16019a947d9ae76d88c708a3abec76557aa334c7b0b261e
+
+Assumption
+Monthly payments
+Monthly receipts
+
+Enter the monthly amount in USD, using up to 2 decimal places. Other inputs retain the verified run's values, with current recorded bindings applied.
+
+New monthly amount (USD)
+Assumption source
+Propose input change
+Calculate current version 2
+
+The owner checks current access, policy and input binding on every calculation. A model edit does not itself admit its new version for execution.
+
+Change ID
+Open input change
+4 · When did cash first cross the threshold?
+
+Cash first falls below the 4000.00 USD threshold on 2026-04-30, closing at 2000.00 USD, after 4000.00 USD on 2026-03-31. This is in period 4 (2026-04-01 to 2026-05-01, exclusive), which closes at 2000.00 USD.
+
+Deterministic template over the receipt bytes; no model or AI output. Every cited value below was resolved in the bytes this page verified against SHA-256 7a62a8c928b7….
+
+Threshold · matches · /input/thresholdMinor
+400000
+Producer's recorded crossing · matches · /result/thresholdCrossing
+{"status":"observed","date":"2026-04-30","pointIndex":4}
+First point below the threshold · matches · /result/points/4
+{"date":"2026-04-30","kind":"posting","closingMinor":"200000"}
+Last point at or above the threshold · matches · /result/points/3
+{"date":"2026-03-31","closingMinor":"400000"}
+Period containing the shortfall · matches · /result/periods/3
+{"startDate":"2026-04-01","endExclusive":"2026-05-01","closingMinor":"200000"}
+Explains this run's reported series only; it is not a forecast, advice or an assessment of the inputs.
+5 · Before you export: privacy and contents
+
+Each answer says where it comes from: recorded by the owner, checked in this browser against the verified bytes, or unknown.
+
+Which project and run does this apply to? Recorded by the owner
+Project portfolio · run 4076c828-b313-434d-bc21-2715fbeb0d87
+Model version b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v2
+Output SHA-256 7a62a8c928b7aff2be391633065da868b5c9147916323f3df2dcd9ca2448192f
+Run manifest f284631ac5a84f1078e44dd1e0451bd8dbcbc93d9b73154140382f52f2be35e8
+Who can receive the export? Unknown
+Unknown · the owner API does not list who may download the approved bytes.
+This page downloads only after the owner re-reads an approved review and your current access, at the moment you ask.
+No review has been requested, so nothing can be downloaded yet.
+What does the export contain? Checked in this browser
+Exactly the verified result bytes: 3165 bytes, application/json, SHA-256 7a62a8c928b7…
+attemptId: the attempt ID
+engineDigest: a digest of the producer code
+environmentDigest: a digest of the producer environment
+input: the cash inputs used: collectionDelayDays, currency, events, growthPpm, horizonMonths, minorDigits, monthlyPaymentsMinor, monthlyReceiptsMinor, openingCashMinor, startDate, thresholdMinor
+manifestId: the run manifest digest
+result: the calculated result: 6 monthly periods, 7 dated balance points, threshold and zero-cash crossings, static runway
+runId: the run ID
+schemaVersion: the artifact format version
+scope: your organization (tenant) ID and the project ID
+sourceRevision: the producer source revision
+Review decisions and reasons are not part of the result bytes.
+Are there recorded restrictions on input use? Unknown
+Unknown terms · the run records which dataset policy governed its inputs, but no route available to you returns that policy's permitted uses, outputs, retention or training terms.
+Bound to dataset fixture-data, snapshot snapshot-1 (digest 044e6c18f288…), under policy digest 60bff88e40cd…
+Which privacy protections were applied? Recorded by the owner
+Recorded privacy assurance: not run · proof: not run.
+No differential privacy, secure aggregation or zero-knowledge proof is claimed for this result.
+Where was it processed? Unknown
+Unknown · the run records a producer environment digest, not a processing location or region.
+Environment digest d839d1acef70…
+Inspect supporting evidence
+6 · Review and approved export
+
+No review exists for this run. Request one from independent project reviewers.
+
+Reviewer member IDs (comma or space separated)
+Reason for review
+Request review of run 4076c828-b313-434d-bc21-2715fbeb0d87

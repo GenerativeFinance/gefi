@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { sendContactRequest, type ContactResult } from "@/app/(public)/contact/actions";
 import { SiteIcon } from "./icon";
+import { PendingFact } from "./pending-fact";
 
 /**
  * Six honest states: idle, invalid, sending, delivered, failed, unavailable.
@@ -130,7 +131,7 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
         {phase === "unavailable" && (
           <div className="prov wa">
             <SiteIcon name="clock" />
-            <span><b>The contact form isn’t connected yet, so nothing was sent.</b> Your text is still here. Please copy it and contact the GeFi team directly.</span>
+            <span><b>The contact form isn’t connected yet, so nothing was sent.</b> Your text is still here. Keep a copy and try again later. A direct contact address: <PendingFact id="direct-contact" /></span>
           </div>
         )}
       </div>
