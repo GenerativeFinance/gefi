@@ -14,8 +14,11 @@ jobs:
     timeout-minutes: 10
     steps:
       - run: echo ok
+"""
+
+CALLER = BOUNDED + """\
   native:
-    uses: ./.github/workflows/native.yml
+    uses: ./.github/workflows/w1.yml
 """
 
 
@@ -30,7 +33,15 @@ class WorkflowBoundsTests(unittest.TestCase):
         self.assertEqual(workflow_bounds.problems(), [])
 
     def test_bounded_jobs_and_reusable_calls_pass(self):
-        self.assertEqual(self.check(BOUNDED), [])
+        self.assertEqual(self.check(CALLER, BOUNDED), [])
+        unbounded = BOUNDED.replace("    timeout-minutes: 10\n", "")
+        self.assertEqual(self.check(CALLER, unbounded), ["w1.yml: job build has no timeout-minutes"])
+
+    def test_unavailable_reusable_workflows_have_unverifiable_bounds(self):
+        for target in ("./.github/workflows/w1.yml", "owner/repo/.github/workflows/shared.yml@v1"):
+            with self.subTest(target=target):
+                text = CALLER.replace("./.github/workflows/w1.yml", target)
+                self.assertEqual(self.check(text), [f"w0.yml: job native calls a workflow with unverifiable time bounds: {target}"])
 
     def test_missing_timeout_fails_by_job(self):
         text = BOUNDED.replace("    timeout-minutes: 10\n", "")
