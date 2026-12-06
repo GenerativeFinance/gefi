@@ -96,7 +96,7 @@ try {
   await page.waitForURL(/\/data\?dataset=DS-0102%403$/);
   await page.goBack();
   await page.getByRole("link", { name: "Back to MDL-0012 v0.5 in the model registry" }).click();
-  await page.waitForURL(/\/models\?source=demo$/);
+  await page.waitForURL(/\/models\?source=demo&q=MDL-0012$/);
   report.push("return links: dataset DS-0102 v3 and MDL-0012 v0.5 registry");
 
   assert.deepEqual(requests, [], "the readiness view sends no writes");

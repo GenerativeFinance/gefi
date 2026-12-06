@@ -106,7 +106,7 @@ export function FederationReadiness({ selected }: { selected?: string }) {
       </details>
 
       <nav className="row" aria-label="Return to the originating work">
-        <Link className="btn s" href="/models?source=demo">Back to {POLICY.model} in the model registry</Link>
+        <Link className="btn s" href="/models?source=demo&q=MDL-0012">Back to {POLICY.model} in the model registry</Link>
         {selected && <Link className="btn s" href={`/data?dataset=${encodeURIComponent(selected)}`}>Back to dataset {selected.replace("@", " v")}</Link>}
       </nav>
     </section>

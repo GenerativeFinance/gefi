@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { EXAMPLE_CONFIG, EXAMPLE_MEMBERS, EXAMPLE_STATES, exampleConfigErrors, exampleFrame, transitionExample, type ExampleConfig, type ExampleState, type ExampleTransition } from "@/lib/m8/federation-example";
 import styles from "./federation-example.module.css";
 
@@ -15,6 +15,7 @@ export function FederationExample() {
   const [viewing, setViewing] = useState<number | null>(null);
   const setup = useRef<HTMLFormElement>(null);
   const resultHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (result || viewing !== null) resultHeading.current?.focus(); }, [result, viewing]);
   const frame = exampleFrame(state);
   const selectedRecord = viewing === null ? null : records[viewing];
   const displayed = selectedRecord?.source ?? result?.result ?? frame;
@@ -34,7 +35,6 @@ export function FederationExample() {
     const next = transitionExample(frame, reviewed, kind, records.length + 1);
     if (!next) return;
     setRecords([...records, next]); setResult(next); setViewing(null);
-    resultHeading.current?.focus();
   }
   return <section className={`card col ${styles.example}`} aria-labelledby="fed-example-heading">
     <div className="ch"><h2 id="fed-example-heading" className="b">Explore a simulated federation run</h2><span className="chip sim">Interactive teaching example</span></div>
@@ -63,7 +63,7 @@ export function FederationExample() {
       <section className="col" aria-labelledby="fed-example-result">
         <h3 id="fed-example-result" tabIndex={-1} ref={resultHeading} className="b">{displayed.title}</h3>
         <dl className={`${styles.facts} sm`}><dt>Attempt identity</dt><dd className="mono">{displayed.id}</dd><dt>Binding</dt><dd>MDL-0012 v0.5 · C-12 · SIM-AGR-FED-03 v2 · quorum {lockedConfig?.quorum} · 10 rounds</dd><dt>Progress</dt><dd>{displayed.rounds} / 10 last-known story rounds aggregated. This is not a percentage of training, verification or evaluation.</dd><dt>Current readiness</dt><dd>{displayed.ready === null ? "Unknown; continuation withheld" : `${displayed.ready} of 4 available in the story`}</dd><dt>Time · resource use · losses</dt><dd>Unknown · no participant measurements</dd><dt>Resulting model version</dt><dd>Not created; example completion cannot publish a registry artifact</dd></dl>
-        <div className="tw" role="region" tabIndex={0} aria-label="Simulation stages and participant contributions"><table className={`tbl sm ${styles.table}`}>
+        <div className="tw" role="region" tabIndex={0} aria-label="Simulation stages and participant contributions"><table className={`tbl sm ${styles.table} ${styles.stages}`}>
           <caption>Stage status for {displayed.id}; no private records or per-row metrics</caption><thead><tr><th scope="col">Stage</th><th scope="col">Separate status</th></tr></thead><tbody>{displayed.lanes.map(lane => <tr key={lane.name}><th scope="row">{lane.name}</th><td>{lane.status}</td></tr>)}</tbody></table></div>
         <details><summary className="sm b">Contributions and policy coverage for this story</summary><ul className="sm">{EXAMPLE_MEMBERS.map(member => <li key={member.version}>{member.name} · <span className="mono">{member.version}</span> · illustrative dataset version, no data link or grant</li>)}</ul><p className="sm">Each participant would send one model update and an example count for the selected round; queued/offline counts are unknown. The coordinator would receive those updates, not raw ledgers, identifiers or per-row labels. Policy design is not an enforced privacy assurance.</p></details>
         <p role="status" className={styles.copy}>{displayed.consequence}</p><p className={`sm mu ${styles.copy}`}>Next: {displayed.recovery}</p>
@@ -77,7 +77,7 @@ export function FederationExample() {
       </section>
     </>}
     {records.length > 0 && <details><summary className="sm b">Retained source snapshots · {records.length}</summary><p className="xs mu">Stored only in this mounted page. Navigation or reload clears this example history; it is not durable audit evidence.</p><ul className="col sm">{records.map((record, index) => <li key={index} className={styles.record}><button className="btn s" type="button" onClick={() => { setConfig({ ...record.config }); setReviewed({ ...record.config }); setErrors([]); setViewing(index); resultHeading.current?.focus(); }}>Inspect source snapshot {index + 1}: {record.source.id}</button><span> → {record.kind} → {record.result.id} · original {record.source.rounds}/10 rounds · quorum {record.config.quorum}</span></li>)}</ul></details>}
-    <nav className="row" aria-label="Simulation related records"><Link className="btn s" href="/models?source=demo">Inspect the model registry</Link><Link className="btn s" href="/evaluation">Open separately scoped evaluations</Link><Link className="btn s" href="/evidence">Inspect evidence scope</Link></nav>
+    <nav className="row" aria-label="Simulation related records"><Link className="btn s" href="/models?source=demo&q=MDL-0012">Inspect the model registry</Link><Link className="btn s" href="/evaluation">Open separately scoped evaluations</Link><Link className="btn s" href="/evidence">Inspect evidence scope</Link></nav>
     <p className="xs mu">These destinations do not contain a model, evaluation or evidence record for a SIM attempt. A fixed public proof example cannot validate this story.</p>
   </section>;
 }

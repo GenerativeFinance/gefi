@@ -61,7 +61,8 @@ export function transitionExample(source: ExampleFrame, config: ExampleConfig, k
   if (kind === "continue") {
     if (!["dropout", "stalled"].includes(source.state) || source.ready === null || source.ready < config.quorum) return null;
     return { source, config: { ...config }, kind, checkpoint: null,
-      result: { ...exampleFrame("training"), id: source.id, ready: source.ready, title: "Same-attempt continuation preview" } };
+      result: { ...exampleFrame("training"), id: source.id, ready: source.ready, title: "Same-attempt continuation preview",
+        lanes: exampleFrame("training").lanes.map(lane => lane.name === "Local training" ? { ...lane, status: `Round 8: ${source.ready} contributions pending; offline participants excluded` } : lane) } };
   }
   if (kind === "refresh") {
     if (!["disconnected", "stale"].includes(source.state)) return null;

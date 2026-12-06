@@ -45,6 +45,7 @@ test("quorum three permits same-attempt dropout continuation, quorum four refuse
   assert.equal(next.result.id, "SIM-FED-03-DROPOUT");
   assert.equal(next.result.rounds, 7);
   assert.equal(next.result.ready, 3);
+  assert.equal(next.result.lanes[0].status, "Round 8: 3 contributions pending; offline participants excluded");
   assert.equal(next.checkpoint, null);
   assert.equal(transitionExample(source, { ...config, quorum: 4 }, "continue", 1), null);
   assert.equal(transitionExample(exampleFrame("quorum"), config, "continue", 1), null);
