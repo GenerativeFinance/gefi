@@ -1,0 +1,17 @@
+{
+ "setPath": "tests/tm-grounding-blinded-cases.json",
+ "sha256": "f3d0562c641bd63eab5a277179a8117e42ce298cb00237b57ef4935812bd8a5f",
+ "authoredBy": "a separate general-purpose subagent in Session 10, given only tests/tm-grounding-blinded-brief.md; it reported reading no repository file. Same model family as the checker developer, so it is independent of the checker code but not of the developer's model.",
+ "labelsBy": "the same authoring subagent (decision + category + rationale per sentence); not analyst dispositions",
+ "frozenAfterCommit": "859ee98 (candidate tm-explainer-1.2.0 and protocol already committed)",
+ "frozenBeforeRunning": [
+  "tm-explainer-1.1.0",
+  "tm-explainer-1.2.0"
+ ],
+ "authorJudgementCalls": [
+  "withheld transaction stated as fact without its id -> contradiction (BC01 S5, BC05 S5); named withheld id with another citation -> wrong_transaction",
+  "BC11 S9 relies on description text to call a counterparty low risk -> review",
+  "observed value equal to threshold treated as met (BC10 S10)"
+ ],
+ "edits": "none: the file is byte-identical to the author output"
+}

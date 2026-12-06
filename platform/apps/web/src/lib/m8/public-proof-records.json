@@ -56,7 +56,8 @@
       "concurrentSessions": 1,
       "execution": "local operator CLI only; no public unbounded proving endpoint"
     },
-    "wireIntegration": "blocked pending correctly named prover and trusted-context contract; never label FZKML as ezkl or deterministic_stub"
+    "wireIntegration": "implemented through gefi.verifier.v2 with broker-authorized expected context and operator-owned key policy; receipts are numeric_statement_only with applicationBinding:not_proven",
+    "productionApplicationAcceptance": "unavailable; the public numeric relation cannot authorize a private application round"
   },
   "evidence": {
     "schemaVersion": "gefi.contracts.v1",

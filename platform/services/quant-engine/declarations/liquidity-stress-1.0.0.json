@@ -1,0 +1,432 @@
+{
+  "declaration": "model-version-declaration",
+  "issue": 120,
+  "experimentId": "GF-M07",
+  "modelDefinitionId": "model-liquidity-stress-engine",
+  "capability": "deterministic",
+  "producer": {
+    "version": "liquidity-stress-1.0.0",
+    "modelVersionId": "liquidity-stress-1_0_0",
+    "module": "gefi_quant.liquidity_stress",
+    "entry": "gefi_quant.liquidity_stress.liquidity_stress",
+    "path": "services/quant-engine/gefi_quant/liquidity_stress.py",
+    "sha256": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      }
+    ]
+  },
+  "evidence": {
+    "referenceStudy": "liquidity-2026-12-03",
+    "referenceInput": "services/quant-engine/tests/reference_studies/liquidity-2026-12-03-inputs.json",
+    "referenceObservations": "services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json",
+    "registeredExperimentStatus": "not_run",
+    "referenceInputSha256": "b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e",
+    "referenceObservationsSha256": "86f9d947b23ba12e96813f2257fc8e985929193a7ff4339d597173f1d43e6b92"
+  },
+  "units": {
+    "money": "Nonnegative signed-64-bit integer minor units in the single input currency, encoded as strings.",
+    "stress": "Dimensionless exact decimal multipliers and haircut. The contractual coverage ratio uses exact rational strings."
+  },
+  "horizon": "Calendar [asOfDate, horizonEndExclusive), 1–3,660 days. At most 1,000 contractual flows and 100 collateral assets.",
+  "rounding": "Contractual stressed amounts are rounded half to even; effective collateral proceeds are floored to minor units.",
+  "missingValues": "Null monetization date supplies no collateral instruction. Null first obligation means none was observed in the horizon. Coverage is null with zero scheduled free outflows. LCR and NSFR are unavailable.",
+  "validation": "The producer checks currency and unique event/funding identities, date ordering, scenario effective date, stress domains and once-only settlement. Truncation retains pending events and exact paid-flow reconciliation.",
+  "permittedUse": ["Research liquidity ladders and deterministic stress comparison using supplied assumptions."],
+  "limitations": [
+    "No implicit borrowing or reuse of collateral. An unfunded indivisible event stops playback.",
+    "No regulator-approved ratio pack, observed stress backtest or authority to transfer cash."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "scenario": {
+        "type": "object",
+        "required": [
+          "id",
+          "ownerId",
+          "sourceId",
+          "effectiveDate",
+          "inflowMultiplier",
+          "outflowMultiplier",
+          "inflowDelayDays",
+          "collateralHaircut"
+        ],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+          "ownerId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+          "sourceId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+          "effectiveDate": {"type": "string", "format": "date"},
+          "inflowMultiplier": {"type": "string", "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"},
+          "outflowMultiplier": {"type": "string", "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"},
+          "inflowDelayDays": {"type": "integer", "minimum": 0, "maximum": 3660},
+          "collateralHaircut": {"type": "string", "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "type": "object",
+    "required": [
+      "currency",
+      "minorDigits",
+      "asOfDate",
+      "horizonEndExclusive",
+      "openingCashMinor",
+      "openingRestrictedMinor",
+      "flows",
+      "collateral",
+      "scenario",
+      "settlementOrder",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "asOfDate": {"type": "string", "format": "date"},
+      "horizonEndExclusive": {"type": "string", "format": "date"},
+      "openingCashMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+      "openingRestrictedMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+      "flows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "currency",
+            "settlementDate",
+            "kind",
+            "account",
+            "amountMinor",
+            "sourceId",
+            "collateralId"
+          ],
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+            "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+            "settlementDate": {"type": "string", "format": "date"},
+            "kind": {"enum": ["inflow", "outflow", "release_restricted"]},
+            "account": {"enum": ["free", "restricted"]},
+            "amountMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+            "sourceId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+            "collateralId": {"const": null}
+          },
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 1000
+      },
+      "collateral": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "currency",
+            "faceMinor",
+            "pledged",
+            "maturityDate",
+            "monetizationDate",
+            "fundingSourceId"
+          ],
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+            "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+            "faceMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+            "pledged": {"type": "boolean"},
+            "maturityDate": {"type": "string", "format": "date"},
+            "monetizationDate": {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}]},
+            "fundingSourceId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"}
+          },
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 100
+      },
+      "scenario": {"$ref": "#/$defs/scenario"},
+      "settlementOrder": {"enum": ["inflows_before_outflows", "outflows_before_inflows"]},
+      "requestedAssurance": {"enum": ["none", "proof_required"]}
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "ratio": {
+        "type": "object",
+        "required": ["numerator", "denominator"],
+        "properties": {
+          "numerator": {"type": "string", "pattern": "^(?:0|-?[1-9][0-9]*)$"},
+          "denominator": {"type": "string", "pattern": "^[1-9][0-9]*$"}
+        },
+        "additionalProperties": false
+      },
+      "balance": {
+        "type": "object",
+        "required": ["openingMinor", "availableInflowsMinor", "paidOutflowsMinor", "closingMinor"],
+        "properties": {
+          "openingMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "availableInflowsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "paidOutflowsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "closingMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"}
+        },
+        "additionalProperties": false
+      },
+      "scenario": {
+        "type": "object",
+        "required": [
+          "id",
+          "ownerId",
+          "sourceId",
+          "effectiveDate",
+          "inflowMultiplier",
+          "outflowMultiplier",
+          "inflowDelayDays",
+          "collateralHaircut"
+        ],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+          "ownerId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+          "sourceId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+          "effectiveDate": {"type": "string", "format": "date"},
+          "inflowMultiplier": {"type": "string", "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"},
+          "outflowMultiplier": {"type": "string", "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"},
+          "inflowDelayDays": {"type": "integer", "minimum": 0, "maximum": 3660},
+          "collateralHaircut": {"type": "string", "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "scenario",
+          "settlementOrder",
+          "tiePolicy",
+          "defaultPolicy",
+          "roundingPolicy",
+          "daysCovered",
+          "periods",
+          "unprocessedEvents",
+          "collateral",
+          "closingFreeMinor",
+          "closingRestrictedMinor",
+          "regulatory"
+        ],
+        "properties": {
+          "model": {"const": "GF-M07"},
+          "modelVersion": {"const": "liquidity-stress-1.0.0"},
+          "configurationSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const": "caller_declared_not_registry_verified"},
+          "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+          "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+          "scenario": {"$ref": "#/$defs/scenario"},
+          "settlementOrder": {"enum": ["inflows_before_outflows", "outflows_before_inflows"]},
+          "tiePolicy": {"const": "lexicographic_id_within_event_priority"},
+          "defaultPolicy": {"const": "stop_before_unfunded_indivisible_obligation_no_implicit_borrowing"},
+          "roundingPolicy": {"const": "half_even_stressed_contracts_floor_collateral_proceeds"},
+          "daysCovered": {"type": "integer", "minimum": 0, "maximum": 3660},
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "free",
+                "restricted",
+                "settledIds",
+                "scheduledFreeOutflowsMinor",
+                "paidFlowReconciliationResidualMinor",
+                "contractualCoverageRatio"
+              ],
+              "properties": {
+                "date": {"type": "string", "format": "date"},
+                "free": {"$ref": "#/$defs/balance"},
+                "restricted": {"$ref": "#/$defs/balance"},
+                "settledIds": {
+                  "type": "array",
+                  "items": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                  "minItems": 0,
+                  "maxItems": 1100
+                },
+                "scheduledFreeOutflowsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                "paidFlowReconciliationResidualMinor": {"const": "0"},
+                "contractualCoverageRatio": {"anyOf": [{"$ref": "#/$defs/ratio"}, {"type": "null"}]}
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 3660
+          },
+          "unprocessedEvents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["date", "id", "kind", "account", "amountMinor", "sourceId", "sourceKind"],
+              "properties": {
+                "date": {"type": "string", "format": "date"},
+                "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                "kind": {"enum": ["inflow", "outflow", "release_restricted"]},
+                "account": {"enum": ["free", "restricted"]},
+                "amountMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                "sourceId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                "sourceKind": {"enum": ["collateral", "contract"]}
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 1100
+          },
+          "collateral": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "faceMinor",
+                "fundingSourceId",
+                "proceedsMinor",
+                "maturityDate",
+                "cashDate",
+                "state"
+              ],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                "faceMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                "fundingSourceId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                "proceedsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                "maturityDate": {"type": "string", "format": "date"},
+                "cashDate": {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}]},
+                "state": {
+                  "enum": [
+                    "no_monetization_instruction",
+                    "pledged_capacity_unavailable",
+                    "scheduled",
+                    "after_horizon",
+                    "monetized_once"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "closingFreeMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "closingRestrictedMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "regulatory": {
+            "type": "object",
+            "required": ["LCR", "NSFR", "reason"],
+            "properties": {
+              "LCR": {"const": null},
+              "NSFR": {"const": null},
+              "reason": {"const": "approved_jurisdiction_rule_pack_required"}
+            },
+            "additionalProperties": false
+          },
+          "computationStatus": {
+            "anyOf": [{"const": "computed_provisional"}, {"const": "truncated_first_unmet_obligation"}]
+          },
+          "firstUnmetObligation": {
+            "anyOf": [
+              {"const": null},
+              {
+                "type": "object",
+                "required": ["id", "date", "account", "requiredMinor", "availableMinor", "gapMinor", "sourceId"],
+                "properties": {
+                  "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                  "date": {"type": "string", "format": "date"},
+                  "account": {"enum": ["free", "restricted"]},
+                  "requiredMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                  "availableMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                  "gapMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                  "sourceId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"}
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "required": ["computationStatus", "firstUnmetObligation"],
+            "properties": {
+              "computationStatus": {"const": "computed_provisional"},
+              "firstUnmetObligation": {"const": null}
+            }
+          },
+          {
+            "required": ["computationStatus", "firstUnmetObligation"],
+            "properties": {
+              "computationStatus": {"const": "truncated_first_unmet_obligation"},
+              "firstUnmetObligation": {
+                "type": "object",
+                "required": ["id", "date", "account", "requiredMinor", "availableMinor", "gapMinor", "sourceId"],
+                "properties": {
+                  "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                  "date": {"type": "string", "format": "date"},
+                  "account": {"enum": ["free", "restricted"]},
+                  "requiredMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                  "availableMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                  "gapMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                  "sourceId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"}
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {"const": "GF-M07"},
+          "modelVersion": {"const": "liquidity-stress-1.0.0"},
+          "configurationSha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const": "caller_declared_not_registry_verified"},
+          "computationStatus": {"const": "blocked"},
+          "code": {"const": "UNSUPPORTED_CAPABILITY"}
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": ["errorCode", "field"],
+        "properties": {
+          "errorCode": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+          "field": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    ]
+  }
+}

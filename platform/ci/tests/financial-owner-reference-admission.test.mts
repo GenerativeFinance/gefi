@@ -23,6 +23,7 @@ function envelope() {
     scope: "public_synthetic_reference", experiment_status: "not_run", proof_status: "not_run", privacy_status: "not_run",
     protocol: { protocol_digest: plan.protocolDigest, splits: { train: [], validation: [], test: [...plan.population] }, excluded: [] },
     archived_observations_sha256: plan.archivedObservationsSha256,
+    archived_differences_sha256: plan.archivedDifferencesSha256,
     experiment_id: plan.unitBinding?.experimentId,
     ...(plan.comparisonPolicy ? {
       archived_differences_sha256: plan.comparisonPolicy.archivedDifferencesSha256,
@@ -454,4 +455,39 @@ test("binds the Session 07 GF-M54..GF-M60 strategy studies to model identity and
     rejected.observed!.errorCode = code;
   }
   validateOwnerReferenceReport(report, source);
+});
+
+test("admits the supplemental NMD population with exact observations and its separate receipt", () => {
+  const report = envelope();
+  const profiles = validateOwnerReferenceReport(report, source);
+  const original = profiles.find(row => row.profile === "irrbb-2026-12-04")!;
+  const nmd = report.profiles.find(row => row.profile === "irrbb-nmd-stress-2026-12-05")!;
+  assert.equal(original.observations.length, 6);
+  assert.equal(nmd.observations.length, 33);
+  assert.equal(nmd.experiment_status, "not_run");
+  assert.equal(nmd.metrics["exact-numeric-comparisons"].matched, 1164);
+  assert.equal(nmd.metrics["exact-structural-comparisons"].matched, 315);
+
+  const differenceDigest = nmd.archived_differences_sha256;
+  nmd.archived_differences_sha256 = "0".repeat(64);
+  assert.throws(() => validateOwnerReferenceReport(report, source), /difference_receipt_mismatch/);
+  nmd.archived_differences_sha256 = differenceDigest;
+
+  const cases = nmd.observations;
+  nmd.observations = cases.slice(1);
+  assert.throws(() => validateOwnerReferenceReport(report, source), /case_coverage/);
+  nmd.observations = cases;
+
+  const blocked = cases.find(row => row.id === "proof-unavailable")!.observed!;
+  blocked.computationStatus = "computed";
+  assert.throws(() => validateOwnerReferenceReport(report, source), /unitless_outcome_mismatch/);
+  blocked.computationStatus = "blocked";
+
+  const observed = cases.find(row => row.id === "nonparallel-runoff")!.observed!;
+  observed.currency = "EUR";
+  assert.throws(() => validateOwnerReferenceReport(report, source), /numerical_unit_mismatch/);
+  observed.currency = "USD";
+  const results = observed.results as { niiMinor: string }[];
+  results[0].niiMinor = "-226";
+  assert.throws(() => validateOwnerReferenceReport(report, source), /complete_observations_mismatch/);
 });

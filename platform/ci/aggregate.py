@@ -1,4 +1,5 @@
 """Required PR check: fail on failed/skipped jobs, missing reports or zero tests."""
+import hashlib
 import json
 import os
 
@@ -12,12 +13,12 @@ MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
                    "web-fixture-tests", "postgres-financial-replay-consumer", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
-               "python-relative-value-model-tests", "python-project-finance-adapter-tests"},
+               "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-valuation-model-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
                   *(f"financial-{name}" for name in FINANCIAL_LANGUAGES)},
-    "research": {"synthetic-fedavg-seeds"},
+    "research": {"synthetic-fedavg-seeds", "public-contribution-sensitivity"},
 }
 COMMANDS = {
     "typescript": {"typescript-typecheck", "web-lint", "platform-build", "rejected-verifier-transport", "cross-language-wire-contracts"},
@@ -62,6 +63,15 @@ def assess(reports, jobs, revision, source, tier="pr"):
     return checks
 
 
+def contribution_artifact_passed(path, research):
+    try:
+        check = next(item for item in research["checks"] if item["name"] == "public-contribution-sensitivity")
+        raw = path.read_bytes()
+        return len(raw) == check["artifact_bytes"] and hashlib.sha256(raw).hexdigest() == check["artifact_sha256"]
+    except (OSError, KeyError, TypeError, StopIteration):
+        return False
+
+
 def main():
     tier = os.environ.get("CI_VALIDATION_TIER", "pr")
     reports = {}
@@ -75,6 +85,9 @@ def main():
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
     checks = assess(reports, jobs, revision, candidate["source_sha256"], tier)
     checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, tier))
+    if tier == "research":
+        bound = contribution_artifact_passed(RESULTS / "research-contribution.json", reports["research"])
+        checks.append({"name": "research-contribution-evidence", "status": "passed" if bound else "failed", "counts": None})
     checks.append({"name": "aggregate-checkout", "status": "passed" if candidate["revision"] == revision and not candidate["dirty"] else "failed", "counts": None})
     code = write_report("required", checks)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

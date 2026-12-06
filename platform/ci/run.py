@@ -279,6 +279,10 @@ def python_tests():
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
         # GF-M42..M45 follow-on adapters over the merged project-finance producers.
         ("python-project-finance-adapter-tests", ROOT / "services/quant-engine/tests", "test_m4[2-5]_*.py", (ROOT / "services/quant-engine",)),
+        # GF-M19 liquidation and GF-M20 real options: version declarations held to their producers, reconciliation and
+        # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
+        # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.
+        ("python-valuation-model-tests", ROOT / "services/quant-engine/declaration-tests", "test_m[12][90]_*_declaration.py", (ROOT / "services/quant-engine",)),
     )
     checks = []
     for name, folder, pattern, *extra in groups:
@@ -357,6 +361,40 @@ def release():
     return write_report("release", checks)
 
 
+def contribution_research():
+    study = ROOT / "services/fl-coordinator/contribution-evaluation/experiment.py"
+    expected = {"baseline", "manipulated_count", "duplicate_content_new_identity", "sybil_split_same_total_count", "cohort_without_c"}
+    identity_fields = {}
+    with tempfile.TemporaryDirectory(prefix="gefi-contribution-research-") as temporary:
+        output = Path(temporary) / "contribution.json"
+        code, _ = execute([sys.executable, str(study), "--bootstrap", "80", "--out", str(output)], timeout=120)
+        try:
+            raw = output.read_bytes()
+            report = json.loads(raw)
+            scenarios = report["scenarios"]
+            access = report["access_cost"]
+            observations = report["observations"]
+            revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+            complete = (report["source_revision"] == revision and report["snapshot_id"] == "public-synthetic-v1"
+                        and set(scenarios) == expected and access["private_data_read"] is False
+                        and access["actual_holdout_reads"] == len(expected) and access["holdout_scenarios_predeclared"] is True
+                        and access["bootstrap_index_vectors_per_game"] == 80)
+            value = counts(0, 0)
+            if complete:
+                # Use the owner's contribution-sensitivity v2 efficiency and count-independence criteria.
+                passed = sum(0 <= scenario["efficiency_residual"] <= 1e-10
+                             and (name != "manipulated_count" or observations["count_manipulation_score_delta"] == 0)
+                             for name, scenario in scenarios.items())
+                value = counts(len(scenarios), passed, len(scenarios) - passed)
+                RESULTS.mkdir(exist_ok=True)
+                (RESULTS / "research-contribution.json").write_bytes(raw)
+                identity_fields = {"artifact_sha256": hashlib.sha256(raw).hexdigest(), "artifact_bytes": len(raw)}
+        except (OSError, ValueError, KeyError, TypeError):
+            value = counts(0, 0)
+    return {"name": "public-contribution-sensitivity", "status": test_status(code, value), "exit_code": code, "counts": value, **identity_fields,
+            "scope": "fixed predictors on public synthetic data; proof, privacy and payout were not executed"}
+
+
 def research():
     sys.path.insert(0, str(ROOT / "services/fl-coordinator"))
     from coordinator import run_round
@@ -369,7 +407,8 @@ def research():
     # Only synthetic aggregate metrics; never publish updates, datasets or witnesses.
     return write_report("research", [{"name": "synthetic-fedavg-seeds", "status": test_status(0, value), "counts": value,
                                      "accuracy_range": [min(r["accuracy"] for r in results), max(r["accuracy"] for r in results)],
-                                     "scope": "synthetic prototype only; no privacy or proof acceptance claim"}])
+                                     "scope": "synthetic prototype only; no privacy or proof acceptance claim"},
+                                    contribution_research()])
 
 
 def financial_report(path, revision):

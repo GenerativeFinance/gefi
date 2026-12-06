@@ -1,6 +1,7 @@
 import {readFile} from 'node:fs/promises';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
-import { randomUUID, createHash } from 'node:crypto';
+import { randomUUID, createHash, generateKeyPairSync, sign } from 'node:crypto';
+import { signingBytes } from '../../../apps/api/src/contributions';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -24,17 +25,21 @@ class BackendFixture implements AcceptanceDriver {
     unknown = false;
     epoch = 1;
     revokeAfterPublish = false;
-    context(input: Record<string, unknown>) { return { approved: false, policyId: `simulation-${this.epoch}`, backend: 'simulation', keyId: `simulation-key-${this.epoch}`, expectedStatementHash: sha(String(input.aggregateCommitment)), accountantVersion: String(input.accountantVersion), privacyMode: 'simulation' as const }; }
+    /** Verifier response substitution: replace fields, or 'missing' for an empty response. */
+    verifyPatch: Record<string, unknown> | 'missing' | null = null;
+    /** An operator-approved (non-simulation) context, for non-demo coordinators. */
+    approved = false;
+    context(input: Record<string, unknown>) { return { approved: this.approved, policyId: `simulation-${this.epoch}`, backend: 'simulation', keyId: `simulation-key-${this.epoch}`, expectedStatementHash: sha(String(input.aggregateCommitment)), accountantVersion: String(input.accountantVersion), privacyMode: this.approved ? 'approved' as const : 'simulation' as const }; }
     async perform(kind: EffectKind, input: Record<string, unknown>, key: string) {
         this.calls.set(key, (this.calls.get(key) ?? 0) + 1);
         let output: Record<string, unknown>;
         if (kind === 'prepare') {
             const bytes = Buffer.from(`simulation fixture ${input.contextHash}`);
             this.proofs.set(key, bytes);
-            output = { ok: true, contextHash: input.contextHash, proofUri: `r2://fixture/${input.roundId}/proof`, artifactDigest: sha(bytes.toString()), simulated: true };
+            output = { ok: true, contextHash: input.contextHash, proofUri: `r2://fixture/${input.roundId}/proof`, artifactDigest: sha(bytes.toString()), simulated: !this.approved };
         }
         else if (kind === 'verify')
-            output = { verified: this.valid, contextHash: this.wrongContext ? 'f'.repeat(64) : input.contextHash, statementHash: (input.context as Record<string, unknown>).expectedStatementHash, keyId: (input.context as Record<string, unknown>).keyId, prover: 'deterministic_stub', proofUri: input.proofUri, detail: 'explicit_simulation_fixture' };
+            output = this.verifyPatch === 'missing' ? {} : { verified: this.valid, contextHash: this.wrongContext ? 'f'.repeat(64) : input.contextHash, statementHash: (input.context as Record<string, unknown>).expectedStatementHash, keyId: (input.context as Record<string, unknown>).keyId, prover: 'deterministic_stub', proofUri: input.proofUri, detail: 'explicit_simulation_fixture', ...(this.verifyPatch ?? {}) };
         else if (kind === 'evaluate')
             output = { passed: this.evaluation, contextHash: input.contextHash, evidenceDigest: sha(`evaluation ${input.contextHash}`) };
         else
@@ -59,6 +64,33 @@ async function seedRound() {
         await post(`/federation/rounds/${round.id}/updates`, { participantId: participant, updateCommitment: `commit-${i}-${'b'.repeat(64)}`, datasetSnapshotCommitment: 'c'.repeat(64), signature: 'simulation', dpApplied: true });
     }
     return { modelId: model.id, roundId: round.id };
+}
+/** A non-simulation round: enrolled Ed25519 participants, a roster frozen at creation and three signed contributions. */
+async function seedSignedRound(subject: string) {
+    const security = { mode: 'authenticated' as const, audience: 'canonical:test', verifyIdentity: async () => ({ active: true, credential_type: 'user',
+        claims: { iss: 'https://github.com', sub: subject, aud: 'canonical:test', iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }) };
+    const app = createApp(repo, org, security);
+    const post = async (path: string, body: unknown, authorization = 'Bearer gho_operator') => app.request('/v1' + path, { method: 'POST',
+        headers: { 'content-type': 'application/json', authorization, 'Idempotency-Key': randomUUID() }, body: JSON.stringify(body) });
+    const created = await post('/models', { organizationId: org, name: 'Signed acceptance fixture' }); expect(created.status).toBe(201);
+    const modelId = (await created.json()).id;
+    const enrolled = [];
+    for (let i = 0; i < 3; i++) {
+        const key = generateKeyPairSync('ed25519'), id = randomUUID(), publicKey = key.publicKey.export({ format: 'pem', type: 'spki' }).toString();
+        await admin `insert into participants(id,organization_id,display_name,public_key) values(${id},${org},'Signed fixture',${publicKey})`;
+        enrolled.push({ id, privateKey: key.privateKey });
+    }
+    const opened = await post('/federation/rounds', { modelId, modelVersionHash: 'a'.repeat(64), approvedParticipantIds: enrolled.map(p => p.id), epsilonPerRound: 0.5 });
+    expect(opened.status).toBe(201);
+    const round = await opened.json();
+    for (const [i, participant] of enrolled.entries()) {
+        const body = { organizationId: org, modelId, roundId: round.id, policyHash: round.policyHash, participantId: participant.id, modelVersionHash: 'a'.repeat(64),
+            updateCommitment: `${i}`.repeat(64), datasetSnapshotCommitment: 'c'.repeat(64), contributionDigest: 'd'.repeat(64), maskedUpdateUri: `r2://fixture/${participant.id}`,
+            dpApplied: true as const, signedAt: new Date(Date.now() - 1000).toISOString(), expiresAt: new Date(Date.now() + 120000).toISOString() };
+        const submitted = await post(`/federation/rounds/${round.id}/updates`, { ...body, signature: sign(null, signingBytes(body), participant.privateKey).toString('base64') }, `Participant ${participant.id}`);
+        expect(submitted.status).toBe(201);
+    }
+    return { modelId, roundId: round.id as string };
 }
 const coordinator = (driver: BackendFixture, options: AcceptanceOptions = {}) => acceptanceCoordinator(repo, org, true, null, { driver, ...options });
 describe.skipIf(!url || !!restore)('durable round acceptance and exposure', () => {
@@ -95,6 +127,39 @@ describe.skipIf(!url || !!restore)('durable round acceptance and exposure', () =
             expect((await admin `select id from exposure_events where round_id=${roundId}`).length).toBe(1);
             expect((await admin `select id from proof_artifacts where round_id=${roundId}`).length).toBe(0);
             expect((await admin `select id from round_events where round_id=${roundId} and kind='evidence.quarantined'`).length).toBe(1);
+        }
+    });
+    it('rejects missing, unsupported and incorrectly contextualized verification evidence, retaining prior possible exposure', async () => {
+        const cases: Array<[string, BackendFixture['verifyPatch'], boolean]> = [
+            ['missing verifier response', 'missing', true],
+            ['statement of another computation', { statementHash: 'e'.repeat(64) }, true],
+            ['another verification key', { keyId: 'substituted-key' }, true],
+            ['substituted proof artifact', { proofUri: 'r2://fixture/substituted/proof' }, true],
+            ['unknown prover', { prover: 'unknown_backend' }, true],
+            // Outside explicit simulation, a deterministic stub "pass" is unsupported evidence.
+            ['deterministic stub in an approved context', null, false],
+        ];
+        // Non-demo acceptance requires a current operator membership; seed one developer for that case.
+        const operator = { userId: randomUUID(), organizationId: org, subject: `github|${7000 + Math.floor(Math.random() * 1000)}`, email: 'operator@example.test', role: 'developer' };
+        await admin `insert into users(id,email,display_name,identity_subject) values(${operator.userId},${operator.email},'Operator',${operator.subject})`;
+        await admin `insert into memberships(organization_id,user_id,role) values(${org},${operator.userId},'developer')`;
+        for (const [label, patch, demo] of cases) {
+            const { roundId, modelId } = demo ? await seedRound() : await seedSignedRound(operator.subject), driver = new BackendFixture();
+            driver.verifyPatch = patch;
+            driver.approved = !demo;
+            const result = await acceptanceCoordinator(repo, org, demo, demo ? null : operator, { driver }).accept(roundId, `reject-${label.replace(/\W+/g, '-')}`);
+            expect(result.status, label).toBe(422);
+            expect(result.body.stage, label).toBe('failed');
+            expect(result.body.error, label).toBe('verification_rejected');
+            expect(result.body.reviewRequired, label).toBe(true);
+            expect((await admin `select epsilon_spent from privacy_budgets where model_id=${modelId}`)[0].epsilon_spent, label).toBe(0.5);
+            expect((await admin `select id from exposure_events where round_id=${roundId}`).length, label).toBe(1);
+            expect((await admin `select id from proof_artifacts where round_id=${roundId}`).length, label).toBe(0);
+            expect((await admin `select status from training_rounds where id=${roundId}`)[0].status, label).not.toBe('completed');
+            // A retry returns the same failed operation; it neither accepts nor charges again.
+            const retry = await acceptanceCoordinator(repo, org, demo, demo ? null : operator, { driver }).accept(roundId, `reject-${label.replace(/\W+/g, '-')}`);
+            expect(retry.body.stage, label).toBe('failed');
+            expect((await admin `select id from exposure_events where round_id=${roundId}`).length, label).toBe(1);
         }
     });
     for (const point of ['after_intent_commit', 'after_prepare_external', 'after_verify_external', 'after_evaluate_external', 'after_exposure_commit', 'after_publish_external', 'before_accept_commit'])

@@ -48,6 +48,17 @@ describe("gefi-api", () => {
     expect(calcRes.status).toBe(201);
     const calc = await calcRes.json();
     expect(calc.metrics.runway_months).toBe(20);
+    expect(calc.runway).toMatchObject({
+      staticEstimate: { status: "finite", months: 20 },
+      zeroCashCrossing: { status: "reached", period: 20 },
+    });
+    const stored = await app.request(`/v1/calculations/${calc.calculationId}`);
+    expect(stored.status).toBe(200);
+    expect(await stored.json()).toMatchObject({ runway: calc.runway, metrics: calc.metrics });
+    delete store.calculations[0].runway;
+    const historical = await (await app.request(`/v1/calculations/${calc.calculationId}`)).json();
+    expect(historical.runway).toBeUndefined();
+    expect(historical.metrics).toEqual(calc.metrics);
   });
 
   it("refuses a demo calculation with a missing required input instead of substituting a sample value", async () => {

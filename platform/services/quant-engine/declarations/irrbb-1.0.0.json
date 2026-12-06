@@ -1,0 +1,666 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-irrbb-alm-modeler",
+  "experimentId": "GF-M82",
+  "issue": 194,
+  "producer": {
+    "version": "irrbb-1.0.0",
+    "modelVersionId": "irrbb-1_0_0",
+    "module": "gefi_quant.irrbb",
+    "entry": "gefi_quant.irrbb.irrbb",
+    "path": "services/quant-engine/gefi_quant/irrbb.py",
+    "sha256": "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "primary": {
+      "profile": "irrbb-2026-12-04",
+      "cases": 6,
+      "executions": 12,
+      "experimentStatus": "passed",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M82.json",
+        "sha256": "3fd9b195f5629a7329b71347562e880517159590e55a197d6d0484d7b7f33741"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/irrbb-2026-12-04-inputs.json",
+        "sha256": "81adacb2af098ab53451431c104405ae08e6692865a94cf97662b815e3a66c9a"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/irrbb-2026-12-04-observed.json",
+        "sha256": "73539b833f3dade5dcc254126d154802493b00af5aa3c15dcdaf7c60ee9507b2"
+      }
+    },
+    "supplemental": {
+      "profile": "irrbb-nmd-stress-2026-12-05",
+      "cases": 33,
+      "referenceStatus": "passed",
+      "experimentStatus": "not_run",
+      "numericComparisons": 1164,
+      "structuralComparisons": 315,
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/irrbb-nmd-stress-2026-12-05-inputs.json",
+        "sha256": "b1b64a62fb50711121b5130ac2da7790de834f7dedcc7cf21014f5e17fe7236c"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/irrbb-nmd-stress-2026-12-05-observed.json",
+        "sha256": "0393ea302abff2ad89e89f2879993b922e267928ce67213c62ad212dda0d0c75"
+      },
+      "differences": {
+        "path": "services/quant-engine/tests/reference_studies/irrbb-nmd-stress-2026-12-05-differences.json",
+        "sha256": "89e4aea14309b80f1598d39a810d9c04d887c1191adb9dce50692d6946e3d0fd"
+      }
+    }
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "Canonical signed minor-unit strings in one supplied currency. Minor digits describe display precision and no FX is performed.",
+    "rates": "Annual nominal zero and coupon rates and spreads in ppm; shocks in basis points. The curve uses periodic compounding.",
+    "exact": "EVE, NII and per-instrument components retain exact rational minor units as numerator and denominator strings."
+  },
+  "horizon": "A supplied periodic grid of 1–120 tenors at 1, 2, 4 or 12 periods per year. EVE uses full instrument runoff. The separate NII horizon is within the same grid.",
+  "rounding": "Half-even on posted money after aggregating exact fractions, including computing shock differences before posting.",
+  "missingValues": "Null means no optional discount-rate floor, an inapplicable instrument term, or the final unbounded gap bucket. The supervisory outlier test is explicitly not evaluated.",
+  "permittedUse": [
+    "Compare deterministic interest-rate risk sensitivities for supplied balance sheet, curves, shocks and deposit assumptions."
+  ],
+  "limitations": [
+    "Behavioural deposit profiles and pass-through are supplied and are not estimated.",
+    "EVE remains runoff-only. NII uses the declared runoff or constant-balance-sheet scenario. Deposit pass-through uses the first raw shock tenor independently of the discount-curve floor.",
+    "The producer enforces curve-relative lengths, sorted gap edges, per-instrument terms, exact amount bounds and profile feasibility. The declaration covers the supported typed domain.",
+    "No supervisory evaluation, market validation or regulatory compliance conclusion is supplied. Registry provenance and authorized scope are external to the producer."
+  ],
+  "proof": "unsupported_complete_workload",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "rate": {"type": "integer", "minimum": -50000, "maximum": 500000},
+      "period": {"type": "integer", "minimum": 1, "maximum": 120},
+      "decimal": {
+        "type": "string",
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+      },
+      "nmd": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ratePpm",
+          "passThroughBeta",
+          "runOffProfile"
+        ],
+        "properties": {
+          "ratePpm": {"type": "integer", "minimum": 0, "maximum": 500000},
+          "passThroughBeta": {"$ref": "#/$defs/decimal"},
+          "runOffProfile": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/decimal"},
+            "minItems": 1,
+            "maxItems": 120
+          }
+        }
+      },
+      "shock": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "bps"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id",
+            "not": {"const": "base"}
+          },
+          "kind": {
+            "enum": [
+              "parallel",
+              "tenor"
+            ]
+          },
+          "bps": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": -1000,
+                "maximum": 1000
+              },
+              {
+                "type": "array",
+                "items": {"type": "integer", "minimum": -1000, "maximum": 1000},
+                "minItems": 1,
+                "maxItems": 120
+              }
+            ]
+          }
+        },
+        "if": {
+          "properties": {
+            "kind": {"const": "parallel"}
+          }
+        },
+        "then": {
+          "properties": {
+            "bps": {"type": "integer", "minimum": -1000, "maximum": 1000}
+          }
+        },
+        "else": {
+          "properties": {
+            "bps": {
+              "type": "array",
+              "items": {"type": "integer", "minimum": -1000, "maximum": 1000},
+              "minItems": 1,
+              "maxItems": 120
+            }
+          }
+        }
+      },
+      "instrument": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "side",
+          "kind",
+          "notionalMinor",
+          "maturityPeriods",
+          "amortisation",
+          "couponPpm",
+          "spreadPpm",
+          "replacementSpreadPpm",
+          "nmd"
+        ],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "side": {
+            "enum": [
+              "asset",
+              "liability"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "fixed",
+              "floating",
+              "nmd"
+            ]
+          },
+          "notionalMinor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "maturityPeriods": {"$ref": "#/$defs/period"},
+          "amortisation": {
+            "enum": [
+              null,
+              "bullet",
+              "linear"
+            ]
+          },
+          "couponPpm": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spreadPpm": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replacementSpreadPpm": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/rate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nmd": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/nmd"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {"const": "nmd"}
+              }
+            },
+            "then": {
+              "properties": {
+                "amortisation": {"const": null},
+                "couponPpm": {"const": null},
+                "spreadPpm": {"const": null},
+                "replacementSpreadPpm": {"const": null},
+                "nmd": {"$ref": "#/$defs/nmd"}
+              }
+            },
+            "else": {
+              "properties": {
+                "amortisation": {
+                  "enum": [
+                    "bullet",
+                    "linear"
+                  ]
+                },
+                "couponPpm": {"$ref": "#/$defs/rate"},
+                "nmd": {"const": null}
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {"const": "fixed"}
+              }
+            },
+            "then": {
+              "properties": {
+                "spreadPpm": {"const": null}
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {"const": "floating"}
+              }
+            },
+            "then": {
+              "properties": {
+                "spreadPpm": {"$ref": "#/$defs/rate"},
+                "replacementSpreadPpm": {"const": null}
+              }
+            }
+          }
+        ]
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "requestedAssurance",
+      "currency",
+      "minorDigits",
+      "periodsPerYear",
+      "niiHorizonPeriods",
+      "balanceSheetTreatment",
+      "baseCurvePpm",
+      "floorPpm",
+      "shocks",
+      "gapBucketsPeriods",
+      "instruments"
+    ],
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "currency": {"$ref": "#/$defs/currency"},
+      "minorDigits": {"$ref": "#/$defs/minorDigits"},
+      "periodsPerYear": {
+        "enum": [
+          1,
+          2,
+          4,
+          12
+        ]
+      },
+      "niiHorizonPeriods": {"$ref": "#/$defs/period"},
+      "balanceSheetTreatment": {
+        "enum": [
+          "run_off",
+          "constant_balance_sheet"
+        ]
+      },
+      "baseCurvePpm": {
+        "type": "array",
+        "items": {"$ref": "#/$defs/rate"},
+        "minItems": 1,
+        "maxItems": 120
+      },
+      "floorPpm": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/rate"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "shocks": {
+        "type": "array",
+        "items": {"$ref": "#/$defs/shock"},
+        "minItems": 0,
+        "maxItems": 16
+      },
+      "gapBucketsPeriods": {
+        "type": "array",
+        "items": {"$ref": "#/$defs/period"},
+        "minItems": 1,
+        "maxItems": 32,
+        "uniqueItems": true
+      },
+      "instruments": {
+        "type": "array",
+        "items": {"$ref": "#/$defs/instrument"},
+        "minItems": 1,
+        "maxItems": 500
+      }
+    },
+    "if": {
+      "properties": {
+        "balanceSheetTreatment": {"const": "constant_balance_sheet"}
+      }
+    },
+    "then": {
+      "properties": {
+        "instruments": {
+          "items": {
+            "if": {
+              "properties": {
+                "kind": {"const": "fixed"}
+              }
+            },
+            "then": {
+              "properties": {
+                "replacementSpreadPpm": {"$ref": "#/$defs/rate"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "period": {"type": "integer", "minimum": 1, "maximum": 120},
+      "money": {
+        "type": "string",
+        "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {"type": "string", "pattern": "^(0|-?[1-9][0-9]*)$"},
+          "denominator": {"type": "string", "pattern": "^[1-9][0-9]*$"}
+        }
+      },
+      "instrumentResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "presentValue",
+          "horizonInterest"
+        ],
+        "properties": {
+          "id": {"$ref": "#/$defs/id"},
+          "presentValue": {"$ref": "#/$defs/ratio"},
+          "horizonInterest": {"$ref": "#/$defs/ratio"}
+        }
+      },
+      "shockResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shockId",
+          "shockedCurvePpm",
+          "eveMinor",
+          "deltaEveMinor",
+          "niiMinor",
+          "deltaNiiMinor",
+          "eve",
+          "nii",
+          "instruments",
+          "principalReconciliationResidualMinor"
+        ],
+        "properties": {
+          "shockId": {"$ref": "#/$defs/id"},
+          "shockedCurvePpm": {
+            "type": "array",
+            "items": {"type": "integer", "minimum": -150000, "maximum": 600000},
+            "minItems": 1,
+            "maxItems": 120
+          },
+          "eveMinor": {"$ref": "#/$defs/money"},
+          "deltaEveMinor": {"$ref": "#/$defs/money"},
+          "niiMinor": {"$ref": "#/$defs/money"},
+          "deltaNiiMinor": {"$ref": "#/$defs/money"},
+          "eve": {"$ref": "#/$defs/ratio"},
+          "nii": {"$ref": "#/$defs/ratio"},
+          "instruments": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/instrumentResult"},
+            "minItems": 1,
+            "maxItems": 500
+          },
+          "principalReconciliationResidualMinor": {"const": "0"}
+        }
+      },
+      "sensitivity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shockId",
+          "deltaEveBehaviouralMinor",
+          "deltaEveContractualMinor",
+          "deltaNiiBehaviouralMinor",
+          "deltaNiiContractualMinor"
+        ],
+        "properties": {
+          "shockId": {"$ref": "#/$defs/id"},
+          "deltaEveBehaviouralMinor": {"$ref": "#/$defs/money"},
+          "deltaEveContractualMinor": {"$ref": "#/$defs/money"},
+          "deltaNiiBehaviouralMinor": {"$ref": "#/$defs/money"},
+          "deltaNiiContractualMinor": {"$ref": "#/$defs/money"}
+        }
+      },
+      "gap": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "upToPeriod",
+          "assetsMinor",
+          "liabilitiesMinor",
+          "gapMinor",
+          "cumulativeGapMinor"
+        ],
+        "properties": {
+          "upToPeriod": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/period"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assetsMinor": {"$ref": "#/$defs/money"},
+          "liabilitiesMinor": {"$ref": "#/$defs/money"},
+          "gapMinor": {"$ref": "#/$defs/money"},
+          "cumulativeGapMinor": {"$ref": "#/$defs/money"}
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {"const": "GF-M82"},
+          "modelVersion": {"const": "irrbb-1.0.0"},
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const": "caller_declared_not_registry_verified"},
+          "computationStatus": {"const": "blocked"},
+          "code": {"const": "UNSUPPORTED_CAPABILITY"}
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "currency",
+          "minorDigits",
+          "measures",
+          "balanceSheetTreatment",
+          "nmdTreatment",
+          "results",
+          "behaviouralSensitivity",
+          "repricingGap",
+          "supervisoryOutlierTest",
+          "behaviouralAssumptions"
+        ],
+        "properties": {
+          "model": {"const": "GF-M82"},
+          "modelVersion": {"const": "irrbb-1.0.0"},
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const": "caller_declared_not_registry_verified"},
+          "computationStatus": {"const": "computed"},
+          "currency": {"$ref": "#/$defs/currency"},
+          "minorDigits": {"$ref": "#/$defs/minorDigits"},
+          "measures": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "eve",
+              "nii"
+            ],
+            "properties": {
+              "eve": {"const": "discounted_run_off_cash_flows_assets_minus_liabilities"},
+              "nii": {
+                "type": "string",
+                "pattern": "^interest_over_[1-9][0-9]{0,2}_periods_(run_off|constant_balance_sheet)$"
+              }
+            }
+          },
+          "balanceSheetTreatment": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "eve",
+              "nii"
+            ],
+            "properties": {
+              "eve": {"const": "run_off"},
+              "nii": {
+                "enum": [
+                  "run_off",
+                  "constant_balance_sheet"
+                ]
+              }
+            }
+          },
+          "nmdTreatment": {"const": "behavioural_profile_with_beta"},
+          "results": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/shockResult"},
+            "minItems": 1,
+            "maxItems": 17
+          },
+          "behaviouralSensitivity": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/sensitivity"},
+            "minItems": 1,
+            "maxItems": 17
+          },
+          "repricingGap": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/gap"},
+            "minItems": 2,
+            "maxItems": 33
+          },
+          "supervisoryOutlierTest": {"const": "not_evaluated"},
+          "behaviouralAssumptions": {"const": "supplied_not_estimated"}
+        }
+      }
+    ]
+  }
+}

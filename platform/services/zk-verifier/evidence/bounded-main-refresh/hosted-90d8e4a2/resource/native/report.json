@@ -1,0 +1,2212 @@
+{
+  "actualProofSha256": "64030bd9e9c552e87c77ceb59309bee75e06257178f32e307c19b3565115e684",
+  "applicationBinding": "not_proven",
+  "cases": [
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "missing_worker_fails_required_startup",
+      "observation": {
+        "fallback": false,
+        "unavailable": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "production_build_genuine_positive",
+      "observation": {
+        "activeProcesses": 1,
+        "addressSpaceScope": "per-process virtual memory",
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuScope": "cumulative resident worker lifetime, including setup",
+        "fileDescriptors": 32,
+        "limits": {
+          "address_space_bytes": 536870912,
+          "job_wall_ms": 10000,
+          "lifetime_cpu_seconds": 10,
+          "setup_wall_ms": 10000
+        },
+        "parentDeathSignal": "SIGKILL",
+        "privatePacketTransport": false,
+        "processGroupCleanup": true,
+        "profile": "linux-rlimit-resident-native-v1",
+        "queuedJobs": 0,
+        "rayonThreads": 1,
+        "sandbox": false,
+        "subreaper": true,
+        "supported": true,
+        "workerBinarySha256": "070520aaeb5677c7444cd8354ac59c87bd2420cc3a5e337c8239117a24e6bac2"
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "production_build_rejects_conformance_operations",
+      "observation": {
+        "cancellation": null,
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": 74,
+          "maximumResidentSetBytes": 15208448,
+          "pid": 8939,
+          "reaped": true,
+          "signal": null,
+          "systemCpuSeconds": 0.003962,
+          "userCpuSeconds": 0.130776
+        },
+        "jobId": 3,
+        "key": {
+          "keyContextId": "fzknum_context_8567b8d21186c7739b4921447a45aff6",
+          "provingParametersDigest": "d19bef0c2bc7398d4d8f1f0aa881a83ff11107e8570310b54ff8f584cadecd6e",
+          "verifyingKeyDigest": "3250618e971b6101bb337512e6ddf1ae2bb9b454f395fd5c83229336e7d2e2c1"
+        },
+        "lastEvent": null,
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 3,
+        "pid": 8939,
+        "processObservation": {
+          "Threads": 1
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.000750446
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "production_build_genuine_recovery",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_82f172ebeceea001a23c845f03e3c178",
+          "provingParametersDigest": "2f2743e2592af83512e01eeda697b4ca4a825b40cef72f092ebd7eb202fa5c16",
+          "verifyingKeyDigest": "f8c642a10b9fead3408c473dfdcd9eecba3b0254d61a73a625676071780ca65b"
+        },
+        "freshProofSha256": "7d7be717484c7892c599ebf46d1dce5f83e7a42ba1619f997b2069ae28397969",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_native_positive_under_enforced_limits",
+      "observation": {
+        "descriptor": {
+          "activeProcesses": 1,
+          "addressSpaceScope": "per-process virtual memory",
+          "coreBytes": 0,
+          "cpuHardSeconds": 11,
+          "cpuScope": "cumulative resident worker lifetime, including setup",
+          "fileDescriptors": 32,
+          "limits": {
+            "address_space_bytes": 536870912,
+            "job_wall_ms": 10000,
+            "lifetime_cpu_seconds": 10,
+            "setup_wall_ms": 10000
+          },
+          "parentDeathSignal": "SIGKILL",
+          "privatePacketTransport": false,
+          "processGroupCleanup": true,
+          "profile": "linux-rlimit-resident-native-v1",
+          "queuedJobs": 0,
+          "rayonThreads": 1,
+          "sandbox": false,
+          "subreaper": true,
+          "supported": true,
+          "workerBinarySha256": "a66bb7498aa740eb8877bb8befc838ce6057cc47da37ecf65a7e7b7e0e69315e"
+        },
+        "key": {
+          "keyContextId": "fzknum_context_85c4980f0dbf3697baa12b029cb85e24",
+          "provingParametersDigest": "2168b447d4bd42b2b83e0b07b4b6e149fcc27750ddf91e39853db21612eddfe5",
+          "verifyingKeyDigest": "2ab47d79ffb37f6e02d5dbd38cd1a2a0eea68ac57a13fc8d09cd4a9d8d8058cf"
+        },
+        "proof": {
+          "bytes": "Tl/08iLru+BBGVa6nirHPOuEuUFcHr1s8a3hXeKu2BcjHSB0UHEb3AqEwYlrzPOZup/YPhNOKc+/jEWUbclaI1rFIEX5sRi4FIqBylOMkdHwz8EelVrOH0MEI/q3pkMKxF3ujPJUlMhTrl13cHJdC5t4TuOnFNMjmj0M1eyLjgY=",
+          "encoding": "base64"
+        }
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "mutated_proof_native_rejection",
+      "observation": {
+        "verified": false
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_deadline_kills_worker",
+      "observation": {
+        "cancellation": "Deadline",
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15519744,
+          "pid": 8945,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.00598,
+          "userCpuSeconds": 0.128583
+        },
+        "jobId": 4,
+        "key": {
+          "keyContextId": "fzknum_context_85c4980f0dbf3697baa12b029cb85e24",
+          "provingParametersDigest": "2168b447d4bd42b2b83e0b07b4b6e149fcc27750ddf91e39853db21612eddfe5",
+          "verifyingKeyDigest": "2ab47d79ffb37f6e02d5dbd38cd1a2a0eea68ac57a13fc8d09cd4a9d8d8058cf"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 4,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8945,
+          "probe": null
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 4,
+        "pid": 8945,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15671296,
+          "VmPeak": 20168704,
+          "VmRSS": 15671296,
+          "VmSize": 20168704
+        },
+        "resourceFixture": true,
+        "result": "deadline_exceeded",
+        "wallSeconds": 0.041116128
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_sleep",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_5b65d4015360f348c3d917add88f7b9e",
+          "provingParametersDigest": "2be627515e7abc754d3dd3a99a1b57589e1e3a9ff3397d8c766bd8c8d0bd2f6e",
+          "verifyingKeyDigest": "d5287522c6ffdcaa42154c78cef9bb246ab16e3df6c31302ed1f5150f2e2440e"
+        },
+        "freshProofSha256": "41c7d0b0a47c2ba7b7d090eb7df109d96f23cc75f0e76bc7814bb12217fe794c",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "address_space_exhaustion_enomem",
+      "observation": {
+        "cancellation": null,
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": 73,
+          "maximumResidentSetBytes": 15450112,
+          "pid": 8949,
+          "reaped": true,
+          "signal": null,
+          "systemCpuSeconds": 0.007001,
+          "userCpuSeconds": 0.128033
+        },
+        "jobId": 7,
+        "key": {
+          "keyContextId": "fzknum_context_5b65d4015360f348c3d917add88f7b9e",
+          "provingParametersDigest": "2be627515e7abc754d3dd3a99a1b57589e1e3a9ff3397d8c766bd8c8d0bd2f6e",
+          "verifyingKeyDigest": "d5287522c6ffdcaa42154c78cef9bb246ab16e3df6c31302ed1f5150f2e2440e"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 7,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8949,
+          "probe": {
+            "errno": 12,
+            "overLimitRequestedBytes": 536875008,
+            "withinLimitMappedBytes": 4096
+          }
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 8,
+        "pid": 8949,
+        "processObservation": {
+          "Threads": 1
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.000666756
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_memory",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_9d1635b728a4d2e0105458a8dfbe08ca",
+          "provingParametersDigest": "942c586093ea93b7c9f40ba445ccb72a7dad5e80933bbbc9e8e71ba459f65bba",
+          "verifyingKeyDigest": "2d6281c7394c08cbf69efe60dee515b06ba60dacd680d466833c696cb7cdf620"
+        },
+        "freshProofSha256": "0914db1591a48d707f792fc221119ac9a6b57caa9cb79dedc5c5c73876c0140d",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "oversized_child_response_fails_closed",
+      "observation": {
+        "cancellation": null,
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15302656,
+          "pid": 8952,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.00302,
+          "userCpuSeconds": 0.131875
+        },
+        "jobId": 10,
+        "key": {
+          "keyContextId": "fzknum_context_9d1635b728a4d2e0105458a8dfbe08ca",
+          "provingParametersDigest": "942c586093ea93b7c9f40ba445ccb72a7dad5e80933bbbc9e8e71ba459f65bba",
+          "verifyingKeyDigest": "2d6281c7394c08cbf69efe60dee515b06ba60dacd680d466833c696cb7cdf620"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 10,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8952,
+          "probe": null
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 12,
+        "pid": 8952,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15462400,
+          "VmPeak": 20168704,
+          "VmRSS": 15462400,
+          "VmSize": 20168704
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.000808821
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_oversized_frame",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_27b3a752035ac0ff3a4e8956167f7980",
+          "provingParametersDigest": "10cc3be5a19e6437c940fc910c9147681fa1f7650df1d638e7101b4b04ff55f6",
+          "verifyingKeyDigest": "c635296b2288c27941770ec5d5190d1e321cc24354ae22596a0be08d4fec6bdd"
+        },
+        "freshProofSha256": "b09dba85188a182cc4b2d2da89b3c530642a02d95439120eb0e40fd9bfb7c45f",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "wrong_response_identity_fails_closed",
+      "observation": {
+        "cancellation": null,
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15589376,
+          "pid": 8955,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.006991,
+          "userCpuSeconds": 0.127845
+        },
+        "jobId": 13,
+        "key": {
+          "keyContextId": "fzknum_context_27b3a752035ac0ff3a4e8956167f7980",
+          "provingParametersDigest": "10cc3be5a19e6437c940fc910c9147681fa1f7650df1d638e7101b4b04ff55f6",
+          "verifyingKeyDigest": "c635296b2288c27941770ec5d5190d1e321cc24354ae22596a0be08d4fec6bdd"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 13,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8955,
+          "probe": null
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 16,
+        "pid": 8955,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15679488,
+          "VmPeak": 20164608,
+          "VmRSS": 15679488,
+          "VmSize": 20164608
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.000626039
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_wrong_response_id",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_b92b88621cbf3d50cf0bed8bfcb49dcd",
+          "provingParametersDigest": "ffed617a813a7c6c284c7f04bbddfe4c840a4ab58dd602e8a89b60667eaf515b",
+          "verifyingKeyDigest": "bd6a01ec367b7b29c922142666de2d6ea2112ba1757eb0644586266f7bc9d321"
+        },
+        "freshProofSha256": "0f766dada0dd60e111bb2d8fa6aa752456678712b9518eeb8570a1a0ef04fb6a",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "enforced_cpu_limit",
+      "observation": {
+        "cancellation": null,
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 8495104,
+          "pid": 8962,
+          "reaped": true,
+          "signal": 24,
+          "systemCpuSeconds": 0.004992,
+          "userCpuSeconds": 0.996523
+        },
+        "jobId": 1,
+        "key": {
+          "keyContextId": "fzknum_context_a018d85e64bccb68557eb16ab77b89b4",
+          "provingParametersDigest": "9a615d1881117512c00a62c1fd75d752ef0a81a7bcf4aaa3c80e3f822372083a",
+          "verifyingKeyDigest": "e68affe2b376eacaf29349dd28ea89c5986575874b1b131e58344c2cf610a956"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 1,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8962,
+          "probe": null
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 1,
+        "pid": 8962,
+        "processObservation": {
+          "Threads": 1
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 1.003319262
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_cpu",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_822731a5f2e74e82f11bf6476643e48a",
+          "provingParametersDigest": "13628f9a4e622cfc179fa5a49c9a06ac3f0f2df1438c5be75e6d203df1dab3a5",
+          "verifyingKeyDigest": "cdc8007a7f730826920d179d4864a1471d627f318123d1711a33a4a33d7c1ac1"
+        },
+        "freshProofSha256": "059c8e8698273370623773e9072657f121cede5735d3e7613a4a949a86e320f5",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "enforced_cpu_ignore_soft_limit",
+      "observation": {
+        "cancellation": null,
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 8716288,
+          "pid": 8977,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.000999,
+          "userCpuSeconds": 1.9979
+        },
+        "jobId": 1,
+        "key": {
+          "keyContextId": "fzknum_context_7e64c7f9b6c9d83e3468bd9ec6703cdf",
+          "provingParametersDigest": "468c3c55f8dd1b3046865646643d7519291e0754bb1c4b1412db6e41508b2b2f",
+          "verifyingKeyDigest": "7a4f13df6c6873b7352d74a6a355eb1abad8f35862ea8a526b1f953afad47ec0"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 1,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8977,
+          "probe": null
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 1,
+        "pid": 8977,
+        "processObservation": {
+          "Threads": 1
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 1.909789626
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_cpu_ignore_soft",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_b1a93fcc93bc6f01c4588e869d99e7f3",
+          "provingParametersDigest": "d5a75ffd0608d357d5a588c85d36f39ac5fed746744fbedd9625f21e70868a88",
+          "verifyingKeyDigest": "41df9cbe73a17f8bd09e01ec016ac729f708045c0b8c04bd6bf7297dcab0e17a"
+        },
+        "freshProofSha256": "da09f6a6a252849a435a440f547ba6745ddfea8c86cf17be72546ee9caf23859",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "zero_queue_admission_during_caller_task_cancellation",
+      "observation": {
+        "activePid": 8958,
+        "queuedJobs": 0,
+        "rejected": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "caller_task_cancellation",
+      "observation": {
+        "cancellation": "Caller",
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15331328,
+          "pid": 8958,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.003019,
+          "userCpuSeconds": 0.131838
+        },
+        "jobId": 16,
+        "key": {
+          "keyContextId": "fzknum_context_b92b88621cbf3d50cf0bed8bfcb49dcd",
+          "provingParametersDigest": "ffed617a813a7c6c284c7f04bbddfe4c840a4ab58dd602e8a89b60667eaf515b",
+          "verifyingKeyDigest": "bd6a01ec367b7b29c922142666de2d6ea2112ba1757eb0644586266f7bc9d321"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 16,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8958,
+          "probe": null
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 20,
+        "pid": 8958,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15421440,
+          "VmPeak": 20164608,
+          "VmRSS": 15421440,
+          "VmSize": 20164608
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.011087745
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_caller_task_cancellation",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_985ebc9301c0f5177712dda0d0102856",
+          "provingParametersDigest": "da8f3233731a3eba1ec60681847f1b89ae2d2c85dfd18bd7180510a4372b2fb2",
+          "verifyingKeyDigest": "461c53abe420ca33e6987e36d6ba566aeef859d149035953b02689cae3dc8c90"
+        },
+        "freshProofSha256": "b335b11038c014205ff0f2652a37718487b34d2f3af8bc96e76d4288886e0ee8",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "zero_queue_admission_during_lease_loss_cancellation",
+      "observation": {
+        "activePid": 8986,
+        "queuedJobs": 0,
+        "rejected": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "lease_loss_cancellation",
+      "observation": {
+        "cancellation": "LeaseLost",
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15478784,
+          "pid": 8986,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.002024,
+          "userCpuSeconds": 0.132591
+        },
+        "jobId": 19,
+        "key": {
+          "keyContextId": "fzknum_context_985ebc9301c0f5177712dda0d0102856",
+          "provingParametersDigest": "da8f3233731a3eba1ec60681847f1b89ae2d2c85dfd18bd7180510a4372b2fb2",
+          "verifyingKeyDigest": "461c53abe420ca33e6987e36d6ba566aeef859d149035953b02689cae3dc8c90"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 19,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8986,
+          "probe": null
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 24,
+        "pid": 8986,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15560704,
+          "VmPeak": 20156416,
+          "VmRSS": 15560704,
+          "VmSize": 20156416
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.010512323
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_lease_loss_cancellation",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_b0f4e6cce5686c0a966b61560a11bc59",
+          "provingParametersDigest": "87ed9a06ec0b32cd772822816754aa7cc4e75de48711252295817ba16339b14f",
+          "verifyingKeyDigest": "cf878d74a69580984accfe3b9474d0c8b95a6d844d6d0bc1edebcaf3202081f3"
+        },
+        "freshProofSha256": "5b7942a9944a425c56083e64ae52ebc16c7e77ebea096db549a76857abaa744e",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "zero_queue_admission_during_descendant_group_cleanup",
+      "observation": {
+        "activePid": 8990,
+        "queuedJobs": 0,
+        "rejected": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "descendant_group_cleanup",
+      "observation": {
+        "cancellation": "Caller",
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [
+            8993
+          ],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15290368,
+          "pid": 8990,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.00402,
+          "userCpuSeconds": 0.129654
+        },
+        "jobId": 22,
+        "key": {
+          "keyContextId": "fzknum_context_b0f4e6cce5686c0a966b61560a11bc59",
+          "provingParametersDigest": "87ed9a06ec0b32cd772822816754aa7cc4e75de48711252295817ba16339b14f",
+          "verifyingKeyDigest": "cf878d74a69580984accfe3b9474d0c8b95a6d844d6d0bc1edebcaf3202081f3"
+        },
+        "lastEvent": {
+          "descendantPid": 8993,
+          "event": "probe_started",
+          "genuineProofsCompleted": null,
+          "jobId": 22,
+          "nativeCallInProgress": null,
+          "nativeFinished": false,
+          "nativeStarted": false,
+          "nativeVerified": null,
+          "pid": 8990,
+          "probe": null
+        },
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "observationSequence": 28,
+        "pid": 8990,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15450112,
+          "VmPeak": 20172800,
+          "VmRSS": 15450112,
+          "VmSize": 20172800
+        },
+        "resourceFixture": true,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.010727146
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "genuine_recovery_after_descendant_group_cleanup",
+      "observation": {
+        "freshKey": {
+          "keyContextId": "fzknum_context_d486e1427361cfb240dda702c2450a9e",
+          "provingParametersDigest": "9ef9775cdfce1fb6d8e54a2316cf84910c9ce4ec8b02f28b541bb0d4096024a3",
+          "verifyingKeyDigest": "259fa844cbc69aa9fdca78427fa075ecdbcec2b78775c443b6c00b3e8e6635b1"
+        },
+        "freshProofSha256": "7645562458dc834096815763941e6706b87f8f58c1f2372c4a33466013936686",
+        "genuineVerified": true,
+        "keyContextChanged": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "explicit_shutdown_reaps_resident_worker",
+      "observation": {
+        "keyUnavailable": true
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_http_lease_after_native_verification",
+      "observation": {
+        "cancellation": "LeaseLost",
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15220736,
+          "pid": 9000,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.001995,
+          "userCpuSeconds": 0.131727
+        },
+        "jobId": 2,
+        "key": {
+          "keyContextId": "fzknum_context_9de98d130f0e38cee197465ef09a105a",
+          "provingParametersDigest": "c665611cacf3c34640cb973ec8679a272ab49a25c7a144d211d48e7ab9938aae",
+          "verifyingKeyDigest": "18d4eac5db2996ff79e46489f13620942be4c951069a578f1162b1326e797ec1"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "native_finished",
+          "genuineProofsCompleted": null,
+          "jobId": 2,
+          "nativeCallInProgress": null,
+          "nativeFinished": true,
+          "nativeStarted": true,
+          "nativeVerified": true,
+          "pid": 9000,
+          "probe": null
+        },
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "observationSequence": 2,
+        "pid": 9000,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15306752,
+          "VmPeak": 20168704,
+          "VmRSS": 15306752,
+          "VmSize": 20168704
+        },
+        "resourceFixture": false,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.103142499
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "old_admission_rejected_before_actual_http_genuine_recovery_after_lease",
+      "observation": {
+        "error": {
+          "code": "key_context_unavailable",
+          "requestId": "resource-request-fzknum_context_9de98d130f0e38cee197465ef09a105a-0",
+          "schemaVersion": "gefi.verifier.v2",
+          "status": "blocked",
+          "verified": false
+        },
+        "nativeDispatched": false,
+        "status": 503
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_http_genuine_recovery_after_lease",
+      "observation": {
+        "newKey": {
+          "keyContextId": "fzknum_context_ff10adc30752eadcdb3fb438a1bae060",
+          "provingParametersDigest": "179f0d454b64d79e984fdc67bf5ce1a01b49323fa0ffaffa65d9aa0451fc3c74",
+          "verifyingKeyDigest": "b0a60b8ebc063c383b96b2dc84d30bc15e6f89aef5d8631fb30c5a7796383cfc"
+        },
+        "result": {
+          "applicationBinding": "not_proven",
+          "backend": "fzkml_groth16",
+          "expectedContextDigest": "d0a598656316898a8b5aec1206da8675d860be8d6f8a0f8efa30fb08434867ed",
+          "key": {
+            "keyContextId": "fzknum_context_ff10adc30752eadcdb3fb438a1bae060",
+            "provingParametersDigest": "179f0d454b64d79e984fdc67bf5ce1a01b49323fa0ffaffa65d9aa0451fc3c74",
+            "verifyingKeyDigest": "b0a60b8ebc063c383b96b2dc84d30bc15e6f89aef5d8631fb30c5a7796383cfc"
+          },
+          "proofByteLength": 128,
+          "proofDigest": "2d71360b6ea569119f28a4848e8831de9351a095d0937e763d3779127775b794",
+          "reason": "verified_numeric_statement",
+          "requestId": "resource-request-fzknum_context_ff10adc30752eadcdb3fb438a1bae060-1",
+          "schemaVersion": "gefi.verifier.v2",
+          "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+          "status": "passed",
+          "verificationScope": "numeric_statement_only",
+          "verified": true,
+          "verifierEnvironmentDigest": "6005371ca1b1048079e6e9b04137fe0cde95f18788ad762769daf937687b5f86",
+          "verifierSourceRevision": "90d8e4a20ba614fc294f1ba47597d93a6ecace53"
+        },
+        "status": 200
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_http_deadline_after_native_verification",
+      "observation": {
+        "cancellation": "Deadline",
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15302656,
+          "pid": 9007,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.003968,
+          "userCpuSeconds": 0.130963
+        },
+        "jobId": 2,
+        "key": {
+          "keyContextId": "fzknum_context_65a39bc3a2184f112ff67352bd616929",
+          "provingParametersDigest": "3db57d9642abf2199b7b17b93b43792752bef262e6feaeba63abd4ce073c596e",
+          "verifyingKeyDigest": "405b9ba24564e96f5c3d87331151873d624d9e4bb060b6c83b14c48ed7238a29"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "native_finished",
+          "genuineProofsCompleted": null,
+          "jobId": 2,
+          "nativeCallInProgress": null,
+          "nativeFinished": true,
+          "nativeStarted": true,
+          "nativeVerified": true,
+          "pid": 9007,
+          "probe": null
+        },
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "observationSequence": 2,
+        "pid": 9007,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15388672,
+          "VmPeak": 20164608,
+          "VmRSS": 15388672,
+          "VmSize": 20164608
+        },
+        "resourceFixture": false,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.406033248
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "old_admission_rejected_before_actual_http_genuine_recovery_after_deadline",
+      "observation": {
+        "error": {
+          "code": "key_context_unavailable",
+          "requestId": "resource-request-fzknum_context_65a39bc3a2184f112ff67352bd616929-0",
+          "schemaVersion": "gefi.verifier.v2",
+          "status": "blocked",
+          "verified": false
+        },
+        "nativeDispatched": false,
+        "status": 503
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_http_genuine_recovery_after_deadline",
+      "observation": {
+        "newKey": {
+          "keyContextId": "fzknum_context_1608c31a41a670064eebdbe61b4e522d",
+          "provingParametersDigest": "3f40139263a39e1d4dec89f0c52ead518a270375cdf058ea1cf70b74a60dc30a",
+          "verifyingKeyDigest": "cea83f868ebbb0e5beb02e1b904fb6d58a88217db22b25912de62e2e4f6dfb68"
+        },
+        "result": {
+          "applicationBinding": "not_proven",
+          "backend": "fzkml_groth16",
+          "expectedContextDigest": "3bdd9fcbb21cda685f80f03d8b196d5eb5807d3d428762e5cf90059f76c31dab",
+          "key": {
+            "keyContextId": "fzknum_context_1608c31a41a670064eebdbe61b4e522d",
+            "provingParametersDigest": "3f40139263a39e1d4dec89f0c52ead518a270375cdf058ea1cf70b74a60dc30a",
+            "verifyingKeyDigest": "cea83f868ebbb0e5beb02e1b904fb6d58a88217db22b25912de62e2e4f6dfb68"
+          },
+          "proofByteLength": 128,
+          "proofDigest": "531897a4ce03909bf0cafb387a999c7222cfdde6c0273fa014ba679050337d66",
+          "reason": "verified_numeric_statement",
+          "requestId": "resource-request-fzknum_context_1608c31a41a670064eebdbe61b4e522d-1",
+          "schemaVersion": "gefi.verifier.v2",
+          "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+          "status": "passed",
+          "verificationScope": "numeric_statement_only",
+          "verified": true,
+          "verifierEnvironmentDigest": "6005371ca1b1048079e6e9b04137fe0cde95f18788ad762769daf937687b5f86",
+          "verifierSourceRevision": "90d8e4a20ba614fc294f1ba47597d93a6ecace53"
+        },
+        "status": 200
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_http_client_cancel_after_native_verification",
+      "observation": {
+        "cancellation": "Caller",
+        "exit": {
+          "cleanupComplete": true,
+          "descendantsReaped": [],
+          "exitCode": null,
+          "maximumResidentSetBytes": 15187968,
+          "pid": 9014,
+          "reaped": true,
+          "signal": 9,
+          "systemCpuSeconds": 0.004951,
+          "userCpuSeconds": 0.128738
+        },
+        "jobId": 2,
+        "key": {
+          "keyContextId": "fzknum_context_d8c9ec03800cbb54c565449a0daf9919",
+          "provingParametersDigest": "ae69117c154fa48c233100167f710f047f2bb3aee39e7d1859948743a490a307",
+          "verifyingKeyDigest": "446fa3b8ca99f83e2162917743c8037c0bb53c4c5458b592b12b1882467c536f"
+        },
+        "lastEvent": {
+          "descendantPid": null,
+          "event": "native_finished",
+          "genuineProofsCompleted": null,
+          "jobId": 2,
+          "nativeCallInProgress": null,
+          "nativeFinished": true,
+          "nativeStarted": true,
+          "nativeVerified": true,
+          "pid": 9014,
+          "probe": null
+        },
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "observationSequence": 2,
+        "pid": 9014,
+        "processObservation": {
+          "Threads": 1,
+          "VmHWM": 15360000,
+          "VmPeak": 20164608,
+          "VmRSS": 15360000,
+          "VmSize": 20164608
+        },
+        "resourceFixture": false,
+        "result": "backend_unavailable",
+        "wallSeconds": 0.012087583
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "old_admission_rejected_before_actual_http_genuine_recovery_after_client_cancel",
+      "observation": {
+        "error": {
+          "code": "key_context_unavailable",
+          "requestId": "resource-request-fzknum_context_d8c9ec03800cbb54c565449a0daf9919-0",
+          "schemaVersion": "gefi.verifier.v2",
+          "status": "blocked",
+          "verified": false
+        },
+        "nativeDispatched": false,
+        "status": 503
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_http_genuine_recovery_after_client_cancel",
+      "observation": {
+        "newKey": {
+          "keyContextId": "fzknum_context_a9a5344843b7da7d4e53ea8d8bdabdda",
+          "provingParametersDigest": "5822373954c220dccc8b9015494a13532a2934b2f757798b7956fb06b610a067",
+          "verifyingKeyDigest": "70f080fecc068c0da20b010b4f1644e553c99a1e761d0a268cf3fb625a8f7ab1"
+        },
+        "result": {
+          "applicationBinding": "not_proven",
+          "backend": "fzkml_groth16",
+          "expectedContextDigest": "2480450adf008fa2e8e4d06c7d406e9139e2f173d70089f89e79a18b40aa20f1",
+          "key": {
+            "keyContextId": "fzknum_context_a9a5344843b7da7d4e53ea8d8bdabdda",
+            "provingParametersDigest": "5822373954c220dccc8b9015494a13532a2934b2f757798b7956fb06b610a067",
+            "verifyingKeyDigest": "70f080fecc068c0da20b010b4f1644e553c99a1e761d0a268cf3fb625a8f7ab1"
+          },
+          "proofByteLength": 128,
+          "proofDigest": "b0e7e344f961ef02a9845afb3d58f65aa4ceae5e8e1e9936049f887334e17365",
+          "reason": "verified_numeric_statement",
+          "requestId": "resource-request-fzknum_context_a9a5344843b7da7d4e53ea8d8bdabdda-1",
+          "schemaVersion": "gefi.verifier.v2",
+          "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+          "status": "passed",
+          "verificationScope": "numeric_statement_only",
+          "verified": true,
+          "verifierEnvironmentDigest": "6005371ca1b1048079e6e9b04137fe0cde95f18788ad762769daf937687b5f86",
+          "verifierSourceRevision": "90d8e4a20ba614fc294f1ba47597d93a6ecace53"
+        },
+        "status": 200
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_production_service_http_numeric_positive",
+      "observation": {
+        "actualProcLimits": "Limit                     Soft Limit           Hard Limit           Units     \nMax cpu time              10                   11                   seconds   \nMax file size             unlimited            unlimited            bytes     \nMax data size             unlimited            unlimited            bytes     \nMax stack size            16777216             unlimited            bytes     \nMax core file size        0                    0                    bytes     \nMax resident set          unlimited            unlimited            bytes     \nMax processes             55554                55554                processes \nMax open files            32                   32                   files     \nMax locked memory         8388608              8388608              bytes     \nMax address space         536870912            536870912            bytes     \nMax file locks            unlimited            unlimited            locks     \nMax pending signals       55554                55554                signals   \nMax msgqueue size         819200               819200               bytes     \nMax nice priority         0                    0                    \nMax realtime priority     0                    0                    \nMax realtime timeout      unlimited            unlimited            us        \n",
+        "configuredMode": "research_linux_process",
+        "result": {
+          "applicationBinding": "not_proven",
+          "backend": "fzkml_groth16",
+          "expectedContextDigest": "f5a9ac5b23be2d250bf3a6a53f7f7887bd8059bea03663fb337c31a18f37f8ae",
+          "key": {
+            "keyContextId": "fzknum_context_1fb6812a885b86fab16e8d4590f8dcd1",
+            "provingParametersDigest": "5b1e679072b4e63a11dac980faa03b8cb078f608f411ebe6f035a64a2a704e19",
+            "verifyingKeyDigest": "db55a728cdd1938720c17fa1cc3913575ace127c0c9c74aac872961b432ac76f"
+          },
+          "proofByteLength": 128,
+          "proofDigest": "8576e73349006a6c9e34c29c4b9132483d35ec250425d1bf5f96888228006631",
+          "reason": "verified_numeric_statement",
+          "requestId": "synthetic-request",
+          "schemaVersion": "gefi.verifier.v2",
+          "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+          "status": "passed",
+          "verificationScope": "numeric_statement_only",
+          "verified": true,
+          "verifierEnvironmentDigest": "7190a3f03be5ca9d9ea65645f4840612aa87ed48c02f54a1c784887f38befdb0",
+          "verifierSourceRevision": "90d8e4a20ba614fc294f1ba47597d93a6ecace53"
+        },
+        "servicePid": 9021,
+        "v1Status": 503,
+        "workerPid": 9027
+      }
+    },
+    {
+      "expectedOutcomeSatisfied": true,
+      "name": "actual_parent_sigkill_terminates_and_reaps_worker",
+      "observation": {
+        "actualProductionService": true,
+        "pid": 9027,
+        "reaped": true,
+        "signal": 9,
+        "stdinEofPrevented": true
+      }
+    }
+  ],
+  "limitations": [
+    "Public numeric relation only; no private Packet/key codec or production acceptance.",
+    "Trusted native worker; RLIMIT_AS is per-process virtual memory, not aggregate RSS or filesystem/network sandbox.",
+    "CPU soft/hard limits are cumulative per resident worker/key context. Worker replacement rotates keys.",
+    "Resource probes execute explicit real kernel fault schedules, not claims of natural FZKML OOM.",
+    "HTTP broker is an independent authenticated synthetic fixture, not PostgreSQL acceptance."
+  ],
+  "observations": [
+    {
+      "event": "worker_ready",
+      "key": {
+        "keyContextId": "fzknum_context_85c4980f0dbf3697baa12b029cb85e24",
+        "provingParametersDigest": "2168b447d4bd42b2b83e0b07b4b6e149fcc27750ddf91e39853db21612eddfe5",
+        "verifyingKeyDigest": "2ab47d79ffb37f6e02d5dbd38cd1a2a0eea68ac57a13fc8d09cd4a9d8d8058cf"
+      },
+      "limits": {
+        "addressSpaceBytes": 536870912,
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuSoftSeconds": 10,
+        "fileDescriptors": 32,
+        "noNewPrivileges": 1,
+        "parentDeathSignal": 9
+      },
+      "observationSequence": 0,
+      "pid": 8945
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 1,
+      "key": {
+        "keyContextId": "fzknum_context_85c4980f0dbf3697baa12b029cb85e24",
+        "provingParametersDigest": "2168b447d4bd42b2b83e0b07b4b6e149fcc27750ddf91e39853db21612eddfe5",
+        "verifyingKeyDigest": "2ab47d79ffb37f6e02d5dbd38cd1a2a0eea68ac57a13fc8d09cd4a9d8d8058cf"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 1,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": null,
+        "pid": 8945,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 1,
+      "pid": 8945,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15671296,
+        "VmPeak": 20168704,
+        "VmRSS": 15671296,
+        "VmSize": 20168704
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.042904998
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 2,
+      "key": {
+        "keyContextId": "fzknum_context_85c4980f0dbf3697baa12b029cb85e24",
+        "provingParametersDigest": "2168b447d4bd42b2b83e0b07b4b6e149fcc27750ddf91e39853db21612eddfe5",
+        "verifyingKeyDigest": "2ab47d79ffb37f6e02d5dbd38cd1a2a0eea68ac57a13fc8d09cd4a9d8d8058cf"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 2,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": true,
+        "pid": 8945,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 2,
+      "pid": 8945,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15671296,
+        "VmPeak": 20168704,
+        "VmRSS": 15671296,
+        "VmSize": 20168704
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.001650076
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 3,
+      "key": {
+        "keyContextId": "fzknum_context_85c4980f0dbf3697baa12b029cb85e24",
+        "provingParametersDigest": "2168b447d4bd42b2b83e0b07b4b6e149fcc27750ddf91e39853db21612eddfe5",
+        "verifyingKeyDigest": "2ab47d79ffb37f6e02d5dbd38cd1a2a0eea68ac57a13fc8d09cd4a9d8d8058cf"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 3,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": false,
+        "pid": 8945,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 3,
+      "pid": 8945,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15671296,
+        "VmPeak": 20168704,
+        "VmRSS": 15671296,
+        "VmSize": 20168704
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.000161006
+    },
+    {
+      "cancellation": "Deadline",
+      "exit": {
+        "cleanupComplete": true,
+        "descendantsReaped": [],
+        "exitCode": null,
+        "maximumResidentSetBytes": 15519744,
+        "pid": 8945,
+        "reaped": true,
+        "signal": 9,
+        "systemCpuSeconds": 0.00598,
+        "userCpuSeconds": 0.128583
+      },
+      "jobId": 4,
+      "key": {
+        "keyContextId": "fzknum_context_85c4980f0dbf3697baa12b029cb85e24",
+        "provingParametersDigest": "2168b447d4bd42b2b83e0b07b4b6e149fcc27750ddf91e39853db21612eddfe5",
+        "verifyingKeyDigest": "2ab47d79ffb37f6e02d5dbd38cd1a2a0eea68ac57a13fc8d09cd4a9d8d8058cf"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "probe_started",
+        "genuineProofsCompleted": null,
+        "jobId": 4,
+        "nativeCallInProgress": null,
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "nativeVerified": null,
+        "pid": 8945,
+        "probe": null
+      },
+      "nativeFinished": false,
+      "nativeStarted": false,
+      "observationSequence": 4,
+      "pid": 8945,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15671296,
+        "VmPeak": 20168704,
+        "VmRSS": 15671296,
+        "VmSize": 20168704
+      },
+      "resourceFixture": true,
+      "result": "deadline_exceeded",
+      "wallSeconds": 0.041116128
+    },
+    {
+      "event": "worker_ready",
+      "key": {
+        "keyContextId": "fzknum_context_5b65d4015360f348c3d917add88f7b9e",
+        "provingParametersDigest": "2be627515e7abc754d3dd3a99a1b57589e1e3a9ff3397d8c766bd8c8d0bd2f6e",
+        "verifyingKeyDigest": "d5287522c6ffdcaa42154c78cef9bb246ab16e3df6c31302ed1f5150f2e2440e"
+      },
+      "limits": {
+        "addressSpaceBytes": 536870912,
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuSoftSeconds": 10,
+        "fileDescriptors": 32,
+        "noNewPrivileges": 1,
+        "parentDeathSignal": 9
+      },
+      "observationSequence": 5,
+      "pid": 8949
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 5,
+      "key": {
+        "keyContextId": "fzknum_context_5b65d4015360f348c3d917add88f7b9e",
+        "provingParametersDigest": "2be627515e7abc754d3dd3a99a1b57589e1e3a9ff3397d8c766bd8c8d0bd2f6e",
+        "verifyingKeyDigest": "d5287522c6ffdcaa42154c78cef9bb246ab16e3df6c31302ed1f5150f2e2440e"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 5,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": null,
+        "pid": 8949,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 6,
+      "pid": 8949,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15396864,
+        "VmPeak": 20164608,
+        "VmRSS": 15396864,
+        "VmSize": 20164608
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.04313961
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 6,
+      "key": {
+        "keyContextId": "fzknum_context_5b65d4015360f348c3d917add88f7b9e",
+        "provingParametersDigest": "2be627515e7abc754d3dd3a99a1b57589e1e3a9ff3397d8c766bd8c8d0bd2f6e",
+        "verifyingKeyDigest": "d5287522c6ffdcaa42154c78cef9bb246ab16e3df6c31302ed1f5150f2e2440e"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 6,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": true,
+        "pid": 8949,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 7,
+      "pid": 8949,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15396864,
+        "VmPeak": 20164608,
+        "VmRSS": 15396864,
+        "VmSize": 20164608
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.001773981
+    },
+    {
+      "cancellation": null,
+      "exit": {
+        "cleanupComplete": true,
+        "descendantsReaped": [],
+        "exitCode": 73,
+        "maximumResidentSetBytes": 15450112,
+        "pid": 8949,
+        "reaped": true,
+        "signal": null,
+        "systemCpuSeconds": 0.007001,
+        "userCpuSeconds": 0.128033
+      },
+      "jobId": 7,
+      "key": {
+        "keyContextId": "fzknum_context_5b65d4015360f348c3d917add88f7b9e",
+        "provingParametersDigest": "2be627515e7abc754d3dd3a99a1b57589e1e3a9ff3397d8c766bd8c8d0bd2f6e",
+        "verifyingKeyDigest": "d5287522c6ffdcaa42154c78cef9bb246ab16e3df6c31302ed1f5150f2e2440e"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "probe_started",
+        "genuineProofsCompleted": null,
+        "jobId": 7,
+        "nativeCallInProgress": null,
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "nativeVerified": null,
+        "pid": 8949,
+        "probe": {
+          "errno": 12,
+          "overLimitRequestedBytes": 536875008,
+          "withinLimitMappedBytes": 4096
+        }
+      },
+      "nativeFinished": false,
+      "nativeStarted": false,
+      "observationSequence": 8,
+      "pid": 8949,
+      "processObservation": {
+        "Threads": 1
+      },
+      "resourceFixture": true,
+      "result": "backend_unavailable",
+      "wallSeconds": 0.000666756
+    },
+    {
+      "event": "worker_ready",
+      "key": {
+        "keyContextId": "fzknum_context_9d1635b728a4d2e0105458a8dfbe08ca",
+        "provingParametersDigest": "942c586093ea93b7c9f40ba445ccb72a7dad5e80933bbbc9e8e71ba459f65bba",
+        "verifyingKeyDigest": "2d6281c7394c08cbf69efe60dee515b06ba60dacd680d466833c696cb7cdf620"
+      },
+      "limits": {
+        "addressSpaceBytes": 536870912,
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuSoftSeconds": 10,
+        "fileDescriptors": 32,
+        "noNewPrivileges": 1,
+        "parentDeathSignal": 9
+      },
+      "observationSequence": 9,
+      "pid": 8952
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 8,
+      "key": {
+        "keyContextId": "fzknum_context_9d1635b728a4d2e0105458a8dfbe08ca",
+        "provingParametersDigest": "942c586093ea93b7c9f40ba445ccb72a7dad5e80933bbbc9e8e71ba459f65bba",
+        "verifyingKeyDigest": "2d6281c7394c08cbf69efe60dee515b06ba60dacd680d466833c696cb7cdf620"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 8,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": null,
+        "pid": 8952,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 10,
+      "pid": 8952,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15462400,
+        "VmPeak": 20168704,
+        "VmRSS": 15462400,
+        "VmSize": 20168704
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.042944025
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 9,
+      "key": {
+        "keyContextId": "fzknum_context_9d1635b728a4d2e0105458a8dfbe08ca",
+        "provingParametersDigest": "942c586093ea93b7c9f40ba445ccb72a7dad5e80933bbbc9e8e71ba459f65bba",
+        "verifyingKeyDigest": "2d6281c7394c08cbf69efe60dee515b06ba60dacd680d466833c696cb7cdf620"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 9,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": true,
+        "pid": 8952,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 11,
+      "pid": 8952,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15462400,
+        "VmPeak": 20168704,
+        "VmRSS": 15462400,
+        "VmSize": 20168704
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.001635093
+    },
+    {
+      "cancellation": null,
+      "exit": {
+        "cleanupComplete": true,
+        "descendantsReaped": [],
+        "exitCode": null,
+        "maximumResidentSetBytes": 15302656,
+        "pid": 8952,
+        "reaped": true,
+        "signal": 9,
+        "systemCpuSeconds": 0.00302,
+        "userCpuSeconds": 0.131875
+      },
+      "jobId": 10,
+      "key": {
+        "keyContextId": "fzknum_context_9d1635b728a4d2e0105458a8dfbe08ca",
+        "provingParametersDigest": "942c586093ea93b7c9f40ba445ccb72a7dad5e80933bbbc9e8e71ba459f65bba",
+        "verifyingKeyDigest": "2d6281c7394c08cbf69efe60dee515b06ba60dacd680d466833c696cb7cdf620"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "probe_started",
+        "genuineProofsCompleted": null,
+        "jobId": 10,
+        "nativeCallInProgress": null,
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "nativeVerified": null,
+        "pid": 8952,
+        "probe": null
+      },
+      "nativeFinished": false,
+      "nativeStarted": false,
+      "observationSequence": 12,
+      "pid": 8952,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15462400,
+        "VmPeak": 20168704,
+        "VmRSS": 15462400,
+        "VmSize": 20168704
+      },
+      "resourceFixture": true,
+      "result": "backend_unavailable",
+      "wallSeconds": 0.000808821
+    },
+    {
+      "event": "worker_ready",
+      "key": {
+        "keyContextId": "fzknum_context_27b3a752035ac0ff3a4e8956167f7980",
+        "provingParametersDigest": "10cc3be5a19e6437c940fc910c9147681fa1f7650df1d638e7101b4b04ff55f6",
+        "verifyingKeyDigest": "c635296b2288c27941770ec5d5190d1e321cc24354ae22596a0be08d4fec6bdd"
+      },
+      "limits": {
+        "addressSpaceBytes": 536870912,
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuSoftSeconds": 10,
+        "fileDescriptors": 32,
+        "noNewPrivileges": 1,
+        "parentDeathSignal": 9
+      },
+      "observationSequence": 13,
+      "pid": 8955
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 11,
+      "key": {
+        "keyContextId": "fzknum_context_27b3a752035ac0ff3a4e8956167f7980",
+        "provingParametersDigest": "10cc3be5a19e6437c940fc910c9147681fa1f7650df1d638e7101b4b04ff55f6",
+        "verifyingKeyDigest": "c635296b2288c27941770ec5d5190d1e321cc24354ae22596a0be08d4fec6bdd"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 11,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": null,
+        "pid": 8955,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 14,
+      "pid": 8955,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15679488,
+        "VmPeak": 20164608,
+        "VmRSS": 15679488,
+        "VmSize": 20164608
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.043141725
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 12,
+      "key": {
+        "keyContextId": "fzknum_context_27b3a752035ac0ff3a4e8956167f7980",
+        "provingParametersDigest": "10cc3be5a19e6437c940fc910c9147681fa1f7650df1d638e7101b4b04ff55f6",
+        "verifyingKeyDigest": "c635296b2288c27941770ec5d5190d1e321cc24354ae22596a0be08d4fec6bdd"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 12,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": true,
+        "pid": 8955,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 15,
+      "pid": 8955,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15679488,
+        "VmPeak": 20164608,
+        "VmRSS": 15679488,
+        "VmSize": 20164608
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.001778865
+    },
+    {
+      "cancellation": null,
+      "exit": {
+        "cleanupComplete": true,
+        "descendantsReaped": [],
+        "exitCode": null,
+        "maximumResidentSetBytes": 15589376,
+        "pid": 8955,
+        "reaped": true,
+        "signal": 9,
+        "systemCpuSeconds": 0.006991,
+        "userCpuSeconds": 0.127845
+      },
+      "jobId": 13,
+      "key": {
+        "keyContextId": "fzknum_context_27b3a752035ac0ff3a4e8956167f7980",
+        "provingParametersDigest": "10cc3be5a19e6437c940fc910c9147681fa1f7650df1d638e7101b4b04ff55f6",
+        "verifyingKeyDigest": "c635296b2288c27941770ec5d5190d1e321cc24354ae22596a0be08d4fec6bdd"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "probe_started",
+        "genuineProofsCompleted": null,
+        "jobId": 13,
+        "nativeCallInProgress": null,
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "nativeVerified": null,
+        "pid": 8955,
+        "probe": null
+      },
+      "nativeFinished": false,
+      "nativeStarted": false,
+      "observationSequence": 16,
+      "pid": 8955,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15679488,
+        "VmPeak": 20164608,
+        "VmRSS": 15679488,
+        "VmSize": 20164608
+      },
+      "resourceFixture": true,
+      "result": "backend_unavailable",
+      "wallSeconds": 0.000626039
+    },
+    {
+      "event": "worker_ready",
+      "key": {
+        "keyContextId": "fzknum_context_b92b88621cbf3d50cf0bed8bfcb49dcd",
+        "provingParametersDigest": "ffed617a813a7c6c284c7f04bbddfe4c840a4ab58dd602e8a89b60667eaf515b",
+        "verifyingKeyDigest": "bd6a01ec367b7b29c922142666de2d6ea2112ba1757eb0644586266f7bc9d321"
+      },
+      "limits": {
+        "addressSpaceBytes": 536870912,
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuSoftSeconds": 10,
+        "fileDescriptors": 32,
+        "noNewPrivileges": 1,
+        "parentDeathSignal": 9
+      },
+      "observationSequence": 17,
+      "pid": 8958
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 14,
+      "key": {
+        "keyContextId": "fzknum_context_b92b88621cbf3d50cf0bed8bfcb49dcd",
+        "provingParametersDigest": "ffed617a813a7c6c284c7f04bbddfe4c840a4ab58dd602e8a89b60667eaf515b",
+        "verifyingKeyDigest": "bd6a01ec367b7b29c922142666de2d6ea2112ba1757eb0644586266f7bc9d321"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 14,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": null,
+        "pid": 8958,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 18,
+      "pid": 8958,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15421440,
+        "VmPeak": 20164608,
+        "VmRSS": 15421440,
+        "VmSize": 20164608
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.042955071
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 15,
+      "key": {
+        "keyContextId": "fzknum_context_b92b88621cbf3d50cf0bed8bfcb49dcd",
+        "provingParametersDigest": "ffed617a813a7c6c284c7f04bbddfe4c840a4ab58dd602e8a89b60667eaf515b",
+        "verifyingKeyDigest": "bd6a01ec367b7b29c922142666de2d6ea2112ba1757eb0644586266f7bc9d321"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 15,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": true,
+        "pid": 8958,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 19,
+      "pid": 8958,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15421440,
+        "VmPeak": 20164608,
+        "VmRSS": 15421440,
+        "VmSize": 20164608
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.001650496
+    },
+    {
+      "cancellation": "Caller",
+      "exit": {
+        "cleanupComplete": true,
+        "descendantsReaped": [],
+        "exitCode": null,
+        "maximumResidentSetBytes": 15331328,
+        "pid": 8958,
+        "reaped": true,
+        "signal": 9,
+        "systemCpuSeconds": 0.003019,
+        "userCpuSeconds": 0.131838
+      },
+      "jobId": 16,
+      "key": {
+        "keyContextId": "fzknum_context_b92b88621cbf3d50cf0bed8bfcb49dcd",
+        "provingParametersDigest": "ffed617a813a7c6c284c7f04bbddfe4c840a4ab58dd602e8a89b60667eaf515b",
+        "verifyingKeyDigest": "bd6a01ec367b7b29c922142666de2d6ea2112ba1757eb0644586266f7bc9d321"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "probe_started",
+        "genuineProofsCompleted": null,
+        "jobId": 16,
+        "nativeCallInProgress": null,
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "nativeVerified": null,
+        "pid": 8958,
+        "probe": null
+      },
+      "nativeFinished": false,
+      "nativeStarted": false,
+      "observationSequence": 20,
+      "pid": 8958,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15421440,
+        "VmPeak": 20164608,
+        "VmRSS": 15421440,
+        "VmSize": 20164608
+      },
+      "resourceFixture": true,
+      "result": "backend_unavailable",
+      "wallSeconds": 0.011087745
+    },
+    {
+      "event": "worker_ready",
+      "key": {
+        "keyContextId": "fzknum_context_985ebc9301c0f5177712dda0d0102856",
+        "provingParametersDigest": "da8f3233731a3eba1ec60681847f1b89ae2d2c85dfd18bd7180510a4372b2fb2",
+        "verifyingKeyDigest": "461c53abe420ca33e6987e36d6ba566aeef859d149035953b02689cae3dc8c90"
+      },
+      "limits": {
+        "addressSpaceBytes": 536870912,
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuSoftSeconds": 10,
+        "fileDescriptors": 32,
+        "noNewPrivileges": 1,
+        "parentDeathSignal": 9
+      },
+      "observationSequence": 21,
+      "pid": 8986
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 17,
+      "key": {
+        "keyContextId": "fzknum_context_985ebc9301c0f5177712dda0d0102856",
+        "provingParametersDigest": "da8f3233731a3eba1ec60681847f1b89ae2d2c85dfd18bd7180510a4372b2fb2",
+        "verifyingKeyDigest": "461c53abe420ca33e6987e36d6ba566aeef859d149035953b02689cae3dc8c90"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 17,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": null,
+        "pid": 8986,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 22,
+      "pid": 8986,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15560704,
+        "VmPeak": 20156416,
+        "VmRSS": 15560704,
+        "VmSize": 20156416
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.042645919
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 18,
+      "key": {
+        "keyContextId": "fzknum_context_985ebc9301c0f5177712dda0d0102856",
+        "provingParametersDigest": "da8f3233731a3eba1ec60681847f1b89ae2d2c85dfd18bd7180510a4372b2fb2",
+        "verifyingKeyDigest": "461c53abe420ca33e6987e36d6ba566aeef859d149035953b02689cae3dc8c90"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 18,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": true,
+        "pid": 8986,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 23,
+      "pid": 8986,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15560704,
+        "VmPeak": 20156416,
+        "VmRSS": 15560704,
+        "VmSize": 20156416
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.001582542
+    },
+    {
+      "cancellation": "LeaseLost",
+      "exit": {
+        "cleanupComplete": true,
+        "descendantsReaped": [],
+        "exitCode": null,
+        "maximumResidentSetBytes": 15478784,
+        "pid": 8986,
+        "reaped": true,
+        "signal": 9,
+        "systemCpuSeconds": 0.002024,
+        "userCpuSeconds": 0.132591
+      },
+      "jobId": 19,
+      "key": {
+        "keyContextId": "fzknum_context_985ebc9301c0f5177712dda0d0102856",
+        "provingParametersDigest": "da8f3233731a3eba1ec60681847f1b89ae2d2c85dfd18bd7180510a4372b2fb2",
+        "verifyingKeyDigest": "461c53abe420ca33e6987e36d6ba566aeef859d149035953b02689cae3dc8c90"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "probe_started",
+        "genuineProofsCompleted": null,
+        "jobId": 19,
+        "nativeCallInProgress": null,
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "nativeVerified": null,
+        "pid": 8986,
+        "probe": null
+      },
+      "nativeFinished": false,
+      "nativeStarted": false,
+      "observationSequence": 24,
+      "pid": 8986,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15560704,
+        "VmPeak": 20156416,
+        "VmRSS": 15560704,
+        "VmSize": 20156416
+      },
+      "resourceFixture": true,
+      "result": "backend_unavailable",
+      "wallSeconds": 0.010512323
+    },
+    {
+      "event": "worker_ready",
+      "key": {
+        "keyContextId": "fzknum_context_b0f4e6cce5686c0a966b61560a11bc59",
+        "provingParametersDigest": "87ed9a06ec0b32cd772822816754aa7cc4e75de48711252295817ba16339b14f",
+        "verifyingKeyDigest": "cf878d74a69580984accfe3b9474d0c8b95a6d844d6d0bc1edebcaf3202081f3"
+      },
+      "limits": {
+        "addressSpaceBytes": 536870912,
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuSoftSeconds": 10,
+        "fileDescriptors": 32,
+        "noNewPrivileges": 1,
+        "parentDeathSignal": 9
+      },
+      "observationSequence": 25,
+      "pid": 8990
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 20,
+      "key": {
+        "keyContextId": "fzknum_context_b0f4e6cce5686c0a966b61560a11bc59",
+        "provingParametersDigest": "87ed9a06ec0b32cd772822816754aa7cc4e75de48711252295817ba16339b14f",
+        "verifyingKeyDigest": "cf878d74a69580984accfe3b9474d0c8b95a6d844d6d0bc1edebcaf3202081f3"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 20,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": null,
+        "pid": 8990,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 26,
+      "pid": 8990,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15384576,
+        "VmPeak": 20172800,
+        "VmRSS": 15384576,
+        "VmSize": 20172800
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.042380016
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 21,
+      "key": {
+        "keyContextId": "fzknum_context_b0f4e6cce5686c0a966b61560a11bc59",
+        "provingParametersDigest": "87ed9a06ec0b32cd772822816754aa7cc4e75de48711252295817ba16339b14f",
+        "verifyingKeyDigest": "cf878d74a69580984accfe3b9474d0c8b95a6d844d6d0bc1edebcaf3202081f3"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 21,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": true,
+        "pid": 8990,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 27,
+      "pid": 8990,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15384576,
+        "VmPeak": 20172800,
+        "VmRSS": 15384576,
+        "VmSize": 20172800
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.001599016
+    },
+    {
+      "cancellation": "Caller",
+      "exit": {
+        "cleanupComplete": true,
+        "descendantsReaped": [
+          8993
+        ],
+        "exitCode": null,
+        "maximumResidentSetBytes": 15290368,
+        "pid": 8990,
+        "reaped": true,
+        "signal": 9,
+        "systemCpuSeconds": 0.00402,
+        "userCpuSeconds": 0.129654
+      },
+      "jobId": 22,
+      "key": {
+        "keyContextId": "fzknum_context_b0f4e6cce5686c0a966b61560a11bc59",
+        "provingParametersDigest": "87ed9a06ec0b32cd772822816754aa7cc4e75de48711252295817ba16339b14f",
+        "verifyingKeyDigest": "cf878d74a69580984accfe3b9474d0c8b95a6d844d6d0bc1edebcaf3202081f3"
+      },
+      "lastEvent": {
+        "descendantPid": 8993,
+        "event": "probe_started",
+        "genuineProofsCompleted": null,
+        "jobId": 22,
+        "nativeCallInProgress": null,
+        "nativeFinished": false,
+        "nativeStarted": false,
+        "nativeVerified": null,
+        "pid": 8990,
+        "probe": null
+      },
+      "nativeFinished": false,
+      "nativeStarted": false,
+      "observationSequence": 28,
+      "pid": 8990,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15450112,
+        "VmPeak": 20172800,
+        "VmRSS": 15450112,
+        "VmSize": 20172800
+      },
+      "resourceFixture": true,
+      "result": "backend_unavailable",
+      "wallSeconds": 0.010727146
+    },
+    {
+      "event": "worker_ready",
+      "key": {
+        "keyContextId": "fzknum_context_d486e1427361cfb240dda702c2450a9e",
+        "provingParametersDigest": "9ef9775cdfce1fb6d8e54a2316cf84910c9ce4ec8b02f28b541bb0d4096024a3",
+        "verifyingKeyDigest": "259fa844cbc69aa9fdca78427fa075ecdbcec2b78775c443b6c00b3e8e6635b1"
+      },
+      "limits": {
+        "addressSpaceBytes": 536870912,
+        "coreBytes": 0,
+        "cpuHardSeconds": 11,
+        "cpuSoftSeconds": 10,
+        "fileDescriptors": 32,
+        "noNewPrivileges": 1,
+        "parentDeathSignal": 9
+      },
+      "observationSequence": 29,
+      "pid": 8995
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 23,
+      "key": {
+        "keyContextId": "fzknum_context_d486e1427361cfb240dda702c2450a9e",
+        "provingParametersDigest": "9ef9775cdfce1fb6d8e54a2316cf84910c9ce4ec8b02f28b541bb0d4096024a3",
+        "verifyingKeyDigest": "259fa844cbc69aa9fdca78427fa075ecdbcec2b78775c443b6c00b3e8e6635b1"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 23,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": null,
+        "pid": 8995,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 30,
+      "pid": 8995,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15544320,
+        "VmPeak": 20172800,
+        "VmRSS": 15544320,
+        "VmSize": 20172800
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.042899979
+    },
+    {
+      "cancellation": null,
+      "exit": null,
+      "jobId": 24,
+      "key": {
+        "keyContextId": "fzknum_context_d486e1427361cfb240dda702c2450a9e",
+        "provingParametersDigest": "9ef9775cdfce1fb6d8e54a2316cf84910c9ce4ec8b02f28b541bb0d4096024a3",
+        "verifyingKeyDigest": "259fa844cbc69aa9fdca78427fa075ecdbcec2b78775c443b6c00b3e8e6635b1"
+      },
+      "lastEvent": {
+        "descendantPid": null,
+        "event": "native_finished",
+        "genuineProofsCompleted": null,
+        "jobId": 24,
+        "nativeCallInProgress": null,
+        "nativeFinished": true,
+        "nativeStarted": true,
+        "nativeVerified": true,
+        "pid": 8995,
+        "probe": null
+      },
+      "nativeFinished": true,
+      "nativeStarted": true,
+      "observationSequence": 31,
+      "pid": 8995,
+      "processObservation": {
+        "Threads": 1,
+        "VmHWM": 15544320,
+        "VmPeak": 20172800,
+        "VmRSS": 15544320,
+        "VmSize": 20172800
+      },
+      "resourceFixture": false,
+      "result": "completed",
+      "wallSeconds": 0.001744765
+    }
+  ],
+  "profile": {
+    "activeProcesses": 1,
+    "addressSpaceScope": "per-process virtual memory",
+    "coreBytes": 0,
+    "cpuHardSeconds": 11,
+    "cpuScope": "cumulative resident worker lifetime, including setup",
+    "fileDescriptors": 32,
+    "limits": {
+      "address_space_bytes": 536870912,
+      "job_wall_ms": 10000,
+      "lifetime_cpu_seconds": 10,
+      "setup_wall_ms": 10000
+    },
+    "parentDeathSignal": "SIGKILL",
+    "privatePacketTransport": false,
+    "processGroupCleanup": true,
+    "profile": "linux-rlimit-resident-native-v1",
+    "queuedJobs": 0,
+    "rayonThreads": 1,
+    "sandbox": false,
+    "subreaper": true,
+    "supported": true,
+    "workerBinarySha256": "a66bb7498aa740eb8877bb8befc838ce6057cc47da37ecf65a7e7b7e0e69315e"
+  },
+  "relation": "fzknum-1.0.0",
+  "runtime": {
+    "arch": "x86_64",
+    "cargo": "cargo 1.91.1 (ea2d97820 2025-10-10)",
+    "kernel": "7.0.0-1018-aws",
+    "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)",
+    "wallSeconds": 6.523334407
+  },
+  "skipped": 0,
+  "sourceRevision": "90d8e4a20ba614fc294f1ba47597d93a6ecace53",
+  "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "verificationScope": "numeric_statement_only",
+  "workerSha256": "a66bb7498aa740eb8877bb8befc838ce6057cc47da37ecf65a7e7b7e0e69315e"
+}

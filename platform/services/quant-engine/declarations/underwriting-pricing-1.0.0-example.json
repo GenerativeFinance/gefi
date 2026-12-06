@@ -1,0 +1,226 @@
+{
+  "population": "existing synthetic GF-M91 underwriting-pricing-2026-12-04 fixture",
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "experienceWindow": {"start": "2025-01-01", "endExclusive": "2026-01-01"},
+    "coverage": {"coverageId": "home-basic", "limitMinor": "50000000", "deductibleMinor": "50000"},
+    "ratingPolicy": {
+      "policyId": "rating-policy-v1",
+      "reviewedBy": "pricing-committee",
+      "ratingFactors": ["territory"],
+      "forbiddenFactors": ["gender", "ethnicity", "religion"]
+    },
+    "cells": [
+      {"cellId": "A", "factors": {"territory": "urban"}},
+      {"cellId": "B", "factors": {"territory": "rural"}}
+    ],
+    "policies": [
+      {
+        "policyId": "P1",
+        "cellId": "A",
+        "start": "2025-01-01",
+        "endExclusive": "2026-01-01",
+        "exposureUnits": 2,
+        "coverageId": "home-basic",
+        "limitMinor": "50000000",
+        "deductibleMinor": "50000"
+      },
+      {
+        "policyId": "P2",
+        "cellId": "A",
+        "start": "2025-10-20",
+        "endExclusive": "2026-10-20",
+        "exposureUnits": 1,
+        "coverageId": "home-basic",
+        "limitMinor": "50000000",
+        "deductibleMinor": "50000"
+      },
+      {
+        "policyId": "P3",
+        "cellId": "B",
+        "start": "2024-03-01",
+        "endExclusive": "2025-03-15",
+        "exposureUnits": 1,
+        "coverageId": "home-basic",
+        "limitMinor": "50000000",
+        "deductibleMinor": "50000"
+      },
+      {
+        "policyId": "P4",
+        "cellId": "B",
+        "start": "2025-01-01",
+        "endExclusive": "2026-01-01",
+        "exposureUnits": 3,
+        "coverageId": "home-basic",
+        "limitMinor": "50000000",
+        "deductibleMinor": "50000"
+      }
+    ],
+    "claims": [
+      {"claimId": "C1", "policyId": "P1", "lossDate": "2025-03-01", "reportedIncurredMinor": "8000"},
+      {"claimId": "C2", "policyId": "P1", "lossDate": "2025-08-01", "reportedIncurredMinor": "40000"},
+      {"claimId": "C3", "policyId": "P2", "lossDate": "2025-11-01", "reportedIncurredMinor": "4000"},
+      {"claimId": "C4", "policyId": "P4", "lossDate": "2025-05-01", "reportedIncurredMinor": "12000"},
+      {"claimId": "C5", "policyId": "P3", "lossDate": "2024-12-01", "reportedIncurredMinor": "9000"}
+    ],
+    "development": {
+      "factor": "1.25",
+      "authorId": "actuary",
+      "sourceId": "ldf-study-v1",
+      "rationale": "Synthetic incurred-to-ultimate development"
+    },
+    "largeLoss": {"thresholdMinor": "20000"},
+    "credibility": {"k": "3"},
+    "expenses": {"fixedPerExposureYearMinor": "1000", "variableRatio": "0.15", "riskMarginRatio": "0.05"},
+    "quote": {"cellId": "A", "exposureUnits": 1, "start": "2026-01-01", "endExclusive": "2026-07-01"},
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M91",
+    "modelVersion": "underwriting-pricing-1.0.0",
+    "configurationSha256": "0defa05f2573c528cb76f8c8005f41a35118a62ff7ed31dce0e42d01077eb585",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "computationStatus": "technical_indication",
+    "exposureBasis": "exposure_units_times_overlap_days_over_365_act365f_end_exclusive",
+    "coverage": {"coverageId": "home-basic", "limitMinor": "50000000", "deductibleMinor": "50000"},
+    "ratingPolicy": {
+      "policyId": "rating-policy-v1",
+      "reviewedBy": "pricing-committee",
+      "ratingFactors": ["territory"],
+      "forbiddenFactorsChecked": ["ethnicity", "gender", "religion"]
+    },
+    "development": {
+      "factor": "1.25",
+      "authorId": "actuary",
+      "sourceId": "ldf-study-v1",
+      "rationale": "Synthetic incurred-to-ultimate development"
+    },
+    "largeLossThresholdMinor": "20000",
+    "portfolio": {
+      "earnedExposureYears": {"numerator": "27", "denominator": "5"},
+      "claimCount": 4,
+      "cappedUltimateMinor": {"numerator": "50000", "denominator": "1"},
+      "excessUltimateMinor": {"numerator": "30000", "denominator": "1"},
+      "cappedPurePremiumMinor": {"numerator": "250000", "denominator": "27"},
+      "largeLossLoadRatio": {"numerator": "3", "denominator": "5"}
+    },
+    "credibilityPolicy": "buhlmann_style_n_over_n_plus_k_complement_portfolio_pure_premium",
+    "credibilityK": {"numerator": "3", "denominator": "1"},
+    "cells": [
+      {
+        "cellId": "A",
+        "factors": {"territory": "urban"},
+        "earnedExposureYears": {"numerator": "11", "denominator": "5"},
+        "claimCount": 3,
+        "cappedUltimateMinor": {"numerator": "35000", "denominator": "1"},
+        "excessUltimateMinor": {"numerator": "30000", "denominator": "1"},
+        "status": "technical_indication",
+        "frequencyPerExposureYear": {"numerator": "15", "denominator": "11"},
+        "frequencyPoissonVariance": {"numerator": "75", "denominator": "121"},
+        "severityCappedMinor": {"numerator": "35000", "denominator": "3"},
+        "cellCappedPurePremiumMinor": {"numerator": "175000", "denominator": "11"},
+        "credibility": {"numerator": "1", "denominator": "2"},
+        "technicalRatePerExposureYearMinor": {"numerator": "7846250", "denominator": "297"},
+        "technicalRatePerExposureYearPostedMinor": "26418",
+        "components": {
+          "cappedCredibilityRiskPremium": {"numerator": "3737500", "denominator": "297"},
+          "largeLossLoad": {"numerator": "747500", "denominator": "99"},
+          "fixedExpense": {"numerator": "1000", "denominator": "1"},
+          "variableExpense": {"numerator": "784625", "denominator": "198"},
+          "riskMargin": {"numerator": "784625", "denominator": "594"}
+        },
+        "componentShares": {
+          "cappedCredibilityRiskPremium": {"numerator": "2990", "denominator": "6277"},
+          "largeLossLoad": {"numerator": "1794", "denominator": "6277"},
+          "fixedExpense": {"numerator": "1188", "denominator": "31385"},
+          "variableExpense": {"numerator": "3", "denominator": "20"},
+          "riskMargin": {"numerator": "1", "denominator": "20"}
+        }
+      },
+      {
+        "cellId": "B",
+        "factors": {"territory": "rural"},
+        "earnedExposureYears": {"numerator": "16", "denominator": "5"},
+        "claimCount": 1,
+        "cappedUltimateMinor": {"numerator": "15000", "denominator": "1"},
+        "excessUltimateMinor": {"numerator": "0", "denominator": "1"},
+        "status": "technical_indication",
+        "frequencyPerExposureYear": {"numerator": "5", "denominator": "16"},
+        "frequencyPoissonVariance": {"numerator": "25", "denominator": "256"},
+        "severityCappedMinor": {"numerator": "15000", "denominator": "1"},
+        "cellCappedPurePremiumMinor": {"numerator": "9375", "denominator": "2"},
+        "credibility": {"numerator": "1", "denominator": "4"},
+        "technicalRatePerExposureYearMinor": {"numerator": "629375", "denominator": "36"},
+        "technicalRatePerExposureYearPostedMinor": "17483",
+        "components": {
+          "cappedCredibilityRiskPremium": {"numerator": "584375", "denominator": "72"},
+          "largeLossLoad": {"numerator": "116875", "denominator": "24"},
+          "fixedExpense": {"numerator": "1000", "denominator": "1"},
+          "variableExpense": {"numerator": "125875", "denominator": "48"},
+          "riskMargin": {"numerator": "125875", "denominator": "144"}
+        },
+        "componentShares": {
+          "cappedCredibilityRiskPremium": {"numerator": "935", "denominator": "2014"},
+          "largeLossLoad": {"numerator": "561", "denominator": "2014"},
+          "fixedExpense": {"numerator": "288", "denominator": "5035"},
+          "variableExpense": {"numerator": "3", "denominator": "20"},
+          "riskMargin": {"numerator": "1", "denominator": "20"}
+        }
+      }
+    ],
+    "claims": [
+      {
+        "claimId": "C1",
+        "cellId": "A",
+        "ultimateMinor": {"numerator": "10000", "denominator": "1"},
+        "cappedMinor": {"numerator": "10000", "denominator": "1"},
+        "excessMinor": {"numerator": "0", "denominator": "1"}
+      },
+      {
+        "claimId": "C2",
+        "cellId": "A",
+        "ultimateMinor": {"numerator": "50000", "denominator": "1"},
+        "cappedMinor": {"numerator": "20000", "denominator": "1"},
+        "excessMinor": {"numerator": "30000", "denominator": "1"}
+      },
+      {
+        "claimId": "C3",
+        "cellId": "A",
+        "ultimateMinor": {"numerator": "5000", "denominator": "1"},
+        "cappedMinor": {"numerator": "5000", "denominator": "1"},
+        "excessMinor": {"numerator": "0", "denominator": "1"}
+      },
+      {
+        "claimId": "C4",
+        "cellId": "B",
+        "ultimateMinor": {"numerator": "15000", "denominator": "1"},
+        "cappedMinor": {"numerator": "15000", "denominator": "1"},
+        "excessMinor": {"numerator": "0", "denominator": "1"}
+      }
+    ],
+    "excludedClaims": [{"claimId": "C5", "reason": "outside_experience_window"}],
+    "quote": {
+      "cellId": "A",
+      "status": "technical_indication_not_approved_rate",
+      "exposureYears": {"numerator": "181", "denominator": "365"},
+      "rawPremiumMinor": {"numerator": "284034250", "denominator": "21681"},
+      "premiumMinor": "13101",
+      "roundingAdjustmentMinor": {"numerator": "8531", "denominator": "21681"},
+      "display": "USD 131.01"
+    },
+    "uncertainty": "poisson_claim_count_variance_only_no_severity_parameter_or_process_uncertainty",
+    "unsupportedRisks": [
+      "other_coverage_forms_limits_or_deductibles",
+      "trend_and_on_level_adjustment_not_applied",
+      "catastrophe_and_aggregate_exposure",
+      "jurisdictional_filing_and_fairness_review"
+    ],
+    "rateStatus": "technical_indication_not_approved_or_filed_rate",
+    "statisticalEvaluation": "not_run_permitted_policy_and_claims_data_required"
+  }
+}

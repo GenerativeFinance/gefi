@@ -108,6 +108,26 @@ class YieldCurveRollingTests(unittest.TestCase):
         self.assertEqual(r['byTenor']['12']['unchangedRmseBp'], '0.000000000000')
         self.assertEqual(r['factorMethods'][0], ['random_walk'] * 3)
 
+    def test_long_horizon_intervals_only_use_matured_errors(self):
+        c = rolling(n=8)
+        c["horizonMonths"] = 2
+        result = rolling_forecast(c)
+        self.assertEqual(result["evaluationVersion"], "yield-curve-evaluation-1.1.0")
+        self.assertEqual(result["maturedIntervalErrorsByOrigin"], [0, 0, 1, 2])
+        self.assertEqual(result["byTenor"]["24"]["intervalOrigins"], 2)
+
+    def test_curve_geography_and_availability_must_be_consistent(self):
+        for field, value, expected in [
+            ("geography", "GB", "CURVE_CONVENTION_CHANGE"),
+            ("asOf", "2024-03-28T21:00:00Z", "CURVE_AVAILABILITY_ORDER"),
+            ("asOf", "2024-01-31T00:00:00Z", "CURVE_AVAILABILITY_ORDER"),
+        ]:
+            with self.subTest(field=field, value=value):
+                c = rolling()
+                c["curves"][1][field] = value
+                with self.assertRaisesRegex(NumericalError, expected):
+                    rolling_forecast(c)
+
     def test_convention_and_calendar_checks(self):
         cases = []
         c = rolling(); c['curves'][2]['compounding'] = 'continuous'; cases.append((c, 'CURVE_CONVENTION_CHANGE'))

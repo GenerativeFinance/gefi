@@ -1,6 +1,6 @@
 import copy, json, unittest
 from pathlib import Path
-from gefi_quant.renewable import renewable
+from gefi_quant.renewable import renewable, renewable_v1_1
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
 from reference_study import replay
@@ -29,9 +29,9 @@ class RenewableTests(unittest.TestCase):
         # A COD after the whole period: no operating hours, so supplied credit cash is refused
         # rather than booked as construction-period revenue.
         with self.assertRaisesRegex(NumericalError, "CREDIT_WITHOUT_OPERATION"):
-            renewable(c)
+            renewable_v1_1(c)
         c["intervals"][0]["realizedCreditCashMinor"] = "0"
-        r = renewable(c)
+        r = renewable_v1_1(c)
         self.assertEqual(r["generation"][0]["activeHours"], 0)
         self.assertEqual(r["projectFinance"]["periods"][0]["phase"], "construction")
         self.assertEqual(r["projectFinance"]["periods"][0]["cfadsMinor"], "0")

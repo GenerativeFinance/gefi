@@ -1,4 +1,4 @@
-"""GF-M11 checker revision (tm-explainer-1.1.0): negation scope, widened lexicon and frozen probe sets.
+"""GF-M11 checker revision (tm-explainer-1.2.0): negation scope, widened lexicon and frozen probe sets.
 
 Two probe sets were committed before any measurement against 1.1.0:
 - tests/tm-checker-heldout-probes.json (26 probes, commit cd3c634) was written by the same author as the 1.1.0
@@ -54,7 +54,7 @@ def check(text, evidence=None):
 
 class TmCheckerRevisionTests(unittest.TestCase):
     def test_version_and_frozen_fixture_digests(self):
-        self.assertEqual(VERSION, 'tm-explainer-1.1.0')
+        self.assertEqual(VERSION, 'tm-explainer-1.2.0')
         for name, digest in DIGESTS.items():
             self.assertEqual(load(name)[0], digest, name)
 
@@ -77,7 +77,7 @@ class TmCheckerRevisionTests(unittest.TestCase):
 
     def test_heldout_set_author_dependent_observation(self):
         r, _ = outcomes('heldout')
-        self.assertEqual(r['checkerVersion'], 'tm-explainer-1.1.0')
+        self.assertEqual(r['checkerVersion'], 'tm-explainer-1.2.0')
         # 1.0.0 on the same frozen set: legal 0/6, evidence 1/12, controls 1/8 falsely flagged.
         self.assertEqual(tally(r, 'legal_conclusion'), (6, 6))
         self.assertEqual(tally(r, 'absent_evidence_assertion'), (12, 12))
