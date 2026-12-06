@@ -1,0 +1,133 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Owner-authorized records
+  - generic: Compute
+  - text: Recorded exact cash runs
+  - generic: Verification
+  - text: Per-result checks below
+  - generic: Environment
+  - text: Owner API · deployment not asserted
+- paragraph:
+  - text: Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: Reviews
+      - listitem: /Authorized cash result
+  - heading "Authorized cash result review" [level=1]
+  - paragraph: Open a recorded exact cash run in a project you are authorized for, request an independent review, and download only the approved bytes. The owner API decides access on every request; the browser re-verifies each SHA-256.
+  - paragraph:
+    - text: An approved review attests the exact recorded result bytes only. It is not a proof, a model evaluation or a deployment promotion.
+    - link "Return to the demo review packet":
+      - /url: /reviews
+  - region "Authorized cash result review":
+    - heading "1 · Authorized project and returned model version" [level=2]
+    - text: Authorized project
+    - combobox "Authorized project":
+      - option "Choose a project"
+      - option "portfolio" [selected]
+    - text: Returned model version
+    - combobox "Returned model version":
+      - option "Choose a version"
+      - option "model-startup-runway-tracker · v1 · 33333333-3333-4333-8333-333333333333-v1"
+      - option "model-startup-runway-tracker · vcash-b1b1b1b1-1 · b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v1"
+      - option "model-startup-runway-tracker · vcash-b1b1b1b1-2 · b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v2"
+      - option "model-startup-runway-tracker · vrunway-1.0.0 · runway-1_0_0" [selected]
+    - region "Model capability activations":
+      - heading "Project activation and its evidence" [level=3]
+      - paragraph: This is the owner API's current authorization for the exact version and capability. An activation does not execute a new case. Exact cash availability below is a separate execution contract; the runway model's hiring and funding run interface is not integrated here.
+      - article "Activation 46a30789-9f1b-4067-8606-b2e56947a6ee":
+        - paragraph:
+          - text: Activation
+          - code: 46a30789-9f1b-4067-8606-b2e56947a6ee
+          - text: · checked on this version read
+        - status: Available · deterministic · Active in this project for this exact version and capability. The shared catalogue entry is unchanged.
+        - term: Model version
+        - definition: model-startup-runway-tracker · runway-1.0.0 (runway-1_0_0) · engine gefi_quant-runway
+        - term: Evidence
+        - definition: GF-M38 v1 · passed · result GF-M38-result-1 · attempt GF-M38-attempt-1
+        - term: Metrics
+        - definition:
+          - list:
+            - listitem: "reference-check-agreement: 24 checks (n=24)"
+            - listitem: "balance-continuity-residual-max: 0 USD minor units (n=10)"
+            - listitem: "cash-conservation-residual-max: 0 USD minor units (n=30)"
+            - listitem: "hiring-proration-residual-max: 0 USD minor units (n=30)"
+            - listitem: "crossing-logic-violation-count: 0 crossings (n=20)"
+            - listitem: "static-runway-reference: 5 months"
+            - listitem: "forecast-horizon-days: 90 calendar days"
+            - listitem: "threshold-crossing-count: 9 executions"
+            - listitem: "zero-cash-crossing-count: 4 executions"
+            - listitem: "stale-input-age-max: 31 calendar days"
+            - listitem: "growth-sensitivity: 6000 USD minor units"
+            - listitem: "reexecution-mismatch-count: 0 executions (n=12)"
+        - term: Artifacts
+        - definition:
+          - list:
+            - text: gfm-experiment-report · receipt GF-M38-receipt-1 · sha256
+            - code: 686ba9dd94cbdbaf00b8a23f69b7e8236eda8d8c559b93e15d7a493dd38358f3
+            - text: · 7360 bytes
+        - term: Permitted use
+        - definition:
+          - list:
+            - listitem: Deterministic startup runway projection for this project's planning
+        - term: Limitations
+        - definition:
+          - list:
+            - listitem: Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.
+            - listitem: Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.
+            - listitem: Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.
+            - listitem: Passing invariants is not evidence of predictive accuracy or investment utility.
+            - listitem: GF-M38 is reference agreement on the public runway-2026-12-04 study, not a forecast-accuracy claim
+            - listitem: Activation covers this project, model version and capability only. The shared catalogue entry is unchanged.
+        - term: Proof
+        - definition: unsupported · not_run
+        - term: Approved
+        - definition: 2026-12-05T23:35:15.635Z · Financial tier GF-M38 v1 passed for producer runway-1.0.0
+        - generic "Exact activation and source identities" [active]
+        - term: Activation record SHA-256
+        - definition:
+          - code: ba71a2637cb960b980bc49267e646dce4f2dcfd22da6ed7722f2f51aaa0fd161
+        - term: Engine SHA-256
+        - definition:
+          - code: 0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075
+          - text: · 4597 bytes
+        - term: Source revision
+        - definition:
+          - code: eba7d6e4d614d648ef9e279d142485987cde373e
+        - term: Source digest
+        - definition:
+          - code: 7d058bcc46242ad203d7a7c154910f1b84597feeb8142342151cdc8353a034a7
+        - term: Environment digest
+        - definition:
+          - code: d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff
+        - term: Manifest
+        - definition:
+          - code: a97f40c8bf68693be142a665d3f5814e22dabbfee99295097823bce349cd3f6b
+        - term: Evidence digest
+        - definition:
+          - code: 0bfd9d5e619849cc4a847f0e7fa263c0a30c2325af83259699a30f1d8d5b968b
+        - term: Criteria digest
+        - definition:
+          - code: 795f2faf0bf4a46366fb4c79269e60399e6d875af05245835236a94c8c3cecaf
+    - heading "Exact cash is unavailable for this version" [level=2]
+    - generic: The owner reported cash_context_unavailable. No run can be opened for this version.
+- alert

@@ -1,0 +1,106 @@
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - button "Menu":
+    - text: Menu
+- main:
+  - paragraph: Resources
+  - heading "Learn to read a financial result" [level=1]
+  - paragraph: Guides, methods and research notes in one place. Each one says which model and version it applies to.
+  - region "Search published references":
+    - heading "Search published references" [level=2]
+    - paragraph: Engineering references are readable now. “In preparation” articles below are not included in these results.
+    - text: Search reference documentation
+    - searchbox "Search reference documentation" [active]: nonesuch guide 9182
+    - status: 0 references found
+    - button "Clear reference search"
+    - paragraph: No matching published reference. Try runway, rights or review, or clear the search.
+  - region "Featured":
+    - link "Method · 6 min How the runway calculation works Every formula, the checks run on each result and what isn’t modelled, using the Atlas sample. Applies to Cash-flow & runway v1.3":
+      - /url: /resources/methods/runway-calculation
+      - text: Method · 6 min
+      - heading "How the runway calculation works" [level=2]
+      - paragraph: Every formula, the checks run on each result and what isn’t modelled, using the Atlas sample.
+      - paragraph: Applies to Cash-flow & runway v1.3
+    - text: Guide · in preparation
+    - heading "Calculated, forecast or generated?" [level=2]
+    - paragraph: Why a deterministic result has no confidence band, a forecast does, and a generated scenario is an illustration.
+    - paragraph: Applies to all models · in preparation
+    - heading "In preparation" [level=2]
+    - paragraph: These are not published yet, so they have no reading time. Where something related already exists, it is linked.
+    - text: Guide
+    - text: Reading a scenario comparison
+    - text: What the difference column means and why only one input should change. Until then,
+    - link "the worked runway example compares three scenarios":
+      - /url: /explore/models/cash-flow-runway#ex
+    - text: .
+    - generic: In preparation
+    - text: Guide
+    - text: Choosing sensible runway assumptions
+    - text: Where each of the six inputs usually comes from. Until then,
+    - link "the runway method shows how each input is used":
+      - /url: /resources/methods/runway-calculation#m1
+    - text: .
+    - generic: In preparation
+    - text: Method
+    - text: Evaluating a credit default model out of time
+    - text: The test design behind the sample credit evaluation. Until then,
+    - link "see the sample credit evaluation":
+      - /url: /explore/models/credit-oracle
+    - text: .
+    - generic: In preparation
+    - text: Research note
+    - text: "Working-capital forecasting: specification notes"
+    - text: Draft method for a model that isn’t runnable yet. Until then,
+    - link "read the working-capital research specification":
+      - /url: /explore/models/working-capital-forecaster
+    - text: .
+    - generic: In preparation
+    - text: Update
+    - text: What’s runnable today, and what isn’t
+    - text: "Current inventory: 1 runnable, 1 sample, 90 specifications."
+    - link "See each model’s availability in the catalogue":
+      - /url: /explore/models
+    - text: .
+    - generic: In preparation
+    - paragraph: Search the published references above. The in-preparation titles have no article or completion claim. Old /blog, /research and /docs links will redirect here when the legacy site is retired.
+- contentinfo:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - paragraph: Financial models with their assumptions, evidence and limits in view.
+  - heading "Product" [level=2]
+  - list:
+    - link "Models":
+      - /url: /explore/models
+    - link "Use cases":
+      - /url: /use-cases/forecast-cash-runway
+    - link "Pricing":
+      - /url: /pricing
+    - link "Runway example":
+      - /url: /explore/models/cash-flow-runway#try
+  - heading "Learn" [level=2]
+  - list:
+    - link "Resources":
+      - /url: /resources
+    - link "Methods":
+      - /url: /resources/methods/runway-calculation
+    - link "Privacy overview":
+      - /url: /privacy
+    - link "Support":
+      - /url: /legal#support
+  - heading "Company" [level=2]
+  - list:
+    - link "About & partnerships":
+      - /url: /about
+    - link "Contact":
+      - /url: /contact
+    - link "Legal":
+      - /url: /legal
+    - link "Demo workspace":
+      - /url: /home
+  - paragraph: © 2026 GeFi. Examples use fictional demo data. Nothing on this site is investment advice. Model outputs depend on the assumptions shown with them.
+- alert
