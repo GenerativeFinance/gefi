@@ -41,7 +41,38 @@ example. Unit collection alone does not execute the native pilot. The runner
 still requires explicit consent to use unreviewed upstream code. S02 owns
 canonical collection and profile promotion; shared CI is unchanged here.
 
-## Scope
+## Executed evidence
+
+At implementation `176f1b38a978279339f05d6a06822ffe9207f336`, the full native
+matrix passed **17/17, zero skips**, under actual CPython 3.13.18/OpenSSL 3.5.10
+on macOS 26.5.2 arm64. The 32 Python methods pass separately under both
+CPython 3.11.14/OpenSSL 3.5.4 and 3.13.18/OpenSSL 3.5.10. These are per-runtime
+counts, not one larger suite. Seven exported public receipts independently
+reverify with the exact native binary.
+
+The release matches the independent `36 / 4 = 9` reference. Outbound application
+observations count 101,475 bytes sent and 19,131 received over 18 connections,
+once per outbound edge, excluding TLS/certificate/TCP overhead. Its 17 role/
+bridge processes have a maximum observed process RSS of 26,820,608 bytes and
+maximum observed role lifetime of 7.52 seconds. These are local observations,
+not enforced bounds, per-job CPU, total process-tree RSS or cost measurements.
+Brief component tests ran on the same host; no native build ran concurrently.
+
+The threshold-failure case retains nine upstream observer rows and no release;
+post-release restart retains all fourteen observer rows unchanged. Revocation
+before hello refuses at native authority credential validation, with zero
+recipient Packet deliveries and valid controls. Those rows have
+`accounted_count:0` / `accountant_root:null`: they are not S01 expenditure
+accounting. Signed hello and final admission/freeze checks remain distinct.
+
+The required command's missing-backend path exits 2 after the 32 component
+methods pass; zero native cases ran and no success report was created. Partial
+`--case` selection exits 2. The initial dirty-source test attempt failed five
+assertions at the clean-source guard and is retained, not counted as a qualified
+32-method run. Actual command-composition evidence is retained separately from
+the initial implementation matrix, with its own exact revision.
+
+## Assurance boundaries
 
 This changes transport verification, not the relation or key codec. The opt-in
 HPKE/preflight candidate remains FZKML `90c4bc94edbd48db827f4af1bbe33813e01f180a`
