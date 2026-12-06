@@ -119,6 +119,10 @@ class Pilot(legacy.Pilot):
     def trigger(self):
         (self.dirs['coordinator']/'sockets/release.go').write_bytes(b'go')
 
+    def start_coordinator(self, name='coordinator'):
+        self.active_coordinator = super().start_coordinator(name)
+        return self.active_coordinator
+
     def cache(self, index):
         path = self.dirs[f'client-{index}']/f'sockets/client-retry/client-{index}/material.json'
         value = json.loads(path.read_text())['value']
@@ -248,7 +252,18 @@ def exercise(pilot, name):
         pilot.kill_role('recipient-2', 'recipient-2'); pilot.start_recipient(2, name='recipient-2-restarted')
     if name == 'authority-restart':
         pilot.kill_role('authority', 'authority'); pilot.start_authority(name='authority-restarted')
-    legacy.finish_release(pilot, record)
+    # Keep the old process in history, but wait for the current coordinator.
+    # Waiting on the killed predecessor would race receipt export and cleanup.
+    before = pilot.operator_request('status')
+    record['statusBeforeTrigger'] = {k: before.get(k) for k in ('phase', 'disclosure_class', 'release')}
+    pilot.trigger()
+    record['coordinatorExit'] = pilot.active_coordinator.wait()
+    result = legacy.released(pilot)
+    expected = legacy.reference_release()
+    record['independentReference'] = expected
+    record['released'] = ({k: result[k] for k in ('weighted_sum', 'denominator', 'model')} if result else None)
+    record['matchesReference'] = bool(result) and all(result[k] == expected[k] for k in ('weighted_sum', 'denominator', 'model'))
+    record['statusAfter'] = pilot.operator_request('status')
     if name == 'threshold-failure':
         record['rowsBeforeCancel'] = pilot.accounting()
         record['cancel'] = pilot.operator_request('cancel')
