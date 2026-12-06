@@ -3,6 +3,7 @@
 // exactly what would be kept, project/access/offline guards, cancellation, and editor text that survives navigation.
 // Everything is session-local: no invitation, email, permission, task or message is created.
 import Link from "next/link";
+import { CollaborationProjectOverview } from "./collaboration-project-overview";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { LocalDraftKind } from "@/lib/m8/module-workflows";
 import type { RunSnapshot } from "@/lib/m8/model-workspace";
@@ -189,6 +190,8 @@ export function CollaborationDrafts({ keep, runs }: { keep: Keep; runs: readonly
         {status && <p role="status" className="sm">{status}</p>}
       </div>
 
+      <CollaborationProjectOverview key={project} project={project} blocked={blocked} runs={runs.filter(r => projectRuns.includes(r.id))} task={task} />
+
       <form noValidate className="card col" aria-labelledby="inv-title" onSubmit={reviewInvitationDraft}>
         <h2 className="b" id="inv-title">{project} · invitation draft</h2>
         <p className="sm mu">Review the project, role, scope, timezone and expiry before keeping a draft. No email, token or permission is created.</p>
@@ -263,7 +266,7 @@ export function CollaborationDrafts({ keep, runs }: { keep: Keep; runs: readonly
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           <button className="btn p" type="submit">Review source-linked task draft</button>
           <button className="btn" type="button" onClick={cancelTask}>Cancel task draft</button>
-          {run && <Link className="btn" href={`/reviews?run=${run.id}`}>Inspect {run.id} packet</Link>}
+          {run && <Link className="btn" href={`/reviews?model=MDL-0007&source=demo&run=${encodeURIComponent(run.id)}`}>Inspect {run.id} packet</Link>}
         </div>
         {taskReview && (
           <section className="col" aria-labelledby="task-review">
