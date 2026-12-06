@@ -1,5 +1,29 @@
 # Executed pipe measurement qualification — Refs #80
 
+## Owner application-boundary recheck
+
+Source `f92e9cdce9175074472882cb480ef229d635a76c` also passed the unchanged
+merged #478 contribution suite: **8/8** actual API/PostgreSQL methods, including
+validly re-signed substitutions, oversized quorum, changed enrolled key,
+immutable acceptance and concurrent duplicates. The current signature credential
+is distinct from S01's still-missing project-authorized enrollment/binding.
+
+The unchanged #482 acceptance suite passed **16 primary methods**, followed by
+the **one distinct restore method** after an actual task-owned PostgreSQL18.6
+restart, pg_dump and pg_restore. Each phase intentionally omits its complement;
+those omissions are not counted as passes. These are17 distinct executed cases,
+not34 tests and not a zero-skip single-phase report. Raw JSON results and exact
+source hashes are in `local/owner-acceptance-source.json` and adjacent files.
+
+Those cases exercise the actual durable coordinator with controlled effect
+providers, including upload/proof/publication acknowledgement loss, atomic
+acceptance, retry and retained exposure after disclosure. They also exercise a
+non-demo enrolled Ed25519 round's rejection of a deterministic stub. They do
+**not** supply a genuine application-aggregation positive. The separately
+executed23-case numeric service matrix is genuine; its receipt still cannot
+complete an application round. S01 owns enrollment, durable state and acceptance;
+S02's distinct application receipt and reviewed relation remain prerequisites.
+
 ## Exact hardware supplement
 
 Candidate `92d3d03842f4704784e0b545e1e25cd757920daf` adds read-only hardware
