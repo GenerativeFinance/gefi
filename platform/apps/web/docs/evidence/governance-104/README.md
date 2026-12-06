@@ -1,5 +1,7 @@
 # Governance #104 browser evidence
 
+Exact source is now deployed and browser-verified: [hosted acceptance](hosted-2026-12-06/README.md). Earlier source/commands/observations and original pending-gate chronology remain preserved below.
+
 Design source: issue #104 Claude Design brief, comment 7411936524 (4 December 2026), plus the user's 6 December case-journey instructions. Base main: 62fc9d2242bc4deb54bfe93ca020dd3633111a96. Implementation: 9bdb7c33e184a032921410672fc383b5ca79c6aa; reader next-actor and fixture correction: b396632f (full SHA in Git history). Evidence captured 6 December 2026 with connected Chrome through CUA, against the Next production build at localhost:3866. No standalone Playwright browser was launched.
 
 ## Routes and observed results
