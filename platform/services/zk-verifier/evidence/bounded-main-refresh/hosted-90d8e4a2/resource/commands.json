@@ -1,0 +1,127 @@
+[
+  {
+    "label": "rustc",
+    "argv": [
+      "rustc",
+      "+1.91.1",
+      "--version",
+      "--verbose"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 0.00883402200000205
+  },
+  {
+    "label": "cargo",
+    "argv": [
+      "cargo",
+      "+1.91.1",
+      "--version"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 0.006106349999996041
+  },
+  {
+    "label": "format",
+    "argv": [
+      "cargo",
+      "+1.91.1",
+      "fmt",
+      "--manifest-path",
+      "/home/runner/work/gefi/gefi/platform/services/zk-verifier/Cargo.toml",
+      "--",
+      "--check"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 0.06606372599999588
+  },
+  {
+    "label": "production-build",
+    "argv": [
+      "cargo",
+      "+1.91.1",
+      "build",
+      "--release",
+      "--locked",
+      "--manifest-path",
+      "/home/runner/work/gefi/gefi/platform/services/zk-verifier/Cargo.toml",
+      "--bin",
+      "gefi-zk-verifier"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 118.04793565
+  },
+  {
+    "label": "existing-genuine-tests",
+    "argv": [
+      "cargo",
+      "+1.91.1",
+      "test",
+      "--release",
+      "--locked",
+      "--manifest-path",
+      "/home/runner/work/gefi/gefi/platform/services/zk-verifier/Cargo.toml",
+      "--lib",
+      "--bin",
+      "gefi-zk-verifier",
+      "--",
+      "--nocapture"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 10.255204770000006
+  },
+  {
+    "label": "strict-clippy",
+    "argv": [
+      "cargo",
+      "+1.91.1",
+      "clippy",
+      "--locked",
+      "--manifest-path",
+      "/home/runner/work/gefi/gefi/platform/services/zk-verifier/Cargo.toml",
+      "--all-targets",
+      "--features",
+      "resource-conformance",
+      "--",
+      "-D",
+      "warnings"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 33.099078827
+  },
+  {
+    "label": "linux-resource-gate",
+    "argv": [
+      "cargo",
+      "+1.91.1",
+      "test",
+      "--release",
+      "--locked",
+      "--manifest-path",
+      "/home/runner/work/gefi/gefi/platform/services/zk-verifier/Cargo.toml",
+      "--features",
+      "resource-conformance",
+      "--test",
+      "linux_native_limits",
+      "--",
+      "--nocapture",
+      "--test-threads=1"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 18.233320410000033
+  },
+  {
+    "label": "root-executable-conformance",
+    "argv": [
+      "/usr/bin/python3",
+      "/home/runner/work/gefi/gefi/platform/services/zk-verifier/recovery_conformance.py",
+      "--binary",
+      "/home/runner/work/_temp/native-resource-evidence/production-worker",
+      "--mode",
+      "research_linux_process",
+      "--out",
+      "/home/runner/work/_temp/native-resource-evidence/executable"
+    ],
+    "exitCode": 0,
+    "wallSeconds": 0.7555897899999877
+  }
+]
