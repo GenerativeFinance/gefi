@@ -48,6 +48,7 @@ function Packet({ record }: { record: ReviewRecord }) {
         <li>Evidence adapter: {current.supported ? "available" : "cannot confirm required evidence or permission"}.</li>
         <li>Manifest: {current.manifestDigest ? "present" : "missing"}.</li>
         <li>Evaluation: {current.evaluation.status.replaceAll("_", " ")}; proof: {current.proof.status.replaceAll("_", " ")}. These are distinct evidence checks.</li>
+        <li>Policy since submission: {current.policyDigest === evidence.policyDigest ? "unchanged in this response" : "changed; the earlier scope does not cover this policy"}.</li>
         <li>Allowed environments: {current.allowedEnvironments.join(", ") || "none"}.</li>
         <li>Dataset permission detail and individual dataset versions: unavailable in this response. No missing permission is inferred from a digest.</li>
       </ul> : <p>Current evidence detail is unavailable. The submitted snapshot is not a current rights check.</p>}
@@ -87,9 +88,16 @@ function Packet({ record }: { record: ReviewRecord }) {
           <dt>Submitted (UTC)</dt><dd><time dateTime={review.createdAt}>{review.createdAt}</time></dd>
           {(["evaluation", "proof"] as const).map(kind => <div className="contents" key={kind}><dt>Submitted {kind}</dt><dd>{evidence[kind].status.replaceAll("_", " ")} · <code>{evidence[kind].artifactDigest ?? "Digest unavailable"}</code></dd></div>)}
         </dl>
+        {current && <><h4>Current response evidence identities</h4><dl className="kvs">
+          <dt>Current policy SHA-256</dt><dd><code>{current.policyDigest}</code></dd>
+          <dt>Current monitoring policy SHA-256</dt><dd><code>{current.monitoringPolicyDigest}</code></dd>
+          <dt>Current manifest SHA-256</dt><dd><code>{current.manifestDigest ?? "Unavailable"}</code></dd>
+          <dt>Current dataset SHA-256</dt><dd>{current.datasetDigests.join(", ") || "Unavailable"}</dd>
+          <dt>Current evidence identity</dt><dd><code>{current.evidenceIdentity ?? "Unavailable"}</code></dd>
+        </dl></>}
         <p>Project, run and individual dataset version identifiers are unavailable. This reader does not manufacture those bindings.</p>
       </details>
-      <details className="card col"><summary>Inspect the audit history · {record.events.length} events</summary><ol className="col">{record.events.map(event => <li key={event.id}><b>{event.kind}</b> · {event.reason}<p><time dateTime={event.createdAt}>{event.createdAt}</time> UTC · actor <code>{event.actorId}</code></p></li>)}</ol></details>
+      <details className="card col"><summary>Inspect the audit history · {record.events.length} events</summary><ol className="col">{record.events.map(event => <li key={event.id}><b>{event.kind}</b> · {event.reason}<p><time dateTime={event.createdAt}>{event.createdAt}</time> UTC · actor <code>{event.actorId}</code> · event <code>{event.id}</code></p></li>)}</ol></details>
     </section>
   );
 }

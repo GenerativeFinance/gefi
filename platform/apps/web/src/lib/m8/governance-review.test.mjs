@@ -26,7 +26,7 @@ test('current evidence and release state remain separate from submitted scope an
   assert.equal(releaseLabel(record.releases[0]), 'Authorized, awaiting execution');
 });
 test('reader rejects cross-review releases, contradictory current grants and independent-authority violations', async () => {
-  for (const mutate of [p => p.releases[0].reviewId = randomUUID(), p => p.releases[0].organizationId = randomUUID(), p => p.releases[0].artifactDigest = hash('other'), p => p.releases[0].authorizedBy = p.review.requestedBy, p => p.releases[0].authorizedBy = p.review.reviewerIds[0], p => p.effectiveStatus = 'stale', p => p.releases.push(p.releases[0])]) {
+  for (const mutate of [p => p.releases[0].reviewId = randomUUID(), p => p.releases[0].organizationId = randomUUID(), p => p.releases[0].artifactDigest = hash('other'), p => p.releases[0].authorizedBy = p.review.requestedBy, p => p.releases[0].authorizedBy = p.review.reviewerIds[0], p => p.effectiveStatus = 'stale', p => p.releases.push(p.releases[0]), p => p.observation = {...p.observation, policyDigest: hash('unreviewed-policy')}]) {
     const packet = fixture(); mutate(packet);
     await assert.rejects(readReviewRecord(packet, packet.review.id));
   }

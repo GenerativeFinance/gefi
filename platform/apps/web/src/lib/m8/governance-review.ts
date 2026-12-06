@@ -127,6 +127,9 @@ export async function readReviewRecord(response: unknown, requestedId: string) {
       }
       return { ...event, decision: payload.decision };
     });
+  if (packet.effectiveStatus === "approved" && packet.observation &&
+      canonical(packet.observation) !== canonical(review.scope.observation))
+    throw new Error("Current evidence contradicts the approved scope.");
   const releases = packet.releases ?? [];
   if (new Set(releases.map(r => r.id)).size !== releases.length || releases.some(r =>
     r.reviewId !== review.id || r.organizationId !== review.organizationId ||
