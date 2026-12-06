@@ -1,5 +1,7 @@
 # S03 Scenario Studio evidence — #99 / #495
 
+Latest separate matched-condition1.3.1 worked pair: [controlled comparison](controlled-pair-2026-12-06/README.md). Original1.3.0 outputs and execution evidence below remain unchanged.
+
 Author head `0979c17498824f1887cf9db59f3aa85e416bb3a1` is preserved, including its deterministic outcome table and signed delta. Main `f33630fa06456e24970c66b054db2fc88f0b2188` integrated as `4e1a53987b2c94fd1b067758221919304dd40c1d`. Core browser-tested implementation **`16c13f5bba05f7b5d3dc78cc270ca396d7c59867`**; final provenance/deep-link source **`5e56ea35feafe20f1c9f1baeabe7c7fdfcb84df9`**. The integration did not alter the new Studio component, numerical adapter or reference output. Actual UI checks use connected Chrome/CUA and local production Next 15.5.29 at localhost3278 →3277, on 6 December 2026.
 
 ## Operating modes and source identities

@@ -1,0 +1,90 @@
+{
+  "profile": "strict-grant-https-component-v1",
+  "sourceRevision": "59fb8dd312e61eb28ebde70f125c3960da9914cb",
+  "sourceSha256": {
+    "strict_tls_check.py": "f4203bbb6dddd04285839ba203e254a743eb28a467d38846c23f45053c711004",
+    "pilot.py": "d389e0527464a1f28de2de376ca407f5b7142c1fb78c0c2221c8b0f98373ec52",
+    "dispatch_harness.py": "01fbd3eeac79a22dc81e2a75d04a3d42138bfa18b518a908504d3e99ec4a1bd6",
+    "role.py": "72b2f883b5edda2ef1209c39e66274bab2c8187c62529259844b891d56d7efcd"
+  },
+  "cases": [
+    {
+      "case": "role_chains_strict",
+      "passed": false,
+      "certificates": 8,
+      "checks": [
+        {
+          "exit": 2,
+          "diagnostic": "CN=coordinator\nerror 85 at 0 depth lookup: Missing Authority Key Identifier\nCN=GeFi public research ephemeral CA\nerror 92 at 1 depth lookup: CA cert does not include key usage extension\nerror /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-e8acomcl/roles/coordinator.pem: verification failed"
+        },
+        {
+          "exit": 2,
+          "diagnostic": "CN=participant-1\nerror 85 at 0 depth lookup: Missing Authority Key Identifier\nCN=GeFi public research ephemeral CA\nerror 92 at 1 depth lookup: CA cert does not include key usage extension\nerror /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-e8acomcl/roles/participant-1.pem: verification failed"
+        },
+        {
+          "exit": 2,
+          "diagnostic": "CN=participant-2\nerror 85 at 0 depth lookup: Missing Authority Key Identifier\nCN=GeFi public research ephemeral CA\nerror 92 at 1 depth lookup: CA cert does not include key usage extension\nerror /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-e8acomcl/roles/participant-2.pem: verification failed"
+        },
+        {
+          "exit": 2,
+          "diagnostic": "CN=participant-3\nerror 85 at 0 depth lookup: Missing Authority Key Identifier\nCN=GeFi public research ephemeral CA\nerror 92 at 1 depth lookup: CA cert does not include key usage extension\nerror /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-e8acomcl/roles/participant-3.pem: verification failed"
+        },
+        {
+          "exit": 2,
+          "diagnostic": "CN=recipient-1\nerror 85 at 0 depth lookup: Missing Authority Key Identifier\nCN=GeFi public research ephemeral CA\nerror 92 at 1 depth lookup: CA cert does not include key usage extension\nerror /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-e8acomcl/roles/recipient-1.pem: verification failed"
+        },
+        {
+          "exit": 2,
+          "diagnostic": "CN=recipient-2\nerror 85 at 0 depth lookup: Missing Authority Key Identifier\nCN=GeFi public research ephemeral CA\nerror 92 at 1 depth lookup: CA cert does not include key usage extension\nerror /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-e8acomcl/roles/recipient-2.pem: verification failed"
+        },
+        {
+          "exit": 2,
+          "diagnostic": "CN=recipient-3\nerror 85 at 0 depth lookup: Missing Authority Key Identifier\nCN=GeFi public research ephemeral CA\nerror 92 at 1 depth lookup: CA cert does not include key usage extension\nerror /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-e8acomcl/roles/recipient-3.pem: verification failed"
+        },
+        {
+          "exit": 2,
+          "diagnostic": "CN=unenrolled\nerror 85 at 0 depth lookup: Missing Authority Key Identifier\nCN=GeFi public research ephemeral CA\nerror 92 at 1 depth lookup: CA cert does not include key usage extension\nerror /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-e8acomcl/roles/unenrolled.pem: verification failed"
+        }
+      ]
+    },
+    {
+      "case": "strict_https_valid_control",
+      "dispatchError": "dispatch_unavailable",
+      "verifyCode": 85,
+      "verifyMessage": "Missing Authority Key Identifier",
+      "passed": false,
+      "httpRequestsReachedService": 0
+    },
+    {
+      "case": "wrong_service_name_refused_before_http",
+      "dispatchError": "dispatch_unavailable",
+      "verifyCode": 85,
+      "verifyMessage": "Missing Authority Key Identifier",
+      "passed": false,
+      "httpRequestsReachedService": 0
+    },
+    {
+      "case": "foreign_ca_refused_before_http",
+      "dispatchError": "dispatch_unavailable",
+      "verifyCode": 85,
+      "verifyMessage": "Missing Authority Key Identifier",
+      "passed": true,
+      "httpRequestsReachedService": 0
+    }
+  ],
+  "status": "failed",
+  "skipped": 0,
+  "runtime": {
+    "python": "3.11.14",
+    "ssl": "OpenSSL 3.5.4 30 Sep 2025",
+    "opensslCli": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wallSeconds": 0.28534258296713233
+  },
+  "scope": "real HTTPS Dispatch.call and X.509 verification; one trusted host/process plus server thread",
+  "python313Executed": false,
+  "nativeProofVerification": "not_run",
+  "privacy": "not_run",
+  "durableLedger": "not_run",
+  "isolatedRolePilot": "not_run"
+}

@@ -2,10 +2,17 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 import { filterInventory } from "@/lib/site/inventory";
+import { ExampleChecks } from "@/components/site/example-checks";
+import { EXAMPLE_NAME, money, monthlyRows, pct, plain, runFor, runwayText, RUNS } from "@/lib/site/runway-example";
 
 // The job cards link to the catalogue filtered to the same job, and their counts come from it.
 const valuationSpecs = filterInventory({ job: "valuations" }).results;
 const portfolioSpecs = filterInventory({ job: "portfolio" }).results;
+// Hero figures come from the same fixtures as the runway example (lib/site/runway-example).
+const baseline = runFor("baseline");
+const downside = runFor("downside");
+const upside = runFor("upside");
+const millions = (n: number) => "$" + (n / 1e6).toFixed(2) + "M";
 
 export const metadata: Metadata = { title: "GeFi \u2014 financial models you can run, check and keep private", description: "Run financial models on your own numbers, see how each result was produced, and know exactly where your data goes." };
 
@@ -13,26 +20,37 @@ export const metadata: Metadata = { title: "GeFi \u2014 financial models you can
 export default function HomePage() {
   return (
     <>
-<section className="sec" style={{paddingTop: "64px"}} aria-labelledby="hero">
-<div className="wrap split" style={{alignItems: "center", gap: "48px"}}>
-<div className="a" style={{flexBasis: "480px"}}>
+<section className="sec hero-sec" aria-labelledby="hero">
+{/* #328: the result is the principal visual. Desktop pairs it with the headline; below 960 px the
+    order is headline, result, the one assumption that changes it, then the action to try it. */}
+<div className="wrap hero">
+<div className="hero-head">
 <p className="eyebrow">Financial models you can inspect</p>
 <h1 id="hero" className="h1" style={{marginTop: "14px"}}>See the financial outcome. And what drives it.</h1>
-<p className="lead" style={{marginTop: "18px", maxWidth: "560px"}}>Run a cash-flow and runway model on sample data, change an assumption and compare the results side by side. Every number shows its inputs, method and limits.</p>
-<div className="row" style={{marginTop: "28px", gap: "16px"}}><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example <SiteIcon name="arrow" size={16} /></Link><Link href="/explore/models">Browse all models</Link></div>
-<p className="xs mu" style={{marginTop: "14px"}}>No account needed. Runs in your browser on fictional sample data.</p>
 </div>
-<figure className="b card dark" style={{flexBasis: "560px", padding: "22px", background: "#0B0E1A"}} aria-labelledby="pv-cap">
-<div className="row" style={{justifyContent: "space-between"}}><p id="pv-cap" className="b" style={{fontSize: "15px"}}>Atlas Runway Plan · cash balance, USD</p><span className="st out">Sample data</span></div>
+<figure className="hero-result card dark" style={{background: "#0B0E1A"}} aria-labelledby="pv-cap" data-testid="hero-result">
+<div className="row" style={{justifyContent: "space-between"}}><p id="pv-cap" className="b" style={{fontSize: "15px"}}>{EXAMPLE_NAME} · cash balance, USD</p><span className="st out">Sample data</span></div>
 <div className="g3" style={{marginTop: "14px", gap: "12px", gridTemplateColumns: "repeat(3,minmax(0,1fr))"}}>
-<div className="kpi"><p className="l">Baseline · 6% growth</p><p className="v" style={{fontSize: "22px"}}>24+ mo</p><p className="s">$1,196,313 left Dec 2028</p></div>
-<div className="kpi"><p className="l">Downside · 2% growth</p><p className="v" style={{fontSize: "22px", color: "#E8A33D"}}>19 mo</p><p className="s">below zero Aug 2028</p></div>
-<div className="kpi"><p className="l">Upside · 8% growth</p><p className="v" style={{fontSize: "22px"}}>24+ mo</p><p className="s">low point $2.40M, May 2028</p></div>
+<div className="kpi"><p className="l">Baseline<span className="hero-kpi-sep"> · </span>{pct(baseline.growth)} growth</p><p className="v" style={{fontSize: "22px"}}>{runwayText(baseline.runway)}</p><p className="s">{money(baseline.closing.cash)} left {baseline.closing.label}</p></div>
+<div className="kpi"><p className="l">Downside<span className="hero-kpi-sep"> · </span>{pct(downside.growth)} growth</p><p className="v" style={{fontSize: "22px", color: "#E8A33D"}}>{runwayText(downside.runway)}</p><p className="s">below zero {downside.firstNegative?.label}</p></div>
+<div className="kpi"><p className="l">Upside<span className="hero-kpi-sep"> · </span>{pct(upside.growth)} growth</p><p className="v" style={{fontSize: "22px"}}>{runwayText(upside.runway)}</p><p className="s">low point {millions(upside.low.cash)}, {upside.low.label}</p></div>
 </div>
-<div style={{marginTop: "12px"}}><svg viewBox="0 0 520 230" width="100%" role="img" aria-label="Cash balance by month, Jan 2027 to Dec 2028, three demo scenarios." style={{display: "block"}}><line x1="56" x2="504" y1="200.0" y2="200.0" stroke="#262C45"/><text x="48" y="204.0" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">−$2M</text><line x1="56" x2="504" y1="153.5" y2="153.5" stroke="#4A5170"/><text x="48" y="157.5" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">$0M</text><line x1="56" x2="504" y1="107.0" y2="107.0" stroke="#262C45"/><text x="48" y="111.0" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">$2M</text><line x1="56" x2="504" y1="60.5" y2="60.5" stroke="#262C45"/><text x="48" y="64.5" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">$4M</text><line x1="56" x2="504" y1="14.0" y2="14.0" stroke="#262C45"/><text x="48" y="18.0" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">$6M</text><text x="56.0" y="222" textAnchor="start" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">Jan 2027</text><text x="270.3" y="222" textAnchor="middle" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">Dec 2027</text><text x="504.0" y="222" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">Dec 2028</text><path d="M56.0,34.2 L75.5,40.4 L95.0,46.5 L114.4,52.5 L133.9,58.4 L153.4,64.1 L172.9,69.7 L192.3,75.2 L211.8,80.5 L231.3,85.5 L250.8,90.4 L270.3,95.1 L289.7,99.5 L309.2,103.6 L328.7,107.5 L348.2,111.1 L367.7,114.3 L387.1,117.2 L406.6,119.8 L426.1,121.9 L445.6,123.6 L465.0,124.8 L484.5,125.5 L504.0,125.7" fill="none" stroke="#B3AAFF" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="none"/><path d="M56.0,34.2 L75.5,40.6 L95.0,46.9 L114.4,53.3 L133.9,59.7 L153.4,66.2 L172.9,72.6 L192.3,79.1 L211.8,85.7 L231.3,92.3 L250.8,98.9 L270.3,105.5 L289.7,112.1 L309.2,118.8 L328.7,125.5 L348.2,132.3 L367.7,139.1 L387.1,145.8 L406.6,152.7 L426.1,159.5 L445.6,166.4 L465.0,173.3 L484.5,180.2 L504.0,187.1" fill="none" stroke="#E8A33D" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 4"/><path d="M56.0,34.2 L75.5,40.4 L95.0,46.3 L114.4,52.1 L133.9,57.7 L153.4,63.1 L172.9,68.1 L192.3,73.0 L211.8,77.4 L231.3,81.6 L250.8,85.4 L270.3,88.7 L289.7,91.6 L309.2,94.0 L328.7,95.8 L348.2,97.1 L367.7,97.7 L387.1,97.5 L406.6,96.6 L426.1,94.8 L445.6,92.1 L465.0,88.4 L484.5,83.6 L504.0,77.6" fill="none" stroke="#7CB4FF" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 4"/><circle cx="426.1" cy="159.5" r="4.5" fill="#E8A33D"/><text x="418.1" y="179.5" textAnchor="end" fontSize="12" fontWeight="600" fill="#F1F3FC" fontFamily="Inter, system-ui, sans-serif">Downside: cash below zero, Aug 2028</text></svg></div>
-<div className="row xs" style={{gap: "14px", color: "#A3AAC2"}}><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#B3AAFF" strokeWidth="3" /></svg>Baseline</span><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#E8A33D" strokeWidth="3" strokeDasharray="5 3" /></svg>Downside</span><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#7CB4FF" strokeWidth="3" strokeDasharray="2 3" /></svg>Upside</span><Link href="/explore/models/cash-flow-runway#table" style={{color: "#B3AAFF", marginLeft: "auto"}}>View as table</Link></div>
+<div style={{marginTop: "12px"}}><svg viewBox="0 0 520 230" width="100%" role="img" aria-label="Cash balance by month, Jan 2027 to Dec 2028, three sample scenarios. The same values are in the table below." aria-describedby="pv-cap" style={{display: "block"}}><line x1="56" x2="504" y1="200.0" y2="200.0" stroke="#262C45"/><text x="48" y="204.0" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">−$2M</text><line x1="56" x2="504" y1="153.5" y2="153.5" stroke="#4A5170"/><text x="48" y="157.5" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">$0M</text><line x1="56" x2="504" y1="107.0" y2="107.0" stroke="#262C45"/><text x="48" y="111.0" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">$2M</text><line x1="56" x2="504" y1="60.5" y2="60.5" stroke="#262C45"/><text x="48" y="64.5" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">$4M</text><line x1="56" x2="504" y1="14.0" y2="14.0" stroke="#262C45"/><text x="48" y="18.0" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">$6M</text><text x="56.0" y="222" textAnchor="start" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">Jan 2027</text><text x="270.3" y="222" textAnchor="middle" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">Dec 2027</text><text x="504.0" y="222" textAnchor="end" fontSize="11" fill="#A3AAC2" fontFamily="JetBrains Mono, ui-monospace, monospace">Dec 2028</text><path d="M56.0,34.2 L75.5,40.4 L95.0,46.5 L114.4,52.5 L133.9,58.4 L153.4,64.1 L172.9,69.7 L192.3,75.2 L211.8,80.5 L231.3,85.5 L250.8,90.4 L270.3,95.1 L289.7,99.5 L309.2,103.6 L328.7,107.5 L348.2,111.1 L367.7,114.3 L387.1,117.2 L406.6,119.8 L426.1,121.9 L445.6,123.6 L465.0,124.8 L484.5,125.5 L504.0,125.7" fill="none" stroke="#B3AAFF" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="none"/><path d="M56.0,34.2 L75.5,40.6 L95.0,46.9 L114.4,53.3 L133.9,59.7 L153.4,66.2 L172.9,72.6 L192.3,79.1 L211.8,85.7 L231.3,92.3 L250.8,98.9 L270.3,105.5 L289.7,112.1 L309.2,118.8 L328.7,125.5 L348.2,132.3 L367.7,139.1 L387.1,145.8 L406.6,152.7 L426.1,159.5 L445.6,166.4 L465.0,173.3 L484.5,180.2 L504.0,187.1" fill="none" stroke="#E8A33D" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="6 4"/><path d="M56.0,34.2 L75.5,40.4 L95.0,46.3 L114.4,52.1 L133.9,57.7 L153.4,63.1 L172.9,68.1 L192.3,73.0 L211.8,77.4 L231.3,81.6 L250.8,85.4 L270.3,88.7 L289.7,91.6 L309.2,94.0 L328.7,95.8 L348.2,97.1 L367.7,97.7 L387.1,97.5 L406.6,96.6 L426.1,94.8 L445.6,92.1 L465.0,88.4 L484.5,83.6 L504.0,77.6" fill="none" stroke="#7CB4FF" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="2 4"/><circle cx="426.1" cy="159.5" r="4.5" fill="#E8A33D"/><text x="418.1" y="179.5" textAnchor="end" fontSize="12" fontWeight="600" fill="#F1F3FC" fontFamily="Inter, system-ui, sans-serif">Downside: cash below zero, {downside.firstNegative?.label}</text></svg></div>
+<div className="row xs" style={{gap: "14px", color: "#A3AAC2"}}><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#B3AAFF" strokeWidth="3" /></svg>Baseline</span><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#E8A33D" strokeWidth="3" strokeDasharray="5 3" /></svg>Downside</span><span className="row" style={{gap: "6px"}}><svg width="22" height="6" aria-hidden="true"><line x1="0" y1="3" x2="22" y2="3" stroke="#7CB4FF" strokeWidth="3" strokeDasharray="2 3" /></svg>Upside</span></div>
+<details className="dis" id="hero-table" style={{marginTop: "8px", color: "#F1F3FC"}}><summary style={{color: "#B3AAFF"}}><SiteIcon name="table" size={16} /> Show the 24 months as a table</summary>
+<div className="tw" tabIndex={0} role="region" aria-label="Monthly cash table, scrolls sideways on small screens" style={{margin: "4px 0 8px"}}><table className="tbl" style={{fontSize: "14px"}}><caption>Cash at month end, USD</caption><thead><tr><th scope="col">Month</th>{RUNS.map((r) => <th key={r.key} scope="col" className="r">{r.label} {pct(r.growth)}</th>)}</tr></thead><tbody>
+{monthlyRows().map((row) => <tr key={row.label}><th scope="row" style={{fontWeight: 500}}>{row.label}</th>{RUNS.map((r) => <td key={r.key} className="r num">{plain(row.cash[r.key])}</td>)}</tr>)}
+</tbody></table></div></details>
 <figcaption className="xs" style={{color: "#A3AAC2", marginTop: "12px", borderTop: "1px solid #181D33", paddingTop: "10px"}}>Only monthly revenue growth changes between scenarios. Deterministic calculation, so there are no confidence bands. This isn&apos;t a forecast of any real company.</figcaption>
 </figure>
+<div className="hero-change">
+<p className="lead" style={{maxWidth: "560px"}}>Run a cash-flow and runway model on sample data, change an assumption and compare the results side by side. Every number shows its inputs, method and limits.</p>
+<p className="hero-assumption" data-testid="hero-assumption"><span className="xs mu">The one assumption that changes it</span><br /><b>Monthly revenue growth:</b> at {pct(baseline.growth)} cash lasts {runwayText(baseline.runway).replace(" mo", " months")}; at {pct(downside.growth)} it falls below zero in {downside.firstNegative?.label}.</p>
+</div>
+<div className="hero-act">
+<div className="row" style={{gap: "16px"}}><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example <SiteIcon name="arrow" size={16} /></Link><Link href="/explore/models">Browse all models</Link></div>
+<p className="xs mu" style={{marginTop: "14px"}}>No account needed. Runs in your browser on fictional sample data.</p>
+</div>
 </div>
 </section>
 
@@ -68,10 +86,7 @@ export default function HomePage() {
 <h2 id="ev" className="h2">What was checked, and what wasn’t</h2>
 <p className="lead" style={{marginTop: "8px"}}>A calculation can be correct and still rest on wrong assumptions. We say which is which.</p>
 <div className="g2" style={{marginTop: "28px", gap: "16px"}}>
-<div className="card"><h3 className="b" style={{fontSize: "17px"}}>Checked on every run</h3><ul className="sm" style={{marginTop: "10px", paddingLeft: "0", listStyle: "none", display: "flex", flexDirection: "column", gap: "8px"}}>
-<li className="row" style={{gap: "8px", flexWrap: "nowrap", alignItems: "flex-start"}}><span style={{color: "#047857"}}><SiteIcon name="check" size={16} /></span>Closing cash = opening cash + every month’s net cash flow</li>
-<li className="row" style={{gap: "8px", flexWrap: "nowrap", alignItems: "flex-start"}}><span style={{color: "#047857"}}><SiteIcon name="check" size={16} /></span>All inputs present, finite and in range</li>
-<li className="row" style={{gap: "8px", flexWrap: "nowrap", alignItems: "flex-start"}}><span style={{color: "#047857"}}><SiteIcon name="check" size={16} /></span>Every flow is USD per month; the formula graph has no loops</li></ul></div>
+<div className="card"><h3 className="b" style={{fontSize: "17px"}}>Checked on the sample runs</h3><ExampleChecks /><Link className="sm" href="/explore/models/cash-flow-runway#checks" style={{display: "inline-block", marginTop: "10px"}}>How each check is defined</Link></div>
 <div className="card"><h3 className="b" style={{fontSize: "17px"}}>Not claimed</h3><ul className="sm" style={{marginTop: "10px", paddingLeft: "0", listStyle: "none", display: "flex", flexDirection: "column", gap: "8px"}}>
 <li className="row" style={{gap: "8px", flexWrap: "nowrap", alignItems: "flex-start"}}><span style={{color: "#B45309"}}><SiteIcon name="dash" size={16} /></span>That 6% growth is realistic. It is a sample assumption</li>
 <li className="row" style={{gap: "8px", flexWrap: "nowrap", alignItems: "flex-start"}}><span style={{color: "#B45309"}}><SiteIcon name="dash" size={16} /></span>Accuracy against actual results: there is no history to test against</li>
@@ -109,7 +124,8 @@ export default function HomePage() {
 <section className="sec" style={{paddingTop: "0"}} aria-labelledby="cta">
 <div className="wrap"><div className="card" style={{padding: "40px", display: "flex", flexWrap: "wrap", gap: "24px", alignItems: "center", justifyContent: "space-between"}}>
 <div><h2 id="cta" className="h2" style={{fontSize: "32px"}}>Try it on your own numbers</h2><p className="mu" style={{marginTop: "6px"}}>Five minutes, no account, nothing stored.</p></div>
-<div className="row"><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example</Link><Link className="btn" href="/contact">Request access</Link></div>
+<div className="row"><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example</Link><Link className="btn" href="/contact?topic=access">Request access</Link></div>
+<p className="sm mu" style={{flexBasis: "100%"}}>Want to see the team workspace first? <Link href="/home">Open the demo workspace</Link>. It uses fictional Northwind Analytics records and does not sign you in.</p>
 </div></div>
 </section>
 

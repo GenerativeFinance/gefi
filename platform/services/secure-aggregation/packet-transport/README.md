@@ -1,5 +1,21 @@
 # Private packet transport between isolated roles — #79 (partial)
 
+The historical Linux profile below pins301d56cb. The new explicit
+[HPKE candidate](V2-CANDIDATE.md) pins90c4bc94 and adds actual encrypted frames,
+typed recipient keys, cached retry and successful coordinator recovery. Its
+upstream changes are unmerged/unreviewed. Neither profile is a production
+release or a GeFi application-acceptance receipt. The explicit [Rust credential-preflight overlay](CREDENTIAL-PREFLIGHT.md) fixes
+the new candidate's known-revoked-before-hello delivery gap; the unpatched failing
+profile remains available. All historical outcomes below
+remain attributed to301d56cb; they are not current claims about the candidate.
+
+Current-main handoff: [CURRENT-HANDOFF.md](../CURRENT-HANDOFF.md) distinguishes
+this upstream-frame research profile from the older public-artifact component,
+retains the actual Linux outcomes below, and identifies coordinator recovery,
+packet/key review and owner release/exposure composition as remaining gaps.
+Separate processes/environments satisfy the issue's topology requirement;
+independent hosts are not an additional acceptance prerequisite.
+
 This pilot delivers real upstream FZKML secure-aggregation `Packet`s from each
 participant process to each recipient process. The processes run separately,
 each in its own network namespace and Unix user. Every hop between roles goes
@@ -116,7 +132,7 @@ python3 -m unittest discover -s tests -v
 
 `pilot.py` needs root: it creates the namespaces, bridge, users and `/srv/gefi-packet-pilot`.
 If `fzkml-run` or `fzkml-verify` is missing, it exits 2; a missing native backend fails
-the gate and is never a skip. It exits 1 if any case fails. The unit tests (18) need
+the gate and is never a skip. It exits 1 if any case fails. The original unit tests (18) need
 no root and no binaries. They cover:
 - the allow-list against upstream's call graph;
 - bridge configuration validation;

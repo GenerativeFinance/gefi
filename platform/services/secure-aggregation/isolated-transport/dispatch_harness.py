@@ -45,13 +45,19 @@ def grant_service_certificate(root, topology):
         subprocess.run(['openssl', *args], cwd=root, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, check=True, timeout=10)
     service = topology['grantService']
     run(['req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-keyout', 'api-ca.key', '-out', 'api-ca.pem',
-         '-subj', '/CN=GeFi grant service ephemeral CA', '-days', '1', '-sha256'])
+         '-subj', '/CN=GeFi grant service ephemeral CA', '-days', '1', '-sha256',
+         '-addext', 'basicConstraints=critical,CA:TRUE', '-addext', 'keyUsage=critical,keyCertSign,cRLSign',
+         '-addext', 'subjectKeyIdentifier=hash', '-addext', 'authorityKeyIdentifier=keyid:always'])
     run(['req', '-new', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-keyout', 'grants.key', '-out', 'grants.csr',
          '-subj', '/CN=' + service['hostname']])
-    (root / 'grants.ext').write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nextendedKeyUsage=serverAuth\n'
+    (root / 'grants.ext').write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\nextendedKeyUsage=serverAuth\n'
                                      f"subjectAltName=DNS:{service['hostname']},IP:{service['address']}\n")
     run(['x509', '-req', '-in', 'grants.csr', '-CA', 'api-ca.pem', '-CAkey', 'api-ca.key', '-CAcreateserial', '-out', 'grants.pem',
          '-days', '1', '-sha256', '-extfile', 'grants.ext'])
+    run(['verify', '-x509_strict', '-purpose', 'sslserver', '-verify_hostname', service['hostname'],
+         '-CAfile', 'api-ca.pem', 'grants.pem'])
+    for name in ('api-ca.key', 'grants.key'):
+        (root/name).chmod(0o600)
     return {'ca': str(root / 'api-ca.pem'), 'cert': str(root / 'grants.pem'), 'key': str(root / 'grants.key'),
             'hostname': service['hostname'], 'address': service['address']}
 

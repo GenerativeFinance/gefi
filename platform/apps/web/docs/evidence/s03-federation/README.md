@@ -1,5 +1,7 @@
 # S03 federation setup and recovery evidence
 
+Latest exact hosted readback and shared status-style correction: [6 December follow-up](hosted-2026-12-06/README.md). The earlier full local execution remains preserved below.
+
 Issue: #102. Existing author PR #490 merged at 4f54733b and is preserved through base 5ff479024c663ce0b30f6a3cf3c5f1f4259e8388. Author readiness, exact dataset versions, policy and preflight are reused. The original inert M8 run illustration remains inspectable in that base commit; its loss/elapsed-time and linked outcome numbers are not presented as observed results.
 
 ## Candidate and boundary

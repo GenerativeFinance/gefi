@@ -9,6 +9,7 @@ import shutil
 import subprocess
 import sys
 import time
+from runtime_identity import hardware
 
 
 def main():
@@ -34,6 +35,8 @@ def main():
     if subprocess.check_output(['git', 'status', '--porcelain', '--', 'platform/services/zk-verifier'], cwd=root, text=True).strip():
         raise SystemExit('commit service source before retaining conformance evidence')
     observations = []
+    hardware_observation = hardware()
+    (out / 'hardware.json').write_text(json.dumps(hardware_observation, indent=2) + '\n')
     cargo = ['cargo', '+' + args.toolchain]
     environment = {**os.environ, 'CARGO_TERM_COLOR': 'never',
                    'GEFI_NATIVE_RESOURCE_EVIDENCE_DIR': str(out / 'native')}
@@ -98,6 +101,7 @@ def main():
                'productionWorkerSha256': hashlib.sha256(production.read_bytes()).hexdigest(),
                'actualLinuxCases': len(names), 'actualRootExecutableCases': len(executable['cases']), 'skipped': 0, 'python': platform.python_version(),
                'runtime': platform.platform(), 'artifacts': hashes,
+               'hardwareObservation': hardware_observation,
                'scope': 'Actual Linux enforcement and public numeric proof recovery; no private pilot, DP or application acceptance.'}
     (out / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
     print(json.dumps({k: receipt[k] for k in ['status', 'sourceRevision', 'actualLinuxCases', 'skipped']}))
