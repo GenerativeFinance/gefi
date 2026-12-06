@@ -249,7 +249,9 @@ def reject_revocation(pilot, name):
                    and r['edge'].startswith('client-3->recipient-')]
         result['recipientFramesFromRevoked'] = sum(r['frameMarkerSent'] or r['frameMarkerReceived'] for r in inbound)
         refused = result['revokedClient']['exit'] != 0 and result['recipientFramesFromRevoked'] == 0
-        result['rejectionBoundary'] = 'native_authority_credential_revocation_at_coordinator_hello_before_packet_delivery'
+        result['requiredRejectionBoundary'] = 'native_authority_credential_revocation_before_packet_delivery'
+        result['observedRejectionBoundary'] = ('native_authority_submission_after_packet_delivery'
+                    if result['recipientFramesFromRevoked'] else 'native_authority_before_packet_delivery')
     else:
         pilot.trigger()
         result['coordinatorExit'] = pilot.active_coordinator.wait()
