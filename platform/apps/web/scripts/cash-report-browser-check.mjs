@@ -62,7 +62,30 @@ try {
     await preview.getByText(sha256, { exact: true }).waitFor();
     await preview.getByText("Synthetic example", { exact: true }).waitFor();
     assert.equal(await table.getByRole("row").count(), 25);
-    assert.match(await table.innerText(), /9007199254740993/);
+    // #108: amounts are formatted from the declared minor digits without losing a digit,
+    // the conclusion leads and provenance closes the document, and the contents are listed.
+    assert.match(await table.innerText(), /Cash by period, USD with 2 decimal places[\s\S]*Jan 2027\s+90,071,992,547,409\.93/);
+    assert.doesNotMatch(await table.innerText(), /9007199254740993/);
+    const conclusion = preview.getByTestId("report-conclusion");
+    assert.equal(
+      await conclusion.innerText(),
+      "Over Jan 2027 – Dec 2028, cash closes at USD 90,071,983,255,670.63. Cash stays at or above zero for the whole period. It stays above the USD 500.00 threshold.",
+    );
+    const last = artifact.result.periods.at(-1).closingMinor;
+    await preview.getByText(last, { exact: true }).waitFor();
+    const order = await preview.evaluate((article) =>
+      [...article.querySelectorAll("h3, h4")].map((h) => h.textContent),
+    );
+    assert.deepEqual(order, [
+      "Cash report · Cash planning",
+      "Result",
+      "Assumptions from the matched source",
+      "Method and limitations",
+      "Provenance",
+      "What this report contains",
+    ]);
+    assert.equal(await preview.getByTestId("report-contents").locator("li").count(), 7);
+    assert.match(await preview.getByTestId("report-assumptions").innerText(), /Opening cash\s+USD 90,071,992,547,409\.93[\s\S]*Receipts growth\s+4% per month/);
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -88,6 +111,15 @@ try {
         false,
       );
       assert.ok(await table.getByRole("row").last().isVisible());
+      // Column headings repeat on every printed page; the raw JSON disclosure is not printed.
+      assert.equal(
+        await table.locator("thead").evaluate((el) => getComputedStyle(el).display),
+        "table-header-group",
+      );
+      assert.equal(
+        await preview.locator("details").evaluate((el) => getComputedStyle(el).display),
+        "none",
+      );
       const pdf = await page.pdf({ format: "A4" });
       assert.equal(pdf.subarray(0, 4).toString(), "%PDF");
       assert.ok(pdf.toString("latin1").match(/\/Type \/Page\b/g)?.length >= 1);
