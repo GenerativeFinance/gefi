@@ -79,7 +79,7 @@ export function ResourcesSearch() {
     <p className="sm mu">Engineering references are readable now. “In preparation” articles below are not included in these results.</p>
     {offline && <p role="status">Your browser reports offline. Search the loaded index now; reconnect to open another page.</p>}
     <label className="sm" style={{ display: "grid", gap: 8 }}>Search reference documentation<input ref={search} type="search" className="btn" style={{ minWidth: 0, width: "100%", boxSizing: "border-box", textAlign: "left" }} value={query} onChange={e => setQuery(e.target.value)} /></label>
-    <p className="sm" role="status">{matches.length} references found</p>
+    <p className="sm" role="status">{matches.length} reference{matches.length === 1 ? "" : "s"} found</p>
     {query && <button className="btn" onClick={() => { setQuery(""); search.current?.focus(); }} type="button">Clear reference search</button>}
     {matches.length ? <ul>{matches.map(doc => <li key={doc.id}>{offline ? <span>{doc.title} · unavailable while offline</span> : <Link href={`/learn?doc=${doc.id}#learning-reference-heading`}>{doc.title}</Link>} · {doc.contract}</li>)}</ul>
       : <p>No matching published reference. Try runway, rights or review, or clear the search.</p>}
