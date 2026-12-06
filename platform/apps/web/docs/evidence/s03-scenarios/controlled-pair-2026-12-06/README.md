@@ -49,3 +49,14 @@ Normal public landing→Demo workspace→Home→Scenario Studio. Measured1440/10
 ## Remaining acceptance
 
 Exact new-head Pages/landing-to-dashboard readback and main integration remain pending. Whole #99 stays open, Refs #99: mixed-currency/horizon/method choices beyond the fixed accepted comparison contract still need a supported compatible-choice UI. Newly requested generation, accepted complete-history/current-use binding, live jobs/cancellation and private/new-result export have no supported owner route; S05 reconfirmed this on current main. The admitted study snapshot's raw/derived artifact rights are blocked and are not reused here. This new public invented-history fixture is separate from that snapshot, the old three-path display and the500-path registered study. No model acceptance status or historical evidence was rewritten.
+
+
+## Exact successful hosted comparison and download
+
+After #599 merged4c9805541cac8358e3f25aa042b9c54f91f132ef, immutable preview https://02a88bc4.gefi-1ns.pages.dev succeeded21:53:27.923325Z at exacta27191ef6eff74b2b68b0b7af7272a44663399cf. The controlled component/helper/public fixture are byte-identical on inspected main5f62c5f6. Fresh connected Chrome public landing→Demo workspace→Home→Scenario Studio passed.
+
+Actual1440/1024/390: loaded pair is verified by the existing byte/identity decoder; median net difference swaps−11940.89→+11940.89USD with base/comparison roles; Path40 shows all6months for both conditions; provenance remains computed/experimentStatus:not_run, with exact configuration/output/history/file identities. Document widths match each viewport. Named path-table region retains keyboard focus, and phone ArrowRight moves scroll0→40 within322client/788content. No captured console errors. Existing local503/altered-byte refusal/retry cases remain attributed to their original proxy execution; no hosted outage is fabricated.
+
+Normal hosted download produced newly observed gefi-eng28-synthetic-stress-pair(1).json:76058bytes, SHA25662e3f110d278d6543bb7d37311d0302852219e34693ff56a8ef0b060cc6a302e, exactly equal to the committed public fixture. No private/admitted-study raw export, new generation request, registered study or assurance upgrade occurred. Full hosted JSON/JPEG/filename transition and actual downloaded-byte identity are adjacent. Original165tests and480independent accounting checks remain attributed to their tested candidate, not relabelled a new execution by these browser records.
+
+#99 remains open for the rest of its original configuration/availability criteria and any required owner generation/rights interface. This completes the exact hosted readback of the delivered controlled-pair slice.
