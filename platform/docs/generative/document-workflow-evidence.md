@@ -101,3 +101,45 @@ scope authority. It does not provide the full authorized user document journey.
 Do not overwrite manifest-bound plans on correction: a new manifest needs a new
 plan version. The original is still attributable. Same-plan result supersession
 and distinct versioned reports are different cases in the configured reader.
+
+## #192 Disclosure Drafter
+
+The additive `--issue 192` adapter uses the merged
+[`disclosure-facts-1.1.0` fix (#420)](https://github.com/GenerativeFinance/gefi/pull/420)
+and its frozen supersession study. It preserves the original GF-M80 1.0.0 input
+and experiment receipt, checks their input digest, and emits a separate component
+result. It does not overwrite or relabel the original experiment as a 1.1.0 run.
+
+Five service cases execute with the same topology and limitations as #190:
+
+1. `disclosures:CH:read` fails the real PostgreSQL grant constraint and unmodified
+   runtime authorization (403). Subsequent cases use explicit fixture jurisdiction
+   authority over durable current grants. The requirements source is **public
+   synthetic**, dated and versioned; it is not an assertion about Swiss filing law.
+2. The producer selects `fy2025-v3`, traces it through draft v2 to approved v1,
+   and retains this chain and ignored draft identities in the manifest. No draft
+   version is cited as a financial fact. Before text says net income USD 400;
+   the approved comparative is USD 390 (critical −10 restatement), current net
+   income USD 500 and current revenue USD 5,600. The review packet binds each
+   replacement to the actual source receipt, run and artifact hash. Unchanged
+   paragraphs remain separately hashed and untrusted, including hostile text.
+3. A draft without risk evidence displays `missing_source` and an independent
+   approval attempt fails with 409 `unresolved_evidence_gaps`.
+4. A broken supersession link raises `SUPERSESSION_CHAIN` in the actual Python
+   producer, before an artifact/document exists. A substituted before-paragraph
+   digest is separately rejected by document policy as a retained blocked attempt.
+5. Export requires an executed independent fixture review and current recipient
+   jurisdiction scope. The approved package still declares
+   `legalApplicability:professional_review_required`, `submission:not_performed`
+   and `distribution:not_performed`. A fixture event is not legal or professional
+   review and supplies no human correction-rate statistic.
+
+Reproduce with `tests/document-workflow-disclosure.integration.ts` and the #190 environment
+variables. `document-workflow-harness.ts` reuses the configured source reader;
+it does not replace source loading with a map or inject a verified flag.
+
+**#192 remains open.** Production jurisdiction permission provisioning is an S01
+handoff, alongside the configured/evaluated provider and a shared browser reader
+that presents the approved chain, redlines, outstanding sections and citations.
+The original numeric experiment and the new citation-component results are
+different evidence scopes. Browser and deployed user acceptance are unexecuted.

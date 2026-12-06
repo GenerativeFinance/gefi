@@ -17,6 +17,7 @@ import sys
 
 from .grounding import canonical, fact, money_text, payload
 from .lp_report_facts import lp_report_facts
+from .disclosure_facts import disclosure_facts
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -79,23 +80,66 @@ def reports():
             "cases": cases}
 
 
+def disclosures():
+    original = ROOT / "tests/reference_studies/disclosure-facts-2026-12-04-inputs.json"
+    study = ROOT / "tests/reference_studies/disclosure-facts-supersession-2026-12-04-inputs.json"
+    frozen = json.loads(study.read_text())
+    data = deepcopy(frozen["cases"][0]["input"])
+    result = disclosure_facts(data)
+    assert result["modelVersion"] == "disclosure-facts-1.1.0"
+    assert result["priorVersionId"] == "fy2025-v3"
+    assert result["restatements"][0]["supersededVersionId"] == "fy2025-v1"
+    parameters = {"reviewed": True, "currentVersionId": result["currentVersionId"],
+                  "priorVersionId": result["priorVersionId"],
+                  "ignoredDraftVersionIds": result["ignoredDraftVersionIds"],
+                  "versionChain": [{k: v[k] for k in ("versionId", "status", "supersedes", "period")}
+                                   for v in data["financials"]]}
+    limitation = ["Public synthetic disclosure workflow fixture; not a legal requirements source or language evaluation."]
+    requirements = payload(data["currentPeriod"], [fact("section-results", "results_section_required", "1",
+                           "count", None, "requirement")], [], limitation)
+    risk = payload(data["currentPeriod"], [fact("risk-review", "fixture_risk_review", "1", "count", None,
+                   "historical", qualifiers=["diligence"])], [], limitation)
+    errors = []
+    from .cash import NumericalError
+    broken = next(c for c in frozen["cases"] if c["id"] == "broken-supersession-link")
+    try:
+        disclosure_facts(broken["input"])
+    except NumericalError as error:
+        errors.append({"id": broken["id"], "input": broken["input"], "code": error.code,
+                       "stage": "Python producer before any artifact or document admission"})
+    else:
+        raise AssertionError("broken version chain was accepted")
+    return {"issue": 192, "originalExperiment": {"id": "GF-M80", "study": original.name,
+              "inputsSha256": sha256(original.read_bytes()).hexdigest(), "modified": False},
+            "referenceStudy": {"path": str(study.relative_to(ROOT)), "sha256": sha256(study.read_bytes()).hexdigest()},
+            "producerErrors": errors,
+            "cases": [{"id": "approved-through-draft", "input": data, "result": result,
+                       "inputSha256": sha256(json_bytes(data)).hexdigest(), "resultSha256": sha256(json_bytes(result)).hexdigest(),
+                       "sources": [source("financials", result["financialsPayload"], **parameters),
+                                   source("prior_filing", result["priorFilingPayload"], **parameters),
+                                   source("requirements", requirements, reviewed=True, filingType="annual", jurisdiction="CH",
+                                          requirementsVersion="public-fixture-v1", effectiveFrom="2026-01-01", effectiveUntil="2027-01-01"),
+                                   source("risk", risk, reviewed=True)]}]}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--issue", type=int, choices=[190], required=True)
+    parser.add_argument("--issue", type=int, choices=[190, 192], required=True)
     parser.add_argument("--source-revision", required=True)
     args = parser.parse_args()
     import re
     if not re.fullmatch("[0-9a-f]{40}", args.source_revision):
         parser.error("--source-revision must be the exact checkout commit")
-    result = reports()
+    result = reports() if args.issue == 190 else disclosures()
     files = sorted((ROOT / "gefi_quant").glob("*.py")) + [ROOT / "requirements.txt"]
     inventory = [{"path": str(p.relative_to(ROOT)), "sha256": sha256(p.read_bytes()).hexdigest(),
                   "bytes": p.stat().st_size} for p in files]
-    engine = ROOT / "gefi_quant/lp_report_facts.py"
+    engine_name = "lp_report_facts" if args.issue == 190 else "disclosure_facts"
+    engine = ROOT / f"gefi_quant/{engine_name}.py"
     result["provenance"] = {"sourceRevision": args.source_revision,
                             "inventory": inventory,
                             "sourceDigest": sha256(json_bytes(inventory)).hexdigest(),
-                            "engine": {"id": "lp-report-facts-python", "sha256": sha256(engine.read_bytes()).hexdigest(),
+                            "engine": {"id": engine_name.replace("_", "-") + "-python", "sha256": sha256(engine.read_bytes()).hexdigest(),
                                        "bytes": engine.stat().st_size, "mediaType": "text/x-python"},
                             "environment": {"python": sys.version, "platform": platform.platform()},
                             "mode": "public_synthetic_citation_component_only",
