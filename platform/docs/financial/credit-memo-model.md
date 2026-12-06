@@ -72,3 +72,9 @@ and durable attempts/results/artifacts. S03's #580 reader already distinguishes
 critical source roles and requirement labels; #582 validates actual1.1 packet
 compatibility. Provider owners must supply evaluated language and permitted
 reviewer/document-quality evidence. #189 remains open for those original gates.
+
+
+At `d22622a54708b6c1a29f15a3d236539307461181`,5 declaration tests passed, zero skips; all8 original outcomes
+were replayed and preserved separately from the1.1 extension. Exact source/file
+identities and Python3.11.14/jsonschema4.23.0 output are retained in
+[`credit-memo-declaration`](../../evaluation/results/credit-memo-declaration).

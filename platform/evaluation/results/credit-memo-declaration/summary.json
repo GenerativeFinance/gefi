@@ -1,0 +1,41 @@
+{
+  "testedRevision": "d22622a54708b6c1a29f15a3d236539307461181",
+  "base": "50ef990bb747e863a756ecf382147f6a7932d55f",
+  "declaration": {
+    "path": "platform/services/quant-engine/declarations/credit-memo-facts-1.1.0.json",
+    "sha256": "a4699fe177d939f43581d7c5f49ee49c63b074cbe3f47d0e0096544a21b1ef5d",
+    "bytes": 35519
+  },
+  "evidence": {
+    "originalRegistered": {
+      "profile": "credit-memo-facts-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M77.json",
+        "sha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/credit-memo-facts-2026-12-04-inputs.json",
+        "sha256": "aa01b2d9ddecd350617fbd165d2c2a3dbb9ebbaa7d1a50c6db04e0fcad1efbf1"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/credit-memo-facts-2026-12-04-observed.json",
+        "sha256": "8d68b3db72357e3321ca5718ea367aa14f30f84e0329e2f85765b78126b062ba"
+      },
+      "scope": "Immutable1.0 GF-M77 receipt.1.1 appends source requirement terms; it is not a replacement registered experiment or a version-only archive replay."
+    },
+    "extensionTests": "services/quant-engine/tests/test_credit_memo_thresholds.py",
+    "documentGate": "packages/db/tests/document-workflow-memo.integration.ts"
+  },
+  "tests": {
+    "declaration": 5,
+    "originalReferenceOutcomes": 8,
+    "skipped": 0
+  },
+  "scope": "Public synthetic1.1 component contract; original1.0 GF-M77 archive/receipt not replaced. Existing #582 producer/service/reader results retain their own revisions.",
+  "closure": "#189 remains open for production authority/activation, evaluated language/provider and permitted quality/reviewer evidence.",
+  "environment": {
+    "python": "3.11.14 (main, Nov 19 2025, 23:12:58) [Clang 21.1.4 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "jsonschema": "4.23.0"
+  }
+}
