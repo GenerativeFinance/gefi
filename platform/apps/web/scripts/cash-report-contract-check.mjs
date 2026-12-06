@@ -25,7 +25,7 @@ test("private report retains exact matched values, identity and unavailable shar
     assert.equal(report.review, "unreviewed");
     assert.equal(report.sharingAuthorization, "unavailable");
     assert.equal(report.result.periods[0].openingMinor, "9007199254740993");
-    assert.equal(formatMinor(report.result.periods[0].openingMinor, report.result.minorDigits, report.result.currency), "90,071,992,547,409.93 USD");
+    assert.equal(formatMinor(report.result.periods[0].openingMinor, report.result.minorDigits, report.result.currency), "USD 90,071,992,547,409.93");
     assert.equal(JSON.parse(JSON.stringify(report)).result.periods[0].openingMinor, "9007199254740993");
     assert.deepEqual(report.assumptions, JSON.parse(await record.text()).manifest.body.parameters.input);
   }
