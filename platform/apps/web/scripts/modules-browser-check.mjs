@@ -100,7 +100,12 @@ try {
     await region
       .getByRole("button", { name: "Preview whole-share rebalance" })
       .click();
-    await region.getByRole("heading", { name: "Proposal blocked" }).waitFor();
+    assert.equal(
+      await region
+        .getByLabel("Illustrative transaction-fee assumption (basis points)")
+        .getAttribute("aria-invalid"),
+      "true",
+    );
     await region
       .getByLabel("Illustrative transaction-fee assumption (basis points)")
       .fill("10");
@@ -112,7 +117,7 @@ try {
       .click();
     assert.ok(
       await region
-        .getByRole("button", { name: "Place orders · unavailable" })
+        .getByRole("button", { name: "Live orders · unavailable" })
         .isDisabled(),
     );
     await page.goto(base + "/collaboration");
