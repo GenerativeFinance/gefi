@@ -1,4 +1,5 @@
 import React from "react";
+import { REFERENCE_BUDGET_NOTICE } from "../../assurance.js";
 import { Link } from "react-router-dom";
 import { useApi } from "../../hooks/useApi.js";
 import { stubClient } from "../../api/stub-client.js";
@@ -21,6 +22,7 @@ export default function DataProviderPortal(): React.ReactElement {
         <div className="page-header__eyebrow">Data Provider</div>
         <h1 className="page-header__title">Data Provider Portal</h1>
         <p className="page-header__sub">Register datasets, participate in federated rounds, and track your earnings and privacy budget.</p>
+        <p className="page-header__sub">{REFERENCE_BUDGET_NOTICE}</p>
       </div>
 
       <div style={{ display: "flex", gap: "var(--space-3)", marginBottom: "var(--space-8)", flexWrap: "wrap" }}>
