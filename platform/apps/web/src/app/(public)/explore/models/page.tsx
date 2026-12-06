@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
+import { publishedRunwayExample } from "@/lib/site/runway-example";
 import {
   AVAILABILITY_LABEL, INVENTORY, JOBS, countBy, filterInventory,
   type Availability, type InventoryEntry,
@@ -137,7 +138,7 @@ function RunwayCard() {
           <div className="row" style={{ gap: 8 }}>
             <span className="st run"><SiteIcon name="check" size={14} />Available to run</span>
             <span className="st out">Calculated result</span>
-            <span className="st out">Consistency checks: 6/6</span>
+            <Link className="st out" href="/explore/models/cash-flow-runway#example-check">{publishedRunwayExample().label}</Link>
           </div>
           <h3 className="h3" style={{ marginTop: 12 }}>
             <Link href="/explore/models/cash-flow-runway" style={{ color: "#0B0E1A", textDecoration: "none" }}>Cash-flow &amp; runway</Link>
