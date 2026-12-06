@@ -1,0 +1,41 @@
+{
+  "historyClosed": true,
+  "operations": [
+    {
+      "id": "capability-workspace-access",
+      "text": "Read the effective identity and current project grants; recheck on tab return and clear private selection on lossRoute/workspace/accessRequestGET /api/workspace/access → owner /v1/auth/me + /v1/projectsEnvironmentlocal Next.js + synthetic owner upstreamEvidenceplatform/apps/web/scripts/workspace-access-browser-check.mjsLatest observationPassed 2026-12-05 at e9268c8 · Production web proxy with a synthetic upstream at 1440, 768 and 390 px and native 200% zoom.Operator actionProvision browser sign-in (#58, #59); until then a bearer credential is injected by the check, not by a login."
+    },
+    {
+      "id": "capability-cash-artifact",
+      "text": "Download the selected cash run's stored artifact and refuse a superseded oneRoute/workspaceRequestGET /api/control/v1/financial/cash-runs/:id/artifactEnvironmentlocal Next.js + synthetic owner upstreamEvidenceplatform/apps/web/scripts/cash-transport-browser-check.mjsLatest observationPassed 2026-12-05 at e9268c8 · Production Next route with a local HTTP fixture: 401, 403, then 200 with the expected artifact digest.Operator actionPoint API_INTERNAL_URL at a provisioned owner API and repeat with a real tenant session."
+    },
+    {
+      "id": "capability-cash-receipt",
+      "text": "Check a cash receipt file in the browser: 24 UTC periods, artifact bytes, digest and scopeRoute/reports/cash-receiptRequestNone · stays in this browserEnvironmentbrowser-local demoEvidenceplatform/apps/web/scripts/cash-receipt-browser-check.mjsLatest observationPassed 2026-12-05 at e9268c8 · 1440, 1024 and 390 px with a synthetic receipt.Operator actionTenant receipts need authorized server retrieval (#83); today the user supplies the file."
+    },
+    {
+      "id": "capability-authorized-cash-review",
+      "text": "Calculate, review and export an authorized cash result with version-bound approvalRoute/reviews/cashRequest/api/control/** (owner financial and review routes)Environmentlocal Next.js + owner API on PostgreSQLEvidenceplatform/apps/web/scripts/authorized-cash-browser-check.mjsLatest observationNot observed at this revisionOperator actionRequires an empty PostgreSQL database and the owner API; identity is fixture bearer tokens, not a login."
+    },
+    {
+      "id": "capability-governance-record",
+      "text": "Read a submitted governance review under current authorization, keeping current evidence separate from decision historyRoute/reviews/recordRequestGET /api/control/v1/governance/reviews/:idEnvironmentlocal Next.js + owner API test worktreeEvidenceplatform/apps/web/scripts/governance-review-browser-check.mjsLatest observationNot observed at this revisionOperator actionUse the canonical owner API with current reviewer assignment and evidence adapters. Source integration and local fixture checks do not establish a provisioned hosted runtime/session; this screen cannot record a decision."
+    },
+    {
+      "id": "capability-dataset-versions",
+      "text": "Choose an exact dataset version and carry it into the next action and Back navigationRoute/dataRequestNone · stays in this browserEnvironmentbrowser-local demoEvidenceplatform/apps/web/scripts/dataset-versions-browser-check.mjsLatest observationFailed 2026-12-05 at e9268c8 · Back restored DS-0102 v2 in 1 of 3 runs; twice the selector still read v3 after Back.Operator actionNeeds the dataset registry contract (#85) before versions are read from a service."
+    },
+    {
+      "id": "capability-job-history",
+      "text": "Read job history in the shared job contract shapeRoute/deployments/jobsRequestNone · stays in this browserEnvironmentbrowser-local demoEvidenceplatform/apps/web/scripts/job-history-browser-check.mjsLatest observationPassed 2026-12-05 at e9268c8 · Snapshot history at 1440, 768 and 390 px.Operator actionNeeds a durable job history service (#71)."
+    },
+    {
+      "id": "capability-experiment-receipt",
+      "text": "Read the committed example experiment evidence and run manifestRoute/evidence/experimentRequestNone · stays in this browserEnvironmentcommitted example recordsEvidenceplatform/apps/web/scripts/experiment-receipt-browser-check.mjsLatest observationPassed 2026-12-05 at e9268c8 · Receipt evidence at 1440, 768 and 390 px.Operator actionNeeds result envelope retrieval (#73) before a tenant's own experiment can be read."
+    },
+    {
+      "id": "capability-shared-reflow",
+      "text": "Inspect the recorded narrow-screen and named-table checks, then verify the current routes and revisionRoute/homeRequestNone · stays in this browserEnvironmentlocal Next.js serverEvidenceplatform/apps/web/scripts/reflow-browser-check.mjsLatest observationPassed 2026-12-05 at e9268c8 · 33 routes at 1440/1024/720/390/320 px; 0 failures; unnamed regions remain only in files open PRs are changing.Operator actionNative browser zoom and screen-reader speech remain manual checks."
+    }
+  ]
+}

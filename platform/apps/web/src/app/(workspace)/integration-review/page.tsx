@@ -16,6 +16,17 @@ export default function IntegrationReviewPage() {
       </div>
     </section>
     <CapabilityRegister />
+    <section className="card col" aria-labelledby="release-verification-heading">
+      <h2 id="release-verification-heading" className="b">Verify this deployment</h2>
+      <p className="sm mu">Run these checks against one exact preview or production revision. This guide does not probe services or mark a release as verified.</p>
+      <ol className="col sm">
+        <li>Record the deployment URL, source commit, environment and observation time. Historical observations in the register apply only to their recorded revision and environment.</li>
+        <li>Start at the <Link href="/">public landing page</Link>, use its workspace entry, then reach the <Link href="/home">dashboard</Link>. Check navigation, keyboard focus and the required screen sizes without replacing the tested revision.</li>
+        <li>Open <Link href="/workspace/access">current workspace access</Link>. Recheck the returned identity and authorized project. Verify that access loss or an unavailable service clears previous private details and offers a fresh check. A sample role selector does not establish permission.</li>
+        <li>When the owner runtime is provisioned, follow <Link href="/reviews/cash">the authorized cash task</Link> with an authorized project and exact model version. Retain the run, artifact, independent decision and downloaded-byte identities. If the runtime or permission is unavailable, record that boundary and recovery result; a sample calculation cannot establish service execution.</li>
+      </ol>
+      <p className="sm mu">Keep successful execution, blocked actions and recovery observations distinct. This page grants no administration, release or financial approval authority.</p>
+    </section>
     <details className="card col" data-testid="historical-inventory"><summary><span className="b">Historical source inventory</span> <span className="sm mu">· PR #215 baseline and earlier handoff notes; may be out of date</span></summary>
     <StatePanel title="Current interaction boundary" action={{ href: "/models/builder", label: "Inspect the fixture calculation" }}>
       Shared navigation and registry filtering work locally. The cash-flow Builder validates inputs and creates immutable browser-memory snapshots used by Scenario Studio, Evaluation, review/governance drafts and a real local JSON download. Baseline RUN-2291, downside RUN-2292 and the 8% upside are fixture snapshots. Marketplace discovery, paper rebalance proposals, collaboration/funding drafts, task guides and deployment/admin previews now work locally; consequential service actions remain unavailable. No M8 page submits a service request, saves a server model, records approval or sends a message.
