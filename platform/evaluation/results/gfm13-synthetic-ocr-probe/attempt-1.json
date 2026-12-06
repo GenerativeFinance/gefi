@@ -1,0 +1,348 @@
+{
+  "scope": "synthetic_single_field_crops",
+  "protocolSha256": "5d2af92cbd5c13151d24a5910373b6ffbd9be51eb3aeece8ca12e4181519f191",
+  "sourceRevision": "d851a5c43678e7ac91f4f989bf79ed99e0c47d12",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "tesseract": "tesseract 5.5.0",
+    "imageMagick": "Version: ImageMagick 7.1.1-43 Q16 x86_64 22550 https://imagemagick.org",
+    "fontSha256": "54bf827eb99404e8f430c330ad30f063334f637eba0109b6a18d4f566a8e9dd8",
+    "englishDataSha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+  },
+  "observations": [
+    {
+      "documentType": "invoice",
+      "field": "amount",
+      "condition": "clean",
+      "expected": "USD 12345.67",
+      "observed": "USD 12345.67",
+      "words": [
+        {
+          "text": "USD",
+          "confidence": 92.917336,
+          "bboxPixels": [
+            197,
+            52,
+            317,
+            106
+          ]
+        },
+        {
+          "text": "12345.67",
+          "confidence": 89.366821,
+          "bboxPixels": [
+            373,
+            52,
+            703,
+            106
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "abstained",
+      "acceptAnyReadableExact": true,
+      "imageSha256": "c1cd6ea6e0fad5f7d450508d97d773ec806f37aaeaeef2cc33c7a4144f43e68b",
+      "ocrWallNanoseconds": 212398340
+    },
+    {
+      "documentType": "invoice",
+      "field": "amount",
+      "condition": "degraded",
+      "expected": "USD 12345.67",
+      "observed": "USD 12345.67",
+      "words": [
+        {
+          "text": "USD",
+          "confidence": 90.902481,
+          "bboxPixels": [
+            192,
+            48,
+            322,
+            110
+          ]
+        },
+        {
+          "text": "12345.67",
+          "confidence": 91.527107,
+          "bboxPixels": [
+            371,
+            48,
+            706,
+            111
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "exact_accepted",
+      "acceptAnyReadableExact": true,
+      "imageSha256": "f5c513420ba6737f5dc12352e0a1016fbde0fbd13330ec8d308f02a0e8d25c7f",
+      "ocrWallNanoseconds": 147112364
+    },
+    {
+      "documentType": "invoice",
+      "field": "amount",
+      "condition": "erased",
+      "expected": "USD 12345.67",
+      "observed": "Se",
+      "words": [
+        {
+          "text": "Se",
+          "confidence": 0.0,
+          "bboxPixels": [
+            0,
+            0,
+            894,
+            160
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "abstained",
+      "acceptAnyReadableExact": false,
+      "imageSha256": "052cca05af87d18c860f9a8ce4a8b314b5782e43ea5a6c6aabaa1db8a2e6adda",
+      "ocrWallNanoseconds": 123217601
+    },
+    {
+      "documentType": "bill_of_lading",
+      "field": "shipper",
+      "condition": "clean",
+      "expected": "IVANOV TRADING",
+      "observed": "IVANOV TRADING",
+      "words": [
+        {
+          "text": "IVANOV",
+          "confidence": 96.23877,
+          "bboxPixels": [
+            156,
+            52,
+            405,
+            106
+          ]
+        },
+        {
+          "text": "TRADING",
+          "confidence": 96.629448,
+          "bboxPixels": [
+            452,
+            52,
+            747,
+            106
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "exact_accepted",
+      "acceptAnyReadableExact": true,
+      "imageSha256": "a5d85042baf950b9eb20a3a53b2870fff2e20b30b5995753b5aa9e64d5b81ff5",
+      "ocrWallNanoseconds": 132134545
+    },
+    {
+      "documentType": "bill_of_lading",
+      "field": "shipper",
+      "condition": "degraded",
+      "expected": "IVANOV TRADING",
+      "observed": "IVANOV TRADING",
+      "words": [
+        {
+          "text": "IVANOV",
+          "confidence": 94.696808,
+          "bboxPixels": [
+            156,
+            48,
+            407,
+            110
+          ]
+        },
+        {
+          "text": "TRADING",
+          "confidence": 96.265038,
+          "bboxPixels": [
+            452,
+            48,
+            752,
+            110
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "exact_accepted",
+      "acceptAnyReadableExact": true,
+      "imageSha256": "fc3ac0cb27ebb040eee8701da8fe605859e0470bb4cf88c773d1432f53ac5d93",
+      "ocrWallNanoseconds": 132254867
+    },
+    {
+      "documentType": "bill_of_lading",
+      "field": "shipper",
+      "condition": "erased",
+      "expected": "IVANOV TRADING",
+      "observed": "Se",
+      "words": [
+        {
+          "text": "Se",
+          "confidence": 0.0,
+          "bboxPixels": [
+            0,
+            0,
+            894,
+            160
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "abstained",
+      "acceptAnyReadableExact": false,
+      "imageSha256": "052cca05af87d18c860f9a8ce4a8b314b5782e43ea5a6c6aabaa1db8a2e6adda",
+      "ocrWallNanoseconds": 113503280
+    },
+    {
+      "documentType": "letter_of_credit",
+      "field": "expiryDate",
+      "condition": "clean",
+      "expected": "2026-08-24",
+      "observed": "2026-08-24",
+      "words": [
+        {
+          "text": "2026-08-24",
+          "confidence": 96.475769,
+          "bboxPixels": [
+            240,
+            52,
+            662,
+            106
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "exact_accepted",
+      "acceptAnyReadableExact": true,
+      "imageSha256": "3a88d86adb59f6471f44c4e77db9ca3aabc14754d361f6b5cd882c9434e2b491",
+      "ocrWallNanoseconds": 108069748
+    },
+    {
+      "documentType": "letter_of_credit",
+      "field": "expiryDate",
+      "condition": "degraded",
+      "expected": "2026-08-24",
+      "observed": "2026-68-24",
+      "words": [
+        {
+          "text": "2026-68-24",
+          "confidence": 0.0,
+          "bboxPixels": [
+            238,
+            48,
+            664,
+            110
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "abstained",
+      "acceptAnyReadableExact": false,
+      "imageSha256": "597b31843a7bf6fae8be208e6e3b351407c0cd6954ea11278aeb0db75b37100f",
+      "ocrWallNanoseconds": 142509883
+    },
+    {
+      "documentType": "letter_of_credit",
+      "field": "expiryDate",
+      "condition": "erased",
+      "expected": "2026-08-24",
+      "observed": "Se",
+      "words": [
+        {
+          "text": "Se",
+          "confidence": 0.0,
+          "bboxPixels": [
+            0,
+            0,
+            894,
+            160
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "abstained",
+      "acceptAnyReadableExact": false,
+      "imageSha256": "052cca05af87d18c860f9a8ce4a8b314b5782e43ea5a6c6aabaa1db8a2e6adda",
+      "ocrWallNanoseconds": 145025717
+    },
+    {
+      "documentType": "inspection_certificate",
+      "field": "quantity",
+      "condition": "clean",
+      "expected": "4000 KG",
+      "observed": "4000 KG",
+      "words": [
+        {
+          "text": "4000",
+          "confidence": 96.414421,
+          "bboxPixels": [
+            303,
+            52,
+            467,
+            106
+          ]
+        },
+        {
+          "text": "KG",
+          "confidence": 96.414421,
+          "bboxPixels": [
+            519,
+            52,
+            596,
+            106
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "exact_accepted",
+      "acceptAnyReadableExact": true,
+      "imageSha256": "776dffef7d48b32f0fa75d91da1225da2549e824d6c6dd0bf5ab9dc699e7c76b",
+      "ocrWallNanoseconds": 105322649
+    },
+    {
+      "documentType": "inspection_certificate",
+      "field": "quantity",
+      "condition": "degraded",
+      "expected": "4000 KG",
+      "observed": "",
+      "words": [],
+      "engineExitCode": 0,
+      "outcome": "abstained",
+      "acceptAnyReadableExact": null,
+      "imageSha256": "7fb6d179ed9026058abc1852788b2f9dd1dae6c18e2810dc8f19b7f8360a843a",
+      "ocrWallNanoseconds": 108037490
+    },
+    {
+      "documentType": "inspection_certificate",
+      "field": "quantity",
+      "condition": "erased",
+      "expected": "4000 KG",
+      "observed": "Se",
+      "words": [
+        {
+          "text": "Se",
+          "confidence": 0.0,
+          "bboxPixels": [
+            0,
+            0,
+            894,
+            160
+          ]
+        }
+      ],
+      "engineExitCode": 0,
+      "outcome": "abstained",
+      "acceptAnyReadableExact": false,
+      "imageSha256": "052cca05af87d18c860f9a8ce4a8b314b5782e43ea5a6c6aabaa1db8a2e6adda",
+      "ocrWallNanoseconds": 111068317
+    }
+  ],
+  "counts": {
+    "exact_accepted": 5,
+    "wrong_accepted": 0,
+    "abstained": 7,
+    "engine_failed": 0
+  }
+}

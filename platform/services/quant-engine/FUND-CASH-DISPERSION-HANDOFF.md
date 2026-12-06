@@ -1,5 +1,25 @@
 # GF-M39 slice 4 handoff — fund-cash-dispersion-1.0.0
 
+## Lossless JSON input for new runs
+
+The versioned entry `gefi_quant.fund_cash_dispersion_text_seed.fund_cash_dispersion_text_seed`
+has registry ID `fund-cash-dispersion-1_1_0`. It accepts `timing.seed` and returns
+`generator.seed` as the same canonical decimal string. Its domain is exactly
+`"0"` through `"9223372036854775807"`. The entry hashes the submitted wire
+configuration before converting the seed to an integer for the unchanged
+scenario generator. For example, `"9007199254740992"` and
+`"9007199254740993"` retain distinct configuration hashes after JSON transport.
+Keep the seed as text when displaying or sending it from JavaScript.
+
+The [v1.1 declaration](declarations/fund-cash-dispersion-1.1.0.json) binds the
+original implementation and retained public synthetic study. Historical
+inputs and observations keep their numeric seed and their v1.0.0 identity.
+S01's execution path must select the v1.1 entry for string-seed requests and
+bind the exact submitted configuration and retrieved bytes. S03 can use the
+same seed text from request through presentation.
+
+## Historical numeric model
+
 Refs #151. `gefi_quant.fund_cash_dispersion.fund_cash_dispersion` adds the check the
 closing comment listed as missing: call-date distributions and scenario dispersion across
 the seeded timing scenarios. It calls `fund_cash_scenarios` (`fund-cash-scenarios-1.0.0`)

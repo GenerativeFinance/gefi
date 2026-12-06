@@ -1,0 +1,125 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-working-capital-forecaster",
+  "experimentId": "GF-M49-FA",
+  "issue": 161,
+  "scope": "invoice_schedule_only",
+  "producer": {
+    "version": "working-capital-1.0.0",
+    "modelVersionId": "working-capital-1_0_0",
+    "module": "gefi_quant.working_capital",
+    "entry": "gefi_quant.working_capital.schedule_collections",
+    "path": "services/quant-engine/gefi_quant/working_capital.py",
+    "sha256": "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28"
+  },
+  "evidence": {
+    "protocol": "evaluation/protocols/gfm49-forecast-accuracy-v1.json",
+    "protocolSha256": "f649ba823180d0efaa271f41f752d38d92f8db438490b1d7f7171631f39e32b1",
+    "finalAttempt": "evaluation/results/gfm49-forecast-accuracy/final-attempt-1.json",
+    "finalAttemptSha256": "e55d3fa776fadd2732f1f607239a35027c488baaf3e223c0e3a57ce89c15e33a",
+    "status": "failed",
+    "separateAccountingExperiment": "GF-M49"
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "Nonnegative canonical signed-64-bit-range minor-unit strings in the single declared currency. All invoice currencies match the input currency.",
+    "rates": "None. Delay and ageing are calendar days.",
+    "currencyConversion": "None."
+  },
+  "horizon": {
+    "range": "[asOfDate, endExclusive), ISO calendar dates. The end must follow the start.",
+    "limits": "At most 10,000 unique invoice IDs and a delay of 0 to 3660 days."
+  },
+  "rounding": "Integer amounts are posted as supplied. Sums are checked against signed 64-bit limits.",
+  "missingValues": "A null due date is explicit. Unscheduled collection dates and unknown ages are null. A known calculated date can be retained for a deferred or overdue item.",
+  "permittedUse": [
+    "Reconcile an open invoice ledger to explicit caller-supplied collection dates and statuses in a research scenario."
+  ],
+  "limitations": [
+    "The evaluated 13-week synthetic cash-gap criterion failed. This declaration gives no predictive-accuracy or cash-management approval.",
+    "The caller supplies the ledger, known-at-origin cutoff and delay. The producer neither learns delays nor assigns revised dates to unresolved overdue invoices.",
+    "The shared catalogue and authorized execution availability are managed separately."
+  ],
+  "proof": "unsupported_complete_workload",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["currency", "minorDigits", "asOfDate", "endExclusive", "delayDays", "invoices"],
+    "additionalProperties": false,
+    "properties": {
+      "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "asOfDate": {"type": "string", "format": "date"},
+      "endExclusive": {"type": "string", "format": "date"},
+      "delayDays": {"type": "integer", "minimum": 0, "maximum": 3660},
+      "invoices": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "dueDate", "unpaidMinor", "currency"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"},
+            "dueDate": {"anyOf": [{"type": "string", "format": "date"},{"type": "null"}]},
+            "unpaidMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+            "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}
+          }
+        },
+        "minItems": 0,
+        "maxItems": 10000
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "method",
+      "experimentStatus",
+      "rows",
+      "amountByStatusMinor",
+      "openingReceivablesMinor",
+      "ageingReconciliationResidualMinor"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "method": {"const": "explicit_delay_scenario"},
+      "experimentStatus": {"const": "not_run"},
+      "rows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "status", "collectionDate", "unpaidMinor", "assumedCollectionDate", "ageDaysPastDue"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"},
+            "status": {"enum": ["scheduled", "deferred", "overdue_unresolved", "missing_due_date", "settled"]},
+            "collectionDate": {"anyOf": [{"type": "string", "format": "date"},{"type": "null"}]},
+            "unpaidMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+            "assumedCollectionDate": {"anyOf": [{"type": "string", "format": "date"},{"type": "null"}]},
+            "ageDaysPastDue": {"anyOf": [{"type": "integer", "minimum": 0},{"type": "null"}]}
+          },
+          "if": {"properties": {"status": {"const": "scheduled"}}},
+          "then": {"properties": {"collectionDate": {"type": "string", "format": "date"}}},
+          "else": {"properties": {"collectionDate": {"type": "null"}}}
+        },
+        "minItems": 0,
+        "maxItems": 10000
+      },
+      "amountByStatusMinor": {
+        "type": "object",
+        "required": ["scheduled", "deferred", "overdue_unresolved", "missing_due_date", "settled"],
+        "additionalProperties": false,
+        "properties": {
+          "scheduled": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+          "deferred": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+          "overdue_unresolved": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+          "missing_due_date": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+          "settled": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"}
+        }
+      },
+      "openingReceivablesMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+      "ageingReconciliationResidualMinor": {"const": "0"}
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+ "protocolId": "gfm11-grounding-eval-protocol-v1",
+ "frozenBefore": "the blinded case set exists; written before any blinded case was seen by the checker developer",
+ "baselineChecker": {
+  "version": "tm-explainer-1.1.0",
+  "sourceRevision": "8531268",
+  "path": "platform/services/quant-engine/gefi_quant/tm_explainer.py"
+ },
+ "candidateChecker": {
+  "version": "tm-explainer-1.2.0",
+  "sourceSha256": "1d17b45a30cb62a19d75af2c66cf0937abc64c2b25c54fc8562b27056a8fa7c2",
+  "change": "transaction_mismatch: a named transaction id not covered by the citations, or an amount/date attributable only to a cited transaction the text does not name",
+  "targetCategory": "wrong_transaction",
+  "developedOn": "tests/tm-grounding-dev-cases.json (developer-authored, development only)"
+ },
+ "evaluator": {
+  "version": "tm-grounding-eval-1.0.0",
+  "sourceSha256": "5a5c97b3f8c2c932eac7f7aee5669903e4df70f27c887895d14cb4a4c0539203"
+ },
+ "heldOutSet": "tests/tm-grounding-blinded-cases.json, written by a separate agent from BRIEF only; digest recorded when frozen",
+ "regressionSet": {
+  "path": "tests/tm-checker-independent-probes.json",
+  "sha256": "8feb0b56dfc4da20bf80b7b93151e83f5ecfcd6dfd68f059c26aef520ed3a8a1",
+  "baseline_1_1_0": {
+   "legal_conclusion": "4/14",
+   "absent_evidence_assertion": "6/12",
+   "controlFalseFlags": "3/14 (IP27, IP29, IP37)"
+  }
+ },
+ "adoptionCriteria": [
+  "held-out wrong_transaction caught count strictly greater than baseline",
+  "held-out supported false flags not greater than baseline",
+  "held-out caught count not lower than baseline in any other category",
+  "regression set: legal >= 4/14, evidence >= 6/12, control false flags <= 3/14",
+  "no case input becomes unresolved that the baseline resolved"
+ ],
+ "notMeasured": "review time: no reviewers took part; labels are the authoring agent's, not analyst dispositions",
+ "noRetuning": "if the candidate fails a criterion it is reported as failed; any revision is a new version measured on a new held-out set"
+}

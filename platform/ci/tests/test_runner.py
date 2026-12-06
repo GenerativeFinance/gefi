@@ -1,3 +1,4 @@
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -9,7 +10,7 @@ import contextlib
 import io
 
 import run
-from aggregate import BASE_LANES, COMMANDS, MEASURED, assess
+from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artifact_passed
 
 
 def passing_reports(lanes):
@@ -20,6 +21,18 @@ def passing_reports(lanes):
 
 
 class RunnerTests(unittest.TestCase):
+    def test_research_contribution_artifact_must_match_the_counted_report(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "research-contribution.json"
+            raw = b'{"snapshot_id":"public-synthetic-v1"}\n'
+            receipt = {"checks": [{"name": "public-contribution-sensitivity", "artifact_sha256": hashlib.sha256(raw).hexdigest(),
+                                   "artifact_bytes": len(raw)}]}
+            self.assertFalse(contribution_artifact_passed(path, receipt))
+            path.write_bytes(raw)
+            self.assertTrue(contribution_artifact_passed(path, receipt))
+            path.write_bytes(raw.replace(b"v1", b"v2"))
+            self.assertFalse(contribution_artifact_passed(path, receipt))
+
     def test_real_node_summaries_preserve_empty_failed_and_skipped_suites(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "case.test.mjs"

@@ -32,7 +32,7 @@ CHECKS = {
             "rust-observation-ring": {"kind": "cargo", "target": "unittests src/lib.rs", "expected": 1},
             "rust-actual-native-supervisor": {"kind": "cargo", "target": "tests/linux_observation_sequence.rs", "expected": 1},
             "python-normalizer": {"kind": "unittest", "index": 0, "expected": 10},
-            # Real-record attribution, and late evidence after lease expiry/worker stop (c838b49e).
+            # Real-record attribution, and late evidence after lease expiry and worker stop (c838b49e).
             "postgres-native-observations": {"kind": "vitest", "suite": "tests/native-observation-ingestion.integration.ts",
                                              "expected": 2},
         },

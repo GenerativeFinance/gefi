@@ -1,0 +1,194 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-liquidation-valuation",
+  "experimentId": "GF-M19",
+  "issue": 132,
+  "producer": {
+    "version": "liquidation-1.0.0",
+    "modelVersionId": "liquidation-1_0_0",
+    "module": "gefi_quant.liquidation",
+    "entry": "gefi_quant.liquidation.liquidation",
+    "path": "services/quant-engine/gefi_quant/liquidation.py"
+  },
+  "evidence": {
+    "protocol": "evaluation/gfm_protocols/GF-M19.json",
+    "protocolSha256": "208c185b4974936447cd856a9cd004fae8957fe307ea4d2b69c20bf2241a0947",
+    "referenceStudy": "liquidation-2026-12-04",
+    "referenceStudyInputSha256": "b8f8d54b841acef6cce5590d24ddc4cffce5a0042a10681edbed908cd2b55e66",
+    "artifactRole": "gfm-experiment-report"
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "Integer minor units of the single input currency, encoded as decimal strings (for USD with minorDigits 2, \"100\" is USD 1.00). No FX conversion: every amount in one run is in config.currency.",
+    "recoveryPpm": "Parts per million of bookMinor (800000 = 80%); range 0..2000000.",
+    "priority": "Integer rank 0..1000; a lower number is paid first. Claims of equal rank share pro rata to allowedClaimMinor.",
+    "cashRecoveryRatio": "Exact rational paidMinor / allowedClaimMinor as {numerator, denominator} strings; null when allowedClaimMinor is 0.",
+    "dates": "ISO calendar dates (YYYY-MM-DD) with no time zone."
+  },
+  "horizon": {
+    "start": "valuationDate",
+    "end": "distributionDate (on or after valuationDate)",
+    "realisation": "Every asset realisationDate lies in [valuationDate, distributionDate]. Estate costs are paid on valuationDate. One distribution is made on distributionDate; no discounting or interest accrues within the horizon.",
+    "limits": "At most 500 assets and 500 claims; every amount and intermediate sum must fit in a signed 64-bit integer."
+  },
+  "rounding": {
+    "grossRecovery": "bookMinor x recoveryPpm / 1000000, rounded half to even to a whole minor unit.",
+    "allocation": "Each rank receives min(remaining, rank total). Within a rank, shares are exact fractions of allowedClaimMinor, floored, and the leftover minor units go to the largest fractional remainders (largest-remainder method). No minor unit is created or lost.",
+    "ratios": "Exact rationals; never rounded."
+  },
+  "missingValues": {
+    "fields": "Every listed field is required and no other field is accepted; a missing or extra field is rejected with INPUT_FIELDS.",
+    "priority": "A claim whose priority is null is an unresolved priority input. The run returns computationStatus blocked_unresolved_priorities with unresolvedPriorityCount, and pays and reserves nothing. It does not guess a rank.",
+    "nulls": "No other field may be null."
+  },
+  "priorityPolicy": {
+    "value": "supplied_rank_contested_reserved_at_rank",
+    "meaning": "Ranks are supplied by the user. A contested claim is reserved at its rank (reservedMinor) instead of paid. Any other policy value is rejected with LIQUIDATION_POLICY.",
+    "legalStatus": "supplied_rules_not_adjudicated"
+  },
+  "reconciliation": "paidMinor + contestedReserveMinor + retainedResidualMinor = max(0, netEstateCashMinor); terminalFundingGapMinor = max(0, -netEstateCashMinor); conservationResidualMinor is 0 for every computed run. For each claim, paidMinor + reservedMinor + unpaidUnreservedMinor = allowedClaimMinor.",
+  "errors": [
+    "INPUT_FIELDS",
+    "INVALID_AMOUNT",
+    "AMOUNT_RANGE",
+    "NEGATIVE_DOMAIN",
+    "INVALID_INTEGER",
+    "INVALID_CURRENCY",
+    "INVALID_DATE",
+    "LIQUIDATION_POLICY",
+    "ESTATE_LIMIT",
+    "LEDGER_ID",
+    "ASSET_ID_DATE",
+    "CLAIM_ID_TERMS"
+  ],
+  "permittedUse": [
+    "Deterministic recovery and claims-allocation arithmetic for a user-supplied estate under user-supplied recovery rates and priority ranks, for this project's analysis."
+  ],
+  "limitations": [
+    "Recovery rates, sale costs, realisation dates and priority ranks are supplied inputs; the model does not estimate them from market data.",
+    "Priority ranks are not an insolvency ruling or legal advice (legalPriorityStatus supplied_rules_not_adjudicated).",
+    "No discounting, interest, set-off, security valuation or tax is modelled.",
+    "GF-M19 passed on a public synthetic hand-derived reference population; that is arithmetic agreement, not evidence of predictive accuracy or recovery forecasting skill.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "minor": {"type": "string", "pattern": "^(0|-?[1-9][0-9]{0,18})$"},
+      "nonnegativeMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+      "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+      "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"}
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["currency", "minorDigits", "valuationDate", "distributionDate", "openingCashMinor", "estateCostsMinor", "priorityPolicy", "assets", "claims"],
+    "properties": {
+      "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "valuationDate": {"$ref": "#/$defs/date"},
+      "distributionDate": {"$ref": "#/$defs/date"},
+      "openingCashMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+      "estateCostsMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+      "priorityPolicy": {"const": "supplied_rank_contested_reserved_at_rank"},
+      "assets": {
+        "type": "array",
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "bookMinor", "recoveryPpm", "saleCostsMinor", "realisationDate"],
+          "properties": {
+            "id": {"$ref": "#/$defs/id"},
+            "bookMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+            "recoveryPpm": {"type": "integer", "minimum": 0, "maximum": 2000000},
+            "saleCostsMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+            "realisationDate": {"$ref": "#/$defs/date"}
+          }
+        }
+      },
+      "claims": {
+        "type": "array",
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "priority", "allowedClaimMinor", "contested"],
+          "properties": {
+            "id": {"$ref": "#/$defs/id"},
+            "priority": {"oneOf": [{"type": "integer", "minimum": 0, "maximum": 1000}, {"type": "null"}]},
+            "allowedClaimMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+            "contested": {"type": "boolean"}
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "minor": {"type": "string", "pattern": "^(0|-?[1-9][0-9]*)$"},
+      "nonnegativeMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"},
+      "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+      "ratio": {
+        "type": "object", "additionalProperties": false, "required": ["numerator", "denominator"],
+        "properties": {"numerator": {"type": "string", "pattern": "^(0|[1-9][0-9]*)$"}, "denominator": {"type": "string", "pattern": "^[1-9][0-9]*$"}}
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["model", "modelVersion", "experimentStatus", "assurance", "currency", "minorDigits", "assets", "claims", "netEstateCashMinor", "paidMinor", "contestedReserveMinor", "retainedResidualMinor", "terminalFundingGapMinor", "maximumInterimFundingGapMinor", "cashPointsBeforeDistribution", "unresolvedPriorityCount", "computationStatus", "conservationResidualMinor", "legalPriorityStatus"],
+    "properties": {
+      "model": {"const": "GF-M19"},
+      "modelVersion": {"const": "liquidation-1.0.0"},
+      "experimentStatus": {"const": "not_run", "description": "The producer never reports experiment evidence itself; GF-M19 evidence is the admitted ExperimentResult."},
+      "assurance": {"const": "unsupported_complete_workload"},
+      "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "assets": {
+        "type": "array",
+        "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["id", "grossRecoveryMinor", "saleCostsMinor", "netRecoveryMinor", "realisationDate"],
+          "properties": {
+            "id": {"type": "string"},
+            "grossRecoveryMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+            "saleCostsMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+            "netRecoveryMinor": {"$ref": "#/$defs/minor", "description": "Negative when sale costs exceed gross recovery."},
+            "realisationDate": {"$ref": "#/$defs/date"}
+          }
+        }
+      },
+      "claims": {
+        "type": "array",
+        "items": {
+          "type": "object", "additionalProperties": false,
+          "required": ["id", "paidMinor", "reservedMinor", "unpaidUnreservedMinor", "cashRecoveryRatio"],
+          "properties": {
+            "id": {"type": "string"},
+            "paidMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+            "reservedMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+            "unpaidUnreservedMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+            "cashRecoveryRatio": {"oneOf": [{"$ref": "#/$defs/ratio"}, {"type": "null"}]}
+          }
+        }
+      },
+      "netEstateCashMinor": {"$ref": "#/$defs/minor"},
+      "paidMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+      "contestedReserveMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+      "retainedResidualMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+      "terminalFundingGapMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+      "maximumInterimFundingGapMinor": {"$ref": "#/$defs/nonnegativeMinor"},
+      "cashPointsBeforeDistribution": {
+        "type": "array",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["date", "cashBeforeDistributionsMinor"],
+          "properties": {"date": {"$ref": "#/$defs/date"}, "cashBeforeDistributionsMinor": {"$ref": "#/$defs/minor"}}
+        }
+      },
+      "unresolvedPriorityCount": {"type": "integer", "minimum": 0},
+      "computationStatus": {"enum": ["computed", "blocked_unresolved_priorities"]},
+      "conservationResidualMinor": {"const": "0"},
+      "legalPriorityStatus": {"const": "supplied_rules_not_adjudicated"}
+    }
+  }
+}

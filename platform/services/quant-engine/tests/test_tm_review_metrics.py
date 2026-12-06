@@ -203,10 +203,10 @@ class TmReviewMetricsTests(unittest.TestCase):
         self.assertEqual(code(lambda c: c['cases'][1].update(id='K1')), 'DUPLICATE_CASE_ID')
 
     def test_robustness_declared_probes_development_set(self):
-        # DP01-DP20 were known when tm-explainer-1.1.0 patterns were written, so these are development results,
+        # DP01-DP20 were known when tm-explainer-1.2.0 patterns were written, so these are development results,
         # not evidence. Under 1.0.0 the paraphrases were 0/3 legal and 0/6 evidence, and DP18 was a false flag.
         r = evaluate_checker_robustness(robustness_config())
-        self.assertEqual(r['checkerVersion'], 'tm-explainer-1.1.0')
+        self.assertEqual(r['checkerVersion'], 'tm-explainer-1.2.0')
         self.assertEqual(len(r['probes']), 20)
         d = r['detectionByVariant']
         self.assertEqual(fr(d['canonical']['legal_conclusion']['detectionRate']), F(1))
