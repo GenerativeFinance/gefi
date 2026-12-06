@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {decodeScenarioRecord,scenarioMoney,referenceChartValues,scenarioDraftErrors,DEFAULT_SCENARIO_DRAFT} from './scenario-reference.ts';
+import {decodeScenarioRecord,scenarioMoney,referenceChartValues,scenarioDraftErrors,DEFAULT_SCENARIO_DRAFT,decodeStudyComparison} from './scenario-reference.ts';
+import {buildScenarioReference} from '../../../scripts/build-scenario-reference.mjs';
 const raw=readFileSync(new URL('../../../../../evaluation/results/eng28/example-output.json',import.meta.url),'utf8');
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const source=decodeScenarioRecord(raw);
@@ -18,6 +19,8 @@ test('the browser artifact preserves the exact int64 seed and every source value
  assert.equal(asset.source.bytes,Buffer.byteLength(raw));
  assert.deepEqual(manifest.source,asset.source);
  assert.equal(manifest.assetSha256,sha(assetBytes));
+ assert.equal(buildScenarioReference().asset,assetBytes.toString());
+ assert.deepEqual(buildScenarioReference().manifest,manifest);
  assert.equal(source.output.experimentStatus,'not_run');
  assert.equal(source.output.assurance,'unsupported_complete_workload');
 });
@@ -55,4 +58,14 @@ test('request configuration refuses invalid counts, seeds, data/task and assuran
  assert.ok(scenarioDraftErrors({...valid,task:'synthetic_ledger'}).task);
  assert.ok(scenarioDraftErrors({...valid,assurance:'proof_required'}).assurance);
  assert.deepEqual(valid,DEFAULT_SCENARIO_DRAFT);
+});
+
+test('registered model/baseline comparison keeps unit, method, population and signed minor-unit delta',()=>{
+ const c=decodeStudyComparison(asset.comparison);
+ assert.equal(c.unit,'e089@2025-07');assert.equal(c.paths,500);assert.equal(c.registeredSeed,8701);
+ assert.equal(c.model.method,'seasonal_ar_bootstrap');assert.equal(c.baseline.method,'seasonal_naive_bootstrap');
+ assert.equal(BigInt(c.model.q50Minor)-BigInt(c.baseline.q50Minor),-5356366n);
+ assert.equal(scenarioMoney(BigInt(c.model.q50Minor)-BigInt(c.baseline.q50Minor)),'−53,563.66 USD');
+ assert.equal(c.actualMinor,String(source.realised.cumulativeNetMinor));
+ for(const change of [x=>x.currency='EUR',x=>x.paths=3,x=>x.model.q05Minor='0',x=>x.horizonMonths=12]){const x=structuredClone(c);change(x);assert.throws(()=>decodeStudyComparison(x));}
 });

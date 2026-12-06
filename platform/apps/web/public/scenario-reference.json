@@ -57,6 +57,12 @@
         true,
         true
       ],
+      "staticRunway": {
+        "status": "unbounded",
+        "numerator": null,
+        "denominator": null,
+        "unit": "months"
+      },
       "computationStatus": "computed",
       "pathLabel": "generated_synthetic_scenario",
       "paths": [
@@ -160,12 +166,6 @@
         },
         "firstCrossingMonthCounts": {}
       },
-      "staticRunway": {
-        "status": "unbounded",
-        "numerator": null,
-        "denominator": null,
-        "unit": "months"
-      },
       "staticRunwayBasis": "opening_cash_over_last_observed_month_net_burn_excludes_financing",
       "fit": {
         "observedMonths": 78,
@@ -179,6 +179,36 @@
     "realised": {
       "cumulativeNetMinor": -10161003,
       "zeroCashCrossing": false
+    }
+  },
+  "comparison": {
+    "unit": "e089@2025-07",
+    "origin": "2025-07",
+    "horizonMonths": 6,
+    "paths": 500,
+    "currency": "USD",
+    "modelVersion": "cashflow-generator-1.3.0",
+    "registeredSeed": 8701,
+    "actualMinor": "-10161003",
+    "model": {
+      "method": "seasonal_ar_bootstrap",
+      "q05Minor": "-12259581",
+      "q50Minor": "-9609993",
+      "q95Minor": "-5070150"
+    },
+    "baseline": {
+      "method": "seasonal_naive_bootstrap",
+      "q05Minor": "-9950369",
+      "q50Minor": "-4253627",
+      "q95Minor": "8036310"
+    },
+    "sourceFinal": {
+      "path": "platform/evaluation/results/eng28/final-attempt-1.json",
+      "sha256": "9f85bf59fa737aad72df135d896ecb47cf862dbd336d2e9caf10e40d06d05c1b"
+    },
+    "sourceProtocol": {
+      "path": "platform/evaluation/protocols/eng28-cashflow-generator-v1.json",
+      "sha256": "59626a646c770b6c2af82f7936a6fdb5cfa218e5865a5b091bd2afd5645e502a"
     }
   }
 }

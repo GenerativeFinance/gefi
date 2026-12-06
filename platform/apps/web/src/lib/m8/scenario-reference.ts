@@ -60,3 +60,16 @@ export function scenarioDraftErrors(draft: ScenarioDraft): Partial<Record<keyof 
   if (draft.assurance !== "none") errors.assurance = "Complete-workload proof is unsupported; no verified or private execution is implied.";
   return errors;
 }
+
+const methodQuantiles = z.object({ method: z.string(), q05Minor: minor, q50Minor: minor, q95Minor: minor });
+const studyComparisonSchema = z.object({
+  unit: z.literal("e089@2025-07"), origin: z.literal("2025-07"), horizonMonths: z.literal(6), paths: z.literal(500), currency: z.literal("USD"), modelVersion: z.literal("cashflow-generator-1.3.0"), registeredSeed: z.number().int().refine(Number.isSafeInteger), actualMinor: minor,
+  model: methodQuantiles.extend({ method: z.literal("seasonal_ar_bootstrap") }), baseline: methodQuantiles.extend({ method: z.literal("seasonal_naive_bootstrap") }),
+  sourceFinal: z.object({ path: z.string(), sha256: z.string().regex(/^[a-f0-9]{64}$/) }), sourceProtocol: z.object({ path: z.string(), sha256: z.string().regex(/^[a-f0-9]{64}$/) }),
+});
+export type StudyScenarioComparison = z.infer<typeof studyComparisonSchema>;
+export function decodeStudyComparison(value: unknown): StudyScenarioComparison {
+  const comparison = studyComparisonSchema.parse(value);
+  for (const method of [comparison.model, comparison.baseline]) if (BigInt(method.q05Minor) > BigInt(method.q50Minor) || BigInt(method.q50Minor) > BigInt(method.q95Minor)) throw new Error("Study comparison quantiles are unordered.");
+  return comparison;
+}
