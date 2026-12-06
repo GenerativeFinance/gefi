@@ -1,0 +1,42 @@
+{
+  "kind": "real HTTP owner API + PostgreSQL; fixture identities",
+  "node": "24.22.3",
+  "cases": 6,
+  "results": [
+    {
+      "case": "real owner run to exact policy metadata",
+      "status": "passed",
+      "http": 200,
+      "runId": "9751f733-a7e7-4b48-ab9f-4b2d84fc0760",
+      "snapshotDigest": "044e6c18f2882e07bb9e59b7d3e23b541c6395c2767c4aa172274fc80149fe04",
+      "policyDigest": "60bff88e40cde66a621e2278ca2bc60d8abb9b9238268d4335fd2093179bec2a"
+    },
+    {
+      "case": "reviewer without dataset permission",
+      "status": "passed",
+      "http": 404
+    },
+    {
+      "case": "foreign project",
+      "status": "passed",
+      "http": 404
+    },
+    {
+      "case": "grant revoked before metadata consumption",
+      "status": "passed",
+      "http": 404
+    },
+    {
+      "case": "restored current grant recovers same bound policy",
+      "status": "passed",
+      "http": 200
+    },
+    {
+      "case": "genuine changed policy cannot replace historical terms",
+      "status": "passed",
+      "http": 200,
+      "previousDigest": "60bff88e40cde66a621e2278ca2bc60d8abb9b9238268d4335fd2093179bec2a"
+    }
+  ],
+  "browserAcceptance": "not_run"
+}
