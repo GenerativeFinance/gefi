@@ -20,18 +20,66 @@ def passing_reports(lanes):
                        for name in sorted(MEASURED[lane] | COMMANDS.get(lane, set()))]} for lane in lanes}
 
 
+def contribution_report():
+    return {"source_revision": "candidate", "method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+            "protocol": {"id": "contribution-fixed-predictors", "version": "v2"},
+            "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+            "snapshot_id": "public-synthetic-v1", "snapshot_digest": "a" * 64}
+
+
 class RunnerTests(unittest.TestCase):
     def test_research_contribution_artifact_must_match_the_counted_report(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "research-contribution.json"
-            raw = b'{"snapshot_id":"public-synthetic-v1"}\n'
-            receipt = {"checks": [{"name": "public-contribution-sensitivity", "artifact_sha256": hashlib.sha256(raw).hexdigest(),
-                                   "artifact_bytes": len(raw)}]}
+            report = contribution_report()
+            raw = json.dumps(report).encode()
+            check = {"name": "public-contribution-sensitivity", "artifact_sha256": hashlib.sha256(raw).hexdigest(),
+                     "artifact_bytes": len(raw), "study": run.contribution_study_identity(report),
+                     "assurance": {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}}
+            receipt = {"revision": "candidate", "checks": [check]}
             self.assertFalse(contribution_artifact_passed(path, receipt))
             path.write_bytes(raw)
             self.assertTrue(contribution_artifact_passed(path, receipt))
-            path.write_bytes(raw.replace(b"v1", b"v2"))
+            for changed in (raw + b"\n", raw.replace(b"public-synthetic-v1", b"public-synthetic-v2")):
+                with self.subTest(size=len(changed)):
+                    path.write_bytes(changed)
+                    self.assertFalse(contribution_artifact_passed(path, receipt))
+            for changed in ({**report, "source_revision": "different"}, {**report, "protocol_digest": "b" * 64}):
+                with self.subTest(changed=changed):
+                    altered = json.dumps(changed).encode()
+                    path.write_bytes(altered)
+                    check.update(artifact_sha256=hashlib.sha256(altered).hexdigest(), artifact_bytes=len(altered))
+                    self.assertFalse(contribution_artifact_passed(path, receipt))
+            path.write_bytes(raw)
+            check.update(artifact_sha256=hashlib.sha256(raw).hexdigest(), artifact_bytes=len(raw))
+            check["assurance"]["payout"] = "passed"
             self.assertFalse(contribution_artifact_passed(path, receipt))
+
+    def test_research_contribution_execution_binds_the_reviewed_study_and_no_proof(self):
+        scenario_names = ("baseline", "manipulated_count", "duplicate_content_new_identity",
+                          "sybil_split_same_total_count", "cohort_without_c")
+        report = {**contribution_report(), "scenarios": {
+            name: {"efficiency_residual": 0, "evaluation_contract": {"proof_status": "not_run"}} for name in scenario_names},
+            "observations": {"count_manipulation_score_delta": 0},
+            "access_cost": {"actual_holdout_reads": 5, "immutable_attempts": 5, "private_data_read": False,
+                            "holdout_scenarios_predeclared": True, "bootstrap_index_vectors_per_game": 80,
+                            "private_epsilon": None, "production_disclosure_authorization": "unavailable"}}
+
+        def execute(argv, *, timeout):
+            self.assertEqual(timeout, 120)
+            self.assertEqual(argv[2:5], ["--bootstrap", "80", "--out"])
+            Path(argv[-1]).write_text(json.dumps(report))
+            return 0, ""
+
+        with (tempfile.TemporaryDirectory() as directory, patch.object(run, "RESULTS", Path(directory)),
+              patch.object(run, "execute", side_effect=execute),
+              patch.object(run.subprocess, "check_output", return_value="candidate\n")):
+            check = run.contribution_research()
+            self.assertEqual(check["counts"], run.counts(5, 5))
+            self.assertEqual(check["status"], "passed")
+            self.assertEqual(check["assurance"], {"proof": "not_run", "privacy": "not_run", "payout": "not_run"})
+            report["scenarios"]["baseline"]["evaluation_contract"]["proof_status"] = "passed"
+            self.assertEqual(run.contribution_research()["status"], "failed")
 
     def test_real_node_summaries_preserve_empty_failed_and_skipped_suites(self):
         with tempfile.TemporaryDirectory() as directory:
