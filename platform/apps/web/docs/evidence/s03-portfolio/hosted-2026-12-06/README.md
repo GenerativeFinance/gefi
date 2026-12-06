@@ -48,3 +48,8 @@ GEFI_MODE=demo pnpm --filter @gefi/web exec next start --hostname 127.0.0.1 --po
 ## Remaining acceptance
 
 The newly corrected #460 head needs its own exact Pages/public→dashboard→portfolio blocked-state readback and main integration. #107 remains open with `Refs #107` until those gates pass; use `Closes #107` only on the final qualifying main-targeting candidate and verify closure after merge. The older successful deployment is separately attributed above and does not certify the new head.
+
+
+## Corrected immutable hosted readback after merge
+
+#460 mergedb091e484ea33ad63bf2abcaf6869c426c91bd3ac; GitHub #107 is closed/completed (21:38:07Z). Successful immutable preview https://c5224a87.gefi-1ns.pages.dev, exact709a2e7fb4dbdb632b95f95b533095fdb1dd9767, deployed21:28:32Z. Fresh connected Chrome public landing→Demo workspace→Home→Portfolio passed. Actual1440/1024/390: all12 account refusal/recovery cases withheld proposal controls and returned keyboard focus to the account selector; all12 missing/loading/stale/unsupported-holding price cases fit without document overflow. At390 the blocked table is288client/640content in its named scroll region. Each3width success produced explicitly SIMULATED receipt SIM-PF01-4C8A0845 with10bps fees, frozenNov30prices,5orders and unchangedAAPL, fees14.11USD and endingcash5433.99USD. Exact pre-rounding reconciliation was visible during preview:5433.9945+102755.9000+14.1055=108204.0000USD. Receipt heading receives keyboard focus; no real broker/account/position/payment action is implied. No captured console errors. See corrected-hosted JSON and final-hosted JPEGs. Earlier160-test/type/build evidence remains attributed to its tested source; no new unit execution is claimed by these browser-only records.
