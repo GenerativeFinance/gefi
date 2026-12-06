@@ -134,6 +134,11 @@ try {
     await page.waitForURL(/run=RUN-2292&compare=RUN-2291/);
     await readDelta(page);
     assert.equal(await page.getByLabel("Reason and remaining conditions").inputValue(), rationale);
+    // #98: a conditional approval that does not name the open critical finding is blocked, with focus on the reason.
+    await page.getByRole("button", { name: "Keep decision draft in this session" }).click();
+    await page.getByRole("alert").filter({ hasText: "Conditional approval blocked: F-1 is critical and open" }).waitFor();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "decision-reason");
+    await page.getByLabel("Reason and remaining conditions").fill(`${rationale} Condition: F-1 funded before Aug 2028.`);
     await page.getByRole("button", { name: "Keep decision draft in this session" }).click();
     await page.getByRole("status").filter({ hasText: "Decision draft attached to RUN-2292" }).waitFor();
     actions.push("kept the decision draft for RUN-2292");

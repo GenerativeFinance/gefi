@@ -29,9 +29,10 @@ export function Shell({
   role = "Model builder",
   project,
   axes = DEFAULT_AXES,
+  serviceScope = false,
   mobileActions,
-  persistenceNotice = "Session-only demo · changes are not saved",
-  workspaceNotice = "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.",
+  persistenceNotice = serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved",
+  workspaceNotice = serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.",
   children,
 }: {
   active: string;
@@ -39,6 +40,8 @@ export function Shell({
   role?: string;
   project?: "Atlas Runway Plan" | "SME Credit Pilot" | "Synthetic Ledger Study" | "All demo projects";
   axes?: Axis[];
+  /** Service pages resolve identity, persistence and assurance from their owner API. */
+  serviceScope?: boolean;
   mobileActions?: MobileAction[];
   persistenceNotice?: string;
   workspaceNotice?: string;
