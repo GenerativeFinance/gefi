@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteIcon } from "@/components/site/icon";
+import { PendingFact } from "@/components/site/pending-fact";
 
 type QuestionKey = "data" | "where" | "who" | "training" | "kept" | "export";
 const QUESTIONS: { key: QuestionKey; label: string }[] = [
@@ -12,7 +13,6 @@ const QUESTIONS: { key: QuestionKey; label: string }[] = [
   { key: "kept", label: "What is kept? What does deletion remove?" },
   { key: "export", label: "What’s in a share or export?" },
 ];
-const TO_CONFIRM = (text: string) => <span className="xs mu">[{text}]</span>;
 // One list feeds both the per-activity panels and the comparison table, so they cannot disagree.
 const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactNode; answers: Record<QuestionKey, ReactNode>; action: ReactNode }[] = [
   {
@@ -24,7 +24,7 @@ const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactN
   {
     id: "contact", name: "Contact or access request", heading: "Contact or access request",
     status: <span className="st run"><SiteIcon name="check" size={12} />Available</span>,
-    answers: { data: "Name, work email, organisation, topic, message", where: <>By GeFi’s form service {TO_CONFIRM("provider and region to confirm")}</>, who: "The GeFi team handling requests", training: <>No models are trained on contact messages {TO_CONFIRM("confirm in policy")}</>, kept: <>Kept to answer you; retention per policy {TO_CONFIRM("period to confirm")}. Ask us to delete it</>, export: "Nothing is shared outside GeFi" },
+    answers: { data: "Name, work email, organisation, topic, message", where: <>By GeFi’s form service. Provider and region: <PendingFact id="contact-processor" /></>, who: "The GeFi team handling requests", training: <>No. No GeFi model is trained on contact messages. Policy commitment: <PendingFact id="contact-training" /></>, kept: <>Kept to answer you. Ask us to delete it at any time. Period: <PendingFact id="contact-retention" /></>, export: "Nothing is shared outside GeFi" },
     action: <Link className="btn" href="/contact?topic=access">Request access or a call</Link>,
   },
   {
@@ -52,7 +52,7 @@ export default function PrivacyPage() {
 <div className="a read">
 <p className="eyebrow">Privacy overview</p>
 <h1 className="h1" style={{fontSize: "52px", marginTop: "10px"}}>What happens to your data</h1>
-<p className="lead" style={{marginTop: "16px"}}>It depends on what you do. Here is each thing you can do on GeFi today, the data it involves, and where that data goes. The <Link href="/legal">privacy policy</Link> is the binding version.</p>
+<p className="lead" style={{marginTop: "16px"}}>It depends on what you do. Here is each thing you can do on GeFi today, the data it involves, and where that data goes. The full privacy policy isn’t published yet; <Link href="/legal#open-items">see what’s still open</Link> and who confirms it.</p>
 </div>
 <aside className="b card" aria-labelledby="short">
 <h2 id="short" className="b" style={{fontSize: "17px"}}>The short version</h2>
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="msg" size={16} /><span>If you contact us, we receive what you type in the form.</span></li>
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="upload" size={16} /><span>Uploads, saved work and connected data aren’t available yet.</span></li>
 </ul>
-<p className="xs mu" style={{marginTop: "12px"}}>Last reviewed Dec 3, 2026 · <Link href="/legal">Privacy policy</Link></p>
+<p className="xs mu" style={{marginTop: "12px"}}>Last reviewed Dec 3, 2026 · <Link href="/legal#open-items">Open items</Link></p>
 </aside>
 </div>
 </section>
@@ -87,7 +87,7 @@ export default function PrivacyPage() {
 <tr><th scope="row">Status</th>{ACTIVITIES.map((activity) => <td key={activity.id}>{activity.status}</td>)}</tr>
 {QUESTIONS.map((question) => <tr key={question.key}><th scope="row">{question.label}</th>{ACTIVITIES.map((activity) => <td key={activity.id}>{activity.answers[question.key]}</td>)}</tr>)}
 </tbody></table></div>
-<p className="xs mu" style={{marginTop: "10px"}}>Bracketed items need confirmation from the policy owner before launch. They’re shown here so they can’t be quietly filled in.</p>
+<p className="xs mu" style={{marginTop: "10px"}}>“Not confirmed yet” marks a fact its owner hasn’t confirmed. Each one is on the <Link href="/legal#open-items">open items list</Link> with what you can rely on meanwhile.</p>
 </div>
 </section>
 
@@ -96,11 +96,11 @@ export default function PrivacyPage() {
 <div>
 <h2 id="ret" className="h3">Logs and history aren’t the same thing</h2>
 <p style={{marginTop: "10px"}}>Your <b>history</b> is what you can see and reopen, such as past runs or reports. A <b>log</b> is our internal record that something happened, kept for security and audit.</p>
-<p style={{marginTop: "10px"}}>Deleting history removes it from your view. Logs follow their own retention period in the policy and may outlive it. Today there are no accounts, so neither exists for the runway example.</p>
+<p style={{marginTop: "10px"}}>Deleting history removes it from your view. Logs follow their own retention period and may outlive it (<PendingFact id="log-retention" />). Today there are no accounts, so neither exists for the runway example.</p>
 </div>
 <div className="card" style={{background: "#FAFBFF"}}>
 <p className="b sm">Example, once accounts exist <span className="st spec" style={{marginLeft: "6px"}}>Proposed</span></p>
-<div className="tw" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" style={{marginTop: "10px"}}><table className="tbl" style={{fontSize: "14px"}}><thead><tr><th scope="col"></th><th scope="col">Your history</th><th scope="col">Our log</th></tr></thead><tbody><tr><th scope="row">Contains</th><td>Inputs, results, reports</td><td>Who ran which model version, when</td></tr><tr><th scope="row">Visible to you</th><td>Yes</td><td>On request</td></tr><tr><th scope="row">Delete</th><td>Anytime</td><td>Per policy period</td></tr></tbody></table></div>
+<div className="tw" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" style={{marginTop: "10px"}}><table className="tbl" style={{fontSize: "14px"}}><thead><tr><th scope="col"></th><th scope="col">Your history</th><th scope="col">Our log</th></tr></thead><tbody><tr><th scope="row">Contains</th><td>Inputs, results, reports</td><td>Who ran which model version, when</td></tr><tr><th scope="row">Visible to you</th><td>Yes</td><td>On request</td></tr><tr><th scope="row">Delete</th><td>Anytime</td><td>After the log retention period</td></tr></tbody></table></div>
 </div>
 </div>
 </section>
@@ -115,7 +115,7 @@ export default function PrivacyPage() {
 <div className="card"><p className="b">ISO 42001</p><span className="st down" style={{marginTop: "8px"}}><SiteIcon name="clock" size={12} />In progress</span><p className="xs mu" style={{marginTop: "8px"}}>Not certified</p></div>
 <div className="card"><p className="b">GDPR · EU AI Act</p><span className="st spec" style={{marginTop: "8px"}}>Self-assessed alignment</span><p className="xs mu" style={{marginTop: "8px"}}>Not an external certification</p></div>
 </div>
-<div className="row" style={{marginTop: "24px"}}><Link className="btn" href="/legal">Read the privacy policy</Link><Link className="btn q" href="/contact">Ask a privacy question</Link></div>
+<div className="row" style={{marginTop: "24px"}}><Link className="btn" href="/legal#open-items">See what’s not confirmed yet</Link><Link className="btn q" href="/contact">Ask a privacy question</Link></div>
 </div>
 </section>
 

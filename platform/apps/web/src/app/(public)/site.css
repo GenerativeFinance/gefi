@@ -107,3 +107,6 @@ a.chip[aria-current=true]{background:var(--ptx);border-color:var(--ptx);color:#f
 /* Privacy activities (#328): one labelled panel per activity on narrow screens; the side-by-side table stays available. */
 .privacy-panels{display:none;gap:16px}.privacy-answers{display:grid;gap:10px;margin:14px 0}.privacy-answers dt{font-weight:600}.privacy-answers dd{margin:2px 0 0}
 @media (max-width:960px){.privacy-panels{display:grid}}
+/* Unconfirmed public facts (#328): a linked status chip plus owner and date. */
+.pending{display:inline}.app a.pending-chip,.site a.pending-chip{text-decoration:none;min-height:24px;font-size:12px;vertical-align:baseline}.site a.pending-chip:hover{text-decoration:underline}
+.open-items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.open-items li:target{outline:2px solid var(--wa);background:var(--was)}
