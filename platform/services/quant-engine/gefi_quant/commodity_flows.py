@@ -15,6 +15,7 @@ from .reference_common import fields, identity, metadata, blocked, integer
 from .forecast_common import utc, number, rows, choice, text, mean, registration, evaluation_meta
 
 VERSION = 'commodity-flows-1.0.0'
+OBSERVED_VERSION = 'commodity-flows-1.1.0'
 CANONICAL = ('tonnes', 'barrels', 'MWh')
 DIMENSION = {'tonnes': 'mass', 'kg': 'mass', 'barrels': 'volume', 'm3': 'volume', 'MWh': 'energy', 'GWh': 'energy'}
 # exact definitional same-dimension factors to canonical units
@@ -63,8 +64,17 @@ def converter(canonical, conversions):
 
 
 def estimate_flows(c):
+    return _estimate_flows(c, VERSION)
+
+
+def estimate_flows_v1_1(c):
+    return _estimate_flows(c, OBSERVED_VERSION)
+
+
+def _estimate_flows(c, version):
+    observed_only = version == OBSERVED_VERSION
     fields(c, 'asOf canonicalUnits conversions corridors observations coverage weeks minCoverage overlapToleranceHours requestedAssurance', 'flows')
-    meta = metadata(c, 'GF-M05', VERSION)
+    meta = metadata(c, 'GF-M05', version)
     if c['requestedAssurance'] == 'proof_required':
         return blocked(meta)
     as_of = utc(c['asOf'], 'asOf')
@@ -128,12 +138,19 @@ def estimate_flows(c):
     if any(len(v) > 1 for v in children.values()):
         raise NumericalError('REVISION_FORK', 'revisionOf')
     visible = []
+    if observed_only:
+        counts['provisionalArrival'] = 0
+    eligible = {rid for rid, o in records.items()
+                if o['got'] <= as_of and (not observed_only or o['got'] >= o['arr'])}
     for rid, o in records.items():
         if o['got'] > as_of:
             counts['notYetReceived'] += 1
             continue
+        if rid not in eligible:
+            counts['provisionalArrival'] += 1
+            continue
         child = children.get(rid, [None])[0]
-        if child is not None and records[child]['got'] <= as_of:
+        if child in eligible:
             counts['supersededRevisions'] += 1
             continue
         lane = lanes.get((o['loadPort'], o['dischargePort']))
@@ -162,22 +179,26 @@ def estimate_flows(c):
     cells = []
     for corridor in corridor_ids:
         for w in weeks:
-            fraction = cover.get((corridor, w), F(0))
+            fraction = cover.get((corridor, w), None if observed_only else F(0))
+            coverage = ('coverage_unavailable' if fraction is None
+                        else 'sufficient' if fraction >= floor else 'insufficient_coverage')
             for cargo in sorted(c['canonicalUnits']):
                 inside = [v for v in chosen if v['corridor'] == corridor and v['week'] == w and v['cargoClass'] == cargo]
                 observed = sum((v['quantity'] for v in inside), F(0))
                 low = sum((v['quantity'] * (1 - v['relativeError']) for v in inside), F(0))
                 high = sum((v['quantity'] * (1 + v['relativeError']) for v in inside), F(0))
-                ok = fraction >= floor
+                ok = coverage == 'sufficient'
                 cells.append({'corridorId': corridor, 'week': w, 'cargoClass': cargo, 'unit': c['canonicalUnits'][cargo],
-                              'coverage': text(fraction), 'coverageFlag': 'sufficient' if ok else 'insufficient_coverage',
+                              'coverage': text(fraction), 'coverageFlag': coverage,
                               'observedQuantity': text(observed), 'voyages': len(inside),
                               'estimate': text(observed) if ok else None,
                               'interval': {'lower': text(low), 'upper': text(high), 'method': 'linear sum of source-declared relative errors'} if ok else None})
     return {**meta, 'computationStatus': 'completed', 'asOf': c['asOf'], 'cells': cells, 'voyages': chosen, 'counts': counts,
             'priceImpact': {'status': 'unavailable', 'reason': 'SEPARATE_VERSIONED_MODEL_REQUIRED'},
             'limitations': ['estimate is the deduplicated observed flow; no coverage scaling or interpolation',
-                            'source priority customs > ais > satellite, then latest receipt', 'no entity resolution beyond declared vessel ids']}
+                            'source priority customs > ais > satellite, then latest receipt', 'no entity resolution beyond declared vessel ids']
+                           + (['arrival must be confirmed by a record received on or after arrival',
+                               'a missing coverage observation has no estimate'] if observed_only else [])}
 
 
 def evaluate_flows(c):

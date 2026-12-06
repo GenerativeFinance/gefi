@@ -239,7 +239,7 @@ export function createApp(
 
   // --- Calculations (Track A) ---
   app.post("/v1/models/:modelId/calculations", async (c) => {
-    if (!demo) return c.json({ error: "exact_cash_context_required" }, 409);
+    if (!demo || repository.kind !== "memory") return c.json({ error: "exact_cash_context_required" }, 409);
     const store = c.get("store");
     const modelId = c.req.param("modelId");
     const raw = await c.req.json().catch(() => null);
@@ -266,6 +266,7 @@ export function createApp(
       version: result.version,
       engine: result.engine,
       metrics: result.metrics,
+      runway: result.runway,
       series: result.series ?? null,
       warnings: result.warnings,
       artifactUri: null,
