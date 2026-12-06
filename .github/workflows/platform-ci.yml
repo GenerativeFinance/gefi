@@ -13,7 +13,7 @@ on:
       tier:
         description: Validation tier (release intentionally blocks on missing genuine capability)
         type: choice
-        options: [pr, research, financial, genuine, release]
+        options: [pr, research, financial, genuine, release, recovery]
         default: pr
 
 permissions:
@@ -198,7 +198,7 @@ jobs:
   required:
     name: Platform / Required
     if: always()
-    needs: [typescript, python, rust, contracts, research, financial, genuine, native_resources, native_artifact, native_job, native_distribution]
+    needs: [typescript, python, rust, contracts, research, financial, genuine, native_resources, native_artifact, native_job, native_distribution, release_drill]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -218,6 +218,11 @@ jobs:
         with:
           pattern: '*-${{ github.sha }}'
           path: platform/ci-results/native-profiles
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'recovery' || inputs.tier == 'release')
+        with:
+          name: release-recovery-drill
+          path: platform/ci-results/release-recovery-drill
       - name: Require actual successful jobs and nonempty same-source reports
         if: always()
         env:
@@ -280,6 +285,42 @@ jobs:
         with:
           name: release-assessment
           path: platform/ci-results/release-assessment.json
+          if-no-files-found: error
+          retention-days: 7
+
+  release_drill:
+    # #93: prior release seeds accepted state, candidate rollout fails under a controlled fault, documented
+    # recovery restores it, the prior release reads its own result back, then the candidate rolls forward.
+    name: Platform / Release recovery drill
+    if: github.event_name == 'workflow_dispatch' && (inputs.tier == 'recovery' || inputs.tier == 'release')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0 # The drill checks out the prior release revision as a worktree.
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24.22.3"
+      - uses: pnpm/action-setup@0c17529a66aca453f9227af23103ed11469b1e47 # v4.0.0
+        with:
+          version: "10.33.3"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        id: cash-python
+        with:
+          python-version: "3.11.14"
+      - run: pnpm install --frozen-lockfile
+      - name: Drill in a fresh initdb cluster (ubuntu-24.04 ships PostgreSQL server binaries)
+        env:
+          TEST_CASH_PYTHON: ${{ steps.cash-python.outputs.python-path }}
+          GEFI_DRILL_EVIDENCE_DIR: ${{ runner.temp }}/release-recovery-drill
+        run: bash scripts/test-release-recovery-drill.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: release-recovery-drill
+          overwrite: true
+          path: ${{ runner.temp }}/release-recovery-drill
           if-no-files-found: error
           retention-days: 7
 
@@ -347,6 +388,17 @@ jobs:
             platform/ci-results/financial-conformance/verified-bundles.jsonl
           if-no-files-found: error
           retention-days: 7
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: financial-conformance-summary
+          path: ${{ runner.temp }}/financial-conformance-download
+      - name: Verify downloaded financial evidence bytes
+        run: |
+          original="$PWD/ci-results/financial-conformance"
+          cd "$RUNNER_TEMP/financial-conformance-download"
+          cmp "$original/uploaded-sha256.txt" uploaded-sha256.txt
+          cmp "$original/verified-bundles.jsonl" verified-bundles.jsonl
+          sha256sum --check --strict uploaded-sha256.txt
 
   genuine:
     name: Platform / Genuine native proof

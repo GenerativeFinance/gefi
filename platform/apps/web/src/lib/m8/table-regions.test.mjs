@@ -11,13 +11,11 @@ const DEFERRED = new Map([
   ["components/m8/module-workbench.tsx", "#460, #462, #464"],
   ["components/m8/financial-journey.tsx", "#434, #462"],
   ["app/(workspace)/evaluation/page.tsx", "#434"],
-  ["app/(workspace)/governance/page.tsx", "#434"],
   ["app/(workspace)/reviews/page.tsx", "#434"],
   ["app/(workspace)/reports/page.tsx", "#434"],
   ["app/(workspace)/scenarios/page.tsx", "#434"],
   ["app/(workspace)/marketplace/page.tsx", "Session 14"],
   ["app/(workspace)/portfolio/page.tsx", "#460"],
-  ["app/(workspace)/collaboration/page.tsx", "#464"],
 ]);
 
 function sources(dir) {

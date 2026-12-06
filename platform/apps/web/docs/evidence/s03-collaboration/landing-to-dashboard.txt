@@ -1,0 +1,68 @@
+http://127.0.0.1:3258/home
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Northwind Analytics":
+        - /url: /home
+      - listitem: /Home
+  - heading "Home" [level=1]
+  - paragraph: Northwind Analytics demo · shared fixture and browser-session records. No authenticated membership or live activity is implied.
+  - region "Typed workspace overview":
+    - generic: Demo model descriptors
+    - generic: "6"
+    - generic: Dataset versions / metadata drafts
+    - generic: "4"
+    - generic: Fixture / local run snapshots
+    - generic: "3"
+    - generic: Unsubmitted module drafts
+    - generic: "0"
+    - paragraph: Derived from the shared typed records and this browser session. Counts are not real users, active entitlements, recorded approvals or backend jobs.
+    - link "Open model registry":
+      - /url: /models
+    - link "Follow the financial guide":
+      - /url: /learn?guide=runway
+    - link "Inspect integration status":
+      - /url: /integration-review
+    - heading "Available run snapshots" [level=2]
+    - list:
+      - link "RUN-2291 · Baseline":
+        - /url: /models/builder?run=RUN-2291
+      - text: · MDL-0007 v1.3 · ASM-0007 v4 · demo fixture
+      - link "RUN-2292 · Downside (user-defined)":
+        - /url: /models/builder?run=RUN-2292
+      - text: · MDL-0007 v1.3 · ASM-0007 v4 + A-03 override · demo fixture
+      - link "DEMO-UPSIDE-08 · Upside (8% monthly growth)":
+        - /url: /models/builder?run=DEMO-UPSIDE-08
+      - text: · MDL-0007 v1.3 · ASM-0007 v4 + upside A-03 override · demo fixture
+    - paragraph: Model formula editing, real review queues, membership checks and persisted project creation remain unavailable. Local snapshots reset on reload.
+  - generic "Original static activity reference examples"
+- alert

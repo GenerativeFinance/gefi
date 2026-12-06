@@ -1,3 +1,7 @@
+import { GovernanceCaseWorkspace } from "@/components/m8/governance-case-workspace";
+import Link from "next/link";
+import { governanceEntry } from "@/lib/m8/governance-entry";
+import { StatePanel } from "@/components/m8/state-panel";
 import { FinancialJourney } from "@/components/m8/financial-journey";
 export const metadata = {"title": "Governance \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
@@ -5,17 +9,17 @@ import { Icon } from "@/components/m8/icon";
 
 // Design source: M8 canvas · D13-Governance
 export default async function GovernancePage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
- const params=await searchParams;const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
+ const entry = governanceEntry(await searchParams);
   return (
-    <Shell project="Atlas Runway Plan" active="cases" crumbs={["Northwind Analytics", "Governance", "GOV-0019"]} role="Risk reviewer">
+    <Shell project={entry.kind === "case" ? "SME Credit Pilot" : "All demo projects"} active="cases" crumbs={["Northwind Analytics", "Governance", entry.kind === "case" ? "GOV-0019" : "Selected result"]} role="Risk reviewer" axes={[{icon:"db",label:"Data",value:entry.kind === "case" ? "Simulated case" : "Selected result context"},{icon:"cpu",label:"Compute",value:entry.kind === "case" ? "Page-local simulation" : "No service execution"},{icon:"shield",label:"Verification",value:"No governance assurance inferred"},{icon:"flag",label:"Environment",value:entry.kind === "case" ? "Research-only example" : "Explicit result scope required"}]}>
 <div className="ph">
-<div><h1>Governance</h1><p>Internal risk and compliance review for Northwind Analytics. Reviewers here are organisation roles, not government regulators.</p></div>
-<div className="acts"><a className="btn" href="#std">Standards & policies</a><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Open case</button></div>
+<div><h1>Governance</h1><p>Inspect the intended use, result and next independent actor. Sample governance cases are separate from selected cash runs; reviewer perspectives do not grant service authorization.</p></div>
+<div className="acts"><a className="btn" href="#std">Standards & policies</a><a className="btn" href="/reviews/record">Open submitted review</a></div>
 </div>
-<FinancialJourney view="governance" runId={value("run")} compareId={value("compare")} source={value("source")} modelId={value("model")} />
+{entry.kind === "case" ? <><GovernanceCaseWorkspace /><details className="card col"><summary>Inspect the separate cash-flow worked example</summary><FinancialJourney view="governance" /></details></> : entry.kind === "financial" ? <><section className="card col"><h2>No governance case linked to the selected financial result</h2><p>{entry.run} · {entry.model ?? "model identity shown in the selected snapshot below"}. The GOV-0019 dataset case concerns a different sample model and was not opened for this result.</p><Link className="btn" href="/governance">Open the separate GOV-0019 sample case</Link></section><FinancialJourney view="governance" runId={entry.run} compareId={entry.compare} source={entry.source} modelId={entry.model} /></> : <StatePanel title="Selected governance context unavailable" tone="warning" action={{href:"/reviews/record",label:"Read an authorized submitted review"}}>{entry.reason}</StatePanel>}
 <details className="card col"><summary>Original static governance reference examples · no live decision</summary><nav className="otabs" aria-label="Governance sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Queue 4</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Model audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Dataset audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Cases 1</span><a href="#std">Standards</a><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Correspondence</span></nav>
 
-<div className="tw"><table className="tbl">
+<div className="tw" role="region" tabIndex={0} aria-label="Original sample governance queue"><table className="tbl"><caption>Original static queue · no current authorization or live case status</caption>
 <thead><tr><th>Item</th><th>Workflow</th><th>Outcome</th><th>Severity</th><th>Evidence</th><th>Blocks</th><th>Assignee · due</th></tr></thead>
 <tbody>
 <tr className="sel"><td><b>GOV-0019</b> · DS-0115 consent evidence<div className="xs mu2">Dataset audit · Meridian Lending</div></td><td><span className="chip wa">In review</span></td><td><span className="chip">Pending</span></td><td><span className="chip or">High</span></td><td className="sm">3 / 4</td><td className="sm">MDL-0012 release beyond paper</td><td className="sm">Leila Haddad<div className="xs mu2">Dec 4, 2026</div></td></tr>
@@ -44,7 +48,7 @@ export default async function GovernancePage({searchParams}: {searchParams: Prom
 <label className="col xs" style={{marginTop: "8px"}}>Conditions<textarea disabled className="resize-none" title="Prototype input — not connected" rows={3} style={{padding: "8px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} defaultValue="DS-0115 may be used for research only. Excluded from paper scoring until notice v5 is issued." /></label>
 <label className="col xs" style={{marginTop: "8px"}}>Expires<input disabled title="Prototype input — not connected" defaultValue="Mar 31, 2027" style={{height: "36px", padding: "0 10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} /></label>
 <button disabled title="Prototype only — this action is not connected" className="btn p" type="button" style={{width: "100%", marginTop: "10px"}}>Record decision (demo record)</button>
-<p className="xs mu2" style={{marginTop: "6px"}}>Not a real sign-off: auth and persistence aren&apos;t implemented.</p>
+<p className="xs mu2" style={{marginTop: "6px"}}>These original static controls do not call the authorization or persistence services.</p>
 </div>
 <div className="card"><span className="sec">Release view after decision</span><div className="ev"><span className="sm">MDL-0012 v0.5 · paper</span><span className="sp"></span><span className="chip ok">Eligible · DS-0115 excluded</span></div><div className="ev"><span className="sm">MDL-0012 v0.5 · research</span><span className="sp"></span><span className="chip ok">Eligible</span></div></div>
 </div>
@@ -54,13 +58,14 @@ export default async function GovernancePage({searchParams}: {searchParams: Prom
 <div className="split">
 <section className="card wide" id="std" aria-labelledby="h-std">
 <div className="ch"><h3 id="h-std">Standards & policy catalogue</h3><span className="chip">Content not legally validated · draft examples</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Record</th><th>Type</th><th>Version · effective</th><th>Applies to</th><th>Required evidence</th><th>Status</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-label="Draft standards and policy catalogue" style={{border: "0"}}><table className="tbl sm"><caption>Original draft references · applicability and source mapping are unvalidated</caption><thead><tr><th>Record</th><th>Type</th><th>Version · effective</th><th>Applies to</th><th>Required evidence</th><th>Status</th></tr></thead><tbody>
 <tr><td><b>POL-DATA-04</b> Training-data lawful basis</td><td><span className="chip pri">Internal policy</span></td><td className="mono">v2 · Sep 1, 2026</td><td>All datasets used for training</td><td>Agreement, notice, consent sample</td><td><span className="chip ok">Active</span></td></tr>
 <tr><td><b>EU GDPR</b> Reg. (EU) 2016/679, Art. 6</td><td><span className="chip inf">External regulation</span></td><td className="mono">2016 · May 25, 2018</td><td>EU personal data · applicability under review</td><td>Lawful-basis record</td><td><span className="chip wa">Mapping draft</span></td></tr>
 <tr><td><b>AGR-FED-03</b> Federation agreement</td><td><span className="chip">Contractual</span></td><td className="mono">v2 · Nov 1, 2026</td><td>FED-03 participants</td><td>Signed copies (demo)</td><td><span className="chip ok">Active</span></td></tr>
 <tr><td><b>POL-MODEL-02</b> Model release gates</td><td><span className="chip pri">Internal policy</span></td><td className="mono">v1 · superseded by v2 draft</td><td>All deployments</td><td>Evaluation, review decision</td><td><span className="chip">Superseded</span></td></tr>
 </tbody></table></div>
-<p className="xs mu2" style={{marginTop: "6px"}}>No certification or “compliant” badge is shown unless a certification record with issuer and scope exists. None does.</p>
+<p className="xs mu2" style={{marginTop: "6px"}}>No certification or “compliant” badge is shown unless a certification record with issuer and scope exists. None does. No guidance record is connected either; its source, version and applicability are unavailable.</p>
+<dl className="kvs sm"><dt>Source references</dt><dd>POL-DATA-04 §3.2; Regulation (EU) 2016/679 Art. 6; AGR-FED-03 v2; POL-MODEL-02 v1. These are the original draft illustration&apos;s identifiers. Source documents and external URLs are not connected.</dd><dt>Catalogue owners</dt><dd>Not recorded in the original illustration. A policy or data custodian must supply ownership and validated applicability before actual use.</dd><dt>Supersession</dt><dd>The original policy row mentions a v2 draft; that is not evidence that an operative policy was replaced. The active sample case above carries its own simulated policy version.</dd></dl>
 </section>
 <section className="nar" aria-labelledby="h-gs">
 <h3 id="h-gs" style={{fontSize: "15px"}}>Case states</h3>

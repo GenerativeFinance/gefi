@@ -109,7 +109,8 @@ export default function HomePage() {
 <section className="sec" style={{paddingTop: "0"}} aria-labelledby="cta">
 <div className="wrap"><div className="card" style={{padding: "40px", display: "flex", flexWrap: "wrap", gap: "24px", alignItems: "center", justifyContent: "space-between"}}>
 <div><h2 id="cta" className="h2" style={{fontSize: "32px"}}>Try it on your own numbers</h2><p className="mu" style={{marginTop: "6px"}}>Five minutes, no account, nothing stored.</p></div>
-<div className="row"><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example</Link><Link className="btn" href="/contact">Request access</Link></div>
+<div className="row"><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example</Link><Link className="btn" href="/contact?topic=access">Request access</Link></div>
+<p className="sm mu" style={{flexBasis: "100%"}}>Want to see the team workspace first? <Link href="/home">Open the demo workspace</Link>. It uses fictional Northwind Analytics records and does not sign you in.</p>
 </div></div>
 </section>
 

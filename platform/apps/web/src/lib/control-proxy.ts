@@ -9,7 +9,7 @@ export async function forwardControlRequest(request: Request, path: string[], en
     return Response.json({ error: "invalid_control_path" }, { status: 400 });
   }
   const headers = new Headers();
-  for (const name of ["authorization", "content-type", "accept", "idempotency-key", "x-request-id"]) {
+  for (const name of ["authorization", "content-type", "accept", "idempotency-key", "x-request-id", "x-gefi-tool-source"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }

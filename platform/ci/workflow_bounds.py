@@ -51,12 +51,16 @@ def problems(workflows=WORKFLOWS, maximum=MAX_MINUTES):
     files = sorted(Path(workflows).glob("*.y*ml"))
     if not files:
         return [f"no workflows found in {workflows}"]
+    local_workflows = {f"./.github/workflows/{path.name}" for path in files}
     for path in files:
         listed = list(jobs(path.read_text()))
         if not listed:
             found.append(f"{path.name}: no jobs found")
         for job, keys in listed:
             if "uses" in keys:
+                target = keys["uses"].split(" #", 1)[0].strip().strip("'\"")
+                if target not in local_workflows:
+                    found.append(f"{path.name}: job {job} calls a workflow with unverifiable time bounds: {target}")
                 continue
             value = keys.get("timeout-minutes")
             if value is None:

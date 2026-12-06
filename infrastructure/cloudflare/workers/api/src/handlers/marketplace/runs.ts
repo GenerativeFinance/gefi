@@ -392,10 +392,13 @@ export const getRunEvidenceHandler: Handler = async (rc) => {
   const access = await authorizeRun(rc, rc.params["runId"]);
   if (!access.ok) return access.response;
   const evidence = await retrieveRun({ db: rc.env.DB }, access.runId);
-  if (!evidence.inputShaMatches || !evidence.outputShaMatches) {
+  const verified = evidence.inputShaMatches && evidence.outputShaMatches;
+  const attempts = verified ? await listReplayAttempts({ db: rc.env.DB }, access.runId) : [];
+  const current = await authorizeRun(rc, access.runId);
+  if (!current.ok) return current.response;
+  if (!verified) {
     return Response.json({ ok: false, error: "stored_evidence_digest_mismatch" }, { status: 503 });
   }
-  const attempts = await listReplayAttempts({ db: rc.env.DB }, access.runId);
   return Response.json({ ok: true, ...evidence, attempts });
 };
 
@@ -422,6 +425,9 @@ export const replayRunHandler: Handler = async (rc) => {
     }
     if (body === null || typeof body !== "object" || Array.isArray(body)) {
       return Response.json({ ok: false, error: "invalid_json" }, { status: 400 });
+    }
+    if (Object.keys(body).some(field => field !== "mode")) {
+      return Response.json({ ok: false, error: "replay_inputs_must_match_original" }, { status: 400 });
     }
     if ("mode" in body && body.mode !== undefined) {
       if (body.mode !== "exact_replay" && body.mode !== "approximate_rerun") {
@@ -457,12 +463,16 @@ export const replayRunHandler: Handler = async (rc) => {
     runners,
     requestedBy: c.sub,
     preflight: async () => {
+      const current = await authorizeRun(rc, access.runId);
+      if (!current.ok) return "source_rights_changed";
       const req = await consume(billingDeps, c.tenant_id, "requests_per_day", 1);
       if (!req.allowed) return "quota_exceeded:requests_per_day";
       const inf = await consume(billingDeps, c.tenant_id, "inferences_per_month", 1);
       return inf.allowed ? null : "quota_exceeded:inferences_per_month";
     },
   });
+  const current = await authorizeRun(rc, access.runId);
+  if (!current.ok) return current.response;
   // A blocked or failed attempt is still a recorded outcome, not a transport error.
   return Response.json({ ok: receipt.status !== "failed" && receipt.status !== "blocked", ...receipt });
 };

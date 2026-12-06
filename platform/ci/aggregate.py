@@ -4,8 +4,9 @@ import json
 import os
 
 from native_profiles import assess_native
-from run import (FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
-                 identity, valid_counts, write_report)
+from recovery_profile import assess_recovery
+from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
+                 contribution_study_identity, identity, valid_counts, write_report)
 
 BASE_LANES = ("typescript", "python", "rust", "contracts")
 SELECTED_LANES = {"financial", "research"}
@@ -13,7 +14,9 @@ MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
                    "web-fixture-tests", "postgres-financial-replay-consumer", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
-               "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-valuation-model-tests"},
+               "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
+                "python-secure-aggregation-transport-tests",
+                "python-valuation-model-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
@@ -67,8 +70,13 @@ def contribution_artifact_passed(path, research):
     try:
         check = next(item for item in research["checks"] if item["name"] == "public-contribution-sensitivity")
         raw = path.read_bytes()
-        return len(raw) == check["artifact_bytes"] and hashlib.sha256(raw).hexdigest() == check["artifact_sha256"]
-    except (OSError, KeyError, TypeError, StopIteration):
+        if len(raw) != check["artifact_bytes"] or hashlib.sha256(raw).hexdigest() != check["artifact_sha256"]:
+            return False
+        report = json.loads(raw)
+        study = contribution_study_identity(report)
+        return (study is not None and study == check["study"] and report["source_revision"] == research["revision"]
+                and check["assurance"] == CONTRIBUTION_ASSURANCE)
+    except (OSError, ValueError, KeyError, TypeError, StopIteration):
         return False
 
 
@@ -85,6 +93,8 @@ def main():
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
     checks = assess(reports, jobs, revision, candidate["source_sha256"], tier)
     checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, tier))
+    if tier in {"recovery", "release"}:
+        checks.append(assess_recovery(RESULTS / "release-recovery-drill", jobs.get("release_drill"), revision))
     if tier == "research":
         bound = contribution_artifact_passed(RESULTS / "research-contribution.json", reports["research"])
         checks.append({"name": "research-contribution-evidence", "status": "passed" if bound else "failed", "counts": None})

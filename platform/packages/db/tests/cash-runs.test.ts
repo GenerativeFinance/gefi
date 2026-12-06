@@ -854,6 +854,16 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       expect((await another.request(savedUrl, { headers })).status).toBe(403);
       const [blocked] = await sql`select result,output_receipt_id from domain_cash_replays where idempotency_key='policy-lost'`;
       expect(blocked).toMatchObject({ result: { status: "blocked", reason: "rerun_policy_denied" }, output_receipt_id: null });
+      const counts = () => sql`select (select count(*) from domain_cash_replays) as replays,
+        (select count(*) from domain_run_attempts) as attempts, (select count(*) from domain_run_outputs) as receipts`;
+      const beforeDenial = await counts();
+      const produce = vi.fn(producer.produce);
+      const guarded = open(first, { ...options, producer: { ...producer, produce } });
+      expect((await guarded.request(`${base}/${source.id}/historical`, { headers })).status).toBe(403);
+      expect((await rerun("already-revoked", "exact_replay", guarded)).status).toBe(403);
+      expect((await rerun("already-revoked-approximate", "approximate_rerun", guarded)).status).toBe(403);
+      expect(produce).not.toHaveBeenCalled();
+      expect(await counts()).toEqual(beforeDenial);
     } finally {
       await sql`update domain_cash_policies set revoked_at=null where id=${originalPolicy.id}`;
     }
@@ -871,12 +881,19 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(hash(bytes)).toBe(run.artifact.sha256);
     expect(Buffer.byteLength(bytes)).toBe(run.artifact.bytes);
     expect(CashFlowArtifactV1.parse(JSON.parse(bytes)).input.openingCashMinor).toBe("9007199254740993");
+  });
+
+  it.runIf(restored)("reopens the exact cash replay and its linked attempt after restore", async () => {
+    const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
+    const original = await another.request(`${base}/${row.id}`, { headers });
+    expect(original.status).toBe(200);
+    const run = await original.json();
     const [replay] = await sql`select id from domain_cash_replays where idempotency_key='exact-cash'`;
+    expect(replay).toBeDefined();
     const restoredReplay = await another.request(`${base}/${row.id}/replays/${replay.id}`, { headers });
     expect(restoredReplay.status).toBe(200);
-    expect(await restoredReplay.json()).toMatchObject({ replay: { status: "passed", outputMatch: true, outputDigest: hash(bytes) },
+    expect(await restoredReplay.json()).toMatchObject({ replay: { status: "passed", outputMatch: true, outputDigest: run.artifact.sha256 },
       attempt: { parentAttemptId: run.attempt.id } });
-
   });
   /** The grounded first-shortfall explanation of one run, checked only against that run's artifact bytes. */
   async function checkExplanation(runId: string, target = app) {
@@ -1186,6 +1203,20 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     const again = await adopt(gfm38.authorized);
     expect(again.status).toBe(200);
     expect(await again.json()).toEqual({ ...adopted, status: "already_adopted" });
+    const download = `/v1/projects/${gfm38.authorized}/receipts/${bundle.receipt.id}/artifact`;
+    const reader = createApp(second, org, security);
+    const reportResponse = await reader.request(download, { headers });
+    expect(reportResponse.status).toBe(200);
+    expect(reportResponse.headers.get("x-content-sha256")).toBe(bundle.report.sha256);
+    expect(Buffer.from(await reportResponse.arrayBuffer())).toEqual(Buffer.from(bundle.report.content, "utf8"));
+    expect((await reader.request(download, { headers: as("readonly") })).status).toBe(404);
+    const [stored] = await sql`select id, content from domain_run_output_artifacts where project_id=${gfm38.authorized}`;
+    expect(stored).toEqual({ id: `${gfm38.authorized}:${bundle.receipt.id}`, content: bundle.report.content });
+    await expect(sql`update domain_run_output_artifacts set content='substituted' where id=${stored.id}`)
+      .rejects.toMatchObject({ code: "23514" });
+    await expect(sql`insert into domain_run_output_artifacts (id, organization_id, project_id, artifact_id, content, created_at)
+      values (${stored.id}, ${org}, ${gfm38.authorized}, ${bundle.receipt.artifact.id}, 'forged bytes', now())`)
+      .rejects.toMatchObject({ code: "23514" });
     await registry.append({ tenantId: org, projectId: gfm38.authorized }, versionBody(adopted));
     // An adopted result authorizes nothing: the capability stays blocked until an owner or admin activates it.
     expect(await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json())
@@ -1327,6 +1358,12 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   it.runIf(restored)("reopens the GF-M38 adoption, activations, revoked access and supersession after restore", async () => {
     const { bytes } = gfm38Bundle();
     const bundle = JSON.parse(bytes.toString("utf8"));
+    const reader = createApp(second, org, security);
+    const retained = await reader.request(`/v1/projects/${gfm38.authorized}/receipts/${bundle.receipt.id}/artifact`, { headers });
+    expect(retained.status).toBe(200);
+    expect(retained.headers.get("x-content-sha256")).toBe(bundle.report.sha256);
+    expect(Buffer.from(await retained.arrayBuffer())).toEqual(Buffer.from(bundle.report.content, "utf8"));
+    expect((await reader.request(`/v1/projects/${gfm38.revoked}/receipts/${bundle.receipt.id}/artifact`, { headers })).status).toBe(404);
     const [renewed] = await sql`select id, record_digest from domain_model_activations where idempotency_key='gfm38-renewed'`;
     const reopened = await another.request(gfm38Capability(gfm38.authorized), { headers });
     expect(await reopened.json()).toMatchObject({ status: "available", activationId: renewed.id, versionId: gfm38Version,

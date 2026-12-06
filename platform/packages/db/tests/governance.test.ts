@@ -8,6 +8,8 @@ import { postgresRepository } from '../src/repository';
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import { createDurableGovernanceAdapter } from "../../../apps/api/src/governance-evidence.js";
+import { createRuntime } from "../../../apps/api/src/runtime.js";
+import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { createApp } from '../../../apps/api/src/index';
 import type { GovernanceObservation, GovernanceAdapter, DeploymentRequest, DeploymentReport } from '../../../apps/api/src/governance';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
@@ -188,8 +190,31 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         const proofContent = '{"fixture":"independent proof receipt"}';
         const engine = { id: 'engine', sha256: sha('engine'), mediaType: 'application/octet-stream', bytes: 6 };
         const environment = { id: 'environment', sha256: sha('environment'), mediaType: 'application/json', bytes: 11 };
-        const datasets = [{ datasetId: 'dataset', snapshotId: 'snapshot', snapshotDigest: sha('snapshot'),
-            schemaDigest: sha('schema'), policyDigest: sha('rights') }];
+        await db`insert into domain_projects(organization_id,id) values (${org},${scope.projectId})`;
+        await db`update models set project_id=${scope.projectId} where id=${model}`;
+        for (const id of users.slice(0, 3)) {
+            await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
+                values (${org},${scope.projectId},${id},ARRAY['models:read','evidence:read','datasets:read','datasets:write'])`;
+        }
+        await db`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
+            values (${org},${scope.projectId},${users[0]},'review-provider')`;
+        const data = createProvisionedDatasetRepository(repo, { organizationId: org, subject: 'github|101' });
+        const fields = [{ name: 'provenance', type: 'string', unit: 'commitment' }];
+        const schemaDigest = await digest('data-schema', fields);
+        await data.register({ schemaVersion: 'gefi.domain.v1', id: 'dataset', scope, providerId: 'review-provider',
+            name: 'Governance fixture metadata', storageBoundary: 'participant_local', fields });
+        const dataPolicy = { schemaVersion: 'gefi.domain.v1', id: 'review-rights', datasetId: 'dataset', scope, providerId: 'review-provider',
+            version: 1, validFrom: '2000-01-01T00:00:00Z', expiresAt: '2099-01-01T00:00:00Z', retentionUntil: '2099-01-01T00:00:00Z',
+            revoked: false, permittedUses: ['evaluation'], permittedOutputs: ['aggregate_metrics'], existingArtifactAction: 'quarantine' };
+        const policyDigest = await data.policy(dataPolicy);
+        const snapshot = await data.snapshot({ schemaVersion: 'gefi.domain.v1', id: 'snapshot', datasetId: 'dataset', scope,
+            providerId: 'review-provider', contentDigest: sha('fixture content'), schemaDigest, policyDigest, asOf: '2026-01-04T00:00:00Z',
+            interval: { start: '2026-01-01T00:00:00Z', end: '2026-01-03T00:00:00Z' },
+            records: [{ id: 'metadata', eventTime: '2026-01-01T00:00:00Z', availableAt: '2026-01-02T00:00:00Z', vintageId: 'v1' }],
+            parentSnapshotId: null, correctionReason: null,
+            quality: [{ checkId: 'timestamps', status: 'passed', limitation: 'Synthetic metadata only' }] });
+        const datasets = [{ datasetId: 'dataset', snapshotId: 'snapshot', snapshotDigest: snapshot.snapshotDigest,
+            schemaDigest, policyDigest }];
         const parameters = { modelId: model, modelVersion: 1 };
         const source = 'a'.repeat(40);
         const manifest = await buildManifest({ schemaVersion: 'gefi.domain.v1', scope, modelDefinitionId: 'runway',
@@ -282,6 +307,31 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         datasetAccess = false;
         for (const suffix of ['', `/artifacts/${artifact}`]) {
             expect((await request(1, `/governance/reviews/${good.id}${suffix}`, 'GET', undefined, 'fixture', instance)).status).toBe(403);
+        }
+        const configured = createRuntime({ GEFI_MODE: 'demo', DATABASE_URL: url, GEFI_ORGANIZATION_ID: org,
+            GEFI_GOVERNANCE_POLICIES: JSON.stringify([{ scope, modelId: model, artifactId: artifact,
+                intendedUse: 'Policy-bound research', manifestId: manifest.manifestId, experimentId: 'evaluation',
+                experimentVersion: 'v1', monitoringPolicyDigest: sha('monitor'), environments: ['research'] }]) }, security);
+        try {
+            const response = await request(0, '/governance/reviews', 'POST', { modelId: model, artifactId: artifact,
+                intendedUse: 'Policy-bound research', reviewerIds: [users[1]], reason: 'Read real operator and dataset policy' }, 'fixture', configured.app);
+            expect(response.status).toBe(201);
+            const { review: durable } = await response.json();
+            const path = `/governance/reviews/${durable.id}`;
+            const view = await request(1, path, 'GET', undefined, 'fixture', configured.app);
+            expect(await view.json()).toMatchObject({ observation: { supported: true, proof: { status: 'blocked' }, evaluation: { status: 'passed' } } });
+            expect((await request(4, path, 'GET', undefined, 'fixture', configured.app)).status).toBe(403);
+            await db`update domain_project_grants set expires_at=now() where project_id=${scope.projectId} and user_id=${users[1]}`;
+            try {
+                expect((await request(1, path, 'GET', undefined, 'fixture', configured.app)).status).toBe(403);
+                expect((await request(1, path + '/findings', 'POST', { severity: 'blocking', reason: 'Expired project grant' }, 'fixture', configured.app)).status).toBe(403);
+            } finally {
+                await db`update domain_project_grants set expires_at=null where project_id=${scope.projectId} and user_id=${users[1]}`;
+            }
+            await data.policy({ ...dataPolicy, id: 'review-revoked', version: 2, revoked: true });
+            expect((await request(1, path, 'GET', undefined, 'fixture', configured.app)).status).toBe(403);
+        } finally {
+            await Promise.all([configured.repository.close(), configured.readiness.close()]);
         }
         const recorded = await db`select kind from governance_events where review_id=${good.id} and kind='decision.recorded'`;
         expect(recorded).toHaveLength(1);
@@ -381,6 +431,68 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
                 expect((await response.json()).execution).toMatchObject({ kind: 'completed', action: authorization.action, environment: 'paper', artifactDigest: fixtureDigest });
             }
             expect(calls.map(c => [c.action, c.targetId])).toEqual([['promote', research.authorization.id], ['rollback', paper.authorization.id], ['retire', paper.authorization.id]]);
+        });
+        it('executes historical rollback only for a confirmed promotion with current approval and bytes', async () => {
+            const promotion = await authorized('exec-historical-promotion');
+            expect((await execute(promotion.authorization.id)).status).toBe(201);
+            const unconfirmed = await authorized('exec-historical-unconfirmed', 'research', null, 'promote', promotion.reviewId);
+            const retired = await authorized('exec-historical-retired', 'research', null, 'promote', promotion.reviewId);
+            await authorized('exec-historical-retirement', 'research', retired.authorization.id, 'retire', promotion.reviewId);
+            await db`update models set version=2 where id=${model}`;
+            try {
+                const requested = release(promotion.reviewId, 'research', promotion.authorization.id, 'rollback');
+                const authorizeRollback = (key: string, targetId = promotion.authorization.id) =>
+                    request(2, '/governance/releases', 'POST', { ...requested, targetId }, key);
+                const rejected = await authorizeRollback('exec-historical-unknown', randomUUID());
+                expect(rejected.status).toBe(503);
+                expect(await rejected.json()).toMatchObject({ authorization: { status: 'blocked', targetId: null } });
+                expect((await request(2, '/governance/releases', 'POST', release(promotion.reviewId), 'exec-historical-promote-stale')).status).toBe(503);
+                expect((await authorizeRollback('exec-historical-retired-target', retired.authorization.id)).status).toBe(503);
+
+                const pending = await authorizeRollback('exec-historical-rollback-pending', unconfirmed.authorization.id);
+                expect(pending.status).toBe(202);
+                const pendingId = (await pending.json()).authorization.id;
+                const refused = await execute(pendingId);
+                expect(refused.status).toBe(409);
+                expect(await refused.json()).toMatchObject({ error: 'rollback_target_not_deployed', executionState: 'not_executed' });
+                expect(await rows(pendingId)).toHaveLength(0);
+
+                const response = await authorizeRollback('exec-historical-rollback');
+                expect(response.status).toBe(202);
+                const { authorization } = await response.json();
+                expect(authorization).toMatchObject({ targetId: promotion.authorization.id, artifactDigest: fixtureDigest });
+                const detail = await (await request(1, `/governance/reviews/${promotion.reviewId}`)).json();
+                expect(detail.effectiveStatus).toBe('stale');
+                expect(detail.releases.find((row: { id: string }) => row.id === authorization.id)).toMatchObject({
+                    currentlyEffective: true, executionState: 'not_executed',
+                });
+                expect((await authorizeRollback('exec-historical-other-target', authorization.id)).status).toBe(503);
+
+                observation.policyDigest = sha('historical policy changed');
+                expect((await authorizeRollback('exec-historical-rollback')).status).toBe(409);
+                expect((await execute(authorization.id)).status).toBe(409);
+                expect(await rows(authorization.id)).toHaveLength(0);
+                observation = baseObservation();
+                await db`delete from memberships where organization_id=${org} and user_id=${users[1]}`;
+                try {
+                    expect((await execute(authorization.id)).status).toBe(409);
+                    expect(await rows(authorization.id)).toHaveLength(0);
+                } finally {
+                    await db`insert into memberships (organization_id,user_id,role) values (${org},${users[1]},'reviewer')`;
+                }
+                const completed = await execute(authorization.id);
+                expect(completed.status).toBe(201);
+                expect(await completed.json()).toMatchObject({
+                    executionState: 'completed', execution: { action: 'rollback', artifactDigest: fixtureDigest },
+                });
+                expect((await execute(authorization.id)).status).toBe(200);
+                expect(calls.map(({ action, targetId }) => ({ action, targetId }))).toEqual([
+                    { action: 'promote', targetId: null },
+                    { action: 'rollback', targetId: promotion.authorization.id },
+                ]);
+            } finally {
+                await db`update models set version=1 where id=${model}`;
+            }
         });
         it('refuses blocked, stale, unknown and unauthorized executions without dispatching', async () => {
             const r = await approved();
