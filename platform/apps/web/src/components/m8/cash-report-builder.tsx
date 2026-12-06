@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   cashReportSettings,
   prepareCashReport,
   type CashReport,
   type MatchedCashReceipt,
 } from "@/lib/m8/cash-report";
+import { formatMinor } from "@/lib/m8/authorized-cash";
 import styles from "./cash-report.module.css";
 
 export function CashReportBuilder({
@@ -20,6 +21,19 @@ export function CashReportBuilder({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const errorMessage = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (report) previewHeading.current?.focus();
+  }, [report]);
+  useEffect(() => {
+    if (error) errorMessage.current?.focus();
+  }, [error]);
+
+  const money = (value: string) => report
+    ? formatMinor(value, report.result.minorDigits, report.result.currency)
+    : value;
 
   function clear() {
     generation.current++;
@@ -138,7 +152,7 @@ export function CashReportBuilder({
         </p>
       )}
       {error && (
-        <p role="alert" className="call wa">
+        <p role="alert" className="call wa" tabIndex={-1} ref={errorMessage}>
           {error}
         </p>
       )}
@@ -148,7 +162,7 @@ export function CashReportBuilder({
             className={"col " + styles.report}
             aria-label="Cash report preview"
           >
-            <h3>Cash report · {report.purpose}</h3>
+            <h3 tabIndex={-1} ref={previewHeading}>Cash report · {report.purpose}</h3>
             <dl className="kvs">
               <dt>Intended audience</dt>
               <dd>{report.audience}</dd>
@@ -167,6 +181,67 @@ export function CashReportBuilder({
               <dd>
                 {report.result.startDate} to {report.result.endExclusive}
               </dd>
+              <dt>Financial result</dt>
+              <dd><code>{report.source.runId}</code></dd>
+              <dt>Opening cash</dt>
+              <dd>{money(report.result.periods[0].openingMinor)}</dd>
+              <dt>Closing cash at the end of the horizon</dt>
+              <dd>{money(report.result.periods[report.result.periods.length - 1].closingMinor)}</dd>
+              <dt>First date strictly below the configured threshold</dt>
+              <dd>
+                {report.result.thresholdCrossing.date ??
+                  "Not reached in horizon"}
+              </dd>
+              <dt>First date at or below zero cash</dt>
+              <dd>
+                {report.result.zeroCashCrossing.date ??
+                  "Not reached in horizon"}
+              </dd>
+              <dt>Reconciliation residual</dt>
+              <dd>{money(report.result.reconciliationResidualMinor)}</dd>
+            </dl>
+            <div
+              className={"tw " + styles.table}
+              tabIndex={0}
+              role="region"
+              aria-label="Cash report periods"
+            >
+              <table className="tbl">
+                <caption>
+                  Reported cash balances in {report.result.currency} ({report.result.minorDigits} decimal places)
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col">UTC start</th>
+                    <th scope="col">UTC end (exclusive)</th>
+                    <th scope="col">Opening</th>
+                    <th scope="col">Inflows</th>
+                    <th scope="col">Outflows</th>
+                    <th scope="col">Closing</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {report.result.periods.map((period) => (
+                    <tr key={period.startDate}>
+                      <th scope="row">{period.startDate}</th>
+                      <td>{period.endExclusive}</td>
+                      <td>{money(period.openingMinor)}</td>
+                      <td>{money(period.inflowsMinor)}</td>
+                      <td>{money(period.outflowsMinor)}</td>
+                      <td>{money(period.closingMinor)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>
+              Deterministic projection from the supplied files, not a predictive
+              forecast or financial advice. Matching files checks their recorded
+              identities; it does not establish current access, approval, proof,
+              privacy or sharing rights. Exact minor-unit values remain in the JSON.
+            </p>
+            <h4>Method and source identities</h4>
+            <dl className="kvs">
               <dt>Method</dt>
               <dd>
                 {report.methodology.calculation} · {report.result.currency}{" "}
@@ -196,53 +271,7 @@ export function CashReportBuilder({
               <dd>
                 <code>{report.source.sourceRevision}</code>
               </dd>
-              <dt>Threshold crossing</dt>
-              <dd>
-                {report.result.thresholdCrossing.date ??
-                  "Not reached in horizon"}
-              </dd>
-              <dt>Zero-cash crossing</dt>
-              <dd>
-                {report.result.zeroCashCrossing.date ??
-                  "Not reached in horizon"}
-              </dd>
-              <dt>Reconciliation residual</dt>
-              <dd>{report.result.reconciliationResidualMinor} minor units</dd>
             </dl>
-            <div
-              className={"tw " + styles.table}
-              tabIndex={0}
-              role="region"
-              aria-label="Cash report periods"
-            >
-              <table className="tbl">
-                <caption>
-                  Reported cash balances in {report.result.currency} minor units
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col">UTC start</th>
-                    <th scope="col">UTC end (exclusive)</th>
-                    <th scope="col">Opening</th>
-                    <th scope="col">Inflows</th>
-                    <th scope="col">Outflows</th>
-                    <th scope="col">Closing</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {report.result.periods.map((period) => (
-                    <tr key={period.startDate}>
-                      <th scope="row">{period.startDate}</th>
-                      <td>{period.endExclusive}</td>
-                      <td>{period.openingMinor}</td>
-                      <td>{period.inflowsMinor}</td>
-                      <td>{period.outflowsMinor}</td>
-                      <td>{period.closingMinor}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
             <h4>Assumptions from the matched source</h4>
             <pre className="wrap-json">
               {JSON.stringify(report.assumptions, null, 2)}

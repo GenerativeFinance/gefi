@@ -18,7 +18,7 @@ const browser = await chromium.launch({
 });
 
 try {
-  for (const width of [1440, 768, 390]) {
+  for (const width of [1440, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     const apiRequests = [];
@@ -62,7 +62,7 @@ try {
     await preview.getByText(sha256, { exact: true }).waitFor();
     await preview.getByText("Synthetic example", { exact: true }).waitFor();
     assert.equal(await table.getByRole("row").count(), 25);
-    assert.match(await table.innerText(), /9007199254740993/);
+    assert.match(await table.innerText(), /90,071,992,547,409\.93 USD/);
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -72,7 +72,7 @@ try {
     assert.ok(
       await table.evaluate((element) => element === document.activeElement),
     );
-    if (process.env.WEB_SCREENSHOT_DIR && width !== 768)
+    if (process.env.WEB_SCREENSHOT_DIR && width !== 1024)
       await page.screenshot({
         path: process.env.WEB_SCREENSHOT_DIR + "/cash-report-" + width + ".png",
       });
