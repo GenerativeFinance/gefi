@@ -1,0 +1,155 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Synthetic job snapshots
+  - generic: Compute
+  - text: Offline preview
+  - generic: Verification
+  - text: Fixture only
+  - generic: Environment
+  - text: Research
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: Deployments
+      - listitem: /Job history preview
+  - heading "Job history preview" [level=1]
+  - paragraph: Synthetic snapshots illustrate the durable job contract. Live job history, cancellation and recovery require an authorized service connection.
+  - navigation "Job history examples":
+    - link "Running after recovery" [active]:
+      - /url: /deployments/jobs?example=retry-running
+    - link "Cancellation requested":
+      - /url: /deployments/jobs?example=cancel-requested
+    - link "Cancellation acknowledged":
+      - /url: /deployments/jobs?example=cancel-acknowledged
+    - link "Resource limit exceeded":
+      - /url: /deployments/jobs?example=resource-limit
+  - region "Job snapshot":
+    - paragraph:
+      - generic: Sample snapshot — not a live job
+    - heading "Evaluating" [level=2]
+    - term: Affected model run
+    - definition:
+      - code: sample-run-retry-running
+    - term: Last recorded event
+    - definition:
+      - text: Evaluating at
+      - time: 2026-12-01T12:01:22.000Z
+      - text: (attempt 2)
+    - term: Can the financial result be used?
+    - definition: "No result: this job has not recorded an output receipt, so nothing from it can be used."
+    - term: Next step
+    - definition: None yet. Attempt 2 of 2 is running; no attempts remain if it fails.
+    - term: Who acts
+    - definition: No one
+    - region "Retained job measurements":
+      - table "Recorded use against configured ceilings":
+        - caption: Recorded use against configured ceilings
+        - rowgroup:
+          - row "Resource Measured Ceiling Against ceiling":
+            - columnheader "Resource"
+            - columnheader "Measured"
+            - columnheader "Ceiling"
+            - columnheader "Against ceiling"
+        - rowgroup:
+          - row "CPU time 6 s 1 min 30 s Within ceiling":
+            - rowheader "CPU time"
+            - cell "6 s"
+            - cell "1 min 30 s"
+            - cell "Within ceiling"
+          - row "Peak memory 128 MiB 1 GiB Within ceiling":
+            - rowheader "Peak memory"
+            - cell "128 MiB"
+            - cell "1 GiB"
+            - cell "Within ceiling"
+          - row "Artifact size Not measured 64 MiB Not measured":
+            - rowheader "Artifact size"
+            - cell "Not measured"
+            - cell "64 MiB"
+            - cell "Not measured"
+          - row "Cost Not measured 0.5 units · currency not recorded Not measured":
+            - rowheader "Cost"
+            - cell "Not measured"
+            - cell "0.5 units · currency not recorded"
+            - cell "Not measured"
+          - row "Wall time Not measured 5 min Not measured":
+            - rowheader "Wall time"
+            - cell "Not measured"
+            - cell "5 min"
+            - cell "Not measured"
+    - region "Job attempt history":
+      - table "Recorded job events in service order":
+        - caption: Recorded job events in service order
+        - rowgroup:
+          - row "UTC timestamp Attempt Stage Reason":
+            - columnheader "UTC timestamp"
+            - columnheader "Attempt"
+            - columnheader "Stage"
+            - columnheader "Reason"
+        - rowgroup:
+          - row "2026-12-01T12:00:00.000Z Before first attempt Queued —":
+            - cell "2026-12-01T12:00:00.000Z":
+              - time: 2026-12-01T12:00:00.000Z
+            - cell "Before first attempt"
+            - cell "Queued"
+            - cell "—"
+          - row "2026-12-01T12:00:01.000Z 1 Preparing —":
+            - cell "2026-12-01T12:00:01.000Z":
+              - time: 2026-12-01T12:00:01.000Z
+            - cell "1"
+            - cell "Preparing"
+            - cell "—"
+          - row "2026-12-01T12:00:02.000Z 1 Training —":
+            - cell "2026-12-01T12:00:02.000Z":
+              - time: 2026-12-01T12:00:02.000Z
+            - cell "1"
+            - cell "Training"
+            - cell "—"
+          - row "2026-12-01T12:00:07.000Z 1 Training Measurements recorded":
+            - cell "2026-12-01T12:00:07.000Z":
+              - time: 2026-12-01T12:00:07.000Z
+            - cell "1"
+            - cell "Training"
+            - cell "Measurements recorded"
+          - row "2026-12-01T12:01:03.000Z 1 Queued Expired lease recovered. Another attempt was queued.":
+            - cell "2026-12-01T12:01:03.000Z":
+              - time: 2026-12-01T12:01:03.000Z
+            - cell "1"
+            - cell "Queued"
+            - cell "Expired lease recovered. Another attempt was queued."
+          - row "2026-12-01T12:01:20.000Z 2 Preparing —":
+            - cell "2026-12-01T12:01:20.000Z":
+              - time: 2026-12-01T12:01:20.000Z
+            - cell "2"
+            - cell "Preparing"
+            - cell "—"
+          - row "2026-12-01T12:01:22.000Z 2 Evaluating —":
+            - cell "2026-12-01T12:01:22.000Z":
+              - time: 2026-12-01T12:01:22.000Z
+            - cell "2"
+            - cell "Evaluating"
+            - cell "—"
+    - paragraph: "Reviewing or exporting this result is not offered here: the job has no output receipt and no linkage to a financial run is recorded in the job contract, so there is nothing reviewable to hand to evidence or reviews."
+    - generic "Technical details"
+  - link "Back to deployments":
+    - /url: /deployments
+- alert: Job history preview — GeFi
