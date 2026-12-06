@@ -91,6 +91,7 @@ export function Shell({
         <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>
         <span className="av" aria-label="Ana Ribeiro">AR</span>
       </header>
+      <div className="scope-wide">
       <div className="axes" aria-label="Session scope">
         {axes.map((a) => (
           <span className="ax" key={a.label}>
@@ -104,6 +105,23 @@ export function Shell({
         </span>
       </div>
       <p className="prototype-boundary xs mu">Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected. <Link href="/integration-review">Integration status</Link></p>
+      </div>
+      <details className="scope-mobile">
+        <summary>{axes.find(axis => axis.label === "Data")?.value ?? "Scope"} · {axes.find(axis => axis.label === "Environment")?.value ?? "Environment unspecified"} · scope details</summary>
+      <div className="axes" aria-label="Session scope">
+        {axes.map((a) => (
+          <span className="ax" key={a.label}>
+            <Icon name={a.icon} size={12} />
+            <b>{a.label}</b>
+            {a.value}
+          </span>
+        ))}
+        <span className="mu2 xs hide-sm" style={{ marginLeft: 4 }}>
+          Session-only demo · changes are not saved
+        </span>
+      </div>
+      <p className="prototype-boundary xs mu">Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected. <Link href="/integration-review">Integration status</Link></p>
+      </details>
       <div className="lay">
         <button ref={menuButton} className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
         <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation" onKeyDown={event => {
