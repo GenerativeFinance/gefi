@@ -12,9 +12,10 @@ import { GFM_ROLE, GFM_SCOPE } from "./gfm-experiment-admission.mts";
  *
  * The bundle records an experiment result in the financial tier's own scope. It is not a project's
  * authorization to use the model. It also carries the tier's publication of the result
- * (`EvidenceRepository.export`). `adoptionInput` turns a verified bundle into exactly what the authorized
- * operator path, `adoptCatalogueEvidence` (#425), takes; that path re-admits it in a project, and only an
- * owner or admin's activation (#416) makes the model available there.
+ * (`EvidenceRepository.export`). `adoptionInput` previews the verified report and producer bytes locally.
+ * The authorized API path, `adoptAdmissionBundle` in apps/api/src/admission-bundle-adoption.ts, takes the
+ * original bundle bytes and independently re-admits them in a project. Only an owner or admin's
+ * activation (#416) makes the model available there.
  */
 export const BUNDLE_VIEW = "gfm-admission-bundle-v1";
 export const BUNDLE_MEANING = "registered_catalogue_experiment_result_not_project_authorization";
@@ -125,9 +126,9 @@ export async function verifyAdmissionBundle(input: unknown): Promise<AdmissionBu
 }
 
 /**
- * The input of the authorized adoption path (`adoptCatalogueEvidence`, #425) from a verified bundle: the tier's
- * manifest and publication, the exact report bytes, and the producer bytes read from the checkout being bound,
- * which must be the engine the manifest names.
+ * Local inspection of the tier's manifest, publication, report bytes and producer bytes read from the
+ * checkout being bound, which must be the engine the manifest names. This is not the HTTP request body;
+ * `adoptAdmissionBundle` (#425) accepts the original bundle bytes and verifies them independently.
  */
 export async function adoptionInput(input: unknown, producer: Uint8Array) {
   const bundle = await verifyAdmissionBundle(input);
