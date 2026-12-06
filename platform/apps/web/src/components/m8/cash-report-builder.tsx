@@ -7,7 +7,16 @@ import {
   type CashReport,
   type MatchedCashReceipt,
 } from "@/lib/m8/cash-report";
-import { formatMinor } from "@/lib/m8/authorized-cash";
+import {
+  REPORT_CONTENTS,
+  formatAmount,
+  formatMinor,
+  growthText,
+  monthLabel,
+  periodLabel,
+  reportConclusion,
+  runwayText,
+} from "@/lib/m8/report-format";
 import styles from "./cash-report.module.css";
 
 export function CashReportBuilder({
@@ -23,17 +32,8 @@ export function CashReportBuilder({
   const generation = useRef(0);
   const previewHeading = useRef<HTMLHeadingElement>(null);
   const errorMessage = useRef<HTMLParagraphElement>(null);
-
-  useEffect(() => {
-    if (report) previewHeading.current?.focus();
-  }, [report]);
-  useEffect(() => {
-    if (error) errorMessage.current?.focus();
-  }, [error]);
-
-  const money = (value: string) => report
-    ? formatMinor(value, report.result.minorDigits, report.result.currency)
-    : value;
+  useEffect(() => { if (report) previewHeading.current?.focus(); }, [report]);
+  useEffect(() => { if (error) errorMessage.current?.focus(); }, [error]);
 
   function clear() {
     generation.current++;
@@ -94,6 +94,16 @@ export function CashReportBuilder({
     }
   }
 
+  const money = (minor: string) =>
+    report ? formatMinor(minor, report.result.minorDigits, report.result.currency) : "";
+  const amount = (minor: string) =>
+    report ? formatAmount(minor, report.result.minorDigits) : "";
+  const closing = report?.result.periods[report.result.periods.length - 1].closingMinor ?? "";
+  const threshold =
+    report && typeof report.assumptions.thresholdMinor === "string"
+      ? report.assumptions.thresholdMinor
+      : undefined;
+
   return (
     <section className="col" aria-label="Private cash report">
       <h2>Prepare a private report</h2>
@@ -152,7 +162,7 @@ export function CashReportBuilder({
         </p>
       )}
       {error && (
-        <p role="alert" className="call wa" tabIndex={-1} ref={errorMessage}>
+        <p role="alert" className="call wa" ref={errorMessage} tabIndex={-1}>
           {error}
         </p>
       )}
@@ -162,44 +172,91 @@ export function CashReportBuilder({
             className={"col " + styles.report}
             aria-label="Cash report preview"
           >
-            <h3 tabIndex={-1} ref={previewHeading}>Cash report · {report.purpose}</h3>
-            <dl className="kvs">
-              <dt>Intended audience</dt>
-              <dd>{report.audience}</dd>
-              <dt>Review and sharing</dt>
-              <dd>
-                Private local draft · Unreviewed · Sharing authorization
-                unavailable
-              </dd>
-              <dt>Source classification</dt>
-              <dd>
-                {report.classification === "synthetic"
-                  ? "Synthetic example"
-                  : "Unconfirmed"}
-              </dd>
-              <dt>Period (UTC, end exclusive)</dt>
-              <dd>
-                {report.result.startDate} to {report.result.endExclusive}
-              </dd>
-              <dt>Financial result</dt>
-              <dd><code>{report.source.runId}</code></dd>
-              <dt>Opening cash</dt>
-              <dd>{money(report.result.periods[0].openingMinor)}</dd>
-              <dt>Closing cash at the end of the horizon</dt>
-              <dd>{money(report.result.periods[report.result.periods.length - 1].closingMinor)}</dd>
-              <dt>First date strictly below the configured threshold</dt>
-              <dd>
-                {report.result.thresholdCrossing.date ??
-                  "Not reached in horizon"}
-              </dd>
-              <dt>First date at or below zero cash</dt>
-              <dd>
-                {report.result.zeroCashCrossing.date ??
-                  "Not reached in horizon"}
-              </dd>
-              <dt>Reconciliation residual</dt>
-              <dd>{money(report.result.reconciliationResidualMinor)}</dd>
-            </dl>
+            {/* #108: purpose, audience and the financial conclusion come first; technical
+                identity closes the document. Amounts are formatted from the declared minor
+                digits with BigInt, so nothing is rounded; the JSON keeps the exact strings. */}
+            <header className="col">
+              <h3 ref={previewHeading} tabIndex={-1}>Cash report · {report.purpose}</h3>
+              <dl className="kvs">
+                <dt>Intended audience</dt>
+                <dd>{report.audience}</dd>
+                <dt>Review and sharing</dt>
+                <dd>
+                  Private local draft · Unreviewed · Sharing authorization
+                  unavailable
+                </dd>
+                <dt>Source classification</dt>
+                <dd>
+                  {report.classification === "synthetic"
+                    ? "Synthetic example"
+                    : "Unconfirmed"}
+                </dd>
+              </dl>
+            </header>
+            <section className="col" aria-labelledby="cr-result">
+              <h4 id="cr-result">Result</h4>
+              <p className={styles.conclusion} data-testid="report-conclusion">
+                {reportConclusion(report.result, threshold)}
+              </p>
+              <dl className="kvs">
+                <dt>Reporting period</dt>
+                <dd>
+                  {periodLabel(report.result.startDate, report.result.endExclusive)}{" "}
+                  <span className="xs mu">
+                    (UTC, {report.result.startDate} to {report.result.endExclusive} exclusive)
+                  </span>
+                </dd>
+                <dt>Closing cash</dt>
+                <dd>
+                  {money(closing)}{" "}
+                  <span className="xs mu">exact: <code>{closing}</code> minor units</span>
+                </dd>
+                <dt>Static runway</dt>
+                <dd>
+                  {runwayText(report.result.staticRunway)}{" "}
+                  <span className="xs mu">opening cash ÷ current net burn</span>
+                </dd>
+                <dt>Threshold crossing</dt>
+                <dd>
+                  {report.result.thresholdCrossing.date ??
+                    "Not reached in horizon"}
+                </dd>
+                <dt>Zero-cash crossing</dt>
+                <dd>
+                  {report.result.zeroCashCrossing.date ??
+                    "Not reached in horizon"}
+                </dd>
+              </dl>
+            </section>
+            <section className="col" aria-labelledby="cr-assumptions">
+              <h4 id="cr-assumptions">Assumptions from the matched source</h4>
+              <dl className="kvs" data-testid="report-assumptions">
+                <dt>Opening cash</dt>
+                <dd>{money(String(report.assumptions.openingCashMinor))}</dd>
+                <dt>Monthly receipts</dt>
+                <dd>{money(String(report.assumptions.monthlyReceiptsMinor))}</dd>
+                <dt>Monthly payments</dt>
+                <dd>{money(String(report.assumptions.monthlyPaymentsMinor))}</dd>
+                <dt>Receipts growth</dt>
+                <dd>{growthText(Number(report.assumptions.growthPpm))}</dd>
+                <dt>Collection delay</dt>
+                <dd>{String(report.assumptions.collectionDelayDays)} days</dd>
+                <dt>Cash threshold</dt>
+                <dd>{threshold === undefined ? "None" : money(threshold)}</dd>
+                <dt>One-off events</dt>
+                <dd>
+                  {Array.isArray(report.assumptions.events)
+                    ? report.assumptions.events.length
+                    : 0}
+                </dd>
+              </dl>
+              <details className={styles.exact}>
+                <summary>Exact source values (minor units, as supplied)</summary>
+                <pre className="wrap-json">
+                  {JSON.stringify(report.assumptions, null, 2)}
+                </pre>
+              </details>
+            </section>
             <div
               className={"tw " + styles.table}
               tabIndex={0}
@@ -208,74 +265,93 @@ export function CashReportBuilder({
             >
               <table className="tbl">
                 <caption>
-                  Reported cash balances in {report.result.currency} ({report.result.minorDigits} decimal places)
+                  Cash by period, {report.result.currency} with{" "}
+                  {report.result.minorDigits} decimal places. Exact minor-unit
+                  values are in the downloaded JSON.
                 </caption>
                 <thead>
                   <tr>
-                    <th scope="col">UTC start</th>
-                    <th scope="col">UTC end (exclusive)</th>
-                    <th scope="col">Opening</th>
-                    <th scope="col">Inflows</th>
-                    <th scope="col">Outflows</th>
-                    <th scope="col">Closing</th>
+                    <th scope="col">Month (UTC)</th>
+                    <th scope="col" className="r">Opening</th>
+                    <th scope="col" className="r">Inflows</th>
+                    <th scope="col" className="r">Outflows</th>
+                    <th scope="col" className="r">Closing</th>
                   </tr>
                 </thead>
                 <tbody>
                   {report.result.periods.map((period) => (
                     <tr key={period.startDate}>
-                      <th scope="row">{period.startDate}</th>
-                      <td>{period.endExclusive}</td>
-                      <td>{money(period.openingMinor)}</td>
-                      <td>{money(period.inflowsMinor)}</td>
-                      <td>{money(period.outflowsMinor)}</td>
-                      <td>{money(period.closingMinor)}</td>
+                      <th scope="row">{monthLabel(period.startDate)}</th>
+                      <td className="r">{amount(period.openingMinor)}</td>
+                      <td className="r">{amount(period.inflowsMinor)}</td>
+                      <td className="r">{amount(period.outflowsMinor)}</td>
+                      <td className="r">{amount(period.closingMinor)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p>
-              Deterministic projection from the supplied files, not a predictive
-              forecast or financial advice. Matching files checks their recorded
-              identities; it does not establish current access, approval, proof,
-              privacy or sharing rights. Exact minor-unit values remain in the JSON.
-            </p>
-            <h4>Method and source identities</h4>
-            <dl className="kvs">
-              <dt>Method</dt>
-              <dd>
-                {report.methodology.calculation} · {report.result.currency}{" "}
-                minor units ({report.result.minorDigits} decimal places)
-              </dd>
-              <dt>Run and receipt</dt>
-              <dd>
-                <code>{report.source.runId}</code>
-                <br />
-                <code>{report.source.receiptId}</code>
-              </dd>
-              <dt>Model and scenario</dt>
-              <dd>
-                <code>{report.source.modelVersionId}</code>
-                <br />
-                <code>{report.source.scenarioId}</code>
-              </dd>
-              <dt>Manifest digest</dt>
-              <dd>
-                <code>{report.source.manifestId}</code>
-              </dd>
-              <dt>Artifact digest</dt>
-              <dd>
-                <code>{report.source.artifact.sha256}</code>
-              </dd>
-              <dt>Source revision</dt>
-              <dd>
-                <code>{report.source.sourceRevision}</code>
-              </dd>
-            </dl>
-            <h4>Assumptions from the matched source</h4>
-            <pre className="wrap-json">
-              {JSON.stringify(report.assumptions, null, 2)}
-            </pre>
+            <section className="col" aria-labelledby="cr-method">
+              <h4 id="cr-method">Method and limitations</h4>
+              <ul>
+                <li>
+                  {report.methodology.calculation}: deterministic calendar cash.
+                  Exact values from the supplied cash artifact; amounts in{" "}
+                  {report.result.currency} with {report.result.minorDigits}{" "}
+                  decimal places.
+                </li>
+                <li>Periods are UTC calendar months; each end date is exclusive.</li>
+                <li>
+                  Reconciliation residual:{" "}
+                  {money(String(report.result.reconciliationResidualMinor))}.
+                </li>
+                <li>
+                  Not reviewed. A calculation can be consistent and still rest
+                  on assumptions that are wrong.
+                </li>
+              </ul>
+            </section>
+            <section className="col" aria-labelledby="cr-provenance">
+              <h4 id="cr-provenance">Provenance</h4>
+              <dl className="kvs">
+                <dt>Run and receipt</dt>
+                <dd>
+                  <code>{report.source.runId}</code>
+                  <br />
+                  <code>{report.source.receiptId}</code>
+                </dd>
+                <dt>Model and scenario</dt>
+                <dd>
+                  <code>{report.source.modelVersionId}</code>
+                  <br />
+                  <code>{report.source.scenarioId}</code>
+                </dd>
+                <dt>Manifest digest</dt>
+                <dd>
+                  <code>{report.source.manifestId}</code>
+                </dd>
+                <dt>Artifact digest</dt>
+                <dd>
+                  <code>{report.source.artifact.sha256}</code>
+                </dd>
+                <dt>Source revision</dt>
+                <dd>
+                  <code>{report.source.sourceRevision}</code>
+                </dd>
+              </dl>
+            </section>
+            <section className="col" aria-labelledby="cr-contents">
+              <h4 id="cr-contents">What this report contains</h4>
+              <p className="sm">
+                No report has been shared. Both audience labels use the same
+                local content; no recipient list or permission filter is applied.
+                The print preview shows readable summaries. The JSON retains the
+                exact underlying values and complete source assumptions.
+              </p>
+              <ol className={"sm " + styles.contents} data-testid="report-contents">
+                {REPORT_CONTENTS.map((item) => <li key={item}>{item}</li>)}
+              </ol>
+            </section>
           </article>
           <div className="row">
             <button className="btn" type="button" onClick={download}>

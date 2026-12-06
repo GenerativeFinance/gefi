@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import { EvaluationResultKinds } from "@/components/m8/evaluation-result-kinds";
+import { OwnerCaseValues } from "@/components/m8/owner-case-values";
 import {
   criterionLabels,
   ownerEvaluation,
@@ -202,8 +203,8 @@ export default async function OwnerReference({
             aria-labelledby="h-compare"
             data-testid="study-compare"
           >
-            <h2 id="h-compare">Compare with another study</h2>
-            <Form className="row" action={route}>
+            <h2 id="h-compare" tabIndex={-1}>Compare with another study</h2>
+            <Form key={study.profile + "/" + (compare ?? "")} className="row" action={route + "#h-compare"}>
               <input type="hidden" name="profile" value={study.profile} />
               <label className="col">
                 Other study
@@ -301,7 +302,7 @@ export default async function OwnerReference({
             <Form
               key={study.profile + "/" + (selected?.id ?? "")}
               className="row"
-              action={route}
+              action={route + "#case-result"}
             >
               <input type="hidden" name="profile" value={study.profile} />
               <label className="col">
@@ -326,7 +327,7 @@ export default async function OwnerReference({
             </Form>
             {selected ? (
               <>
-                <h2>{selected.id}</h2>
+                <h2 id="case-result" tabIndex={-1}>{selected.id}</h2>
                 <p>
                   Information cutoff (UTC) ·{" "}
                   <time dateTime={selected.information_cutoff}>
@@ -375,6 +376,7 @@ export default async function OwnerReference({
                         </tbody>
                       </table>
                     </div>
+                    <OwnerCaseValues observation={selected} study={study} labels={criterionLabels} tableClassName={"tbl " + styles.coverage} />
                     {caseView.blocked.length > 0 && (
                       <StatePanel
                         title={
