@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { activationView } from "./model-activation.ts";
 // Same-origin control proxy (see @/lib/utils API_BASE); kept local so node --test can load this module.
 const API_BASE = "/api/control";
 
@@ -12,11 +13,19 @@ export const registryResponse = z.object({
   definitions: z.array(z.object({ id: z.string(), name: z.string(), experimentId: z.string(), projectAvailability: z.string() })),
 });
 export const versionResponse = z.object({
+  version: z.object({ id: z.string(), definitionId: z.string() }),
   evidenceStatus: z.string(),
+  // Every activation of this version in this project, re-evaluated by the owner on this read.
+  activations: z.array(activationView).default([]),
   exactCash: z.discriminatedUnion("status", [
     z.object({ status: z.literal("available"), profile: z.string() }),
     z.object({ status: z.literal("blocked"), reason: z.string() }),
   ]),
+}).superRefine((value, ctx) => {
+  for (const activation of value.activations) {
+    if (activation.record && (activation.record.modelVersion.id !== value.version.id || activation.record.definitionId !== value.version.definitionId || activation.record.capability !== activation.capability))
+      ctx.addIssue({ code: "custom", message: "Activation evidence belongs to another version or capability" });
+  }
 });
 export const contextsResponse = z.object({
   contexts: z.array(z.object({
