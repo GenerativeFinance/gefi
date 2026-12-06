@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { Id, authorize, bytesDigest, digest, immutable, type Admission } from "./common";
+import { Id, authorize, bytesDigest, digest, immutable, tenantKey, type Admission } from "./common";
 import { ArtifactIdentity } from "./models";
 import { ManifestRepository, buildManifest, type RunManifest } from "./manifests";
 
@@ -29,8 +29,8 @@ export class ReplayRepository {
     authorize(context, receipt.scope, "runs:write"); Id.parse(metadata.providerId); Id.parse(metadata.providerVersion);
     if ((manifest.body.datasets.length === 0) !== (metadata.featureSnapshotDigest === null) || manifest.body.datasets.length > 1 || (metadata.featureSnapshotDigest !== null && !manifest.body.datasets.some((d) => d.snapshotDigest === metadata.featureSnapshotDigest))) throw new Error("feature_snapshot_mismatch");
     const binding = { receiptId, manifestId: receipt.manifestId, originalAttemptId: receipt.attemptId, inputDigest: await bytesDigest(input), contextDigest: await bytesDigest(inferenceContext), settingsDigest: await digest("configuration", manifest.body.parameters), ...metadata };
-    if (this.bindings.has(receiptId)) throw new Error("replay_binding_immutable");
-    this.bindings.set(receiptId, immutable(binding)); return immutable(binding);
+    if (this.bindings.has(tenantKey(receipt.scope.tenantId, receiptId))) throw new Error("replay_binding_immutable");
+    this.bindings.set(tenantKey(receipt.scope.tenantId, receiptId), immutable(binding)); return immutable(binding);
   }
   historical(context: Admission, receiptId: string) {
     const output = this.runs.receipt(context, receiptId); const manifest = this.runs.get(context, output.manifestId);
@@ -49,9 +49,10 @@ export class ReplayRepository {
     const original = this.runs.receipt(context, options.receiptId); const originalManifest = this.runs.get(context, original.manifestId);
     authorize(context, original.scope, "runs:write");
     if (!this.allowAccess(context, originalManifest, "rerun")) throw new Error("rerun_policy_denied");
-    if (this.receipts.has(options.newAttemptId)) throw new Error("rerun_attempt_exists");
-    const runner = this.runners.get(options.runnerId); const binding = this.bindings.get(original.id);
-    const remember = (value: ReplayReceipt): ReplayReceipt => { this.receipts.set(options.newAttemptId, immutable(value)); return immutable(value); };
+    const key = tenantKey(original.scope.tenantId, options.newAttemptId);
+    if (this.receipts.has(key)) throw new Error("rerun_attempt_exists");
+    const runner = this.runners.get(options.runnerId); const binding = this.bindings.get(tenantKey(original.scope.tenantId, original.id));
+    const remember = (value: ReplayReceipt): ReplayReceipt => { this.receipts.set(key, immutable(value)); return immutable(value); };
     let receipt: ReplayReceipt = { mode: options.mode, status: "blocked", requestAttemptId: options.newAttemptId, originalReceiptId: original.id, originalAttemptId: original.attemptId, newAttemptId: null,
       manifestId: original.manifestId, engineDigest: runner?.engine.sha256 ?? null, inputMatch: null, outputMatch: null, outputDigest: null,
       reason: "backend_or_original_binding_unavailable", limitations: ["No echo fallback; output equality does not establish financial validity, privacy or proof acceptance."] };
@@ -62,7 +63,7 @@ export class ReplayRepository {
     this.runs.attempt(context, { id: options.newAttemptId, runId: options.mode === "exact_replay" ? original.runId : options.derivedRunId,
       manifestId: manifest.manifestId, parentAttemptId: options.mode === "exact_replay" ? original.attemptId : null, createdAt: options.now });
     receipt = { ...receipt, manifestId: manifest.manifestId, newAttemptId: options.newAttemptId, inputMatch: true };
-    this.receipts.set(options.newAttemptId, immutable({ ...receipt, status: "inconclusive", reason: "execution_in_progress" }));
+    this.receipts.set(key, immutable({ ...receipt, status: "inconclusive", reason: "execution_in_progress" }));
     try {
       const output = await runner.execute(new Uint8Array(input), new Uint8Array(inferenceContext), manifest);
       const outputDigest = await bytesDigest(output);
@@ -75,10 +76,10 @@ export class ReplayRepository {
     } catch {
       receipt = { ...receipt, status: "failed", reason: "runner_or_output_admission_failed" };
     }
-    this.receipts.set(options.newAttemptId, immutable(receipt)); return immutable(receipt);
+    this.receipts.set(key, immutable(receipt)); return immutable(receipt);
   }
   history(context: Admission, receiptId: string): ReplayReceipt[] {
-    this.historical(context, receiptId);
-    return [...this.receipts.values()].filter((r) => r.originalReceiptId === receiptId).map((r) => immutable(r));
+    const prefix = tenantKey(this.historical(context, receiptId).output.scope.tenantId, "");
+    return [...this.receipts].filter(([key, r]) => key.startsWith(prefix) && r.originalReceiptId === receiptId).map(([, r]) => immutable(r));
   }
 }

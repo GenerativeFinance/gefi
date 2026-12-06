@@ -6,7 +6,7 @@ import {drizzle} from 'drizzle-orm/postgres-js';
 import {migrate} from 'drizzle-orm/postgres-js/migrator';
 import {postgresRepository} from '../src/repository';
 import {createApp} from '../../../apps/api/src/index';
-import {signingBytes,type Contribution} from '../../../apps/api/src/contributions';
+import {signedContextDigest,signingBytes,type Contribution} from '../../../apps/api/src/contributions';
 const url=process.env.TEST_CONTRIBUTION_DATABASE_URL;
 const organizationId=randomUUID(),otherOrganization=randomUUID(),userId=randomUUID();
 let admin:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
@@ -59,11 +59,62 @@ describe.skipIf(!url)('signed enrolled contribution admission',()=>{
   const {signature,...expiredBody}=expired;expired.signature=sign(null,signingBytes(expiredBody),participants[0].privateKey).toString('base64');
   expect((await submit(expired)).status).toBe(401);
  });
+ it('rejects a quorum larger than the approved roster',async()=>{
+  const approved=participants.slice(0,3).map(p=>p.id);
+  const before=(await admin`select count(*)::int as n from training_rounds`)[0].n;
+  for(const minCohortSize of [4,100]) expect((await request('/federation/rounds',{modelId,modelVersionHash:'a'.repeat(64),approvedParticipantIds:approved,minCohortSize})).status,`quorum ${minCohortSize} of 3`).toBeGreaterThanOrEqual(400);
+  expect((await admin`select count(*)::int as n from training_rounds`)[0].n).toBe(before);
+ });
+ it('rejects validly signed substitutions and empty commitments without storing them',async()=>{
+  // Each body is re-signed by the enrolled participant's own key, so only the server's binding checks can reject it.
+  const signed=(change:Partial<Contribution>,participant=participants[0])=>{
+   const {signature,...valid}=payload(participant);const body={...valid,...change} as Omit<Contribution,'signature'>;
+   return {...body,signature:sign(null,signingBytes(body),participant.privateKey).toString('base64')} as Contribution;
+  };
+  const substitutions:Array<[string,Partial<Contribution>]>=[
+   ['another tenant',{organizationId:otherOrganization}],['another model version',{modelVersionHash:'e'.repeat(64)}],
+   ['another round',{roundId:randomUUID()}],['another policy',{policyHash:'f'.repeat(64)}],['another model',{modelId:randomUUID()}],
+   ['empty update commitment',{updateCommitment:''}],['empty dataset commitment',{datasetSnapshotCommitment:''}],
+   ['empty contribution digest',{contributionDigest:''}],['malformed commitment',{updateCommitment:'z'.repeat(64)}],
+   ['DP not applied',{dpApplied:false as unknown as true}],
+  ];
+  for(const [label,change] of substitutions) expect((await submit(signed(change))).status,label).toBeGreaterThanOrEqual(400);
+  // Another participant's identity, signed with the submitter's key and presented under either identity.
+  const impersonation=signed({participantId:participants[1].id});
+  expect((await submit(impersonation,`Participant ${participants[0].id}`)).status).toBeGreaterThanOrEqual(400);
+  expect((await submit(impersonation,`Participant ${participants[1].id}`)).status).toBeGreaterThanOrEqual(400);
+  expect((await admin`select id from client_updates where round_id=${roundId}`).length).toBe(0);
+ });
+ it('uses the frozen Ed25519 key as the credential and denies a changed live enrollment key',async()=>{
+  const participant=participants[0];
+  const original=payload(participant);
+  const {signature: originalSignature,...signedFields}=original;
+  const replacement=generateKeyPairSync('ed25519');
+  const replacementKey=replacement.publicKey.export({format:'pem',type:'spki'}).toString();
+  const substituted={...signedFields,signature:sign(null,signingBytes(signedFields),replacement.privateKey).toString('base64')};
+  expect(substituted.signature).not.toBe(originalSignature);
+  expect((await submit(substituted)).status).toBe(403);
+
+  await admin`update participants set public_key=${replacementKey} where id=${participant.id}`;
+  try {
+   expect((await submit(original)).status).toBe(403);
+   expect((await submit(substituted)).status).toBe(403);
+   const roster=await admin`select public_key, policy_hash from round_roster where round_id=${roundId} and participant_id=${participant.id}`;
+   expect([...roster]).toEqual([{public_key:participant.publicKey,policy_hash:policyHash}]);
+   expect(await admin`select id from client_updates where round_id=${roundId}`).toHaveLength(0);
+  } finally {
+   await admin`update participants set public_key=${participant.publicKey} where id=${participant.id}`;
+  }
+ });
  let accepted:Contribution;
  it('accepts concurrent duplicates once, returns the same immutable receipt, and rejects conflicting content',async()=>{
   accepted=payload();const [a,b]=await Promise.all([submit(accepted),submit(accepted)]);
   expect([a.status,b.status].sort()).toEqual([200,201]);const ra=await a.json(),rb=await b.json();expect(ra.id).toBe(rb.id);
-  expect((await admin`select id from client_updates where round_id=${roundId}`).length).toBe(1);
+  const rows=await admin`select u.id, u.participant_id, u.signature, u.signed_context_digest, u.contribution_digest, r.public_key, r.policy_hash
+    from client_updates u join round_roster r on r.round_id=u.round_id and r.participant_id=u.participant_id where u.round_id=${roundId}`;
+  expect([...rows]).toEqual([{id:ra.id,participant_id:accepted.participantId,signature:accepted.signature,
+   signed_context_digest:signedContextDigest(accepted),contribution_digest:accepted.contributionDigest,
+   public_key:participants[0].publicKey,policy_hash:accepted.policyHash}]);
   const changed=payload();changed.contributionDigest='e'.repeat(64);const {signature,...body}=changed;changed.signature=sign(null,signingBytes(body),participants[0].privateKey).toString('base64');
   expect((await submit(changed)).status).toBe(409);
  });

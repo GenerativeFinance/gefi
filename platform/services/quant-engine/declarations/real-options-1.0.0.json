@@ -1,0 +1,156 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-real-options-valuation",
+  "experimentId": "GF-M20",
+  "issue": 133,
+  "producer": {
+    "version": "real-options-1.0.0",
+    "modelVersionId": "real-options-1_0_0",
+    "module": "gefi_quant.real_options",
+    "entry": "gefi_quant.real_options.real_options",
+    "path": "services/quant-engine/gefi_quant/real_options.py"
+  },
+  "evidence": {
+    "protocol": "evaluation/gfm_protocols/GF-M20.json",
+    "protocolSha256": "5f0359a0671a4164755ff3438c96ca85c4954e1afd82d99b82a6092206648ab8",
+    "referenceStudy": "real-options-2026-12-04",
+    "referenceStudyInputSha256": "ad97d19b59e31575ba338c94c7691a9ef991f61bb83b3222be92e16cf8a99771",
+    "artifactRole": "gfm-experiment-report"
+  },
+  "capability": "deterministic",
+  "units": {
+    "inputMoney": "Integer minor units of config.currency, encoded as decimal strings, each at most 1000000000.",
+    "outputValues": "valuationUnit currency_minor_approximate_binary64: IEEE-754 binary64 numbers in minor units of config.currency. They are valuations, not postable money; round only for display.",
+    "rates": "Annual continuously compounded rates and volatility in parts per million (50000 = 5%). Risk-free rate -500000..1000000, yield 0..1000000, volatility 0..2000000.",
+    "expansionMultiplierPpm": "Expanded value as a multiple of the project value in ppm (1300000 = 1.3x); must be 1000000 unless action is expand.",
+    "riskNeutralUpWeight": "Dimensionless CRR risk-neutral up weight in [0, 1]; null in the zero-volatility limit. It is not a physical probability (physicalProbability is always null).",
+    "time": "decisionBoundary timeYears in years under ACT/365F."
+  },
+  "horizon": {
+    "start": "valuationDate",
+    "end": "expiryDate, 1 to 3650 calendar days after valuationDate",
+    "dayCount": "ACT/365F: T = days / 365",
+    "lattice": "steps 1..512 equal intervals of T / steps. exercisePolicy terminal_only permits exercise only at expiry; every_lattice_step permits exercise at every node including the root."
+  },
+  "rounding": {
+    "outputs": "No rounding. Values are binary64 results of the CRR recursion (or of the closed form in the zero-volatility limit), so they agree with an exact recursion only to floating-point tolerance. roundingPolicy is no_money_posting_approximate_values_only.",
+    "convergence": "Lattice error versus the continuous-time value depends on steps; GF-M20 measured convergence-error-512 = 0.00390475 minor units on its registered European call (threshold 0.008)."
+  },
+  "missingValues": {
+    "fields": "Every listed field is required and no other field is accepted; a missing or extra field is rejected with INPUT_FIELDS.",
+    "nulls": "No input may be null. Volatility is never estimated: it is a supplied assumption (calibrationStatus unavailable_volatility_and_spanning_assumed).",
+    "outputs": "incrementalFlexibilityMinor is null when the restricted comparison is not comparable (a terminal-only delay excludes initial exercise; restrictedComparisonStatus says why). riskNeutralUpWeight is null at zero volatility. Decision-boundary exercise states are null where no node exercises."
+  },
+  "pricingMeasure": {
+    "value": "assumed_spanned_asset_risk_neutral_not_physical_probability",
+    "meaning": "Valuation assumes the project value is spanned by a traded asset so risk-neutral pricing applies. Physical scenario probabilities are never used or returned. Any other value is rejected with REAL_OPTION_DOMAIN_POLICY."
+  },
+  "actions": {
+    "delay": "Invest exerciseCostMinor to receive the project: payoff max(0, V - cost). restrictedPolicyValueMinor is the static NPV now, max(0, V - cost).",
+    "expand": "Pay exerciseCostMinor to scale the project by the multiplier: payoff max(0, (m - 1) V - cost). The restricted value is V with no expansion.",
+    "abandon": "Sell for salvageMinor: payoff max(0, salvage - V); exerciseCostMinor must be 0. The restricted value is V with no abandonment."
+  },
+  "errors": [
+    "INPUT_FIELDS",
+    "INVALID_AMOUNT",
+    "NEGATIVE_DOMAIN",
+    "INVALID_INTEGER",
+    "INVALID_CURRENCY",
+    "INVALID_DATE",
+    "REAL_OPTION_DOMAIN_POLICY",
+    "AMBIGUOUS_ACTION_TERMS",
+    "CRR_NO_ARBITRAGE_GRID_REQUIRED",
+    "OPTION_NUMERICAL_RANGE"
+  ],
+  "errorNotes": {
+    "OPTION_NUMERICAL_RANGE": "Defensive guard only. Within the declared bounds the largest lattice state is at most 1e9 x exp(2 x sqrt(10 x 512)) (about 1e71 minor units), far inside binary64, so no valid input reaches it."
+  },
+  "permittedUse": [
+    "Deterministic valuation of one supplied delay, expansion or abandonment choice under supplied volatility, rate and timing assumptions, for this project's analysis and sensitivity comparison."
+  ],
+  "limitations": [
+    "Volatility, yield and the spanning assumption are supplied, not calibrated; the value is conditional on them.",
+    "Risk-neutral valuation only; no physical probability of exercise or of project outcomes is produced.",
+    "One underlying, one action and one exercise cost per run; no compound, sequential or multi-factor options.",
+    "Outputs are binary64 approximations in minor units and are not money postings.",
+    "GF-M20 passed on a public synthetic hand-derived reference population; that is numerical agreement, not evidence of predictive accuracy or investment utility.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "minor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,9})$"},
+      "date": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["currency", "minorDigits", "valuationDate", "expiryDate", "assetValueMinor", "exerciseCostMinor", "salvageMinor", "expansionMultiplierPpm", "annualRiskFreeRatePpm", "annualYieldPpm", "annualVolatilityPpm", "steps", "action", "exercisePolicy", "pricingMeasure"],
+    "properties": {
+      "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "valuationDate": {"$ref": "#/$defs/date"},
+      "expiryDate": {"$ref": "#/$defs/date"},
+      "assetValueMinor": {"$ref": "#/$defs/minor"},
+      "exerciseCostMinor": {"$ref": "#/$defs/minor"},
+      "salvageMinor": {"$ref": "#/$defs/minor"},
+      "expansionMultiplierPpm": {"type": "integer", "minimum": 1000000, "maximum": 10000000},
+      "annualRiskFreeRatePpm": {"type": "integer", "minimum": -500000, "maximum": 1000000},
+      "annualYieldPpm": {"type": "integer", "minimum": 0, "maximum": 1000000},
+      "annualVolatilityPpm": {"type": "integer", "minimum": 0, "maximum": 2000000},
+      "steps": {"type": "integer", "minimum": 1, "maximum": 512},
+      "action": {"enum": ["delay", "expand", "abandon"]},
+      "exercisePolicy": {"enum": ["terminal_only", "every_lattice_step"]},
+      "pricingMeasure": {"const": "assumed_spanned_asset_risk_neutral_not_physical_probability"}
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "value": {"type": "number"},
+      "nullableValue": {"oneOf": [{"type": "number"}, {"type": "null"}]}
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["model", "modelVersion", "experimentStatus", "assurance", "currency", "minorDigits", "computationStatus", "valuationUnit", "method", "steps", "dayCount", "pricingMeasure", "riskNeutralUpWeight", "physicalProbability", "underlyingStaticNpvMinor", "optionValueMinor", "flexiblePolicyValueMinor", "restrictedPolicyValueMinor", "incrementalFlexibilityMinor", "restrictedComparisonStatus", "rootAction", "decisionBoundary", "roundingPolicy", "calibrationStatus"],
+    "properties": {
+      "model": {"const": "GF-M20"},
+      "modelVersion": {"const": "real-options-1.0.0"},
+      "experimentStatus": {"const": "not_run", "description": "The producer never reports experiment evidence itself; GF-M20 evidence is the admitted ExperimentResult."},
+      "assurance": {"const": "unsupported_complete_workload"},
+      "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "computationStatus": {"const": "computed"},
+      "valuationUnit": {"const": "currency_minor_approximate_binary64"},
+      "method": {"enum": ["CRR_binomial", "deterministic_zero_volatility_limit"]},
+      "steps": {"type": "integer", "minimum": 1, "maximum": 512},
+      "dayCount": {"const": "ACT/365F"},
+      "pricingMeasure": {"const": "assumed_spanned_asset_risk_neutral_not_physical_probability"},
+      "riskNeutralUpWeight": {"oneOf": [{"type": "number", "minimum": 0, "maximum": 1}, {"type": "null"}]},
+      "physicalProbability": {"type": "null"},
+      "underlyingStaticNpvMinor": {"$ref": "#/$defs/value"},
+      "optionValueMinor": {"type": "number", "minimum": 0},
+      "flexiblePolicyValueMinor": {"$ref": "#/$defs/value"},
+      "restrictedPolicyValueMinor": {"$ref": "#/$defs/value"},
+      "incrementalFlexibilityMinor": {"$ref": "#/$defs/nullableValue"},
+      "restrictedComparisonStatus": {"enum": ["comparable", "initial_exercise_not_in_terminal_only_policy"]},
+      "rootAction": {"enum": ["delay", "expand", "abandon", "continue"]},
+      "decisionBoundary": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["step", "timeYears"],
+          "properties": {
+            "step": {"type": "integer", "minimum": 0},
+            "timeYears": {"type": "number", "minimum": 0},
+            "deterministicExerciseStateMinor": {"$ref": "#/$defs/value"},
+            "minimumExerciseStateMinor": {"$ref": "#/$defs/nullableValue"},
+            "maximumExerciseStateMinor": {"$ref": "#/$defs/nullableValue"}
+          }
+        }
+      },
+      "roundingPolicy": {"const": "no_money_posting_approximate_values_only"},
+      "calibrationStatus": {"const": "unavailable_volatility_and_spanning_assumed"}
+    }
+  }
+}

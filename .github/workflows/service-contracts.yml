@@ -12,6 +12,7 @@ jobs:
     env:
       GEFI_MODE: demo
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: platform

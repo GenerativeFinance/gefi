@@ -1,0 +1,1122 @@
+{
+ "bundles": 42,
+ "dependsOn": {
+  "discrepancies": "caller_supplied_extraction (rule inputs are extracted values)",
+  "fields": "caller_supplied_extraction (rawValue, confidence, source page)",
+  "ocr": "not_run: no extraction stage exists, so OCR accuracy and latency are not measured",
+  "pages": "caller_supplied_fingerprints (manifest and received-page identifiers)",
+  "parties": "caller_supplied_extraction (party names, no confidence in check_bundle) and the caller transliteration table"
+ },
+ "discrepancies": {
+  "bill_of_lading": {
+   "abstained": 2,
+   "caught": 8,
+   "consistent": 189,
+   "false_discrepancy": 4,
+   "justified_review": 3,
+   "missed": 2,
+   "unnecessary_review": 2
+  },
+  "commercial_invoice": {
+   "abstained": 2,
+   "caught": 9,
+   "consistent": 146,
+   "false_discrepancy": 3,
+   "justified_review": 1,
+   "missed": 1,
+   "unnecessary_review": 6
+  },
+  "inspection_certificate": {
+   "abstained": 0,
+   "caught": 0,
+   "consistent": 37,
+   "false_discrepancy": 2,
+   "justified_review": 2,
+   "missed": 0,
+   "unnecessary_review": 1
+  },
+  "letter_of_credit": {
+   "abstained": 2,
+   "caught": 5,
+   "consistent": 234,
+   "false_discrepancy": 3,
+   "justified_review": 0,
+   "missed": 1,
+   "unnecessary_review": 7
+  }
+ },
+ "discrepanciesPooled": {
+  "abstained": 3,
+  "caught": 11,
+  "false_discrepancy": 6,
+  "justified_review": 3,
+  "missed": 2,
+  "unnecessary_review": 8
+ },
+ "discrepancyLabels": 16,
+ "discrepancyRows": [
+  {
+   "bundleId": "B12",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B13",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B14",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B15",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "bl-B15.quantity"
+   ],
+   "labelled": false,
+   "outcome": "false_discrepancy",
+   "ruleId": "INV-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B15",
+   "documentTypes": [
+    "bill_of_lading",
+    "inspection_certificate"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "bl-B15.quantity"
+   ],
+   "labelled": false,
+   "outcome": "false_discrepancy",
+   "ruleId": "INSP-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B16",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "bl-B16.quantity"
+   ],
+   "labelled": false,
+   "outcome": "justified_review",
+   "ruleId": "INV-BL-QTY",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B16",
+   "documentTypes": [
+    "bill_of_lading",
+    "inspection_certificate"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "bl-B16.quantity"
+   ],
+   "labelled": false,
+   "outcome": "justified_review",
+   "ruleId": "INSP-BL-QTY",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B17",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B17",
+   "documentTypes": [
+    "bill_of_lading",
+    "inspection_certificate"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "insp-B17.quantity"
+   ],
+   "labelled": false,
+   "outcome": "justified_review",
+   "ruleId": "INSP-BL-QTY",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B18",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": false,
+   "outcome": "unnecessary_review",
+   "ruleId": "INV-LC-AMT",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B19",
+   "documentTypes": [
+    "bill_of_lading",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "abstained",
+   "ruleId": "BL-LC-SHIPDATE",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B20",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "abstained",
+   "ruleId": "INV-BL-QTY",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B20",
+   "documentTypes": [
+    "bill_of_lading",
+    "inspection_certificate"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": false,
+   "outcome": "unnecessary_review",
+   "ruleId": "INSP-BL-QTY",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B21",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "lc-B21.amount"
+   ],
+   "labelled": false,
+   "outcome": "false_discrepancy",
+   "ruleId": "INV-LC-AMT",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B22",
+   "documentTypes": [
+    "bill_of_lading",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "BL-LC-SHIPDATE",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B23",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-LC-AMT",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B24",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-LC-AMT",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B25",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": false,
+   "outcome": "unnecessary_review",
+   "ruleId": "INV-LC-BEN",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B26",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": false,
+   "outcome": "unnecessary_review",
+   "ruleId": "INV-LC-BEN",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B27",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": false,
+   "outcome": "unnecessary_review",
+   "ruleId": "INV-LC-BEN",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B28",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "abstained",
+   "ruleId": "INV-LC-BEN",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B29",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-LC-BEN",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B30",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": false,
+   "outcome": "unnecessary_review",
+   "ruleId": "INV-LC-BEN",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B31",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "inv-B31.beneficiary"
+   ],
+   "labelled": false,
+   "outcome": "false_discrepancy",
+   "ruleId": "INV-LC-BEN",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B33",
+   "documentTypes": [
+    "bill_of_lading",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "bl-B33.shipmentDate"
+   ],
+   "labelled": false,
+   "outcome": "false_discrepancy",
+   "ruleId": "BL-LC-SHIPDATE",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B34",
+   "documentTypes": [
+    "bill_of_lading",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": false,
+   "outcome": "unnecessary_review",
+   "ruleId": "BL-LC-REF",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B35",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B36",
+   "documentTypes": [
+    "commercial_invoice",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": false,
+   "outcome": "unnecessary_review",
+   "ruleId": "INV-LC-BEN",
+   "status": "review_required"
+  },
+  {
+   "bundleId": "B36",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "INV-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B39",
+   "documentTypes": [
+    "bill_of_lading",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [],
+   "labelled": true,
+   "outcome": "caught",
+   "ruleId": "BL-LC-SHIPDATE",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B41",
+   "documentTypes": [
+    "bill_of_lading",
+    "commercial_invoice"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "bl-B41.quantity"
+   ],
+   "labelled": true,
+   "outcome": "missed",
+   "ruleId": "INV-BL-QTY",
+   "status": "consistent"
+  },
+  {
+   "bundleId": "B41",
+   "documentTypes": [
+    "bill_of_lading",
+    "inspection_certificate"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "bl-B41.quantity"
+   ],
+   "labelled": false,
+   "outcome": "false_discrepancy",
+   "ruleId": "INSP-BL-QTY",
+   "status": "discrepancy"
+  },
+  {
+   "bundleId": "B42",
+   "documentTypes": [
+    "bill_of_lading",
+    "letter_of_credit"
+   ],
+   "injectedExtractionErrorsFeedingRule": [
+    "bl-B42.shipmentDate"
+   ],
+   "labelled": true,
+   "outcome": "missed",
+   "ruleId": "BL-LC-SHIPDATE",
+   "status": "consistent"
+  }
+ ],
+ "evaluator": "trade-doc-corpus-eval-1.0.0",
+ "fields": {
+  "baseline": {
+   "bill_of_lading": {
+    "abstentions": 0,
+    "accepted": 210,
+    "correctAccepted": 205,
+    "fields": 210,
+    "precision": {
+     "denominator": "210",
+     "numerator": "205"
+    },
+    "recall": {
+     "denominator": "210",
+     "numerator": "205"
+    },
+    "unnecessaryReviews": 0,
+    "wrongAccepted": 5
+   },
+   "commercial_invoice": {
+    "abstentions": 6,
+    "accepted": 246,
+    "correctAccepted": 245,
+    "fields": 252,
+    "precision": {
+     "denominator": "246",
+     "numerator": "245"
+    },
+    "recall": {
+     "denominator": "252",
+     "numerator": "245"
+    },
+    "unnecessaryReviews": 0,
+    "wrongAccepted": 1
+   },
+   "inspection_certificate": {
+    "abstentions": 1,
+    "accepted": 83,
+    "correctAccepted": 83,
+    "fields": 84,
+    "precision": {
+     "denominator": "83",
+     "numerator": "83"
+    },
+    "recall": {
+     "denominator": "84",
+     "numerator": "83"
+    },
+    "unnecessaryReviews": 0,
+    "wrongAccepted": 0
+   },
+   "letter_of_credit": {
+    "abstentions": 0,
+    "accepted": 336,
+    "correctAccepted": 335,
+    "fields": 336,
+    "precision": {
+     "denominator": "336",
+     "numerator": "335"
+    },
+    "recall": {
+     "denominator": "336",
+     "numerator": "335"
+    },
+    "unnecessaryReviews": 0,
+    "wrongAccepted": 1
+   }
+  },
+  "model": {
+   "bill_of_lading": {
+    "abstentions": 4,
+    "accepted": 206,
+    "correctAccepted": 202,
+    "fields": 210,
+    "precision": {
+     "denominator": "206",
+     "numerator": "202"
+    },
+    "recall": {
+     "denominator": "210",
+     "numerator": "202"
+    },
+    "unnecessaryReviews": 3,
+    "wrongAccepted": 4
+   },
+   "commercial_invoice": {
+    "abstentions": 7,
+    "accepted": 245,
+    "correctAccepted": 244,
+    "fields": 252,
+    "precision": {
+     "denominator": "245",
+     "numerator": "244"
+    },
+    "recall": {
+     "denominator": "252",
+     "numerator": "244"
+    },
+    "unnecessaryReviews": 1,
+    "wrongAccepted": 1
+   },
+   "inspection_certificate": {
+    "abstentions": 1,
+    "accepted": 83,
+    "correctAccepted": 83,
+    "fields": 84,
+    "precision": {
+     "denominator": "83",
+     "numerator": "83"
+    },
+    "recall": {
+     "denominator": "84",
+     "numerator": "83"
+    },
+    "unnecessaryReviews": 0,
+    "wrongAccepted": 0
+   },
+   "letter_of_credit": {
+    "abstentions": 1,
+    "accepted": 335,
+    "correctAccepted": 334,
+    "fields": 336,
+    "precision": {
+     "denominator": "335",
+     "numerator": "334"
+    },
+    "recall": {
+     "denominator": "336",
+     "numerator": "334"
+    },
+    "unnecessaryReviews": 1,
+    "wrongAccepted": 1
+   }
+  }
+ },
+ "generator": "trade-doc-corpus-1.0.0",
+ "notClaimed": "synthetic bundles with injected defects; labels are the generator's injection record; no OCR, no extraction quality, no screening; GF-M13 remains not_run",
+ "pageRows": [
+  {
+   "bundleId": "B05",
+   "documentId": "inv-B05",
+   "documentType": "commercial_invoice",
+   "labelled": [
+    "missing_page"
+   ],
+   "modelFindings": [
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": true
+  },
+  {
+   "bundleId": "B06",
+   "documentId": "bl-B06",
+   "documentType": "bill_of_lading",
+   "labelled": [
+    "swapped_pages"
+   ],
+   "modelFindings": [
+    "swapped_pages"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B07",
+   "documentId": "lc-B07",
+   "documentType": "letter_of_credit",
+   "labelled": [
+    "swapped_pages"
+   ],
+   "modelFindings": [
+    "swapped_pages"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B08",
+   "documentId": "inv-B08",
+   "documentType": "commercial_invoice",
+   "labelled": [
+    "duplicated_page"
+   ],
+   "modelFindings": [
+    "duplicated_page"
+   ],
+   "pageCountBaselineFlags": true
+  },
+  {
+   "bundleId": "B09",
+   "documentId": "lc-B09",
+   "documentType": "letter_of_credit",
+   "labelled": [
+    "duplicated_page",
+    "missing_page"
+   ],
+   "modelFindings": [
+    "duplicated_page",
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B10",
+   "documentId": "inv-B10",
+   "documentType": "commercial_invoice",
+   "labelled": [
+    "foreign_page",
+    "missing_page"
+   ],
+   "modelFindings": [
+    "foreign_page",
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B10",
+   "documentId": "bl-B10",
+   "documentType": "bill_of_lading",
+   "labelled": [
+    "foreign_page",
+    "missing_page"
+   ],
+   "modelFindings": [
+    "foreign_page",
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B11",
+   "documentId": "lc-B11",
+   "documentType": "letter_of_credit",
+   "labelled": [
+    "foreign_page"
+   ],
+   "modelFindings": [
+    "foreign_page"
+   ],
+   "pageCountBaselineFlags": true
+  },
+  {
+   "bundleId": "B11",
+   "documentId": "bl-B11",
+   "documentType": "bill_of_lading",
+   "labelled": [
+    "missing_page"
+   ],
+   "modelFindings": [
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": true
+  },
+  {
+   "bundleId": "B12",
+   "documentId": "inv-B12",
+   "documentType": "commercial_invoice",
+   "labelled": [
+    "swapped_pages"
+   ],
+   "modelFindings": [
+    "swapped_pages"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B24",
+   "documentId": "bl-B24",
+   "documentType": "bill_of_lading",
+   "labelled": [
+    "missing_page"
+   ],
+   "modelFindings": [
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": true
+  },
+  {
+   "bundleId": "B30",
+   "documentId": "inv-B30",
+   "documentType": "commercial_invoice",
+   "labelled": [
+    "swapped_pages"
+   ],
+   "modelFindings": [
+    "swapped_pages"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B33",
+   "documentId": "lc-B33",
+   "documentType": "letter_of_credit",
+   "labelled": [
+    "missing_page"
+   ],
+   "modelFindings": [
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": true
+  },
+  {
+   "bundleId": "B34",
+   "documentId": "bl-B34",
+   "documentType": "bill_of_lading",
+   "labelled": [
+    "duplicated_page"
+   ],
+   "modelFindings": [
+    "duplicated_page"
+   ],
+   "pageCountBaselineFlags": true
+  },
+  {
+   "bundleId": "B35",
+   "documentId": "lc-B35",
+   "documentType": "letter_of_credit",
+   "labelled": [
+    "foreign_page",
+    "missing_page"
+   ],
+   "modelFindings": [
+    "foreign_page",
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B35",
+   "documentId": "inv-B35",
+   "documentType": "commercial_invoice",
+   "labelled": [
+    "foreign_page",
+    "missing_page"
+   ],
+   "modelFindings": [
+    "foreign_page",
+    "missing_page"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B37",
+   "documentId": "bl-B37",
+   "documentType": "bill_of_lading",
+   "labelled": [],
+   "modelFindings": [
+    "missing_page",
+    "unknown_page"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B38",
+   "documentId": "inv-B38",
+   "documentType": "commercial_invoice",
+   "labelled": [
+    "missing_page",
+    "unknown_page"
+   ],
+   "modelFindings": [
+    "missing_page",
+    "unknown_page"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B39",
+   "documentId": "lc-B39",
+   "documentType": "letter_of_credit",
+   "labelled": [],
+   "modelFindings": [
+    "missing_page",
+    "unknown_page"
+   ],
+   "pageCountBaselineFlags": false
+  },
+  {
+   "bundleId": "B40",
+   "documentId": "insp-B40",
+   "documentType": "inspection_certificate",
+   "labelled": [
+    "missing_page",
+    "unknown_page"
+   ],
+   "modelFindings": [
+    "missing_page",
+    "unknown_page"
+   ],
+   "pageCountBaselineFlags": false
+  }
+ ],
+ "pages": {
+  "model": {
+   "bill_of_lading": {
+    "documents": 42,
+    "fn": 0,
+    "fp": 1,
+    "precision": {
+     "denominator": "6",
+     "numerator": "5"
+    },
+    "recall": {
+     "denominator": "5",
+     "numerator": "5"
+    },
+    "tn": 36,
+    "tp": 5
+   },
+   "commercial_invoice": {
+    "documents": 42,
+    "fn": 0,
+    "fp": 0,
+    "precision": {
+     "denominator": "7",
+     "numerator": "7"
+    },
+    "recall": {
+     "denominator": "7",
+     "numerator": "7"
+    },
+    "tn": 35,
+    "tp": 7
+   },
+   "inspection_certificate": {
+    "documents": 42,
+    "fn": 0,
+    "fp": 0,
+    "precision": {
+     "denominator": "1",
+     "numerator": "1"
+    },
+    "recall": {
+     "denominator": "1",
+     "numerator": "1"
+    },
+    "tn": 41,
+    "tp": 1
+   },
+   "letter_of_credit": {
+    "documents": 42,
+    "fn": 0,
+    "fp": 1,
+    "precision": {
+     "denominator": "6",
+     "numerator": "5"
+    },
+    "recall": {
+     "denominator": "5",
+     "numerator": "5"
+    },
+    "tn": 36,
+    "tp": 5
+   }
+  },
+  "page_count_only": {
+   "bill_of_lading": {
+    "documents": 42,
+    "fn": 2,
+    "fp": 0,
+    "precision": {
+     "denominator": "3",
+     "numerator": "3"
+    },
+    "recall": {
+     "denominator": "5",
+     "numerator": "3"
+    },
+    "tn": 37,
+    "tp": 3
+   },
+   "commercial_invoice": {
+    "documents": 42,
+    "fn": 5,
+    "fp": 0,
+    "precision": {
+     "denominator": "2",
+     "numerator": "2"
+    },
+    "recall": {
+     "denominator": "7",
+     "numerator": "2"
+    },
+    "tn": 35,
+    "tp": 2
+   },
+   "inspection_certificate": {
+    "documents": 42,
+    "fn": 1,
+    "fp": 0,
+    "precision": null,
+    "recall": {
+     "denominator": "1",
+     "numerator": "0"
+    },
+    "tn": 41,
+    "tp": 0
+   },
+   "letter_of_credit": {
+    "documents": 42,
+    "fn": 3,
+    "fp": 0,
+    "precision": {
+     "denominator": "2",
+     "numerator": "2"
+    },
+    "recall": {
+     "denominator": "5",
+     "numerator": "2"
+    },
+    "tn": 37,
+    "tp": 2
+   }
+  }
+ },
+ "parties": {
+  "different_entity:issue": 1,
+  "different_entity:review_required": 1,
+  "same_entity:accepted": 114,
+  "same_entity:issue": 1,
+  "same_entity:review_required": 9
+ },
+ "partyRows": [
+  {
+   "bundleId": "B25",
+   "outcome": "transliteration_match",
+   "reasons": [
+    "transliteration_requires_review"
+   ],
+   "ruleId": "BEN",
+   "status": "review_required",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B26",
+   "outcome": "transliteration_mismatch",
+   "reasons": [
+    "transliteration_requires_review"
+   ],
+   "ruleId": "BEN",
+   "status": "review_required",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B27",
+   "outcome": "not_compared",
+   "reasons": [
+    "no_transliteration_entry:inv-B27.beneficiary"
+   ],
+   "ruleId": "BEN",
+   "status": "review_required",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B28",
+   "outcome": "transliteration_mismatch",
+   "reasons": [
+    "transliteration_requires_review"
+   ],
+   "ruleId": "BEN",
+   "status": "review_required",
+   "truth": "different_entity"
+  },
+  {
+   "bundleId": "B29",
+   "outcome": "mismatch",
+   "reasons": [
+    "names_differ"
+   ],
+   "ruleId": "BEN",
+   "status": "issue",
+   "truth": "different_entity"
+  },
+  {
+   "bundleId": "B30",
+   "outcome": "transliteration_match",
+   "reasons": [
+    "transliteration_requires_review"
+   ],
+   "ruleId": "BEN",
+   "status": "review_required",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B31",
+   "outcome": "mismatch",
+   "reasons": [
+    "names_differ"
+   ],
+   "ruleId": "BEN",
+   "status": "issue",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B36",
+   "outcome": "transliteration_mismatch",
+   "reasons": [
+    "transliteration_requires_review"
+   ],
+   "ruleId": "BEN",
+   "status": "review_required",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B37",
+   "outcome": "not_compared",
+   "reasons": [
+    "source_page_not_in_document:bl-B37.shipper"
+   ],
+   "ruleId": "SHIP",
+   "status": "review_required",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B39",
+   "outcome": "not_compared",
+   "reasons": [
+    "source_page_not_in_document:lc-B39.beneficiary"
+   ],
+   "ruleId": "BEN",
+   "status": "review_required",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B39",
+   "outcome": "not_compared",
+   "reasons": [
+    "source_page_not_in_document:lc-B39.applicant"
+   ],
+   "ruleId": "APP",
+   "status": "review_required",
+   "truth": "same_entity"
+  },
+  {
+   "bundleId": "B39",
+   "outcome": "not_compared",
+   "reasons": [
+    "source_page_not_in_document:lc-B39.beneficiary"
+   ],
+   "ruleId": "SHIP",
+   "status": "review_required",
+   "truth": "same_entity"
+  }
+ ],
+ "setId": "gfm13-annotated-bundles-v1",
+ "setSha256": "ac01ba9c44eed792d9bf0945f4672e316c1220136670fef2ac7d63c738b079db"
+}
