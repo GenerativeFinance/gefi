@@ -1,0 +1,82 @@
+Simulated governance case · page-local example · no API writes
+
+Earlier decision stale · release blocked
+Which use?
+Research training for SME default analysis. Paper scoring and live credit decisions are outside this decision.
+Which result?
+SME default classifier v0.5 · RUN-118 · artifact ART-118-05. GOV-0019 concerns this sample result only.
+What is missing?
+The policy changed after approval; renewed purpose attestation and a new review are required.
+Who acts next?
+Noor · author: request reassessment against the current policy. Mara must decide independently again.
+Request reason
+Resolve the dataset-purpose gap before releasing the research result. An existing dataset agreement does not by itself authorize model training.
+Finding G-1 · dataset permission
+
+Owner: Noor · data custodian. Due: 10 Dec 2026 (sample date). Independent finding owner: Mara.
+
+Closure criteria: purpose-specific permission for DS-0115 v1, evidence bound to the research artifact, independent reassessment under POL-DATA-04 v3. Reopened by policy change.
+
+Evidence: agreement AGR-MER-02 v2 and notice v4 are historical context. EVD-0091 supplies the new purpose evidence; its presence is not an independent approval.
+
+Act in the sample case
+Sample actor
+Noor · author / custodian
+Mara · independent assigned reviewer
+Ivo · independent release authority
+
+Switching the sample actor demonstrates separation of duties. It does not sign in as another person.
+
+Supply renewed evidence and request reassessment · simulated
+Simulate viewer access loss
+Case timeline · earlier decisions retained
+Finding opened · Mara · assigned reviewer
+
+DS-0115 v1 permission does not cover model training. Research release blocked; owner: Noor, due 10 Dec 2026.
+
+Policy v2 · sample event 1.
+
+Remediation submitted · Noor · author / custodian
+
+EVD-0091 v1 documents research training permission for DS-0115 v1; awaiting independent reassessment.
+
+Policy v2 · sample event 2.
+
+Independent decision recorded · Mara · assigned reviewer
+
+Finding resolved after checking EVD-0091 v1. Approved for research only, on this artifact and policy version; paper and live use remain blocked.
+
+Policy v2 · sample event 3.
+
+Release authorized · Ivo · release authority
+
+Research scope only. Execution: not_executed. No runtime request was sent.
+
+Policy v2 · sample event 4.
+
+Policy changed · Policy owner · simulation
+
+POL-DATA-04 now requires renewed purpose attestation. Earlier decision retained, but not a current permission.
+
+Policy v3 · sample event 5.
+
+Inspect exact sample identities and policy applicability
+Organization / project
+Northwind Analytics (demo), Meridian Lending dataset provider / PRJ-011
+Model / result
+MDL-0012 v0.5 / RUN-118 / ART-118-05
+Dataset
+DS-0115 v1
+Current policy
+POL-DATA-04 v3, internal sample policy, applies to research training on this dataset.
+Jurisdiction
+EU borrower-data example; legal applicability requires qualified review.
+Digests
+Not computed for this sample. No verified bytes or proof are claimed.
+
+Internal policy is distinct from external law, a voluntary standard or certification. The original reference catalogue below is draft material, not legal advice or evidence of compliance.
+
+Profile, organization and service recovery examples
+Read a service-backed submitted review
+
+This case resets on reload. No legal sign-off, actual permission grant, external correspondence or deployment occurs. The service-backed reader uses current authorization and retains its own immutable history.
