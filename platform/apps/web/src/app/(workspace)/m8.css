@@ -37,6 +37,8 @@
 .nv:hover{background:var(--s2);color:var(--tx);text-decoration:none}
 .nv.on{background:var(--pris);color:var(--tx);font-weight:600}
 .nv em{margin-left:auto;font:500 11px var(--m);font-style:normal;color:var(--mu2)}
+.app .advanced-navigation{grid-column:1/-1;min-width:0;margin-top:12px}
+.app .advanced-navigation>summary{padding:8px 10px;min-height:36px;border:1px solid var(--ln);border-radius:var(--rc);color:var(--mu);font-size:13.5px;cursor:pointer}
 .main{flex:999 1 560px;min-width:0;padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;max-width:1240px}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--mu)}.crumbs a{color:var(--mu)}.crumbs i{font-style:normal;color:var(--mu2)}
 .ph{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
