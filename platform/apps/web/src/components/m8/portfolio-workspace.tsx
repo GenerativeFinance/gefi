@@ -14,6 +14,7 @@ type Keep = (kind: LocalDraftKind, scope: string, payload: Record<string, string
 export function PortfolioWorkspace({ keep }: { keep: Keep }) {
   const [account, setAccount] = useState<AccountExample>("available");
   const [prices, setPrices] = useState<DataCondition>("complete");
+  const accountPicker = useRef<HTMLSelectElement>(null);
   const snapshot = portfolioValue();
   const holdings = holdingsFor(prices);
   const complete = prices === "complete";
@@ -25,7 +26,7 @@ export function PortfolioWorkspace({ keep }: { keep: Keep }) {
     <section className="card col" aria-labelledby="portfolio-scope-heading">
       <h2 className="b" id="portfolio-scope-heading">Holdings, strategies, licenses and bots</h2>
       <p className="sm"><b>Paper / research examples.</b> PF-01 is a frozen fixture, not a connected brokerage account. Live execution is unavailable; no control on this page sends an order or moves money.</p>
-      <label className="col sm">Explore account availability (labelled examples)<select className="btn" value={account} onChange={e => { setAccount(e.target.value as AccountExample); setPrices("complete"); }}>
+      <label className="col sm">Explore account availability (labelled examples)<select ref={accountPicker} className="btn" value={account} onChange={e => { setAccount(e.target.value as AccountExample); setPrices("complete"); }}>
         <option value="available">PF-01 · frozen paper portfolio</option><option value="no_account">Example · no account</option><option value="no_holdings">Example · cash only, no holdings</option><option value="permission_denied">Example · permission denied</option><option value="disconnected">Example · service disconnected</option>
       </select></label>
       <p className="xs mu">Changing this example discards its open proposal. These options are not server responses, permission changes or account-creation actions.</p>
@@ -67,7 +68,7 @@ export function PortfolioWorkspace({ keep }: { keep: Keep }) {
       <PortfolioRebalance keep={keep} onSnapshotChange={setPrices} />
       {complete && <PaperLifecycle />}
     </>}
-    {account !== "available" && <section id="pf-rebalance" className="card col"><h2 className="b">Rebalance unavailable in this example</h2><p className="sm">{unavailable}. Choose the frozen PF-01 account to recover the paper proposal. No Live action is enabled.</p><button className="btn" type="button" onClick={() => setAccount("available")}>Return to PF-01 paper fixture</button><Link href="/workspace/access">Check current service identity and project access separately</Link></section>}
+    {account !== "available" && <section id="pf-rebalance" className="card col"><h2 className="b">Rebalance unavailable in this example</h2><p className="sm">{unavailable}. Choose the frozen PF-01 account to recover the paper proposal. No Live action is enabled.</p><button className="btn" type="button" onClick={() => { setAccount("available"); accountPicker.current?.focus(); }}>Return to PF-01 paper fixture</button><Link href="/workspace/access">Check current service identity and project access separately</Link></section>}
   </div>;
 }
 

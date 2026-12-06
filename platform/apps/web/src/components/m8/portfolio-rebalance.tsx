@@ -121,7 +121,7 @@ export function PortfolioRebalance({ keep, onSnapshotChange }: {
           </h3>
           <ul className="sm">{blocked.holdingBlockers.map(b => <li key={b.symbol}>{b.message}</li>)}</ul>
           <p className="sm mu">Your fee and cash inputs are kept. Choose a snapshot where every holding is priced and supported to continue.</p>
-          <div className="tw" role="region" aria-label="Holdings in this snapshot" tabIndex={0}>
+          <div className="tw" style={{ width: "100%", maxWidth: "100%", minWidth: 0 }} role="region" aria-label="Holdings in this snapshot" tabIndex={0}>
             <table className="tbl pf-tbl">
               <caption className="xs mu">Holdings in the selected snapshot; blocked rows are marked</caption>
               <thead><tr><th scope="col">Holding</th><th scope="col" className="r">Shares</th><th scope="col" className="r">Price {CURRENCY}</th><th scope="col">Status</th></tr></thead>
