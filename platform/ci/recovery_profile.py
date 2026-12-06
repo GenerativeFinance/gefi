@@ -11,10 +11,12 @@ def measured_recovery(path, revision):
     report = read_report(path / "drill.json")
     recovery = report["recovery"]
     procedure = recovery["procedure"]
+    rollforward = report["rollforward"]
     if (report["rollout"]["status"] != "failed" or recovery["recovery"] != "restored"
             or procedure["status"] != "passed" or procedure["executionScope"] != "actual_persistence"
             or procedure["events"] != ["backup", "restore", "reconcile", "rollback", "rollback-reconcile"]
-            or report["rollforward"]["status"] != "passed" or report["final"]["changedTables"] != []):
+            or rollforward["status"] != "passed" or rollforward["preExistingRowsChangedByMigration"] != []
+            or report["final"]["changedTables"] != []):
         return None
 
     def phase(name, suite):
