@@ -180,3 +180,60 @@ journey remain required. This gate validates public synthetic producer/packet
 mechanics and durable authorization, not investment or credit approval.
 
 Run `tests/document-workflow-memo.integration.ts` with the same required environment.
+
+## #191 Scenario Narrative Engine
+
+The `--issue 191` adapter consumes actual `scenario-comparison-1.0.0` output from
+the unchanged registered GF-M79 reference inputs. These identify `run-base` and
+`run-adverse` and their scenario manifest IDs, period, horizon, currency and
+numerical semantics. The gate independently recomputes the comparison manifest's
+digest using the accepted TypeScript serializer.
+
+The inputs are public synthetic completed-run **records**, not newly executed
+stress-engine workloads. Their upstream run IDs remain in the manifest separately
+from the fact-projection receipt run IDs used by the current document route.
+Do not present this as deployed stress-model execution/admission evidence.
+
+Five composed cases verify:
+
+1. Every packet value resolves to the intended baseline/scenario projection fact,
+   receipt/run/artifact hash and upstream comparison digest. Net income crosses
+   sign, its absolute change is −1,500.75 EUR, and relative change is explicitly
+   unavailable. Critical sign-reversal facts survive. Causality is unsupported.
+2. A zero baseline makes relative change unavailable with `zero_baseline`, while
+   absolute provisions change is 450 EUR. CET1 change is −2.5 percentage points,
+   distinct from −17.605634 percent relative change. Board, specialist and
+   supervisory register configuration is retained; no language/comprehension
+   difference or reviewer comprehension rating is invented.
+3. An incomplete input run returns Python `INCOMPLETE_RUN` before any completed
+   grounding artifact is admitted. Contradictory contributor totals separately
+   prevent a document at the policy stage.
+4. A substituted projection run identity fails policy. A citation from another
+   comparison fails citation resolution and produces no draft.
+5. Attempted unreviewed causal quotation admits no document; the retained packet
+   remains `causalClaims:unsupported`, `languageGeneration:not_run`.
+
+**Retained service defect:** the generic source conflict detector does not
+distinguish baseline/scenario levels, thresholds and relative deltas. It emits
+seven `contradictory_source_values` entries for legitimate differences in the
+reference comparison. This is not a passing conflict-presentation criterion.
+S01/S02 own the API/shared semantics fix; a browser must not relabel this as a
+clean reviewed narrative or hide unresolved service observations.
+
+**#191 remains open.** Required remaining work includes that conflict semantics
+fix, authorized upstream stress-result binding, configured/evaluated language,
+permitted comprehension work across registers and shared browser acceptance.
+Original GF-M79 arithmetic evidence remains passed in its declared scope.
+
+Run `tests/document-workflow-scenario.integration.ts` with
+`--config vitest.document-workflow.config.ts` and the required environment.
+
+
+## Shared browser document reader follow-through
+
+The initial component outcomes above remain retained. The additive
+[`document-reader.md`](document-reader.md) records the actual shared-reader browser
+run, exact revisions, twelve1440/1024/390 layouts, independent fixture analyst
+review and downloaded file identity. The earlier “browser unexecuted” statements
+describe those earlier runs. Production grants/provider and literal reviewer
+discovery remain unresolved; all four issues remain open.

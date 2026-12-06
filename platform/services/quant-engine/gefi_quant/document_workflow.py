@@ -19,6 +19,7 @@ from .grounding import canonical, fact, money_text, payload
 from .lp_report_facts import lp_report_facts
 from .disclosure_facts import disclosure_facts
 from .credit_memo_facts import credit_memo_facts
+from .scenario_comparison import scenario_comparison
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -152,15 +153,40 @@ def memos():
                                    source("valuation", valuation, reviewed=False)]}]}
 
 
+def scenarios():
+    study = ROOT / "tests/reference_studies/scenario-comparison-2026-12-04-inputs.json"
+    frozen = json.loads(study.read_text())
+    cases = []
+    for name in ("reference-adverse", "contradictory-attribution"):
+        data = deepcopy(next(c["input"] for c in frozen["cases"] if c["id"] == name))
+        result = scenario_comparison(data)
+        parameters = {"comparisonId": result["comparisonId"], "comparisonManifestDigest": result["comparisonManifestDigest"],
+                      "comparisonManifest": result["comparisonManifest"], "upstreamBaselineRunId": result["baselineRunId"],
+                      "upstreamScenarioRunId": result["scenarioRunId"], "runRecordScope": "public_synthetic_input_not_executed_stress_engine"}
+        cases.append({"id": name, "input": data, "result": result,
+                      "inputSha256": sha256(json_bytes(data)).hexdigest(), "resultSha256": sha256(json_bytes(result)).hexdigest(),
+                      "sources": [source("baseline", result["baselinePayload"], **parameters),
+                                  source("scenario", result["scenarioPayload"], **parameters)]})
+    incomplete = deepcopy(next(c["input"] for c in frozen["cases"] if c["id"] == "incomplete-run-blocked"))
+    blocked = scenario_comparison(incomplete)
+    assert blocked["computationStatus"] == "blocked" and blocked["code"] == "INCOMPLETE_RUN"
+    return {"issue": 191, "originalExperiment": {"id": "GF-M79", "study": study.name,
+              "inputsSha256": sha256(study.read_bytes()).hexdigest(), "modified": False},
+            "producerErrors": [{"id": "incomplete-run-blocked", "input": incomplete, "code": blocked["code"],
+                                "result": blocked, "stage": "Python producer before any completed grounding artifact"}],
+            "cases": cases}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--issue", type=int, choices=[190, 192, 189], required=True)
+    parser.add_argument("--issue", type=int, choices=[190, 192, 189, 191], required=True)
     parser.add_argument("--source-revision", required=True)
     args = parser.parse_args()
     import re
     if not re.fullmatch("[0-9a-f]{40}", args.source_revision):
         parser.error("--source-revision must be the exact checkout commit")
-    producers = {190: (reports, "lp_report_facts"), 192: (disclosures, "disclosure_facts"), 189: (memos, "credit_memo_facts")}
+    producers = {190: (reports, "lp_report_facts"), 192: (disclosures, "disclosure_facts"),
+                 189: (memos, "credit_memo_facts"), 191: (scenarios, "scenario_comparison")}
     make, engine_name = producers[args.issue]
     result = make()
     files = sorted((ROOT / "gefi_quant").glob("*.py")) + [ROOT / "requirements.txt"]

@@ -13,7 +13,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
     <Shell project="Atlas Runway Plan" active="reports" crumbs={["Northwind Analytics", "Reports"]} role="Analyst">
 <div className="ph">
 <div><h1>Reports</h1><p>Every report states its sources, versions, period and audience before any chart is chosen. Delivery and scheduling are previews until a messaging service exists.</p></div>
-<div className="acts"><Link className="btn p" href="/reports/cash-receipt">Inspect a local cash receipt</Link></div>
+<div className="acts"><Link className="btn p" href="/reports/documents">Open source-bound documents</Link><Link className="btn" href="/reports/cash-receipt">Inspect a local cash receipt</Link></div>
 </div>
 
 {value("run") === undefined && <ReportContinuity />}
