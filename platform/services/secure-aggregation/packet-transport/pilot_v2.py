@@ -13,6 +13,7 @@ from pathlib import Path
 import platform
 import shutil
 import socket
+import ssl
 import subprocess
 import sys
 import tempfile
@@ -64,6 +65,8 @@ class Pilot(legacy.Pilot):
             names = [role+'.key'] + ([role+'-encryption.key'] if role in legacy.RECIPIENTS else [])
             for name in names:
                 shutil.copy2(self.master/'keys'/name, dest/'keys'/name)
+        if owner is not None:
+            for path in (dest, *dest.rglob('*')): os.chown(path, *owner)
 
     def role_dir(self, role):
         home = self.root/role; home.mkdir(mode=0o700)
@@ -128,8 +131,90 @@ class Pilot(legacy.Pilot):
                    {role+'.key', *([role+'-encryption.key'] if role in legacy.RECIPIENTS else [])}
                    for role, home in self.dirs.items())
 
+    def accounting(self):
+        return json.loads(self.run_root(str(self.bin/'fzkml-run'), 'accounting-rows',
+                                       '--setup', str(self.master), '--ledger', str(self.ledger)))
+
+
+class LinuxPilot(Pilot):
+    """Same upstream codec with the existing Unix-user/netns isolation."""
+    __init__ = legacy.Pilot.__init__
+    as_role = legacy.Pilot.as_role
+    role_dir = legacy.Pilot.role_dir
+    start_bridge = legacy.Pilot.start_bridge
+    trigger = legacy.Pilot.trigger
+
+    def bridge_config(self, role, sockets, tls, observations):
+        config = legacy.Pilot.bridge_config(self, role, sockets, tls, observations)
+        config['packetProfile'] = 'fzkml-hpke-v1'
+        return config
+
+
+def reject_changed_setup(pilot, name):
+    legacy.full_roles(pilot)
+    changed = pilot.dirs['client-1']/'changed'
+    shutil.copytree(pilot.dirs['client-1']/'setup', changed)
+    path = changed/'manifest.json'; manifest = json.loads(path.read_text())
+    if name == 'changed-context': manifest['context']['round'] += 1
+    else: manifest['context']['recipients'].reverse()
+    path.write_text(json.dumps(manifest))
+    if isinstance(pilot, LinuxPilot):
+        for file in (changed, *changed.rglob('*')): os.chown(file, *pilot.uids['client-1'])
+    bad = pilot.run_client(1, name='client-1-changed', setup=changed)
+    controls = {str(i): pilot.run_client(i) for i in (2, 3)}
+    cancelled = pilot.operator_request('cancel')
+    return {'passed': bad['exit'] != 0 and all(c['exit'] == 0 for c in controls.values())
+            and cancelled.get('phase') == 'aborted' and legacy.released(pilot) is None,
+            'changedClient': bad, 'validControls': controls,
+            'rejectionBoundary': 'upstream_manifest_context_before_participant_delivery', 'cancel': cancelled}
+
+
+def reject_recipient_key(pilot):
+    pilot.start_bridges(); pilot.start_authority()
+    for i in (1, 3): pilot.start_recipient(i)
+    pilot.start_coordinator()
+    target = pilot.dirs['recipient-2']/'setup/keys/recipient-2-encryption.key'
+    shutil.copy2(pilot.master/'keys/recipient-3-encryption.key', target)
+    if isinstance(pilot, LinuxPilot): os.chown(target, *pilot.uids['recipient-2'])
+    process = pilot.start('recipient-2-invalid-key', 'recipient-2', pilot.fzkml('recipient-2', 'recipient', '--index', '2', '--durable'))
+    code = process.wait()
+    clients = {str(i): pilot.run_client(i) for i in (1, 2, 3)}
+    cancelled = pilot.operator_request('cancel')
+    return {'passed': code != 0 and all(c['exit'] != 0 for c in clients.values())
+            and legacy.released(pilot) is None and cancelled.get('phase') == 'aborted',
+            'recipientExit': code, 'clients': clients, 'cancel': cancelled,
+            'rejectionBoundary': 'upstream_recipient_key_role_and_manifest_binding_before_listen'}
+
+
+def reject_transport_identity(pilot):
+    legacy.full_roles(pilot)
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.minimum_version = ssl.TLSVersion.TLSv1_3
+    tls = pilot.operator/'tls'
+    context.load_verify_locations(tls/'ca.pem')
+    context.load_cert_chain(tls/'client-2.pem', tls/'client-2.key')
+    body = json.dumps({'type': 'hello', 'hello': {'role': 'client',
+                      'key': list(bytes.fromhex(pilot.hello_keys['client-1']))}}, separators=(',', ':')).encode()
+    address = legacy.address('coordinator') if isinstance(pilot, LinuxPilot) else '127.0.0.1'
+    port = legacy.PORT if isinstance(pilot, LinuxPilot) else pilot.ports['coordinator']
+    with socket.create_connection((address, port), timeout=5) as raw:
+        with context.wrap_socket(raw, server_hostname=legacy.hostname('coordinator')) as stream:
+            stream.sendall(len(body).to_bytes(4, 'big')+body)
+            try: stream.recv(1)
+            except OSError: pass
+    end = time.monotonic()+3
+    while time.monotonic() < end and not any(r.get('outcome') == 'hello-identity-mismatch' for r in pilot.observations()):
+        time.sleep(.02)
+    rejected = any(r.get('outcome') == 'hello-identity-mismatch' for r in pilot.observations())
+    cancelled = pilot.operator_request('cancel')
+    return {'passed': rejected and cancelled.get('phase') == 'aborted',
+            'rejectionBoundary': 'bridge_tls_role_to_enrolled_hello_key', 'cancel': cancelled}
+
 
 def exercise(pilot, name):
+    if name in ('changed-context', 'changed-roster'): return reject_changed_setup(pilot, name)
+    if name == 'wrong-recipient-key': return reject_recipient_key(pilot)
+    if name == 'transport-identity': return reject_transport_identity(pilot)
     record = {}
     recipients = (1,) if name == 'insufficient-recipients' else (1, 2, 3)
     legacy.full_roles(pilot, recipients)
@@ -143,6 +228,7 @@ def exercise(pilot, name):
         record['cancel'] = pilot.operator_request('cancel')
         record['passed'] = record['cancel'].get('phase') == 'aborted' and legacy.released(pilot) is None
         return record
+    before_recovery = pilot.accounting()
     if name == 'coordinator-restart':
         pilot.kill_role('coordinator', 'coordinator'); pilot.start_coordinator(name='coordinator-restarted')
         record['retry'] = {str(i): pilot.run_client(i, name=f'client-{i}-retry') for i in (1, 2)}
@@ -161,18 +247,24 @@ def exercise(pilot, name):
         pilot.kill_role('authority', 'authority'); pilot.start_authority(name='authority-restarted')
     legacy.finish_release(pilot, record)
     if name == 'threshold-failure':
+        record['rowsBeforeCancel'] = pilot.accounting()
         record['cancel'] = pilot.operator_request('cancel')
-        record['passed'] = not record['matchesReference'] and record['coordinatorExit'] != 0
+        record['rowsAfterCancel'] = pilot.accounting()
+        record['passed'] = (not record['matchesReference'] and record['coordinatorExit'] != 0
+                            and len(record['rowsAfterCancel']['rows']) >= len(record['rowsBeforeCancel']['rows']))
     else:
         record['receipt'] = pilot.receipt()
         record['passed'] = (record['matchesReference'] and record['receipt']['verifierExit'] == 0
                             and record.get('cacheUnchanged', True)
                             and all(x['exit'] == 0 for x in record.get('retry', {}).values()))
+    record['accountingBeforeRecovery'] = before_recovery
+    record['accountingAfter'] = pilot.accounting()
     return record
 
 
 CASES = ('release', 'recipient-dropout', 'insufficient-recipients', 'participant-dropout',
-         'threshold-failure', 'duplicate-delivery', 'recipient-restart', 'authority-restart', 'coordinator-restart')
+         'threshold-failure', 'duplicate-delivery', 'recipient-restart', 'authority-restart', 'coordinator-restart',
+         'changed-context', 'changed-roster', 'wrong-recipient-key', 'transport-identity')
 
 
 def main():
@@ -181,8 +273,11 @@ def main():
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--allow-unreviewed-upstream', action='store_true')
     parser.add_argument('--case', choices=CASES, action='append')
+    parser.add_argument('--topology', choices=('trusted-processes', 'linux-users-netns'), default='trusted-processes')
     args = parser.parse_args()
     if not args.allow_unreviewed_upstream: parser.error('explicit candidate opt-in required')
+    if args.topology == 'linux-users-netns' and (sys.platform != 'linux' or os.geteuid() != 0):
+        parser.error('required Linux/root isolation unavailable; no topology fallback')
     try:
         bins = args.bin.resolve(strict=True)
         provenance = json.loads((bins/'provenance.json').read_text())
@@ -193,12 +288,13 @@ def main():
     except (OSError, ValueError, KeyError):
         parser.error('required exact native candidate unavailable; no skips or fallback')
     args.out.mkdir(parents=True, exist_ok=False)
+    if args.topology == 'linux-users-netns': legacy.topology_up()
     results = []
     for name in args.case or CASES:
         with tempfile.TemporaryDirectory(prefix='gv2-') as temp:
             pilot = None
             try:
-                pilot = Pilot(bins, Path(temp), name)
+                pilot = (LinuxPilot if args.topology == 'linux-users-netns' else Pilot)(bins, Path(temp), name)
                 result = exercise(pilot, name)
             except Exception as error:
                 result = {'passed': False, 'error': type(error).__name__+': '+str(error)[:300]}
@@ -216,15 +312,21 @@ def main():
                 case_dir = args.out/name; case_dir.mkdir()
                 for log in pilot.logs.glob('*.log'):
                     shutil.copy2(log, case_dir/log.name)
+                if (pilot.operator/'receipt.json').exists():
+                    shutil.copy2(pilot.operator/'receipt.json', case_dir/'receipt.json')
+                    shutil.copy2(pilot.master/'anchors.json', case_dir/'anchors.json')
             result['case'] = name; results.append(result)
             (args.out/'progress.json').write_text(json.dumps(results, indent=2)+'\n')
     passed = all(r['passed'] for r in results)
+    if args.topology == 'linux-users-netns': legacy.topology_down()
     report = {'profile': PROFILE, 'upstreamRevision': REVISION,
               'sourceRevision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
               'status': 'passed' if passed else 'failed', 'cases': results, 'skipped': 0,
               'runtime': {'python': platform.python_version(), 'platform': platform.platform()},
-              'topology': {'separateRoleProcesses': True, 'oneTrustedHost': True, 'sameUid': True,
-                           'unixUserOrNetworkNamespaceIsolation': False, 'operatorHoldsBootstrapKeys': True},
+              'topology': {'profile': args.topology, 'separateRoleProcesses': True, 'oneTrustedHost': True,
+                           'sameUid': args.topology == 'trusted-processes',
+                           'unixUserOrNetworkNamespaceIsolation': args.topology == 'linux-users-netns',
+                           'operatorHoldsBootstrapKeys': True},
               'cryptographicReview': 'not_established', 'productionRelease': 'unavailable',
               'applicationAcceptance': 'not_integrated', 'differentialPrivacy': 'not_run',
               'provenance': provenance}
