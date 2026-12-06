@@ -1,0 +1,70 @@
+rejected · simulated lifecycle example
+
+Example EX-PF01-BND-136-rejected. Not an order, fill acknowledgement or broker confirmation. No order was sent or stored.
+
+Starting cash / holdings
+12,750.0000 USD / 95,454.0000 USD
+Requested / filled
+136 / 0 BND shares
+Open / cancelled / rejected
+0 / 0 / 136 shares
+Filled notional / fees
+0.0000 USD / 0.0000 USD
+Example ending cash
+12,750.0000 USD
+Example holdings at frozen prices
+95,454.0000 USD
+Reconciliation
+Cash + holdings + fees = 108,204.0000 USD = starting value 108,204.0000 USD.
+Realised investment P&L
+Not calculated. A fill exchanges cash and holdings; it is not a profit event.
+
+Illustrative rejection: no fill, no fee, no cash movement. This is not an actual service denial or current permission check.
+
+---
+
+filled · simulated lifecycle example
+
+Example EX-PF01-BND-136-filled. Not an order, fill acknowledgement or broker confirmation. No order was sent or stored.
+
+Starting cash / holdings
+12,750.0000 USD / 95,454.0000 USD
+Requested / filled
+136 / 136 BND shares
+Open / cancelled / rejected
+0 / 0 / 0 shares
+Filled notional / fees
+9,941.6000 USD / 9.9416 USD
+Example ending cash
+2,798.4584 USD
+Example holdings at frozen prices
+105,395.6000 USD
+Reconciliation
+Cash + holdings + fees = 108,204.0000 USD = starting value 108,204.0000 USD.
+Realised investment P&L
+Not calculated. A fill exchanges cash and holdings; it is not a profit event.
+
+---
+
+cancelled · simulated lifecycle example
+
+Example EX-PF01-BND-136-cancelled. Not an order, fill acknowledgement or broker confirmation. No order was sent or stored.
+
+Starting cash / holdings
+12,750.0000 USD / 95,454.0000 USD
+Requested / filled
+136 / 0 BND shares
+Open / cancelled / rejected
+0 / 136 / 0 shares
+Filled notional / fees
+0.0000 USD / 0.0000 USD
+Example ending cash
+12,750.0000 USD
+Example holdings at frozen prices
+95,454.0000 USD
+Reconciliation
+Cash + holdings + fees = 108,204.0000 USD = starting value 108,204.0000 USD.
+Realised investment P&L
+Not calculated. A fill exchanges cash and holdings; it is not a profit event.
+
+Only unfilled shares were cancelled. Earlier sample fills and their fees remain; cancelling does not close the position.
