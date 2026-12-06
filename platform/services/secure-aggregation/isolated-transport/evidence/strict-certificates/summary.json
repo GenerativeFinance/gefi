@@ -1,0 +1,45 @@
+{
+  "baseSha": "e7e032f64eb2a83017abb9adf0e382b35ff8b0f3",
+  "testedSha": "cf957f8c43cd216ec85755fdfac5dde01e0d97b8",
+  "sourceSha256": {
+    "pilot.py": "a9f44a728935f5255ecfc7422d77f08d24c67165ebdbfb4540e61896200cfa33",
+    "dispatch_harness.py": "34c459321e7f4b608909485e26aa5dec14da76d168df0d7d82ef5db4da046a31",
+    "role.py": "72b2f883b5edda2ef1209c39e66274bab2c8187c62529259844b891d56d7efcd",
+    "strict_tls_check.py": "f4203bbb6dddd04285839ba203e254a743eb28a467d38846c23f45053c711004"
+  },
+  "strictCases": {
+    "passed": 4,
+    "skipped": 0
+  },
+  "transportMethods": {
+    "passed": 15,
+    "skipped": 0
+  },
+  "publicComponentCases": 26,
+  "postgresMethods": {
+    "passed": 9,
+    "skipped": 0
+  },
+  "runtime": {
+    "python": "3.11.14",
+    "ssl": "OpenSSL 3.5.4 30 Sep 2025",
+    "opensslCli": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wallSeconds": 0.36416891700355336
+  },
+  "node": "v26.8.1",
+  "accountant": "dp-accounting0.6.0, separate CPython3.11.14",
+  "database": "task-owned PostgreSQL18.6 on127.0.0.1:57424, dedicatedgefi_transport_strict_test",
+  "accountingScope": "conditional continuous Gaussian/RDP public-fixture costs only; no discrete sampler or protected-data privacy established",
+  "python313Executed": false,
+  "linuxNetnsExecutedLocally": false,
+  "nativePacketPilotExecutedHere": false,
+  "numericVerifierPin": "1a8192fb1552ae4e124ef305841e81f540079d43",
+  "separateNativePacketPilotPin": "301d56cbc97da6090a3755f90a954dce71c9e184",
+  "separatePacketFrame": "169byte unencrypted stand-in; TLS-channel confidentiality only",
+  "retainedFailures": [
+    "before.json",
+    "sandbox-denied-methods.txt",
+    "offline-install-failed.txt"
+  ]
+}

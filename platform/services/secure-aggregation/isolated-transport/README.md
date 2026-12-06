@@ -1,5 +1,9 @@
 # Isolated authenticated transport component — #79
 
+[Strict certificate correction and actual execution evidence](STRICT-TLS.md)
+records the grant-HTTPS failure, fixed CA/leaf constraints and unchanged profile
+boundaries. This public component does not execute the native Packet pilot.
+
 This independently executable component exchanges **public artifact bytes**
 between separate coordinator, participant and recipient processes over actual
 mutually authenticated TLS 1.3. It fills the transport-test gap without claiming
