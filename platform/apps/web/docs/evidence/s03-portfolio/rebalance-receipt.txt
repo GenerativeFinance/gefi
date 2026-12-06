@@ -1,0 +1,55 @@
+PF-01 · paper rebalance proposal
+Account
+PF-01 paper portfolio (fixture)
+Mode
+Paper · simulated. Live orders are unavailable: no broker or account is connected.
+Currency
+USD
+Price date
+Nov 30, 2026 close. Frozen fixture prices, not live quotes.
+1
+Proposal
+2
+Review
+3
+Simulated receipt
+Illustrative transaction-fee assumption (basis points)
+
+0 to 100 basis points, applied to each order’s notional. 10 bps = 0.10%.
+
+Cash to keep after the rebalance (USD)
+
+Insufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash.
+
+Price and holdings snapshot
+PF-01 · all six prices at Nov 30, 2026 close
+Demo condition · NVDA price unavailable
+Demo condition · NVDA price loading
+Demo condition · NVDA quote marked stale
+Demo condition · imported BTC position
+
+Every holding has a frozen fixture price.
+
+Preview whole-share rebalance
+Simulated order receipt SIM-PF01-4C8A0845
+
+SIMULATED · not a real order. No order was sent to any broker; no account, cash or position changed. Proposal PF01-4C8A0845, fee 10 bps, Nov 30, 2026 close fixture prices, USD.
+
+Simulated order outcomes, sells first; USD
+Holding	Side	Shares	Price	Notional	Fee	Outcome
+MSFT	Sell	2	430.10	860.20	0.86	Simulated fill
+NVDA	Sell	18	141.20	2,541.60	2.54	Simulated fill
+VTI	Buy	2	292.80	585.60	0.59	Simulated fill
+BND	Buy	136	73.10	9,941.60	9.94	Simulated fill
+GOOGL	Buy	1	176.50	176.50	0.18	Simulated fill
+Unchanged
+AAPL
+Total fees
+USD 14.11
+Ending cash
+USD 5,433.99
+Realized P&L
+Not calculated. Simulated fills change cash and positions; they are not investment profit or loss.
+Kept where
+On this page only. It is not stored, and leaving or refreshing the page discards it.
+Start another proposal

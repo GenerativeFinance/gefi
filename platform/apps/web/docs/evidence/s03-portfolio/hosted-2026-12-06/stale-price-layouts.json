@@ -1,0 +1,29 @@
+[
+  {
+    "width": 1440,
+    "actual": {
+      "focus": "pf-blocked",
+      "scrollWidth": 1440,
+      "width": 1440
+    },
+    "text": "PF-01 · paper rebalance proposal\nAccount\nPF-01 paper portfolio (fixture)\nMode\nPaper · simulated. Live orders are unavailable: no broker or account is connected.\nCurrency\nUSD\nPrice date\nNov 30, 2026 close fixture (demo condition). Frozen fixture prices, not live quotes.\n1\nProposal\n2\nReview\n3\nSimulated receipt\nIllustrative transaction-fee assumption (basis points)\n\n0 to 100 basis points, applied to each order’s notional. 10 bps = 0.10%.\n\nCash to keep after the rebalance (USD)\n\nInsufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash.\n\nPrice and holdings snapshot\nPF-01 · all six prices at Nov 30, 2026 close\nDemo condition · NVDA price unavailable\nDemo condition · NVDA price loading\nDemo condition · NVDA quote marked stale\nDemo condition · imported BTC position\n\nThe supplied example marks the NVDA quote stale and unusable. No maximum-age policy or live quote refresh is invented.\n\nPreview whole-share rebalance\nProposal blocked by NVDA\nNVDA: this labelled quote is marked stale, so its order and the whole proposal are withheld. No refresh service is connected; choose the frozen priced fixture to continue the example.\n\nYour fee and cash inputs are kept. Choose a snapshot where every holding is priced and supported to continue.\n\nHoldings in the selected snapshot; blocked rows are marked\nHolding\tShares\tPrice USD\tStatus\nVTI\t90\t292.80\tPriced\nMSFT\t40\t430.10\tPriced\nAAPL\t70\t231.40\tPriced\nNVDA\t95\t141.20\tBlocks: stale price\nBND\t160\t73.10\tPriced\nGOOGL\t60\t176.50\tPriced"
+  },
+  {
+    "width": 1024,
+    "actual": {
+      "focus": "pf-blocked",
+      "scrollWidth": 1129,
+      "width": 1024
+    },
+    "text": "PF-01 · paper rebalance proposal\nAccount\nPF-01 paper portfolio (fixture)\nMode\nPaper · simulated. Live orders are unavailable: no broker or account is connected.\nCurrency\nUSD\nPrice date\nNov 30, 2026 close fixture (demo condition). Frozen fixture prices, not live quotes.\n1\nProposal\n2\nReview\n3\nSimulated receipt\nIllustrative transaction-fee assumption (basis points)\n\n0 to 100 basis points, applied to each order’s notional. 10 bps = 0.10%.\n\nCash to keep after the rebalance (USD)\n\nInsufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash.\n\nPrice and holdings snapshot\nPF-01 · all six prices at Nov 30, 2026 close\nDemo condition · NVDA price unavailable\nDemo condition · NVDA price loading\nDemo condition · NVDA quote marked stale\nDemo condition · imported BTC position\n\nThe supplied example marks the NVDA quote stale and unusable. No maximum-age policy or live quote refresh is invented.\n\nPreview whole-share rebalance\nProposal blocked by NVDA\nNVDA: this labelled quote is marked stale, so its order and the whole proposal are withheld. No refresh service is connected; choose the frozen priced fixture to continue the example.\n\nYour fee and cash inputs are kept. Choose a snapshot where every holding is priced and supported to continue.\n\nHoldings in the selected snapshot; blocked rows are marked\nHolding\tShares\tPrice USD\tStatus\nVTI\t90\t292.80\tPriced\nMSFT\t40\t430.10\tPriced\nAAPL\t70\t231.40\tPriced\nNVDA\t95\t141.20\tBlocks: stale price\nBND\t160\t73.10\tPriced\nGOOGL\t60\t176.50\tPriced"
+  },
+  {
+    "width": 390,
+    "actual": {
+      "focus": "pf-blocked",
+      "scrollWidth": 692,
+      "width": 390
+    },
+    "text": "PF-01 · paper rebalance proposal\nAccount\nPF-01 paper portfolio (fixture)\nMode\nPaper · simulated. Live orders are unavailable: no broker or account is connected.\nCurrency\nUSD\nPrice date\nNov 30, 2026 close fixture (demo condition). Frozen fixture prices, not live quotes.\n1\nProposal\n2\nReview\n3\nSimulated receipt\nIllustrative transaction-fee assumption (basis points)\n\n0 to 100 basis points, applied to each order’s notional. 10 bps = 0.10%.\n\nCash to keep after the rebalance (USD)\n\nInsufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash.\n\nPrice and holdings snapshot\nPF-01 · all six prices at Nov 30, 2026 close\nDemo condition · NVDA price unavailable\nDemo condition · NVDA price loading\nDemo condition · NVDA quote marked stale\nDemo condition · imported BTC position\n\nThe supplied example marks the NVDA quote stale and unusable. No maximum-age policy or live quote refresh is invented.\n\nPreview whole-share rebalance\nProposal blocked by NVDA\nNVDA: this labelled quote is marked stale, so its order and the whole proposal are withheld. No refresh service is connected; choose the frozen priced fixture to continue the example.\n\nYour fee and cash inputs are kept. Choose a snapshot where every holding is priced and supported to continue.\n\nHoldings in the selected snapshot; blocked rows are marked\nHolding\tShares\tPrice USD\tStatus\nVTI\t90\t292.80\tPriced\nMSFT\t40\t430.10\tPriced\nAAPL\t70\t231.40\tPriced\nNVDA\t95\t141.20\tBlocks: stale price\nBND\t160\t73.10\tPriced\nGOOGL\t60\t176.50\tPriced"
+  }
+]
