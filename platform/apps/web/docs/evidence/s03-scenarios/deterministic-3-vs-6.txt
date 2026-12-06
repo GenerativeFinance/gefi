@@ -1,0 +1,574 @@
+http://127.0.0.1:3278/scenarios?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, Atlas Runway Plan"':
+    - /url: /models?project=PRJ-014
+    - generic: Northwind Analytics (demo) / Atlas Runway Plan
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Model builder
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+  - generic: Session-only demo · changes are not saved
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Atlas Runway Plan":
+        - /url: /collaboration
+      - text: /
+      - link "Models":
+        - /url: /models
+      - listitem: /Scenario Studio
+  - heading "Scenario Studio" [level=1]
+  - paragraph: Compare exact deterministic runs, prepare an unsubmitted conditional-generation request and inspect a recorded synthetic reference. Each retains its own inputs, method and source identity.
+  - paragraph:
+    - link "Compare recorded cash scenarios":
+      - /url: /scenarios/observed
+  - region "Connected financial demo":
+    - generic: Local financial demo · MDL-0007 v1.3 · ASM-0007 session revision 1 · LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f. Browser memory only; refresh resets local runs. Verification not integrated; no recorded human approval.
+    - link "Return to the runway guide":
+      - /url: /learn?guide=runway&from-run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&from-view=scenarios&from-compare=RUN-2291
+    - navigation "Financial journey":
+      - link "Assumptions & graph":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291
+      - link "Scenarios":
+        - /url: /scenarios?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291
+      - link "Evaluation":
+        - /url: /evaluation?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291
+      - link "Review packet":
+        - /url: /reviews?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291
+      - link "Governance":
+        - /url: /governance?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291
+      - link "Reports":
+        - /url: /reports?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291
+    - text: Selected immutable demo run
+    - combobox "Selected immutable demo run":
+      - option "RUN-2291 · Baseline · ASM-0007 v4"
+      - option "RUN-2292 · Downside (user-defined) · ASM-0007 v4 + A-03 override"
+      - option "DEMO-UPSIDE-08 · Upside (8% monthly growth) · ASM-0007 v4 + upside A-03 override"
+      - option "LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f · User-defined local calculation · ASM-0007 session revision 1" [selected]
+    - generic: Closing cash · Dec 2028 · USD
+    - generic: "-927,715"
+    - generic: LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f/D-05/24 · local calculation
+    - link "How closing cash is calculated for LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f":
+      - /url: /learn?guide=runway&from-run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&from-view=scenarios&from-compare=RUN-2291&metric=closing
+      - text: How is this calculated?
+    - generic: Runway · full non-negative months
+    - generic: "20"
+    - generic: 24+ means no shortfall within this horizon, not unlimited funding.
+    - link "How runway is calculated for LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f":
+      - /url: /learn?guide=runway&from-run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&from-view=scenarios&from-compare=RUN-2291&metric=runway
+      - text: How is this calculated?
+    - generic: C-01 reconciliation
+    - generic: Pass
+    - generic: Opening cash + sum of net cash flows = closing cash; tolerance USD 0.50. No forecast-quality or proof claim.
+    - link "How the C-01 reconciliation is checked for LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f":
+      - /url: /learn?guide=runway&from-run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&from-view=scenarios&from-compare=RUN-2291&metric=reconciliation
+      - text: How is this checked?
+    - heading "Calculated scenarios · same model v1.3" [level=2]
+    - text: Compare with
+    - combobox "Compare with":
+      - option "RUN-2291 · Baseline" [selected]
+      - option "RUN-2292 · Downside (user-defined)"
+      - option "DEMO-UPSIDE-08 · Upside (8% monthly growth)"
+      - option "LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f · User-defined local calculation"
+    - button "Swap base and comparison"
+    - heading "Outcome of each run · USD · Jan 2027–Dec 2028" [level=3]
+    - paragraph: "Cash first goes below zero in Sep 2028 under LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f (base) only; RUN-2291 stays at or above zero through Dec 2028. The only inputs that differ: A-03 Revenue growth."
+    - region "Outcome of each run · USD · Jan 2027–Dec 2028":
+      - table "Closing cash, runway and first month below zero for the compared runs":
+        - caption: Closing cash, runway and first month below zero for the compared runs
+        - rowgroup:
+          - row "Role Run Closing cash, Dec 2028 (USD) Runway (months) First month below zero":
+            - columnheader "Role"
+            - columnheader "Run"
+            - columnheader "Closing cash, Dec 2028 (USD)"
+            - columnheader "Runway (months)"
+            - columnheader "First month below zero"
+        - rowgroup:
+          - row "Base LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f · User-defined local calculation -927,715 20 Sep 2028":
+            - rowheader "Base"
+            - cell "LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f · User-defined local calculation":
+              - code: LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f
+              - text: · User-defined local calculation
+            - cell "-927,715"
+            - cell "20"
+            - cell "Sep 2028"
+          - row "Comparison RUN-2291 · Baseline 1,196,313 24+ None through Dec 2028":
+            - rowheader "Comparison"
+            - cell "RUN-2291 · Baseline":
+              - code: RUN-2291
+              - text: · Baseline
+            - cell "1,196,313"
+            - cell "24+"
+            - cell "None through Dec 2028"
+    - paragraph:
+      - text: "Base LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f closes Dec 2028 at USD -927,715; comparison RUN-2291 closes at USD 1,196,313. Signed difference (base minus comparison):"
+      - generic: USD -2,124,028
+      - text: . These are changed-assumption calculations, not generated forecasts. Model version and horizon match; assumption snapshots may differ.
+    - list "Assumptions that differ between the compared runs":
+      - listitem: "A-03 Revenue growth: 3% per month (LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f) vs 6% per month (RUN-2291)"
+    - region "24-month cash-flow comparison":
+      - table "Jan 2027–Dec 2028 · all amounts USD · end-of-month cash; inflow positive, outflow negative":
+        - caption: Jan 2027–Dec 2028 · all amounts USD · end-of-month cash; inflow positive, outflow negative
+        - rowgroup:
+          - row "Period Revenue · LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f Gross profit Opex Net cash flow Cash · LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f Cash · RUN-2291":
+            - columnheader "Period"
+            - columnheader "Revenue · LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f"
+            - columnheader "Gross profit"
+            - columnheader "Opex"
+            - columnheader "Net cash flow"
+            - columnheader "Cash · LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f"
+            - columnheader "Cash · RUN-2291"
+        - rowgroup:
+          - row "Jan 2027 180,000 129,600 400,000 -270,400 5,129,600 5,129,600":
+            - rowheader "Jan 2027"
+            - cell "180,000"
+            - cell "129,600"
+            - cell "400,000"
+            - cell "-270,400"
+            - cell "5,129,600"
+            - cell "5,129,600"
+          - row "Feb 2027 185,400 133,488 404,000 -270,512 4,859,088 4,862,976":
+            - rowheader "Feb 2027"
+            - cell "185,400"
+            - cell "133,488"
+            - cell "404,000"
+            - cell "-270,512"
+            - cell "4,859,088"
+            - cell "4,862,976"
+          - row "Mar 2027 190,962 137,493 408,040 -270,547 4,588,541 4,600,555":
+            - rowheader "Mar 2027"
+            - cell "190,962"
+            - cell "137,493"
+            - cell "408,040"
+            - cell "-270,547"
+            - cell "4,588,541"
+            - cell "4,600,555"
+          - row "Apr 2027 196,691 141,617 412,120 -270,503 4,318,038 4,342,790":
+            - rowheader "Apr 2027"
+            - cell "196,691"
+            - cell "141,617"
+            - cell "412,120"
+            - cell "-270,503"
+            - cell "4,318,038"
+            - cell "4,342,790"
+          - row "May 2027 202,592 145,866 416,242 -270,376 4,047,662 4,090,165":
+            - rowheader "May 2027"
+            - cell "202,592"
+            - cell "145,866"
+            - cell "416,242"
+            - cell "-270,376"
+            - cell "4,047,662"
+            - cell "4,090,165"
+          - row "Jun 2027 208,669 150,242 420,404 -270,162 3,777,500 3,843,195":
+            - rowheader "Jun 2027"
+            - cell "208,669"
+            - cell "150,242"
+            - cell "420,404"
+            - cell "-270,162"
+            - cell "3,777,500"
+            - cell "3,843,195"
+          - row "Jul 2027 214,929 154,749 424,608 -269,859 3,507,641 3,602,427":
+            - rowheader "Jul 2027"
+            - cell "214,929"
+            - cell "154,749"
+            - cell "424,608"
+            - cell "-269,859"
+            - cell "3,507,641"
+            - cell "3,602,427"
+          - row "Aug 2027 221,377 159,392 428,854 -269,462 3,238,179 3,368,444":
+            - rowheader "Aug 2027"
+            - cell "221,377"
+            - cell "159,392"
+            - cell "428,854"
+            - cell "-269,462"
+            - cell "3,238,179"
+            - cell "3,368,444"
+          - row "Sep 2027 228,019 164,173 433,143 -268,969 2,969,209 3,141,864":
+            - rowheader "Sep 2027"
+            - cell "228,019"
+            - cell "164,173"
+            - cell "433,143"
+            - cell "-268,969"
+            - cell "2,969,209"
+            - cell "3,141,864"
+          - row "Oct 2027 234,859 169,099 437,474 -268,376 2,700,834 2,923,346":
+            - rowheader "Oct 2027"
+            - cell "234,859"
+            - cell "169,099"
+            - cell "437,474"
+            - cell "-268,376"
+            - cell "2,700,834"
+            - cell "2,923,346"
+          - row "Nov 2027 241,905 174,172 441,849 -267,677 2,433,156 2,713,591":
+            - rowheader "Nov 2027"
+            - cell "241,905"
+            - cell "174,172"
+            - cell "441,849"
+            - cell "-267,677"
+            - cell "2,433,156"
+            - cell "2,713,591"
+          - row "Dec 2027 249,162 179,397 446,267 -266,871 2,166,286 2,513,343":
+            - rowheader "Dec 2027"
+            - cell "249,162"
+            - cell "179,397"
+            - cell "446,267"
+            - cell "-266,871"
+            - cell "2,166,286"
+            - cell "2,513,343"
+          - row "Jan 2028 256,637 184,779 450,730 -265,951 1,900,334 2,323,394":
+            - rowheader "Jan 2028"
+            - cell "256,637"
+            - cell "184,779"
+            - cell "450,730"
+            - cell "-265,951"
+            - cell "1,900,334"
+            - cell "2,323,394"
+          - row "Feb 2028 264,336 190,322 455,237 -264,915 1,635,419 2,144,584":
+            - rowheader "Feb 2028"
+            - cell "264,336"
+            - cell "190,322"
+            - cell "455,237"
+            - cell "-264,915"
+            - cell "1,635,419"
+            - cell "2,144,584"
+          - row "Mar 2028 272,266 196,032 459,790 -263,758 1,371,661 1,977,807":
+            - rowheader "Mar 2028"
+            - cell "272,266"
+            - cell "196,032"
+            - cell "459,790"
+            - cell "-263,758"
+            - cell "1,371,661"
+            - cell "1,977,807"
+          - row "Apr 2028 280,434 201,913 464,388 -262,475 1,109,186 1,824,014":
+            - rowheader "Apr 2028"
+            - cell "280,434"
+            - cell "201,913"
+            - cell "464,388"
+            - cell "-262,475"
+            - cell "1,109,186"
+            - cell "1,824,014"
+          - row "May 2028 288,847 207,970 469,031 -261,062 848,125 1,684,212":
+            - rowheader "May 2028"
+            - cell "288,847"
+            - cell "207,970"
+            - cell "469,031"
+            - cell "-261,062"
+            - cell "848,125"
+            - cell "1,684,212"
+          - row "Jun 2028 297,513 214,209 473,722 -259,513 588,612 1,559,474":
+            - rowheader "Jun 2028"
+            - cell "297,513"
+            - cell "214,209"
+            - cell "473,722"
+            - cell "-259,513"
+            - cell "588,612"
+            - cell "1,559,474"
+          - row "Jul 2028 306,438 220,635 478,459 -257,824 330,788 1,450,937":
+            - rowheader "Jul 2028"
+            - cell "306,438"
+            - cell "220,635"
+            - cell "478,459"
+            - cell "-257,824"
+            - cell "330,788"
+            - cell "1,450,937"
+          - row "Aug 2028 315,631 227,254 483,244 -255,989 74,799 1,359,811":
+            - rowheader "Aug 2028"
+            - cell "315,631"
+            - cell "227,254"
+            - cell "483,244"
+            - cell "-255,989"
+            - cell "74,799"
+            - cell "1,359,811"
+          - row "Sep 2028 325,100 234,072 488,076 -254,004 -179,205 1,287,380":
+            - rowheader "Sep 2028"
+            - cell "325,100"
+            - cell "234,072"
+            - cell "488,076"
+            - cell "-254,004"
+            - cell "-179,205"
+            - cell "1,287,380"
+          - row "Oct 2028 334,853 241,094 492,957 -251,863 -431,068 1,235,006":
+            - rowheader "Oct 2028"
+            - cell "334,853"
+            - cell "241,094"
+            - cell "492,957"
+            - cell "-251,863"
+            - cell "-431,068"
+            - cell "1,235,006"
+          - row "Nov 2028 344,899 248,327 497,886 -249,559 -680,627 1,204,139":
+            - rowheader "Nov 2028"
+            - cell "344,899"
+            - cell "248,327"
+            - cell "497,886"
+            - cell "-249,559"
+            - cell "-680,627"
+            - cell "1,204,139"
+          - row "Dec 2028 355,246 255,777 502,865 -247,088 -927,715 1,196,313":
+            - rowheader "Dec 2028"
+            - cell "355,246"
+            - cell "255,777"
+            - cell "502,865"
+            - cell "-247,088"
+            - cell "-927,715"
+            - cell "1,196,313"
+    - region "Source-bound explanation · deterministic template":
+      - heading "Source-bound explanation · deterministic template" [level=2]
+      - paragraph: "For LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f, A-03 is 3% per month. Closing cash in Dec 2028 is USD -927,715 [LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f/D-05/24]. Runway is 20 months [LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f/O-02]. First negative month: Sep 2028, USD -179,205 [LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f/D-05/21]."
+      - link "Inspect closing cash source":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291#period-24
+      - link "Inspect the frozen inputs":
+        - /url: /reviews?model=MDL-0007&source=demo&run=LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f&compare=RUN-2291#snapshot-inputs
+      - paragraph: "Inputs: ASM-0007 session revision 1. This text formats the selected run values; no LLM provider was invoked. A failed calculation cannot produce a new explanation. A fixture result is not evidence of future financial outcomes."
+  - region "Conditional generation · configuration request":
+    - heading "Conditional generation · configuration request" [level=2]
+    - paragraph: Review a monthly operating cash-flow request separately from the recorded synthetic output below. New generation is unavailable here. Keeping a draft reviews a request; it creates no job, output or model activation.
+    - generic: Task
+    - combobox "Task":
+      - option "Monthly operating cash flow · request draft" [selected]
+      - option "Synthetic ledger · unsupported task example"
+    - paragraph: Requested producer cashflow-generator-1.3.1; recorded reference uses 1.3.0. Registry activation and a complete request must be checked by an owner service.
+    - generic: Input data and compatibility
+    - combobox "Input data and compatibility":
+      - option "ENG-28 public synthetic study · summary only" [selected]
+      - option "Example · no eligible data"
+      - option "Example · incompatible currency/frequency"
+      - option "Example · no current data access"
+      - option "Example · stale source version"
+    - paragraph: USD, two minor digits, monthly history through June 2025; July 2025 origin. The displayed record omits its 78-month history. Full history, current permission and provenance are required before any new execution.
+    - generic: Horizon (monthly periods)
+    - textbox "Horizon (monthly periods)": "6"
+    - paragraph: "1–24 monthly periods. Registered display reference: July–December 2025, six periods."
+    - generic: Sample paths
+    - textbox "Sample paths": "3"
+    - paragraph: 1–5000 in the producer contract. The display reference has three paths; the registered study used 500. Those populations are separate.
+    - generic: Exact decimal seed
+    - textbox "Exact decimal seed": "447553635756223879"
+    - paragraph: 0–9223372036854775807. Kept as decimal text so large integer seeds are never rounded by JavaScript.
+    - generic: Illustrative condition preset
+    - combobox "Illustrative condition preset":
+      - option "Stress in every requested month" [selected]
+      - option "No stress in the requested months"
+    - paragraph: A user-defined stress flag, not a prediction of future events. Changing it does not modify the frozen reference.
+    - generic: Requested assurance
+    - combobox "Requested assurance":
+      - option "None · no complete-workload proof" [selected]
+      - option "Proof required · unsupported example"
+    - paragraph: The recorded generator output states unsupported_complete_workload and caller_declared_not_registry_verified. No privacy or hardware assurance is added.
+    - paragraph: "Fixed producer policy: receipts/payments are integer minor units; generated flows are non-negative; closing cash equals opening plus receipts minus payments. Equity and debt financing are excluded. At least 24 observed history months are requested here; an owner must validate consecutive history and the information cutoff. Runtime, cost and output permission have not been established for a new request."
+    - button "Review configuration request"
+    - button "Reset configuration editor"
+    - button "Run new generation · unavailable" [disabled]
+    - generic "Kept configuration requests · session only"
+    - generic "Execution and recovery states"
+    - region "Recorded synthetic reference · independent of the request draft":
+      - heading "Recorded synthetic reference · independent of the request draft" [level=2]
+      - paragraph: ENG-28 holdout example e089@2025-07, generator 1.3.0, three retained paths. This screen reads a recorded output; it does not generate new paths or evaluate a changed draft. The method is a recorded seasonal AR bootstrap fit on synthetic history, with the limitations shown below.
+      - region "Recorded model and baseline distributions · 500 paths each":
+        - heading "Recorded model and baseline distributions · 500 paths each" [level=3]
+        - paragraph: Same synthetic unit e089@2025-07, USD cumulative operating net, July–December 2025; generator cashflow-generator-1.3.0. These are registered study observations, separate from the three display paths below and from a new request. Both methods use the same history, opening cash and horizon; the seasonal-naive baseline ignores stress by design. Changing method and method-derived seed is not a causal test of one assumption.
+        - region "Recorded study quantile chart":
+          - img "Recorded 500-path model and baseline cumulative net p5 to p95, with p50 markers. Exact USD values are in the table.":
+            - generic: Seasonal AR model
+            - generic: Seasonal naive baseline
+            - generic: Cumulative net · USD · common axis, not closing cash
+        - region "Recorded model and baseline quantiles":
+          - table "e089@2025-07 · 500 paths per method · p5, p50 and p95 cumulative operating net in USD":
+            - caption: e089@2025-07 · 500 paths per method · p5, p50 and p95 cumulative operating net in USD
+            - rowgroup:
+              - row "Method p5 USD p50 USD p95 USD":
+                - columnheader "Method"
+                - columnheader "p5 USD"
+                - columnheader "p50 USD"
+                - columnheader "p95 USD"
+            - rowgroup:
+              - row "seasonal_ar_bootstrap −122,595.81 USD −96,099.93 USD −50,701.50 USD":
+                - rowheader "seasonal_ar_bootstrap"
+                - cell "−122,595.81 USD"
+                - cell "−96,099.93 USD"
+                - cell "−50,701.50 USD"
+              - row "seasonal_naive_bootstrap −99,503.69 USD −42,536.27 USD 80,363.10 USD":
+                - rowheader "seasonal_naive_bootstrap"
+                - cell "−99,503.69 USD"
+                - cell "−42,536.27 USD"
+                - cell "80,363.10 USD"
+        - paragraph: "Median difference, model minus baseline: −53,563.66 USD. Subtracted in integer minor units before display. Synthetic realised net: −101,610.03 USD. A single held-out unit does not establish population coverage or real-world forecast accuracy."
+        - generic "Registered comparison provenance"
+      - term: Currency / horizon
+      - definition: USD, two decimal minor units · 2025-07–2025-12 · monthly
+      - term: Opening cash
+      - definition: 235,932.16 USD
+      - term: Condition
+      - definition: Stress in all six recorded months
+      - term: Recorded static runway
+      - definition: unbounded under the last-observed-month burn definition; it is not the generated cash trajectory.
+      - term: Generated crossing count
+      - definition: 0 of 3 retained paths at or below zero. This is not a real-world risk estimate.
+      - figure "Path 1 solid purple · Path 2 dashed yellow · Path 3 dotted cyan. All three retained trajectories are shown, not a population fan or calibrated interval. Historical observations are not included in this artifact.":
+        - region "Recorded synthetic paths chart":
+          - img "Three recorded synthetic closing-cash paths, July through December 2025, USD. Exact values are in the path table.":
+            - generic: 0 USD
+            - generic: Closing cash · USD
+            - generic: July 2025
+            - generic: December 2025
+        - generic: Path 1 solid purple · Path 2 dashed yellow · Path 3 dotted cyan. All three retained trajectories are shown, not a population fan or calibrated interval. Historical observations are not included in this artifact.
+      - generic: Recorded cumulative net p5 · six months
+      - generic: −125,916.88 USD
+      - generic: Recorded cumulative net p50 · six months
+      - generic: −111,755.55 USD
+      - generic: Recorded cumulative net p95 · six months
+      - generic: −95,817.85 USD
+      - paragraph: These nearest-rank quantiles use three paths; p5 and p95 are their extreme order statistics. They are not 90% coverage of actual future cash. Cumulative operating net differs from closing cash and from static opening-cash/burn runway. No distribution is attached to the deterministic model above.
+      - paragraph: "Synthetic-process realised comparison: cumulative operating net −101,610.03 USD; zero-cash crossing no. This is a held-out synthetic truth, not real customer history or an observed future financial outcome."
+      - text: Recorded path to inspect
+      - combobox "Recorded path to inspect":
+        - option "Path 1 · retained synthetic output" [selected]
+        - option "Path 2 · retained synthetic output"
+        - option "Path 3 · retained synthetic output"
+      - region "Exact recorded scenario path":
+        - table "Path 1 · exact USD values. Closing cash = previous closing cash + receipts − payments.":
+          - caption: Path 1 · exact USD values. Closing cash = previous closing cash + receipts − payments.
+          - rowgroup:
+            - row "Month Receipts USD Payments USD Net USD Closing USD":
+              - columnheader "Month"
+              - columnheader "Receipts USD"
+              - columnheader "Payments USD"
+              - columnheader "Net USD"
+              - columnheader "Closing USD"
+          - rowgroup:
+            - row "2025-07 51,999.86 USD 66,057.82 USD −14,057.96 USD 221,874.20 USD":
+              - rowheader "2025-07"
+              - cell "51,999.86 USD"
+              - cell "66,057.82 USD"
+              - cell "−14,057.96 USD"
+              - cell "221,874.20 USD"
+            - row "2025-08 55,373.56 USD 85,502.15 USD −30,128.59 USD 191,745.61 USD":
+              - rowheader "2025-08"
+              - cell "55,373.56 USD"
+              - cell "85,502.15 USD"
+              - cell "−30,128.59 USD"
+              - cell "191,745.61 USD"
+            - row "2025-09 56,181.31 USD 69,223.14 USD −13,041.83 USD 178,703.78 USD":
+              - rowheader "2025-09"
+              - cell "56,181.31 USD"
+              - cell "69,223.14 USD"
+              - cell "−13,041.83 USD"
+              - cell "178,703.78 USD"
+            - row "2025-10 48,067.13 USD 64,179.05 USD −16,111.92 USD 162,591.86 USD":
+              - rowheader "2025-10"
+              - cell "48,067.13 USD"
+              - cell "64,179.05 USD"
+              - cell "−16,111.92 USD"
+              - cell "162,591.86 USD"
+            - row "2025-11 44,117.20 USD 62,438.62 USD −18,321.42 USD 144,270.44 USD":
+              - rowheader "2025-11"
+              - cell "44,117.20 USD"
+              - cell "62,438.62 USD"
+              - cell "−18,321.42 USD"
+              - cell "144,270.44 USD"
+            - row "2025-12 46,573.64 USD 66,667.47 USD −20,093.83 USD 124,176.61 USD":
+              - rowheader "2025-12"
+              - cell "46,573.64 USD"
+              - cell "66,667.47 USD"
+              - cell "−20,093.83 USD"
+              - cell "124,176.61 USD"
+      - generic "Source identities, limits and scope"
+      - link "Download recorded public reference":
+        - /url: /scenario-reference.json
+      - link "Read exact path table":
+        - /url: "#recorded-scenario-table"
+      - paragraph: Download contains the public synthetic input summary, three generated paths, synthetic-process comparison and provenance; no new draft result or private history. It retains the repository publication terms and issues no additional data-license grant. Actual private/new-generation export is unavailable.
+- alert: Scenario Studio — GeFi

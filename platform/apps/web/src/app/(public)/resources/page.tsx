@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVENTORY, countBy } from "@/lib/site/inventory";
+import { ResourcesSearch } from "@/components/m8/learning-library";
 
 const counts = countBy(INVENTORY);
 
@@ -21,6 +22,7 @@ export default function ResourcesPage() {
 </div>
 </div>
 </section>
+<ResourcesSearch />
 <section className="sec" style={{paddingTop: "8px"}} aria-label="Featured">
 <div className="wrap g2">
 <Link className="card link" href="/resources/methods/runway-calculation" style={{padding: "28px"}}><span className="eyebrow">Method · 6 min</span><h2 className="h3" style={{marginTop: "8px"}}>How the runway calculation works</h2><p className="mu" style={{marginTop: "8px"}}>Every formula, the checks run on each result and what isn’t modelled, using the Atlas sample.</p><p className="xs mu" style={{marginTop: "12px"}}>Applies to Cash-flow &amp; runway v1.3</p></Link>
@@ -36,7 +38,7 @@ export default function ResourcesPage() {
 <div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Research note</span><br /><span className="b">Working-capital forecasting: specification notes</span><br /><span className="sm mu">Draft method for a model that isn’t runnable yet. Until then, <Link href="/explore/models/working-capital-forecaster">read the working-capital research specification</Link>.</span></span><span className="xs mu">In preparation</span></div>
 <div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Update</span><br /><span className="b">What’s runnable today, and what isn’t</span><br /><span className="sm mu">Current inventory: {counts.run} runnable, {counts.sample} sample, {counts.spec} specifications. <Link href="/explore/models">See each model’s availability in the catalogue</Link>.</span></span><span className="xs mu">In preparation</span></div>
 </div>
-<p className="xs mu" style={{marginTop: "12px"}}>Filtering by type arrives with more articles. Old /blog, /research and /docs links will redirect here when the legacy site is retired.</p>
+<p className="xs mu" style={{marginTop: "12px"}}>Search the published references above. The in-preparation titles have no article or completion claim. Old /blog, /research and /docs links will redirect here when the legacy site is retired.</p>
 </div>
 </section>
 
