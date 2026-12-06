@@ -1,0 +1,306 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, SME Credit Pilot"':
+    - /url: /models?project=PRJ-011
+    - generic: Northwind Analytics (demo) / SME Credit Pilot
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Federation operator
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo metadata
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Research
+  - generic: Session-only demo · changes are not saved
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: SME Credit Pilot
+      - listitem: /Advanced operations
+      - listitem: /FED-03
+      - listitem: /FR-118
+  - heading "Federation readiness" [level=1]
+  - paragraph: See why the current metadata is blocked and who can resolve it. No live participant service is connected to this view.
+  - region "Why FR-118 cannot start":
+    - heading "Why FR-118 cannot start" [level=2]
+    - generic: Fixture readiness · nothing contacted
+    - list "Blocking reasons, most actionable first":
+      - 'heading "Insufficient quorum: 1 of 4 participants eligible, 3 required" [level=3]'
+      - paragraph: 2 more participants need to pass before any round can start.
+      - paragraph: "Next: Participant custodians listed below"
+      - 'heading "Missing authorization: 3 participants" [level=3]'
+      - paragraph: Fjord Savings Bank (DS-0108@5), Lakeside Co-op (DS-0111@2), Meridian Lending (DS-0115@1)
+      - paragraph: "Next: Each listed custodian"
+      - 'heading "Incompatible metadata: 1 participant" [level=3]'
+      - paragraph: "DS-0111@2: Currency mismatch: prototype classifier expects USD; no conversion was applied. Schema mismatch: loan_status_12m is missing."
+      - paragraph: "Next: Listed custodians: publish corrected versions; never overwrite the bound versions"
+      - heading "Start service not integrated" [level=3]
+      - paragraph: No start adapter is connected to this page. The canonical API has federation round endpoints, but these fixture IDs are not bound to an owned model, roster or policy hash. This is not an outage; a fixture toggle cannot submit or retry a real round.
+      - paragraph: "Next: Engineering (owner API federation rounds)"
+    - group "Dropout and recovery preview (fixture only)":
+      - generic: Dropout and recovery preview (fixture only)
+      - button "1 · Preview Harbor dropout"
+      - button "2 · Restore Harbor (fixture)" [disabled]
+      - checkbox "Require proof for classifier training"
+      - text: Require proof for classifier training
+      - status: 1 of 4 participants eligible on fixture metadata. Quorum is 3.
+      - paragraph: If a connected service later accepts a start after a dropout, this view must show whether the retry continues FR-118 or creates a new attempt, and bind any evidence to that attempt's identity. No attempt exists here.
+    - region "Participants for MDL-0012 v0.5 / C-12 under AGR-FED-03 v2 (fixture policy dated 2026-11-20)":
+      - table "Participants for MDL-0012 v0.5 / C-12 under AGR-FED-03 v2 (fixture policy dated 2026-11-20)":
+        - caption: Participants for MDL-0012 v0.5 / C-12 under AGR-FED-03 v2 (fixture policy dated 2026-11-20)
+        - rowgroup:
+          - row "Participant Exact dataset version Condition Failing checks Recovery · next owner":
+            - columnheader "Participant"
+            - columnheader "Exact dataset version"
+            - columnheader "Condition"
+            - columnheader "Failing checks"
+            - columnheader "Recovery · next owner"
+        - rowgroup:
+          - 'row "Harbor Credit Union (demo) DS-0102 v3 Metadata passes (fixture) None in fixture metadata No action: fixture metadata passes. Live readiness is still unobserved. Next: None"':
+            - rowheader "Harbor Credit Union (demo)"
+            - cell "DS-0102 v3":
+              - link "DS-0102 v3":
+                - /url: /data?dataset=DS-0102%403
+            - cell "Metadata passes (fixture)":
+              - generic: Metadata passes (fixture)
+            - cell "None in fixture metadata"
+            - 'cell "No action: fixture metadata passes. Live readiness is still unobserved. Next: None"':
+              - text: "No action: fixture metadata passes. Live readiness is still unobserved."
+              - generic: "Next: None"
+          - 'row "Fjord Savings Bank (demo) DS-0108 v5 Missing authorization Training purpose is not approved in this metadata. Connection is fixture stale; readiness is not established. Custodian approves the credit-research training purpose and records consent for this exact dataset version. Next: Fjord Savings Bank custodian"':
+            - rowheader "Fjord Savings Bank (demo)"
+            - cell "DS-0108 v5":
+              - link "DS-0108 v5":
+                - /url: /data?dataset=DS-0108%405
+            - cell "Missing authorization":
+              - generic: Missing authorization
+            - cell "Training purpose is not approved in this metadata. Connection is fixture stale; readiness is not established.":
+              - list:
+                - listitem: Training purpose is not approved in this metadata.
+                - listitem: Connection is fixture stale; readiness is not established.
+            - 'cell "Custodian approves the credit-research training purpose and records consent for this exact dataset version. Next: Fjord Savings Bank custodian"':
+              - text: Custodian approves the credit-research training purpose and records consent for this exact dataset version.
+              - generic: "Next: Fjord Savings Bank custodian"
+          - 'row "Lakeside Co-op (demo) DS-0111 v2 Missing authorization Currency mismatch: prototype classifier expects USD; no conversion was applied. Schema mismatch: loan_status_12m is missing. Training purpose is not approved in this metadata. Custodian approves the credit-research training purpose and records consent for this exact dataset version. Next: Lakeside Co-op custodian"':
+            - rowheader "Lakeside Co-op (demo)"
+            - cell "DS-0111 v2":
+              - link "DS-0111 v2":
+                - /url: /data?dataset=DS-0111%402
+            - cell "Missing authorization":
+              - generic: Missing authorization
+            - 'cell "Currency mismatch: prototype classifier expects USD; no conversion was applied. Schema mismatch: loan_status_12m is missing. Training purpose is not approved in this metadata."':
+              - list:
+                - listitem: "Currency mismatch: prototype classifier expects USD; no conversion was applied."
+                - listitem: "Schema mismatch: loan_status_12m is missing."
+                - listitem: Training purpose is not approved in this metadata.
+            - 'cell "Custodian approves the credit-research training purpose and records consent for this exact dataset version. Next: Lakeside Co-op custodian"':
+              - text: Custodian approves the credit-research training purpose and records consent for this exact dataset version.
+              - generic: "Next: Lakeside Co-op custodian"
+          - 'row "Meridian Lending (demo) DS-0115 v1 Missing authorization Training purpose is not approved in this metadata. Consent or rights review is missing; a metadata draft grants no access. Connection is fixture offline; readiness is not established. Custodian approves the credit-research training purpose and records consent for this exact dataset version. Next: Meridian Lending custodian"':
+            - rowheader "Meridian Lending (demo)"
+            - cell "DS-0115 v1":
+              - link "DS-0115 v1":
+                - /url: /data?dataset=DS-0115%401
+            - cell "Missing authorization":
+              - generic: Missing authorization
+            - cell "Training purpose is not approved in this metadata. Consent or rights review is missing; a metadata draft grants no access. Connection is fixture offline; readiness is not established.":
+              - list:
+                - listitem: Training purpose is not approved in this metadata.
+                - listitem: Consent or rights review is missing; a metadata draft grants no access.
+                - listitem: Connection is fixture offline; readiness is not established.
+            - 'cell "Custodian approves the credit-research training purpose and records consent for this exact dataset version. Next: Meridian Lending custodian"':
+              - text: Custodian approves the credit-research training purpose and records consent for this exact dataset version.
+              - generic: "Next: Meridian Lending custodian"
+    - generic "What AGR-FED-03 v2 lets participants share"
+    - navigation "Return to the originating work":
+      - link "Back to MDL-0012 v0.5 in the model registry":
+        - /url: /models?source=demo
+      - link "Back to dataset DS-0102 v3":
+        - /url: /data?dataset=DS-0102%403
+  - region "Explore a simulated federation run":
+    - heading "Explore a simulated federation run" [level=2]
+    - generic: Interactive teaching example
+    - paragraph: Review a metadata-complete setup, then inspect a dropout and recovery. This separate story uses SIM identities. It does not approve the blocked DS versions above, contact institutions or send a start request. Human collaborators are not federation participants.
+    - group "Setup example · FED-03 / MDL-0012 v0.5 / C-12":
+      - generic: Setup example · FED-03 / MDL-0012 v0.5 / C-12
+      - term: Purpose · owner
+      - definition: Credit-research classifier training · Kenji Mori (fictional operator)
+      - term: Data · policy
+      - definition: Four illustrative USD schemas with loan_status_12m, training permission and fresh connectivity assumed. SIM-AGR-FED-03 v2, dated 2026-11-20. No signed agreement.
+      - term: Configuration
+      - definition: 10 planned rounds. Local step count, resource consumption and monetary cost are unknown. Participant supplies local computation; coordinator aggregation cost has no payer contract.
+      - term: Privacy
+      - definition: Raw ledgers stay participant-local by design intent. No differential privacy, secure aggregation, hardware isolation or workload proof is enforced by this example.
+      - text: Example quorum
+      - combobox "Example quorum":
+        - option "3 of 4 participants" [selected]
+        - option "4 of 4 participants"
+      - text: Example aggregation
+      - combobox "Example aggregation":
+        - option "FedAvg illustration" [selected]
+        - option "Secure aggregation · unsupported"
+      - checkbox "Require classifier-training proof"
+      - text: Require classifier-training proof
+      - button "Review simulated setup"
+    - status: All 4 of 4 hypothetical metadata records pass; quorum 3 met. Live execution still unavailable. The canonical API has round endpoints, but this example is not bound to its owned model hash, approved roster, policy hash or attempt. Verification not integrated.
+    - text: Run-state example
+    - combobox "Run-state example":
+      - option "Training in progress"
+      - option "Participant dropout" [selected]
+      - option "Quorum failure"
+      - option "Stalled round"
+      - option "Partial aggregate"
+      - option "Aggregation failed"
+      - option "Verification failed (illustration only)"
+      - option "Completed simulation"
+      - option "Canceled simulation"
+      - option "Service outage example"
+      - option "Stale status example"
+    - paragraph: Each selection is an independent fixed story, not a live status change. No automatic progress, timing estimate or financial metric is generated.
+    - region "Same-attempt continuation preview":
+      - heading "Same-attempt continuation preview" [active] [level=3]
+      - term: Attempt identity
+      - definition: SIM-FED-03-DROPOUT
+      - term: Binding
+      - definition: MDL-0012 v0.5 · C-12 · SIM-AGR-FED-03 v2 · quorum 3 · 10 rounds
+      - term: Progress
+      - definition: 7 / 10 last-known story rounds aggregated. This is not a percentage of training, verification or evaluation.
+      - term: Current readiness
+      - definition: 3 of 4 available in the story
+      - term: Time · resource use · losses
+      - definition: Unknown · no participant measurements
+      - term: Resulting model version
+      - definition: Not created; example completion cannot publish a registry artifact
+      - region "Simulation stages and participant contributions":
+        - table "Stage status for SIM-FED-03-DROPOUT; no private records or per-row metrics":
+          - caption: Stage status for SIM-FED-03-DROPOUT; no private records or per-row metrics
+          - rowgroup:
+            - row "Stage Separate status":
+              - columnheader "Stage"
+              - columnheader "Separate status"
+          - rowgroup:
+            - 'row "Local training Round 8: 4 contributions pending"':
+              - rowheader "Local training"
+              - 'cell "Round 8: 4 contributions pending"'
+            - row "Aggregation Waiting for round 8 contributions":
+              - rowheader "Aggregation"
+              - cell "Waiting for round 8 contributions"
+            - row "Verification Not integrated for this classifier workload":
+              - rowheader "Verification"
+              - cell "Not integrated for this classifier workload"
+            - row "Evaluation Not run":
+              - rowheader "Evaluation"
+              - cell "Not run"
+      - generic "Contributions and policy coverage for this story"
+      - status: 7 of 10 planned rounds aggregated in this fixed story. Pending contribution counts and losses are unknown, not zero.
+      - paragraph: "Next: Inspect the dropout or failure examples. There is no timer or background execution."
+      - paragraph: SIM-FED-03-DROPOUT keeps the same attempt identity. Its previous snapshot is retained; the displayed change is simulated.
+      - button "Return to source story"
+    - generic "Retained source snapshots · 1"
+    - navigation "Simulation related records":
+      - link "Inspect the model registry":
+        - /url: /models?source=demo
+      - link "Open separately scoped evaluations":
+        - /url: /evaluation
+      - link "Inspect evidence scope":
+        - /url: /evidence
+    - paragraph: These destinations do not contain a model, evaluation or evidence record for a SIM attempt. A fixed public proof example cannot validate this story.
+  - generic "Inspect the selected dataset version and its separate preflight"
+  - option "DS-0102 v1 · SME repayment ledger · superseded"
+  - option "DS-0102 v2 · SME repayment ledger · superseded"
+  - option "DS-0102 v3 · SME repayment ledger" [selected]
+  - option "DS-0108 v5 · Fjord SME loan book"
+  - option "DS-0111 v1 · Lakeside co-op loans · superseded"
+  - option "DS-0111 v2 · Lakeside co-op loans"
+  - option "DS-0120 v2 · Northwind receivables ledger"
+  - option "DS-0115 v1 · Meridian SME ledger"
+- alert
