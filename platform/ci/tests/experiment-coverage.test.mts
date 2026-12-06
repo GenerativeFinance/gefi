@@ -170,3 +170,31 @@ test("rejects a replay whose classification its own receipt does not support", a
   }
   assert.equal(experimentCoverage(input).totals.sharedComponents, 0);
 });
+
+test("lists declared versions beside the admitted result, and only the admitted version cites it", async () => {
+  const input = await fixture();
+  const base = { sha256: "a".repeat(64), modelDefinitionId: runway.id, experimentId: "GF-M38", kind: "model-version-declaration" as const,
+    producer: { module: "gefi_quant.runway", path: PRODUCER.path, pin: "pinned" as const }, admittedModelVersionId: "runway-1_0_0",
+    revision: null, verifiedFiles: 3, closure: { complete: false, missing: ["services/quant-engine/gefi_quant/__init__.py"], extra: [] } };
+  const declarations = [
+    { ...base, file: "runway-1.0.0.json", version: "runway-1.0.0", modelVersionId: "runway-1_0_0", relation: "admitted_version" as const },
+    { ...base, file: "runway-1.1.0.json", version: "runway-1.1.0", modelVersionId: "runway-1_1_0", relation: "revision_of_admitted" as const,
+      revision: { historicalVersion: "runway-1.0.0", revisedExperimentStatus: "not_run" }, closure: { complete: true, missing: [], extra: [] } },
+  ];
+  const coverage = experimentCoverage({ ...input, declarations });
+  const model = coverage.models.find(m => m.experimentId === "GF-M38")!;
+  assert.deepEqual(model.declaredVersions.map(d => [d.modelVersionId, d.relation, d.citesAdmittedResult, d.importClosure, d.missingImports.length]),
+    [["runway-1_0_0", "admitted_version", true, "incomplete", 1], ["runway-1_1_0", "revision_of_admitted", false, "complete", 0]]);
+  // Declaring a version never makes it admitted or available.
+  assert.deepEqual(model.admittedVersion, { status: "not_admitted", reason: "requires_registry_model_version_activation" });
+  assert.deepEqual([coverage.totals.declaredVersions, coverage.totals.declaredCitingAdmittedResult], [2, 1]);
+  // A declaration must point at this model's experiment and the version this run admitted for it.
+  assert.throws(() => experimentCoverage({ ...input, declarations: [{ ...declarations[0], admittedModelVersionId: "runway-0_9_0" }] }),
+    /coverage_declaration_mismatch:runway-1\.0\.0\.json/);
+  assert.throws(() => experimentCoverage({ ...input, declarations: [{ ...declarations[0], experimentId: "GF-M21" }] }),
+    /coverage_declaration_mismatch/);
+  assert.throws(() => experimentCoverage({ ...input, declarations: [{ ...declarations[0], modelDefinitionId: "model-unknown" }] }),
+    /coverage_declaration_unknown_model/);
+  // Without a check in this run, the view shows no declared versions rather than guessing.
+  assert.equal(experimentCoverage(input).totals.declaredVersions, 0);
+});
