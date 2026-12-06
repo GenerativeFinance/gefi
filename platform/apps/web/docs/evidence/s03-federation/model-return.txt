@@ -1,0 +1,97 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Models":
+        - /url: /models
+      - listitem: /Registry
+  - heading "Model registry" [level=1]
+  - navigation "Registry source":
+    - link "Repository catalogue":
+      - /url: /models
+    - link "Demo workspace":
+      - /url: /models?source=demo
+    - link "Tenant workspace":
+      - /url: /models?source=persisted
+  - region "Model registry records":
+    - text: Search models
+    - searchbox "Search models": MDL-0012
+    - button "Clear model search"
+    - text: Model class
+    - combobox "Model class":
+      - option "All classes" [selected]
+      - option "deterministic"
+      - option "predictive"
+      - option "generative"
+      - option "grounded narrative"
+    - text: Project
+    - combobox "Project":
+      - option "All demo projects" [selected]
+      - option "PRJ-014"
+      - option "PRJ-011"
+      - option "PRJ-016"
+    - text: Sort
+    - combobox "Sort":
+      - option "Model ID" [selected]
+      - option "Name"
+    - button "Apply filters"
+    - link "Reset filters":
+      - /url: /models?source=demo
+    - paragraph: "Applied search: MDL-0012. Choose Apply filters to commit typed changes; clearing applies immediately."
+    - status: 1 of 6 demo models · across the selected project scope
+    - region "Model records; scroll horizontally for all columns":
+      - table "Typed demo registry · lifecycle, review and execution remain separate":
+        - caption: Typed demo registry · lifecycle, review and execution remain separate
+        - rowgroup:
+          - row "Model / owner Project / class Version Lifecycle Review Execution capability Next action":
+            - columnheader "Model / owner"
+            - columnheader "Project / class"
+            - columnheader "Version"
+            - columnheader "Lifecycle"
+            - columnheader "Review"
+            - columnheader "Execution capability"
+            - columnheader "Next action"
+        - rowgroup:
+          - row "SME 12-month default classifier MDL-0012 · Kenji Mori PRJ-011 predictive v0.5 deployed · fixture approved with conditions · fixture Evaluation fixture EVAL-0440; training/deployment not connected Open model":
+            - rowheader "SME 12-month default classifier MDL-0012 · Kenji Mori":
+              - text: SME 12-month default classifier
+              - generic: MDL-0012 · Kenji Mori
+            - cell "PRJ-011 predictive":
+              - text: PRJ-011
+              - generic: predictive
+            - cell "v0.5"
+            - cell "deployed · fixture"
+            - cell "approved with conditions · fixture"
+            - cell "Evaluation fixture EVAL-0440; training/deployment not connected"
+            - cell "Open model":
+              - link "Open model":
+                - /url: /models/builder?model=MDL-0012&source=demo
+- alert: Model registry — GeFi
