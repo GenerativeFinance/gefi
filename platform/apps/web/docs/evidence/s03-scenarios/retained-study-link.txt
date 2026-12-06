@@ -1,0 +1,61 @@
+http://127.0.0.1:3278/evaluation/evidence#eng28-heading
+ENG-28 cash-flow generator · cashflow-generator-1.3.0 · final attempt 1
+
+passed On the 6-month cumulative net operating cash flow, the generator's scaled CRPS is −0.195 months of receipts relative to the baseline (95% entity-cluster interval −0.220 to −0.172, 153 entities). Negative favours the generator.
+
+Limitation: Results describe this synthetic population and this generator configuration only. No real-world forecasting, benefit or profitability claim. Explicit synthetic generating process only; no customer, market or personal data.
+
+Population
+976 scored units from 153 entities at 7 origins (2025-01 to 2026-07). Entity and time holdout: entities e080-e239 never appear in development, and every final label is after 2024-12.
+Baseline
+seasonal_naive_bootstrap: seasonal naive with one bootstrapped year-over-year log change per path. Same history, opening cash and horizon; it ignores the scenario condition by design.
+Metric unit
+months of receipts: Model CRPS minus baseline CRPS for the 6-month cumulative net operating cash flow, scaled by each entity's mean monthly receipts. Negative favours the generator.
+Interval
+95% entity-cluster percentile bootstrap, 2000 replications, seed 8704. Model CRPS 0.212, baseline 0.408 months of receipts.
+Excluded
+89 ineligible_history, 55 label_missing. A unit is scored only if all 6 horizon months are reported; others are excluded as label_missing and listed.
+Registered
+eng28-cashflow-generator v1 · 2026-12-04 · protocol commit 5d0a743 · clean tree yes
+Registered criteria, final attempt
+Criterion	Rule	Recorded	Status
+primary-scaled-crps	95% interval upper bound < 0	−0.195 months of receipts (n=976)	passed
+accounting-identity	= 0 path-months	0 path-months (n=5856000)	passed
+nonnegative-flows	= 0 path-months	0 path-months (n=5856000)	passed
+reexecution	= 0 generator outputs	0 generator outputs (n=1952)	passed
+information-cutoff	= 0 units plus canary	0 units plus canary (n=977)	passed
+completeness	= 0 eligible labelled units	0 eligible labelled units (n=976)	passed
+coverage-90	within [0.86, 0.94] fraction of units	0.868 fraction of units (n=976)	passed
+coverage-50	within [0.44, 0.56] fraction of units	0.454 fraction of units (n=976)	passed
+lower-tail-05	within [0.02, 0.08] fraction of units	0.052 fraction of units (n=976)	passed
+stress-sensitivity	= 0 units	0 units (n=976)	passed
+wall-time	≤ 900 seconds	106.843 seconds	passed
+memory	≤ 1073741824 bytes	70631424 bytes	passed
+Unavailable values and their recorded reasons
+static runway (and its zero-cash rule Brier score) · 7 of 976 units; the rule is scored on 969. Recorded reason last_month_unreported: the protocol defines static runway as missing when the last month is unreported.
+
+Zero-cash crossings: 11 observed; Brier score model 0.00014, baseline 0.00220 (squared probability). Baseline 90% coverage 94.8%. Secondary comparison (moving block, block 7) passed: bootstrap interval of loss difference below zero
+
+Earlier attempts
+
+Retained development attempts before registration; the holdout was not read.
+
+Attempt 1 · cashflow-generator-1.0.0 incomplete
+Failed criteria: completeness failed, coverage-50 failed, coverage-90 failed, lower-tail-05 failed, stress-sensitivity failed · scaled CRPS −0.163 (−0.188 to −0.138), n=415 · 90% coverage 72.5%
+Recorded finding: false singular_design on unscaled minor-unit columns; AR estimate collapsed by lump receipts; coverage 0.73/0.35. Unavailable: crps-difference-by-regime · stress (0 stress units were scored); generator output (4 eligible units (e021@2023-07, e021@2023-10, e021@2024-01, e021@2024-04)); static runway (and its zero-cash rule Brier score) (5 of 415 units; the rule is scored on 410).
+Attempt 2 · cashflow-generator-1.1.0 failed
+Failed criteria: coverage-50 failed, coverage-90 failed · scaled CRPS −0.178 (−0.202 to −0.154), n=419 · 90% coverage 81.4%
+Recorded finding: scaled, outlier-robust fit; coverage 0.81/0.40 still narrow. Unavailable: crps-difference-by-regime · stress (0 stress units were scored); static runway (and its zero-cash rule Brier score) (5 of 419 units; the rule is scored on 414).
+Attempt 3 · cashflow-generator-1.2.0 failed
+Failed criteria: coverage-50 failed, coverage-90 failed, lower-tail-05 failed · scaled CRPS −0.174 (−0.199 to −0.150), n=419 · 90% coverage 74.7%
+Recorded finding: moving-block innovations narrowed intervals further (0.75/0.39); withdrawn. Unavailable: crps-difference-by-regime · stress (0 stress units were scored); static runway (and its zero-cash rule Brier score) (5 of 419 units; the rule is scored on 414).
+Attempt 4 · cashflow-generator-1.3.0 passed
+Failed criteria: none · scaled CRPS −0.182 (−0.206 to −0.158), n=419 · 90% coverage 86.2%
+Recorded finding: coefficient uncertainty propagated; all criteria pass, 90% coverage 0.862 near its bound; no stress horizon in development. Unavailable: crps-difference-by-regime · stress (0 stress units were scored); static runway (and its zero-cash rule Brier score) (5 of 419 units; the rule is scored on 414).
+The 144 excluded units and their recorded reasons
+evaluation/protocols/eng28-cashflow-generator-v1.json · SHA-256 59626a646c77…
+evaluation/results/eng28/final-attempt-1.json · SHA-256 9f85bf59fa73…
+evaluation/results/eng28/development-attempt-1.json · SHA-256 0f07581870a8…
+evaluation/results/eng28/development-attempt-2.json · SHA-256 d44a782a65ff…
+evaluation/results/eng28/development-attempt-3.json · SHA-256 5db2c5e55add…
+evaluation/results/eng28/development-attempt-4.json · SHA-256 cb35d64496c1…
