@@ -1,0 +1,55 @@
+{
+  "source": "U.S. Department of Agriculture, Federal Grain Inspection Service",
+  "use": "attributed port-region inspection-volume reference",
+  "unit": "thousand metric tonnes as printed",
+  "historicalComparison": {
+    "weekEnding": "2024-03-21",
+    "scope": "retrospective comparison of two dated editions",
+    "editions": [
+      {
+        "editionDate": "2024-03-28",
+        "availableAt": null,
+        "pdfModifiedAt": "2024-04-15T13:49:03Z",
+        "serverLastModified": "2025-09-15T04:44:26Z",
+        "sha256": "8dca1cf4e7cbc9a923915036b40ebd5ebe46e629bbec2bd4a6e2a20549a3640e",
+        "table": 16,
+        "page": 23,
+        "column": "currentWeek",
+        "url": "https://www.ams.usda.gov/sites/default/files/media/GTR03282024.pdf"
+      },
+      {
+        "editionDate": "2024-04-04",
+        "availableAt": null,
+        "pdfModifiedAt": "2024-04-15T15:22:13Z",
+        "serverLastModified": "2025-09-15T04:45:09Z",
+        "sha256": "80fa7d33f64a377e410cb49967eb808750e6604b568fc305a195a9c970f53c87",
+        "table": 16,
+        "page": 23,
+        "column": "previousWeek",
+        "url": "https://www.ams.usda.gov/sites/default/files/media/GTR04042024.pdf"
+      }
+    ],
+    "observations": [
+      { "portRegion": "Pacific Northwest", "commodity": "Wheat", "earlierEdition": 181, "laterEdition": 182 },
+      { "portRegion": "Mississippi Gulf", "commodity": "Corn", "earlierEdition": 502, "laterEdition": 507 },
+      { "portRegion": "Mississippi Gulf", "commodity": "Wheat", "earlierEdition": 73, "laterEdition": 190 }
+    ]
+  },
+  "prospectiveCapture": {
+    "editionDate": "2026-12-03",
+    "weekEnding": "2026-11-26",
+    "availableAt": "2026-12-06T10:27:15Z",
+    "availabilityBasis": "successful byte capture and digest",
+    "serverLastModified": "2026-12-03T16:46:21Z",
+    "sha256": "a67259ec79ccb41e8c0ff8def2760ced6699ca272cf81f77f4a0ac8a7cc6d61c",
+    "table": 18,
+    "page": 25,
+    "url": "https://www.ams.usda.gov/sites/default/files/media/GTR12032026.pdf",
+    "observations": [
+      { "portRegion": "Pacific Northwest", "commodity": "Wheat", "currentWeek": 46 },
+      { "portRegion": "Mississippi Gulf", "commodity": "Soybeans", "currentWeek": 778 }
+    ]
+  },
+  "dischargeVoyageEligibility": "unavailable",
+  "priceImpactEligibility": "unavailable"
+}
