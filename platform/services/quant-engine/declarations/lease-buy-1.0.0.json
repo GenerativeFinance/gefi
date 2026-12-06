@@ -1,0 +1,416 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-lease-vs-buy-analyzer",
+  "experimentId": "GF-M47",
+  "issue": 159,
+  "producer": {
+    "version": "lease-buy-1.0.0",
+    "modelVersionId": "lease-buy-1_0_0",
+    "module": "gefi_quant.lease_buy",
+    "entry": "gefi_quant.lease_buy.lease_vs_buy",
+    "path": "services/quant-engine/gefi_quant/lease_buy.py",
+    "sha256": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "profile": "lease-buy-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M47.json",
+        "sha256": "290465be2bf3006c880bb0e0efb3746170aa7e60f5af54fccbea0f002549197a"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-inputs.json",
+        "sha256": "a7e96916739e54250b6646bb81ea5756cec8bd6ce42960ecb8423acf2dbb4ad0"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json",
+        "sha256": "6efa5ad8a56843f370e3abbd46cdb36057eece650bc679be7cf8b6f3e53bed49"
+      },
+      "execution": "Retained registered experiment result is separate from the per-call experimentStatus:not_run."
+    }
+  },
+  "capability": "deterministic",
+  "units": "One currency, 0\u20136 minor digits; canonical integer-string amounts. Exact rational present costs and residual values use arbitrary-size integer numerator/positive denominator strings.",
+  "horizon": "1\u2013120 equally spaced periods of 1\u2013366 actual days from valuationDate, with upfront cash at period0. Discount rate is ppm per explicit period, not an inferred annual rate.",
+  "rounding": "Exact rational discounting of each cost by (1+ratePpm/1000000)^period. Final displayed present costs round once, half-even, to minor units. Ranking uses the exact difference, not rounded costs.",
+  "missingValues": "All terms are explicit. No tax, accounting or financing defaults. Accounting is unavailable, tax explicitly excluded, and flexibility unpriced. Invalid dates/policies/terms raise NumericalError.",
+  "permittedUse": [
+    "Compare unlevered pre-tax economic costs over an equivalent caller-supplied service horizon."
+  ],
+  "limitations": [
+    "Financing schedules, jurisdiction-specific tax, reviewed dated accounting packs, utilisation forecasts and priced renewal/flexibility options are outside this kernel. They remain original model acceptance gaps.",
+    "Producer additionally enforces signed64-bit money, date grid, refund<=deposit, actual-horizon termination index and no lease payments after termination. Explicit replacement costs preserve the service horizon.",
+    "Current project grants, activation, external data rights and shared result admission belong to the execution service. These declarations enable no catalogue availability or complete-workload proof."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code,field), mapped by the authorized execution layer to the shared failure envelope.",
+    "modelCodes": [
+      "DATE_RANGE",
+      "LEASE_DEPOSIT_OR_TERMINATION_TERMS",
+      "LEASE_PAYMENTS_AFTER_TERMINATION",
+      "PERIOD_LIMIT",
+      "REGULAR_DATE_GRID_REQUIRED",
+      "REPLACEMENT_REQUIRES_TERMINATION",
+      "SENSITIVITY_LIMIT",
+      "UNSUPPORTED_LEASE_TAX_FINANCING_POLICY"
+    ],
+    "sharedCodes": [
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "AMOUNT_RANGE",
+      "NEGATIVE_DOMAIN",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "INVALID_CURRENCY"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "minor": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "ratio": {
+        "type": "object",
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "type": "object",
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "valuationDate": {
+        "$ref": "#/$defs/date"
+      },
+      "periodDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 366
+      },
+      "discountRatePpmPerPeriod": {
+        "type": "integer",
+        "minimum": -999999,
+        "maximum": 10000000
+      },
+      "economicPolicy": {
+        "const": "unlevered_pre_tax_no_accounting_policy"
+      },
+      "servicePolicy": {
+        "const": "equivalent_service_horizon_explicit_replacements"
+      },
+      "purchaseCostMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "purchaseResidualMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "leaseUpfrontMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "leaseDepositMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "leaseDepositRefundMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "terminationPeriodIndex": {
+        "oneOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "terminationFeeMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "periods": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "$ref": "#/$defs/date"
+            },
+            "leasePaymentMinor": {
+              "$ref": "#/$defs/nonnegative"
+            },
+            "leaseMaintenanceMinor": {
+              "$ref": "#/$defs/nonnegative"
+            },
+            "replacementServiceMinor": {
+              "$ref": "#/$defs/nonnegative"
+            },
+            "buyMaintenanceMinor": {
+              "$ref": "#/$defs/nonnegative"
+            }
+          },
+          "required": [
+            "date",
+            "leasePaymentMinor",
+            "leaseMaintenanceMinor",
+            "replacementServiceMinor",
+            "buyMaintenanceMinor"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 120
+      },
+      "residualScenariosMinor": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/nonnegative"
+        },
+        "minItems": 0,
+        "maxItems": 30
+      }
+    },
+    "required": [
+      "currency",
+      "minorDigits",
+      "valuationDate",
+      "periodDays",
+      "discountRatePpmPerPeriod",
+      "economicPolicy",
+      "servicePolicy",
+      "purchaseCostMinor",
+      "purchaseResidualMinor",
+      "leaseUpfrontMinor",
+      "leaseDepositMinor",
+      "leaseDepositRefundMinor",
+      "terminationPeriodIndex",
+      "terminationFeeMinor",
+      "periods",
+      "residualScenariosMinor"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "minor": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "ratio": {
+        "type": "object",
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "type": "object",
+    "properties": {
+      "model": {
+        "const": "GF-M47"
+      },
+      "modelVersion": {
+        "const": "lease-buy-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "rateUnit": {
+        "const": "ratio_per_explicit_period"
+      },
+      "cashFlows": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "$ref": "#/$defs/date"
+            },
+            "leaseCostMinor": {
+              "$ref": "#/$defs/minor"
+            },
+            "buyCostMinor": {
+              "$ref": "#/$defs/minor"
+            }
+          },
+          "required": [
+            "date",
+            "leaseCostMinor",
+            "buyCostMinor"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 2,
+        "maxItems": 121
+      },
+      "leasePresentCostExactMinor": {
+        "$ref": "#/$defs/ratio"
+      },
+      "buyPresentCostExactMinor": {
+        "$ref": "#/$defs/ratio"
+      },
+      "leasePresentCostMinor": {
+        "$ref": "#/$defs/minor"
+      },
+      "buyPresentCostMinor": {
+        "$ref": "#/$defs/minor"
+      },
+      "leaseMinusBuyExactMinor": {
+        "$ref": "#/$defs/ratio"
+      },
+      "lowerPresentCost": {
+        "enum": [
+          "lease",
+          "buy",
+          "equal"
+        ]
+      },
+      "breakEvenTerminalResidualExactMinor": {
+        "$ref": "#/$defs/ratio"
+      },
+      "residualSensitivities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "residualMinor": {
+              "$ref": "#/$defs/nonnegative"
+            },
+            "buyPresentCostExactMinor": {
+              "$ref": "#/$defs/ratio"
+            },
+            "leaseMinusBuyExactMinor": {
+              "$ref": "#/$defs/ratio"
+            }
+          },
+          "required": [
+            "residualMinor",
+            "buyPresentCostExactMinor",
+            "leaseMinusBuyExactMinor"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 30
+      },
+      "accounting": {
+        "const": {
+          "status": "unavailable",
+          "reason": "no_reviewed_dated_accounting_policy_pack"
+        }
+      },
+      "tax": {
+        "const": {
+          "status": "excluded_by_explicit_pre_tax_policy"
+        }
+      },
+      "flexibilityValue": {
+        "const": {
+          "status": "unpriced",
+          "reason": "no_option_value_model"
+        }
+      }
+    },
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "rateUnit",
+      "cashFlows",
+      "leasePresentCostExactMinor",
+      "buyPresentCostExactMinor",
+      "leasePresentCostMinor",
+      "buyPresentCostMinor",
+      "leaseMinusBuyExactMinor",
+      "lowerPresentCost",
+      "breakEvenTerminalResidualExactMinor",
+      "residualSensitivities",
+      "accounting",
+      "tax",
+      "flexibilityValue"
+    ],
+    "additionalProperties": false
+  }
+}
