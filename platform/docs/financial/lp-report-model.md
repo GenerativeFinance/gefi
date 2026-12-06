@@ -93,3 +93,11 @@ attempt/result/artifact retention. S02 owns canonical promotion. S03 can retain
 the source-bound reader's financial labels while exposing actual run availability.
 The provider owner must supply permitted configured/evaluated language and review
 studies. #190 remains open for those original integration and language criteria.
+
+
+At `a73b05c91aa7f5db49c69537b9600109b415744f`,9 declaration tests and6 existing
+producer-owner tests passed, zero skips, using Python3.11.14/jsonschema4.23.0.
+The six registered reference outcomes are replayed inside the declaration gate.
+Exact declaration identity, results and earlier failed fixture expectations are
+retained in [`lp-report-declaration`](../../evaluation/results/lp-report-declaration).
+The model implementation and registered experiment files are unchanged.
