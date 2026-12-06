@@ -1,0 +1,179 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, Atlas Runway Plan"':
+    - /url: /models?project=PRJ-014
+    - generic: Northwind Analytics (demo) / Atlas Runway Plan
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Atlas Runway Plan":
+        - /url: /collaboration
+      - listitem: /Reviews
+      - listitem: /Decision draft
+  - heading "Financial review packet" [level=1]
+  - paragraph: Inspect the exact selected MDL-0007 v1.3 run and prepare an unsubmitted decision draft. No reviewer identity or approval is recorded.
+  - paragraph:
+    - link "Inspect a local cash receipt":
+      - /url: /reports/cash-receipt
+  - paragraph:
+    - link "Read a submitted review":
+      - /url: /reviews/record
+  - paragraph:
+    - link "Review and export an authorized cash result":
+      - /url: /reviews/cash
+  - region "Connected financial demo":
+    - generic: Local financial demo · MDL-0007 v1.3 · ASM-0007 v4 + A-03 override · RUN-2292. Browser memory only; refresh resets local runs. Verification not integrated; no recorded human approval.
+    - link "Return to the runway guide":
+      - /url: /learn?guide=runway&from-run=RUN-2292&from-view=reviews&from-compare=RUN-2291
+    - navigation "Financial journey":
+      - link "Assumptions & graph":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291
+      - link "Scenarios":
+        - /url: /scenarios?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291
+      - link "Evaluation":
+        - /url: /evaluation?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291
+      - link "Review packet":
+        - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291
+      - link "Governance":
+        - /url: /governance?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291
+      - link "Reports":
+        - /url: /reports?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291
+    - text: Selected immutable demo run
+    - combobox "Selected immutable demo run":
+      - option "RUN-2291 · Baseline · ASM-0007 v4"
+      - option "RUN-2292 · Downside (user-defined) · ASM-0007 v4 + A-03 override" [selected]
+      - option "DEMO-UPSIDE-08 · Upside (8% monthly growth) · ASM-0007 v4 + upside A-03 override"
+    - heading "Draft differs from this run" [level=2]
+    - generic: The selected result and its explanation/review packet retain their original inputs. Calculate the draft to create a new snapshot; old evidence is not rewritten.
+    - generic: Closing cash · Dec 2028 · USD
+    - generic: "-1,446,713"
+    - generic: RUN-2292/D-05/24 · local calculation
+    - link "How closing cash is calculated for RUN-2292":
+      - /url: /learn?guide=runway&from-run=RUN-2292&from-view=reviews&from-compare=RUN-2291&metric=closing
+      - text: How is this calculated?
+    - generic: Runway · full non-negative months
+    - generic: "19"
+    - generic: 24+ means no shortfall within this horizon, not unlimited funding.
+    - link "How runway is calculated for RUN-2292":
+      - /url: /learn?guide=runway&from-run=RUN-2292&from-view=reviews&from-compare=RUN-2291&metric=runway
+      - text: How is this calculated?
+    - generic: C-01 reconciliation
+    - generic: Pass
+    - generic: Opening cash + sum of net cash flows = closing cash; tolerance USD 0.50. No forecast-quality or proof claim.
+    - link "How the C-01 reconciliation is checked for RUN-2292":
+      - /url: /learn?guide=runway&from-run=RUN-2292&from-view=reviews&from-compare=RUN-2291&metric=reconciliation
+      - text: How is this checked?
+    - region "Source-bound explanation · deterministic template":
+      - heading "Source-bound explanation · deterministic template" [level=2]
+      - paragraph: "For RUN-2292, A-03 is 2% per month. Closing cash in Dec 2028 is USD -1,446,713 [RUN-2292/D-05/24]. Runway is 19 months [RUN-2292/O-02]. First negative month: Aug 2028, USD -258,662 [RUN-2292/D-05/20]."
+      - link "Inspect closing cash source":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#period-24
+      - link "Inspect the frozen inputs":
+        - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#snapshot-inputs
+      - paragraph: "Inputs: ASM-0007 v4 + A-03 override. This text formats the selected run values; no LLM provider was invoked. A failed calculation cannot produce a new explanation. A fixture result is not evidence of future financial outcomes."
+    - region "Comparison carried with this run":
+      - heading "Comparison carried with this run" [level=2]
+      - paragraph:
+        - text: "Base RUN-2292 closes Dec 2028 at USD -1,446,713; comparison RUN-2291 closes at USD 1,196,313. Signed difference (base minus comparison):"
+        - generic: USD -2,643,025
+        - text: . These are changed-assumption calculations, not generated forecasts. Model version and horizon match; assumption snapshots may differ.
+      - link "Open the period-by-period comparison":
+        - /url: /scenarios?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#comparison-table
+      - link "Swap base and comparison":
+        - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292
+    - heading "Exact input and review packet" [level=2]
+    - table "RUN-2292 · ASM-0007 v4 + A-03 override · MDL-0007 v1.3":
+      - caption: RUN-2292 · ASM-0007 v4 + A-03 override · MDL-0007 v1.3
+      - rowgroup:
+        - row "Assumption Value / unit Fixture source / owner":
+          - columnheader "Assumption"
+          - columnheader "Value / unit"
+          - columnheader "Fixture source / owner"
+      - rowgroup:
+        - 'row "A-01 Opening cash (Dec 31, 2026): open this assumption''s source in the builder · Opening cash (Dec 31, 2026) USD 5,400,000 Bank statement Nov 2026 · Priya Nair; local edits are illustrative overrides"':
+          - 'rowheader "A-01 Opening cash (Dec 31, 2026): open this assumption''s source in the builder · Opening cash (Dec 31, 2026)"':
+            - 'link "A-01 Opening cash (Dec 31, 2026): open this assumption''s source in the builder"':
+              - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#draft-A-01
+              - text: A-01
+            - text: · Opening cash (Dec 31, 2026)
+          - cell "USD 5,400,000"
+          - cell "Bank statement Nov 2026 · Priya Nair; local edits are illustrative overrides"
+        - 'row "A-02 Revenue, first month: open this assumption''s source in the builder · Revenue, first month USD 180,000 per month Billing export Nov 2026 · Priya Nair; local edits are illustrative overrides"':
+          - 'rowheader "A-02 Revenue, first month: open this assumption''s source in the builder · Revenue, first month"':
+            - 'link "A-02 Revenue, first month: open this assumption''s source in the builder"':
+              - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#draft-A-02
+              - text: A-02
+            - text: · Revenue, first month
+          - cell "USD 180,000 per month"
+          - cell "Billing export Nov 2026 · Priya Nair; local edits are illustrative overrides"
+        - 'row "A-03 Revenue growth: open this assumption''s source in the builder · Revenue growth 2% per month Downside fixture override · Demo scenario author; local edits are illustrative overrides"':
+          - 'rowheader "A-03 Revenue growth: open this assumption''s source in the builder · Revenue growth"':
+            - 'link "A-03 Revenue growth: open this assumption''s source in the builder"':
+              - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#draft-A-03
+              - text: A-03
+            - text: · Revenue growth
+          - cell "2% per month"
+          - cell "Downside fixture override · Demo scenario author; local edits are illustrative overrides"
+        - 'row "A-04 Gross margin: open this assumption''s source in the builder · Gross margin 72% of revenue FY2026 management accounts · Priya Nair; local edits are illustrative overrides"':
+          - 'rowheader "A-04 Gross margin: open this assumption''s source in the builder · Gross margin"':
+            - 'link "A-04 Gross margin: open this assumption''s source in the builder"':
+              - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#draft-A-04
+              - text: A-04
+            - text: · Gross margin
+          - cell "72% of revenue"
+          - cell "FY2026 management accounts · Priya Nair; local edits are illustrative overrides"
+        - 'row "A-05 Operating expenses, first month: open this assumption''s source in the builder · Operating expenses, first month USD 400,000 per month Budget v3 · Ana Ribeiro; local edits are illustrative overrides"':
+          - 'rowheader "A-05 Operating expenses, first month: open this assumption''s source in the builder · Operating expenses, first month"':
+            - 'link "A-05 Operating expenses, first month: open this assumption''s source in the builder"':
+              - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#draft-A-05
+              - text: A-05
+            - text: · Operating expenses, first month
+          - cell "USD 400,000 per month"
+          - cell "Budget v3 · Ana Ribeiro; local edits are illustrative overrides"
+        - 'row "A-06 Opex growth: open this assumption''s source in the builder · Opex growth 1% per month Hiring plan · Ana Ribeiro; local edits are illustrative overrides"':
+          - 'rowheader "A-06 Opex growth: open this assumption''s source in the builder · Opex growth"':
+            - 'link "A-06 Opex growth: open this assumption''s source in the builder"':
+              - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#draft-A-06
+              - text: A-06
+            - text: · Opex growth
+          - cell "1% per month"
+          - cell "Hiring plan · Ana Ribeiro; local edits are illustrative overrides"
+    - paragraph: "Review scope: local model v1.3 and this run snapshot only. Numerical reconciliation is separate from source diligence, uncertainty, data rights and financial suitability. No authenticated reviewer identity, external policy approval, proof or deployment eligibility is established."
+    - heading "Prepare a decision draft" [level=3]
+    - text: Draft outcome
+    - combobox "Draft outcome":
+      - option "Request changes" [selected]
+      - option "Conditional approval draft"
+      - option "Reject draft"
+    - generic: Reason and remaining conditions
+    - textbox "Reason and remaining conditions"
+    - paragraph: A reason is required for the local decision draft. Typed text is kept while you follow an assumption link and come back.
+    - button "Keep decision draft in this session"
+    - paragraph: "No sign-off is recorded. Backend #83 must enforce reviewer authority, conflict checks, exact-artifact binding and audit history."
+  - generic "Original static M8 reference example · not the selected run"
+  - option "Research & paper use only" [selected]
+- alert: Financial review packet — GeFi

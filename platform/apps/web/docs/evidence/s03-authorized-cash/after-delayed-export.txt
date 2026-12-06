@@ -1,0 +1,322 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Project member
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Owner-authorized records
+  - generic: Compute
+  - text: Recorded exact cash runs
+  - generic: Verification
+  - text: Per-result checks below
+  - generic: Environment
+  - text: Owner API · deployment not asserted
+  - generic: Service actions · current API authorization required
+- paragraph:
+  - text: Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: Reviews
+      - listitem: /Authorized cash result
+  - heading "Authorized cash result review" [level=1]
+  - paragraph: Open a recorded exact cash run in a project you are authorized for, request an independent review, and download only the approved bytes. The owner API decides access on every request; the browser re-verifies each SHA-256.
+  - paragraph:
+    - text: An approved review attests the exact recorded result bytes only. It is not a proof, a model evaluation or a deployment promotion.
+    - link "Return to the demo review packet":
+      - /url: /reviews
+  - region "Authorized cash result review":
+    - heading "1 · Authorized project and returned model version" [level=2]
+    - text: Authorized project
+    - combobox "Authorized project":
+      - option "Choose a project"
+      - option "portfolio" [selected]
+    - text: Returned model version
+    - combobox "Returned model version":
+      - option "Choose a version"
+      - option "model-startup-runway-tracker · v1 · 33333333-3333-4333-8333-333333333333-v1"
+      - option "model-startup-runway-tracker · vcash-b1b1b1b1-1 · b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v1"
+      - option "model-startup-runway-tracker · vcash-b1b1b1b1-2 · b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v2" [selected]
+    - status: Exact cash available · deterministic_calendar_cash · 3 recorded runs for this version.
+    - list "Recorded runs":
+      - button "Open run 62b675ee-cb67-4212-8149-6a4bc2403c0d · Burn plan · Plan · passed"
+      - button "Open run 9f41fc8c-b6d5-41c5-b649-0747342eaebb · Burn plan · Plan · passed"
+      - button "Open run 15a9a978-f28a-473c-8d62-0840f77c8a20 · Burn plan · Plan · passed" [active] [pressed]
+    - region "Opened cash result":
+      - heading "2 · Result of run 15a9a978-f28a-473c-8d62-0840f77c8a20" [level=2]:
+        - text: 2 · Result of run
+        - code: 15a9a978-f28a-473c-8d62-0840f77c8a20
+      - paragraph:
+        - text: Burn plan v1 · Plan · USD · manifest
+        - code: e32b90c7b95f4a1ac709123c1409336798d2006db01247fce11d04035e2e11ef
+      - paragraph:
+        - text: Result bytes verified against the receipt · SHA-256
+        - code: f536b6ce25764526869bbc99197087f1605303a8240a6015434795830e388b98
+      - generic: Closing cash · period ending 2026-07-01 (exclusive)
+      - generic: 1,000.00 USD
+      - region "Cash result periods":
+        - table "Monthly periods in USD, exact minor units":
+          - caption: Monthly periods in USD, exact minor units
+          - rowgroup:
+            - row "Period Opening Inflows Outflows Closing":
+              - columnheader "Period"
+              - columnheader "Opening"
+              - columnheader "Inflows"
+              - columnheader "Outflows"
+              - columnheader "Closing"
+          - rowgroup:
+            - row "2026-01-01 10,000.00 USD 1,000.00 USD 2,500.00 USD 8,500.00 USD":
+              - rowheader "2026-01-01"
+              - cell "10,000.00 USD"
+              - cell "1,000.00 USD"
+              - cell "2,500.00 USD"
+              - cell "8,500.00 USD"
+            - row "2026-02-01 8,500.00 USD 1,000.00 USD 2,500.00 USD 7,000.00 USD":
+              - rowheader "2026-02-01"
+              - cell "8,500.00 USD"
+              - cell "1,000.00 USD"
+              - cell "2,500.00 USD"
+              - cell "7,000.00 USD"
+            - row "2026-03-01 7,000.00 USD 1,000.00 USD 2,500.00 USD 5,500.00 USD":
+              - rowheader "2026-03-01"
+              - cell "7,000.00 USD"
+              - cell "1,000.00 USD"
+              - cell "2,500.00 USD"
+              - cell "5,500.00 USD"
+            - row "2026-04-01 5,500.00 USD 1,000.00 USD 2,500.00 USD 4,000.00 USD":
+              - rowheader "2026-04-01"
+              - cell "5,500.00 USD"
+              - cell "1,000.00 USD"
+              - cell "2,500.00 USD"
+              - cell "4,000.00 USD"
+            - row "2026-05-01 4,000.00 USD 1,000.00 USD 2,500.00 USD 2,500.00 USD":
+              - rowheader "2026-05-01"
+              - cell "4,000.00 USD"
+              - cell "1,000.00 USD"
+              - cell "2,500.00 USD"
+              - cell "2,500.00 USD"
+            - row "2026-06-01 2,500.00 USD 1,000.00 USD 2,500.00 USD 1,000.00 USD":
+              - rowheader "2026-06-01"
+              - cell "2,500.00 USD"
+              - cell "1,000.00 USD"
+              - cell "2,500.00 USD"
+              - cell "1,000.00 USD"
+    - region "3 · Which input revision produced this result?":
+      - heading "3 · Which input revision produced this result?" [level=2]
+      - paragraph: Stale · calculated at model version 1; the model is now at version 2.
+      - term: Model snapshot used
+      - definition:
+        - code: 0d5233607e5a732bf0d41032c977163bd30dd2ecac61b194032caa119c0640b1
+      - term: Input digest
+      - definition:
+        - code: e5da45770e6cf9ab570ff3c0ab25a7f4f815e78371f383e4d291653f38f43d54
+      - heading "Which assumption changed?" [level=3]
+      - region "Changed assumptions":
+        - table "Recorded values, as each model snapshot stores them":
+          - caption: Recorded values, as each model snapshot stores them
+          - rowgroup:
+            - row "Assumption Used by this run (v1) Now (v2)":
+              - columnheader "Assumption"
+              - columnheader "Used by this run (v1)"
+              - columnheader "Now (v2)"
+          - rowgroup:
+            - 'row "monthly_payments 250000 currency · source: Board plan v1 300000 currency · source: Board plan v2 · S03 normal-UI binding check"':
+              - rowheader "monthly_payments":
+                - code: monthly_payments
+              - 'cell "250000 currency · source: Board plan v1"'
+              - 'cell "300000 currency · source: Board plan v2 · S03 normal-UI binding check"'
+      - paragraph:
+        - text: A passed run at version 2 covers this change.
+        - button "Open recalculated run 62b675ee-cb67-4212-8149-6a4bc2403c0d"
+    - region "Edit and recalculate authorized inputs":
+      - heading "Edit inputs and calculate a new result" [level=2]
+      - paragraph: Changes are proposed for this model and scenario, independently reviewed, then applied as a new version. The historical result and its approved bytes stay attached to their original version.
+      - paragraph:
+        - text: Current input snapshot verified · model version 2 ·
+        - code: 17c805fc0ebfddd516b1b0fa52b9549466892c65e756177b8b6d99cd8191a1ed
+      - text: Assumption
+      - combobox "Assumption":
+        - option "Monthly payments" [selected]
+        - option "Monthly receipts"
+      - paragraph: Enter the monthly amount in USD, using up to 2 decimal places. Other inputs retain the verified run's values, with current recorded bindings applied.
+      - text: New monthly amount (USD)
+      - textbox "New monthly amount (USD)"
+      - text: Assumption source
+      - textbox "Assumption source"
+      - button "Propose input change"
+      - button "Calculate current version 2"
+      - paragraph: The owner checks current access, policy and input binding on every calculation. A model edit does not itself admit its new version for execution.
+      - text: Change ID
+      - textbox "Change ID"
+      - button "Open input change"
+    - region "4 · When did cash first cross the threshold?":
+      - heading "4 · When did cash first cross the threshold?" [level=2]
+      - paragraph: Cash first falls below the 4000.00 USD threshold on 2026-05-31, closing at 2500.00 USD, after 4000.00 USD on 2026-04-30. This is in period 5 (2026-05-01 to 2026-06-01, exclusive), which closes at 2500.00 USD.
+      - paragraph: Deterministic template over the receipt bytes; no model or AI output. Every cited value below was resolved in the bytes this page verified against SHA-256 f536b6ce2576….
+      - list "Citations resolved in the verified result":
+        - text: Threshold · matches ·
+        - code: /input/thresholdMinor
+        - code: "400000"
+        - text: Producer's recorded crossing · matches ·
+        - code: /result/thresholdCrossing
+        - code: "{\"status\":\"observed\",\"date\":\"2026-05-31\",\"pointIndex\":5}"
+        - text: First point below the threshold · matches ·
+        - code: /result/points/5
+        - code: "{\"date\":\"2026-05-31\",\"kind\":\"posting\",\"closingMinor\":\"250000\"}"
+        - text: Last point at or above the threshold · matches ·
+        - code: /result/points/4
+        - code: "{\"date\":\"2026-04-30\",\"closingMinor\":\"400000\"}"
+        - text: Period containing the shortfall · matches ·
+        - code: /result/periods/4
+        - code: "{\"startDate\":\"2026-05-01\",\"endExclusive\":\"2026-06-01\",\"closingMinor\":\"250000\"}"
+      - list:
+        - listitem: Explains this run's reported series only; it is not a forecast, advice or an assessment of the inputs.
+        - listitem: The model's assumptions changed after this run; see revision.
+    - 'region "5 · Before you export: privacy and contents"':
+      - 'heading "5 · Before you export: privacy and contents" [level=2]'
+      - paragraph: "Each answer says where it comes from: recorded by the owner, checked in this browser against the verified bytes, or unknown."
+      - list:
+        - text: Which project and run does this apply to?
+        - generic: Recorded by the owner
+        - text: Project portfolio · run 15a9a978-f28a-473c-8d62-0840f77c8a20
+        - list:
+          - listitem: Model version b1b1b1b1-b1b1-4b1b-8b1b-b1b1b1b1b1b1-v1
+          - listitem: Output SHA-256 f536b6ce25764526869bbc99197087f1605303a8240a6015434795830e388b98
+          - listitem: Run manifest e32b90c7b95f4a1ac709123c1409336798d2006db01247fce11d04035e2e11ef
+        - text: Who can receive the export?
+        - generic: Unknown
+        - text: Unknown · the owner API does not list who may download the approved bytes.
+        - list:
+          - listitem: This page downloads only after the owner re-reads an approved review and your current access, at the moment you ask.
+          - listitem: Approval was requested by 22222222-2222-4222-8222-222222222222 from a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1, a2a2a2a2-a2a2-4a2a-8a2a-a2a2a2a2a2a2. Reviewers approve the bytes; they are not a list of recipients.
+        - text: What does the export contain?
+        - generic: Checked in this browser
+        - text: "Exactly the verified result bytes: 3181 bytes, application/json, SHA-256 f536b6ce2576…"
+        - list:
+          - listitem: "attemptId: the attempt ID"
+          - listitem: "engineDigest: a digest of the producer code"
+          - listitem: "environmentDigest: a digest of the producer environment"
+          - listitem: "input: the cash inputs used: collectionDelayDays, currency, events, growthPpm, horizonMonths, minorDigits, monthlyPaymentsMinor, monthlyReceiptsMinor, openingCashMinor, startDate, thresholdMinor"
+          - listitem: "manifestId: the run manifest digest"
+          - listitem: "result: the calculated result: 6 monthly periods, 7 dated balance points, threshold and zero-cash crossings, static runway"
+          - listitem: "runId: the run ID"
+          - listitem: "schemaVersion: the artifact format version"
+          - listitem: "scope: your organization (tenant) ID and the project ID"
+          - listitem: "sourceRevision: the producer source revision"
+          - listitem: "Checked in this browser: the bytes contain none of the review's reason, reviewer IDs or requester ID."
+        - text: Are there recorded restrictions on input use?
+        - generic: Unknown
+        - text: Unknown terms · the run records which dataset policy governed its inputs, but no route available to you returns that policy's permitted uses, outputs, retention or training terms.
+        - list:
+          - listitem: Bound to dataset fixture-data, snapshot snapshot-1 (digest 044e6c18f288…), under policy digest 60bff88e40cd…
+        - text: Which privacy protections were applied?
+        - generic: Recorded by the owner
+        - text: "Recorded privacy assurance: not run · proof: not run."
+        - list:
+          - listitem: No differential privacy, secure aggregation or zero-knowledge proof is claimed for this result.
+        - text: Where was it processed?
+        - generic: Unknown
+        - text: Unknown · the run records a producer environment digest, not a processing location or region.
+        - list:
+          - listitem: Environment digest d839d1acef70…
+      - button "Inspect supporting evidence"
+    - region "Review of this result":
+      - heading "6 · Review and approved export" [level=2]
+      - paragraph:
+        - text: Approved · every assigned reviewer approved this exact result · review
+        - code: cdcaf50e-2d3e-487b-8806-a07ebceeac66
+      - paragraph: Status as of the last owner response; it is re-read before every download.
+      - list "Assigned reviewers":
+        - code: a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1
+        - text: · approve · Reviewer one checked historical v1 scope and exact bytes
+        - code: a2a2a2a2-a2a2-4a2a-8a2a-a2a2a2a2a2a2
+        - text: · approve · Reviewer two approves historical v1 bytes with explicit stale/current revision distinction
+      - button "Download approved bytes"
+- alert
