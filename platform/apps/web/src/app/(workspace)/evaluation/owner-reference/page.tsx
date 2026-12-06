@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import { EvaluationResultKinds } from "@/components/m8/evaluation-result-kinds";
+import { OwnerCaseValues } from "@/components/m8/owner-case-values";
 import {
   criterionLabels,
   ownerEvaluation,
@@ -203,7 +204,7 @@ export default async function OwnerReference({
             data-testid="study-compare"
           >
             <h2 id="h-compare">Compare with another study</h2>
-            <Form className="row" action={route}>
+            <Form key={study.profile + "/" + (compare ?? "")} className="row" action={route}>
               <input type="hidden" name="profile" value={study.profile} />
               <label className="col">
                 Other study
@@ -375,6 +376,7 @@ export default async function OwnerReference({
                         </tbody>
                       </table>
                     </div>
+                    <OwnerCaseValues observation={selected} study={study} labels={criterionLabels} tableClassName={"tbl " + styles.coverage} />
                     {caseView.blocked.length > 0 && (
                       <StatePanel
                         title={

@@ -110,7 +110,7 @@ export function caseReading(observation: Observation, study: Study, labels: Labe
       label: labels[id] ?? id,
       unit: study.metrics[id]?.unit ?? "Not recorded",
       result: item.matches ? "Matched" : "Mismatch",
-      values: values ? "Shown in the raw values below" : "Not available on this page",
+      values: values ? "Inspect expected and observed values below" : "Not available on this page",
       blocked: !values,
     };
   });
