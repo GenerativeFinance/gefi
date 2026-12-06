@@ -36,7 +36,6 @@ const DEFERRED = {
   "/governance": "#434 (governance page)",
   "/marketplace": "Session 14 (marketplace page)",
   "/portfolio": "#460 (portfolio page)",
-  "/collaboration": "#464 (collaboration page)",
 };
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });

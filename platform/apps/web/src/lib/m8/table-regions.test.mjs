@@ -17,7 +17,6 @@ const DEFERRED = new Map([
   ["app/(workspace)/scenarios/page.tsx", "#434"],
   ["app/(workspace)/marketplace/page.tsx", "Session 14"],
   ["app/(workspace)/portfolio/page.tsx", "#460"],
-  ["app/(workspace)/collaboration/page.tsx", "#464"],
 ]);
 
 function sources(dir) {
