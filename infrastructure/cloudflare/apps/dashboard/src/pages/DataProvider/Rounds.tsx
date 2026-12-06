@@ -1,4 +1,5 @@
 import React from "react";
+import { REFERENCE_BUDGET_NOTICE } from "../../assurance.js";
 import { useApi } from "../../hooks/useApi.js";
 import { stubClient } from "../../api/stub-client.js";
 import { Spinner } from "@gefi/ui/Spinner.js";
@@ -13,6 +14,7 @@ export default function DataProviderRounds(): React.ReactElement {
         <div className="page-header__eyebrow">Data Provider</div>
         <h1 className="page-header__title">Federation Round History</h1>
         <p className="page-header__sub">All federated training rounds you participated in, with contribution scores and rewards.</p>
+        <p className="page-header__sub">{REFERENCE_BUDGET_NOTICE}</p>
       </div>
 
       {rounds.isLoading && <Spinner />}
