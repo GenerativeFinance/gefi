@@ -1,4 +1,5 @@
 import { EvidenceSchema, Int64Schema } from "@gefi/schemas";
+import { CashResultV1 } from "@gefi/schemas/financial-cash-v1";
 import { z } from "zod";
 
 export const CASH_FILE_LIMIT = 4 * 1024 * 1024;
@@ -88,6 +89,7 @@ const cashArtifact = z.object({
     startDate: z.iso.date(),
     endExclusive: z.iso.date(),
     periods: z.array(period).min(1).max(600),
+    staticRunway: CashResultV1.shape.staticRunway.optional(),
     thresholdCrossing: crossing,
     zeroCashCrossing: crossing,
     reconciliationResidualMinor: minor,

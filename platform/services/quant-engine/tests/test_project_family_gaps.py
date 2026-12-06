@@ -9,7 +9,7 @@ from fractions import Fraction
 
 from gefi_quant.cash import NumericalError
 from gefi_quant.re_development import re_development
-from gefi_quant.renewable import renewable
+from gefi_quant.renewable import renewable, renewable_v1_1
 from s03_reference_cases_infrastructure import three_home_scheme, wind_farm
 
 
@@ -25,7 +25,11 @@ class RenewableTerminalAndOutage(unittest.TestCase):
         c = wind_farm()
         c["project"]["facilities"][0]["maturityDate"] = "2029-01-01"
         c["project"]["periods"][1]["debtActions"][0]["scheduledPrincipalMinor"] = "5000000"
-        r = renewable(c)
+        legacy = renewable(c)
+        self.assertEqual(legacy["modelVersion"], "renewable-1.0.0")
+        self.assertEqual(legacy["computationStatus"], "computed")
+        r = renewable_v1_1(c)
+        self.assertEqual(r["modelVersion"], "renewable-1.1.0")
         self.assertEqual(r["projectFinance"]["debtTailMinor"], "5000000")
         self.assertEqual(r["computationStatus"], "blocked_terminal_debt")
 
@@ -34,7 +38,7 @@ class RenewableTerminalAndOutage(unittest.TestCase):
         # opex, -3,609,800. That cannot pay 1,000,000 interest plus 10,000,000 principal.
         c = wind_farm()
         c["intervals"][0]["outageHours"] = 8760
-        r = renewable(c)
+        r = renewable_v1_1(c)
         g = r["generation"][0]
         self.assertEqual(frac(g["generationMwh"]), 0)
         self.assertEqual(g["electricitySettlementMinor"], "0")
@@ -45,8 +49,9 @@ class RenewableTerminalAndOutage(unittest.TestCase):
         c = wind_farm()
         c["commercialOperationDate"] = "2027-01-01"
         c["intervals"][0].update(realizedCreditCashMinor="100", outageHours=0)
+        self.assertEqual(renewable(c)["generation"][0]["realizedCreditCashMinor"], "100")
         with self.assertRaisesRegex(NumericalError, "CREDIT_WITHOUT_OPERATION"):
-            renewable(c)
+            renewable_v1_1(c)
 
 
 class DevelopmentInventoryAndSales(unittest.TestCase):

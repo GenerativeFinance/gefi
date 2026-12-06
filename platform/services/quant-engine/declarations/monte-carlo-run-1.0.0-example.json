@@ -1,0 +1,244 @@
+{
+  "input": {
+    "configuration": {
+      "process": "correlated_geometric_index",
+      "currency": null,
+      "stateUnit": "dimensionless_index_level",
+      "timeBasis": "ACT/365F",
+      "startDate": "2026-01-01",
+      "stepDays": 365,
+      "steps": 1,
+      "paths": 256,
+      "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+      "seed": "42",
+      "stream": "54",
+      "driftConvention": "log_return_mean",
+      "states": [
+        {
+          "id": "s0",
+          "initialLevel": 100,
+          "annualDriftPpm": 0,
+          "annualVolatilityPpm": 150000
+        },
+        {
+          "id": "s1",
+          "initialLevel": 50,
+          "annualDriftPpm": 30000,
+          "annualVolatilityPpm": 250000
+        },
+        {
+          "id": "s2",
+          "initialLevel": 200,
+          "annualDriftPpm": 60000,
+          "annualVolatilityPpm": 400000
+        }
+      ],
+      "correlation": [
+        [
+          1,
+          0.6,
+          -0.3
+        ],
+        [
+          0.6,
+          1,
+          0.2
+        ],
+        [
+          -0.3,
+          0.2,
+          1
+        ]
+      ],
+      "samplePaths": 1
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M88",
+    "modelVersion": "monte-carlo-run-1.0.0",
+    "configurationSha256": "4278988820914924c94b8937f8a465d51b37a4df165274512b36c1c0d0918bc9",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "completed",
+    "scope": "synthetic_index_simulation",
+    "runtimeObservation": {
+      "pythonVersion": "3.12.14",
+      "implementation": "CPython",
+      "system": "Linux",
+      "machine": "x86_64",
+      "libc": [
+        "glibc",
+        "2.41"
+      ],
+      "executableSha256": "fa67443527ed9647f760d807e2a38f26340757123e643c4639cf273ed15d5ea7"
+    },
+    "modelResult": {
+      "model": "GF-M88",
+      "modelVersion": "monte-carlo-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "method": "synthetic_correlated_geometric_index",
+      "rng": "pcg32-xsh-rr-64-32-box-muller-v1",
+      "seed": "42",
+      "stream": "54",
+      "stateUnit": "dimensionless_index_level",
+      "timeBasis": "ACT/365F",
+      "driftConvention": "log_return_mean",
+      "startDate": "2026-01-01",
+      "endDate": "2027-01-01",
+      "paths": 256,
+      "steps": 1,
+      "failedSampleCount": 0,
+      "terminal": [
+        {
+          "id": "s0",
+          "terminalMean": 100.68013592874861,
+          "terminalSecondMoment": 10317.448911386571,
+          "terminalSampleVariance": 181.66878444451226,
+          "meanStandardError": 0.8424035192450089,
+          "analyticMean": 101.13135192236113,
+          "analyticSecondMoment": 10460.278599087169,
+          "quantiles": [
+            {
+              "probability": 0.05,
+              "level": 78.67211911155715,
+              "standardError": 1.314737156533721
+            },
+            {
+              "probability": 0.25,
+              "level": 91.33286716595521,
+              "standardError": 1.0559144802917984
+            },
+            {
+              "probability": 0.5,
+              "level": 99.62616507384529,
+              "standardError": 1.2967224306565504
+            },
+            {
+              "probability": 0.75,
+              "level": 110.66406622366635,
+              "standardError": 1.362897856754785
+            },
+            {
+              "probability": 0.95,
+              "level": 122.22601935168976,
+              "standardError": 1.74662141156954
+            }
+          ],
+          "quantileStandardErrorMethod": "16_equal_nonoverlapping_batch_quantiles",
+          "batchPathsUsed": 256,
+          "meanErrorFromDeclaredProcess": -0.4512159936125215
+        },
+        {
+          "id": "s1",
+          "terminalMean": 53.65612048676235,
+          "terminalSecondMoment": 3049.595339126444,
+          "terminalSampleVariance": 171.28515607741278,
+          "meanStandardError": 0.8179747190026069,
+          "analyticMean": 53.15823360670506,
+          "analyticSecondMoment": 3008.046100319238,
+          "quantiles": [
+            {
+              "probability": 0.05,
+              "level": 32.57300260202796,
+              "standardError": 1.2417477593629247
+            },
+            {
+              "probability": 0.25,
+              "level": 45.712500924868124,
+              "standardError": 0.8643003797358529
+            },
+            {
+              "probability": 0.5,
+              "level": 52.67514678539173,
+              "standardError": 0.6342021769600302
+            },
+            {
+              "probability": 0.75,
+              "level": 61.00705502421194,
+              "standardError": 1.2602205192938838
+            },
+            {
+              "probability": 0.95,
+              "level": 76.79311815527508,
+              "standardError": 1.4893860509888293
+            }
+          ],
+          "quantileStandardErrorMethod": "16_equal_nonoverlapping_batch_quantiles",
+          "batchPathsUsed": 256,
+          "meanErrorFromDeclaredProcess": 0.4978868800572869
+        },
+        {
+          "id": "s2",
+          "terminalMean": 242.79168202031497,
+          "terminalSecondMoment": 69978.12420340875,
+          "terminalSampleVariance": 11073.579515136018,
+          "meanStandardError": 6.576942297222933,
+          "analyticMean": 230.05475977144548,
+          "analyticSecondMoment": 62108.28874045345,
+          "quantiles": [
+            {
+              "probability": 0.05,
+              "level": 119.96125021014507,
+              "standardError": 4.610507437016999
+            },
+            {
+              "probability": 0.25,
+              "level": 175.97167241022882,
+              "standardError": 3.978553799187022
+            },
+            {
+              "probability": 0.5,
+              "level": 223.09789044059022,
+              "standardError": 5.562605687728372
+            },
+            {
+              "probability": 0.75,
+              "level": 289.8261077284621,
+              "standardError": 7.623672851147648
+            },
+            {
+              "probability": 0.95,
+              "level": 409.0741613842465,
+              "standardError": 27.079014589931887
+            }
+          ],
+          "quantileStandardErrorMethod": "16_equal_nonoverlapping_batch_quantiles",
+          "batchPathsUsed": 256,
+          "meanErrorFromDeclaredProcess": 12.73692224886949
+        }
+      ],
+      "meanPath": [
+        [
+          100.68013592874856,
+          53.65612048676236,
+          242.79168202031502
+        ]
+      ],
+      "samplePaths": [
+        {
+          "pathIndex": 0,
+          "levels": [
+            [
+              100,
+              50,
+              200
+            ],
+            [
+              86.66235919074308,
+              45.65340100995973,
+              186.9533901430888
+            ]
+          ]
+        }
+      ],
+      "convergenceStatus": "precision_reported_no_universal_acceptance_threshold",
+      "runtimeStatus": "measured_by_runner_not_pure_function",
+      "replayScope": "pinned_python_platform_math_environment",
+      "calibrationStatus": "not_calibrated",
+      "trainedGenerativeModel": false
+    }
+  }
+}

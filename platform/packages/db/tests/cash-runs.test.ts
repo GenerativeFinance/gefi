@@ -394,6 +394,32 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(bytes.result.staticRunway).toEqual({ status: "unbounded", unit: "months", numerator: null, denominator: null });
   }, 30_000);
 
+  it.runIf(!restored)("opens the cash workspace for a scoped reviewer and preserves support and write boundaries", async () => {
+    const [row] = await sql`select id from domain_cash_runs where idempotency_key='durable-main'`;
+    const reviewer = as("reviewerone");
+    const projects = "/v1/financial/cash-projects";
+    const runUrl = `${base}/${row.id}`;
+    const list = await app.request(projects, { headers: reviewer });
+    expect(list.status).toBe(200);
+    expect(await list.json()).toEqual({ projectIds: [project] });
+    const paths = [`${projects}/${project}/contexts`, `${base}?projectId=${project}`, runUrl,
+      `${runUrl}/artifact`, `/v1/projects/${project}/model-registry`];
+    for (const path of paths) expect((await app.request(path, { headers: reviewer })).status, path).toBe(200);
+    expect((await app.request(`${projects}/limited/contexts`, { headers: reviewer })).status).toBe(403);
+    expect((await app.request(base, { method: "POST", headers: reviewer, body: JSON.stringify(input) })).status).toBe(403);
+
+    await sql`update domain_project_grants set expires_at=now() where user_id=${reviewerOne}`;
+    try {
+      expect(await (await app.request(projects, { headers: reviewer })).json()).toEqual({ projectIds: [] });
+      expect((await app.request(runUrl, { headers: reviewer })).status).toBe(403);
+    } finally { await sql`update domain_project_grants set expires_at=null where user_id=${reviewerOne}`; }
+
+    await sql`update memberships set role='support' where organization_id=${org} and user_id=${reviewerOne}`;
+    try {
+      for (const path of [projects, ...paths]) expect((await app.request(path, { headers: reviewer })).status, path).toBe(403);
+    } finally { await sql`update memberships set role='reviewer' where organization_id=${org} and user_id=${reviewerOne}`; }
+  });
+
   it.runIf(!restored)("reviews one exact cash result and exports only the approved bytes", async () => {
     const [row] = await sql`select id, receipt_id, attempt_id, result_id from domain_cash_runs where idempotency_key='durable-main'`;
     const runUrl = `${base}/${row.id}`;

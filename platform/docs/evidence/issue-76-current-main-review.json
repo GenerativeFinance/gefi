@@ -1,0 +1,398 @@
+{
+  "sourceRevision": "b67608ce79019fb9bfbb91cd964317655eb113cf",
+  "baseMain": "7fdbb951",
+  "scope": "actual application acceptance coordinator and PostgreSQL with BackendFixture, including real signed non-demo rejection; no genuine application aggregation proof",
+  "environment": {
+    "postgresql": "18.6 macOS arm64, embedded-postgres 18.6.3",
+    "node": "24.22.3",
+    "pnpm": "10.33.3"
+  },
+  "primaryFunctional": {
+    "total": 17,
+    "passed": 16,
+    "failed": 0,
+    "notSelected": 1,
+    "cases": [
+      {
+        "name": "durable round acceptance and exposure accepts once across concurrent coordinators and returns the same accepted receipt without recharging",
+        "status": "passed",
+        "durationMs": 986.1940419999992
+      },
+      {
+        "name": "durable round acceptance and exposure quarantines failed/wrong-context verification and failed evaluation, retaining prior possible exposure",
+        "status": "passed",
+        "durationMs": 953.9468749999996
+      },
+      {
+        "name": "durable round acceptance and exposure rejects missing, unsupported and incorrectly contextualized verification evidence, retaining prior possible exposure",
+        "status": "passed",
+        "durationMs": 2479.929209
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_intent_commit without repeating acknowledged effects",
+        "status": "passed",
+        "durationMs": 592.1828750000004
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_prepare_external without repeating acknowledged effects",
+        "status": "passed",
+        "durationMs": 799.0994159999991
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_verify_external without repeating acknowledged effects",
+        "status": "passed",
+        "durationMs": 1192.917625
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_evaluate_external without repeating acknowledged effects",
+        "status": "passed",
+        "durationMs": 1505.118042
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_exposure_commit without repeating acknowledged effects",
+        "status": "passed",
+        "durationMs": 2572.3897499999985
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_publish_external without repeating acknowledged effects",
+        "status": "passed",
+        "durationMs": 1793.874749999999
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at before_accept_commit without repeating acknowledged effects",
+        "status": "passed",
+        "durationMs": 1477.744375000002
+      },
+      {
+        "name": "durable round acceptance and exposure retains possible disclosure and spend when publication acknowledgement is lost; unknown outcomes do not replay",
+        "status": "passed",
+        "durationMs": 3907.8964579999993
+      },
+      {
+        "name": "durable round acceptance and exposure does not accept after policy revocation, and never refunds prior possible exposure",
+        "status": "passed",
+        "durationMs": 1421.9778330000008
+      },
+      {
+        "name": "durable round acceptance and exposure retains an unresolved upload and its charge across repository restart without replaying it",
+        "status": "passed",
+        "durationMs": 2722.717584000002
+      },
+      {
+        "name": "durable round acceptance and exposure never loads another tenant's operation, effects, events or disclosure journal",
+        "status": "passed",
+        "durationMs": 13.187000000001717
+      },
+      {
+        "name": "durable round acceptance and exposure cannot promote a verifier-v2 numeric pass into private application acceptance",
+        "status": "passed",
+        "durationMs": 1109.1571250000015
+      },
+      {
+        "name": "durable round acceptance and exposure enforces immutable disclosure history and completed operation receipts in PostgreSQL",
+        "status": "passed",
+        "durationMs": 13.743084000001545
+      },
+      {
+        "name": "restored acceptance and exposure journal retains operation state, receipts, uncertain/failed evidence and already charged exposures",
+        "status": "skipped",
+        "durationMs": null
+      }
+    ]
+  },
+  "restore": {
+    "total": 17,
+    "passed": 1,
+    "failed": 0,
+    "notSelected": 16,
+    "cases": [
+      {
+        "name": "durable round acceptance and exposure accepts once across concurrent coordinators and returns the same accepted receipt without recharging",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure quarantines failed/wrong-context verification and failed evaluation, retaining prior possible exposure",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure rejects missing, unsupported and incorrectly contextualized verification evidence, retaining prior possible exposure",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_intent_commit without repeating acknowledged effects",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_prepare_external without repeating acknowledged effects",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_verify_external without repeating acknowledged effects",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_evaluate_external without repeating acknowledged effects",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_exposure_commit without repeating acknowledged effects",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at after_publish_external without repeating acknowledged effects",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure recovers a worker loss at before_accept_commit without repeating acknowledged effects",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure retains possible disclosure and spend when publication acknowledgement is lost; unknown outcomes do not replay",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure does not accept after policy revocation, and never refunds prior possible exposure",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure retains an unresolved upload and its charge across repository restart without replaying it",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure never loads another tenant's operation, effects, events or disclosure journal",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure cannot promote a verifier-v2 numeric pass into private application acceptance",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "durable round acceptance and exposure enforces immutable disclosure history and completed operation receipts in PostgreSQL",
+        "status": "skipped",
+        "durationMs": null
+      },
+      {
+        "name": "restored acceptance and exposure journal retains operation state, receipts, uncertain/failed evidence and already charged exposures",
+        "status": "passed",
+        "durationMs": 351.0049170000002
+      }
+    ]
+  },
+  "diagnosticTestTimeoutMs": 15000,
+  "repositoryDefaultTestTimeoutChanged": false,
+  "requiredDefaultDeadlineSatisfiedLocally": false,
+  "retainedDefaultDeadlineFailures": [
+    {
+      "total": 17,
+      "passed": 14,
+      "failed": 2,
+      "notSelected": 1,
+      "cases": [
+        {
+          "name": "durable round acceptance and exposure accepts once across concurrent coordinators and returns the same accepted receipt without recharging",
+          "status": "passed",
+          "durationMs": 723.2913329999992
+        },
+        {
+          "name": "durable round acceptance and exposure quarantines failed/wrong-context verification and failed evaluation, retaining prior possible exposure",
+          "status": "passed",
+          "durationMs": 823.1622089999992
+        },
+        {
+          "name": "durable round acceptance and exposure rejects missing, unsupported and incorrectly contextualized verification evidence, retaining prior possible exposure",
+          "status": "passed",
+          "durationMs": 4272.370708
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_intent_commit without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 2296.8369170000005
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_prepare_external without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 3654.489416999999
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_verify_external without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 1125.246959
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_evaluate_external without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 897.9514589999999
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_exposure_commit without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 2362.1523750000015
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_publish_external without repeating acknowledged effects",
+          "status": "failed",
+          "durationMs": 5043.622625
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at before_accept_commit without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 4334.900458
+        },
+        {
+          "name": "durable round acceptance and exposure retains possible disclosure and spend when publication acknowledgement is lost; unknown outcomes do not replay",
+          "status": "failed",
+          "durationMs": 5029.456458000004
+        },
+        {
+          "name": "durable round acceptance and exposure does not accept after policy revocation, and never refunds prior possible exposure",
+          "status": "passed",
+          "durationMs": 2762.8618750000023
+        },
+        {
+          "name": "durable round acceptance and exposure retains an unresolved upload and its charge across repository restart without replaying it",
+          "status": "passed",
+          "durationMs": 970.5864580000052
+        },
+        {
+          "name": "durable round acceptance and exposure never loads another tenant's operation, effects, events or disclosure journal",
+          "status": "passed",
+          "durationMs": 74.01929199999722
+        },
+        {
+          "name": "durable round acceptance and exposure cannot promote a verifier-v2 numeric pass into private application acceptance",
+          "status": "passed",
+          "durationMs": 1054.7797920000012
+        },
+        {
+          "name": "durable round acceptance and exposure enforces immutable disclosure history and completed operation receipts in PostgreSQL",
+          "status": "passed",
+          "durationMs": 46.61458300000231
+        },
+        {
+          "name": "restored acceptance and exposure journal retains operation state, receipts, uncertain/failed evidence and already charged exposures",
+          "status": "skipped",
+          "durationMs": null
+        }
+      ]
+    },
+    {
+      "total": 17,
+      "passed": 14,
+      "failed": 2,
+      "notSelected": 1,
+      "cases": [
+        {
+          "name": "durable round acceptance and exposure accepts once across concurrent coordinators and returns the same accepted receipt without recharging",
+          "status": "passed",
+          "durationMs": 1720.1709170000004
+        },
+        {
+          "name": "durable round acceptance and exposure quarantines failed/wrong-context verification and failed evaluation, retaining prior possible exposure",
+          "status": "passed",
+          "durationMs": 2159.547375
+        },
+        {
+          "name": "durable round acceptance and exposure rejects missing, unsupported and incorrectly contextualized verification evidence, retaining prior possible exposure",
+          "status": "passed",
+          "durationMs": 3195.1440000000002
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_intent_commit without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 911.582457999999
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_prepare_external without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 1136.2815839999985
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_verify_external without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 1555.9341250000016
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_evaluate_external without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 1456.661791999999
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_exposure_commit without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 3120.434083
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at after_publish_external without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 3307.2194170000002
+        },
+        {
+          "name": "durable round acceptance and exposure recovers a worker loss at before_accept_commit without repeating acknowledged effects",
+          "status": "passed",
+          "durationMs": 3933.332125000001
+        },
+        {
+          "name": "durable round acceptance and exposure retains possible disclosure and spend when publication acknowledgement is lost; unknown outcomes do not replay",
+          "status": "failed",
+          "durationMs": 5405.25
+        },
+        {
+          "name": "durable round acceptance and exposure does not accept after policy revocation, and never refunds prior possible exposure",
+          "status": "failed",
+          "durationMs": 5005.510125000001
+        },
+        {
+          "name": "durable round acceptance and exposure retains an unresolved upload and its charge across repository restart without replaying it",
+          "status": "passed",
+          "durationMs": 3150.4792499999967
+        },
+        {
+          "name": "durable round acceptance and exposure never loads another tenant's operation, effects, events or disclosure journal",
+          "status": "passed",
+          "durationMs": 18.775625000002037
+        },
+        {
+          "name": "durable round acceptance and exposure cannot promote a verifier-v2 numeric pass into private application acceptance",
+          "status": "passed",
+          "durationMs": 1043.0204999999987
+        },
+        {
+          "name": "durable round acceptance and exposure enforces immutable disclosure history and completed operation receipts in PostgreSQL",
+          "status": "passed",
+          "durationMs": 166.3134579999969
+        },
+        {
+          "name": "restored acceptance and exposure journal retains operation state, receipts, uncertain/failed evidence and already charged exposures",
+          "status": "skipped",
+          "durationMs": null
+        }
+      ]
+    }
+  ],
+  "retainedInitialRestoreFailure": {
+    "cause": "old fixture snapshot lacked newly merged grounded_records migration; recreated current-migration snapshot and reran restore",
+    "status": "failed before correction"
+  },
+  "executedDistinctFunctionalCases": 17,
+  "functionalSkipsCountedAsPasses": 0,
+  "remaining": [
+    "Current supported native proof receipt is numeric_statement_only/applicationBinding:not_proven; no genuine application-round proof is admitted.",
+    "Five-second default schedule had approximately-five-second failures on this loaded macOS host; explicit 15-second diagnostic schedule passed. Required hosted CI is still separate.",
+    "Operator participant credential and private-packet/key approval are owned handoffs, not created by this test patch."
+  ]
+}

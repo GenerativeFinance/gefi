@@ -56,7 +56,7 @@ def worker(output):
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=PLATFORM, text=True).strip()
     evidence = validate("Evidence", {"schemaVersion": VERSION, "runId": "s04-fzknum-public-fixture",
         "sourceRevision": revision, "status": "passed",
-        "reason": "Real pinned BN254 Groth16 public synthetic arithmetic fixture and tampering checks. Local research setup only; no private-training, durable replay or full-workload claim. Wire proof manifest integration is blocked pending a correctly named backend contract."})
+        "reason": "Real pinned BN254 Groth16 public synthetic arithmetic fixture and tampering checks. Local research setup only; no private-training, durable replay or full-workload claim. The separate verifier-v2 service supplies broker-authorized context and numeric_statement_only/applicationBinding:not_proven receipts."})
     (output / "evidence.json").write_text(json.dumps(evidence, indent=2) + "\n")
     rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     measurement = {"upstreamRevision": PIN["revision"], "gefiRevision": revision,

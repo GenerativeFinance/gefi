@@ -5,6 +5,8 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { matchesCurrentDatasetBindings } from "../../../apps/api/src/dataset-rights.js";
 import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
+import { createApp } from "../../../apps/api/src/index.js";
+import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { digest } from "../../schemas/src/domain/common.js";
 import { postgresRepository } from "../src/repository.js";
 
@@ -124,5 +126,49 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     await expect(left.resolvePolicy(scope, await digest("data-policy", foreignPolicy))).rejects.toThrow("not_found");
     await expect(left.admitUse(scope, first.id, "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status: "blocked" });
     await expect(foreign.admitUse(foreignScope, first.id, "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status: "permitted" });
+  });
+
+  it("serves scoped provider metadata and current use decisions without revealing record identities", async () => {
+    const security: ApiSecurity = {
+      mode: "authenticated", audience: "dataset-fixture",
+      verifyIdentity: async () => ({ active: true, credential_type: "user", claims: { iss: "https://github.com", sub: principal.subject,
+        aud: "dataset-fixture", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }),
+    };
+    const app = createApp(repository, tenantId, security);
+    const unrelated = createApp(other, tenantB, security);
+    const path = "/v1/projects/portfolio/datasets";
+    const headers = { Authorization: "Bearer gho_datasetFixture" };
+    expect((await app.request(path)).status).toBe(401);
+    const list = await app.request(path, { headers });
+    expect(list.headers.get("Cache-Control")).toBe("private, no-store");
+    expect(await list.json()).toMatchObject({ datasets: [{ id: "ledger", storageBoundary: "participant_local" }], next: null });
+    expect(await (await app.request(path + "?after=ledger", { headers })).json()).toEqual({ datasets: [], next: null });
+    const detail = await (await app.request(path + "/ledger", { headers })).json();
+    expect(detail).toMatchObject({ policy: { version: 2, revoked: true }, snapshots: [
+      { id: "vintage-1", recordCount: 1, parentSnapshotId: null },
+      { id: "vintage-2", recordCount: 1, parentSnapshotId: "vintage-1" },
+    ], next: null });
+    expect(JSON.stringify(detail)).not.toContain("private_commitment_1");
+    expect((await app.request("/v1/projects/other/datasets/ledger", { headers })).status).toBe(404);
+    const otherTenant = await unrelated.request(path + "/ledger", { headers });
+    expect(otherTenant.status).toBe(200);
+    expect(await otherTenant.json()).toMatchObject({ policy: { version: 1, revoked: false },
+      snapshots: [{ id: "vintage-1", parentSnapshotId: null }] });
+    expect((await unrelated.request(path + "/ledger?snapshotId=vintage-2", { headers })).status).toBe(404);
+    const selected = path + "/ledger?snapshotId=vintage-2";
+    expect((await app.request(selected + "&use=evaluation", { headers })).status).toBe(400);
+    const evaluation = selected + "&use=evaluation&output=aggregate_metrics";
+    expect(await (await app.request(evaluation, { headers })).json()).toMatchObject({ decision: {
+      status: "blocked", reason: "rights_expired_revoked_or_incompatible", existingArtifactAction: "require_review",
+    } });
+    await left.policy({ ...policy, version: 3, expiresAt: "2099-12-01T00:00:00Z", retentionUntil: "2099-12-01T00:00:00Z" });
+    expect(await (await app.request(evaluation, { headers })).json()).toMatchObject({ decision: {
+      status: "permitted", boundary: "participant_local", permittedOutput: "aggregate_metrics",
+    } });
+    expect(await (await app.request(selected + "&use=evaluation&output=raw_records", { headers })).json()).toMatchObject({
+      decision: { status: "blocked", reason: "raw_data_stays_local" },
+    });
+    await sql`update domain_project_grants set revoked_at=now() where organization_id=${tenantId} and project_id='portfolio' and user_id=${userId}`;
+    expect((await app.request(evaluation, { headers })).status).toBe(404);
   });
 });

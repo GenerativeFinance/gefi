@@ -1,0 +1,2460 @@
+{
+  "protocolId": "gfm13-synthetic-full-page-ocr-v1",
+  "protocolSha256": "028f41ea5614c2842f662485299bec728c3772213fcc6d700303f9e47a1298d2",
+  "scope": "public_synthetic_full_page_images",
+  "sourceRevision": "1a37ad17d7c616f72e7959493bd9401b127d3f30",
+  "provider": {
+    "name": "Apple Vision VNRecognizeTextRequest",
+    "revision": 3,
+    "recognitionLevel": "accurate",
+    "languages": [
+      "en-US"
+    ],
+    "usesLanguageCorrection": false,
+    "renderer": "CoreText and CoreGraphics, Arial"
+  },
+  "extractorVersion": "trade-doc-labeled-ocr-1.0.0",
+  "driverSha256": "cb8841d849c236a8fb23847a7660ea2a74cde92b32137ca3fc654104de09d71a",
+  "environment": {
+    "python": "3.12.16",
+    "osBuild": "macOS-26.5.2-arm64-arm-64bit",
+    "macOSProductVersion": "26.5.2"
+  },
+  "status": "passed",
+  "criteria": {
+    "cleanLocatedExactCount": true,
+    "wrongAcceptedCount": true,
+    "erasedAbstentions": true
+  },
+  "expectedPresentFields": 32,
+  "expectedAbsentFields": 4,
+  "exactAcceptancePrecision": {
+    "numerator": 31,
+    "denominator": 31
+  },
+  "exactFieldRecall": {
+    "numerator": 31,
+    "denominator": 32
+  },
+  "counts": {
+    "exact_accepted": 31,
+    "abstained": 5
+  },
+  "baselineCounts": {
+    "exact_accepted": 31,
+    "abstained": 5
+  },
+  "erasedAbstentions": 4,
+  "cleanLocatedExactCount": 12,
+  "byDocumentTypeAndCondition": [
+    {
+      "documentType": "commercial_invoice",
+      "condition": "clean",
+      "present": 3,
+      "counts": {
+        "exact_accepted": 3
+      }
+    },
+    {
+      "documentType": "commercial_invoice",
+      "condition": "low_contrast",
+      "present": 3,
+      "counts": {
+        "exact_accepted": 2,
+        "abstained": 1
+      }
+    },
+    {
+      "documentType": "commercial_invoice",
+      "condition": "erased_first_value",
+      "present": 2,
+      "counts": {
+        "abstained": 1,
+        "exact_accepted": 2
+      }
+    },
+    {
+      "documentType": "bill_of_lading",
+      "condition": "clean",
+      "present": 3,
+      "counts": {
+        "exact_accepted": 3
+      }
+    },
+    {
+      "documentType": "bill_of_lading",
+      "condition": "low_contrast",
+      "present": 3,
+      "counts": {
+        "exact_accepted": 3
+      }
+    },
+    {
+      "documentType": "bill_of_lading",
+      "condition": "erased_first_value",
+      "present": 2,
+      "counts": {
+        "abstained": 1,
+        "exact_accepted": 2
+      }
+    },
+    {
+      "documentType": "letter_of_credit",
+      "condition": "clean",
+      "present": 3,
+      "counts": {
+        "exact_accepted": 3
+      }
+    },
+    {
+      "documentType": "letter_of_credit",
+      "condition": "low_contrast",
+      "present": 3,
+      "counts": {
+        "exact_accepted": 3
+      }
+    },
+    {
+      "documentType": "letter_of_credit",
+      "condition": "erased_first_value",
+      "present": 2,
+      "counts": {
+        "abstained": 1,
+        "exact_accepted": 2
+      }
+    },
+    {
+      "documentType": "inspection_certificate",
+      "condition": "clean",
+      "present": 3,
+      "counts": {
+        "exact_accepted": 3
+      }
+    },
+    {
+      "documentType": "inspection_certificate",
+      "condition": "low_contrast",
+      "present": 3,
+      "counts": {
+        "exact_accepted": 3
+      }
+    },
+    {
+      "documentType": "inspection_certificate",
+      "condition": "erased_first_value",
+      "present": 2,
+      "counts": {
+        "abstained": 1,
+        "exact_accepted": 2
+      }
+    }
+  ],
+  "medianOcrWallNanoseconds": {
+    "clean": 258620458,
+    "low_contrast": 248160958,
+    "erased_first_value": 252646604
+  },
+  "pages": [
+    {
+      "documentId": "s06-invoice",
+      "documentType": "commercial_invoice",
+      "condition": "clean",
+      "pageFingerprint": "sha256:80015e13ef06e050b12de51359183423f1e9134efabd5c06e7ea08b1c64989a2",
+      "ocrWallNanoseconds": 262385500,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "COMMERCIAL INVOICE",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "INVOICE TOTAL: USD 1240.50",
+          "valueBox": [
+            0.3012500039842853,
+            0.2577777777777778,
+            0.4883333246019611,
+            0.29555555555555557
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "BENEFICIARY: NORTH PIER TOOLS",
+          "valueBox": [
+            0.27166666340625,
+            0.38888888888888884,
+            0.57666666340625,
+            0.4244444444444444
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "INVOICE DATE: 2026-10-08",
+          "valueBox": [
+            0.28458331682664606,
+            0.5244444444444445,
+            0.4449999962089703,
+            0.5577777777777778
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic item ledger / document retained by exporting party",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {},
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-invoice",
+          "field": "amount",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.30125000",
+              "0.25777778",
+              "0.48833332",
+              "0.29555556"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-invoice",
+          "field": "beneficiary",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.27166666",
+              "0.38888889",
+              "0.57666666",
+              "0.42444444"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-invoice",
+          "field": "invoiceDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.28458332",
+              "0.52444444",
+              "0.44500000",
+              "0.55777778"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "amount",
+          "expected": "USD 1240.50",
+          "expectedRegion": [
+            0.30260986328125,
+            0.25167209201388885,
+            0.48773030598958333,
+            0.29760091145833334
+          ],
+          "ocr": {
+            "field": "amount",
+            "rawValue": "USD 1240.50",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.30125000",
+                "0.25777778",
+                "0.48833332",
+                "0.29555556"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8154172302358408,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "beneficiary",
+          "expected": "NORTH PIER TOOLS",
+          "expectedRegion": [
+            0.27463704427083335,
+            0.38500542534722226,
+            0.5761954752604167,
+            0.43093424479166664
+          ],
+          "ocr": {
+            "field": "beneficiary",
+            "rawValue": "NORTH PIER TOOLS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.27166666",
+                "0.38888889",
+                "0.57666666",
+                "0.42444444"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7673649747009238,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "invoiceDate",
+          "expected": "2026-10-08",
+          "expectedRegion": [
+            0.2865909830729167,
+            0.5183387586805556,
+            0.4443107096354167,
+            0.564267578125
+          ],
+          "ocr": {
+            "field": "invoiceDate",
+            "rawValue": "2026-10-08",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.28458332",
+                "0.52444444",
+                "0.44500000",
+                "0.55777778"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7168643952835063,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-invoice",
+      "documentType": "commercial_invoice",
+      "condition": "low_contrast",
+      "pageFingerprint": "sha256:e64430df73527f10a24807552b4a02528c02de0b61bbce356714934908c744dc",
+      "ocrWallNanoseconds": 240205083,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "COMMERCIAL INVOICE",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "INVOICE TOTAL: USD 1240.50",
+          "valueBox": [
+            0.21416666646666666,
+            0.26888888888888896,
+            0.3349999998,
+            0.29555555555555557
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "BENEFICIARY: NORTH PIER TOOLS",
+          "valueBox": [
+            0.19479166666666667,
+            0.40222222222222226,
+            0.3933333333333333,
+            0.42666666666666675
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "NVOICE DATE: 2026-10-08",
+          "valueBox": [
+            0.20270833200000007,
+            0.5355555555555556,
+            0.3066666653333334,
+            0.56
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic item ledger / document retained by exporting party",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {
+        "invoiceDate": "label_not_located"
+      },
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-invoice",
+          "field": "amount",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.21416667",
+              "0.26888889",
+              "0.33500000",
+              "0.29555556"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-invoice",
+          "field": "beneficiary",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.19479167",
+              "0.40222222",
+              "0.39333333",
+              "0.42666667"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "amount",
+          "expected": "USD 1240.50",
+          "expectedRegion": [
+            0.21531901041666668,
+            0.26474826388888884,
+            0.33539713541666666,
+            0.2945399305555556
+          ],
+          "ocr": {
+            "field": "amount",
+            "rawValue": "USD 1240.50",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.21416667",
+                "0.26888889",
+                "0.33500000",
+                "0.29555556"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8231272137340687,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "beneficiary",
+          "expected": "NORTH PIER TOOLS",
+          "expectedRegion": [
+            0.19717447916666667,
+            0.39808159722222225,
+            0.39277994791666665,
+            0.4278732638888889
+          ],
+          "ocr": {
+            "field": "beneficiary",
+            "rawValue": "NORTH PIER TOOLS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.19479167",
+                "0.40222222",
+                "0.39333333",
+                "0.42666667"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8105300786553963,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "invoiceDate",
+          "expected": "2026-10-08",
+          "expectedRegion": [
+            0.20492838541666666,
+            0.5314149305555556,
+            0.3072330729166667,
+            0.5612065972222222
+          ],
+          "ocr": null,
+          "exactText": false,
+          "intersectionOverUnion": null,
+          "baselineOutcome": "abstained",
+          "outcome": "abstained"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-invoice",
+      "documentType": "commercial_invoice",
+      "condition": "erased_first_value",
+      "pageFingerprint": "sha256:2631927c359c823293ed0751b2e222f6f94f0f1a948a5098f7a0d1ebecc67c76",
+      "ocrWallNanoseconds": 231735541,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "COMMERCIAL INVOICE",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "INVOICE TOTAL:",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "BENEFICIARY: NORTH PIER TOOLS",
+          "valueBox": [
+            0.2706249932995483,
+            0.3911111111111112,
+            0.5766666599662149,
+            0.4244444444444444
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "INVOICE DATE: 2026-10-08",
+          "valueBox": [
+            0.28458331682664606,
+            0.5244444444444445,
+            0.4449999962089703,
+            0.5577777777777778
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic item ledger / document retained by exporting party",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {
+        "amount": "empty_value"
+      },
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-invoice",
+          "field": "beneficiary",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.27062499",
+              "0.39111111",
+              "0.57666666",
+              "0.42444444"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-invoice",
+          "field": "invoiceDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.28458332",
+              "0.52444444",
+              "0.44500000",
+              "0.55777778"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "amount",
+          "expected": null,
+          "expectedRegion": null,
+          "ocr": null,
+          "exactText": false,
+          "intersectionOverUnion": null,
+          "baselineOutcome": "abstained",
+          "outcome": "abstained"
+        },
+        {
+          "field": "beneficiary",
+          "expected": "NORTH PIER TOOLS",
+          "expectedRegion": [
+            0.27463704427083335,
+            0.38500542534722226,
+            0.5761954752604167,
+            0.43093424479166664
+          ],
+          "ocr": {
+            "field": "beneficiary",
+            "rawValue": "NORTH PIER TOOLS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.27062499",
+                "0.39111111",
+                "0.57666666",
+                "0.42444444"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7180134240514175,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "invoiceDate",
+          "expected": "2026-10-08",
+          "expectedRegion": [
+            0.2865909830729167,
+            0.5183387586805556,
+            0.4443107096354167,
+            0.564267578125
+          ],
+          "ocr": {
+            "field": "invoiceDate",
+            "rawValue": "2026-10-08",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.28458332",
+                "0.52444444",
+                "0.44500000",
+                "0.55777778"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7168643952835063,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-shipment",
+      "documentType": "bill_of_lading",
+      "condition": "clean",
+      "pageFingerprint": "sha256:b150aa99cf22eb86fd3fffffec38ee9ae384f74ffa64b0fd672622a69cf395bb",
+      "ocrWallNanoseconds": 237163500,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "BILL OF LADING",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "SHIPPED ON: 2026-10-10",
+          "valueBox": [
+            0.25833333195833336,
+            0.2577777777777778,
+            0.41999999862500004,
+            0.29333333333333333
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "SHIPPER: HARBOR MAPLE WORKS",
+          "valueBox": [
+            0.20374999686111114,
+            0.38888888888888884,
+            0.5766666635277778,
+            0.42666666666666675
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "PACKAGE COUNT: 18 PCS",
+          "valueBox": [
+            0.33125,
+            0.5166666666666667,
+            0.44166666666666665,
+            0.5722222222222222
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic carriage record / confirmation subject to review",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {},
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-shipment",
+          "field": "quantity",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.33125000",
+              "0.51666667",
+              "0.44166667",
+              "0.57222222"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-shipment",
+          "field": "shipmentDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.25833333",
+              "0.25777778",
+              "0.42000000",
+              "0.29333333"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-shipment",
+          "field": "shipper",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.20375000",
+              "0.38888889",
+              "0.57666666",
+              "0.42666667"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "shipmentDate",
+          "expected": "2026-10-10",
+          "expectedRegion": [
+            0.26147867838541666,
+            0.25167209201388885,
+            0.41919840494791666,
+            0.29760091145833334
+          ],
+          "ocr": {
+            "field": "shipmentDate",
+            "rawValue": "2026-10-10",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.25833333",
+                "0.25777778",
+                "0.42000000",
+                "0.29333333"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7594321694521865,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "shipper",
+          "expected": "HARBOR MAPLE WORKS",
+          "expectedRegion": [
+            0.20666219075520834,
+            0.38500542534722226,
+            0.576722412109375,
+            0.43093424479166664
+          ],
+          "ocr": {
+            "field": "shipper",
+            "rawValue": "HARBOR MAPLE WORKS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.20375000",
+                "0.38888889",
+                "0.57666666",
+                "0.42666667"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.81711584618613,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "quantity",
+          "expected": "18 PCS",
+          "expectedRegion": [
+            0.33285603841145833,
+            0.5183387586805556,
+            0.43911661783854167,
+            0.564267578125
+          ],
+          "ocr": {
+            "field": "quantity",
+            "rawValue": "18 PCS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.33125000",
+                "0.51666667",
+                "0.44166667",
+                "0.57222222"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.795601082544838,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-shipment",
+      "documentType": "bill_of_lading",
+      "condition": "low_contrast",
+      "pageFingerprint": "sha256:6b5fca5d3ad07cdf06515e7e01b732926ba69527c99bfba1d0968f8d304d4311",
+      "ocrWallNanoseconds": 245917584,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "BILL OF LADING",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "SHIPPED ON: 2026-10-10",
+          "valueBox": [
+            0.18624999864583336,
+            0.26888888888888896,
+            0.2916666653125,
+            0.29333333333333333
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "SHIPPER: HARBOR MAPLE WORKS",
+          "valueBox": [
+            0.15187499802083337,
+            0.40222222222222226,
+            0.3933333313541667,
+            0.42666666666666675
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "PACKAGE COUNT: 18 PCS",
+          "valueBox": [
+            0.23375000245893357,
+            0.5355555555555556,
+            0.30333332943443814,
+            0.56
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic carriage record / confirmation subject to review",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {},
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-shipment",
+          "field": "quantity",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.23375000",
+              "0.53555556",
+              "0.30333333",
+              "0.56000000"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-shipment",
+          "field": "shipmentDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.18625000",
+              "0.26888889",
+              "0.29166667",
+              "0.29333333"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-shipment",
+          "field": "shipper",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.15187500",
+              "0.40222222",
+              "0.39333333",
+              "0.42666667"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "shipmentDate",
+          "expected": "2026-10-10",
+          "expectedRegion": [
+            0.18863932291666666,
+            0.26474826388888884,
+            0.2909440104166667,
+            0.2945399305555556
+          ],
+          "ocr": {
+            "field": "shipmentDate",
+            "rawValue": "2026-10-10",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.18625000",
+                "0.26888889",
+                "0.29166667",
+                "0.29333333"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8005322008137096,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "shipper",
+          "expected": "HARBOR MAPLE WORKS",
+          "expectedRegion": [
+            0.15308268229166666,
+            0.39808159722222225,
+            0.39312174479166667,
+            0.4278732638888889
+          ],
+          "ocr": {
+            "field": "shipper",
+            "rawValue": "HARBOR MAPLE WORKS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.15187500",
+                "0.40222222",
+                "0.39333333",
+                "0.42666667"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8165515820608636,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "quantity",
+          "expected": "18 PCS",
+          "expectedRegion": [
+            0.23493815104166665,
+            0.5314149305555556,
+            0.3038639322916667,
+            0.5612065972222222
+          ],
+          "ocr": {
+            "field": "quantity",
+            "rawValue": "18 PCS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.23375000",
+                "0.53555556",
+                "0.30333333",
+                "0.56000000"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8028407680922331,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-shipment",
+      "documentType": "bill_of_lading",
+      "condition": "erased_first_value",
+      "pageFingerprint": "sha256:f5c76daee8dee9d679bf812caa02b1a6de068b2bc048a5f4bb0731d4f11e19cd",
+      "ocrWallNanoseconds": 244938833,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "BILL OF LADING",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "SHIPPED ON:",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "SHIPPER: HARBOR MAPLE WORKS",
+          "valueBox": [
+            0.20166666288333338,
+            0.3911111111111112,
+            0.5766666628833333,
+            0.42666666666666675
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "PACKAGE COUNT: 18 PCS",
+          "valueBox": [
+            0.33125,
+            0.5166666666666667,
+            0.44166666666666665,
+            0.5722222222222222
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic carriage record / confirmation subject to review",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {
+        "shipmentDate": "empty_value"
+      },
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-shipment",
+          "field": "quantity",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.33125000",
+              "0.51666667",
+              "0.44166667",
+              "0.57222222"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-shipment",
+          "field": "shipper",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.20166666",
+              "0.39111111",
+              "0.57666666",
+              "0.42666667"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "shipmentDate",
+          "expected": null,
+          "expectedRegion": null,
+          "ocr": null,
+          "exactText": false,
+          "intersectionOverUnion": null,
+          "baselineOutcome": "abstained",
+          "outcome": "abstained"
+        },
+        {
+          "field": "shipper",
+          "expected": "HARBOR MAPLE WORKS",
+          "expectedRegion": [
+            0.20666219075520834,
+            0.38500542534722226,
+            0.576722412109375,
+            0.43093424479166664
+          ],
+          "ocr": {
+            "field": "shipper",
+            "rawValue": "HARBOR MAPLE WORKS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.20166666",
+                "0.39111111",
+                "0.57666666",
+                "0.42666667"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7660230202587904,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "quantity",
+          "expected": "18 PCS",
+          "expectedRegion": [
+            0.33285603841145833,
+            0.5183387586805556,
+            0.43911661783854167,
+            0.564267578125
+          ],
+          "ocr": {
+            "field": "quantity",
+            "rawValue": "18 PCS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.33125000",
+                "0.51666667",
+                "0.44166667",
+                "0.57222222"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.795601082544838,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-credit",
+      "documentType": "letter_of_credit",
+      "condition": "clean",
+      "pageFingerprint": "sha256:e3d0bdac05b1c2d9b74578e0b9b36c0cbaa99e26bce4428a229c6dbabea48754",
+      "ocrWallNanoseconds": 258329583,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "DOCUMENTARY LETTER OF CREDIT",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "CREDIT AMOUNT: USD 2410.25",
+          "valueBox": [
+            0.32083333333333336,
+            0.25,
+            0.5125,
+            0.3055555555555556
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "APPLICANT: BAY RIDGE IMPORTS",
+          "valueBox": [
+            0.23770832705590947,
+            0.3911111111111112,
+            0.5533333270559094,
+            0.4244444444444444
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "SHIP BY DATE: 2026-11-18",
+          "valueBox": [
+            0.27687498658895493,
+            0.5244444444444445,
+            0.4366666659712791,
+            0.5577777777777778
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic bank form / no issuance authorization",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {},
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-credit",
+          "field": "amount",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.32083333",
+              "0.25000000",
+              "0.51250000",
+              "0.30555556"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-credit",
+          "field": "applicant",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.23770833",
+              "0.39111111",
+              "0.55333333",
+              "0.42444444"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-credit",
+          "field": "latestShipmentDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.27687499",
+              "0.52444444",
+              "0.43666667",
+              "0.55777778"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "amount",
+          "expected": "USD 2410.25",
+          "expectedRegion": [
+            0.3225581868489583,
+            0.25167209201388885,
+            0.5076786295572917,
+            0.29760091145833334
+          ],
+          "ocr": {
+            "field": "amount",
+            "rawValue": "USD 2410.25",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.32083333",
+                "0.25000000",
+                "0.51250000",
+                "0.30555556"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7984827448187934,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "applicant",
+          "expected": "BAY RIDGE IMPORTS",
+          "expectedRegion": [
+            0.23922688802083333,
+            0.38500542534722226,
+            0.5527693684895834,
+            0.43093424479166664
+          ],
+          "ocr": {
+            "field": "applicant",
+            "rawValue": "BAY RIDGE IMPORTS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.23770833",
+                "0.39111111",
+                "0.55333333",
+                "0.42444444"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7222789553764863,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "latestShipmentDate",
+          "expected": "2026-11-18",
+          "expectedRegion": [
+            0.28035807291666665,
+            0.5183387586805556,
+            0.43578938802083333,
+            0.564267578125
+          ],
+          "ocr": {
+            "field": "latestShipmentDate",
+            "rawValue": "2026-11-18",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.27687499",
+                "0.52444444",
+                "0.43666667",
+                "0.55777778"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.711279222964406,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-credit",
+      "documentType": "letter_of_credit",
+      "condition": "low_contrast",
+      "pageFingerprint": "sha256:8b14f34f60772db65c6f72e313dd2719084775d4032cbf53c6ad0d694a943125",
+      "ocrWallNanoseconds": 269399709,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "DOCUMENTARY LETTER OF CREDIT",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "CREDIT AMOUNT: USD 2410.25",
+          "valueBox": [
+            0.22749999705000004,
+            0.26888888888888896,
+            0.34833333038333336,
+            0.29333333333333333
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "APPLICANT: BAY RIDGE IMPORTS",
+          "valueBox": [
+            0.1724999999791667,
+            0.40222222222222226,
+            0.3783333333125,
+            0.42666666666666675
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "SHIP BY DATE: 2026-11-18",
+          "valueBox": [
+            0.19770833228333334,
+            0.5355555555555556,
+            0.30166666561666666,
+            0.56
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic bank form / no issuance authorization",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {},
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-credit",
+          "field": "amount",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.22750000",
+              "0.26888889",
+              "0.34833333",
+              "0.29333333"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-credit",
+          "field": "applicant",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.17250000",
+              "0.40222222",
+              "0.37833333",
+              "0.42666667"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-credit",
+          "field": "latestShipmentDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.19770833",
+              "0.53555556",
+              "0.30166667",
+              "0.56000000"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "amount",
+          "expected": "USD 2410.25",
+          "expectedRegion": [
+            0.22825846354166668,
+            0.26474826388888884,
+            0.34833658854166666,
+            0.2945399305555556
+          ],
+          "ocr": {
+            "field": "amount",
+            "rawValue": "USD 2410.25",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.22750000",
+                "0.26888889",
+                "0.34833333",
+                "0.29333333"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8162599743053546,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "applicant",
+          "expected": "BAY RIDGE IMPORTS",
+          "expectedRegion": [
+            0.17420572916666666,
+            0.39808159722222225,
+            0.37758463541666665,
+            0.4278732638888889
+          ],
+          "ocr": {
+            "field": "applicant",
+            "rawValue": "BAY RIDGE IMPORTS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.17250000",
+                "0.40222222",
+                "0.37833333",
+                "0.42666667"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8124678359022294,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "latestShipmentDate",
+          "expected": "2026-11-18",
+          "expectedRegion": [
+            0.20088541666666668,
+            0.5314149305555556,
+            0.30170572916666666,
+            0.5612065972222222
+          ],
+          "ocr": {
+            "field": "latestShipmentDate",
+            "rawValue": "2026-11-18",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.19770833",
+                "0.53555556",
+                "0.30166667",
+                "0.56000000"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7995221128996504,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-credit",
+      "documentType": "letter_of_credit",
+      "condition": "erased_first_value",
+      "pageFingerprint": "sha256:ed2df4320427852f52062e0f942ca3669c9b1950029fdfbce0893ca86f42dea9",
+      "ocrWallNanoseconds": 272667750,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "DOCUMENTARY LETTER OF CREDIT",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "CREDIT AMOUNT:",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "APPLICANT: BAY RIDGE IMPORTS",
+          "valueBox": [
+            0.23770832705590947,
+            0.3911111111111112,
+            0.5533333270559094,
+            0.4244444444444444
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "SHIP BY DATE: 2026-11-18",
+          "valueBox": [
+            0.27687498658895493,
+            0.5244444444444445,
+            0.4366666659712791,
+            0.5577777777777778
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic bank form / no issuance authorization",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {
+        "amount": "empty_value"
+      },
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-credit",
+          "field": "applicant",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.23770833",
+              "0.39111111",
+              "0.55333333",
+              "0.42444444"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-credit",
+          "field": "latestShipmentDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.27687499",
+              "0.52444444",
+              "0.43666667",
+              "0.55777778"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "amount",
+          "expected": null,
+          "expectedRegion": null,
+          "ocr": null,
+          "exactText": false,
+          "intersectionOverUnion": null,
+          "baselineOutcome": "abstained",
+          "outcome": "abstained"
+        },
+        {
+          "field": "applicant",
+          "expected": "BAY RIDGE IMPORTS",
+          "expectedRegion": [
+            0.23922688802083333,
+            0.38500542534722226,
+            0.5527693684895834,
+            0.43093424479166664
+          ],
+          "ocr": {
+            "field": "applicant",
+            "rawValue": "BAY RIDGE IMPORTS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.23770833",
+                "0.39111111",
+                "0.55333333",
+                "0.42444444"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7222789553764863,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "latestShipmentDate",
+          "expected": "2026-11-18",
+          "expectedRegion": [
+            0.28035807291666665,
+            0.5183387586805556,
+            0.43578938802083333,
+            0.564267578125
+          ],
+          "ocr": {
+            "field": "latestShipmentDate",
+            "rawValue": "2026-11-18",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.27687499",
+                "0.52444444",
+                "0.43666667",
+                "0.55777778"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.711279222964406,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-inspection",
+      "documentType": "inspection_certificate",
+      "condition": "clean",
+      "pageFingerprint": "sha256:5d84ca02a3f767dbdabfb464a34fa6142bdca8595a8318c38a276c0d09626e11",
+      "ocrWallNanoseconds": 258911333,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "INSPECTION CERTIFICATE",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "INSPECTION DATE: 2026-10-12",
+          "valueBox": [
+            0.34395831395900683,
+            0.2577777777777778,
+            0.5066666600079976,
+            0.2911111111111111
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "INSPECTED COUNT: 24 PCS",
+          "valueBox": [
+            0.35812498248351304,
+            0.3911111111111112,
+            0.468333328532504,
+            0.4244444444444444
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "CONSIGNEE: CLEAR RIVER MACHINERY",
+          "valueBox": [
+            0.25520833154166667,
+            0.5222222222222223,
+            0.656666664875,
+            0.56
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic testing record / reviewer decision required",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {},
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-inspection",
+          "field": "consignee",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.25520833",
+              "0.52222222",
+              "0.65666666",
+              "0.56000000"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-inspection",
+          "field": "inspectionDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.34395831",
+              "0.25777778",
+              "0.50666666",
+              "0.29111111"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-inspection",
+          "field": "quantity",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.35812498",
+              "0.39111111",
+              "0.46833333",
+              "0.42444444"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "inspectionDate",
+          "expected": "2026-10-12",
+          "expectedRegion": [
+            0.34825764973958334,
+            0.25167209201388885,
+            0.5059773763020833,
+            0.29760091145833334
+          ],
+          "ocr": {
+            "field": "inspectionDate",
+            "rawValue": "2026-10-12",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.34395831",
+                "0.25777778",
+                "0.50666666",
+                "0.29111111"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7094742653102364,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "quantity",
+          "expected": "24 PCS",
+          "expectedRegion": [
+            0.36253011067708335,
+            0.38500542534722226,
+            0.4687906901041667,
+            0.43093424479166664
+          ],
+          "ocr": {
+            "field": "quantity",
+            "rawValue": "24 PCS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.35812498",
+                "0.39111111",
+                "0.46833333",
+                "0.42444444"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7015298940153648,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "consignee",
+          "expected": "CLEAR RIVER MACHINERY",
+          "expectedRegion": [
+            0.2563297526041667,
+            0.5183387586805556,
+            0.6549650065104167,
+            0.564267578125
+          ],
+          "ocr": {
+            "field": "consignee",
+            "rawValue": "CLEAR RIVER MACHINERY",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.25520833",
+                "0.52222222",
+                "0.65666666",
+                "0.56000000"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8177653646104707,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-inspection",
+      "documentType": "inspection_certificate",
+      "condition": "low_contrast",
+      "pageFingerprint": "sha256:cdab11d046e366efab6943657d48bc5227165ae0f0ed9838e0abc29ae8987aeb",
+      "ocrWallNanoseconds": 250404333,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "INSPECTION CERTIFICATE",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "INSPECTION DATE: 2026-10-12",
+          "valueBox": [
+            0.24229166533333338,
+            0.26888888888888896,
+            0.34666666533333335,
+            0.29333333333333333
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "INSPECTED COUNT: 24 PCS",
+          "valueBox": [
+            0.25333333417143356,
+            0.40222222222222226,
+            0.3233333278136048,
+            0.4244444444444444
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "CONSIGNEE: CLEAR RIVER MACHINERY",
+          "valueBox": [
+            0.18333333333333332,
+            0.5355555555555556,
+            0.44500000000000006,
+            0.56
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic testing record / reviewer decision required",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {},
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-inspection",
+          "field": "consignee",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.18333333",
+              "0.53555556",
+              "0.44500000",
+              "0.56000000"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-inspection",
+          "field": "inspectionDate",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.24229167",
+              "0.26888889",
+              "0.34666667",
+              "0.29333333"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-inspection",
+          "field": "quantity",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.25333333",
+              "0.40222222",
+              "0.32333333",
+              "0.42444444"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "inspectionDate",
+          "expected": "2026-10-12",
+          "expectedRegion": [
+            0.24492838541666667,
+            0.26474826388888884,
+            0.34723307291666666,
+            0.2945399305555556
+          ],
+          "ocr": {
+            "field": "inspectionDate",
+            "rawValue": "2026-10-12",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.24229167",
+                "0.26888889",
+                "0.34666667",
+                "0.29333333"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7990718216798216,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "quantity",
+          "expected": "24 PCS",
+          "expectedRegion": [
+            0.2541861979166667,
+            0.39808159722222225,
+            0.3231119791666667,
+            0.4278732638888889
+          ],
+          "ocr": {
+            "field": "quantity",
+            "rawValue": "24 PCS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.25333333",
+                "0.40222222",
+                "0.32333333",
+                "0.42444444"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7373487803263069,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "consignee",
+          "expected": "CLEAR RIVER MACHINERY",
+          "expectedRegion": [
+            0.18529947916666667,
+            0.5314149305555556,
+            0.44387369791666664,
+            0.5612065972222222
+          ],
+          "ocr": {
+            "field": "consignee",
+            "rawValue": "CLEAR RIVER MACHINERY",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.18333333",
+                "0.53555556",
+                "0.44500000",
+                "0.56000000"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.812539203300549,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    },
+    {
+      "documentId": "s06-inspection",
+      "documentType": "inspection_certificate",
+      "condition": "erased_first_value",
+      "pageFingerprint": "sha256:c53fd5d9ba36761c6afd577b99df6be0754064d9984bdb53ac007d9268dae711",
+      "ocrWallNanoseconds": 260354375,
+      "recognizedLines": [
+        {
+          "confidence": 1,
+          "line": "INSPECTION CERTIFICATE",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PUBLIC SYNTHETIC TRADE RESEARCH",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "INSPECTION DATE:",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "INSPECTED COUNT: 24 PCS",
+          "valueBox": [
+            0.359583313239091,
+            0.3911111111111112,
+            0.4683333259547485,
+            0.4244444444444444
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "CONSIGNEE: CLEAR RIVER MACHINERY",
+          "valueBox": [
+            0.25520833154166667,
+            0.5222222222222223,
+            0.656666664875,
+            0.56
+          ]
+        },
+        {
+          "confidence": 1,
+          "line": "Synthetic testing record / reviewer decision required",
+          "valueBox": null
+        },
+        {
+          "confidence": 1,
+          "line": "PAGE 1 OF 1",
+          "valueBox": null
+        }
+      ],
+      "unresolved": {
+        "inspectionDate": "empty_value"
+      },
+      "bundleFieldStates": [
+        {
+          "documentId": "s06-inspection",
+          "field": "consignee",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.25520833",
+              "0.52222222",
+              "0.65666666",
+              "0.56000000"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        {
+          "documentId": "s06-inspection",
+          "field": "quantity",
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.35958331",
+              "0.39111111",
+              "0.46833333",
+              "0.42444444"
+            ]
+          },
+          "manifestPage": 1,
+          "status": "source_verified",
+          "reviewReasons": [],
+          "extractionConfidence": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observations": [
+        {
+          "field": "inspectionDate",
+          "expected": null,
+          "expectedRegion": null,
+          "ocr": null,
+          "exactText": false,
+          "intersectionOverUnion": null,
+          "baselineOutcome": "abstained",
+          "outcome": "abstained"
+        },
+        {
+          "field": "quantity",
+          "expected": "24 PCS",
+          "expectedRegion": [
+            0.36253011067708335,
+            0.38500542534722226,
+            0.4687906901041667,
+            0.43093424479166664
+          ],
+          "ocr": {
+            "field": "quantity",
+            "rawValue": "24 PCS",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.35958331",
+                "0.39111111",
+                "0.46833333",
+                "0.42444444"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.7083795558097623,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        },
+        {
+          "field": "consignee",
+          "expected": "CLEAR RIVER MACHINERY",
+          "expectedRegion": [
+            0.2563297526041667,
+            0.5183387586805556,
+            0.6549650065104167,
+            0.564267578125
+          ],
+          "ocr": {
+            "field": "consignee",
+            "rawValue": "CLEAR RIVER MACHINERY",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.25520833",
+                "0.52222222",
+                "0.65666666",
+                "0.56000000"
+              ]
+            },
+            "confidence": "1.00000000"
+          },
+          "exactText": true,
+          "intersectionOverUnion": 0.8177653646104707,
+          "baselineOutcome": "exact_accepted",
+          "outcome": "exact_accepted"
+        }
+      ]
+    }
+  ]
+}

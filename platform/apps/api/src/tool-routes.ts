@@ -6,6 +6,7 @@ import { invokeTool,ToolNameSchema,ToolArgumentSchemas } from '@gefi/ai-tools';
 import type { MemoryStore,MemoryModel,MemoryArtifact,MemoryToolChange } from '@gefi/db';
 import { createBudget } from './privacy-budget';
 import { financialProjectAllowed,financialProjectOf,type FinancialPermission } from './project-admission.js';
+import { isValuationArtifact } from './valuation-runs.js';
 import type { Principal } from './authorization.js';
 import type { AppEnv } from './index';
 
@@ -132,7 +133,7 @@ export function registerToolRoutes(app:Hono<AppEnv>,demo:boolean,tenantId:string
   return c.json(action==='apply'?change.result:change);
  });
  app.get('/v1/artifacts/:artifactId',c=>{
-  const store=c.get('store'),a=store.artifacts.find(a=>a.id===c.req.param('artifactId'));if(!a||a.kind==='cash_flow_v1'||!allowed(store,c.get('principal'),{modelId:a.modelId},'models:read'))return c.json({error:'not_found'},404);
+  const store=c.get('store'),a=store.artifacts.find(a=>a.id===c.req.param('artifactId'));if(!a||a.kind==='cash_flow_v1'||isValuationArtifact(store,a.id)||!allowed(store,c.get('principal'),{modelId:a.modelId},'models:read'))return c.json({error:'not_found'},404);
   return c.body(a.content,200,{'Content-Type':a.mediaType,'Cache-Control':'private, no-store','ETag':`"sha256-${a.sha256}"`,'X-Content-SHA256':a.sha256,'X-Content-Type-Options':'nosniff'});
  });
 }
