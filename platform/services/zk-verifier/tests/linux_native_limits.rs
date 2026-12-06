@@ -98,6 +98,38 @@ mod linux {
             .find(|v| v.get("jobId").is_some())
             .expect("actual job observation")
     }
+    fn frame_bytes(value: Value) -> u64 {
+        4 + serde_json::to_vec(&value).unwrap().len() as u64
+    }
+    fn assert_job_ipc(native: &Supervisor, operation: Operation, result: &Value, verified: Value) {
+        let event = last_job(native);
+        let id = event["jobId"].clone();
+        assert_eq!(
+            event["ipcMeasurement"]["supervisorToWorkerBytes"],
+            frame_bytes(json!({"id":id,"operation":operation}))
+        );
+        let output = frame_bytes(json!({"kind":"native_started","id":id}))
+            + frame_bytes(json!({"kind":"native_finished","id":id,"nativeVerified":verified}))
+            + frame_bytes(json!({"kind":"result","id":id,"value":result}));
+        assert_eq!(event["ipcMeasurement"]["workerToSupervisorBytes"], output);
+        assert_eq!(
+            event["ipcMeasurement"]["delivery"],
+            "worker_consumption_not_established_by_write"
+        );
+        let ready = native
+            .observations()
+            .into_iter()
+            .rev()
+            .find(|v| v["event"] == "worker_ready" && v["pid"] == event["pid"])
+            .expect("separate setup observation");
+        assert_eq!(ready["ipcMeasurement"]["supervisorToWorkerBytes"], 0);
+        assert_eq!(
+            ready["ipcMeasurement"]["workerToSupervisorBytes"],
+            frame_bytes(json!({
+            "kind":"ready","pid":ready["pid"],"pgid":ready["pid"],
+            "limits":ready["limits"],"key":ready["key"]}))
+        );
+    }
     async fn genuine(native: &Supervisor, statement: &Value) -> Value {
         let proof = native
             .execute(
@@ -111,6 +143,14 @@ mod linux {
             .await
             .expect("genuine prover required");
         assert!(genuine::validate("Proof", &proof));
+        assert_job_ipc(
+            native,
+            Operation::Prove {
+                statement: statement.clone(),
+            },
+            &proof,
+            Value::Null,
+        );
         let result = native
             .execute(
                 Operation::Verify {
@@ -124,6 +164,15 @@ mod linux {
             .await
             .expect("genuine verifier required");
         assert_eq!(result, json!({"verified":true}));
+        assert_job_ipc(
+            native,
+            Operation::Verify {
+                statement: statement.clone(),
+                proof: proof.clone(),
+            },
+            &result,
+            json!(true),
+        );
         proof
     }
     async fn recovery(
@@ -490,6 +539,21 @@ mod linux {
             let event = last_job(&native);
             assert_eq!(event["exit"]["reaped"], true);
             assert_eq!(event["nativeStarted"], false);
+            if probe == "oversized_frame" {
+                // The invalid length prefix is consumed, its declared payload
+                // is not. Count actual bytes even though the job fails.
+                let id = event["jobId"].clone();
+                assert_eq!(
+                    event["ipcMeasurement"]["workerToSupervisorBytes"],
+                    frame_bytes(json!({"kind":"probe_started","id":id})) + 4
+                );
+                assert_eq!(
+                    event["ipcMeasurement"]["supervisorToWorkerBytes"],
+                    frame_bytes(
+                        json!({"id":id,"operation":Operation::Probe { name: probe.into() }})
+                    )
+                );
+            }
             if let Some(code) = exit_code {
                 assert_eq!(event["exit"]["exitCode"], code);
             } else {

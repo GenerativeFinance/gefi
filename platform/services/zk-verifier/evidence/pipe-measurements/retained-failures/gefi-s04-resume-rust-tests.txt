@@ -1,0 +1,245 @@
+   Compiling gefi-zk-verifier v0.1.0 (/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-current-queue-20261206/platform/services/zk-verifier)
+error[E0369]: binary operation `==` cannot be applied to type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>`
+  --> src/native_process/pipe_measurements.rs:58:9
+   |
+58 |         assert_eq!(receiver.bytes(), 4);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |         {integer}
+   |
+note: the foreign item type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>` doesn't implement `PartialEq<{integer}>`
+  --> /rustc/ed61e7d7e242494fb7057f2657300d9e77bb4fcb/library/std/src/io/mod.rs:3187:1
+   |
+   = note: not implement `PartialEq<{integer}>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `pipe_measurements::Counted<std::os::unix::net::UnixStream>` doesn't implement `Debug`
+  --> src/native_process/pipe_measurements.rs:58:9
+   |
+58 |         assert_eq!(receiver.bytes(), 4);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   |
+   = note: add `#[derive(Debug)]` to `pipe_measurements::Counted<std::os::unix::net::UnixStream>` or manually `impl Debug for pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   = help: the trait `Debug` is implemented for `std::io::Bytes<R>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `pipe_measurements::Counted<std::os::unix::net::UnixStream>` with `#[derive(Debug)]`
+   |
+ 4 + #[derive(Debug)]
+ 5 | pub(super) struct Counted<T> {
+   |
+
+error[E0369]: binary operation `==` cannot be applied to type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>`
+  --> src/native_process/pipe_measurements.rs:65:9
+   |
+65 |         assert_eq!(receiver.bytes(), 8);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |         {integer}
+   |
+note: the foreign item type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>` doesn't implement `PartialEq<{integer}>`
+  --> /rustc/ed61e7d7e242494fb7057f2657300d9e77bb4fcb/library/std/src/io/mod.rs:3187:1
+   |
+   = note: not implement `PartialEq<{integer}>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `pipe_measurements::Counted<std::os::unix::net::UnixStream>` doesn't implement `Debug`
+  --> src/native_process/pipe_measurements.rs:65:9
+   |
+65 |         assert_eq!(receiver.bytes(), 8);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   |
+   = note: add `#[derive(Debug)]` to `pipe_measurements::Counted<std::os::unix::net::UnixStream>` or manually `impl Debug for pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   = help: the trait `Debug` is implemented for `std::io::Bytes<R>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `pipe_measurements::Counted<std::os::unix::net::UnixStream>` with `#[derive(Debug)]`
+   |
+ 4 + #[derive(Debug)]
+ 5 | pub(super) struct Counted<T> {
+   |
+
+error[E0369]: binary operation `==` cannot be applied to type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>`
+  --> src/native_process/pipe_measurements.rs:66:9
+   |
+66 |         assert_eq!(sender.bytes(), receiver.bytes());
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |
+note: the foreign item type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>` doesn't implement `PartialEq`
+  --> /rustc/ed61e7d7e242494fb7057f2657300d9e77bb4fcb/library/std/src/io/mod.rs:3187:1
+   |
+   = note: not implement `PartialEq`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `pipe_measurements::Counted<std::os::unix::net::UnixStream>` doesn't implement `Debug`
+  --> src/native_process/pipe_measurements.rs:66:9
+   |
+66 |         assert_eq!(sender.bytes(), receiver.bytes());
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   |
+   = note: add `#[derive(Debug)]` to `pipe_measurements::Counted<std::os::unix::net::UnixStream>` or manually `impl Debug for pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   = help: the trait `Debug` is implemented for `std::io::Bytes<R>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `pipe_measurements::Counted<std::os::unix::net::UnixStream>` with `#[derive(Debug)]`
+   |
+ 4 + #[derive(Debug)]
+ 5 | pub(super) struct Counted<T> {
+   |
+
+error[E0369]: binary operation `==` cannot be applied to type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>`
+  --> src/native_process/pipe_measurements.rs:68:9
+   |
+68 |         assert_eq!(receiver.bytes(), 8);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |         {integer}
+   |
+note: the foreign item type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>` doesn't implement `PartialEq<{integer}>`
+  --> /rustc/ed61e7d7e242494fb7057f2657300d9e77bb4fcb/library/std/src/io/mod.rs:3187:1
+   |
+   = note: not implement `PartialEq<{integer}>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `pipe_measurements::Counted<std::os::unix::net::UnixStream>` doesn't implement `Debug`
+  --> src/native_process/pipe_measurements.rs:68:9
+   |
+68 |         assert_eq!(receiver.bytes(), 8);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   |
+   = note: add `#[derive(Debug)]` to `pipe_measurements::Counted<std::os::unix::net::UnixStream>` or manually `impl Debug for pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   = help: the trait `Debug` is implemented for `std::io::Bytes<R>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `pipe_measurements::Counted<std::os::unix::net::UnixStream>` with `#[derive(Debug)]`
+   |
+ 4 + #[derive(Debug)]
+ 5 | pub(super) struct Counted<T> {
+   |
+
+error[E0369]: binary operation `==` cannot be applied to type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>`
+  --> src/native_process/pipe_measurements.rs:70:9
+   |
+70 |         assert_eq!(receiver.bytes(), 0);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |         {integer}
+   |
+note: the foreign item type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>` doesn't implement `PartialEq<{integer}>`
+  --> /rustc/ed61e7d7e242494fb7057f2657300d9e77bb4fcb/library/std/src/io/mod.rs:3187:1
+   |
+   = note: not implement `PartialEq<{integer}>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `pipe_measurements::Counted<std::os::unix::net::UnixStream>` doesn't implement `Debug`
+  --> src/native_process/pipe_measurements.rs:70:9
+   |
+70 |         assert_eq!(receiver.bytes(), 0);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   |
+   = note: add `#[derive(Debug)]` to `pipe_measurements::Counted<std::os::unix::net::UnixStream>` or manually `impl Debug for pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   = help: the trait `Debug` is implemented for `std::io::Bytes<R>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `pipe_measurements::Counted<std::os::unix::net::UnixStream>` with `#[derive(Debug)]`
+   |
+ 4 + #[derive(Debug)]
+ 5 | pub(super) struct Counted<T> {
+   |
+
+error[E0369]: binary operation `==` cannot be applied to type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>`
+  --> src/native_process/pipe_measurements.rs:80:9
+   |
+80 |         assert_eq!(receiver.bytes(), 0);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |         {integer}
+   |
+note: the foreign item type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>` doesn't implement `PartialEq<{integer}>`
+  --> /rustc/ed61e7d7e242494fb7057f2657300d9e77bb4fcb/library/std/src/io/mod.rs:3187:1
+   |
+   = note: not implement `PartialEq<{integer}>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `pipe_measurements::Counted<std::os::unix::net::UnixStream>` doesn't implement `Debug`
+  --> src/native_process/pipe_measurements.rs:80:9
+   |
+80 |         assert_eq!(receiver.bytes(), 0);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   |
+   = note: add `#[derive(Debug)]` to `pipe_measurements::Counted<std::os::unix::net::UnixStream>` or manually `impl Debug for pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   = help: the trait `Debug` is implemented for `std::io::Bytes<R>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `pipe_measurements::Counted<std::os::unix::net::UnixStream>` with `#[derive(Debug)]`
+   |
+ 4 + #[derive(Debug)]
+ 5 | pub(super) struct Counted<T> {
+   |
+
+error[E0369]: binary operation `==` cannot be applied to type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>`
+  --> src/native_process/pipe_measurements.rs:84:9
+   |
+84 |         assert_eq!(receiver.bytes(), 5);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |         {integer}
+   |
+note: the foreign item type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>` doesn't implement `PartialEq<{integer}>`
+  --> /rustc/ed61e7d7e242494fb7057f2657300d9e77bb4fcb/library/std/src/io/mod.rs:3187:1
+   |
+   = note: not implement `PartialEq<{integer}>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `pipe_measurements::Counted<std::os::unix::net::UnixStream>` doesn't implement `Debug`
+  --> src/native_process/pipe_measurements.rs:84:9
+   |
+84 |         assert_eq!(receiver.bytes(), 5);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   |
+   = note: add `#[derive(Debug)]` to `pipe_measurements::Counted<std::os::unix::net::UnixStream>` or manually `impl Debug for pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   = help: the trait `Debug` is implemented for `std::io::Bytes<R>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `pipe_measurements::Counted<std::os::unix::net::UnixStream>` with `#[derive(Debug)]`
+   |
+ 4 + #[derive(Debug)]
+ 5 | pub(super) struct Counted<T> {
+   |
+
+error[E0369]: binary operation `==` cannot be applied to type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>`
+  --> src/native_process/pipe_measurements.rs:88:9
+   |
+88 |         assert_eq!(receiver.bytes(), 4);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |         |
+   |         std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>
+   |         {integer}
+   |
+note: the foreign item type `std::io::Bytes<pipe_measurements::Counted<std::os::unix::net::UnixStream>>` doesn't implement `PartialEq<{integer}>`
+  --> /rustc/ed61e7d7e242494fb7057f2657300d9e77bb4fcb/library/std/src/io/mod.rs:3187:1
+   |
+   = note: not implement `PartialEq<{integer}>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error[E0277]: `pipe_measurements::Counted<std::os::unix::net::UnixStream>` doesn't implement `Debug`
+  --> src/native_process/pipe_measurements.rs:88:9
+   |
+88 |         assert_eq!(receiver.bytes(), 4);
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the trait `Debug` is not implemented for `pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   |
+   = note: add `#[derive(Debug)]` to `pipe_measurements::Counted<std::os::unix::net::UnixStream>` or manually `impl Debug for pipe_measurements::Counted<std::os::unix::net::UnixStream>`
+   = help: the trait `Debug` is implemented for `std::io::Bytes<R>`
+   = note: this error originates in the macro `assert_eq` (in Nightly builds, run with -Z macro-backtrace for more info)
+help: consider annotating `pipe_measurements::Counted<std::os::unix::net::UnixStream>` with `#[derive(Debug)]`
+   |
+ 4 + #[derive(Debug)]
+ 5 | pub(super) struct Counted<T> {
+   |
+
+Some errors have detailed explanations: E0277, E0369.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `gefi-zk-verifier` (lib test) due to 17 previous errors
+warning: build failed, waiting for other jobs to finish...
