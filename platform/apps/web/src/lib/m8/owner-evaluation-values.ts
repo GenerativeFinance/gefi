@@ -17,6 +17,7 @@ export function recordedMoney(value: unknown, unit: string): string | null {
 const missing = (value: unknown) => value === undefined ? "Not recorded" : value === null ? "None recorded" : null;
 const money = (value: unknown, unit: string) => missing(value) ?? recordedMoney(value, unit) ?? "Unsupported amount or unit; inspect the raw values";
 function date(value: unknown): string {
+  if (value === null) return "Not reached within the modeled horizon";
   if (missing(value)) return missing(value)!;
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return "Unsupported date; inspect the raw values";
   const parsed = new Date(value + "T00:00:00Z");
@@ -52,11 +53,11 @@ export function readableReferenceValues(id: string, item: RecordedCriterion, uni
     const a = Array.isArray(expected) ? expected : [], b = Array.isArray(observed) ? observed : [];
     return Array.from({ length: Math.max(a.length, b.length) }, (_, i) => row(`Recorded period ${i + 1}`, a[i], b[i], cash));
   }
-  if (id === "pending-receipt-balance") return [row("Pending receipts", expected, observed, cash)];
+  if (id === "pending-receipt-balance") return [row("Receipts scheduled beyond the modeled horizon", expected, observed, cash)];
   const a = record(expected), b = record(observed);
   if (id === "cash-crossing-and-runway-tags") return [
-    row("Threshold crossing date", a.thresholdDate, b.thresholdDate, date),
-    row("Zero-cash date", a.zeroDate, b.zeroDate, date),
+    row("First date strictly below the configured threshold", a.thresholdDate, b.thresholdDate, date),
+    row("First date at or below zero cash", a.zeroDate, b.zeroDate, date),
     row("Static runway state", a.staticStatus, b.staticStatus, staticRunway),
   ];
   if (id === "exact-cash-and-nav") return [

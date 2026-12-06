@@ -15,7 +15,7 @@ export function OwnerCaseValues({ observation, study, labels, tableClassName }: 
   if (!sections.length) return null;
   return <section className="col" aria-labelledby="readable-case-values">
     <h3 id="readable-case-values" className="b sm">Expected and observed · readable values</h3>
-    <p className="xs mu">Recorded values from this case. Monetary amounts retain exact integer minor units; no exchange rate is applied. Period numbers follow the extract’s order; period-end dates are not supplied here. Static runway uses its recorded burn definition.</p>
+    <p className="xs mu">Recorded values from this case. Monetary amounts retain exact integer minor units; no exchange rate is applied. Period numbers follow the extract’s order; period-end dates are not supplied here. Static runway uses current monthly net burn: zero or negative burn is tagged unbounded. Crossing dates cover the modeled horizon. Beyond-horizon receipts are scheduled at or after its exclusive end.</p>
     {sections.map(section => <section className="col" key={section.id} aria-labelledby={`values-${section.id}`}>
       <h4 id={`values-${section.id}`} className="b sm">{section.label}</h4>
       <div className="tw" tabIndex={0} role="region" aria-label={`${section.label} expected and observed`}>

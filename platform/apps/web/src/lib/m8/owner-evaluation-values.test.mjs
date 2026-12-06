@@ -31,7 +31,7 @@ test("dates, missing crossings, invalid leap dates and unbounded static status r
     expected: { thresholdDate: null, zeroDate: "2024-02-29", staticStatus: "unbounded" },
     actual: { thresholdDate: "2026-02-30", staticStatus: "finite" },
   }, "UTC dates and state tags");
-  assert.equal(rows[0].expected, "None recorded");
+  assert.equal(rows[0].expected, "Not reached within the modeled horizon");
   assert.match(rows[0].observed, /^Unsupported date/);
   assert.equal(rows[1].expected, "2024-02-29 (UTC)");
   assert.equal(rows[1].observed, "Not recorded");
