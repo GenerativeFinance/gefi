@@ -1,0 +1,63 @@
+# Executed pipe measurement qualification — Refs #80
+
+Implementation and hosted tested source:
+`a3d76b68dec0e8537cfd6833032d7c09272a58d6`, based on current main
+`e7e032f64eb2a83017abb9adf0e382b35ff8b0f3`. Upstream remains
+FZKML `1a8192fb1552ae4e124ef305841e81f540079d43`, public `fzknum-1.0.0`.
+
+[Actual Linux run 47666257252](https://github.com/GenerativeFinance/gefi/actions/runs/47666257252)
+passed **39 native cases and 10 root executable cases, zero skips**. The archive
+SHA-256 `6607c73b91b0e3b2af8b01e95a9d0edea7db32350a31973969def40cf8242ec9`
+and every retained receipt artifact hash were verified. Full uploaded reports,
+command transcripts, proof and statement are retained in `hosted-a3d76b68`.
+The normal Linux worker SHA-256 is
+`a95d12b53fa8d4c4b8314dffa99f9900abda1c77f8c1bb65a9b3f91e1de7bedd`.
+Toolchain/version output and exact enforced limits are in those reports.
+
+The actual initial resident setup read **455 bytes** and wrote zero. The first
+genuine prove operation wrote **243 bytes**, read **336**; its verify operation
+wrote **457**, read **149**. These include four-byte frame prefixes and observed
+JSON/control messages. Existing native cases reconcile those exact lengths,
+fresh-key recovery and the oversized-response prefix; case counts are unchanged.
+These are tiny public-fixture observations, not a scaling result. Setup sizes
+can change with PID length. Parent writes alone do not prove worker consumption.
+The report retained 24 job and eight setup observations in that supervisor;
+it does not combine all independent supervisor instances into a lifetime total.
+
+Separate local qualification used CPython3.11.14, Rust1.91.1, Node24.22.3,
+pnpm10.33.3 and PostgreSQL18.6 on macOS arm64:
+
+- 11 library +4 binary methods passed, including three stream-meter calibrations;
+  strict Clippy and formatting passed. Local Linux enforcement is unavailable;
+  the hosted run above supplies that evidence.
+- The ordinary Rust/HTTP/PostgreSQL route passed **23/23**, zero skips, first on
+  the current-main macOS execution boundary and again with the exact committed
+  source identity. Forged requests remain paired with a valid admission.
+- The real executable/broker sequence passed **10/10**, zero skips; artifacts
+  are in `local-executable-a3d76b68`. Its normal binary hash is recorded there.
+- Current-main #77 separately passed 45 dashboard methods and 59 actual local
+  workerd/D1/R2 checks. #506 is on main; #77 remains closed. #526 is on main;
+  #74/#75 remain closed. No UI or Worker implementation changed in this PR.
+
+Retained failures are not passes: the original offline Cargo cache lacked its
+Git checkout, Rust1.91.1 initially lacked rustfmt, the first Vitest command used
+the unrelated integration config and collected zero cases, and the first meter
+method name collided with `Read::bytes`. A subsequent sandboxed Rust run passed
+nine library methods but failed two actual loopback methods on permission;
+the correctly permitted run passed all methods. Reusing the live test's database
+hit its fixed organization slug before any cases ran; recreating only this task's
+dedicated database on port57424 produced the retained 23/23 result. Shared
+PostgreSQL fixtures were untouched.
+
+`retained.sha256.json` binds this copied evidence. Historical #526/#539 artifacts
+remain attributed to their original revisions. New evidence-only publication
+commits do not change the executed source identity above; their fresh CI is a
+separate observation.
+
+Remaining #80 gaps: resident key/parameter serialization sizes are unavailable
+at the accepted upstream boundary; per-job CPU/cost are unavailable. RSS is an
+observation; address-space limits are per-process virtual memory; enforced CPU
+is resident-key lifetime, including setup. No alternative key export or encoding
+is added. Receipt scope remains `numeric_statement_only` /
+`applicationBinding:not_proven`; application acceptance belongs to #76, private
+packet protection/release integration to #78/#79, and production DP to #64.
