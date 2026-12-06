@@ -1,0 +1,182 @@
+import { randomUUID } from "node:crypto";
+import type { MemoryStore, Repository } from "@gefi/db";
+import { CONTRACT_VERSION } from "@gefi/schemas";
+import { authorize, bytesDigest, canonical, digest, type Scope } from "@gefi/schemas/domain/common";
+import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
+import { Attempt, OutputReceipt, RunManifest, buildManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
+import { ModelVersion, type ModelDefinition } from "@gefi/schemas/domain/models";
+import { z } from "zod";
+import type { Principal } from "./authorization.js";
+import { createDomainAccess, scopedDomainId } from "./domain-access.js";
+import { versionActivations } from "./model-activations.js";
+import { resolveProjectGrants } from "./project-admission.js";
+import { supportsValuationVersion, valuationArtifactBytes, type ValuationProducers } from "./valuation-producer.js";
+
+export const valuationExecution = "catalogue_valuation_v1";
+export const ValuationRequest = z.object({
+  modelId: z.uuid(), modelVersion: z.number().int().positive().safe(),
+  input: z.record(z.string(), z.json()), proofRequired: z.boolean(),
+}).strict();
+const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
+  computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) }).passthrough();
+
+export function isValuationArtifact(state: MemoryStore, artifactId: string) {
+  return state.runOutputs.some(row => {
+    const receipt = OutputReceipt.safeParse(row.receipt);
+    if (!receipt.success || receipt.data.artifact.id !== artifactId) return false;
+    const manifest = RunManifest.safeParse(state.runManifests.find(candidate => candidate.id === row.manifestId)?.manifest);
+    return !manifest.success || manifest.data.body.parameters.execution === valuationExecution;
+  });
+}
+
+export async function valuationAvailability(state: MemoryStore, scope: Scope, version: ModelVersion,
+  definition: ModelDefinition | undefined, producers?: ValuationProducers) {
+  if (!supportsValuationVersion(version.id)) return { status: "blocked", reason: "valuation_version_unsupported" } as const;
+  const producer = producers?.get(version.id);
+  if (!producer) return { status: "blocked", reason: "valuation_runtime_unavailable" } as const;
+  if (version.definitionId !== producer.definitionId || version.version !== producer.tag ||
+      canonical(version.configuration) !== canonical(producer.configuration) || canonical(version.engine) !== canonical(producer.engine)) {
+    return { status: "blocked", reason: "valuation_version_binding_mismatch" } as const;
+  }
+  const activations = await versionActivations(state, scope, definition, version);
+  const active = activations.find(row => row.status === "active" && row.capability === "deterministic");
+  if (!active) return { status: "blocked", reason: "valuation_activation_unavailable" } as const;
+  return { status: "available", activationId: active.activationId, activationDigest: active.recordDigest,
+    configuration: producer.configuration, runtimeEnvironmentDigest: producer.environmentDigest } as const;
+}
+
+/** One receipt-bearing catalogue valuation over caller-supplied inputs. */
+export async function executeValuation(repository: Repository, principal: Principal, scope: Scope,
+  versionId: string, key: string, body: unknown, producers: ValuationProducers | undefined,
+  resolveDefinition: (id: string) => ModelDefinition | undefined) {
+  if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
+  const request = ValuationRequest.parse(body);
+  const requestDigest = await digest("valuation-request-v1", { versionId, request });
+  const runId = await digest("valuation-idempotency-v1", { scope, subject: principal.userId, key });
+  const tx = createDomainAccess(repository, principal, resolveProjectGrants);
+  async function context(state: MemoryStore) {
+    const model = state.models.find(row => row.id === request.modelId && row.projectId === scope.projectId && row.organizationId === scope.tenantId);
+    const registry = state.registryModelVersions.find(row => row.projectId === scope.projectId && row.id === scopedDomainId(scope.projectId, versionId));
+    if (!model || !registry) throw new Error("not_found");
+    const modelVersion = state.modelVersions.find(row => row.modelId === model.id && row.version === request.modelVersion);
+    const snapshot = modelVersion && state.artifacts.find(row => row.modelId === model.id && row.modelVersion === request.modelVersion &&
+      row.kind === "version_snapshot" && modelVersion.artifactUri === `/v1/artifacts/${row.id}`);
+    if (!modelVersion || !snapshot || model.version !== request.modelVersion || modelVersion.contentHash !== model.contentHash ||
+        snapshot.sha256 !== model.contentHash || await bytesDigest(Buffer.from(snapshot.content)) !== snapshot.sha256) {
+      throw new Error("valuation_model_revision_changed");
+    }
+    const version = ModelVersion.parse(registry.body);
+    const availability = await valuationAvailability(state, scope, version, resolveDefinition(version.definitionId), producers);
+    if (availability.status === "blocked") throw new Error(availability.reason);
+    return { availability, evidenceEnvironment: version.environment, snapshotDigest: modelVersion.contentHash };
+  }
+  async function previous(state: MemoryStore) {
+    const prior = state.runAttempts.find(row => row.runId === runId && row.projectId === scope.projectId);
+    if (!prior) return;
+    const manifest = await verifyManifest(state.runManifests.find(row => row.id === prior.manifestId)?.manifest);
+    if (manifest.body.parameters.requestDigest !== requestDigest) throw new Error("idempotency_conflict");
+    const result = ExperimentResult.parse(state.experimentResults.find(row => row.attemptId === prior.id)?.result);
+    const stored = state.runOutputs.find(row => row.attemptId === prior.id);
+    return { manifest, attempt: Attempt.parse(prior.attempt), result, receipt: stored ? OutputReceipt.parse(stored.receipt) : null };
+  }
+  function check(access: Parameters<typeof authorize>[0]) {
+    if (access.subjectId !== principal.userId) throw new Error("not_found");
+    for (const permission of ["models:read", "runs:read", "runs:write"]) authorize(access, scope, permission);
+  }
+  const admitted = await tx(async (state, access) => {
+    check(access);
+    const binding = await context(state);
+    return { binding, existing: await previous(state) };
+  }, scope.projectId);
+  if (admitted.existing) return { ...admitted.existing, replayed: true };
+  const producer = producers!.get(versionId)!;
+  const { binding } = admitted;
+  const manifest = await buildManifest({
+    schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: producer.definitionId, modelVersionId: versionId,
+    sourceRevision: producer.sourceRevision, sourceDigest: producer.sourceDigest, environmentDigest: producer.environmentDigest,
+    engine: producer.engine, datasets: [], transforms: [], numericalSemanticsId: versionId,
+    parameters: { execution: valuationExecution, requestDigest, modelId: request.modelId, modelVersion: request.modelVersion,
+      modelSnapshotDigest: binding.snapshotDigest, input: request.input, configuration: binding.availability.configuration,
+      activationId: binding.availability.activationId, admissionEnvironment: binding.evidenceEnvironment },
+    policies: [binding.availability.activationDigest],
+    ceilings: { cpuSeconds: 10, memoryBytes: 134_217_728, wallSeconds: 10, artifactBytes: valuationArtifactBytes, gpuCount: 0, spendingMicros: "0" },
+    requestedAssurance: request.proofRequired ? "genuine_proof" : "none",
+  });
+  const attempt = Attempt.parse({ id: randomUUID(), runId, manifestId: manifest.manifestId,
+    parentAttemptId: null, createdAt: new Date().toISOString() });
+  let status: "blocked" | "failed" | "passed" = "blocked";
+  let reason = "UNSUPPORTED_CAPABILITY";
+  let exitCode: number | null = null;
+  let content = "";
+  let receipt: OutputReceipt | null = null;
+  if (!request.proofRequired) {
+    status = "failed";
+    reason = "valuation_producer_or_artifact_validation_failed";
+    try {
+      const outcome = await producer.produce(request.input);
+      exitCode = outcome.exitCode;
+      if ("reason" in outcome) reason = outcome.reason;
+      else {
+        const summary = outputIdentity.parse(outcome.output);
+        if (summary.modelVersion !== producer.tag || summary.currency !== request.input.currency || summary.minorDigits !== request.input.minorDigits) {
+          throw new Error("valuation_output_identity_mismatch");
+        }
+        content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });
+        const bytes = Buffer.from(content);
+        if (bytes.length > valuationArtifactBytes) throw new Error("valuation_artifact_limit");
+        receipt = OutputReceipt.parse({ id: randomUUID(), scope, runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId,
+          createdAt: new Date().toISOString(), artifact: { id: randomUUID(), bytes: bytes.length, sha256: await bytesDigest(bytes), mediaType: "application/json" } });
+        status = summary.computationStatus === "computed" ? "passed" : "blocked";
+        reason = summary.computationStatus === "computed" ? "valuation_output_recorded" : summary.computationStatus;
+      }
+    } catch {
+      // Retain the attempt with its actual process status and no accepted artifact.
+    }
+  }
+  const plan = ExperimentPlan.parse({
+    schemaVersion: "gefi.domain.v1", id: runId, version: "valuation-v1", scope, manifestId: manifest.manifestId,
+    criteria: [{ id: "valuation_artifact", metricId: "artifact_valid", unit: "boolean", operator: "eq", threshold: 1,
+      description: "The pinned producer returned a bounded artifact with matching model and money context." }],
+    requiredArtifactRoles: ["valuation_result"], requiredSuite: false,
+  });
+  const result = ExperimentResult.parse({
+    schemaVersion: "gefi.domain.v1", id: randomUUID(), experimentId: plan.id, experimentVersion: plan.version, scope,
+    wire: { schemaVersion: CONTRACT_VERSION, runId, status, reason, sourceRevision: producer.sourceRevision },
+    attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId,
+    environmentDigest: producer.environmentDigest, dataVersions: [],
+    configurationDigest: await digest("configuration", manifest.body.parameters), criteriaDigest: await digest("criteria", plan.criteria),
+    metrics: status === "blocked" ? [] : [{ id: "artifact_valid", value: status === "passed" ? 1 : 0,
+      unit: "boolean", denominator: null, interval: null }],
+    artifacts: receipt ? [{ role: status === "passed" ? "valuation_result" : "valuation_diagnostic", receiptId: receipt.id }] : [],
+    suite: null, processExitCode: exitCode,
+    startedAt: attempt.createdAt, completedAt: new Date().toISOString(),
+    states: { computation: status, proof: request.proofRequired ? "blocked" : "not_run", privacy: "not_run", review: "unreviewed" },
+    limitations: ["Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
+      "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."],
+  });
+  return tx(async (state, access, actor) => {
+    check(access);
+    if (canonical(await context(state)) !== canonical(binding)) throw new Error("valuation_model_revision_changed");
+    const existing = await previous(state);
+    if (existing) return { ...existing, replayed: true };
+    const createdAt = new Date(attempt.createdAt);
+    const common = { organizationId: scope.tenantId, projectId: scope.projectId, manifestId: manifest.manifestId };
+    const attemptId = scopedDomainId(scope.projectId, attempt.id);
+    const planId = scopedDomainId(scope.projectId, `${plan.id}:${plan.version}`);
+    if (!state.runManifests.some(row => row.id === manifest.manifestId)) {
+      state.runManifests.push({ id: manifest.manifestId, organizationId: scope.tenantId, projectId: scope.projectId, manifest, createdAt });
+    }
+    state.runAttempts.push({ ...common, id: attemptId, runId, parentAttemptId: null, attempt, createdAt });
+    state.experimentPlans.push({ ...common, id: planId, plan, createdAt });
+    state.experimentResults.push({ ...common, id: scopedDomainId(scope.projectId, result.id), planId, attemptId, runId, result, createdAt });
+    if (receipt) {
+      const { artifact } = receipt;
+      state.artifacts.push({ id: artifact.id, organizationId: scope.tenantId, modelId: request.modelId, modelVersion: request.modelVersion,
+        kind: "export", content, sha256: artifact.sha256, mediaType: artifact.mediaType, createdBy: actor.userId, createdAt });
+      state.runOutputs.push({ ...common, id: scopedDomainId(scope.projectId, receipt.id), attemptId, runId, receipt, createdAt: new Date(receipt.createdAt) });
+    }
+    state.auditEvents.push({ id: randomUUID(), organizationId: scope.tenantId, actorId: actor.userId, kind: `financial.valuation.${status}`,
+      subjectType: "valuation_run", subjectId: runId, payload: { manifestId: manifest.manifestId, receiptId: receipt?.id ?? null }, createdAt });
+    return { manifest, attempt, result, receipt, replayed: false };
+  }, scope.projectId);
+}

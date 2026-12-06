@@ -1,6 +1,6 @@
 import type { Context, Hono } from "hono";
 import type { Repository } from "@gefi/db";
-import { Id } from "@gefi/schemas/domain/common";
+import { authorize, Id } from "@gefi/schemas/domain/common";
 import { validateRegistry } from "@gefi/schemas/domain/models";
 import catalogue from "../../../packages/schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { z } from "zod";
@@ -12,11 +12,15 @@ import { AccessError } from "./authorization.js";
 import { ActivationRejected, createModelActivations } from "./model-activations.js";
 import { adoptAdmissionBundle, BundleRejected, type AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import { bodyLimit } from "hono/body-limit";
+import { createDomainAccess } from "./domain-access.js";
+import { executeValuation, valuationAvailability } from "./valuation-runs.js";
+import { supportsValuationVersion, type ValuationProducers } from "./valuation-producer.js";
 
 const catalogueDefinitions = validateRegistry(catalogue);
 const resolveDefinition = (id: string) => catalogueDefinitions.find(item => item.id === id);
 
-export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Repository, cash?: CashRunOptions, bundles?: AdmissionBundleOptions) {
+export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Repository, cash?: CashRunOptions,
+  bundles?: AdmissionBundleOptions, valuations?: ValuationProducers) {
   app.get("/v1/projects/:projectId/model-registry/:view?", async c => {
     const principal = c.get("principal");
     if (!principal || repository.kind !== "postgres") return c.json({ error: "model_registry_unavailable" }, 503);
@@ -47,17 +51,24 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
           }), versions, activations: active });
       }
       const model = await registry.inspect(scope, view);
+      const valuation = supportsValuationVersion(model.version.id)
+        ? await createDomainAccess(repository, principal, resolveProjectGrants)(async (state, access) => {
+          authorize(access, scope, "models:read");
+          return valuationAvailability(state, scope, model.version, resolveDefinition(model.version.definitionId), valuations);
+        }, projectId)
+        : undefined;
       if (capability) {
         if (!definitionId) return c.json({ error: "invalid_model_registry_identity" }, 400);
         const resolved = await activations.inspect(scope, view, { definitionId, capability });
-        return c.json(resolved.capability);
+        return c.json(valuation && capability === "deterministic" && definitionId === model.version.definitionId
+          ? { ...resolved.capability, execution: valuation } : resolved.capability);
       }
       const { activations: modelActivations } = await activations.inspect(scope, view);
       const service = cash && cashRunService(repository, principal.organizationId, cash);
       const component = service && model.source && model.evidenceStatus === "bound" &&
         model.source.sourceRevision === cash!.producer.sourceRevision && model.source.sourceDigest === cash!.producer.engineDigest &&
         (await service.discover(principal, projectId)).contexts.some(context => context.registryVersionId === view);
-      return c.json({ ...model, activations: modelActivations, exactCash: component ? { status: "available", profile: "deterministic_calendar_cash" } :
+      return c.json({ ...model, activations: modelActivations, ...(valuation && { execution: valuation }), exactCash: component ? { status: "available", profile: "deterministic_calendar_cash" } :
         { status: "blocked", reason: model.source ? "cash_context_unavailable" : "accepted_implementation_evidence_unavailable" } });
     } catch (error) {
       if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
@@ -96,6 +107,33 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
     ({ service, scope, versionId, key, body }) => service.activate(scope, versionId, key, body), 201));
   app.post("/v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations", activationRoute(
     ({ service, scope, versionId, activationId, body }) => service.revoke(scope, versionId, activationId!, body), 200));
+
+  app.post("/v1/projects/:projectId/model-registry/:versionId/runs",
+    bodyLimit({ maxSize: 512 * 1024, onError: c => c.json({ error: "valuation_request_too_large" }, 413) }), async c => {
+      const principal = c.get("principal");
+      if (!principal || repository.kind !== "postgres") return c.json({ error: "valuation_runtime_unavailable" }, 503);
+      c.header("Cache-Control", "private, no-store");
+      try {
+        const projectId = Id.parse(c.req.param("projectId"));
+        const versionId = Id.parse(c.req.param("versionId"));
+        const scope = { tenantId: principal.organizationId, projectId };
+        const key = c.req.header("Idempotency-Key") ?? "";
+        const body = await c.req.json().catch(() => undefined);
+        const run = await executeValuation(repository, principal, scope, versionId, key, body, valuations, resolveDefinition);
+        const artifact = run.receipt ? { ...run.receipt.artifact, uri: `/v1/projects/${projectId}/receipts/${run.receipt.id}/artifact` } : null;
+        return c.json({ ...run, runId: run.attempt.runId, artifact }, run.replayed ? 200 : 201);
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : "";
+        if (reason === "not_found") return c.json({ error: reason }, 404);
+        if (error instanceof z.ZodError || ["idempotency_key_required", "noncanonical_number"].includes(reason)) {
+          return c.json({ error: "invalid_valuation_request" }, 400);
+        }
+        if (["idempotency_conflict", "valuation_activation_unavailable", "valuation_version_unsupported",
+          "valuation_version_binding_mismatch", "valuation_model_revision_changed"].includes(reason)) return c.json({ error: reason }, 409);
+        if (reason === "valuation_runtime_unavailable") return c.json({ error: reason }, 503);
+        return c.json({ error: "valuation_integrity_unavailable" }, 503);
+      }
+    });
 
   // Operator adoption of the financial tier's exported GF-M admission bundle (the exact retrieved bytes) into one project.
   const bundleBytes = 512 * 1024;

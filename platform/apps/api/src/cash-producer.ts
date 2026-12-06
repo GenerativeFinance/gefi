@@ -36,7 +36,7 @@ export type CashProducer = {
   produce(input: z.infer<typeof CashInputV1>, bindings: Binding): Promise<CashProduction>;
 };
 
-function command(program: string, args: string[], limitBytes: number, input?: string) {
+export function runProducerCommand(program: string, args: string[], limitBytes: number, input?: string) {
   return new Promise<{ stdout: string; stderr: string; exitCode: number | null }>(resolve => {
     const child = execFile(program, args, {
       cwd: fileURLToPath(new URL(".", import.meta.url)),
@@ -68,7 +68,7 @@ except NumericalError as error:
 /** Check packaged module bytes against the accepted owner revision before starting a producer. */
 export async function pinnedCashProducer(python: string): Promise<CashProducer> {
   if (!isAbsolute(python)) throw new Error("cash_python_absolute_path_required");
-  const runtime = await command(python, ["-I", "-S", "--version"], 4096);
+  const runtime = await runProducerCommand(python, ["-I", "-S", "--version"], 4096);
   if (runtime.exitCode !== 0 || !runtime.stdout.startsWith("Python 3.")) throw new Error("cash_pinned_runtime_unavailable");
   const source = Object.fromEntries(await Promise.all(Object.entries(moduleHashes).map(async ([name, expected]) => {
     const bytes = await readFile(new URL(modulePath + name, import.meta.url));
@@ -93,7 +93,7 @@ export async function pinnedCashProducer(python: string): Promise<CashProducer> 
       try {
         await mkdir(join(dir, "gefi_quant"), { mode: 0o700 });
         await Promise.all(Object.entries(source).map(([name, text]) => writeFile(join(dir, "gefi_quant", name), text, { mode: 0o600 })));
-        const result = await command(python, ["-I", "-S", "-B", "-c", run, dir], 4_194_304, canonical({ input, bindings }));
+        const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", run, dir], 4_194_304, canonical({ input, bindings }));
         if (result.exitCode !== 0) {
           const reason = result.stderr.trim();
           return {
