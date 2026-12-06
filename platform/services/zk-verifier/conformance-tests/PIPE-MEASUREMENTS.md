@@ -30,6 +30,14 @@ handshakes and an actual oversized worker response. These assertions extend
 existing cases; they do not inflate the named 39-case matrix. Missing Linux or
 native support still fails the required gate. Session02 owns canonical CI.
 
+The required Linux report also retains `hardware.json`: reported guest CPU
+model/vendor/family/stepping, logical CPU count, scheduler affinity count and
+guest memory, plus explicitly scoped visible cgroup-v2 values. Missing fields
+stay null; `max` is not converted into zero or an enforced cap. These are guest
+observations, not physical-host attestation or proof of effective ancestor
+cgroup limits. Three parser calibrations cover stated values, absent/malformed
+fields and unlimited values; the required hosted run supplies actual hardware.
+
 ```sh
 cargo +1.91.1 test --release --locked \
   --manifest-path platform/services/zk-verifier/Cargo.toml --lib --bin gefi-zk-verifier
