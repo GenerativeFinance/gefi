@@ -1,0 +1,278 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, Atlas Runway Plan"':
+    - /url: /models?project=PRJ-014
+    - generic: Northwind Analytics (demo) / Atlas Runway Plan
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Model builder
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+  - generic: Session-only demo · changes are not saved
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Northwind Analytics":
+        - /url: /home
+      - text: /
+      - link "Projects":
+        - /url: /collaboration
+      - listitem: /Collaboration
+  - heading "Projects and source-linked collaboration" [level=1]
+  - paragraph: Inspect fictional project scope and prepare unsubmitted drafts. Current service identity and grants are checked separately.
+  - region "Connected module demo":
+    - paragraph: Local interaction demo · Existing typed fixtures and unsubmitted browser-memory drafts. There is no connected auth, entitlement, broker, payment, messaging or deployment service. Full refresh resets these drafts.
+    - status: Unsubmitted draft kept in browser memory. No external action, permission, charge, order, approval or message was created.
+    - region "Project collaboration drafts":
+      - heading "Project collaboration drafts" [level=2]
+      - text: Project
+      - combobox "Project":
+        - option "PRJ-014 · Atlas Runway Plan" [selected]
+        - option "PRJ-011 · SME credit models"
+      - text: Your access to PRJ-014 (demo condition)
+      - combobox "Your access to PRJ-014 (demo condition)":
+        - option "Active member (can invite)" [selected]
+        - option "Access revoked"
+        - option "Membership expired"
+        - option "No access to this project"
+      - paragraph: "Access here is a labelled fixture, not a grant check. The authorized project picker reads real grants when the control API is connected. Fixture clock: Dec 1, 2026 00:00 UTC."
+      - generic "What each action does · all session-local"
+      - region "PRJ-014 · Atlas Runway Plan overview":
+        - heading "PRJ-014 · Atlas Runway Plan overview" [level=2]
+        - paragraph: "Northwind Analytics · fictional project hub. Owner Ana Ribeiro. Purpose: a 24-month cash/runway plan with a downside case for review."
+        - paragraph:
+          - text: This project picker and its members are fixtures.
+          - link "Read current service identity and project grants":
+            - /url: /workspace/access
+          - text: separately. A service project is not automatically this fixture project. No control below grants access, sends an invitation or approves a financial result.
+        - heading "Project membership" [level=3]
+        - paragraph: Review the invitation’s role, visibility and expiry below. Membership does not confer data rights.
+        - heading "Data permission" [level=3]
+        - paragraph: Check the exact dataset version, purpose, permitted operation and current-use decision in Data.
+        - heading "Financial review" [level=3]
+        - paragraph: A source-linked discussion draft is not approval. Review an exact run packet separately.
+        - heading "Recent analyses · immutable sample references" [level=3]
+        - list:
+          - link "RUN-2291 · MDL-0007 v1.3 · ASM-0007 v4 · Baseline":
+            - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2291
+          - paragraph: Frozen demo fixture. This reference stays attached to its original snapshot; no live service verification is implied.
+          - link "RUN-2292 · MDL-0007 v1.3 · ASM-0007 v4 + A-03 override · Downside (user-defined)":
+            - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2292
+          - paragraph: Frozen demo fixture. This reference stays attached to its original snapshot; no live service verification is implied.
+          - link "DEMO-UPSIDE-08 · MDL-0007 v1.3 · ASM-0007 v4 + upside A-03 override · Upside (8% monthly growth)":
+            - /url: /reviews?model=MDL-0007&source=demo&run=DEMO-UPSIDE-08
+          - paragraph: Frozen demo fixture. This reference stays attached to its original snapshot; no live service verification is implied.
+        - heading "Outstanding work" [level=3]
+        - paragraph: Unsubmitted editor text for RUN-2292. Review the exact discussion and remediation below; nothing is assigned or delivered. No budget, due date, member assignment or notification is inferred.
+        - heading "Members · fixture scope" [level=3]
+        - term: Ana Ribeiro · owner
+        - definition: Project/model editing and invitation examples, PRJ-014 only.
+        - term: Priya Nair · analyst
+        - definition: Assumption editing and local run discussion examples, PRJ-014 only.
+        - term: Reviewer / report observer
+        - definition: Proposed roles in the invitation editor, not active grants. Reviewer packets and selected reports have different visibility.
+        - paragraph: Human teammates differ from federation participants, investors and data licensors. No reliability, compliance or payment status is derived from membership.
+      - region "Resources · version and operation matter":
+        - heading "Resources · version and operation matter" [level=2]
+        - text: Explore artifact availability (labelled examples)
+        - combobox "Explore artifact availability (labelled examples)":
+          - option "Inspect frozen resource references" [selected]
+          - option "Example · artifact inaccessible"
+          - option "Example · object deleted"
+          - option "Example · version superseded"
+          - option "Example · attachment upload failed"
+          - option "Example · project state stale"
+        - article:
+          - heading "Document · Board plan Nov 2026 v2" [level=3]
+          - paragraph: Team-only reading example. Download and onward sharing require the document owner's current permission.
+          - term: Expiry
+          - definition: Not supplied
+          - term: Cost
+          - definition: Not supplied
+          - link "Inspect report context":
+            - /url: /reports
+        - article:
+          - heading "Dataset · DS-0102 v3" [level=3]
+          - paragraph: Compute-only example; no raw download. Project membership does not grant a data license or a new purpose.
+          - term: Expiry
+          - definition: Check current-use permission
+          - term: Cost
+          - definition: Not supplied
+          - link "Inspect version and permitted use":
+            - /url: /data
+        - article:
+          - heading "Repository · GenerativeFinance/gefi" [level=3]
+          - paragraph: Public source repository. Source visibility does not grant project membership or private data access.
+          - term: Expiry
+          - definition: Not a time-limited project grant
+          - term: Cost
+          - definition: See repository terms
+          - link "Open source repository":
+            - /url: https://github.com/GenerativeFinance/gefi
+        - article:
+          - heading "Model · MDL-0007 v1.3" [level=3]
+          - paragraph: Frozen deterministic demo model; inspect inputs and local calculation. No production activation or commercial license is granted.
+          - term: Expiry
+          - definition: No current entitlement checked
+          - term: Cost
+          - definition: No commercial terms supplied
+          - link "Inspect model workspace":
+            - /url: /financial-models
+        - article:
+          - heading "Compute · Browser-local simulated calculation" [level=3]
+          - paragraph: Local sample calculation only. No private worker, federation participation or remote compute allocation.
+          - term: Expiry
+          - definition: Session scope
+          - term: Cost
+          - definition: No bill or paid compute receipt
+          - link "Inspect runtime disclosures":
+            - /url: /jobs
+        - paragraph: Sharing a document does not grant a data license. No generic Download or Share action applies to private federated data. These links open the existing type-specific workspace; they do not pass or create a permission.
+      - generic "Invitation and activity states · labelled examples"
+      - option "pending" [selected]
+      - option "accepted"
+      - option "declined"
+      - option "expired"
+      - option "revoked"
+      - option "failed"
+      - form "PRJ-014 · invitation draft":
+        - heading "PRJ-014 · invitation draft" [level=2]
+        - paragraph: Review the project, role, scope, timezone and expiry before keeping a draft. No email, token or permission is created.
+        - generic: Invitee email
+        - textbox "Invitee email": <redacted>
+        - paragraph: The person this draft would invite. Do not paste secrets.
+        - generic: Role
+        - combobox "Role":
+          - option "Report observer"
+          - option "Reviewer" [selected]
+        - paragraph: Review packets for selected model runs. Can comment; cannot change data, models or members.
+        - generic: Expiry date
+        - textbox "Expiry date": 2026-12-08
+        - paragraph: After Dec 1, 2026; at most 90 days.
+        - generic: Expiry time
+        - textbox "Expiry time": 17:00
+        - paragraph: 24-hour clock.
+        - generic: Timezone
+        - combobox "Timezone":
+          - option "UTC"
+          - option "America/New_York" [selected]
+          - option "Europe/London"
+          - option "Asia/Singapore"
+        - paragraph: The review shows the UTC instant too.
+        - button "Review invitation draft"
+        - button "Cancel invitation draft"
+      - form "PRJ-014 · discuss an exact run and propose remediation":
+        - heading "PRJ-014 · discuss an exact run and propose remediation" [level=2]
+        - generic: Source run
+        - combobox "Source run":
+          - option "RUN-2291 · ASM-0007 v4 · Baseline"
+          - option "RUN-2292 · ASM-0007 v4 + A-03 override · Downside (user-defined)" [selected]
+          - option "DEMO-UPSIDE-08 · ASM-0007 v4 + upside A-03 override · Upside (8% monthly growth)"
+        - paragraph: "Exact source: RUN-2292 · MDL-0007 v1.3 · ASM-0007 v4 + A-03 override · Downside (user-defined)."
+        - generic: Discussion text
+        - textbox "Discussion text": Check the downside cash assumptions against the frozen run.
+        - paragraph: What you found in this exact run.
+        - generic: Remediation task
+        - textbox "Remediation task": Document receivables timing before revising assumptions.
+        - paragraph: The concrete change a reviewer can check and close.
+        - button "Review source-linked task draft"
+        - button "Cancel task draft"
+        - link "Inspect RUN-2292 packet":
+          - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2292
+    - heading "Unsubmitted drafts in this browser session" [level=2]
+    - paragraph: 2 drafts for this module. Refresh clears these records.
+    - generic "LOCAL-DRAFT-1 · task · PRJ-014/RUN-2292"
+    - generic "LOCAL-DRAFT-2 · invitation · PRJ-014"
+- alert

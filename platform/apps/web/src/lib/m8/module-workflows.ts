@@ -16,23 +16,6 @@ export function draftSignature(
     Object.entries(draft.payload).toSorted(([a], [b]) => a.localeCompare(b)),
   ]);
 }
-export function invitationErrors(email: string, role: string, expiry: string) {
-  const errors: Record<string, string> = {};
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-    errors.email = "Enter an email address for the local invitation preview.";
-  if (!["report_observer", "reviewer"].includes(role))
-    errors.role = "Choose a supported demo role.";
-  const date = Date.parse(expiry);
-  if (
-    !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(expiry) ||
-    !Number.isFinite(date) ||
-    new Date(date).toISOString().replace(".000Z", "Z") !== expiry ||
-    date <= Date.parse("2026-12-01T00:00:00Z")
-  )
-    errors.expiry =
-      "Use an ISO UTC expiry after the explicit fixture clock, 1 Dec 2026.";
-  return errors;
-}
 export function rebalanceProposal(feeBps: number) {
   if (!Number.isFinite(feeBps) || feeBps < 0 || feeBps > 100)
     return {
