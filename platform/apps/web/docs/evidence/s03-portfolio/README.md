@@ -1,5 +1,7 @@
 # S03 portfolio browser evidence — #107 / #460
 
+Latest continuation: [hosted readback and recovery layout/focus correction](hosted-2026-12-06/README.md). The original numerical/lifecycle evidence below is preserved. Exact old Pages readback exposed additional blocked-state overflow and account-recovery focus defects; the current finishing revision is separately tested and still needs its own hosted readback.
+
 Local production source: `cd79da9a3008a4a287854e696be9dca4af722517`; parent implementation `d0555d439e9a79dcee47dbd17be4ec0c0f7de679`. Based on main `60aee5472c41bc33550086cdc95a3eceb0fb2b30`, preserving author head `b47d6d937b953c7454a8365a84f62170a255f1bc`. Tested 2026-12-06 using the connected Chrome extension and CUA, against `GEFI_MODE=demo next start --port 3247` after a production build.
 
 ## Operating scope
