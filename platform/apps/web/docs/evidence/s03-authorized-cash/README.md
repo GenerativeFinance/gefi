@@ -2,6 +2,8 @@
 
 Refs #88, #82, #94, #96, #101. This is evidence for the bounded cash journey, not closure of those whole design issues.
 
+See the [6 December main reconciliation](resumed-main/README.md) for the fresh integration run, exact current sources and retained browser-tool limitations. Earlier results below keep their original identities.
+
 ## Tested sources and runtime
 
 - Original PR #444 head: `00a016a5bda24eb09b688dbd600b5e4ee3c15cfa`.
