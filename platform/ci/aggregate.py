@@ -5,8 +5,8 @@ import os
 
 from native_profiles import assess_native
 from recovery_profile import assess_recovery
-from run import (FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
-                 identity, valid_counts, write_report)
+from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
+                 contribution_study_identity, identity, valid_counts, write_report)
 
 BASE_LANES = ("typescript", "python", "rust", "contracts")
 SELECTED_LANES = {"financial", "research"}
@@ -70,8 +70,13 @@ def contribution_artifact_passed(path, research):
     try:
         check = next(item for item in research["checks"] if item["name"] == "public-contribution-sensitivity")
         raw = path.read_bytes()
-        return len(raw) == check["artifact_bytes"] and hashlib.sha256(raw).hexdigest() == check["artifact_sha256"]
-    except (OSError, KeyError, TypeError, StopIteration):
+        if len(raw) != check["artifact_bytes"] or hashlib.sha256(raw).hexdigest() != check["artifact_sha256"]:
+            return False
+        report = json.loads(raw)
+        study = contribution_study_identity(report)
+        return (study is not None and study == check["study"] and report["source_revision"] == research["revision"]
+                and check["assurance"] == CONTRIBUTION_ASSURANCE)
+    except (OSError, ValueError, KeyError, TypeError, StopIteration):
         return False
 
 

@@ -63,6 +63,23 @@ FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-refe
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
                            "gfm-replay", "gfm-admission-bundle")
 FINANCIAL_LANGUAGES = ("typescript", "python")
+CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
+
+
+def contribution_study_identity(report):
+    """Identify the reviewed public study and the snapshot produced by this runtime."""
+    protocol = report["protocol"]
+    identity = {"method": report["method"], "protocol_id": protocol["id"], "protocol_version": protocol["version"],
+                "protocol_digest": report["protocol_digest"], "snapshot_id": report["snapshot_id"]}
+    if identity != {"method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+                    "protocol_id": "contribution-fixed-predictors", "protocol_version": "v2",
+                    "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+                    "snapshot_id": "public-synthetic-v1"}:
+        return None
+    snapshot_digest = report["snapshot_digest"]
+    if not isinstance(snapshot_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", snapshot_digest):
+        return None
+    return {**identity, "snapshot_digest": snapshot_digest}
 
 
 def execute(command, cwd=ROOT, timeout=600, env=None):
@@ -395,9 +412,13 @@ def contribution_research():
             access = report["access_cost"]
             observations = report["observations"]
             revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-            complete = (report["source_revision"] == revision and report["snapshot_id"] == "public-synthetic-v1"
+            study_identity = contribution_study_identity(report)
+            complete = (report["source_revision"] == revision and study_identity is not None
                         and set(scenarios) == expected and access["private_data_read"] is False
                         and access["actual_holdout_reads"] == len(expected) and access["holdout_scenarios_predeclared"] is True
+                        and access["immutable_attempts"] == len(expected) and access["private_epsilon"] is None
+                        and access["production_disclosure_authorization"] == "unavailable"
+                        and all(scenario["evaluation_contract"]["proof_status"] == "not_run" for scenario in scenarios.values())
                         and access["bootstrap_index_vectors_per_game"] == 80)
             value = counts(0, 0)
             if complete:
@@ -408,7 +429,8 @@ def contribution_research():
                 value = counts(len(scenarios), passed, len(scenarios) - passed)
                 RESULTS.mkdir(exist_ok=True)
                 (RESULTS / "research-contribution.json").write_bytes(raw)
-                identity_fields = {"artifact_sha256": hashlib.sha256(raw).hexdigest(), "artifact_bytes": len(raw)}
+                identity_fields = {"artifact_sha256": hashlib.sha256(raw).hexdigest(), "artifact_bytes": len(raw),
+                                   "study": study_identity, "assurance": CONTRIBUTION_ASSURANCE}
         except (OSError, ValueError, KeyError, TypeError):
             value = counts(0, 0)
     return {"name": "public-contribution-sensitivity", "status": test_status(code, value), "exit_code": code, "counts": value, **identity_fields,
