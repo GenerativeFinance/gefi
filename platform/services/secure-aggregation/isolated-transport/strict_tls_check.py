@@ -119,6 +119,8 @@ def main():
               'sourceSha256': {p.name: sha(p) for p in sources}, 'cases': results,
               'status': 'passed' if all(r['passed'] for r in results) else 'failed', 'skipped': 0,
               'runtime': {'python': platform.python_version(), 'ssl': ssl.OPENSSL_VERSION,
+                          'defaultVerifyFlags': int(ssl.create_default_context().verify_flags),
+                          'strictByDefault': bool(ssl.create_default_context().verify_flags & ssl.VERIFY_X509_STRICT),
                           'opensslCli': subprocess.check_output(['openssl', 'version'], text=True).strip(),
                           'platform': platform.platform(), 'wallSeconds': time.monotonic()-started},
               'scope': 'real HTTPS Dispatch.call and X.509 verification; one trusted host/process plus server thread',
