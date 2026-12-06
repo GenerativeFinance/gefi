@@ -1,5 +1,7 @@
 # #105 selected-operation context finisher
 
+The exact source is now deployed and browser-verified: [hosted acceptance](../hosted-2026-12-06/README.md). Earlier commands/observations and the original pending-gate chronology below remain preserved.
+
 Continues #572; preserves implementation0fbce7e4, evidence7579c27a and merged #491 job semantics. Design source: issue #105 Claude Design brief, comment7411937136, and the user's6December deployment/job-recovery assignment. No new shared workbench or portfolio edits. Session1 confirmed ownership and the browser-script overlap with #460. Main integration e7e032f64eb2a83017abb9adf0e382b35ff8b0f3 merged without conflict; the final modules-browser-check diff contains only deployment-specific expectations, preserving the portfolio assertions.
 
 Implementation3f56210a, environment-label correction904e0b8efce9c5b6247e4393dbf6c1cb50f268e7. Integrated candidate **c365f835b2c69e8de2a402b0874bb36be56c0e16**. This directory records actual connected Chrome/CUA walkthroughs against the Next production build at localhost3868 on6December2026. No separate Playwright browser script ran.
