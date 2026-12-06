@@ -6,14 +6,20 @@ import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
 import { currentCashManifestPolicy, discoverProjectIds, resolveProjectGrants } from "./project-admission.js";
 import { createRunManifestRepository, type RunManifestServices } from "./run-manifests.js";
+import { scopedDomainId } from "./domain-access.js";
 import { z } from "zod";
 
 export function projectEvidenceServices(repository: Repository): RunManifestServices {
   return {
     resolveGrants: resolveProjectGrants,
     checkBindings: () => false,
-    async approveArtifactRead(state, actor, manifest) {
+    async approveArtifactRead(state, actor, manifest, receipt) {
       const { body } = manifest;
+      if (receipt && state.cashReplays.some(row => row.organizationId === body.scope.tenantId &&
+        row.projectId === body.scope.projectId && row.outputReceiptId === scopedDomainId(row.projectId, receipt.id))) {
+        const grants = resolveProjectGrants(state, actor, body.scope.projectId);
+        if (!grants.projectIds.includes(body.scope.projectId) || !grants.permissions.includes("replay:read")) return false;
+      }
       return await currentCashManifestPolicy(state, actor, manifest) &&
         matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date());
     },
