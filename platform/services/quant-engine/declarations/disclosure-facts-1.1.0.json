@@ -1,0 +1,1060 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-disclosure-drafter",
+  "experimentId": "GF-M80",
+  "issue": 192,
+  "producer": {
+    "version": "disclosure-facts-1.1.0",
+    "modelVersionId": "disclosure-facts-1_1_0",
+    "module": "gefi_quant.disclosure_facts",
+    "entry": "gefi_quant.disclosure_facts.disclosure_facts",
+    "path": "services/quant-engine/gefi_quant/disclosure_facts.py",
+    "sha256": "5eb944bb277d1b94418c19055984cf3b2be42ed34bbff44bcee6a52eef217f98",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "originalRegistered": {
+      "profile": "disclosure-facts-2026-12-04",
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/disclosure-facts-2026-12-04-inputs.json",
+        "sha256": "59112f5fe889a3cf7606072b9365cebff0a64eddb9ce382ae7980dd9fe70daf7"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/disclosure-facts-2026-12-04-observed.json",
+        "sha256": "9b5cfdf5fff81578af65f61277ce0dc99855fb8dcb389e88fd74c09740bf22d6"
+      },
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M80.json",
+        "sha256": "daa4f7364a25ab0008e710ae2c09e9c24e2755e04c2081f2ef1fe66ad6e1edd4"
+      },
+      "replayVersionMapping": [
+        "disclosure-facts-1.0.0",
+        "disclosure-facts-1.1.0"
+      ],
+      "execution": "Original GF-M80 archive is immutable; only declared modelVersion is mapped for compatibility replay. This is not a replacement registered receipt."
+    },
+    "supersessionRegression": {
+      "profile": "disclosure-facts-supersession-2026-12-04",
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-inputs.json",
+        "sha256": "921945ec73266cef1ce26bf8c6f0d5d89c2c21b10d0fb177db7c7a3c42610fcd"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-observed.json",
+        "sha256": "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d"
+      }
+    }
+  },
+  "capability": "deterministic",
+  "units": "Single currency with0\u20136 minor digits; signed64-bit source money; major-unit decimal facts; change percent is100*(current-prior)/prior, not percentage points. Prior filing quantities remain prior-period stated values.",
+  "horizon": "Explicit nonoverlapping current/prior date ranges; prior.end<current.start. Every financial version must match exactly one range; prior filing period must equal prior range. No inferred fiscal/calendar conversion.",
+  "rounding": "Money facts retain input minor precision. Absolute changes/restatements use exact integer subtraction. Positive-baseline relative change is exact rational percent, displayed half-even at places0\u201312.",
+  "missingValues": "No defaults/estimates. Missing metrics produce null critical changes. Zero/negative baseline or negative current values leave relative change unavailable with reason; absolute delta may still compute. Drafts never become approved facts. Ambiguous, broken or cyclic version chains fail.",
+  "permittedUse": [
+    "Prepare cited financial changes/restatement evidence from explicitly supplied approved versions and untrusted prior-filing text.",
+    "Pass source-bound facts to a separately authorized document/review workflow; no direct filing/submission."
+  ],
+  "limitations": [
+    "No language, legal requirements, applicability or legal sufficiency is produced. Supplied approved status is caller-declared, not independent professional approval.",
+    "Instruction-like source text is flagged by a heuristic only; absence of the flag is not an assurance of harmless text. Prior text remains untrusted.",
+    "Restatement differences are arithmetic, not an accounting conclusion; source/version review and dated applicable requirements remain separate.",
+    "Original GF-M80 and1.1 supersession regression evidence are separate. Neither enables configured/evaluated language, production jurisdiction rights or submission.",
+    "These component schemas do not replace accepted shared validators, result envelopes, canonical encoding or activation policy."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "control": "NumericalError(code,field) for invalid normal input; no completed payload.",
+    "examples": [
+      "PRIOR_PERIOD_ORDER",
+      "FINANCIAL_PERIOD_MISMATCH",
+      "APPROVED_HEAD_REQUIRED",
+      "SUPERSESSION_CHAIN",
+      "SUPERSESSION_CYCLE",
+      "PRIOR_FILING_PERIOD",
+      "VERSION_LIMIT",
+      "GROUNDING_LIMIT"
+    ]
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "currentPeriod": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "priorPeriod": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "financials": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "versionId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "period": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            "status": {
+              "enum": [
+                "approved",
+                "draft"
+              ]
+            },
+            "supersedes": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "amountMinor": {
+                    "type": "string",
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "description": "Canonical signed64-bit amount; producer enforces numeric range."
+                  }
+                },
+                "required": [
+                  "metric",
+                  "amountMinor"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 64,
+              "minItems": 0
+            }
+          },
+          "required": [
+            "versionId",
+            "period",
+            "status",
+            "supersedes",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 32,
+        "minItems": 1
+      },
+      "priorFiling": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date"
+              },
+              "end": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 8192
+                },
+                "statedQuantities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "metric": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "amountMinor": {
+                        "type": "string",
+                        "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                        "description": "Canonical signed64-bit amount; producer enforces numeric range."
+                      }
+                    },
+                    "required": [
+                      "metric",
+                      "amountMinor"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 16,
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "statedQuantities"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 128,
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "period",
+          "paragraphs"
+        ],
+        "additionalProperties": false
+      },
+      "places": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12
+      }
+    },
+    "required": [
+      "requestedAssurance",
+      "currency",
+      "minorDigits",
+      "currentPeriod",
+      "priorPeriod",
+      "financials",
+      "priorFiling",
+      "places"
+    ],
+    "additionalProperties": false,
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Supported computation profile. Producer additionally enforces date ordering, exact periods, unique IDs/metrics, acyclic same-period supersession and one approved head per period. A complete proof_required request blocks before financial validation."
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M80"
+          },
+          "modelVersion": {
+            "const": "disclosure-facts-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "projectionVersion": {
+            "const": "grounding-payload-projection-1.0.0"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "currentVersionId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "priorVersionId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "ignoredDraftVersionIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "maxItems": 32,
+            "minItems": 0
+          },
+          "restatements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "period": {
+                  "enum": [
+                    "current",
+                    "prior"
+                  ]
+                },
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "supersededVersionId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "versionId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "supersededMinor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]*)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "currentMinor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]*)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "period",
+                "metric",
+                "supersededVersionId",
+                "versionId",
+                "supersededMinor",
+                "currentMinor"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 128,
+            "minItems": 0
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "metric": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "status": {
+                      "const": "unavailable"
+                    },
+                    "reason": {
+                      "enum": [
+                        "metric_absent_in_prior_period",
+                        "metric_absent_in_current_period"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "metric",
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "metric": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "status": {
+                      "const": "computed"
+                    },
+                    "deltaMinor": {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]*)$"
+                    },
+                    "direction": {
+                      "enum": [
+                        "unchanged",
+                        "increase",
+                        "decrease"
+                      ]
+                    },
+                    "relativePercent": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "metric",
+                    "status",
+                    "deltaMinor",
+                    "direction",
+                    "relativePercent"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxItems": 128,
+            "minItems": 0
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "trust": {
+                  "const": "untrusted_prior_filing_data"
+                },
+                "instructionLikeText": {
+                  "type": "boolean"
+                },
+                "quantities": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "metric": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "statedMinor": {
+                        "type": "string",
+                        "pattern": "^(0|-?[1-9][0-9]*)$"
+                      },
+                      "currentComparativeMinor": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": "^(0|-?[1-9][0-9]*)$"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "metric_unavailable",
+                          "agrees",
+                          "restated_since_filing"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "metric",
+                      "statedMinor",
+                      "currentComparativeMinor",
+                      "status"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 16,
+                  "minItems": 0
+                },
+                "redlineReview": {
+                  "enum": [
+                    "required",
+                    "not_indicated"
+                  ]
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "metric_unavailable",
+                      "restated_since_filing",
+                      "stated_quantities_refer_to_prior_period"
+                    ]
+                  },
+                  "maxItems": 3,
+                  "minItems": 0
+                }
+              },
+              "required": [
+                "id",
+                "sha256",
+                "trust",
+                "instructionLikeText",
+                "quantities",
+                "redlineReview",
+                "reasons"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 128,
+            "minItems": 1
+          },
+          "financialsPayload": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "metric": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "enum": [
+                        "currency_amount",
+                        "percent"
+                      ]
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "basis": {
+                      "const": "historical"
+                    },
+                    "severity": {
+                      "enum": [
+                        "normal",
+                        "critical"
+                      ]
+                    },
+                    "missingReason": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "qualifiers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "maxItems": 16,
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "metric",
+                    "value",
+                    "unit",
+                    "currency",
+                    "basis",
+                    "severity",
+                    "missingReason",
+                    "qualifiers"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "value": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "maxItems": 256,
+                "minItems": 0
+              },
+              "paragraphs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 128,
+                "minItems": 0
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "maxItems": 64,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "period",
+              "facts",
+              "paragraphs",
+              "limitations"
+            ],
+            "additionalProperties": false,
+            "$comment": "Model-owned projection description; the existing service GroundingPayload validator and accepted serializer remain authoritative."
+          },
+          "financialsPayloadSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "priorFilingPayload": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "metric": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "enum": [
+                        "currency_amount",
+                        "percent"
+                      ]
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "basis": {
+                      "const": "historical"
+                    },
+                    "severity": {
+                      "enum": [
+                        "normal",
+                        "critical"
+                      ]
+                    },
+                    "missingReason": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "qualifiers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "maxItems": 16,
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "metric",
+                    "value",
+                    "unit",
+                    "currency",
+                    "basis",
+                    "severity",
+                    "missingReason",
+                    "qualifiers"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "value": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "maxItems": 256,
+                "minItems": 0
+              },
+              "paragraphs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 128,
+                "minItems": 0
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "maxItems": 64,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "period",
+              "facts",
+              "paragraphs",
+              "limitations"
+            ],
+            "additionalProperties": false,
+            "$comment": "Model-owned projection description; the existing service GroundingPayload validator and accepted serializer remain authoritative."
+          },
+          "priorFilingPayloadSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "legalApplicability": {
+            "const": "professional_review_required"
+          },
+          "submission": {
+            "const": "not_performed"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "projectionVersion",
+          "computationStatus",
+          "currency",
+          "minorDigits",
+          "currentVersionId",
+          "priorVersionId",
+          "ignoredDraftVersionIds",
+          "restatements",
+          "changes",
+          "paragraphs",
+          "financialsPayload",
+          "financialsPayloadSha256",
+          "priorFilingPayload",
+          "priorFilingPayloadSha256",
+          "legalApplicability",
+          "submission"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M80"
+          },
+          "modelVersion": {
+            "const": "disclosure-facts-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}
