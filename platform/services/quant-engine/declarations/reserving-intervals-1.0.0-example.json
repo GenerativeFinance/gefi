@@ -1,0 +1,122 @@
+{
+  "population": "synthetic signed-minor-unit arithmetic fixture",
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "method": "chain_ladder",
+    "targetAccidentYear": 2020,
+    "maturityMonths": 36,
+    "valuationDate": "2022-12-31",
+    "outstandingMinor": "-4",
+    "requestedAssurance": "none",
+    "calibration": [
+      {
+        "accidentYear": 1990,
+        "resolvedDate": "1993-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "0"
+      },
+      {
+        "accidentYear": 1991,
+        "resolvedDate": "1994-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-1"
+      },
+      {
+        "accidentYear": 1992,
+        "resolvedDate": "1995-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-2"
+      },
+      {
+        "accidentYear": 1993,
+        "resolvedDate": "1996-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-3"
+      },
+      {
+        "accidentYear": 1994,
+        "resolvedDate": "1997-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-4"
+      },
+      {
+        "accidentYear": 1995,
+        "resolvedDate": "1998-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-5"
+      },
+      {
+        "accidentYear": 1996,
+        "resolvedDate": "1999-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-6"
+      },
+      {
+        "accidentYear": 1997,
+        "resolvedDate": "2000-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-7"
+      },
+      {
+        "accidentYear": 1998,
+        "resolvedDate": "2001-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-8"
+      },
+      {
+        "accidentYear": 1999,
+        "resolvedDate": "2002-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-9"
+      },
+      {
+        "accidentYear": 2000,
+        "resolvedDate": "2003-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-10"
+      },
+      {
+        "accidentYear": 2001,
+        "resolvedDate": "2004-12-31",
+        "maturityMonths": 36,
+        "method": "chain_ladder",
+        "signedErrorMinor": "-11"
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M92",
+    "modelVersion": "reserving-intervals-1.0.0",
+    "configurationSha256": "9c801fe903caf058d2284bc4e5193fa8deed100ec1915a8c1b23537a62458713",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "method": "chain_ladder",
+    "targetAccidentYear": 2020,
+    "maturityMonths": 36,
+    "targetDevelopmentMonths": 48,
+    "valuationDate": "2022-12-31",
+    "nominalCoverage": "0.90",
+    "calibrationCount": 12,
+    "outstandingMinor": "-4",
+    "computationStatus": "computed_provisional",
+    "orderStatisticRank": 12,
+    "lowerMinor": "-15",
+    "upperMinor": "7",
+    "widthMinor": "22"
+  }
+}
