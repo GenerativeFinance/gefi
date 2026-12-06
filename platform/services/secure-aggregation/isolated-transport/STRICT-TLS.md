@@ -41,10 +41,13 @@ Tested implementation `cf957f8c43cd216ec85755fdfac5dde01e0d97b8`, base main
 Runtime: CPython3.11.14, Python OpenSSL3.5.4, certificate CLI OpenSSL4.1.0,
 Node24.22.3, pnpm10.33.3, PostgreSQL18.6, dp-accounting0.6.0 in its separate
 locked Python environment; one trusted macOS host. The strict check explicitly
-enables `VERIFY_X509_STRICT`. **Python3.13 and Linux/netns were not executed
-locally.** This confirms the strict-chain defect and its correction; it is not a
-claim that all Python3.13/netns behavior was exercised. S02's supported hosted
-Linux job remains the source for that topology.
+enables `VERIFY_X509_STRICT`. **Additional actual CPython3.13.18/OpenSSL3.5.10 execution** at
+`4de3f93bd5df13998dfbb649b5b7b7a3a1cce5bf` passed the same4 strict,15 transport,
+26 separate-process public and9 PostgreSQL methods, zero skips in the qualified
+runs. Its default verification flags are557088, including strict verification.
+The accountant remained in its separate locked Python3.11 environment. Counts
+are per runtime, not a combined larger suite. **Linux/netns was not executed
+locally.** S02's supported hosted Linux job remains the source for that topology.
 
 The nominal ledger cost2.2141091678455336 is the existing continuous Gaussian/RDP
 fixture policy, applied to public synthetic artifact tests. No randomized
@@ -52,8 +55,10 @@ mechanism ran here. OpenDP's separately versioned discrete mechanism, protected
 unit enrollment and production policy approval remain outside this transport
 patch. Production retains `blocked_sampler_unavailable`.
 
-The denied initial sandbox socket run and missing offline package tarball are
-retained as setup failures, not passes. Certificates/private keys and database
+The denied initial sandbox socket run, missing offline package tarball and
+abbreviated accountant-source ID are retained as setup failures, not passes.
+The source-ID guard rejected the last case beforeAll; its9 unexecuted methods
+are not counted. The corrected full-SHA run passed all9. Certificates/private keys and database
 files are never retained; public observations and exact source/file hashes are
 under `evidence/strict-certificates`.
 
@@ -90,6 +95,11 @@ Run these from `platform/`. The coordinator script requires the pinned
 interpreter. A dedicated `TEST_TRANSPORT_COORDINATOR_DATABASE_URL` ending in
 `_test` is wiped, or the existing script starts a disposable postgres container.
 Set `GEFI_POSTGRES_REPORT_DIR` and `TEST_TRANSPORT_EVIDENCE_DIR` to retain results.
+
+To reproduce the newer-runtime check, select the exact Python3.13 transport
+interpreter with `TEST_TRANSPORT_PYTHON`; keep the accountant on its locked
+Python3.11 interpreter and use the full40-character source SHA. The additional
+managed runtime and bootstrap hashes are retained; no global tools were changed.
 
 The existing supported Linux/root `scripts/test-transport-netns.sh` also needs
 iproute2 and the documented subnet/namespace prerequisites. It exercises real

@@ -31,7 +31,7 @@
   "accountant": "dp-accounting0.6.0, separate CPython3.11.14",
   "database": "task-owned PostgreSQL18.6 on127.0.0.1:57424, dedicatedgefi_transport_strict_test",
   "accountingScope": "conditional continuous Gaussian/RDP public-fixture costs only; no discrete sampler or protected-data privacy established",
-  "python313Executed": false,
+  "python313Executed": true,
   "linuxNetnsExecutedLocally": false,
   "nativePacketPilotExecutedHere": false,
   "numericVerifierPin": "1a8192fb1552ae4e124ef305841e81f540079d43",
@@ -47,5 +47,25 @@
     "command": "pnpm --filter @gefi/db exec node -p process.version",
     "execPath": "/Users/guillaumelauzier/.npm/_npx/c14248b9e8a95ad3/node_modules/node/bin/node",
     "scope": "actual pnpm test runtime; distinct from the default-shell metadata collector"
+  },
+  "additionalPython313Execution": {
+    "source": "4de3f93bd5df13998dfbb649b5b7b7a3a1cce5bf",
+    "report": "python313/summary.json",
+    "countsPerRuntime": {
+      "strictCases": 4,
+      "transportMethods": 15,
+      "publicComponentCases": 26,
+      "postgresMethods": 9,
+      "skipped": 0
+    },
+    "runtime": {
+      "python": "3.13.18",
+      "ssl": "OpenSSL 3.5.10 1 Dec 2026",
+      "defaultVerifyFlags": 557088,
+      "strictByDefault": true,
+      "opensslCli": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+      "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+      "wallSeconds": 0.37200166704133153
+    }
   }
 }

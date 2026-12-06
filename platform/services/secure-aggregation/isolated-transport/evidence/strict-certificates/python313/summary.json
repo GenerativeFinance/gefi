@@ -1,0 +1,29 @@
+{
+  "testedSource": "4de3f93bd5df13998dfbb649b5b7b7a3a1cce5bf",
+  "runtime": {
+    "python": "3.13.18",
+    "ssl": "OpenSSL 3.5.10 1 Dec 2026",
+    "defaultVerifyFlags": 557088,
+    "strictByDefault": true,
+    "opensslCli": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "wallSeconds": 0.37200166704133153
+  },
+  "interpreterSha256": "d0a1d09729f94e133f3432e3b4d64ab562e149735c7c07a95ba5b0aa4ca9fb76",
+  "sslModule": "built-in",
+  "bootstrap": {
+    "name": "uv",
+    "version": "0.13.13",
+    "wheelSha256": "c2fb77e3002ee32e993f964a0f5edb2df289bf4e20ca0cc4f0b82e0668910c02"
+  },
+  "countsPerRuntime": {
+    "strictCases": 4,
+    "transportMethods": 15,
+    "publicComponentCases": 26,
+    "postgresMethods": 9,
+    "skipped": 0
+  },
+  "accountant": "separate locked CPython3.11.14/dp-accounting0.6.0",
+  "linuxNetnsExecutedLocally": false,
+  "initialFailure": "abbreviated expected accountant source ID rejected beforeAll;9 unexecuted methods were not passes"
+}
