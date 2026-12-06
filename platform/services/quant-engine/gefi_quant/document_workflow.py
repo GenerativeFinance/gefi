@@ -187,7 +187,7 @@ def main():
     if not re.fullmatch("[0-9a-f]{40}", args.source_revision):
         parser.error("--source-revision must be the exact checkout commit")
     producers = {190: (reports, "lp_report_facts"), 192: (disclosures, "disclosure_facts"),
-                 189: (memos, "credit_memo_facts"), 191: (scenarios, "scenario_comparison")}
+                 189: (memos, "credit_memo_thresholds"), 191: (scenarios, "scenario_comparison")}
     make, engine_name = producers[args.issue]
     result = make()
     files = sorted((ROOT / "gefi_quant").glob("*.py")) + [ROOT / "requirements.txt"]

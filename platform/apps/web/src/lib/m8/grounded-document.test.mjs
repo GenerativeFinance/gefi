@@ -68,3 +68,20 @@ test('source scope quotes actual fixture declarations without assigning them to 
   for(const issue of [190,192,189,191]){const savedDocument=saved(issue);const sourceData=(await verifyDocument(savedDocument,expected(savedDocument))).data;assert.ok(sourceScopeDeclarations(sourceData).some(x=>/synthetic/i.test(x.value)));}
   const ordinary=structuredClone(d);for(const s of ordinary.sources){s.payload.limitations=['No valuation judgment is produced.'];s.manifest.body.parameters.publicSynthetic=false;delete s.manifest.body.parameters.runRecordScope;}assert.deepEqual(sourceScopeDeclarations(ordinary),[]);
 });
+
+const thresholdDocument=()=>{const evidence=JSON.parse(readFileSync(new URL('../../../../../evaluation/results/document-workflows/189-thresholds/document-189.json',import.meta.url),'utf8'));return evidence.observations.find(o=>o.path?.startsWith('drafts/')&&o.response?.draft).response;};
+test('reader accepts actual1.1 threshold packet with supplied requirements distinct from historical ratios',async()=>{
+  const d=thresholdDocument(),verified=await verifyDocument(d,expected(d));
+  const term=verified.data.draft.facts.find(f=>f.id==='covenant-max-leverage-threshold');
+  assert.equal(term.value,'3.5');assert.equal(term.basis,'requirement');assert.equal(factLabel(term),'Threshold: covenant max-leverage threshold');
+  const source=verified.data.sources.find(s=>s.sourceId===term.citation.sourceId);
+  assert.equal(source.manifest.body.parameters.producerVersion,'credit-memo-facts-1.1.0');
+  assert.equal(source.manifest.body.parameters.suppliedCovenantDefinitions.find(c=>c.id==='max-leverage').threshold,term.value);
+  assert.equal(verified.data.draft.facts.find(f=>f.id==='covenant-max-leverage').basis,'historical');
+});
+test('rehashed packets cannot suppress or substitute a material covenant threshold',async()=>{
+  const omitted=structuredClone(thresholdDocument());omitted.draft.facts=omitted.draft.facts.filter(f=>f.id!=='covenant-max-leverage-threshold');await resign(omitted);
+  await assert.rejects(verifyDocument(omitted,expected(omitted)),{code:'document_critical_finding_missing'});
+  const changed=structuredClone(thresholdDocument());changed.draft.facts.find(f=>f.id==='covenant-max-leverage-threshold').value='4.5';await resign(changed);
+  await assert.rejects(verifyDocument(changed,expected(changed)),{code:'document_citation_mismatch'});
+});

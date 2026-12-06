@@ -2,6 +2,9 @@
 import copy
 from fractions import Fraction
 import json
+import hashlib
+import subprocess
+import sys
 from pathlib import Path
 import unittest
 from gefi_quant.cash import NumericalError
@@ -81,6 +84,19 @@ class CreditMemoThresholdTests(unittest.TestCase):
         config["ratioPlaces"], config["covenants"][0]["threshold"] = 0, "3.500000000001"
         facts = credit_memo_thresholds(config)["groundingPayload"]["facts"]
         self.assertEqual(next(f["value"] for f in facts if f["id"] == "covenant-max-leverage-threshold"), "3.500000000001")
+
+    def test_document_adapter_identifies_the_executed_projection_and_legacy_dependency(self):
+        root = Path(__file__).resolve().parents[1]
+        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+        evidence = json.loads(subprocess.check_output(
+            [sys.executable, "-m", "gefi_quant.document_workflow", "--issue", "189", "--source-revision", revision],
+            cwd=root, text=True))
+        provenance = evidence["provenance"]
+        engine = root / "gefi_quant/credit_memo_thresholds.py"
+        self.assertEqual(provenance["engine"]["id"], "credit-memo-thresholds-python")
+        self.assertEqual(provenance["engine"]["sha256"], hashlib.sha256(engine.read_bytes()).hexdigest())
+        self.assertIn("gefi_quant/credit_memo_facts.py", {r["path"] for r in provenance["inventory"]})
+        self.assertEqual(evidence["cases"][0]["result"]["modelVersion"], "credit-memo-facts-1.1.0")
 
     def test_additive_projection_retains_the_shared_fact_bound(self):
         config = copy.deepcopy(CASES[0]["input"])
