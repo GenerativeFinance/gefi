@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "gefi.verifier.v2",
+  "requestId": "synthetic-request",
+  "backend": "fzkml_groth16",
+  "relation": "fzknum-1.0.0",
+  "deadlineAt": "2026-12-06T00:26:53.283Z",
+  "expected": {
+    "admissionContextId": "synthetic-admission",
+    "application": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a",
+      "modelId": "model-a",
+      "modelVersionId": "model-version-a",
+      "roundId": "round-a",
+      "rosterDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "policyDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "parent": {
+        "kind": "root"
+      }
+    },
+    "key": {
+      "keyContextId": "fzknum_context_a7b0aeda52d60447140b537365b5de85",
+      "provingParametersDigest": "1a4830529833a7095ac2bca5b7535287cd5f9437f68821c968cb8ab53a410063",
+      "verifyingKeyDigest": "c21794a6de5c6cddf1f029cfa5057ce6439e1c51de3d8279df6440ad524673f2"
+    },
+    "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+    "numericContractId": "fzknum-1.0.0",
+    "numericContractDigest": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
+    "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+    "proofArtifact": {
+      "sha256": "67acbaeed8fcf9db35cb81c530058304534b7efe3f3d906437b66a55e8c28209",
+      "byteLength": 128
+    }
+  },
+  "statement": {
+    "schemaVersion": "gefi.contracts.v1",
+    "relation": "fzknum-1.0.0",
+    "weight": "8",
+    "clients": [
+      {
+        "x": "16",
+        "y": "16",
+        "count": 1
+      },
+      {
+        "x": "-8",
+        "y": "-16",
+        "count": 2
+      },
+      {
+        "x": "24",
+        "y": "8",
+        "count": 1
+      }
+    ],
+    "output": "9"
+  },
+  "proof": {
+    "bytes": "oIDRvUWO8rt+ahdKsGsYk0XxgVus7+Vobwh2XjAyq6kaET2gOBUrlb1Ohr9SKIrBG9HzamQt4je8DbeF3XwiC1g5Yx55vFXu86AWmmTemoV6xMQvl203NL5NVOQlGi2h8qO5Y1ggG8CHZNrEQwuB6VdWeuj9U5WTSjbfGC9R+xg=",
+    "encoding": "base64"
+  }
+}
