@@ -2,6 +2,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
+import { EvaluationResultKinds } from "@/components/m8/evaluation-result-kinds";
 import {
   criterionLabels,
   ownerEvaluation,
@@ -77,6 +78,7 @@ export default async function OwnerReference({
           </p>
         </div>
       </div>
+      <EvaluationResultKinds />
       <nav aria-label="Reference studies" className="card row">
         {ownerEvaluation.profiles.map((item) => (
           <Link
