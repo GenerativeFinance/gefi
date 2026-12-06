@@ -1,0 +1,121 @@
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-scenario-bound/platform/packages/db
+
+stdout | tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+stdout | tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+stdout | tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+stdout | tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > retains the production scope-grant blocker before using fixture authority 50ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > retains the configured production jurisdiction-grant blocker 53ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > retains the approved v1→draft v2→approved v3 identity and shows source-bound financial redlines 111ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > records the ordinary runtime missing-provider outcome without inventing a document 81ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > excludes mixed-period values, traces each material figure and retains the critical adverse finding 96ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > binds quantitative statements to the identified source comparison and flags unsupported causality 122ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > generates and retrieves exact gross/net figures, totals and source-revision citations 111ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > makes outstanding risk evidence explicit and prevents approval of a partial disclosure 114ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > records an actual independent fixture review and exports only for an authorized recipient 164ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > blocks approval/export when valuation is missing and records only an actually executed review 162ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > retains missing-source and adverse markers when a revision proposes only favorable revenue 92ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > keeps zero-baseline relative change unavailable and percent distinct from percentage points in all three registers 346ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > rejects a broken chain at the producer and substituted paragraph identity before document admission 74ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > requires an executed independent review and current recipient scope for the retained package 162ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > rejects mutation of accepted threshold bytes in storage and retrieves the unchanged source 94ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > regenerates from corrected marks and retains the original source attribution 197ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > rejects a substituted old citation and a mixed reporting period before admitting a draft 62ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > retains incomplete-run blocking before completed artifact admission and rejects contradictory attribution 43ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > rejects substituted run identity and a citation from a different comparison before draft admission 74ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > rechecks access at retrieval/export and retains attempts without claiming language evaluation 69ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > does not admit unsupported causal text through the citation-only plan 63ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > keeps a small positive baseline and exact delta through the ordinary scenario route 63ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > rejects legacy incomplete comparison identity at policy validation after actual source loading 34ms
+
+ Test Files  4 passed (4)
+      Tests  23 passed (23)
+   Start at  17:27:55
+   Duration  2.06s (transform 1.27s, setup 0ms, import 3.42s, tests 3.78s, environment 0ms)
+
+JSON report written to /private/tmp/gefi-scenario-bound-service-tests-final.json
