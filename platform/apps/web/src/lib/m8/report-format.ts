@@ -78,21 +78,26 @@ export function growthText(growthPpm: number): string {
   return `${+(growthPpm / 10_000).toFixed(4)}% per month`;
 }
 
-/** The report's financial conclusion, from the result alone. */
+/**
+ * The report's financial conclusion, from the result alone. The wording follows the
+ * calculator's definitions (packages/calc/src/cash-flow.ts `crossing`): the zero-cash crossing
+ * is the first closing balance at or below zero; the threshold crossing is the first closing
+ * balance strictly below the threshold.
+ */
 export function reportConclusion(result: ReportResult, thresholdMinor?: string): string {
   const money = (minor: string) => formatMinor(minor, result.minorDigits, result.currency);
   const closing = result.periods[result.periods.length - 1].closingMinor;
   const lines = [
     `Over ${periodLabel(result.startDate, result.endExclusive)}, cash closes at ${money(closing)}.`,
     result.zeroCashCrossing.status === "observed"
-      ? `Cash falls below zero on ${result.zeroCashCrossing.date}.`
-      : "Cash stays at or above zero for the whole period.",
+      ? `Cash reaches zero or below on ${result.zeroCashCrossing.date}.`
+      : "Cash stays above zero for the whole period.",
   ];
   if (thresholdMinor !== undefined) {
     lines.push(
       result.thresholdCrossing.status === "observed"
         ? `It falls below the ${money(thresholdMinor)} threshold on ${result.thresholdCrossing.date}.`
-        : `It stays above the ${money(thresholdMinor)} threshold.`,
+        : `It stays at or above the ${money(thresholdMinor)} threshold.`,
     );
   }
   return lines.join(" ");
