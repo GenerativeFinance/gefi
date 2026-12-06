@@ -1,0 +1,184 @@
+{
+  "schema": "gefi.web.recorded-scenario.v1",
+  "source": {
+    "path": "platform/evaluation/results/eng28/example-output.json",
+    "revision": "3959dda6f8b9edf19fba3bb661a040c3ea861d0b",
+    "sha256": "9f360e7370929ee93466548e633c3eee0e755b4b92049da6e130e873d86ec4a0",
+    "bytes": 3829
+  },
+  "record": {
+    "note": "Actual output of cashflow-generator-1.3.0 for holdout unit e089@2025-07 with paths reduced from 500 to 3 for display; history (48+ months) omitted from the shown input.",
+    "input": {
+      "seed": "447553635756223879",
+      "method": "seasonal_ar_bootstrap",
+      "currency": "USD",
+      "minorDigits": 2,
+      "origin": "2025-07",
+      "openingCashMinor": "23593216",
+      "condition": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "paths": 3,
+      "minHistoryMonths": 24,
+      "historyMonths": 78,
+      "historyFirst": "2019-01",
+      "historyLast": "2025-06",
+      "requestedAssurance": "none"
+    },
+    "output": {
+      "model": "ENG-28",
+      "modelVersion": "cashflow-generator-1.3.0",
+      "configurationSha256": "661e283ce3886255cdb4541479fd86382130476120f31b9b69b1c1284ca504c1",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "sourceIdentityStatus": "caller_declared_not_registry_verified",
+      "method": "seasonal_ar_bootstrap",
+      "currency": "USD",
+      "minorDigits": 2,
+      "origin": "2025-07",
+      "horizonMonths": [
+        "2025-07",
+        "2025-08",
+        "2025-09",
+        "2025-10",
+        "2025-11",
+        "2025-12"
+      ],
+      "condition": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "computationStatus": "computed",
+      "pathLabel": "generated_synthetic_scenario",
+      "paths": [
+        {
+          "receiptsMinor": [
+            "5199986",
+            "5537356",
+            "5618131",
+            "4806713",
+            "4411720",
+            "4657364"
+          ],
+          "paymentsMinor": [
+            "6605782",
+            "8550215",
+            "6922314",
+            "6417905",
+            "6243862",
+            "6666747"
+          ],
+          "closingCashMinor": [
+            "22187420",
+            "19174561",
+            "17870378",
+            "16259186",
+            "14427044",
+            "12417661"
+          ]
+        },
+        {
+          "receiptsMinor": [
+            "5370687",
+            "5576944",
+            "5539182",
+            "5135416",
+            "4696828",
+            "4434636"
+          ],
+          "paymentsMinor": [
+            "6757918",
+            "8497939",
+            "6962141",
+            "6599429",
+            "6542684",
+            "7985270"
+          ],
+          "closingCashMinor": [
+            "22205985",
+            "19284990",
+            "17862031",
+            "16398018",
+            "14552162",
+            "11001528"
+          ]
+        },
+        {
+          "receiptsMinor": [
+            "5491686",
+            "5490157",
+            "5142428",
+            "5155738",
+            "4637426",
+            "4456768"
+          ],
+          "paymentsMinor": [
+            "6989499",
+            "6655186",
+            "6780166",
+            "6798710",
+            "6301032",
+            "6431395"
+          ],
+          "closingCashMinor": [
+            "22095403",
+            "20930374",
+            "19292636",
+            "17649664",
+            "15986058",
+            "14011431"
+          ]
+        }
+      ],
+      "cumulativeNetMinorQuantiles": {
+        "0.05": "-12591688",
+        "0.5": "-11175555",
+        "0.95": "-9581785"
+      },
+      "limitations": [
+        "Generated paths are synthetic scenarios conditional on the supplied history and condition; they are not forecasts of record.",
+        "Parameter uncertainty is a Gaussian approximation with an AR(1) variance inflation, not a full refit per path.",
+        "Paths exclude equity and debt financing; a zero-cash crossing means operating cash exhaustion absent new financing.",
+        "Bitwise reproducibility holds for one platform and Python build; libm differences can move a rounded minor unit."
+      ],
+      "projectedZeroCash": {
+        "pathsCrossing": 0,
+        "paths": 3,
+        "definition": "closing operating cash <= 0 in any horizon month, absent new financing",
+        "probability": {
+          "numerator": "0",
+          "denominator": "3"
+        },
+        "firstCrossingMonthCounts": {}
+      },
+      "staticRunway": {
+        "status": "unbounded",
+        "numerator": null,
+        "denominator": null,
+        "unit": "months"
+      },
+      "staticRunwayBasis": "opening_cash_over_last_observed_month_net_burn_excludes_financing",
+      "fit": {
+        "observedMonths": 78,
+        "draws": 74,
+        "rho": 0.2670430361474279,
+        "stressLogEffect": -0.3610564182719589,
+        "stressMonths": 12,
+        "jumpMonths": 2
+      }
+    },
+    "realised": {
+      "cumulativeNetMinor": -10161003,
+      "zeroCashCrossing": false
+    }
+  }
+}
