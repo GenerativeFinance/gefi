@@ -47,6 +47,7 @@ jobs:
   pnpm:
     name: Audit ${{ matrix.name }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -107,6 +108,7 @@ jobs:
   npm-root:
     name: Audit root tooling
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -127,6 +129,7 @@ jobs:
   archived-inventory:
     name: Report archived dependency advisories
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     defaults:
       run:
         working-directory: legacy
@@ -185,6 +188,7 @@ jobs:
   ruby:
     name: Audit and build marketing site
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: ruby/setup-ruby@v1
