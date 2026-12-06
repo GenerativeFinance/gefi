@@ -23,9 +23,9 @@ type AccessLoad = { kind: "loading" } | { kind: "ok"; data: WorkspaceAccess } | 
 const panel = "space-y-3 rounded-lg border border-slate-700 p-4 sm:p-6";
 const button = "rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
 
-function Problem({ kind, retry, children }: { kind: Failure; retry?: () => void; children?: React.ReactNode }) {
+function Problem({ kind, retry, children, focusRef }: { kind: Failure; retry?: () => void; children?: React.ReactNode; focusRef?: React.Ref<HTMLDivElement> }) {
   return (
-    <div role="alert" className="space-y-2 rounded-md border border-amber-400/60 p-3" data-testid={`problem-${kind}`}>
+    <div ref={focusRef} tabIndex={-1} role="alert" className="space-y-2 rounded-md border border-amber-400/60 p-3 focus:outline focus:outline-2 focus:outline-cyan-300" data-testid={`problem-${kind}`}>
       <p className="break-words">{FAILURE_MESSAGES[kind]}</p>
       {children}
       {retry && (kind === "unavailable" || kind === "malformed") && (
@@ -47,6 +47,11 @@ export function ProjectModelRegistry() {
   const [version, setVersion] = useState<Load<ProjectModelVersion>>({ kind: "idle" });
   const [attempt, setAttempt] = useState(0);
   const sequence = useRef(0);
+  const focusAfterRead = useRef(false);
+  const accessStatus = useRef<HTMLParagraphElement>(null);
+  const versionsHeading = useRef<HTMLHeadingElement>(null);
+  const versionHeading = useRef<HTMLHeadingElement>(null);
+  const problem = useRef<HTMLDivElement>(null);
 
   const navigate = useCallback(
     (next: { project?: string | null; version?: string | null }, mode: "push" | "replace" = "push") => {
@@ -68,6 +73,7 @@ export function ProjectModelRegistry() {
     const current = ++sequence.current;
     const controller = new AbortController();
     const live = () => current === sequence.current && !controller.signal.aborted;
+    focusAfterRead.current = true;
     setAccess({ kind: "loading" });
     setRegistry({ kind: projectId ? "loading" : "idle" });
     setVersion({ kind: projectId && versionId ? "loading" : "idle" });
@@ -123,6 +129,17 @@ export function ProjectModelRegistry() {
     return () => controller.abort();
   }, [projectId, versionId, attempt]);
 
+  // The loading state removes the version/Retry button used by a keyboard reader.
+  // Restore a useful destination once the current authorized read has settled.
+  useEffect(() => {
+    if (!focusAfterRead.current || document.visibilityState === "hidden" || access.kind === "loading" ||
+      registry.kind === "loading" || (registry.kind === "ok" && version.kind === "loading")) return;
+    focusAfterRead.current = false;
+    const destination = problem.current ?? (access.kind === "ok" && registry.kind === "ok"
+      ? (versionHeading.current ?? versionsHeading.current ?? accessStatus.current) : accessStatus.current);
+    destination?.focus();
+  }, [access, registry, version]);
+
   // Leaving the tab clears project data; returning checks the session and grants again before showing anything.
   useEffect(() => {
     const onVisibility = () => {
@@ -150,7 +167,7 @@ export function ProjectModelRegistry() {
           <h2 id="registry-project-heading" className="text-xl font-semibold">Project</h2>
           <button type="button" className={button} onClick={retry}>Check access again</button>
         </div>
-        <p role="status" className="break-words" data-testid="registry-access-status">
+        <p ref={accessStatus} tabIndex={-1} role="status" className="break-words focus:outline focus:outline-2 focus:outline-cyan-300" data-testid="registry-access-status">
           {access.kind === "loading"
             ? "Checking workspace access…"
             : access.kind === "ok"
@@ -182,10 +199,10 @@ export function ProjectModelRegistry() {
 
       {projectId && registry.kind !== "idle" && (
         <section className={panel} aria-labelledby="registry-versions-heading" aria-busy={registry.kind === "loading"}>
-          <h2 id="registry-versions-heading" className="text-xl font-semibold break-all">Model versions · {projectId}</h2>
+          <h2 ref={versionsHeading} tabIndex={-1} id="registry-versions-heading" className="text-xl font-semibold break-all focus:outline focus:outline-2 focus:outline-cyan-300">Model versions · {projectId}</h2>
           {registry.kind === "loading" && <p>Loading this project&apos;s model registry…</p>}
           {registry.kind !== "loading" && registry.kind !== "ok" && (
-            <Problem kind={registry.kind} retry={retry}>
+            <Problem kind={registry.kind} retry={retry} focusRef={problem}>
               {registry.kind === "denied" && session && !session.projectIds.includes(projectId) && (
                 <p className="text-sm">This project is not among this session&apos;s current grants.</p>
               )}
@@ -217,12 +234,12 @@ export function ProjectModelRegistry() {
         </section>
       )}
 
-      {projectId && versionId && version.kind !== "idle" && registry.kind !== "denied" && registry.kind !== "invalid_identity" && (
+      {projectId && versionId && version.kind !== "idle" && registry.kind === "ok" && (
         <section className={panel} aria-labelledby="registry-version-heading" aria-busy={version.kind === "loading"} data-testid="registry-version">
-          <h2 id="registry-version-heading" className="text-xl font-semibold break-all">Version {versionId}</h2>
+          <h2 ref={versionHeading} tabIndex={-1} id="registry-version-heading" className="text-xl font-semibold break-all focus:outline focus:outline-2 focus:outline-cyan-300">Version {versionId}</h2>
           {version.kind === "loading" && <p>Loading the exact version…</p>}
           {version.kind !== "loading" && version.kind !== "ok" && (
-            <Problem kind={version.kind} retry={retry}>
+            <Problem kind={version.kind} retry={retry} focusRef={problem}>
               {version.kind === "not_found" && (
                 <button type="button" className={button} onClick={() => navigate({ version: null })}>Back to this project&apos;s versions</button>
               )}
