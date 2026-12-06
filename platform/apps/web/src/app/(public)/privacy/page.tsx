@@ -1,6 +1,45 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { SiteIcon } from "@/components/site/icon";
+
+type QuestionKey = "data" | "where" | "who" | "training" | "kept" | "export";
+const QUESTIONS: { key: QuestionKey; label: string }[] = [
+  { key: "data", label: "What data is used?" },
+  { key: "where", label: "Where is it processed?" },
+  { key: "who", label: "Who can see it?" },
+  { key: "training", label: "Used for training?" },
+  { key: "kept", label: "What is kept? What does deletion remove?" },
+  { key: "export", label: "What’s in a share or export?" },
+];
+const TO_CONFIRM = (text: string) => <span className="xs mu">[{text}]</span>;
+// One list feeds both the per-activity panels and the comparison table, so they cannot disagree.
+const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactNode; answers: Record<QuestionKey, ReactNode>; action: ReactNode }[] = [
+  {
+    id: "runway", name: "Runway example", heading: "Runway example",
+    status: <span className="st run"><SiteIcon name="check" size={12} />Available</span>,
+    answers: { data: "The six numbers you type, or the sample values", where: "In your browser tab", who: "Only you", training: "No. It never reaches us", kept: "Nothing after reload. Close the tab to delete", export: "The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it" },
+    action: <Link className="btn" href="/explore/models/cash-flow-runway#try">Try the runway example</Link>,
+  },
+  {
+    id: "contact", name: "Contact or access request", heading: "Contact or access request",
+    status: <span className="st run"><SiteIcon name="check" size={12} />Available</span>,
+    answers: { data: "Name, work email, organisation, topic, message", where: <>By GeFi’s form service {TO_CONFIRM("provider and region to confirm")}</>, who: "The GeFi team handling requests", training: <>No models are trained on contact messages {TO_CONFIRM("confirm in policy")}</>, kept: <>Kept to answer you; retention per policy {TO_CONFIRM("period to confirm")}. Ask us to delete it</>, export: "Nothing is shared outside GeFi" },
+    action: <Link className="btn" href="/contact?topic=access">Request access or a call</Link>,
+  },
+  {
+    id: "demo", name: "Demo workspace", heading: <>Demo workspace (<Link href="/home">/home</Link>)</>,
+    status: <span className="st sample"><SiteIcon name="eye" size={12} />Demo data only</span>,
+    answers: { data: "Fictional sample records; any edits you make", where: "In your browser tab (session memory)", who: "Only you", training: "No. It never reaches us", kept: "Nothing after reload", export: "Downloads hold the selected run only" },
+    action: <Link className="btn" href="/home">Open the demo workspace</Link>,
+  },
+  {
+    id: "accounts", name: "Accounts, uploads, connections", heading: "Accounts, uploads, connections",
+    status: <span className="st spec"><SiteIcon name="clock" size={12} />Not available yet</span>,
+    answers: { data: "Not collected", where: "—", who: "—", training: "Policy not yet decided; we’ll ask before any use", kept: "—", export: "—" },
+    action: <p className="xs mu">No action yet. Nothing can be uploaded or connected.</p>,
+  },
+];
 
 export const metadata: Metadata = { title: "Privacy, in plain language", description: "What GeFi keeps, what it never sees, and what you control \u2014 answered in six questions." };
 
@@ -31,16 +70,22 @@ export default function PrivacyPage() {
 <div className="wrap">
 <h2 id="six" className="h2">Six questions, by activity</h2>
 <p className="mu" style={{marginTop: "8px"}}>The same six questions appear in a short summary wherever you run, upload, share or export something.</p>
-<div className="tw" tabIndex={0} role="region" aria-label="Privacy answers by activity; scrolls sideways on small screens" style={{marginTop: "24px"}}><table className="tbl">
-<thead><tr><th scope="col" style={{minWidth: "160px"}}></th><th scope="col" style={{minWidth: "220px"}}>Runway example</th><th scope="col" style={{minWidth: "220px"}}>Contact or access request</th><th scope="col" style={{minWidth: "220px"}}>Demo workspace (/app)</th><th scope="col" style={{minWidth: "220px"}}>Accounts, uploads, connections</th></tr></thead>
+<div className="privacy-panels" style={{marginTop: "24px"}}>
+{ACTIVITIES.map((activity) => (
+<section key={activity.id} className="card" aria-labelledby={`activity-${activity.id}`} data-activity={activity.id}>
+<div className="row" style={{justifyContent: "space-between", gap: "8px"}}><h3 id={`activity-${activity.id}`} className="b" style={{fontSize: "17px"}}>{activity.name}</h3>{activity.status}</div>
+<dl className="privacy-answers sm">
+{QUESTIONS.map((question) => <div key={question.key}><dt>{question.label}</dt><dd>{activity.answers[question.key]}</dd></div>)}
+</dl>
+{activity.action}
+</section>
+))}
+</div>
+<div className="tw privacy-matrix" tabIndex={0} role="region" aria-label="Compare all activities side by side; scrolls sideways on small screens" style={{marginTop: "24px"}}><table className="tbl">
+<thead><tr><th scope="col" style={{minWidth: "160px"}}></th>{ACTIVITIES.map((activity) => <th key={activity.id} scope="col" style={{minWidth: "220px"}}>{activity.heading}</th>)}</tr></thead>
 <tbody>
-<tr><th scope="row">Status</th><td><span className="st run"><SiteIcon name="check" size={12} />Available</span></td><td><span className="st run"><SiteIcon name="check" size={12} />Available</span></td><td><span className="st sample"><SiteIcon name="eye" size={12} />Demo data only</span></td><td><span className="st spec"><SiteIcon name="clock" size={12} />Not available yet</span></td></tr>
-<tr><th scope="row">What data is used?</th><td>The six numbers you type, or the sample values</td><td>Name, work email, organisation, topic, message</td><td>Fictional sample records; any edits you make</td><td>Not collected</td></tr>
-<tr><th scope="row">Where is it processed?</th><td>In your browser tab</td><td>By GeFi’s form service <span className="xs mu">[provider and region to confirm]</span></td><td>In your browser tab (session memory)</td><td>—</td></tr>
-<tr><th scope="row">Who can see it?</th><td>Only you</td><td>The GeFi team handling requests</td><td>Only you</td><td>—</td></tr>
-<tr><th scope="row">Used for training?</th><td>No. It never reaches us</td><td>No models are trained on contact messages <span className="xs mu">[confirm in policy]</span></td><td>No. It never reaches us</td><td>Policy not yet decided; we’ll ask before any use</td></tr>
-<tr><th scope="row">What is kept? What does deletion remove?</th><td>Nothing after reload. Close the tab to delete</td><td>Kept to answer you; retention per policy <span className="xs mu">[period to confirm]</span>. Ask us to delete it</td><td>Nothing after reload</td><td>—</td></tr>
-<tr><th scope="row">What’s in a share or export?</th><td>The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it</td><td>Nothing is shared outside GeFi</td><td>Downloads hold the selected run only</td><td>—</td></tr>
+<tr><th scope="row">Status</th>{ACTIVITIES.map((activity) => <td key={activity.id}>{activity.status}</td>)}</tr>
+{QUESTIONS.map((question) => <tr key={question.key}><th scope="row">{question.label}</th>{ACTIVITIES.map((activity) => <td key={activity.id}>{activity.answers[question.key]}</td>)}</tr>)}
 </tbody></table></div>
 <p className="xs mu" style={{marginTop: "10px"}}>Bracketed items need confirmation from the policy owner before launch. They’re shown here so they can’t be quietly filled in.</p>
 </div>
