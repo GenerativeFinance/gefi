@@ -54,3 +54,7 @@ Screenshots/readbacks, state observations and complete command outputs are in th
 - S01-owned release/operations adapter supplying authorized deployment and immutable artifact identity, policy/evaluation/evidence, intended-use/current rights, runtime/consumer binding, rollout acknowledgements and accepted pause/rollback/retirement semantics. Existing classifier fixture labels are not such a contract.
 - Actual resource/cost telemetry and timestamped metric intervals, current permissions/licence expiry, failure/recovery and financial-result linkage must come from supported services. No generic review of another default cash run substitutes for DEP-009.
 - #105 remains open for full integrated acceptance on main. #491's job slice remains preserved and separately scoped.
+
+## 6 December contextual-navigation continuation
+
+See [the context finisher](context-2026-12-06/README.md) for the latest main integration,124-test execution, exact deployment/job review/evidence round-trips, keyboard focus, three-width evidence and current hosted acceptance status. The earlier observations above remain historical, independently identifiable evidence.
