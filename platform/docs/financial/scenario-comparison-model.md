@@ -76,3 +76,9 @@ conflicts remain an S01/S02 semantics handoff in #576/#580. Upstream stress runs
 are synthetic records here. Configured/evaluated language and permitted register/
 comprehension review remain provider-owner gates. #191 remains open for those
 criteria and the explicit1.0 precision/binding limits above; no Closes claim.
+
+
+Tested `843a1dceae027d5e912c5172569ee5772091de64`:8 declaration and6 owner tests passed, zero skips, with all6
+registered outcomes replayed. Exact Python3.11.14/jsonschema4.23.0 environment,
+file identities and results are retained in
+[`scenario-declaration`](../../evaluation/results/scenario-declaration).
