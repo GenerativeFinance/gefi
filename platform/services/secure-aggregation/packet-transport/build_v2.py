@@ -26,7 +26,7 @@ def build(source, out, preflight=False):
     original = source
     with contextlib.ExitStack() as stack:
         if preflight:
-            source = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='gefi-preflight-')))
+            source = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix='gefi-preflight-'))).resolve()
             archive = subprocess.check_output(['git', 'archive', REVISION], cwd=original)
             with tarfile.open(fileobj=io.BytesIO(archive)) as files:
                 files.extractall(source, filter='data')
