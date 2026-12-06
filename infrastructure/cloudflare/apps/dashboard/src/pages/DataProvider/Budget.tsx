@@ -1,4 +1,5 @@
 import React from "react";
+import { REFERENCE_BUDGET_NOTICE } from "../../assurance.js";
 import { useApi } from "../../hooks/useApi.js";
 import { stubClient } from "../../api/stub-client.js";
 import { Gauge } from "@gefi/ui/primitives/Gauge.js";
@@ -13,12 +14,12 @@ export default function DataProviderBudget(): React.ReactElement {
       <div className="page-header">
         <div className="page-header__eyebrow">Data Provider</div>
         <h1 className="page-header__title">Privacy Budget Tracker</h1>
-        <p className="page-header__sub">Differential privacy budget (ε) consumed per dataset across all federated rounds. Lower ε = stronger privacy guarantee.</p>
+        <p className="page-header__sub">Illustrative dataset counters from the reference fixture.</p>
       </div>
 
       <div className="gf-card section" style={{ padding:"var(--space-5)", background:"var(--color-brand-subtle)", border:"1px solid var(--color-brand)" }}>
         <p style={{ margin:0, fontSize:"var(--font-size-sm)", color:"var(--color-text-2)", lineHeight:"var(--line-height-relaxed)" }}>
-          <strong>About DP-SGD:</strong> Each federated round adds Gaussian noise calibrated to your chosen ε. Total budget tracks how much privacy has been spent across all rounds. When your budget is exhausted, the dataset can no longer participate in new rounds until the next privacy accounting period.
+          {REFERENCE_BUDGET_NOTICE}
         </p>
       </div>
 
@@ -36,7 +37,7 @@ export default function DataProviderBudget(): React.ReactElement {
                 <Gauge
                   value={d.privacyBudgetUsed}
                   max={d.privacyBudgetMax}
-                  label={`ε: ${d.privacyBudgetUsed.toFixed(2)} / ${d.privacyBudgetMax}`}
+                  label={`Illustrative ε: ${d.privacyBudgetUsed.toFixed(2)} / ${d.privacyBudgetMax}`}
                   size={120}
                 />
                 <div style={{ marginTop:"var(--space-4)", display:"flex", flexDirection:"column", gap:"var(--space-2)" }}>
@@ -55,7 +56,7 @@ export default function DataProviderBudget(): React.ReactElement {
                 </div>
                 {pct > 0.75 && (
                   <div style={{ marginTop:"var(--space-3)", padding:"var(--space-2)", background:"var(--color-warn-subtle)", borderRadius:"var(--radius-sm)", fontSize:"var(--font-size-xs)", color:"var(--color-warn)" }}>
-                    ⚠ Budget almost exhausted — increase ε limit or wait for next accounting period.
+                    Illustrative counter near its fixture limit. Production DP release remains unavailable.
                   </div>
                 )}
               </div>

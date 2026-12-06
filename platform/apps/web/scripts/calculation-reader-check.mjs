@@ -4,7 +4,7 @@ import { chromium } from "playwright";
 
 const id = process.env.CALCULATION_ID;
 assert.ok(id, "Supply the UUID of a calculation in your disposable local API");
-const base = "http://localhost:3000";
+const base = process.env.WEB_TEST_URL || "http://localhost:3000";
 const endpoint = new URL(
   "/v1/calculations/" + id,
   process.env.NEXT_PUBLIC_API_BASE || "http://localhost:8787",
@@ -36,12 +36,17 @@ try {
     await page.getByLabel("Calculation UUID").fill(id);
     await page.getByRole("button", { name: "Retrieve calculation" }).click();
     await page.getByRole("status").filter({ hasText: id }).waitFor();
-    for (const value of [
-      row.modelId,
-      row.scenarioId,
-      String(row.metrics.runway_months),
-    ]) {
+    for (const value of [row.modelId, row.scenarioId]) {
       await page.getByText(value, { exact: true }).waitFor();
+    }
+    if (row.runway) {
+      const { staticEstimate, zeroCashCrossing, horizonMonths } = row.runway;
+      assert.equal(await page.getByTestId("demo-static-runway").textContent(),
+        staticEstimate.status === "unbounded" ? "Unbounded under flat net burn"
+          : `${staticEstimate.months.toLocaleString("en-US", { maximumFractionDigits: 1 })} months`);
+      assert.equal(await page.getByTestId("demo-zero-cash").textContent(),
+        zeroCashCrossing.status === "not_reached" ? `Not reached within ${horizonMonths} months`
+          : zeroCashCrossing.period === 0 ? "At opening" : `Month ${zeroCashCrossing.period}`);
     }
     const downloading = page.waitForEvent("download");
     await page
@@ -52,6 +57,7 @@ try {
     const packet = JSON.parse(readFileSync(await file.path(), "utf8"));
     assert.deepEqual(packet.result.series, row.series);
     assert.deepEqual(packet.result.metrics, row.metrics);
+    assert.deepEqual(packet.result.runway, row.runway);
     assert.equal(packet.result.calculationId, id);
     assert.equal(packet.source, "/workspace?calculation=" + id);
     await page.reload();

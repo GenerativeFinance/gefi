@@ -1,0 +1,54 @@
+{
+  "id": "gfm92-truncation-intervals",
+  "version": "v1",
+  "experimentId": "GF-M92",
+  "issue": 204,
+  "scope": "synthetic_historical_triangle_truncation",
+  "protocolRule": "Commit before implementing or scoring the final evaluation. Do not change this file or tune on final outcomes. Retain any failed or inconclusive final attempt.",
+  "producer": "reserving-intervals-1.0.0",
+  "pointProducer": "reserving-1.0.1",
+  "methods": ["chain_ladder", "bornhuetter_ferguson"],
+  "money": {"currency": "USD", "minorDigits": 2, "unit": "minor"},
+  "population": {
+    "generator": "synthetic-reserve-runoff-1.0.0",
+    "firstAccidentYear": 1981,
+    "lastAccidentYear": 2024,
+    "developmentMonths": [12, 24, 36, 48],
+    "initialPaidMinor": "100000",
+    "initialPaidUniformJitter": "20001",
+    "annualDriftMinor": "500",
+    "idiosyncraticIncrementUniformSigned": "12000",
+    "baseIncrementsMinor": ["52000", "27000", "10000"],
+    "lateCalendarFirstYear": 2013,
+    "lateCalendarIncrementAdjustmentsMinor": ["-20000", "18000", "10000"],
+    "documentedRecoveryEveryAccidentYears": 7,
+    "documentedRecoveryAtDevelopmentMonth": 48,
+    "documentedNetDecrementMinor": "6000",
+    "priorUltimateMinor": "200000",
+    "seed": 2042026
+  },
+  "split": {
+    "calibrationAccidentYears": [1985, 2006],
+    "developmentAccidentYears": [2007, 2010],
+    "finalAccidentYears": [2011, 2024],
+    "maturities": [12, 24, 36],
+    "minimumIndependentCalibrationCohorts": 12,
+    "availableByRule": "A calibration residual can be used only if its 48-month development close is on or before the prediction valuation date. At each cut, fit age-to-age factors only on cells visible at that December close. Do not use the target's future or actual 48-month amount as an input.",
+    "sparseRule": "Separately report the 1985 accident-year stress with fewer than 12 resolved errors at all ages. Return unavailable and exclude it from final interval metrics. Unavailable rows remain in the denominator accounting."
+  },
+  "interval": {
+    "target": "48-month paid minus paid at valuation; signed net outstanding allows recoveries.",
+    "nominalCoverage": "0.90",
+    "rule": "For each maturity and method in the same currency, use nonnegative absolute errors on distinct resolved cohorts. Radius is the ceil((n+1)*9/10)th ordered error. If rank is above n or n is below 12, return unavailable. Signed interval is point prediction plus or minus radius with no zero clamp.",
+    "baseline": "Point producer without uncertainty (zero-width interval), evaluated on the same eligible final observations.",
+    "tailAssumptions": ["1", "1.05"],
+    "tailPolicy": "Compute coverage only with the declared 48-month terminal target and factor 1. Report 1.05 as a separate point sensitivity."
+  },
+  "criteria": {
+    "requiredIntegrity": "Exact outcome accounting, no use of future cells or unresolved calibration outcomes, complete per-method/maturity denominators, no missing metric concealed.",
+    "minimumObservedCoveragePerMethodAndMaturity": "0.85",
+    "maximumMedianWidthOverMeanInitialPaid": "0.50",
+    "report": "Final counts, unavailable reason, empirical coverage and Wilson 95% interval, zero-width baseline coverage, median and mean width, signed runoff bias and MAE by maturity, documented-recovery coverage, and paired chain-ladder/BF and tail sensitivity. Insufficient denominator is inconclusive; an integrity failure or any evaluable threshold miss is failed."
+  },
+  "limits": "Synthetic data and declared shift only. Coverage under distribution shift is measured, not guaranteed. No actuarial adequacy, permitted insurer production data, proof or deployment is implied."
+}

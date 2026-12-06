@@ -79,6 +79,9 @@ export function validateOwnerReferenceReport(raw: unknown, sourceRevision: strin
       throw new Error("owner_reference_case_coverage");
     }
     validateFrozenStudyUnits(plan, profile);
+    if (plan.archivedDifferencesSha256 && profile.archived_differences_sha256 !== plan.archivedDifferencesSha256) {
+      throw new Error("owner_reference_difference_receipt_mismatch");
+    }
     if (plan.comparisonPolicy) {
       const validate = plan.comparisonPolicy.kind === "timed_variance_curve" ? validateVarianceCurveReference : validateQuoteReference;
       profile = { ...profile, ...validate(profile, plan) };
@@ -114,6 +117,7 @@ export async function admitOwnerReferenceStudies(opts: {
       ...(plan.comparisonPolicy ? { comparisonPolicy: plan.comparisonPolicy } : {}),
       profile: plan.id, fixtureSha256: plan.fixtureSha256, protocolDigest: plan.protocolDigest, population: plan.population,
       ...(plan.unitBinding ? { archivedObservationsSha256: plan.archivedObservationsSha256, unitBinding: plan.unitBinding } : {}),
+      ...(plan.archivedDifferencesSha256 ? { archivedDifferencesSha256: plan.archivedDifferencesSha256 } : {}),
       ...(plan.completeObservationsSha256 ? { completeObservationsSha256: plan.completeObservationsSha256 } : {}),
       observationUnits: Object.fromEntries(Object.entries(plan.metrics).map(([name, metric]) => [name, metric.unit])) };
     const manifest = await runs.admit(context, await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,

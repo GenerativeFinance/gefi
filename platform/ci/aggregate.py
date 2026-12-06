@@ -12,7 +12,7 @@ MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
                    "web-fixture-tests", "postgres-financial-replay-consumer", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
-               "python-relative-value-model-tests", "python-project-finance-adapter-tests"},
+               "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-valuation-model-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),

@@ -1,0 +1,420 @@
+{
+  "id": "gfm08-mortgage-competing-risk",
+  "version": "v1",
+  "experimentId": "GF-M08",
+  "issue": 121,
+  "registration": "registered",
+  "registeredBy": "Session 09 (s09)",
+  "registeredAt": "2026-12-05T12:11:00Z",
+  "declaredBeforeExecution": true,
+  "question": "Projected from a loan's start month, how well do the fitted competing hazards predict cumulative default and cumulative prepayment, and the investor cash that follows, for later vintages, held-out servicers and a later calendar period, compared with constant hazards?",
+  "engine": {
+    "module": "gefi_quant.mortgage_hazard",
+    "version": "mortgage-hazard-1.0.0",
+    "fit": "fit_hazards",
+    "project": "project_mortgage",
+    "producerCheck": "evaluate_hazards",
+    "fitSettings": {
+      "terms": [
+        "age",
+        "ltv",
+        "incentive"
+      ],
+      "ridge": "0",
+      "maxIterations": 50,
+      "tolerance": "0.000000001"
+    }
+  },
+  "outcomes": {
+    "events": "Each month at loan age >= 1 a loan is current, defaults (90+ days past due; terminal) or prepays in full (terminal). Default and prepayment are competing: the first to occur ends the loan, and nothing is recorded after it.",
+    "startMonth": "Projection and follow-up start at the start month s: the origination month for laterVintages and heldOutServicers (age 0), and 2030-01 for futureTime (age = months since origination). A loan enters a test population only if its record at s is current; others are counted under excluded.",
+    "followUp": "Month k (k = 1..36) after s is calendar month s + k. X is the last month observed, capped at 36; the cause is default or prepaid if an event is observed at X."
+  },
+  "censoring": {
+    "rightCensoring": [
+      "Servicing transfer: a record with status censored at month k means the month-k outcome is unknown; the loan is observed through k - 1 and contributes nothing afterwards.",
+      "Administrative: observation of a test population stops at its observedThrough month (the data as-of, 2033-12). A loan originated after 2030-12 cannot reach 36 months by then.",
+      "Information cutoff: training loan-months after the training observedThrough month are never read; a training loan still current at the cutoff is censored there."
+    ],
+    "assumption": "Censoring is independent of the loan's events given its start month (in the process: transfer is an independent draw; as-of is calendar-fixed). The estimators below rely on it.",
+    "observationWindow": "From s + 1 to min(s + 36, observedThrough). Every month in the window is either observed or after the loan's censoring.",
+    "accounting": "fit_hazards must report loanMonths = training records with status current, default or prepaid, and censoredMonthsExcluded = training records with status censored. In the data, no record follows a terminal or censored record."
+  },
+  "horizonMonths": 36,
+  "horizons": [
+    12,
+    24,
+    36
+  ],
+  "partitions": {
+    "trainingServicers": [
+      "S1",
+      "S2",
+      "S3",
+      "S4"
+    ],
+    "heldOutServicers": [
+      "S5",
+      "S6"
+    ],
+    "final": {
+      "train": {
+        "servicers": "trainingServicers",
+        "vintages": [
+          "2027",
+          "2029"
+        ],
+        "observedThrough": "2029-12"
+      },
+      "laterVintages": {
+        "servicers": "trainingServicers",
+        "vintages": [
+          "2030",
+          "2031"
+        ],
+        "start": "origination",
+        "observedThrough": "2033-12"
+      },
+      "heldOutServicers": {
+        "servicers": "heldOutServicers",
+        "vintages": [
+          "2027",
+          "2029"
+        ],
+        "start": "origination",
+        "observedThrough": "2033-12"
+      },
+      "futureTime": {
+        "servicers": "trainingServicers",
+        "vintages": [
+          "2027",
+          "2029"
+        ],
+        "start": "2030-01",
+        "observedThrough": "2033-12"
+      }
+    },
+    "development": {
+      "train": {
+        "servicers": "trainingServicers",
+        "vintages": [
+          "2027",
+          "2028"
+        ],
+        "observedThrough": "2028-12"
+      },
+      "validation": {
+        "servicers": "trainingServicers",
+        "vintages": [
+          "2029",
+          "2029"
+        ],
+        "start": "origination",
+        "observedThrough": "2029-12"
+      }
+    },
+    "note": "Development never reads S5-S6, vintages 2030-2031 or any month after 2029-12. The final training set is S1-S4 vintages 2027-2029 through 2029-12. Held-out servicers share calendar time with training; futureTime shares loans with training but none of their months after 2029-12."
+  },
+  "projection": {
+    "scenario": "Matched to the realised path over each loan's window: marketRatePercent = mean realised market rate over months s+1..end; hpiMonthlyChangePercent = the region's geometric mean monthly change from s to end - 1; property value at s = origination value x HPI(s) / HPI(origination); rateShockBp 0; hpiShockPercent 0. end = min(s + 36, observedThrough). The study isolates hazard error from macro forecast error: it is conditional on the realised macro path.",
+    "loan": "balance = the scheduled balance at age(s) from the loan's own schedule; remainingTermMonths = 360 - age(s); loanAgeMonths = age(s).",
+    "lossSeverity": "Mean realised loss / opening balance over training defaults (training months only), used for the model and the baseline alike."
+  },
+  "baseline": {
+    "id": "constant-hazard-training",
+    "kind": "Constant monthly hazards: intercepts log(defaults / current) and log(prepays / current) from the training loan-month counts that fit_hazards reports, all slopes 0, projected with the same project_mortgage call and scenario."
+  },
+  "metrics": {
+    "incidence": "Aalen-Johansen cumulative incidence of default and prepayment, and all-cause survival, at 12, 24 and 36 months; compared with the population mean of the model's and the baseline's projected probabilities.",
+    "accuracy": "IPCW integrated Brier score for each cause: censoring survival G estimated once per population by Kaplan-Meier; months t with G(t) >= ipcwFloor; a loan with an observed event at X <= t is weighted 1/G(X), a loan observed through t 1/G(t), a loan censored before t contributes 0. Difference = model - baseline.",
+    "cashFlows": "Expected investor cash (interest + scheduled principal + prepaid principal + recovery) against realised cash, summed over each loan's observed months 1..min(X, h). Relative error = (expected - realised) / realised; criterion statistic = |model relative error| - |baseline relative error| at 36 months. Components reported.",
+    "counts": "Loans, defaults, prepays, censored before 36, survived 36, at risk at each horizon; by origination vintage and by servicer.",
+    "ipcwFloor": 0.2,
+    "reconciliation": "For every projected period: |S + CIF_d + CIF_p - 1| <= 1e-11; CIF increments equal S(t-1) x hazard within 1e-11; CIFs non-decreasing, S non-increasing; investor cash = sum of components within 2 minor units; defaulted balance = recovery + loss within 2. Aalen-Johansen S + CIF_d + CIF_p = 1 within 1e-12 at every month."
+  },
+  "bootstrap": {
+    "replications": 1000,
+    "seed": 12121,
+    "level": 0.95,
+    "unit": "loan (resampled within a population; G and model predictions held fixed)",
+    "interval": "percentile"
+  },
+  "criteria": [
+    {
+      "id": "ibs-default-later-vintages",
+      "metricId": "ibs-default-difference-later-vintages",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "ibs-prepay-later-vintages",
+      "metricId": "ibs-prepay-difference-later-vintages",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "cash-flow-error-later-vintages",
+      "metricId": "cash-flow-error-difference-later-vintages",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "ibs-default-held-out-servicers",
+      "metricId": "ibs-default-difference-held-out-servicers",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "ibs-prepay-held-out-servicers",
+      "metricId": "ibs-prepay-difference-held-out-servicers",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "cash-flow-error-held-out-servicers",
+      "metricId": "cash-flow-error-difference-held-out-servicers",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "ibs-default-future-time",
+      "metricId": "ibs-default-difference-future-time",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "ibs-prepay-future-time",
+      "metricId": "ibs-prepay-difference-future-time",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "cash-flow-error-future-time",
+      "metricId": "cash-flow-error-difference-future-time",
+      "operator": "interval_below_zero",
+      "threshold": 0
+    },
+    {
+      "id": "reconciliation-violation-count",
+      "metricId": "reconciliation-violation-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "id": "censoring-accounting-violation-count",
+      "metricId": "censoring-accounting-violation-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "id": "undetected-canary-count",
+      "metricId": "undetected-canary-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "id": "split-violation-count",
+      "metricId": "split-violation-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "id": "producer-cross-check-mismatch-count",
+      "metricId": "producer-cross-check-mismatch-count",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "id": "fit-unavailable-count",
+      "metricId": "fit-unavailable-count",
+      "operator": "eq",
+      "threshold": 0
+    }
+  ],
+  "decisionRule": "incomplete if any criterion's metric is missing; else failed if any failed; else inconclusive if any interval criterion's interval contains 0; else passed. An interval_below_zero criterion fails when the whole interval is above 0. Development criteria for heldOutServicers and futureTime are not evaluated in that stage.",
+  "canaries": [
+    "fit_hazards: a record after a default (EVENT_AFTER_TERMINAL)",
+    "fit_hazards: a missing month (NON_CONSECUTIVE_PERIODS)",
+    "fit_hazards: only current months (EVENT_CLASS_ABSENT)",
+    "evaluate_hazards: a training loan from a test servicer (SPLIT_LEAKAGE)",
+    "evaluate_hazards: default + prepay > 1 (DOUBLE_ALLOCATION)",
+    "evaluate_hazards: cumulative default decreasing (CUMULATIVE_DECREASE)",
+    "evaluate_hazards: a record after a test default (EVENT_AFTER_TERMINAL)"
+  ],
+  "producerCrossCheck": "evaluate_hazards on the laterVintages population (validation in development), with the harness's model predictions: test loan count, complete-case included and censoredBeforeHorizon counts and Brier per cause must match the harness's implementation of the same complete-case rule within 1e-9.",
+  "reexecution": "fit_hazards twice on the same input, and project_mortgage twice for every 25th test loan, must give identical canonical JSON.",
+  "dataRights": "synthetic data generated by synthetic_mortgage_dgp.py; no borrower, servicer, property or market data",
+  "dgp": {
+    "version": "synthetic-mortgage-dgp-1.0.0",
+    "seed": 121,
+    "calendar": {
+      "start": "2027-01",
+      "end": "2033-12"
+    },
+    "originations": {
+      "start": "2027-01",
+      "end": "2031-12"
+    },
+    "asOf": "2033-12",
+    "termMonths": 360,
+    "balanceMedianMinor": 30000000,
+    "originationLtvRange": [
+      0.6,
+      0.97
+    ],
+    "severityMean": 0.35,
+    "severitySd": 0.12,
+    "servicingTransferMonthly": 0.0025,
+    "marketRateKnots": [
+      [
+        "2027-01",
+        6.5
+      ],
+      [
+        "2028-12",
+        5.0
+      ],
+      [
+        "2029-12",
+        4.5
+      ],
+      [
+        "2031-06",
+        7.0
+      ],
+      [
+        "2033-12",
+        6.5
+      ]
+    ],
+    "hpiMonthlyChangePercent": {
+      "R1": [
+        [
+          "2027-01",
+          0.3
+        ]
+      ],
+      "R2": [
+        [
+          "2027-01",
+          0.4
+        ],
+        [
+          "2030-01",
+          -0.8
+        ],
+        [
+          "2031-07",
+          0.2
+        ]
+      ],
+      "R3": [
+        [
+          "2027-01",
+          0.2
+        ],
+        [
+          "2030-01",
+          0.0
+        ],
+        [
+          "2031-07",
+          0.3
+        ]
+      ]
+    },
+    "default": {
+      "intercept": -6.6,
+      "agePerMonthTo30": 0.03,
+      "agePerMonthAfter30": -0.01,
+      "ltv": 4.0
+    },
+    "prepay": {
+      "intercept": -5.8,
+      "agePerMonthTo30": 0.04,
+      "incentiveScale": 1.3,
+      "incentiveWidth": 1.0,
+      "ltv": -1.0
+    },
+    "servicers": {
+      "S1": {
+        "monthlyVolume": 30,
+        "defaultEffect": 0.0,
+        "prepayEffect": 0.0,
+        "regionMix": {
+          "R1": 0.5,
+          "R2": 0.3,
+          "R3": 0.2
+        }
+      },
+      "S2": {
+        "monthlyVolume": 30,
+        "defaultEffect": 0.1,
+        "prepayEffect": -0.1,
+        "regionMix": {
+          "R1": 0.3,
+          "R2": 0.4,
+          "R3": 0.3
+        }
+      },
+      "S3": {
+        "monthlyVolume": 30,
+        "defaultEffect": -0.1,
+        "prepayEffect": 0.1,
+        "regionMix": {
+          "R1": 0.4,
+          "R2": 0.2,
+          "R3": 0.4
+        }
+      },
+      "S4": {
+        "monthlyVolume": 30,
+        "defaultEffect": 0.05,
+        "prepayEffect": 0.0,
+        "regionMix": {
+          "R1": 0.3,
+          "R2": 0.3,
+          "R3": 0.4
+        }
+      },
+      "S5": {
+        "monthlyVolume": 30,
+        "defaultEffect": 0.35,
+        "prepayEffect": -0.3,
+        "regionMix": {
+          "R1": 0.2,
+          "R2": 0.6,
+          "R3": 0.2
+        }
+      },
+      "S6": {
+        "monthlyVolume": 30,
+        "defaultEffect": -0.2,
+        "prepayEffect": 0.25,
+        "regionMix": {
+          "R1": 0.5,
+          "R2": 0.1,
+          "R3": 0.4
+        }
+      }
+    },
+    "declaredStructure": "The default age hump, the prepayment S-curve in incentive, the servicer effects and the region-specific house-price paths (R2 falls 0.8% a month from 2030-01 to 2031-06) are not linear terms of the producer's model. Parameters were chosen on generated event rates (36-month default and prepayment shares by vintage) before any model was fitted or projected; they were not tuned on any evaluation result."
+  },
+  "commands": {
+    "prCi": "PYTHONPATH=evaluation:services/quant-engine python3 -m unittest evaluation/tests/test_mortgage_competing_risk_experiment.py",
+    "fullStudy": "PYTHONPATH=evaluation:services/quant-engine python3 evaluation/mortgage_competing_risk_experiment.py --stage final"
+  },
+  "limitations": [
+    "Synthetic process only; findings apply to this declared process, not to any real servicer or market.",
+    "The matched scenario uses the realised market rate and house prices, so cash-flow errors exclude macro forecast error.",
+    "project_mortgage holds incentive constant over the horizon, while realised incentive varies month by month.",
+    "No delinquency transitions, cures, modifications or recovery lags.",
+    "Independent censoring is assumed and holds in the process by construction."
+  ]
+}

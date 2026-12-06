@@ -118,3 +118,18 @@ def recapitalization(c):
         if result["debtSchedule"]["fundingStatus"] != "covered":
             result["computationStatus"] = "blocked_debt_funding"
     return result
+
+
+def recapitalization_funding_priority(c):
+    """Withhold a proposed distribution if the resulting debt schedule is unfunded."""
+    proposed = recapitalization(c)
+    withheld = proposed["computationStatus"] == "blocked_debt_funding" and proposed["distributionMinor"] != "0"
+    result = recapitalization({**c, "requestedDistributionMinor": "0"}) if withheld else proposed
+    return {
+        **result,
+        "modelVersion": "recapitalization-1.1.0",
+        "requestedDistributionMinor": c["requestedDistributionMinor"],
+        "unfulfilledDistributionMinor": str(int(c["requestedDistributionMinor"]) - int(result["distributionMinor"])),
+        "proposedDistributionFundingStatus": proposed["computationStatus"],
+        "distributionWithheldForDebtFunding": withheld,
+    }
