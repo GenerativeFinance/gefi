@@ -26,6 +26,21 @@ Local production build at http://127.0.0.1:4016 followed the same public landing
 
 Commands ran from platform with Node24.22.3 / pnpm10.33.3: `pnpm --filter @gefi/web test` (157 passed, zero failed/skipped), `typecheck`, `lint` (zero errors, existing pages-entry.mjs warning), and `build` (passed). Full actual outputs are adjacent TXT files.
 
+## Actual isolated offline execution
+
+After explicit user authorization, the prepared `scripts/collaboration-offline-browser-check.mjs` ran against http://127.0.0.1:4016 in isolated headless Chrome 158.0.8127.108, with all owner-API and external requests blocked and no personal profile or credentials. Actual command:
+
+```sh
+WEB_TEST_URL=http://127.0.0.1:4016 \
+WEB_TEST_EVIDENCE=docs/evidence/s03-collaboration/hosted-2026-12-06/offline \
+CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+node scripts/collaboration-offline-browser-check.mjs
+```
+
+All three measured 1440/1024/390 cases passed: navigator offline; keep refused with task-block focused; exact run and both texts retained; no draft kept offline; reconnect required a fresh review; successful keep returned focus to task-comment. No page errors or owner-API/external request attempts occurred. Full JSON and screenshots are in `offline/`; stdout is `offline-command.txt`. This is browser network-offline behavior, distinct from the earlier labelled access-state example.
+
 ## Remaining acceptance
 
-The new exact-head Pages deployment and main integration need readback. Actual offline execution is pending an explicit answer for the prepared loopback-only `scripts/collaboration-offline-browser-check.mjs`; the earlier Learning-only authorization is not reused. No offline execution result is claimed here. Real invitation/task/message services remain unavailable and all kept records remain explicitly unsubmitted local drafts. #109 stays open, Refs #109, until the remaining design criteria are verified.
+Exact corrected preview https://9abed6e4.gefi-1ns.pages.dev, deployment `9abed6e4-ac43-4b56-8413-f4b3e51b0205`, succeeded at 21:33:50.540766Z from `05e12611801739a5c4b7e352bb71f0891764442e`. Fresh connected Chrome/CUA public landing → Demo workspace → Home → Collaboration succeeded. At measured 1440/1024/390, keyboard review/keep returned invitation focus to inv-email and task focus to task-comment. The labelled revoked-access example removed the keep action and review, preserved text, and required a fresh review after restoration. RUN-2292 was selected before these cases. Each document width equalled the viewport; no captured console errors. See corrected-hosted-readback.json and JPEGs. This evidence-only update leaves the tested production source unchanged.
+
+Main integration and the full original design acceptance readback remain. Real invitation/task/message services remain unavailable and all kept records remain explicitly unsubmitted local drafts. #109 stays open, Refs #109, until the remaining design criteria are verified.
