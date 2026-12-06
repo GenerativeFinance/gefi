@@ -1,0 +1,141 @@
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-memo-threshold/platform/packages/db
+
+stdout | tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P06',
+  message: 'schema "drizzle" already exists, skipping',
+  file: 'schemacmds.c',
+  line: '135',
+  routine: 'CreateSchemaCommand'
+}
+
+stdout | tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+stdout | tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+stdout | tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+stdout | tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42P07',
+  message: 'relation "__drizzle_migrations" already exists, skipping',
+  file: 'parse_utilcmd.c',
+  line: '211',
+  routine: 'transformCreateStmt'
+}
+
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > retains the configured production jurisdiction-grant blocker 44ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > retains the production scope-grant blocker before using fixture authority 41ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > generates and retrieves exact gross/net figures, totals and source-revision citations 88ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > records the ordinary runtime missing-provider outcome without inventing a document 66ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > excludes mixed-period values, traces each material figure and retains the critical adverse finding 79ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > retains the approved v1→draft v2→approved v3 identity and shows source-bound financial redlines 88ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > makes outstanding risk evidence explicit and prevents approval of a partial disclosure 85ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > binds quantitative statements to the identified source comparison and flags unsupported causality 103ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > records an actual independent fixture review and exports only for an authorized recipient 106ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > blocks approval/export when valuation is missing and records only an actually executed review 100ms
+ ✓ tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > retains missing-source and adverse markers when a revision proposes only favorable revenue 53ms
+ × tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > rejects substituted stored threshold bytes before planning and recovers from the original artifact 15ms
+   → accepted evidence is append-only
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > keeps zero-baseline relative change unavailable and percent distinct from percentage points in all three registers 236ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > rejects a broken chain at the producer and substituted paragraph identity before document admission 31ms
+ ✓ tests/document-workflow-disclosure.integration.ts > disclosure 1.1.0 approved/draft chain through durable document routes > requires an executed independent review and current recipient scope for the retained package 124ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > regenerates from corrected marks and retains the original source attribution 139ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > rejects a substituted old citation and a mixed reporting period before admitting a draft 38ms
+ ✓ tests/document-workflow-report.integration.ts > Python Board/LP facts through authenticated PostgreSQL document routes > rechecks access at retrieval/export and retains attempts without claiming language evaluation 59ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > retains incomplete-run blocking before completed artifact admission and rejects contradictory attribution 27ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > rejects substituted run identity and a citation from a different comparison before draft admission 51ms
+ ✓ tests/document-workflow-scenario.integration.ts > scenario comparison producer through durable narrative packet > does not admit unsupported causal text through the citation-only plan 48ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/document-workflow-memo.integration.ts > IC/credit memo producer through durable review packet > rejects substituted stored threshold bytes before planning and recovers from the original artifact
+PostgresError: accepted evidence is append-only
+ ❯ ErrorResponse ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:818:30
+ ❯ handle ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:492:6
+ ❯ Socket.data ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:327:9
+ ❯ cachedError ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/query.js:170:23
+ ❯ Query ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/query.js:36:24
+ ❯ Object.sql ../../node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/index.js:112:11
+ ❯ tests/document-workflow-memo.integration.ts:62:15
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { severity_local: 'ERROR', severity: 'ERROR', code: '23514', where: 'PL/pgSQL function gefi_immutable_receipt() line 2 at RAISE', file: 'pl_exec.c', routine: 'exec_stmt_raise', query: 'update artifacts set content=$1 where id=$2 and organization_id=$3', parameters: [ '{"facts":[{"basis":"historical","currency":null,"id":"excluded-prior-period-financials","metric":"document_period_alignment","missingReason":"period_mismatch:2025-01-01/2025-12-31","qualifiers":["missing_information","period_mismatch"],"severity":"critical","unit":"document","value":null},{"basis":"historical","currency":"USD","id":"audited-fs-revenue","metric":"revenue","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"1000000"},{"basis":"historical","currency":"USD","id":"audited-fs-opex","metric":"opex","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"600000"},{"basis":"historical","currency":"USD","id":"audited-fs-ebitda","metric":"ebitda","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"400000"},{"basis":"historical","currency":"USD","id":"audited-fs-net_debt","metric":"net_debt","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"1600000"},{"basis":"historical","currency":"USD","id":"audited-fs-interest","metric":"interest","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"80000"},{"basis":"historical","currency":"USD","id":"identity-ebitda-bridge","metric":"identity_residual","missingReason":null,"qualifiers":[],"severity":"normal","unit":"currency_amount","value":"0"},{"basis":"historical","currency":"USD","id":"reconciliation-residual","metric":"reconciliation_residual","missingReason":null,"qualifiers":["sum_absolute_identity_residuals"],"severity":"normal","unit":"currency_amount","value":"0"},{"basis":"historical","currency":null,"id":"covenant-max-leverage","metric":"covenant_max-leverage","missingReason":null,"qualifiers":["adverse","covenant_breached","limit_max"],"severity":"critical","unit":"ratio","value":"4"},{"basis":"historical","currency":null,"id":"covenant-max-leverage-headroom","metric":"covenant_max-leverage_headroom","missingReason":null,"qualifiers":["adverse","covenant_breached"],"severity":"critical","unit":"ratio","value":"-0.5"},{"basis":"historical","currency":null,"id":"covenant-interest-cover","metric":"covenant_interest-cover","missingReason":null,"qualifiers":["limit_min"],"severity":"normal","unit":"ratio","value":"5"},{"basis":"historical","currency":null,"id":"covenant-interest-cover-headroom","metric":"covenant_interest-cover_headroom","missingReason":null,"qualifiers":[],"severity":"normal","unit":"ratio","value":"1"},{"basis":"requirement","currency":null,"id":"covenant-max-leverage-threshold","metric":"covenant_max-leverage_threshold","missingReason":null,"qualifiers":["limit_max","supplied_covenant_threshold","test_basis_historical","threshold"],"severity":"critical","unit":"ratio","value":"3.5"},{"basis":"requirement","currency":null,"id":"covenant-interest-cover-threshold","metric":"covenant_interest-cover_threshold","missingReason":null,"qualifiers":["limit_min","supplied_covenant_threshold","test_basis_historical","threshold"],"severity":"critical","unit":"ratio","value":"4"}],"limitations":["Figures are supplied document values reconciled exactly; no figure is estimated.","Covenant tests apply the supplied definitions only; legal covenant interpretation is professional review.","Forecast and scenario values keep their basis and are never restated as historical facts.","Contradictory documents are retained side by side; no source is silently preferred.","No credit judgment, recommendation or memo language is produced by this engine.","Covenant threshold facts are caller-supplied requirements, not independently approved legal terms; test basis and comparison remain explicit."],"paragraphs":[],"period":{"end":"2026-12-31","start":"2026-01-01"}}', '201bb8dc-cbee-426f-9c2f-ef2d8df0fe66', '7e34c667-7eef-43e1-91d1-9818c4b3c349' ], args: [ '{"facts":[{"basis":"historical","currency":null,"id":"excluded-prior-period-financials","metric":"document_period_alignment","missingReason":"period_mismatch:2025-01-01/2025-12-31","qualifiers":["missing_information","period_mismatch"],"severity":"critical","unit":"document","value":null},{"basis":"historical","currency":"USD","id":"audited-fs-revenue","metric":"revenue","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"1000000"},{"basis":"historical","currency":"USD","id":"audited-fs-opex","metric":"opex","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"600000"},{"basis":"historical","currency":"USD","id":"audited-fs-ebitda","metric":"ebitda","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"400000"},{"basis":"historical","currency":"USD","id":"audited-fs-net_debt","metric":"net_debt","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"1600000"},{"basis":"historical","currency":"USD","id":"audited-fs-interest","metric":"interest","missingReason":null,"qualifiers":["role_financials"],"severity":"normal","unit":"currency_amount","value":"80000"},{"basis":"historical","currency":"USD","id":"identity-ebitda-bridge","metric":"identity_residual","missingReason":null,"qualifiers":[],"severity":"normal","unit":"currency_amount","value":"0"},{"basis":"historical","currency":"USD","id":"reconciliation-residual","metric":"reconciliation_residual","missingReason":null,"qualifiers":["sum_absolute_identity_residuals"],"severity":"normal","unit":"currency_amount","value":"0"},{"basis":"historical","currency":null,"id":"covenant-max-leverage","metric":"covenant_max-leverage","missingReason":null,"qualifiers":["adverse","covenant_breached","limit_max"],"severity":"critical","unit":"ratio","value":"4"},{"basis":"historical","currency":null,"id":"covenant-max-leverage-headroom","metric":"covenant_max-leverage_headroom","missingReason":null,"qualifiers":["adverse","covenant_breached"],"severity":"critical","unit":"ratio","value":"-0.5"},{"basis":"historical","currency":null,"id":"covenant-interest-cover","metric":"covenant_interest-cover","missingReason":null,"qualifiers":["limit_min"],"severity":"normal","unit":"ratio","value":"5"},{"basis":"historical","currency":null,"id":"covenant-interest-cover-headroom","metric":"covenant_interest-cover_headroom","missingReason":null,"qualifiers":[],"severity":"normal","unit":"ratio","value":"1"},{"basis":"requirement","currency":null,"id":"covenant-max-leverage-threshold","metric":"covenant_max-leverage_threshold","missingReason":null,"qualifiers":["limit_max","supplied_covenant_threshold","test_basis_historical","threshold"],"severity":"critical","unit":"ratio","value":"3.5"},{"basis":"requirement","currency":null,"id":"covenant-interest-cover-threshold","metric":"covenant_interest-cover_threshold","missingReason":null,"qualifiers":["limit_min","supplied_covenant_threshold","test_basis_historical","threshold"],"severity":"critical","unit":"ratio","value":"4"}],"limitations":["Figures are supplied document values reconciled exactly; no figure is estimated.","Covenant tests apply the supplied definitions only; legal covenant interpretation is professional review.","Forecast and scenario values keep their basis and are never restated as historical facts.","Contradictory documents are retained side by side; no source is silently preferred.","No credit judgment, recommendation or memo language is produced by this engine.","Covenant threshold facts are caller-supplied requirements, not independently approved legal terms; test basis and comparison remain explicit."],"paragraphs":[],"period":{"end":"2026-12-31","start":"2026-01-01"}}', '201bb8dc-cbee-426f-9c2f-ef2d8df0fe66', '7e34c667-7eef-43e1-91d1-9818c4b3c349' ], types: [ 25, 2950, 2950 ] }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 20 passed (21)
+   Start at  16:50:01
+   Duration  1.82s (transform 1.11s, setup 0ms, import 3.33s, tests 3.28s, environment 0ms)
+
+JSON report written to /private/tmp/gefi-memo-threshold-service-tests.json
+undefined
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-memo-threshold/platform/packages/db:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run --config vitest.document-workflow.config.ts --reporter=verbose --reporter=json --outputFile=/private/tmp/gefi-memo-threshold-service-tests.json
