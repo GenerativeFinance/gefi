@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { NAV, breadcrumbHref, searchDestinations } from "@/lib/m8/navigation";
 import { Icon } from "./icon";
+import { FinancialNavLink } from "./financial-nav-link";
 
 /**
  * Shared GeFi workspace shell (DESIGN-01).
@@ -79,7 +80,7 @@ export function Shell({
           {query && <section className="search-results" aria-label="Page search results">
             <p id={`${id}-search-help`} className="xs mu">Local page search · demo workspace</p>
             <p className="sm" role="status">{results.length ? `${results.length} pages found` : "No matching pages. Try models, data or reviews."}</p>
-            <ul>{results.map(item => <li key={item.key}><Link href={item.href} onClick={() => setQuery("")}>{item.label}</Link></li>)}</ul>
+            <ul>{results.map(item => <li key={item.key}><FinancialNavLink href={item.href} onClick={() => setQuery("")}>{item.label}</FinancialNavLink></li>)}</ul>
           </section>}
           {!query && <span id={`${id}-search-help`} className="sr-only">Search navigation pages, not private model or run records.</span>}
         </div>
@@ -94,6 +95,7 @@ export function Shell({
         <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>
         <span className="av" aria-label="Ana Ribeiro">AR</span>
       </header>
+      <div className="scope-wide">
       <div className="axes" aria-label="Session scope">
         {axes.map((a) => (
           <span className="ax" key={a.label}>
@@ -107,6 +109,26 @@ export function Shell({
         </span>
       </div>
       <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected."} <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
+      </div>
+      <div className="scope-mobile">
+        <details>
+          <summary>{axes.find(axis => axis.label === "Data")?.value ?? "Scope"} · {axes.find(axis => axis.label === "Environment")?.value ?? "Environment unspecified"} · scope details</summary>
+          <div className="axes" aria-label="Session scope">
+            {axes.map((a) => (
+              <span className="ax" key={a.label}>
+                <Icon name={a.icon} size={12} />
+                <b>{a.label}</b>
+                {a.value}
+              </span>
+            ))}
+            <span className="mu2 xs hide-sm" style={{ marginLeft: 4 }}>
+              {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
+            </span>
+          </div>
+          <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected."} <Link href="/integration-review">Integration status</Link></p>
+        </details>
+        <p className="prototype-boundary xs mu"><Link href="/">Leave the demo for the public site</Link></p>
+      </div>
       <div className="lay">
         <button ref={menuButton} className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
         <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation" onKeyDown={event => {
@@ -120,7 +142,7 @@ export function Shell({
             <div key={g.group} style={{ display: "contents" }}>
               <h4>{g.group}</h4>
               {g.items.map((it) => (
-                <Link
+                <FinancialNavLink
                   key={it.key}
                   className={`nv${it.key === active ? " on" : ""}`}
                   href={it.href}
@@ -128,7 +150,7 @@ export function Shell({
                 >
                   <Icon name={it.icon} />
                   {it.label}
-                </Link>
+                </FinancialNavLink>
               ))}
             </div>
           ))}
