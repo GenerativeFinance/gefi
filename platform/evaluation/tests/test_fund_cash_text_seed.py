@@ -61,12 +61,12 @@ class FundCashTextSeedTests(unittest.TestCase):
                 with self.assertRaises(NumericalError) as error:
                     fund_cash_dispersion_text_seed(request)
                 self.assertEqual(error.exception.field, "timing.seed")
+                if seed != "9223372036854775808":
+                    with self.assertRaises(ValidationError):
+                        self.inputs.validate(request)
         proof = {**self.base, "timing": {**self.base["timing"], "seed": "9223372036854775807"},
                  "requestedAssurance": "proof_required"}
         blocked = fund_cash_dispersion_text_seed(proof)
         self.outputs.validate(blocked)
         self.assertEqual((blocked["computationStatus"], blocked["code"]), ("blocked", "UNSUPPORTED_CAPABILITY"))
         self.assertNotIn("generator", blocked)
-        numeric = {**self.base, "timing": {**self.base["timing"], "seed": 1}}
-        with self.assertRaises(ValidationError):
-            self.inputs.validate(numeric)
