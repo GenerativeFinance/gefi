@@ -48,7 +48,9 @@ export async function bundle(evidence:ProducerEvidence,item:ProducerCase,source:
   // One executed schema check for this exact source payload. This is deliberately
   // a separate component plan, not a forged re-use of the GF-M78 experiment result.
   const conformance=GroundingPayload.safeParse(source.payload).success?1:0;
-  const plan=ExperimentPlan.parse({schemaVersion:DOMAIN_VERSION,id:`document-${evidence.issue}-${source.role}`,version:`v1-${item.inputSha256.slice(0,16)}`,scope,manifestId:manifest.manifestId,
+  // Bind the component plan version to the complete existing manifest digest,
+  // including producer/environment changes with identical numeric inputs.
+  const plan=ExperimentPlan.parse({schemaVersion:DOMAIN_VERSION,id:`document-${evidence.issue}-${source.role}`,version:`v2-${manifest.manifestId}`,scope,manifestId:manifest.manifestId,
     criteria:[{id:'payload-schema',metricId:'payload-schema',unit:'count',operator:'eq',threshold:1,description:'Actual Python-produced source payload conforms to the existing private grounding schema; no language-quality claim.'}],requiredArtifactRoles:['grounding-payload'],requiredSuite:true});
   const result=ExperimentResult.parse({schemaVersion:DOMAIN_VERSION,id:'result-'+randomUUID(),experimentId:plan.id,experimentVersion:plan.version,scope,
     wire:{schemaVersion:'gefi.contracts.v1',runId,status:conformance?'passed':'failed',sourceRevision:manifest.body.sourceRevision},attemptId,parentAttemptId:null,
