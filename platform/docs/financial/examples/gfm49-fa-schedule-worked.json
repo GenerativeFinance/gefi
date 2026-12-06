@@ -1,0 +1,33 @@
+{
+  "declaration": "working-capital-schedule-1.0.0.json",
+  "scope": "Synthetic invoice schedule in USD. The three-day delay is stipulated for the case.",
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "asOfDate": "2026-01-10",
+    "endExclusive": "2026-01-31",
+    "delayDays": 3,
+    "invoices": [
+      {"id": "open", "dueDate": "2026-01-13", "unpaidMinor": "10000", "currency": "USD"},
+      {"id": "overdue", "dueDate": "2026-01-01", "unpaidMinor": "1600", "currency": "USD"},
+      {"id": "deferred", "dueDate": "2026-01-29", "unpaidMinor": "2000", "currency": "USD"},
+      {"id": "unknown", "dueDate": null, "unpaidMinor": "3000", "currency": "USD"},
+      {"id": "settled", "dueDate": "2026-01-08", "unpaidMinor": "0", "currency": "USD"}
+    ]
+  },
+  "handDerivation": "The delayed dates are January 16, January 4, February 1 and January 11 for open, overdue, deferred and settled. Only the open item falls in the horizon and has a nonzero amount. Status buckets sum to 10000 + 1600 + 2000 + 3000 = 16600 USD minor units. The missing due date yields an unknown age. Already-settled has a known age of two days but no scheduled date.",
+  "output": {
+    "method": "explicit_delay_scenario",
+    "experimentStatus": "not_run",
+    "rows": [
+      {"id": "open", "status": "scheduled", "collectionDate": "2026-01-16", "unpaidMinor": "10000", "assumedCollectionDate": "2026-01-16", "ageDaysPastDue": 0},
+      {"id": "overdue", "status": "overdue_unresolved", "collectionDate": null, "unpaidMinor": "1600", "assumedCollectionDate": "2026-01-04", "ageDaysPastDue": 9},
+      {"id": "deferred", "status": "deferred", "collectionDate": null, "unpaidMinor": "2000", "assumedCollectionDate": "2026-02-01", "ageDaysPastDue": 0},
+      {"id": "unknown", "status": "missing_due_date", "collectionDate": null, "unpaidMinor": "3000", "assumedCollectionDate": null, "ageDaysPastDue": null},
+      {"id": "settled", "status": "settled", "collectionDate": null, "unpaidMinor": "0", "assumedCollectionDate": "2026-01-11", "ageDaysPastDue": 2}
+    ],
+    "amountByStatusMinor": {"scheduled": "10000", "deferred": "2000", "overdue_unresolved": "1600", "missing_due_date": "3000", "settled": "0"},
+    "openingReceivablesMinor": "16600",
+    "ageingReconciliationResidualMinor": "0"
+  }
+}
