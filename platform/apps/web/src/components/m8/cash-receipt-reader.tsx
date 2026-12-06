@@ -2,6 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { checkCashReceipt } from "@/lib/m8/cash-receipt";
+import { formatMinor } from "@/lib/m8/authorized-cash";
 import { CashReportBuilder } from "./cash-report-builder";
 
 type Check = Awaited<ReturnType<typeof checkCashReceipt>>;
@@ -12,6 +13,7 @@ export function CashReceiptReader() {
   const [pending, setPending] = useState(false);
   const [result, setResult] = useState<Check | null>(null);
   const [downloadError, setDownloadError] = useState(false);
+  const [display, setDisplay] = useState<"minor" | "currency">("minor");
   const generation = useRef(0);
 
   function clear() {
@@ -62,6 +64,12 @@ export function CashReceiptReader() {
         window.setTimeout(() => URL.revokeObjectURL(previous), 1000);
       }
     }
+  }
+
+  function amount(value: string) {
+    if (display === "minor" || result?.kind !== "match") return value;
+    const { minorDigits, currency } = result.artifact.result;
+    return formatMinor(value, minorDigits, currency);
   }
 
   return (
@@ -147,7 +155,17 @@ export function CashReceiptReader() {
               {result.artifact.result.numericsVersion} /{" "}
               <code>{result.artifact.sourceRevision}</code>
             </dd>
-            <dt>Threshold breach</dt>
+            {result.artifact.result.staticRunway && (
+              <>
+                <dt>Static runway · flat net burn</dt>
+                <dd>
+                  {result.artifact.result.staticRunway.status === "unbounded"
+                    ? "Unbounded under flat net burn"
+                    : `${result.artifact.result.staticRunway.numerator} / ${result.artifact.result.staticRunway.denominator} months (exact)`}
+                </dd>
+              </>
+            )}
+            <dt>Projected threshold breach</dt>
             <dd>
               {result.artifact.result.thresholdCrossing.date ??
                 "Not reached in horizon"}
@@ -158,6 +176,16 @@ export function CashReceiptReader() {
                 "Not reached in horizon"}
             </dd>
           </dl>
+          <label>
+            Amount display{" "}
+            <select
+              value={display}
+              onChange={(event) => setDisplay(event.currentTarget.value === "currency" ? "currency" : "minor")}
+            >
+              <option value="minor">Recorded minor units</option>
+              <option value="currency">Recorded currency</option>
+            </select>
+          </label>
           <div
             className="tw"
             tabIndex={0}
@@ -166,7 +194,7 @@ export function CashReceiptReader() {
           >
             <table className="tbl">
               <caption>
-                {result.artifact.result.currency} minor units ·{" "}
+                {result.artifact.result.currency} {display === "minor" ? "minor units" : "amounts"} ·{" "}
                 {result.artifact.result.minorDigits} decimal places · dates in
                 UTC
               </caption>
@@ -185,10 +213,10 @@ export function CashReceiptReader() {
                   <tr key={period.startDate}>
                     <th scope="row">{period.startDate}</th>
                     <td>{period.endExclusive}</td>
-                    <td>{period.openingMinor}</td>
-                    <td>{period.inflowsMinor}</td>
-                    <td>{period.outflowsMinor}</td>
-                    <td>{period.closingMinor}</td>
+                    <td>{amount(period.openingMinor)}</td>
+                    <td>{amount(period.inflowsMinor)}</td>
+                    <td>{amount(period.outflowsMinor)}</td>
+                    <td>{amount(period.closingMinor)}</td>
                   </tr>
                 ))}
               </tbody>

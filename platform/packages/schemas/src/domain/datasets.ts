@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOMAIN_VERSION, Digest, Id, Scope, Status, Timestamp, authorize, digest, immutable, type Admission } from "./common";
+import { DOMAIN_VERSION, Digest, Id, Scope, Status, Timestamp, authorize, digest, immutable, tenantKey, type Admission } from "./common";
 
 export const DataUse = z.enum(["training", "evaluation", "synthetic_release", "derived_artifact", "marketplace_redistribution"]);
 export const DataPolicy = z.object({ schemaVersion: z.literal(DOMAIN_VERSION), id: Id, datasetId: Id, scope: Scope, providerId: Id,
@@ -52,24 +52,24 @@ export class DatasetRepository {
   private readonly snapshots = new Map<string, Snapshot>();
   register(context: Admission, input: unknown): Dataset {
     const dataset = Dataset.parse(input); authorize(context, dataset.scope, "datasets:write");
-    if (this.datasets.has(dataset.id)) throw new Error("dataset_exists");
-    this.datasets.set(dataset.id, immutable(dataset)); return immutable(dataset);
+    if (this.datasets.has(tenantKey(dataset.scope.tenantId, dataset.id))) throw new Error("dataset_exists");
+    this.datasets.set(tenantKey(dataset.scope.tenantId, dataset.id), immutable(dataset)); return immutable(dataset);
   }
   get(context: Admission, id: string): Dataset {
-    const dataset = this.datasets.get(id); if (!dataset) throw new Error("not_found");
+    const dataset = this.datasets.get(tenantKey(context.tenantId, id)); if (!dataset) throw new Error("not_found");
     authorize(context, dataset.scope, "datasets:read"); return immutable(dataset);
   }
   async policy(context: Admission, input: unknown): Promise<string> {
     const policy = DataPolicy.parse(input); const dataset = this.get(context, policy.datasetId);
     authorize(context, dataset.scope, "datasets:write");
     if (policy.providerId !== dataset.providerId || policy.scope.tenantId !== dataset.scope.tenantId || policy.scope.projectId !== dataset.scope.projectId) throw new Error("not_found");
-    const previous = this.policies.get(dataset.id);
+    const previous = this.policies.get(tenantKey(dataset.scope.tenantId, dataset.id));
     if (previous && policy.version <= previous.version) throw new Error("policy_version_must_increase");
     const policyDigest = await digest("data-policy", policy);
     // Recheck after hashing; concurrent admission cannot roll the current
     // version back or overwrite a committed rights history.
-    if ((this.policies.get(dataset.id)?.version ?? 0) >= policy.version) throw new Error("policy_version_must_increase");
-    this.policies.set(dataset.id, immutable(policy)); this.policyVersions.set(policyDigest, immutable(policy)); return policyDigest;
+    if ((this.policies.get(tenantKey(dataset.scope.tenantId, dataset.id))?.version ?? 0) >= policy.version) throw new Error("policy_version_must_increase");
+    this.policies.set(tenantKey(dataset.scope.tenantId, dataset.id), immutable(policy)); this.policyVersions.set(policyDigest, immutable(policy)); return policyDigest;
   }
   resolvePolicy(context: Admission, policyDigest: string): DataPolicy {
     const policy = this.policyVersions.get(policyDigest); if (!policy) throw new Error("not_found");
@@ -78,25 +78,25 @@ export class DatasetRepository {
   async snapshot(context: Admission, input: unknown): Promise<Snapshot> {
     const body = SnapshotBody.parse(input); const dataset = this.get(context, body.datasetId);
     authorize(context, dataset.scope, "datasets:write");
-    const policy = this.policies.get(dataset.id);
+    const policy = this.policies.get(tenantKey(dataset.scope.tenantId, dataset.id));
     if (!policy || body.providerId !== dataset.providerId || body.scope.tenantId !== dataset.scope.tenantId || body.scope.projectId !== dataset.scope.projectId
       || body.policyDigest !== await digest("data-policy", policy) || body.schemaDigest !== await digest("data-schema", dataset.fields)) throw new Error("snapshot_binding_mismatch");
-    if (this.snapshots.has(body.id)) throw new Error("snapshot_exists");
+    if (this.snapshots.has(tenantKey(body.scope.tenantId, body.id))) throw new Error("snapshot_exists");
     if (body.parentSnapshotId) {
-      const parent = this.snapshots.get(body.parentSnapshotId);
+      const parent = this.snapshots.get(tenantKey(body.scope.tenantId, body.parentSnapshotId));
       if (!parent || parent.body.datasetId !== body.datasetId || Date.parse(parent.body.asOf) >= Date.parse(body.asOf)) throw new Error("invalid_correction_lineage");
     }
     const snapshot = { snapshotDigest: await digest("dataset-snapshot", body), body };
-    if (this.snapshots.has(body.id)) throw new Error("snapshot_exists");
-    this.snapshots.set(body.id, immutable(snapshot)); return immutable(snapshot);
+    if (this.snapshots.has(tenantKey(body.scope.tenantId, body.id))) throw new Error("snapshot_exists");
+    this.snapshots.set(tenantKey(body.scope.tenantId, body.id), immutable(snapshot)); return immutable(snapshot);
   }
   resolve(context: Admission, id: string): Snapshot {
-    const snapshot = this.snapshots.get(id); if (!snapshot) throw new Error("not_found");
+    const snapshot = this.snapshots.get(tenantKey(context.tenantId, id)); if (!snapshot) throw new Error("not_found");
     authorize(context, snapshot.body.scope, "datasets:read"); return immutable(snapshot);
   }
   async admitUse(context: Admission, snapshotId: string, use: z.infer<typeof DataUse>, output: DataPolicy["permittedOutputs"][number], now: string) {
     const snapshot = this.resolve(context, snapshotId); const dataset = this.get(context, snapshot.body.datasetId);
-    const policy = this.policies.get(dataset.id);
+    const policy = this.policies.get(tenantKey(dataset.scope.tenantId, dataset.id));
     if (!policy) return { status: "blocked" as const, reason: "policy_missing" };
     const decision = evaluateUse(policy, use, output, now);
     if (decision.status === "blocked") return { ...decision, reason: "rights_expired_revoked_or_incompatible" };

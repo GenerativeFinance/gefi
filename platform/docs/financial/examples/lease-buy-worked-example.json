@@ -1,0 +1,107 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-01-01",
+    "periodDays": 365,
+    "discountRatePpmPerPeriod": 100000,
+    "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+    "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+    "purchaseCostMinor": "100",
+    "purchaseResidualMinor": "22",
+    "leaseUpfrontMinor": "0",
+    "leaseDepositMinor": "0",
+    "leaseDepositRefundMinor": "0",
+    "terminationPeriodIndex": null,
+    "terminationFeeMinor": "0",
+    "periods": [
+      {
+        "date": "2027-01-01",
+        "leasePaymentMinor": "110",
+        "leaseMaintenanceMinor": "0",
+        "replacementServiceMinor": "0",
+        "buyMaintenanceMinor": "0"
+      }
+    ],
+    "residualScenariosMinor": [
+      "0",
+      "22"
+    ]
+  },
+  "expected": {
+    "model": "GF-M47",
+    "modelVersion": "lease-buy-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "rateUnit": "ratio_per_explicit_period",
+    "cashFlows": [
+      {
+        "date": "2026-01-01",
+        "leaseCostMinor": "0",
+        "buyCostMinor": "100"
+      },
+      {
+        "date": "2027-01-01",
+        "leaseCostMinor": "110",
+        "buyCostMinor": "-22"
+      }
+    ],
+    "leasePresentCostExactMinor": {
+      "numerator": "100",
+      "denominator": "1"
+    },
+    "buyPresentCostExactMinor": {
+      "numerator": "80",
+      "denominator": "1"
+    },
+    "leasePresentCostMinor": "100",
+    "buyPresentCostMinor": "80",
+    "leaseMinusBuyExactMinor": {
+      "numerator": "20",
+      "denominator": "1"
+    },
+    "lowerPresentCost": "buy",
+    "breakEvenTerminalResidualExactMinor": {
+      "numerator": "0",
+      "denominator": "1"
+    },
+    "residualSensitivities": [
+      {
+        "residualMinor": "0",
+        "buyPresentCostExactMinor": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "leaseMinusBuyExactMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      {
+        "residualMinor": "22",
+        "buyPresentCostExactMinor": {
+          "numerator": "80",
+          "denominator": "1"
+        },
+        "leaseMinusBuyExactMinor": {
+          "numerator": "20",
+          "denominator": "1"
+        }
+      }
+    ],
+    "accounting": {
+      "status": "unavailable",
+      "reason": "no_reviewed_dated_accounting_policy_pack"
+    },
+    "tax": {
+      "status": "excluded_by_explicit_pre_tax_policy"
+    },
+    "flexibilityValue": {
+      "status": "unpriced",
+      "reason": "no_option_value_model"
+    }
+  },
+  "oracle": "Hand rational costs in minor units: lease110/(11/10)=100; buy100-22/(11/10)=80; lease-minus-buy20; break-even terminal residual0. Zero tolerance."
+}

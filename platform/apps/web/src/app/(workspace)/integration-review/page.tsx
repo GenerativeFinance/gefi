@@ -2,12 +2,21 @@ import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import audit from "../../../../docs/m8-baseline-audit.json";
+import { CapabilityRegister } from "@/components/m8/capability-register";
 
 export const metadata = { title: "Integration review — GeFi" };
 
 export default function IntegrationReviewPage() {
   return <Shell active="" crumbs={["Northwind Analytics", "Programme map", "Integration review"]}>
     <div className="ph"><div><h1>Integration review</h1><p>What works, what is a fixture, and what still needs a service. The financial and ML journeys remain demo workflows.</p></div><span className="chip wa">Integration incomplete</span></div>
+    <section className="card col" aria-labelledby="start-heading"><h2 id="start-heading" className="b">Start here</h2>
+      <div className="g2">
+        <div className="col" data-testid="entry-sample"><h3 className="sm b">Safe sample</h3><p className="sm mu">Fictional Northwind data in this browser. Nothing is sent to a service and nothing is saved beyond this tab.</p><Link className="btn" href="/models/builder">Open the demo sample</Link></div>
+        <div className="col" data-testid="entry-access"><h3 className="sm b">Your current access</h3><p className="sm mu">Reads your identity and current project grants from the owner API. The demo role selector does not change what this shows.</p><Link className="btn p" href="/workspace/access">Check workspace access</Link></div>
+      </div>
+    </section>
+    <CapabilityRegister />
+    <details className="card col" data-testid="historical-inventory"><summary><span className="b">Historical source inventory</span> <span className="sm mu">· PR #215 baseline and earlier handoff notes; may be out of date</span></summary>
     <StatePanel title="Current interaction boundary" action={{ href: "/models/builder", label: "Inspect the fixture calculation" }}>
       Shared navigation and registry filtering work locally. The cash-flow Builder validates inputs and creates immutable browser-memory snapshots used by Scenario Studio, Evaluation, review/governance drafts and a real local JSON download. Baseline RUN-2291, downside RUN-2292 and the 8% upside are fixture snapshots. Marketplace discovery, paper rebalance proposals, collaboration/funding drafts, task guides and deployment/admin previews now work locally; consequential service actions remain unavailable. No M8 page submits a service request, saves a server model, records approval or sends a message.
     </StatePanel>
@@ -36,6 +45,7 @@ export default function IntegrationReviewPage() {
       <tr><th>Data / federation / evidence</th><td>Separate engineering services and bounded FZKML adapter work</td><td>#85 / #63 / #74 / #75 / #76: permitted dataset versions, authenticated participants, contextual verification and atomic acceptance</td></tr>
       <tr><th>Commerce / operations</th><td>Fixture paper orders, licenses, invitations and deployment records</td><td>#71 / #84 / #93: authorized durable state transitions and real receipts before enabling consequential actions</td></tr>
     </tbody></table></div></section>
+    </details>
     <StatePanel title="Validation is evidence, not a checklist of green badges" tone="warning" action={{ href: "/design-system", label: "Inspect shared demo states" }}>Fixture arithmetic tests do not verify screen-reader behavior, backend authorization, persistence or financial quality. The checked revision, commands, browser observations and remaining gaps are recorded in the frontend audit documentation and PR. Full assistive-technology validation remains outstanding.</StatePanel>
   </Shell>;
 }

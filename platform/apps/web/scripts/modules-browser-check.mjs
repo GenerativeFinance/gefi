@@ -122,56 +122,20 @@ try {
     );
     await page.goto(base + "/collaboration");
     region = page.getByRole("region", { name: "Connected module demo" });
-    await region
-      .getByRole("button", { name: "Review invitation draft" })
-      .click();
-    assert.equal(
-      await page.evaluate(() => document.activeElement?.getAttribute("name")),
-      "email",
-    );
-    await region
-      .getByLabel("Invitee email", { exact: true })
-      .fill("demo@example.com");
-    await region
-      .getByRole("button", { name: "Review invitation draft" })
-      .click();
-    await region
-      .getByRole("heading", { name: "Review unsubmitted draft" })
-      .waitFor();
-    await region
-      .getByRole("button", { name: "Keep unsubmitted draft", exact: true })
-      .click();
-    await region
-      .getByRole("status")
-      .filter({ hasText: "No external action" })
-      .waitFor();
-    await region
-      .getByLabel("Discussion text", { exact: true })
-      .fill("Source date needs review.");
-    await region
-      .getByLabel("Remediation task", { exact: true })
-      .fill("Check the source against RUN-2291.");
-    await region
-      .getByRole("button", { name: "Review source-linked task draft" })
-      .click();
-    await region
-      .getByRole("heading", { name: "Review unsubmitted draft" })
-      .waitFor();
-    await region
-      .getByLabel("Source run", { exact: true })
-      .selectOption("RUN-2292");
-    assert.equal(
-      await region
-        .getByRole("heading", { name: "Review unsubmitted draft" })
-        .count(),
-      0,
-    );
-    await region
-      .getByRole("button", { name: "Review source-linked task draft" })
-      .click();
-    await region
-      .getByRole("button", { name: "Keep unsubmitted draft", exact: true })
-      .click();
+    await region.locator("#inv-email").waitFor();
+    await region.getByRole("button", { name: "Review invitation draft" }).click();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "inv-email");
+    await region.getByLabel("Invitee email", { exact: true }).fill("demo@example.com");
+    await region.getByRole("button", { name: "Review invitation draft" }).click();
+    await region.getByRole("heading", { name: "Review invitation draft · not sent" }).waitFor();
+    await region.getByRole("button", { name: "Keep invitation draft · this session only" }).click();
+    await region.getByRole("status").filter({ hasText: "No external action" }).waitFor();
+    await region.getByLabel("Source run", { exact: true }).selectOption("RUN-2292");
+    await region.getByLabel("Discussion text", { exact: true }).fill("Source date needs review.");
+    await region.getByLabel("Remediation task", { exact: true }).fill("Check the source against RUN-2291.");
+    await region.getByRole("button", { name: "Review source-linked task draft" }).click();
+    await region.getByRole("heading", { name: "Review task draft · not sent" }).waitFor();
+    await region.getByRole("button", { name: "Keep task draft · this session only" }).click();
     const retained = region.locator("details").filter({has:page.locator("summary").filter({hasText:"task · PRJ-014/RUN-2292"})});
     await retained.locator("summary").click();
     await retained.getByText("Source date needs review.", {exact:true}).waitFor();
@@ -181,6 +145,8 @@ try {
     await retained.locator("summary").waitFor();
     if (!await retained.getAttribute("open") && !await retained.getByRole("link").isVisible()) await retained.locator("summary").click();
     await retained.getByText("Check the source against RUN-2291.",{exact:true}).waitFor();
+    // Session storage keeps editor text between viewport passes; start the next pass clean.
+    await page.evaluate(() => sessionStorage.clear());
     await page.goto(base + "/funding");
     region = page.getByRole("region", { name: "Connected module demo" });
     await region

@@ -1,0 +1,4226 @@
+{
+ "attempt": 1,
+ "baseline": {
+  "lossSeverity": "0.338134",
+  "model": {
+   "default": {
+    "age": "0",
+    "incentive": "0",
+    "intercept": "-6.360398157770",
+    "ltv": "0"
+   },
+   "id": "gfm08-study-constant-hazard",
+   "prepay": {
+    "age": "0",
+    "incentive": "0",
+    "intercept": "-4.224187686189",
+    "ltv": "0"
+   },
+   "version": "v1"
+  },
+  "trainingDefaultsForSeverity": 107
+ },
+ "dataset": {
+  "generator": "synthetic-mortgage-dgp-1.0.0",
+  "loanMonths": 401389,
+  "loans": 10800,
+  "seed": 121,
+  "sha256": "6a429ad058b186145ba623947929f98b13dc9633b65ffc13cb5292da904633ff"
+ },
+ "decision": {
+  "criteria": {
+   "cash-flow-error-future-time": "failed",
+   "cash-flow-error-held-out-servicers": "failed",
+   "cash-flow-error-later-vintages": "passed",
+   "censoring-accounting-violation-count": "passed",
+   "fit-unavailable-count": "passed",
+   "ibs-default-future-time": "failed",
+   "ibs-default-held-out-servicers": "inconclusive",
+   "ibs-default-later-vintages": "inconclusive",
+   "ibs-prepay-future-time": "passed",
+   "ibs-prepay-held-out-servicers": "passed",
+   "ibs-prepay-later-vintages": "passed",
+   "producer-cross-check-mismatch-count": "passed",
+   "reconciliation-violation-count": "passed",
+   "reexecution-mismatch-count": "passed",
+   "split-violation-count": "passed",
+   "undetected-canary-count": "passed"
+  },
+  "status": "failed"
+ },
+ "environment": {
+  "implementation": "CPython",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "examples": {
+  "futureTime": {
+   "loanAgeMonths": 36,
+   "loanId": "S1-202701-0000",
+   "model": {
+    "cumulativeDefault": "0.091965446162",
+    "cumulativePrepay": "0.317218823686",
+    "survival": "0.590815730152"
+   },
+   "modelAt": {
+    "12": {
+     "cumulativeDefault": "0.091965446162",
+     "cumulativePrepay": "0.317218823686",
+     "survival": "0.590815730152"
+    },
+    "24": {
+     "cumulativeDefault": "0.175764659454",
+     "cumulativePrepay": "0.567952502197",
+     "survival": "0.256282838350"
+    },
+    "36": {
+     "cumulativeDefault": "0.227915400887",
+     "cumulativePrepay": "0.703669781535",
+     "survival": "0.068414817578"
+    }
+   },
+   "observed": {
+    "event": null,
+    "months": 36
+   },
+   "scenario": {
+    "hpiMonthlyChangePercent": "0.145602",
+    "hpiShockPercent": "0",
+    "id": "matched-realised-path",
+    "lossSeverity": "0.338134",
+    "marketRatePercent": "6.387",
+    "rateShockBp": 0
+   },
+   "servicerId": "S1",
+   "start": "2030-01",
+   "vintage": "2027"
+  },
+  "heldOutServicers": {
+   "loanAgeMonths": 0,
+   "loanId": "S5-202701-0000",
+   "model": {
+    "cumulativeDefault": "0.019876332343",
+    "cumulativePrepay": "0.128449728271",
+    "survival": "0.851673939387"
+   },
+   "modelAt": {
+    "12": {
+     "cumulativeDefault": "0.019876332343",
+     "cumulativePrepay": "0.128449728271",
+     "survival": "0.851673939387"
+    },
+    "24": {
+     "cumulativeDefault": "0.045854494605",
+     "cumulativePrepay": "0.294634516711",
+     "survival": "0.659510988684"
+    },
+    "36": {
+     "cumulativeDefault": "0.076141926011",
+     "cumulativePrepay": "0.484420763766",
+     "survival": "0.439437310223"
+    }
+   },
+   "observed": {
+    "event": null,
+    "months": 36
+   },
+   "scenario": {
+    "hpiMonthlyChangePercent": "0.400000",
+    "hpiShockPercent": "0",
+    "id": "matched-realised-path",
+    "lossSeverity": "0.338134",
+    "marketRatePercent": "5.358",
+    "rateShockBp": 0
+   },
+   "servicerId": "S5",
+   "start": "2027-01",
+   "vintage": "2027"
+  },
+  "laterVintages": {
+   "loanAgeMonths": 0,
+   "loanId": "S1-203001-0000",
+   "model": {
+    "cumulativeDefault": "0.035081519446",
+    "cumulativePrepay": "0.047349795173",
+    "survival": "0.917568685382"
+   },
+   "modelAt": {
+    "12": {
+     "cumulativeDefault": "0.035081519446",
+     "cumulativePrepay": "0.047349795173",
+     "survival": "0.917568685382"
+    },
+    "24": {
+     "cumulativeDefault": "0.086876913980",
+     "cumulativePrepay": "0.114376029776",
+     "survival": "0.798747056244"
+    },
+    "36": {
+     "cumulativeDefault": "0.158587442674",
+     "cumulativePrepay": "0.202779812567",
+     "survival": "0.638632744760"
+    }
+   },
+   "observed": {
+    "event": null,
+    "months": 36
+   },
+   "scenario": {
+    "hpiMonthlyChangePercent": "0.300000",
+    "hpiShockPercent": "0",
+    "id": "matched-realised-path",
+    "lossSeverity": "0.338134",
+    "marketRatePercent": "6.387",
+    "rateShockBp": 0
+   },
+   "servicerId": "S1",
+   "start": "2030-01",
+   "vintage": "2030"
+  }
+ },
+ "experimentId": "GF-M08",
+ "fit": {
+  "censoredMonthsExcluded": 167,
+  "fitStatus": "converged",
+  "iterations": 10,
+  "loanMonths": 62910,
+  "logLikelihood": "-5386.967599409541",
+  "model": {
+   "default": {
+    "age": "0.056511817590",
+    "incentive": "-0.186526280920",
+    "intercept": "-9.913827673420",
+    "ltv": "4.021416076620"
+   },
+   "id": "gfm08-study-hazards",
+   "prepay": {
+    "age": "0.034714829576",
+    "incentive": "0.414842986069",
+    "intercept": "-4.423414034889",
+    "ltv": "-1.036742339017"
+   },
+   "version": "v1"
+  },
+  "outcomeCounts": {
+   "current": 61897,
+   "default": 107,
+   "prepaid": 906
+  },
+  "servicers": [
+   "S1",
+   "S2",
+   "S3",
+   "S4"
+  ],
+  "standardErrors": {
+   "default": {
+    "age": "0.025182144118",
+    "incentive": "0.375921991792",
+    "intercept": "0.868195499621",
+    "ltv": "1.005199446111"
+   },
+   "prepay": {
+    "age": "0.008555847637",
+    "incentive": "0.129557994858",
+    "intercept": "0.275114373881",
+    "ltv": "0.334175900596"
+   }
+  },
+  "vintages": [
+   "2027",
+   "2028",
+   "2029"
+  ]
+ },
+ "metrics": {
+  "cash-flow-error-difference-future-time": {
+   "interval": {
+    "lower": 0.07742195238994057,
+    "replications": 1000,
+    "upper": 0.09994943064758278
+   },
+   "population": "futureTime",
+   "unit": "relative error",
+   "value": 0.08861667255562188
+  },
+  "cash-flow-error-difference-held-out-servicers": {
+   "interval": {
+    "lower": 0.025804575042585376,
+    "replications": 1000,
+    "upper": 0.038694494695490834
+   },
+   "population": "heldOutServicers",
+   "unit": "relative error",
+   "value": 0.032185797480800055
+  },
+  "cash-flow-error-difference-later-vintages": {
+   "interval": {
+    "lower": -0.14546059282932947,
+    "replications": 1000,
+    "upper": -0.12124254401596962
+   },
+   "population": "laterVintages",
+   "unit": "relative error",
+   "value": -0.1384050296917855
+  },
+  "censoring-accounting-violation-count": {
+   "unit": "violations",
+   "value": 0
+  },
+  "fit-unavailable-count": {
+   "unit": "fits",
+   "value": 0
+  },
+  "ibs-default-difference-future-time": {
+   "interval": {
+    "lower": 0.0024038505465156673,
+    "replications": 1000,
+    "upper": 0.004706175584630308
+   },
+   "population": "futureTime",
+   "unit": "squared probability",
+   "value": 0.0036170874557200083
+  },
+  "ibs-default-difference-held-out-servicers": {
+   "interval": {
+    "lower": -0.0009036504755386252,
+    "replications": 1000,
+    "upper": 0.00015975799184399393
+   },
+   "population": "heldOutServicers",
+   "unit": "squared probability",
+   "value": -0.000373657635354116
+  },
+  "ibs-default-difference-later-vintages": {
+   "interval": {
+    "lower": -0.00014788829531787412,
+    "replications": 1000,
+    "upper": 0.0007433378356302508
+   },
+   "population": "laterVintages",
+   "unit": "squared probability",
+   "value": 0.000304257248687604
+  },
+  "ibs-prepay-difference-future-time": {
+   "interval": {
+    "lower": -0.016136032773942665,
+    "replications": 1000,
+    "upper": -0.010923401736862811
+   },
+   "population": "futureTime",
+   "unit": "squared probability",
+   "value": -0.013609169978290245
+  },
+  "ibs-prepay-difference-held-out-servicers": {
+   "interval": {
+    "lower": -0.011117380031004587,
+    "replications": 1000,
+    "upper": -0.0069278969015501325
+   },
+   "population": "heldOutServicers",
+   "unit": "squared probability",
+   "value": -0.009013470058316458
+  },
+  "ibs-prepay-difference-later-vintages": {
+   "interval": {
+    "lower": -0.022512964378433805,
+    "replications": 1000,
+    "upper": -0.019200123214565712
+   },
+   "population": "laterVintages",
+   "unit": "squared probability",
+   "value": -0.02088484253286138
+  },
+  "producer-cross-check-mismatch-count": {
+   "mismatches": [],
+   "unit": "values",
+   "value": 0
+  },
+  "reconciliation-violation-count": {
+   "unit": "checks",
+   "value": 0
+  },
+  "reexecution-mismatch-count": {
+   "unit": "executions",
+   "value": 0
+  },
+  "split-violation-count": {
+   "unit": "violations",
+   "value": 0
+  },
+  "undetected-canary-count": {
+   "unit": "canaries",
+   "value": 0
+  }
+ },
+ "overrides": null,
+ "populations": {
+  "futureTime": {
+   "ajIdentityViolations": 0,
+   "byHorizon": {
+    "12": {
+     "baseline": {
+      "cumulativeDefault": 0.018696123494,
+      "cumulativePrepay": 0.158305494262,
+      "survival": 0.8229983822439999
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.006572061176179051,
+      "cumulativePrepay": 0.02933593977294946
+     },
+     "model": {
+      "cumulativeDefault": 0.045333760738914056,
+      "cumulativePrepay": 0.11923400456877027,
+      "survival": 0.8354322346923128
+     },
+     "modelError": {
+      "cumulativeDefault": 0.020065576068735005,
+      "cumulativePrepay": -0.009735549920280265
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": 0.014688422709302698,
+       "replications": 1000,
+       "upper": 0.02553979297859526
+      },
+      "cumulativePrepay": {
+       "lower": -0.022445332522372113,
+       "replications": 1000,
+       "upper": 0.0010522928885094772
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.02526818467017905,
+      "cumulativePrepay": 0.12896955448905054,
+      "survival": 0.8457622608407706
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.019659048914126544,
+       "replications": 1000,
+       "upper": 0.03058316696100974
+      },
+      "cumulativePrepay": {
+       "lower": 0.11755032665767748,
+       "replications": 1000,
+       "upper": 0.14224577192248275
+      }
+     }
+    },
+    "24": {
+     "baseline": {
+      "cumulativeDefault": 0.034083002885,
+      "cumulativePrepay": 0.28859065994,
+      "survival": 0.677326337176
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.014764375208539751,
+      "cumulativePrepay": 0.11278990744850939
+     },
+     "model": {
+      "cumulativeDefault": 0.10917313539752058,
+      "cumulativePrepay": 0.2538584143437,
+      "survival": 0.6369684502587827
+     },
+     "modelError": {
+      "cumulativeDefault": 0.06032575730398083,
+      "cumulativePrepay": 0.07805766185220939
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": 0.05264565501537477,
+       "replications": 1000,
+       "upper": 0.06762909505559438
+      },
+      "cumulativePrepay": {
+       "lower": 0.06489175733027622,
+       "replications": 1000,
+       "upper": 0.09077374806260502
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.04884737809353975,
+      "cumulativePrepay": 0.1758007524914906,
+      "survival": 0.7753518694149697
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.0415714658900596,
+       "replications": 1000,
+       "upper": 0.05662852788583561
+      },
+      "cumulativePrepay": {
+       "lower": 0.16266714097143356,
+       "replications": 1000,
+       "upper": 0.18991750158086726
+      }
+     }
+    },
+    "36": {
+     "baseline": {
+      "cumulativeDefault": 0.046746379730999994,
+      "cumulativePrepay": 0.395815140523,
+      "survival": 0.557438479747
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.018770672075006857,
+      "cumulativePrepay": 0.17798324551475175
+     },
+     "model": {
+      "cumulativeDefault": 0.1882473651513964,
+      "cumulativePrepay": 0.38612973473623,
+      "survival": 0.42562290011237125
+     },
+     "modelError": {
+      "cumulativeDefault": 0.12273031334538954,
+      "cumulativePrepay": 0.1682978397279818
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": 0.11372740266098891,
+       "replications": 1000,
+       "upper": 0.13152146023963335
+      },
+      "cumulativePrepay": {
+       "lower": 0.1539276455276676,
+       "replications": 1000,
+       "upper": 0.18220892542728306
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.06551705180600685,
+      "cumulativePrepay": 0.21783189500824823,
+      "survival": 0.716651053185745
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.05672744132173669,
+       "replications": 1000,
+       "upper": 0.07479500880078768
+      },
+      "cumulativePrepay": {
+       "lower": 0.2031839505850497,
+       "replications": 1000,
+       "upper": 0.23400916782626305
+      }
+     }
+    }
+   },
+   "byServicer": {
+    "S1": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.8229983822439999
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.006997637657006159,
+        "cumulativePrepay": 0.02209822886691465
+       },
+       "model": {
+        "cumulativeDefault": 0.04420969211926428,
+        "cumulativePrepay": 0.11945997018734927,
+        "survival": 0.8363303376933944
+       },
+       "modelError": {
+        "cumulativeDefault": 0.018515930968258123,
+        "cumulativePrepay": -0.016747295207736074
+       },
+       "observed": {
+        "cumulativeDefault": 0.025693761151006158,
+        "cumulativePrepay": 0.13620726539508535,
+        "survival": 0.8380989734539084
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.016910741358884047,
+        "cumulativePrepay": 0.11054976919439088
+       },
+       "model": {
+        "cumulativeDefault": 0.10594818949197211,
+        "cumulativePrepay": 0.2549073288816521,
+        "survival": 0.639144481626352
+       },
+       "modelError": {
+        "cumulativeDefault": 0.05495444524808807,
+        "cumulativePrepay": 0.07686643813604296
+       },
+       "observed": {
+        "cumulativeDefault": 0.050993744243884045,
+        "cumulativePrepay": 0.1780408907456091,
+        "survival": 0.7709653650105066
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.39581514052300004,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.013004325448898506,
+        "cumulativePrepay": 0.18132738321151917
+       },
+       "model": {
+        "cumulativeDefault": 0.182263852635826,
+        "cumulativePrepay": 0.38883106026560027,
+        "survival": 0.42890508709858566
+       },
+       "modelError": {
+        "cumulativeDefault": 0.1225131474559275,
+        "cumulativePrepay": 0.1743433029541194
+       },
+       "observed": {
+        "cumulativeDefault": 0.05975070517989851,
+        "cumulativePrepay": 0.21448775731148087,
+        "survival": 0.7257615375086206
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.08347383309977643,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3127728954,
+        "baselineMinor": 2445125270,
+        "baselineRelativeError": -0.2182425951989956,
+        "modelMinor": 2393611628,
+        "modelRelativeError": -0.23471257797487524
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 5171814574,
+        "baselineMinor": 7469799073,
+        "baselineRelativeError": 0.44432847816171533,
+        "modelMinor": 6820910015,
+        "modelRelativeError": 0.318862058452446
+       },
+       "recovery": {
+        "actualMinor": 951038119,
+        "baselineMinor": 583894775,
+        "baselineRelativeError": -0.3860448247711089,
+        "modelMinor": 2131505761,
+        "modelRelativeError": 1.241241143142865
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 840638568,
+        "baselineMinor": 644633288,
+        "baselineRelativeError": -0.2331623690146941,
+        "modelMinor": 639777804,
+        "modelRelativeError": -0.2389383162348554
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 5390299725,
+        "baselineMinor": 5088861605,
+        "baselineRelativeError": -0.055922329996222986,
+        "modelMinor": 4511126380,
+        "modelRelativeError": -0.16310286808772959
+       },
+       "24": {
+        "actualMinor": 8010182688,
+        "baselineMinor": 8577330948,
+        "baselineRelativeError": 0.07080341136908662,
+        "modelMinor": 8465719651,
+        "modelRelativeError": 0.05686973452958031
+       },
+       "36": {
+        "actualMinor": 10091220215,
+        "baselineMinor": 11143452336,
+        "baselineRelativeError": 0.10427204030647547,
+        "modelMinor": 11985805168,
+        "modelRelativeError": 0.1877458734062519
+       }
+      },
+      "loanMonthsObserved": 21170
+     },
+     "censoredBeforeHorizon": 60,
+     "defaults": 43,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.03426329153682779,
+       "difference": 0.004397979727673154,
+       "model": 0.038661271264500946,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.13419448434830689,
+       "difference": -0.013688761132007732,
+       "model": 0.12050572321629915,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 753,
+     "prepays": 156,
+     "survivedHorizon": 494
+    },
+    "S2": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.0070926368620122734,
+        "cumulativePrepay": 0.02815280404753509
+       },
+       "model": {
+        "cumulativeDefault": 0.04578602966785824,
+        "cumulativePrepay": 0.1203305417837433,
+        "survival": 0.8338834285483537
+       },
+       "modelError": {
+        "cumulativeDefault": 0.019997269311845967,
+        "cumulativePrepay": -0.0098221484307216
+       },
+       "observed": {
+        "cumulativeDefault": 0.025788760356012273,
+        "cumulativePrepay": 0.1301526902144649,
+        "survival": 0.8440585494295227
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.6773263371759999
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.016909420205506502,
+        "cumulativePrepay": 0.11053686254577455
+       },
+       "model": {
+        "cumulativeDefault": 0.11117353635468709,
+        "cumulativePrepay": 0.25501745613198595,
+        "survival": 0.6338090075133436
+       },
+       "modelError": {
+        "cumulativeDefault": 0.06018111326418059,
+        "cumulativePrepay": 0.07696365873776051
+       },
+       "observed": {
+        "cumulativeDefault": 0.0509924230905065,
+        "cumulativePrepay": 0.17805379739422544,
+        "survival": 0.7709537795152681
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.395815140523,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.02238374370969272,
+        "cumulativePrepay": 0.17846673431626167
+       },
+       "model": {
+        "cumulativeDefault": 0.1929665029726692,
+        "cumulativePrepay": 0.38585820133391446,
+        "survival": 0.42117529569339845
+       },
+       "modelError": {
+        "cumulativeDefault": 0.12383637953197649,
+        "cumulativePrepay": 0.16850979512717615
+       },
+       "observed": {
+        "cumulativeDefault": 0.06913012344069272,
+        "cumulativePrepay": 0.21734840620673831,
+        "survival": 0.7135214703525691
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.09332579389628112,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3256417989,
+        "baselineMinor": 2548784421,
+        "baselineRelativeError": -0.21730428046717193,
+        "modelMinor": 2482407720,
+        "modelRelativeError": -0.23768762843546618
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 4916865932,
+        "baselineMinor": 7776865074,
+        "baselineRelativeError": 0.5816711664612457,
+        "modelMinor": 7059526472,
+        "modelRelativeError": 0.4357777026327103
+       },
+       "recovery": {
+        "actualMinor": 1046231687,
+        "baselineMinor": 607897304,
+        "baselineRelativeError": -0.4189649276030769,
+        "modelMinor": 2341458526,
+        "modelRelativeError": 1.2379923635404095
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 874910913,
+        "baselineMinor": 671596434,
+        "baselineRelativeError": -0.23238306435434758,
+        "modelMinor": 663820942,
+        "modelRelativeError": -0.24127024576272488
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 4972573935,
+        "baselineMinor": 5296301265,
+        "baselineRelativeError": 0.06510256744930631,
+        "modelMinor": 4731768307,
+        "modelRelativeError": -0.04842675667526299
+       },
+       "24": {
+        "actualMinor": 7767955276,
+        "baselineMinor": 8986335908,
+        "baselineRelativeError": 0.15684701941633578,
+        "modelMinor": 8942079400,
+        "modelRelativeError": 0.15114970185623916
+       },
+       "36": {
+        "actualMinor": 10094426521,
+        "baselineMinor": 11605143200,
+        "baselineRelativeError": 0.14965849479979587,
+        "modelMinor": 12547213569,
+        "modelRelativeError": 0.242984288696077
+       }
+      },
+      "loanMonthsObserved": 22250
+     },
+     "censoredBeforeHorizon": 66,
+     "defaults": 52,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.03715689000274793,
+       "difference": 0.0023301222843014682,
+       "model": 0.0394870122870494,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.13036172777619562,
+       "difference": -0.01451888141888398,
+       "model": 0.11584284635731164,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 783,
+     "prepays": 165,
+     "survivedHorizon": 500
+    },
+    "S3": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.002729064333494409,
+        "cumulativePrepay": 0.0287316123999056
+       },
+       "model": {
+        "cumulativeDefault": 0.04482476696390526,
+        "cumulativePrepay": 0.12016001174300263,
+        "survival": 0.8350152212931065
+       },
+       "modelError": {
+        "cumulativeDefault": 0.023399579136410855,
+        "cumulativePrepay": -0.009413870119091769
+       },
+       "observed": {
+        "cumulativeDefault": 0.021425187827494408,
+        "cumulativePrepay": 0.1295738818620944,
+        "survival": 0.8490009303104112
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.6773263371760001
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.0037285809490500837,
+        "cumulativePrepay": 0.11111187378926718
+       },
+       "model": {
+        "cumulativeDefault": 0.10731072147465132,
+        "cumulativePrepay": 0.25633365302508154,
+        "survival": 0.6363556255002762
+       },
+       "modelError": {
+        "cumulativeDefault": 0.06949913764060123,
+        "cumulativePrepay": 0.07885486687434873
+       },
+       "observed": {
+        "cumulativeDefault": 0.03781158383405008,
+        "cumulativePrepay": 0.17747878615073281,
+        "survival": 0.7847096300152172
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.39581514052300004,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.007982488711208775,
+        "cumulativePrepay": 0.17453845219763586
+       },
+       "model": {
+        "cumulativeDefault": 0.18403357532356315,
+        "cumulativePrepay": 0.39054849471847897,
+        "survival": 0.4254179299579737
+       },
+       "modelError": {
+        "cumulativeDefault": 0.12930470688135437,
+        "cumulativePrepay": 0.1692718063931148
+       },
+       "observed": {
+        "cumulativeDefault": 0.054728868442208777,
+        "cumulativePrepay": 0.22127668832536418,
+        "survival": 0.7239944432324271
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.09469403891430794,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3180483696,
+        "baselineMinor": 2481051963,
+        "baselineRelativeError": -0.21991363574026634,
+        "modelMinor": 2417011678,
+        "modelRelativeError": -0.24004902743573128
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 5213146714,
+        "baselineMinor": 7576495686,
+        "baselineRelativeError": 0.45334403607962603,
+        "modelMinor": 6991383499,
+        "modelRelativeError": 0.3411062228930778
+       },
+       "recovery": {
+        "actualMinor": 810100604,
+        "baselineMinor": 592234956,
+        "baselineRelativeError": -0.26893653322100225,
+        "modelMinor": 2201811906,
+        "modelRelativeError": 1.7179487277607313
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 856028818,
+        "baselineMinor": 655420977,
+        "baselineRelativeError": -0.23434706493724608,
+        "modelMinor": 647595462,
+        "modelRelativeError": -0.24348871395121655
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 5007089402,
+        "baselineMinor": 5092115188,
+        "baselineRelativeError": 0.01698108005941293,
+        "modelMinor": 4532580183,
+        "modelRelativeError": -0.09476747485484582
+       },
+       "24": {
+        "actualMinor": 7704199682,
+        "baselineMinor": 8683027665,
+        "baselineRelativeError": 0.1270512218533123,
+        "modelMinor": 8650205287,
+        "modelRelativeError": 0.12279089899632745
+       },
+       "36": {
+        "actualMinor": 10059759832,
+        "baselineMinor": 11305203371,
+        "baselineRelativeError": 0.12380450028620524,
+        "modelMinor": 12257802660,
+        "modelRelativeError": 0.21849853920051318
+       }
+      },
+      "loanMonthsObserved": 21850
+     },
+     "censoredBeforeHorizon": 55,
+     "defaults": 40,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.02931077218800074,
+       "difference": 0.005302071694402617,
+       "model": 0.034612843882403356,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.1316014936177756,
+       "difference": -0.012388246773216927,
+       "model": 0.11921324684455867,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 760,
+     "prepays": 163,
+     "survivedHorizon": 502
+    },
+    "S4": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.8229983822440001
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.009423694971462653,
+        "cumulativePrepay": 0.03835321822078898
+       },
+       "model": {
+        "cumulativeDefault": 0.04648445755598167,
+        "cumulativePrepay": 0.11696632629320682,
+        "survival": 0.8365492161508232
+       },
+       "modelError": {
+        "cumulativeDefault": 0.018364639090519018,
+        "cumulativePrepay": -0.002985949748004202
+       },
+       "observed": {
+        "cumulativeDefault": 0.028119818465462652,
+        "cumulativePrepay": 0.11995227604121102,
+        "survival": 0.8519279054933263
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.02149956198839808,
+        "cumulativePrepay": 0.11918338742125215
+       },
+       "model": {
+        "cumulativeDefault": 0.11215416275196727,
+        "cumulativePrepay": 0.24917445653590445,
+        "survival": 0.6386713807121388
+       },
+       "modelError": {
+        "cumulativeDefault": 0.05657159787856919,
+        "cumulativePrepay": 0.0797671840171566
+       },
+       "observed": {
+        "cumulativeDefault": 0.05558256487339808,
+        "cumulativePrepay": 0.16940727251874785,
+        "survival": 0.7750101626078538
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.395815140523,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.0315004891497912,
+        "cumulativePrepay": 0.17790624166841124
+       },
+       "model": {
+        "cumulativeDefault": 0.19349995714003668,
+        "cumulativePrepay": 0.37934996372037694,
+        "survival": 0.4271500791395681
+       },
+       "modelError": {
+        "cumulativeDefault": 0.11525308825924548,
+        "cumulativePrepay": 0.1614410648657882
+       },
+       "observed": {
+        "cumulativeDefault": 0.0782468688807912,
+        "cumulativePrepay": 0.21790889885458875,
+        "survival": 0.7038442322646197
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.08296751397506094,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3121120594,
+        "baselineMinor": 2442275460,
+        "baselineRelativeError": -0.21750045009635408,
+        "modelMinor": 2382707749,
+        "modelRelativeError": -0.23658581037192694
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 4898521096,
+        "baselineMinor": 7476437666,
+        "baselineRelativeError": 0.5262642580237241,
+        "modelMinor": 6705418355,
+        "modelRelativeError": 0.3688658726968561
+       },
+       "recovery": {
+        "actualMinor": 1187761779,
+        "baselineMinor": 584413685,
+        "baselineRelativeError": -0.5079706256484955,
+        "modelMinor": 2255323799,
+        "modelRelativeError": 0.8988014590760796
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 842801184,
+        "baselineMinor": 647031678,
+        "baselineRelativeError": -0.23228432721328499,
+        "modelMinor": 640548945,
+        "modelRelativeError": -0.2399762160277174
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 4771585572,
+        "baselineMinor": 5074876624,
+        "baselineRelativeError": 0.06356190147353392,
+        "modelMinor": 4480391406,
+        "modelRelativeError": -0.061026709383301826
+       },
+       "24": {
+        "actualMinor": 7602330906,
+        "baselineMinor": 8619359545,
+        "baselineRelativeError": 0.133778528135013,
+        "modelMinor": 8518011986,
+        "modelRelativeError": 0.12044741163230813
+       },
+       "36": {
+        "actualMinor": 10050204653,
+        "baselineMinor": 11150158457,
+        "baselineRelativeError": 0.10944591100158962,
+        "modelMinor": 11983998952,
+        "modelRelativeError": 0.19241342497665057
+       }
+      },
+      "loanMonthsObserved": 21675
+     },
+     "censoredBeforeHorizon": 59,
+     "defaults": 57,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.040581177363949845,
+       "difference": 0.002499980692872092,
+       "model": 0.04308115805682194,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.12747206777344278,
+       "difference": -0.01383235292798704,
+       "model": 0.11363971484545574,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 764,
+     "prepays": 160,
+     "survivedHorizon": 488
+    }
+   },
+   "byVintage": {
+    "2027": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.010137747152591303,
+        "cumulativePrepay": -0.12195338045672674
+       },
+       "model": {
+        "cumulativeDefault": 0.06339858065943713,
+        "cumulativePrepay": 0.23331555898077547,
+        "survival": 0.7032858603597905
+       },
+       "modelError": {
+        "cumulativeDefault": 0.03456471001284582,
+        "cumulativePrepay": -0.04694331573795127
+       },
+       "observed": {
+        "cumulativeDefault": 0.028833870646591302,
+        "cumulativePrepay": 0.28025887471872674,
+        "survival": 0.6909072546346817
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.005644029579004901,
+        "cumulativePrepay": -0.060207701868129126
+       },
+       "model": {
+        "cumulativeDefault": 0.13758409869691618,
+        "cumulativePrepay": 0.45667267614144763,
+        "survival": 0.40574322516162126
+       },
+       "modelError": {
+        "cumulativeDefault": 0.09785706623291128,
+        "cumulativePrepay": 0.10787431433331851
+       },
+       "observed": {
+        "cumulativeDefault": 0.0397270324640049,
+        "cumulativePrepay": 0.3487983618081291,
+        "survival": 0.6114746057278659
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.395815140523,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.0077218988458050905,
+        "cumulativePrepay": -0.03357407603224183
+       },
+       "model": {
+        "cumulativeDefault": 0.20482716526103295,
+        "cumulativePrepay": 0.6226767485003308,
+        "survival": 0.17249608623865867
+       },
+       "modelError": {
+        "cumulativeDefault": 0.15035888668422787,
+        "cumulativePrepay": 0.19328753194508902
+       },
+       "observed": {
+        "cumulativeDefault": 0.05446827857680509,
+        "cumulativePrepay": 0.4293892165552418,
+        "survival": 0.5161425048679529
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.3118169220408383,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 2664323810,
+        "baselineMinor": 2111506263,
+        "baselineRelativeError": -0.2074888738842896,
+        "modelMinor": 1671703155,
+        "modelRelativeError": -0.37256006618805093
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 8676153600,
+        "baselineMinor": 5568934080,
+        "baselineRelativeError": -0.35813329999136945,
+        "modelMinor": 8649507240,
+        "modelRelativeError": -0.0030712181029160204
+       },
+       "recovery": {
+        "actualMinor": 687887970,
+        "baselineMinor": 435309133,
+        "baselineRelativeError": -0.36718019214669506,
+        "modelMinor": 1827954742,
+        "modelRelativeError": 1.657343668911669
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 575274526,
+        "baselineMinor": 451369032,
+        "baselineRelativeError": -0.2153849829950579,
+        "modelMinor": 347981496,
+        "modelRelativeError": -0.3951035892036005
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 7613217536,
+        "baselineMinor": 4211573026,
+        "baselineRelativeError": -0.446807738504111,
+        "modelMinor": 5899994949,
+        "modelRelativeError": -0.22503265917449808
+       },
+       "24": {
+        "actualMinor": 10035213039,
+        "baselineMinor": 6807395017,
+        "baselineRelativeError": -0.32164917769614676,
+        "modelMinor": 9977295915,
+        "modelRelativeError": -0.005771389583351725
+       },
+       "36": {
+        "actualMinor": 12603639906,
+        "baselineMinor": 8567118496,
+        "baselineRelativeError": -0.32026632307056013,
+        "modelMinor": 12497146698,
+        "modelRelativeError": -0.008449401029721866
+       }
+      },
+      "loanMonthsObserved": 15776
+     },
+     "censoredBeforeHorizon": 49,
+     "defaults": 35,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.031683905550841725,
+       "difference": 0.0067500535690167215,
+       "model": 0.038433959119858446,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.20441535440867503,
+       "difference": -0.0008128017541053911,
+       "model": 0.20360255265456964,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 668,
+     "prepays": 278,
+     "survivedHorizon": 306
+    },
+    "2028": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.011945634479419213,
+        "cumulativePrepay": 0.01969778622253021
+       },
+       "model": {
+        "cumulativeDefault": 0.04945299929062205,
+        "cumulativePrepay": 0.11874669202511404,
+        "survival": 0.8318003086842517
+       },
+       "modelError": {
+        "cumulativeDefault": 0.01881124131720284,
+        "cumulativePrepay": -0.019861016014355748
+       },
+       "observed": {
+        "cumulativeDefault": 0.030641757973419212,
+        "cumulativePrepay": 0.13860770803946978,
+        "survival": 0.8307505339871113
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.02620661047822479,
+        "cumulativePrepay": 0.10141167739703871
+       },
+       "model": {
+        "cumulativeDefault": 0.12047131467883317,
+        "cumulativePrepay": 0.26110307140503114,
+        "survival": 0.6184256139161338
+       },
+       "modelError": {
+        "cumulativeDefault": 0.06018170131560838,
+        "cumulativePrepay": 0.07392408886206986
+       },
+       "observed": {
+        "cumulativeDefault": 0.06028961336322479,
+        "cumulativePrepay": 0.18717898254296128,
+        "survival": 0.7525314040938144
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.395815140523,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.023888226939880908,
+        "cumulativePrepay": 0.17435232346749618
+       },
+       "model": {
+        "cumulativeDefault": 0.2083215912438605,
+        "cumulativePrepay": 0.40806793363964844,
+        "survival": 0.38361047511648727
+       },
+       "modelError": {
+        "cumulativeDefault": 0.13768698457297956,
+        "cumulativePrepay": 0.18660511658414464
+       },
+       "observed": {
+        "cumulativeDefault": 0.07063460667088091,
+        "cumulativePrepay": 0.2214628170555038,
+        "survival": 0.7079025762736159
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.1560175560831884,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 4407937647,
+        "baselineMinor": 3451037814,
+        "baselineRelativeError": -0.2170856100133941,
+        "modelMinor": 3293113125,
+        "modelRelativeError": -0.2529129518786952
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 7165070728,
+        "baselineMinor": 10274916877,
+        "baselineRelativeError": 0.43402867425260677,
+        "modelMinor": 10137536749,
+        "modelRelativeError": 0.41485508431676155
+       },
+       "recovery": {
+        "actualMinor": 1533962510,
+        "baselineMinor": 803163497,
+        "baselineRelativeError": -0.4764125643461782,
+        "modelMinor": 3363977579,
+        "modelRelativeError": 1.1929985622660362
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 1146031981,
+        "baselineMinor": 881331676,
+        "baselineRelativeError": -0.23097113290767757,
+        "modelMinor": 839540820,
+        "modelRelativeError": -0.26743683080516056
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 7426759257,
+        "baselineMinor": 7081050518,
+        "baselineRelativeError": -0.04654907033295263,
+        "modelMinor": 6462540970,
+        "modelRelativeError": -0.12983028715939432
+       },
+       "24": {
+        "actualMinor": 11477280023,
+        "baselineMinor": 11927700027,
+        "baselineRelativeError": 0.03924449025355979,
+        "modelMinor": 12429172840,
+        "modelRelativeError": 0.08293714321620155
+       },
+       "36": {
+        "actualMinor": 14253002866,
+        "baselineMinor": 15410449592,
+        "baselineRelativeError": 0.08120721905985478,
+        "modelMinor": 17634168266,
+        "modelRelativeError": 0.2372247751430432
+       }
+      },
+      "loanMonthsObserved": 29492
+     },
+     "censoredBeforeHorizon": 93,
+     "defaults": 72,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.04207682945091317,
+       "difference": 0.0038617493448799625,
+       "model": 0.045938578795793134,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.13508570907256964,
+       "difference": -0.002923679068752738,
+       "model": 0.1321620300038169,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 1061,
+     "prepays": 227,
+     "survivedHorizon": 669
+    },
+    "2029": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.000475882417051543,
+        "cumulativePrepay": 0.11330158397796143
+       },
+       "model": {
+        "cumulativeDefault": 0.03298378943142224,
+        "cumulativePrepay": 0.062367408221362136,
+        "survival": 0.9046488023472171
+       },
+       "modelError": {
+        "cumulativeDefault": 0.013811783520370696,
+        "cumulativePrepay": 0.01736349793732357
+       },
+       "observed": {
+        "cumulativeDefault": 0.019172005911051542,
+        "cumulativePrepay": 0.045003910284038565,
+        "survival": 0.9358240838049099
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.01024254760245178,
+        "cumulativePrepay": 0.20905216951245364
+       },
+       "model": {
+        "cumulativeDefault": 0.08590800263909165,
+        "cumulativePrepay": 0.1462952978726499,
+        "survival": 0.767796699488275
+       },
+       "modelError": {
+        "cumulativeDefault": 0.04158245215163987,
+        "cumulativePrepay": 0.06675680744510354
+       },
+       "observed": {
+        "cumulativeDefault": 0.04432555048745178,
+        "cumulativePrepay": 0.07953849042754635,
+        "survival": 0.8761359590850022
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.395815140523,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.020217739865117046,
+        "cumulativePrepay": 0.2870721005250972
+       },
+       "model": {
+        "cumulativeDefault": 0.16392425443964462,
+        "cumulativePrepay": 0.2499239990255267,
+        "survival": 0.5861517465348152
+       },
+       "modelError": {
+        "cumulativeDefault": 0.09696013484352757,
+        "cumulativePrepay": 0.1411809590276239
+       },
+       "observed": {
+        "cumulativeDefault": 0.06696411959611705,
+        "cumulativePrepay": 0.1087430399979028,
+        "survival": 0.8242928404059804
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.19219361224054315,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 5613489776,
+        "baselineMinor": 4354693037,
+        "baselineRelativeError": -0.22424495086494659,
+        "modelMinor": 4710922495,
+        "modelRelativeError": -0.16078541460231208
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 4359123988,
+        "baselineMinor": 14455746542,
+        "baselineRelativeError": 2.3162044901210552,
+        "modelMinor": 8790194352,
+        "modelRelativeError": 1.0165047785284513
+       },
+       "recovery": {
+        "actualMinor": 1773281709,
+        "baselineMinor": 1129968090,
+        "baselineRelativeError": -0.36278139888037386,
+        "modelMinor": 3738167671,
+        "modelRelativeError": 1.1080506566032595
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 1693072976,
+        "baselineMinor": 1285981669,
+        "baselineRelativeError": -0.24044522165948268,
+        "modelMinor": 1404220837,
+        "modelRelativeError": -0.1706082036005517
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 5101571841,
+        "baselineMinor": 9259531138,
+        "baselineRelativeError": 0.8150349395422735,
+        "modelMinor": 5893330357,
+        "modelRelativeError": 0.15519893489234898
+       },
+       "24": {
+        "actualMinor": 9572175490,
+        "baselineMinor": 16130959022,
+        "baselineRelativeError": 0.685192570785181,
+        "modelMinor": 12169547569,
+        "modelRelativeError": 0.27134605730050193
+       },
+       "36": {
+        "actualMinor": 13438968449,
+        "baselineMinor": 21226389276,
+        "baselineRelativeError": 0.5794656678116887,
+        "modelMinor": 18643505385,
+        "modelRelativeError": 0.3872720555711456
+       }
+      },
+      "loanMonthsObserved": 41677
+     },
+     "censoredBeforeHorizon": 98,
+     "defaults": 85,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.03182939672925745,
+       "difference": 0.0018895820531198357,
+       "model": 0.033718978782377285,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.09054047061084694,
+       "difference": -0.028162216918648966,
+       "model": 0.062378253692197974,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 1331,
+     "prepays": 139,
+     "survivedHorizon": 1009
+    }
+   },
+   "cashFlows": {
+    "absErrorDifference": 0.08861667255562188,
+    "absErrorDifferenceInterval": {
+     "lower": 0.07742195238994057,
+     "replications": 1000,
+     "upper": 0.09994943064758278
+    },
+    "componentsAtHorizon": {
+     "interest": {
+      "actualMinor": 12685751233,
+      "baselineMinor": 9917237114,
+      "baselineRelativeError": -0.21823808997595215,
+      "modelMinor": 9675738775,
+      "modelRelativeError": -0.2372750657580233
+     },
+     "prepaidPrincipal": {
+      "actualMinor": 20200348316,
+      "baselineMinor": 30299597499,
+      "baselineRelativeError": 0.4999542099479905,
+      "modelMinor": 27577238341,
+      "modelRelativeError": 0.365186278454269
+     },
+     "recovery": {
+      "actualMinor": 3995132189,
+      "baselineMinor": 2368440720,
+      "baselineRelativeError": -0.40716837191992095,
+      "modelMinor": 8930099992,
+      "modelRelativeError": 1.235245185775754
+     },
+     "scheduledPrincipal": {
+      "actualMinor": 3414379483,
+      "baselineMinor": 2618682377,
+      "baselineRelativeError": -0.23304296138192324,
+      "modelMinor": 2591743153,
+      "modelRelativeError": -0.24093289398435622
+     }
+    },
+    "cumulativeByHorizon": {
+     "12": {
+      "actualMinor": 20141548634,
+      "baselineMinor": 20552154682,
+      "baselineRelativeError": 0.02038602172361639,
+      "modelMinor": 18255866276,
+      "modelRelativeError": -0.09362151800069973
+     },
+     "24": {
+      "actualMinor": 31084668552,
+      "baselineMinor": 34866054066,
+      "baselineRelativeError": 0.1216479277452905,
+      "modelMinor": 34576016324,
+      "modelRelativeError": 0.1123173556172715
+     },
+     "36": {
+      "actualMinor": 40295611221,
+      "baselineMinor": 45203957364,
+      "baselineRelativeError": 0.12180845492280366,
+      "modelMinor": 48774820349,
+      "modelRelativeError": 0.21042512747842554
+     }
+    },
+    "loanMonthsObserved": 86945
+   },
+   "censoredBeforeHorizon": 240,
+   "censoringSurvival": {
+    "12": 0.9737126493987059,
+    "24": 0.9403278641352625,
+    "36": 0.904716472807372
+   },
+   "defaults": 192,
+   "eventsByHorizon": {
+    "12": {
+     "atRisk": 2540,
+     "censoredBefore": 75,
+     "defaults": 76,
+     "prepays": 389
+    },
+    "24": {
+     "atRisk": 2246,
+     "censoredBefore": 158,
+     "defaults": 145,
+     "prepays": 526
+    },
+    "36": {
+     "atRisk": 1998,
+     "censoredBefore": 240,
+     "defaults": 192,
+     "prepays": 644
+    }
+   },
+   "excluded": {
+    "not_observed_current_at_start": 1260
+   },
+   "integratedBrier": {
+    "default": {
+     "baseline": 0.0353524756696353,
+     "difference": 0.0036170874557200083,
+     "differenceInterval": {
+      "lower": 0.0024038505465156673,
+      "replications": 1000,
+      "upper": 0.004706175584630308
+     },
+     "model": 0.03896956312535531,
+     "monthCount": 36,
+     "months": [
+      1,
+      36
+     ]
+    },
+    "prepaid": {
+     "baseline": 0.13090401039364555,
+     "difference": -0.013609169978290245,
+     "differenceInterval": {
+      "lower": -0.016136032773942665,
+      "replications": 1000,
+      "upper": -0.010923401736862811
+     },
+     "model": 0.1172948404153553,
+     "monthCount": 36,
+     "months": [
+      1,
+      36
+     ]
+    }
+   },
+   "loans": 3060,
+   "prepays": 644,
+   "survivedHorizon": 1984
+  },
+  "heldOutServicers": {
+   "ajIdentityViolations": 0,
+   "byHorizon": {
+    "12": {
+     "baseline": {
+      "cumulativeDefault": 0.018696123494,
+      "cumulativePrepay": 0.158305494262,
+      "survival": 0.822998382244
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.0034506673583932085,
+      "cumulativePrepay": 0.05450823396338038
+     },
+     "model": {
+      "cumulativeDefault": 0.019163618484048146,
+      "cumulativePrepay": 0.09627608032040602,
+      "survival": 0.8845603011955384
+     },
+     "modelError": {
+      "cumulativeDefault": -0.002983172368345062,
+      "cumulativePrepay": -0.007521179978213596
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": -0.008936280049573036,
+       "replications": 1000,
+       "upper": 0.002998704305986148
+      },
+      "cumulativePrepay": {
+       "lower": -0.021308814993697814,
+       "replications": 1000,
+       "upper": 0.004880800013502789
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.022146790852393208,
+      "cumulativePrepay": 0.10379726029861962,
+      "survival": 0.8740559488489873
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.01603514658782088,
+       "replications": 1000,
+       "upper": 0.028122658235933747
+      },
+      "cumulativePrepay": {
+       "lower": 0.09162872105334335,
+       "replications": 1000,
+       "upper": 0.11731661794986098
+      }
+     }
+    },
+    "24": {
+     "baseline": {
+      "cumulativeDefault": 0.034083002885,
+      "cumulativePrepay": 0.28859065994,
+      "survival": 0.677326337176
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.012836569228661568,
+      "cumulativePrepay": 0.052131768662624395
+     },
+     "model": {
+      "cumulativeDefault": 0.04923130025409583,
+      "cumulativePrepay": 0.22143808108591667,
+      "survival": 0.7293306186599884
+     },
+     "modelError": {
+      "cumulativeDefault": 0.0023117281404342674,
+      "cumulativePrepay": -0.015020810191458928
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": -0.006077867720555382,
+       "replications": 1000,
+       "upper": 0.01137632802431837
+      },
+      "cumulativePrepay": {
+       "lower": -0.03231720164228861,
+       "replications": 1000,
+       "upper": 0.0029491016992469862
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.046919572113661566,
+      "cumulativePrepay": 0.2364588912773756,
+      "survival": 0.7166215366089631
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.03777556880171159,
+       "replications": 1000,
+       "upper": 0.055385888347055635
+      },
+      "cumulativePrepay": {
+       "lower": 0.21811293750527683,
+       "replications": 1000,
+       "upper": 0.2546205847619896
+      }
+     }
+    },
+    "36": {
+     "baseline": {
+      "cumulativeDefault": 0.046746379731,
+      "cumulativePrepay": 0.395815140523,
+      "survival": 0.557438479747
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.02156646816930352,
+      "cumulativePrepay": 0.054694159365023365
+     },
+     "model": {
+      "cumulativeDefault": 0.0928067510946787,
+      "cumulativePrepay": 0.36870690381541155,
+      "survival": 0.5384863450899134
+     },
+     "modelError": {
+      "cumulativeDefault": 0.02449390319437518,
+      "cumulativePrepay": 0.027585922657434925
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": 0.013976894493636614,
+       "replications": 1000,
+       "upper": 0.03534091632858584
+      },
+      "cumulativePrepay": {
+       "lower": 0.007876940973201622,
+       "replications": 1000,
+       "upper": 0.04643196161506066
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.06831284790030352,
+      "cumulativePrepay": 0.3411209811579766,
+      "survival": 0.5905661709417201
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.0571411505830115,
+       "replications": 1000,
+       "upper": 0.07864283663272685
+      },
+      "cumulativePrepay": {
+       "lower": 0.3211916331990579,
+       "replications": 1000,
+       "upper": 0.362061610144152
+      }
+     }
+    }
+   },
+   "byServicer": {
+    "S5": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.013281325509907082,
+        "cumulativePrepay": 0.08306409847720414
+       },
+       "model": {
+        "cumulativeDefault": 0.019498677572915738,
+        "cumulativePrepay": 0.09598212961765464,
+        "survival": 0.8845191928094343
+       },
+       "modelError": {
+        "cumulativeDefault": -0.012478771430991343,
+        "cumulativePrepay": 0.02074073383285878
+       },
+       "observed": {
+        "cumulativeDefault": 0.03197744900390708,
+        "cumulativePrepay": 0.07524139578479586,
+        "survival": 0.8927811552112973
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.030788706513677648,
+        "cumulativePrepay": 0.10110595631850738
+       },
+       "model": {
+        "cumulativeDefault": 0.05115173210680277,
+        "cumulativePrepay": 0.22007925647936852,
+        "survival": 0.728769011413825
+       },
+       "modelError": {
+        "cumulativeDefault": -0.013719977291874873,
+        "cumulativePrepay": 0.03259455285787591
+       },
+       "observed": {
+        "cumulativeDefault": 0.06487170939867765,
+        "cumulativePrepay": 0.1874847036214926,
+        "survival": 0.7476435869798299
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.395815140523,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.045786560498201956,
+        "cumulativePrepay": 0.128998197223462
+       },
+       "model": {
+        "cumulativeDefault": 0.09855782919688426,
+        "cumulativePrepay": 0.3651308062193972,
+        "survival": 0.5363113645837334
+       },
+       "modelError": {
+        "cumulativeDefault": 0.006024888967682301,
+        "cumulativePrepay": 0.09831386291985922
+       },
+       "observed": {
+        "cumulativeDefault": 0.09253294022920196,
+        "cumulativePrepay": 0.266816943299538,
+        "survival": 0.6406501164712604
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.030619543333402534,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 4737400014,
+        "baselineMinor": 3730954273,
+        "baselineRelativeError": -0.21244685650900155,
+        "modelMinor": 3914243498,
+        "modelRelativeError": -0.1737570214816992
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 8796419231,
+        "baselineMinor": 10981251072,
+        "baselineRelativeError": 0.24837741172002128,
+        "modelMinor": 9414501395,
+        "modelRelativeError": 0.07026520084692857
+       },
+       "recovery": {
+        "actualMinor": 2002991640,
+        "baselineMinor": 858375884,
+        "baselineRelativeError": -0.5714530870433389,
+        "modelMinor": 1679364651,
+        "modelRelativeError": -0.16157181215194688
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 1082230407,
+        "baselineMinor": 837091777,
+        "baselineRelativeError": -0.22651242139789554,
+        "modelMinor": 890696060,
+        "modelRelativeError": -0.17698111766323713
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 5685752442,
+        "baselineMinor": 7666385883,
+        "baselineRelativeError": 0.3483502775058035,
+        "modelMinor": 5729336714,
+        "modelRelativeError": 0.007665524034787021
+       },
+       "24": {
+        "actualMinor": 11960453288,
+        "baselineMinor": 12927610582,
+        "baselineRelativeError": 0.08086292974952339,
+        "modelMinor": 11163105931,
+        "modelRelativeError": -0.06666531257640408
+       },
+       "36": {
+        "actualMinor": 16619041292,
+        "baselineMinor": 16407673065,
+        "baselineRelativeError": -0.012718436839178412,
+        "modelMinor": 15898805610,
+        "modelRelativeError": -0.04333798017258095
+       }
+      },
+      "loanMonthsObserved": 30917
+     },
+     "censoredBeforeHorizon": 75,
+     "defaults": 96,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.046837218134617976,
+       "difference": -0.001122668333497133,
+       "model": 0.04571454980112084,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.1179895810348187,
+       "difference": -0.012203815165791276,
+       "model": 0.10578576586902742,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 1080,
+     "prepays": 276,
+     "survivedHorizon": 633
+    },
+    "S6": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": 0.006443267641999952,
+        "cumulativePrepay": 0.025784418049382113
+       },
+       "model": {
+        "cumulativeDefault": 0.018828559395180557,
+        "cumulativePrepay": 0.09657003102315741,
+        "survival": 0.8846014095816426
+       },
+       "modelError": {
+        "cumulativeDefault": 0.00657570354318051,
+        "cumulativePrepay": -0.035951045189460476
+       },
+       "observed": {
+        "cumulativeDefault": 0.012252855852000047,
+        "cumulativePrepay": 0.13252107621261788,
+        "survival": 0.8552260679353821
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": 0.005241728195645893,
+        "cumulativePrepay": 0.0028195153834110753
+       },
+       "model": {
+        "cumulativeDefault": 0.047310868401388886,
+        "cumulativePrepay": 0.22279690569246483,
+        "survival": 0.7298922259061519
+       },
+       "modelError": {
+        "cumulativeDefault": 0.01846959371203478,
+        "cumulativePrepay": -0.0629742388641241
+       },
+       "observed": {
+        "cumulativeDefault": 0.028841274689354105,
+        "cumulativePrepay": 0.2857711445565889,
+        "survival": 0.6853875807540569
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.046746379731,
+        "cumulativePrepay": 0.395815140523,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": 0.002860859898107679,
+        "cumulativePrepay": -0.020311005753545164
+       },
+       "model": {
+        "cumulativeDefault": 0.08705567299247315,
+        "cumulativePrepay": 0.3722830014114259,
+        "survival": 0.5406613255960936
+       },
+       "modelError": {
+        "cumulativeDefault": 0.043170153159580824,
+        "cumulativePrepay": -0.043843144865119255
+       },
+       "observed": {
+        "cumulativeDefault": 0.04388551983289232,
+        "cumulativePrepay": 0.41612614627654515,
+        "survival": 0.5399883338905626
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.033483640471699994,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 4451194117,
+        "baselineMinor": 3528402059,
+        "baselineRelativeError": -0.20731337114139162,
+        "modelMinor": 3706973180,
+        "modelRelativeError": -0.16719579453020741
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 13700886740,
+        "baselineMinor": 10365282314,
+        "baselineRelativeError": -0.24345901760224317,
+        "modelMinor": 8888556233,
+        "modelRelativeError": -0.3512422661629856
+       },
+       "recovery": {
+        "actualMinor": 898854205,
+        "baselineMinor": 810227074,
+        "baselineRelativeError": -0.0986001183584606,
+        "modelMinor": 1384201162,
+        "modelRelativeError": 0.539961825065946
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 1005144550,
+        "baselineMinor": 786706645,
+        "baselineRelativeError": -0.2173198919498693,
+        "modelMinor": 839336967,
+        "modelRelativeError": -0.16495894346738488
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 7173432175,
+        "baselineMinor": 7525627442,
+        "baselineRelativeError": 0.04909717669422308,
+        "modelMinor": 5630018685,
+        "modelRelativeError": -0.21515690848502378
+       },
+       "24": {
+        "actualMinor": 14278907421,
+        "baselineMinor": 12452325153,
+        "baselineRelativeError": -0.12792171096463895,
+        "modelMinor": 10731484741,
+        "modelRelativeError": -0.24843796345249797
+       },
+       "36": {
+        "actualMinor": 20056079612,
+        "baselineMinor": 15490618131,
+        "baselineRelativeError": -0.22763479051351504,
+        "modelMinor": 14819067572,
+        "modelRelativeError": -0.26111843098521503
+       }
+      },
+      "loanMonthsObserved": 28944
+     },
+     "censoredBeforeHorizon": 76,
+     "defaults": 45,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.021373222404846168,
+       "difference": 0.0003803404107919836,
+       "model": 0.02175356281563815,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.1506137417705244,
+       "difference": -0.0058003255690854405,
+       "model": 0.14481341620143895,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 1080,
+     "prepays": 427,
+     "survivedHorizon": 532
+    }
+   },
+   "byVintage": {
+    "2027": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.005426894577990584,
+        "cumulativePrepay": 0.056242580449538365
+       },
+       "model": {
+        "cumulativeDefault": 0.014828216813384722,
+        "cumulativePrepay": 0.13658205622331668,
+        "survival": 0.848589726963286
+       },
+       "modelError": {
+        "cumulativeDefault": -0.00929480125860586,
+        "cumulativePrepay": 0.03451914241085505
+       },
+       "observed": {
+        "cumulativeDefault": 0.024123018071990583,
+        "cumulativePrepay": 0.10206291381246163,
+        "survival": 0.873814068115548
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.009028280812185208,
+        "cumulativePrepay": -0.009867135758584111
+       },
+       "model": {
+        "cumulativeDefault": 0.03572075340565139,
+        "cumulativePrepay": 0.30857988631684447,
+        "survival": 0.6556993602774889
+       },
+       "modelError": {
+        "cumulativeDefault": -0.007390530291533817,
+        "cumulativePrepay": 0.01012209061826036
+       },
+       "observed": {
+        "cumulativeDefault": 0.043111283697185206,
+        "cumulativePrepay": 0.2984577956985841,
+        "survival": 0.6584309206042307
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.009997693325216092,
+        "cumulativePrepay": -0.13624664599939584
+       },
+       "model": {
+        "cumulativeDefault": 0.061967637401629166,
+        "cumulativePrepay": 0.5002690827714694,
+        "survival": 0.4377632798269278
+       },
+       "modelError": {
+        "cumulativeDefault": 0.005223564345413066,
+        "cumulativePrepay": -0.031792703750926354
+       },
+       "observed": {
+        "cumulativeDefault": 0.0567440730562161,
+        "cumulativePrepay": 0.5320617865223958,
+        "survival": 0.41119414042138813
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.07423475599060791,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3344232361,
+        "baselineMinor": 2670299350,
+        "baselineRelativeError": -0.20152098845143612,
+        "modelMinor": 2661099071,
+        "modelRelativeError": -0.2042720768947191
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 11633335537,
+        "baselineMinor": 6973964464,
+        "baselineRelativeError": -0.40051892754066964,
+        "modelMinor": 8097277981,
+        "modelRelativeError": -0.3039590446569271
+       },
+       "recovery": {
+        "actualMinor": 813127075,
+        "baselineMinor": 545136703,
+        "baselineRelativeError": -0.32957993927332946,
+        "modelMinor": 648867512,
+        "modelRelativeError": -0.20200970801519552
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 577240380,
+        "baselineMinor": 458809889,
+        "baselineRelativeError": -0.2051666777019307,
+        "modelMinor": 456035428,
+        "modelRelativeError": -0.20997309994148364
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 4442327641,
+        "baselineMinor": 5323649460,
+        "baselineRelativeError": 0.19839189952265837,
+        "modelMinor": 4792744429,
+        "modelRelativeError": 0.07888134696906747
+       },
+       "24": {
+        "actualMinor": 10410735673,
+        "baselineMinor": 8763654005,
+        "baselineRelativeError": -0.15820992096376704,
+        "modelMinor": 8992668562,
+        "modelRelativeError": -0.1362119984159932
+       },
+       "36": {
+        "actualMinor": 16367935353,
+        "baselineMinor": 10648210417,
+        "baselineRelativeError": -0.34944694078057065,
+        "modelMinor": 11863280104,
+        "modelRelativeError": -0.27521218478996273
+       }
+      },
+      "loanMonthsObserved": 18921
+     },
+     "censoredBeforeHorizon": 54,
+     "defaults": 39,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.030718562329319212,
+       "difference": -0.0003195429286341929,
+       "model": 0.03039901940068502,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.1485335706822661,
+       "difference": -0.004612104534416989,
+       "model": 0.14392146614784912,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 720,
+     "prepays": 360,
+     "survivedHorizon": 267
+    },
+    "2028": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.002386956790815662,
+        "cumulativePrepay": 0.038406753281319705
+       },
+       "model": {
+        "cumulativeDefault": 0.018770628686772223,
+        "cumulativePrepay": 0.09476879150072778,
+        "survival": 0.886460579812486
+       },
+       "modelError": {
+        "cumulativeDefault": -0.0023124515980434378,
+        "cumulativePrepay": -0.025129949479952507
+       },
+       "observed": {
+        "cumulativeDefault": 0.02108308028481566,
+        "cumulativePrepay": 0.11989874098068029,
+        "survival": 0.8590181787345039
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.005826982569506138,
+        "cumulativePrepay": 0.00633077791048231
+       },
+       "model": {
+        "cumulativeDefault": 0.04819438504711111,
+        "cumulativePrepay": 0.21938823161643056,
+        "survival": 0.7324173833364513
+       },
+       "modelError": {
+        "cumulativeDefault": 0.008284399592604977,
+        "cumulativePrepay": -0.06287165041308712
+       },
+       "observed": {
+        "cumulativeDefault": 0.039909985454506136,
+        "cumulativePrepay": 0.2822598820295177,
+        "survival": 0.6778301325159762
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.018312487992566344,
+        "cumulativePrepay": 0.06193873741185174
+       },
+       "model": {
+        "cumulativeDefault": 0.09048387367296805,
+        "cumulativePrepay": 0.3687102834499611,
+        "survival": 0.5408058428770375
+       },
+       "modelError": {
+        "cumulativeDefault": 0.025425005949401697,
+        "cumulativePrepay": 0.034833880338812906
+       },
+       "observed": {
+        "cumulativeDefault": 0.06505886772356635,
+        "cumulativePrepay": 0.3338764031111482,
+        "survival": 0.6010647291652855
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.034565364886691485,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 2989189364,
+        "baselineMinor": 2364104817,
+        "baselineRelativeError": -0.20911507130600107,
+        "modelMinor": 2491097433,
+        "modelRelativeError": -0.16663110641256784
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 7335347707,
+        "baselineMinor": 6993586211,
+        "baselineRelativeError": -0.046591042395149544,
+        "modelMinor": 6011241432,
+        "modelRelativeError": -0.18051036268347953
+       },
+       "recovery": {
+        "actualMinor": 964083011,
+        "baselineMinor": 546670430,
+        "baselineRelativeError": -0.4329633197944611,
+        "modelMinor": 956381330,
+        "modelRelativeError": -0.007988607736185904
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 682954017,
+        "baselineMinor": 532663819,
+        "baselineRelativeError": -0.22005902924500992,
+        "modelMinor": 564503201,
+        "modelRelativeError": -0.17343893300506058
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 4723496883,
+        "baselineMinor": 5031657122,
+        "baselineRelativeError": 0.0652398523028728,
+        "modelMinor": 3713230100,
+        "modelRelativeError": -0.21388111562769926
+       },
+       "24": {
+        "actualMinor": 9599938060,
+        "baselineMinor": 8331752393,
+        "baselineRelativeError": -0.13210352598879163,
+        "modelMinor": 7117290725,
+        "modelRelativeError": -0.2586107659740463
+       },
+       "36": {
+        "actualMinor": 11971574099,
+        "baselineMinor": 10437025275,
+        "baselineRelativeError": -0.12818271108794146,
+        "modelMinor": 10023223448,
+        "modelRelativeError": -0.16274807597463295
+       }
+      },
+      "loanMonthsObserved": 19637
+     },
+     "censoredBeforeHorizon": 42,
+     "defaults": 45,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.032003061536553475,
+       "difference": -0.0001194119149505457,
+       "model": 0.03188364962160293,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.14363067428365778,
+       "difference": -0.0029812654509678294,
+       "model": 0.14064940883268995,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 720,
+     "prepays": 232,
+     "survivedHorizon": 401
+    },
+    "2029": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.0025715201625834093,
+        "cumulativePrepay": 0.06890242386278357
+       },
+       "model": {
+        "cumulativeDefault": 0.0238920099519875,
+        "cumulativePrepay": 0.05747739323717361,
+        "survival": 0.9186305968108431
+       },
+       "modelError": {
+        "cumulativeDefault": 0.002624366295404093,
+        "cumulativePrepay": -0.031925677162042816
+       },
+       "observed": {
+        "cumulativeDefault": 0.02126764365658341,
+        "cumulativePrepay": 0.08940307039921642,
+        "survival": 0.8893292859442005
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.023707815487170172,
+        "cumulativePrepay": 0.15994348739307654
+       },
+       "model": {
+        "cumulativeDefault": 0.063778762309525,
+        "cumulativePrepay": 0.136346125324475,
+        "survival": 0.7998751123660249
+       },
+       "modelError": {
+        "cumulativeDefault": 0.005987943937354835,
+        "cumulativePrepay": 0.007698952777551532
+       },
+       "observed": {
+        "cumulativeDefault": 0.05779081837217017,
+        "cumulativePrepay": 0.12864717254692346,
+        "survival": 0.8135620090809065
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.03635108736944064,
+        "cumulativePrepay": 0.23586219104865871
+       },
+       "model": {
+        "cumulativeDefault": 0.12596874220943888,
+        "cumulativePrepay": 0.23714134522480418,
+        "survival": 0.636889912565775
+       },
+       "modelError": {
+        "cumulativeDefault": 0.04287127510899823,
+        "cumulativePrepay": 0.07718839575046296
+       },
+       "observed": {
+        "cumulativeDefault": 0.08309746710044065,
+        "cumulativePrepay": 0.15995294947434122,
+        "survival": 0.7569495834252183
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.23773731362256878,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 2855172406,
+        "baselineMinor": 2224952165,
+        "baselineRelativeError": -0.22072931206382637,
+        "modelMinor": 2469020174,
+        "modelRelativeError": -0.13524655505514158
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 3528622727,
+        "baselineMinor": 7378982711,
+        "baselineRelativeError": 1.0911792735840415,
+        "modelMinor": 4194538215,
+        "modelRelativeError": 0.18871824491312358
+       },
+       "recovery": {
+        "actualMinor": 1124635759,
+        "baselineMinor": 576795825,
+        "baselineRelativeError": -0.4871265470761187,
+        "modelMinor": 1458316971,
+        "modelRelativeError": 0.2967015847839496
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 827180560,
+        "baselineMinor": 632324714,
+        "baselineRelativeError": -0.2355662782984165,
+        "modelMinor": 709494398,
+        "modelRelativeError": -0.1422738488921935
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 3693360093,
+        "baselineMinor": 4836706743,
+        "baselineRelativeError": 0.30956814965510054,
+        "modelMinor": 2853380870,
+        "modelRelativeError": -0.227429549745774
+       },
+       "24": {
+        "actualMinor": 6228686976,
+        "baselineMinor": 8284529337,
+        "baselineRelativeError": 0.3300603110930839,
+        "modelMinor": 5784631385,
+        "modelRelativeError": -0.0712920062785316
+       },
+       "36": {
+        "actualMinor": 8335611452,
+        "baselineMinor": 10813055504,
+        "baselineRelativeError": 0.29721203612550534,
+        "modelMinor": 8831369630,
+        "modelRelativeError": 0.05947472250293655
+       }
+      },
+      "loanMonthsObserved": 21303
+     },
+     "censoredBeforeHorizon": 55,
+     "defaults": 57,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.039752470371005634,
+       "difference": -0.0006945674817056269,
+       "model": 0.03905790288930001,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.11065582329337946,
+       "difference": -0.0192508670250046,
+       "model": 0.09140495626837486,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 720,
+     "prepays": 111,
+     "survivedHorizon": 497
+    }
+   },
+   "cashFlows": {
+    "absErrorDifference": 0.032185797480800055,
+    "absErrorDifferenceInterval": {
+     "lower": 0.025804575042585376,
+     "replications": 1000,
+     "upper": 0.038694494695490834
+    },
+    "componentsAtHorizon": {
+     "interest": {
+      "actualMinor": 9188594131,
+      "baselineMinor": 7259356332,
+      "baselineRelativeError": -0.20996006260535963,
+      "modelMinor": 7621216678,
+      "modelRelativeError": -0.1705785923999041
+     },
+     "prepaidPrincipal": {
+      "actualMinor": 22497305971,
+      "baselineMinor": 21346533386,
+      "baselineRelativeError": -0.05115157283647187,
+      "modelMinor": 18303057628,
+      "modelRelativeError": -0.18643335999459523
+     },
+     "recovery": {
+      "actualMinor": 2901845845,
+      "baselineMinor": 1668602958,
+      "baselineRelativeError": -0.4249856652878127,
+      "modelMinor": 3063565813,
+      "modelRelativeError": 0.05573003413625509
+     },
+     "scheduledPrincipal": {
+      "actualMinor": 2087374957,
+      "baselineMinor": 1623798422,
+      "baselineRelativeError": -0.22208589474804166,
+      "modelMinor": 1730033027,
+      "modelRelativeError": -0.1711920174196092
+     }
+    },
+    "cumulativeByHorizon": {
+     "12": {
+      "actualMinor": 12859184617,
+      "baselineMinor": 15192013325,
+      "baselineRelativeError": 0.18141342374974317,
+      "modelMinor": 11359355399,
+      "modelRelativeError": -0.1166348615927955
+     },
+     "24": {
+      "actualMinor": 26239360709,
+      "baselineMinor": 25379935735,
+      "baselineRelativeError": -0.03275327411864957,
+      "modelMinor": 21894590672,
+      "modelRelativeError": -0.1655821605253424
+     },
+     "36": {
+      "actualMinor": 36675120904,
+      "baselineMinor": 31898291196,
+      "baselineRelativeError": -0.13024714275663127,
+      "modelMinor": 30717873182,
+      "modelRelativeError": -0.16243294023743132
+     }
+    },
+    "loanMonthsObserved": 59861
+   },
+   "censoredBeforeHorizon": 151,
+   "censoringSurvival": {
+    "12": 0.9682404168872181,
+    "24": 0.9445039219093242,
+    "36": 0.9132792875551922
+   },
+   "defaults": 141,
+   "eventsByHorizon": {
+    "12": {
+     "atRisk": 1859,
+     "censoredBefore": 65,
+     "defaults": 47,
+     "prepays": 220
+    },
+    "24": {
+     "atRisk": 1479,
+     "censoredBefore": 107,
+     "defaults": 98,
+     "prepays": 493
+    },
+    "36": {
+     "atRisk": 1184,
+     "censoredBefore": 151,
+     "defaults": 141,
+     "prepays": 703
+    }
+   },
+   "excluded": {},
+   "integratedBrier": {
+    "default": {
+     "baseline": 0.034152890262499194,
+     "difference": -0.000373657635354116,
+     "differenceInterval": {
+      "lower": -0.0009036504755386252,
+      "replications": 1000,
+      "upper": 0.00015975799184399393
+     },
+     "model": 0.03377923262714508,
+     "monthCount": 36,
+     "months": [
+      1,
+      36
+     ]
+    },
+    "prepaid": {
+     "baseline": 0.13424349866010987,
+     "difference": -0.009013470058316458,
+     "differenceInterval": {
+      "lower": -0.011117380031004587,
+      "replications": 1000,
+      "upper": -0.0069278969015501325
+     },
+     "model": 0.12523002860179341,
+     "monthCount": 36,
+     "months": [
+      1,
+      36
+     ]
+    }
+   },
+   "loans": 2160,
+   "prepays": 703,
+   "survivedHorizon": 1165
+  },
+  "laterVintages": {
+   "ajIdentityViolations": 0,
+   "byHorizon": {
+    "12": {
+     "baseline": {
+      "cumulativeDefault": 0.018696123494,
+      "cumulativePrepay": 0.158305494262,
+      "survival": 0.822998382244
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.0003634447753204442,
+      "cumulativePrepay": 0.09827885177165877
+     },
+     "model": {
+      "cumulativeDefault": 0.020268871164669446,
+      "cumulativePrepay": 0.07936016068706944,
+      "survival": 0.9003709681482583
+     },
+     "modelError": {
+      "cumulativeDefault": 0.0012093028953490022,
+      "cumulativePrepay": 0.019333518196728204
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": -0.003920539014832999,
+       "replications": 1000,
+       "upper": 0.0062901672134514815
+      },
+      "cumulativePrepay": {
+       "lower": 0.011074282600854574,
+       "replications": 1000,
+       "upper": 0.027924078494210323
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.019059568269320443,
+      "cumulativePrepay": 0.06002664249034124,
+      "survival": 0.9209137892403385
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.014114586616449942,
+       "replications": 1000,
+       "upper": 0.02430502517829913
+      },
+      "cumulativePrepay": {
+       "lower": 0.051387715786240094,
+       "replications": 1000,
+       "upper": 0.06843064232624725
+      }
+     }
+    },
+    "24": {
+     "baseline": {
+      "cumulativeDefault": 0.034083002885,
+      "cumulativePrepay": 0.28859065994,
+      "survival": 0.677326337176
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.007100196887318902,
+      "cumulativePrepay": 0.1438076549288556
+     },
+     "model": {
+      "cumulativeDefault": 0.05186658758980104,
+      "cumulativePrepay": 0.18624052252759027,
+      "survival": 0.7618928898826091
+     },
+     "modelError": {
+      "cumulativeDefault": 0.01068338781748214,
+      "cumulativePrepay": 0.041457517516445885
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": 0.003137895687549315,
+       "replications": 1000,
+       "upper": 0.01809514360791278
+      },
+      "cumulativePrepay": {
+       "lower": 0.028761022594206053,
+       "replications": 1000,
+       "upper": 0.05394687040614318
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.0411831997723189,
+      "cumulativePrepay": 0.14478300501114438,
+      "survival": 0.814033795216537
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.034003307935351154,
+       "replications": 1000,
+       "upper": 0.04886045476298528
+      },
+      "cumulativePrepay": {
+       "lower": 0.1321162114052441,
+       "replications": 1000,
+       "upper": 0.15815738201784085
+      }
+     }
+    },
+    "36": {
+     "baseline": {
+      "cumulativeDefault": 0.04674637973100001,
+      "cumulativePrepay": 0.39581514052299993,
+      "survival": 0.557438479747
+     },
+     "baselineError": {
+      "cumulativeDefault": -0.01898144640958508,
+      "cumulativePrepay": 0.16502255236798158
+     },
+     "model": {
+      "cumulativeDefault": 0.0975910228999632,
+      "cumulativePrepay": 0.31843700561333543,
+      "survival": 0.583971971486692
+     },
+     "modelError": {
+      "cumulativeDefault": 0.03186319675937811,
+      "cumulativePrepay": 0.08764441745831708
+     },
+     "modelErrorInterval": {
+      "cumulativeDefault": {
+       "lower": 0.02240639639566615,
+       "replications": 1000,
+       "upper": 0.042087935181138264
+      },
+      "cumulativePrepay": {
+       "lower": 0.07153016523560123,
+       "replications": 1000,
+       "upper": 0.10358461983426492
+      }
+     },
+     "observed": {
+      "cumulativeDefault": 0.06572782614058509,
+      "cumulativePrepay": 0.23079258815501835,
+      "survival": 0.7034795857043968
+     },
+     "observedInterval": {
+      "cumulativeDefault": {
+       "lower": 0.05567042179280662,
+       "replications": 1000,
+       "upper": 0.0752318676584822
+      },
+      "cumulativePrepay": {
+       "lower": 0.21344634241697794,
+       "replications": 1000,
+       "upper": 0.24792016267777678
+      }
+     }
+    }
+   },
+   "byServicer": {
+    "S1": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.0010003515257277253,
+        "cumulativePrepay": 0.10608841504006701
+       },
+       "model": {
+        "cumulativeDefault": 0.020214260693025,
+        "cumulativePrepay": 0.07856959627983888,
+        "survival": 0.9012161430271277
+       },
+       "modelError": {
+        "cumulativeDefault": 0.0005177856732972753,
+        "cumulativePrepay": 0.026352517057905894
+       },
+       "observed": {
+        "cumulativeDefault": 0.019696475019727724,
+        "cumulativePrepay": 0.052217079221932985,
+        "survival": 0.9280864457583392
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.011704064130735832,
+        "cumulativePrepay": 0.16222976213210286
+       },
+       "model": {
+        "cumulativeDefault": 0.051540283252497224,
+        "cumulativePrepay": 0.18467975512795695,
+        "survival": 0.7637799616195292
+       },
+       "modelError": {
+        "cumulativeDefault": 0.005753216236761394,
+        "cumulativePrepay": 0.058318857320059814
+       },
+       "observed": {
+        "cumulativeDefault": 0.04578706701573583,
+        "cumulativePrepay": 0.12636089780789714,
+        "survival": 0.8278520351763672
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.02823631975332499,
+        "cumulativePrepay": 0.2051989568978138
+       },
+       "model": {
+        "cumulativeDefault": 0.09663614278604724,
+        "cumulativePrepay": 0.3163947254171889,
+        "survival": 0.586969131796775
+       },
+       "modelError": {
+        "cumulativeDefault": 0.02165344330172224,
+        "cumulativePrepay": 0.12577854179200276
+       },
+       "observed": {
+        "cumulativeDefault": 0.074982699484325,
+        "cumulativePrepay": 0.19061618362518612,
+        "survival": 0.734401116890489
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.15644112530881457,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3510436076,
+        "baselineMinor": 2789382675,
+        "baselineRelativeError": -0.2054028005038084,
+        "modelMinor": 3021504356,
+        "modelRelativeError": -0.13927948249583794
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 3676337617,
+        "baselineMinor": 7418915901,
+        "baselineRelativeError": 1.018018113106286,
+        "modelMinor": 5236956173,
+        "modelRelativeError": 0.4245036007529447
+       },
+       "recovery": {
+        "actualMinor": 890506787,
+        "baselineMinor": 579917367,
+        "baselineRelativeError": -0.34877827382577825,
+        "modelMinor": 1113483176,
+        "modelRelativeError": 0.25039268903404777
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 651784389,
+        "baselineMinor": 504983261,
+        "baselineRelativeError": -0.22522958585312175,
+        "modelMinor": 555670689,
+        "modelRelativeError": -0.14746241490604342
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 3079682923,
+        "baselineMinor": 5335566490,
+        "baselineRelativeError": 0.7325051388090579,
+        "modelMinor": 3646299677,
+        "modelRelativeError": 0.18398541933272913
+       },
+       "24": {
+        "actualMinor": 6481267036,
+        "baselineMinor": 9214152335,
+        "baselineRelativeError": 0.42165911137749335,
+        "modelMinor": 7351043884,
+        "modelRelativeError": 0.13419858234028179
+       },
+       "36": {
+        "actualMinor": 8729064869,
+        "baselineMinor": 11293199150,
+        "baselineRelativeError": 0.2937467322652337,
+        "modelMinor": 9927614419,
+        "modelRelativeError": 0.1373056069564191
+       }
+      },
+      "loanMonthsObserved": 20303
+     },
+     "censoredBeforeHorizon": 287,
+     "defaults": 46,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.0345194217802877,
+       "difference": 0.00042787185845601095,
+       "model": 0.03494729363874371,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.10129548603766898,
+       "difference": -0.02368706888647168,
+       "model": 0.0776084171511973,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 720,
+     "prepays": 121,
+     "survivedHorizon": 266
+    },
+    "S2": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": 0.00037547665243431796,
+        "cumulativePrepay": 0.10201360832585044
+       },
+       "model": {
+        "cumulativeDefault": 0.020206640941295834,
+        "cumulativePrepay": 0.07970150747374166,
+        "survival": 0.9000918515849583
+       },
+       "modelError": {
+        "cumulativeDefault": 0.0018859940997301532,
+        "cumulativePrepay": 0.0234096215375921
+       },
+       "observed": {
+        "cumulativeDefault": 0.01832064684156568,
+        "cumulativePrepay": 0.05629188593614956,
+        "survival": 0.9253874672222852
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.00023963995473377797,
+        "cumulativePrepay": 0.15349657756709836
+       },
+       "model": {
+        "cumulativeDefault": 0.05217600316523611,
+        "cumulativePrepay": 0.1866971745941486,
+        "survival": 0.761126822240618
+       },
+       "modelError": {
+        "cumulativeDefault": 0.017853360325502332,
+        "cumulativePrepay": 0.05160309222124698
+       },
+       "observed": {
+        "cumulativeDefault": 0.034322642839733776,
+        "cumulativePrepay": 0.13509408237290163,
+        "survival": 0.8305832747873649
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.011290670648253558,
+        "cumulativePrepay": 0.1797265767756786
+       },
+       "model": {
+        "cumulativeDefault": 0.09911852320593195,
+        "cumulativePrepay": 0.3185388600098903,
+        "survival": 0.5823426167841583
+       },
+       "modelError": {
+        "cumulativeDefault": 0.041081472826678386,
+        "cumulativePrepay": 0.10245029626256896
+       },
+       "observed": {
+        "cumulativeDefault": 0.058037050379253566,
+        "cumulativePrepay": 0.21608856374732133,
+        "survival": 0.7258743858734255
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.1416387561255139,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3462350166,
+        "baselineMinor": 2750977953,
+        "baselineRelativeError": -0.20545934954402298,
+        "modelMinor": 2973765698,
+        "modelRelativeError": -0.14111353403761992
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 4212152648,
+        "baselineMinor": 7286900220,
+        "baselineRelativeError": 0.7299705943610427,
+        "modelMinor": 5182124857,
+        "modelRelativeError": 0.23027945330057278
+       },
+       "recovery": {
+        "actualMinor": 719366541,
+        "baselineMinor": 569598017,
+        "baselineRelativeError": -0.20819500972592497,
+        "modelMinor": 1124096707,
+        "modelRelativeError": 0.5626202261747951
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 636835757,
+        "baselineMinor": 493642583,
+        "baselineRelativeError": -0.22485102701291945,
+        "modelMinor": 542033907,
+        "modelRelativeError": -0.14886389301786646
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 3109635316,
+        "baselineMinor": 5245997311,
+        "baselineRelativeError": 0.687013677780086,
+        "modelMinor": 3614232708,
+        "modelRelativeError": 0.16226899321720978
+       },
+       "24": {
+        "actualMinor": 6502551159,
+        "baselineMinor": 9066172919,
+        "baselineRelativeError": 0.39424861063211514,
+        "modelMinor": 7285221168,
+        "modelRelativeError": 0.1203635296151001
+       },
+       "36": {
+        "actualMinor": 9030705112,
+        "baselineMinor": 11101118907,
+        "baselineRelativeError": 0.22926380269563162,
+        "modelMinor": 9822021068,
+        "modelRelativeError": 0.0876250465701177
+       }
+      },
+      "loanMonthsObserved": 20397
+     },
+     "censoredBeforeHorizon": 274,
+     "defaults": 36,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.026438072337559574,
+       "difference": 0.00052966294721438,
+       "model": 0.026967735284773954,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.10427430993964845,
+       "difference": -0.02256233573952454,
+       "model": 0.08171197420012391,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 720,
+     "prepays": 137,
+     "survivedHorizon": 273
+    },
+    "S3": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": 0.0073124792385775,
+        "cumulativePrepay": 0.09157813582710818
+       },
+       "model": {
+        "cumulativeDefault": 0.02010509075890278,
+        "cumulativePrepay": 0.07976059729373056,
+        "survival": 0.9001343119473793
+       },
+       "modelError": {
+        "cumulativeDefault": 0.00872144650348028,
+        "cumulativePrepay": 0.013033238858838739
+       },
+       "observed": {
+        "cumulativeDefault": 0.0113836442554225,
+        "cumulativePrepay": 0.06672735843489182,
+        "survival": 0.9218889973096857
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": 0.006636177166837023,
+        "cumulativePrepay": 0.1294604464251648
+       },
+       "model": {
+        "cumulativeDefault": 0.05117756621960278,
+        "cumulativePrepay": 0.18727249119669864,
+        "survival": 0.7615499425837263
+       },
+       "modelError": {
+        "cumulativeDefault": 0.023730740501439807,
+        "cumulativePrepay": 0.028142277681863448
+       },
+       "observed": {
+        "cumulativeDefault": 0.027446825718162975,
+        "cumulativePrepay": 0.1591302135148352,
+        "survival": 0.8134229607670022
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.0005816513825727676,
+        "cumulativePrepay": 0.11426293785536962
+       },
+       "model": {
+        "cumulativeDefault": 0.0957560758450375,
+        "cumulativePrepay": 0.32035458864514166,
+        "survival": 0.5838893355098417
+       },
+       "modelError": {
+        "cumulativeDefault": 0.04842804473146472,
+        "cumulativePrepay": 0.038802385977511344
+       },
+       "observed": {
+        "cumulativeDefault": 0.047328031113572776,
+        "cumulativePrepay": 0.2815522026676303,
+        "survival": 0.6711197662187972
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.0198156575167502,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3462756401,
+        "baselineMinor": 2752037210,
+        "baselineRelativeError": -0.2052466615308987,
+        "modelMinor": 2977124589,
+        "modelRelativeError": -0.14024428973974482
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 5753687087,
+        "baselineMinor": 7309746444,
+        "baselineRelativeError": 0.27044560009455376,
+        "modelMinor": 5194004748,
+        "modelRelativeError": -0.09727368390689127
+       },
+       "recovery": {
+        "actualMinor": 514525981,
+        "baselineMinor": 571383852,
+        "baselineRelativeError": 0.11050534491862715,
+        "modelMinor": 1099122452,
+        "modelRelativeError": 1.1361845515824398
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 639232268,
+        "baselineMinor": 496687637,
+        "baselineRelativeError": -0.22299348474066708,
+        "modelMinor": 545788739,
+        "modelRelativeError": -0.1461808698931325
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 3462105537,
+        "baselineMinor": 5286280021,
+        "baselineRelativeError": 0.5268974225380467,
+        "modelMinor": 3634478586,
+        "modelRelativeError": 0.04978850215795718
+       },
+       "24": {
+        "actualMinor": 7112147107,
+        "baselineMinor": 9082867960,
+        "baselineRelativeError": 0.27709225123596704,
+        "modelMinor": 7274375591,
+        "modelRelativeError": 0.02281005743544444
+       },
+       "36": {
+        "actualMinor": 10370201737,
+        "baselineMinor": 11129855139,
+        "baselineRelativeError": 0.07325348351610375,
+        "modelMinor": 9816040701,
+        "modelRelativeError": -0.05343782599935355
+       }
+      },
+      "loanMonthsObserved": 20031
+     },
+     "censoredBeforeHorizon": 248,
+     "defaults": 30,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.02169249783584912,
+       "difference": 0.0007735938402467918,
+       "model": 0.022466091676095912,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.11422377497889463,
+       "difference": -0.01828083836991902,
+       "model": 0.09594293660897561,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 720,
+     "prepays": 177,
+     "survivedHorizon": 265
+    },
+    "S4": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.008086558779644204,
+        "cumulativePrepay": 0.09343552255494703
+       },
+       "model": {
+        "cumulativeDefault": 0.020549492265454168,
+        "cumulativePrepay": 0.07940894170096667,
+        "survival": 0.9000415660335681
+       },
+       "modelError": {
+        "cumulativeDefault": -0.006233190008190035,
+        "cumulativePrepay": 0.0145389699939137
+       },
+       "observed": {
+        "cumulativeDefault": 0.026782682273644203,
+        "cumulativePrepay": 0.06486997170705297,
+        "survival": 0.9083473460193029
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.02286331292716088,
+        "cumulativePrepay": 0.1301692078651499
+       },
+       "model": {
+        "cumulativeDefault": 0.05257249772186806,
+        "cumulativePrepay": 0.18631266919155692,
+        "survival": 0.7611148330865626
+       },
+       "modelError": {
+        "cumulativeDefault": -0.004373818090292816,
+        "cumulativePrepay": 0.027891217116706835
+       },
+       "observed": {
+        "cumulativeDefault": 0.05694631581216088,
+        "cumulativePrepay": 0.1584214520748501,
+        "survival": 0.784632232112989
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.036042620368595145,
+        "cumulativePrepay": 0.16220855066609616
+       },
+       "model": {
+        "cumulativeDefault": 0.09885334976283612,
+        "cumulativePrepay": 0.3184598483811208,
+        "survival": 0.5826868018559931
+       },
+       "modelError": {
+        "cumulativeDefault": 0.016064349663240968,
+        "cumulativePrepay": 0.08485325852421702
+       },
+       "observed": {
+        "cumulativeDefault": 0.08278900009959515,
+        "cumulativePrepay": 0.23360658985690377,
+        "survival": 0.6836044100435011
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.0996582152159159,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 3426854880,
+        "baselineMinor": 2731706425,
+        "baselineRelativeError": -0.20285319318803485,
+        "modelMinor": 2951436541,
+        "modelRelativeError": -0.13873314034237716
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 4698800342,
+        "baselineMinor": 7224068503,
+        "baselineRelativeError": 0.5374282747083362,
+        "modelMinor": 5134580147,
+        "modelRelativeError": 0.09274277970587583
+       },
+       "recovery": {
+        "actualMinor": 1114089935,
+        "baselineMinor": 564686645,
+        "baselineRelativeError": -0.4931408791517356,
+        "modelMinor": 1086448822,
+        "modelRelativeError": -0.024810486237809876
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 626900045,
+        "baselineMinor": 488042737,
+        "baselineRelativeError": -0.22149832195338254,
+        "modelMinor": 535612724,
+        "modelRelativeError": -0.14561702735242266
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 3480769075,
+        "baselineMinor": 5259754467,
+        "baselineRelativeError": 0.5110897487504252,
+        "modelMinor": 3622520494,
+        "modelRelativeError": 0.04072416639704833
+       },
+       "24": {
+        "actualMinor": 7473317309,
+        "baselineMinor": 9045805132,
+        "baselineRelativeError": 0.2104136299828026,
+        "modelMinor": 7264132163,
+        "modelRelativeError": -0.027990935932571948
+       },
+       "36": {
+        "actualMinor": 9866645202,
+        "baselineMinor": 11008504270,
+        "baselineRelativeError": 0.1157292113603661,
+        "modelMinor": 9708078385,
+        "modelRelativeError": -0.016070996144450192
+       }
+      },
+      "loanMonthsObserved": 20032
+     },
+     "censoredBeforeHorizon": 266,
+     "defaults": 53,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.03962029082294299,
+       "difference": -0.0005064131899234006,
+       "model": 0.039113877633019586,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.10812206619367358,
+       "difference": -0.01906548042347833,
+       "model": 0.08905658577019525,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 720,
+     "prepays": 152,
+     "survivedHorizon": 249
+    }
+   },
+   "byVintage": {
+    "2030": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.0053543946995621115,
+        "cumulativePrepay": 0.11451638253164984
+       },
+       "model": {
+        "cumulativeDefault": 0.022973015943900003,
+        "cumulativePrepay": 0.05992891979334445,
+        "survival": 0.9170980642627681
+       },
+       "modelError": {
+        "cumulativeDefault": -0.001077502249662108,
+        "cumulativePrepay": 0.016139808062994296
+       },
+       "observed": {
+        "cumulativeDefault": 0.02405051819356211,
+        "cumulativePrepay": 0.043789111730350154,
+        "survival": 0.9321603700760881
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.011708726751733414,
+        "cumulativePrepay": 0.21206618639616076
+       },
+       "model": {
+        "cumulativeDefault": 0.060126446897764585,
+        "cumulativePrepay": 0.14262314766189238,
+        "survival": 0.7972504054403493
+       },
+       "modelError": {
+        "cumulativeDefault": 0.014334717261031173,
+        "cumulativePrepay": 0.06609867411805316
+       },
+       "observed": {
+        "cumulativeDefault": 0.04579172963673341,
+        "cumulativePrepay": 0.07652447354383922,
+        "survival": 0.8776837968194277
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.02377120077987952,
+        "cumulativePrepay": 0.26463815917601957
+       },
+       "model": {
+        "cumulativeDefault": 0.11627380434484653,
+        "cumulativePrepay": 0.24888529742847845,
+        "survival": 0.6348408982266757
+       },
+       "modelError": {
+        "cumulativeDefault": 0.045756223833967005,
+        "cumulativePrepay": 0.1177083160814981
+       },
+       "observed": {
+        "cumulativeDefault": 0.07051758051087953,
+        "cumulativePrepay": 0.13117698134698036,
+        "survival": 0.7983054381421403
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": -0.2433442449120328,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 6975880359,
+        "baselineMinor": 5411895880,
+        "baselineRelativeError": -0.2241988678865758,
+        "modelMinor": 6000217594,
+        "modelRelativeError": -0.13986231339837119
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 5600306154,
+        "baselineMinor": 15907316639,
+        "baselineRelativeError": 1.8404369692607345,
+        "modelMinor": 9600434978,
+        "modelRelativeError": 0.7142696691935174
+       },
+       "recovery": {
+        "actualMinor": 1808439064,
+        "baselineMinor": 1243433587,
+        "baselineRelativeError": -0.3124271578995266,
+        "modelMinor": 2924062468,
+        "modelRelativeError": 0.6168985321144335
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 1598814107,
+        "baselineMinor": 1214256711,
+        "baselineRelativeError": -0.24052664679171484,
+        "modelMinor": 1362709506,
+        "modelRelativeError": -0.14767482971677331
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 5780265338,
+        "baselineMinor": 10350862269,
+        "baselineRelativeError": 0.7907244155302824,
+        "modelMinor": 6289625033,
+        "modelRelativeError": 0.08812046942748841
+       },
+       "24": {
+        "actualMinor": 10613966376,
+        "baselineMinor": 18085796519,
+        "baselineRelativeError": 0.7039621078784545,
+        "modelMinor": 12993476054,
+        "modelRelativeError": 0.22418666064182
+       },
+       "36": {
+        "actualMinor": 15983439684,
+        "baselineMinor": 23776902734,
+        "baselineRelativeError": 0.4875961122311825,
+        "modelMinor": 19887424673,
+        "modelRelativeError": 0.2442518673191497
+       }
+      },
+      "loanMonthsObserved": 44968
+     },
+     "censoredBeforeHorizon": 110,
+     "defaults": 97,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.03460379615754027,
+       "difference": -0.00017779409320808903,
+       "model": 0.03442600206433218,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.08956789070786403,
+       "difference": -0.02861572632264732,
+       "model": 0.06095216438521671,
+       "monthCount": 36,
+       "months": [
+        1,
+        36
+       ]
+      }
+     },
+     "loans": 1440,
+     "prepays": 180,
+     "survivedHorizon": 1053
+    },
+    "2031": {
+     "ajIdentityViolations": 0,
+     "byHorizon": {
+      "12": {
+       "baseline": {
+        "cumulativeDefault": 0.018696123494,
+        "cumulativePrepay": 0.158305494262,
+        "survival": 0.822998382244
+       },
+       "baselineError": {
+        "cumulativeDefault": 0.004603733931519026,
+        "cumulativePrepay": 0.08211619321154216
+       },
+       "model": {
+        "cumulativeDefault": 0.01756472638543889,
+        "cumulativePrepay": 0.09879140158079446,
+        "survival": 0.8836438720337486
+       },
+       "modelError": {
+        "cumulativeDefault": 0.003472336822957915,
+        "cumulativePrepay": 0.022602100530336622
+       },
+       "observed": {
+        "cumulativeDefault": 0.014092389562480974,
+        "cumulativePrepay": 0.07618930105045783,
+        "survival": 0.9097183093870613
+       }
+      },
+      "24": {
+       "baseline": {
+        "cumulativeDefault": 0.034083002885,
+        "cumulativePrepay": 0.28859065994,
+        "survival": 0.677326337176
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.002520012808809119,
+        "cumulativePrepay": 0.07555972515068377
+       },
+       "model": {
+        "cumulativeDefault": 0.0436067282818375,
+        "cumulativePrepay": 0.2298578973932882,
+        "survival": 0.7265353743248688
+       },
+       "modelError": {
+        "cumulativeDefault": 0.007003712588028385,
+        "cumulativePrepay": 0.016826962603971984
+       },
+       "observed": {
+        "cumulativeDefault": 0.03660301569380912,
+        "cumulativePrepay": 0.21303093478931623,
+        "survival": 0.7503660495168746
+       }
+      },
+      "36": {
+       "baseline": {
+        "cumulativeDefault": 0.04674637973100001,
+        "cumulativePrepay": 0.39581514052299993,
+        "survival": 0.557438479747
+       },
+       "baselineError": {
+        "cumulativeDefault": -0.013821946158130198,
+        "cumulativePrepay": 0.037393646919997525
+       },
+       "model": {
+        "cumulativeDefault": 0.07890824145507987,
+        "cumulativePrepay": 0.3879887137981924,
+        "survival": 0.5331030447467083
+       },
+       "modelError": {
+        "cumulativeDefault": 0.01833991556594966,
+        "cumulativePrepay": 0.02956722019518998
+       },
+       "observed": {
+        "cumulativeDefault": 0.060568325889130206,
+        "cumulativePrepay": 0.3584214936030024,
+        "survival": 0.5810101805078677
+       }
+      }
+     },
+     "cashFlows": {
+      "absErrorDifference": 0.06221023059590106,
+      "componentsAtHorizon": {
+       "interest": {
+        "actualMinor": 6886517164,
+        "baselineMinor": 5612208383,
+        "baselineRelativeError": -0.18504401436209067,
+        "modelMinor": 5923613590,
+        "modelRelativeError": -0.13982446439452453
+       },
+       "prepaidPrincipal": {
+        "actualMinor": 12740671540,
+        "baselineMinor": 13332314429,
+        "baselineRelativeError": 0.04643733944027255,
+        "modelMinor": 11147230947,
+        "modelRelativeError": -0.12506723746839485
+       },
+       "recovery": {
+        "actualMinor": 1430050180,
+        "baselineMinor": 1042152294,
+        "baselineRelativeError": -0.2712477446071158,
+        "modelMinor": 1499088689,
+        "modelRelativeError": 0.048276983539137064
+       },
+       "scheduledPrincipal": {
+        "actualMinor": 955938352,
+        "baselineMinor": 769099507,
+        "baselineRelativeError": -0.19545072609452122,
+        "modelMinor": 816396553,
+        "modelRelativeError": -0.14597363805736294
+       }
+      },
+      "cumulativeByHorizon": {
+       "12": {
+        "actualMinor": 7351927513,
+        "baselineMinor": 10776736020,
+        "baselineRelativeError": 0.46583817657942134,
+        "modelMinor": 8227906432,
+        "modelRelativeError": 0.1191495587315103
+       },
+       "24": {
+        "actualMinor": 16955316235,
+        "baselineMinor": 18323201827,
+        "baselineRelativeError": 0.08067591149826761,
+        "modelMinor": 16181296752,
+        "modelRelativeError": -0.0456505483160633
+       },
+       "36": {
+        "actualMinor": 22013177236,
+        "baselineMinor": 20755774732,
+        "baselineRelativeError": -0.057120446109145205,
+        "modelMinor": 19386329900,
+        "modelRelativeError": -0.11933067670504627
+       }
+      },
+      "loanMonthsObserved": 35795
+     },
+     "censoredBeforeHorizon": 965,
+     "defaults": 68,
+     "integratedBrier": {
+      "default": {
+       "baseline": 0.02416695930900849,
+       "difference": 0.00027926611395212575,
+       "model": 0.024446225422960616,
+       "monthCount": 33,
+       "months": [
+        1,
+        33
+       ]
+      },
+      "prepaid": {
+       "baseline": 0.11622982303379215,
+       "difference": -0.00761239788977193,
+       "model": 0.10861742514402022,
+       "monthCount": 33,
+       "months": [
+        1,
+        33
+       ]
+      }
+     },
+     "loans": 1440,
+     "prepays": 407,
+     "survivedHorizon": 0
+    }
+   },
+   "cashFlows": {
+    "absErrorDifference": -0.1384050296917855,
+    "absErrorDifferenceInterval": {
+     "lower": -0.14546059282932947,
+     "replications": 1000,
+     "upper": -0.12124254401596962
+    },
+    "componentsAtHorizon": {
+     "interest": {
+      "actualMinor": 13862397523,
+      "baselineMinor": 11024104263,
+      "baselineRelativeError": -0.20474764594586212,
+      "modelMinor": 11923831184,
+      "modelRelativeError": -0.13984351089222477
+     },
+     "prepaidPrincipal": {
+      "actualMinor": 18340977694,
+      "baselineMinor": 29239631068,
+      "baselineRelativeError": 0.5942242314358926,
+      "modelMinor": 20747665925,
+      "modelRelativeError": 0.13121918968296412
+     },
+     "recovery": {
+      "actualMinor": 3238489244,
+      "baselineMinor": 2285585881,
+      "baselineRelativeError": -0.29424317674219824,
+      "modelMinor": 4423151157,
+      "modelRelativeError": 0.365806962365196
+     },
+     "scheduledPrincipal": {
+      "actualMinor": 2554752459,
+      "baselineMinor": 1983356218,
+      "baselineRelativeError": -0.22366011978462294,
+      "modelMinor": 2179106059,
+      "modelRelativeError": -0.14703827710456077
+     }
+    },
+    "cumulativeByHorizon": {
+     "12": {
+      "actualMinor": 13132192851,
+      "baselineMinor": 21127598289,
+      "baselineRelativeError": 0.6088400870073394,
+      "modelMinor": 14517531465,
+      "modelRelativeError": 0.10549179636015688
+     },
+     "24": {
+      "actualMinor": 27569282611,
+      "baselineMinor": 36408998346,
+      "baselineRelativeError": 0.3206364075455848,
+      "modelMinor": 29174772806,
+      "modelRelativeError": 0.058234746897600366
+     },
+     "36": {
+      "actualMinor": 37996616920,
+      "baselineMinor": 44532677466,
+      "baselineRelativeError": 0.1720169077094772,
+      "modelMinor": 39273754573,
+      "modelRelativeError": 0.033611878017691686
+     }
+    },
+    "loanMonthsObserved": 80763
+   },
+   "censoredBeforeHorizon": 1075,
+   "censoringSurvival": {
+    "12": 0.9731427263075458,
+    "24": 0.9435180210807456,
+    "36": 0.5197378963511761
+   },
+   "defaults": 165,
+   "eventsByHorizon": {
+    "12": {
+     "atRisk": 2604,
+     "censoredBefore": 75,
+     "defaults": 54,
+     "prepays": 170
+    },
+    "24": {
+     "atRisk": 2234,
+     "censoredBefore": 150,
+     "defaults": 115,
+     "prepays": 403
+    },
+    "36": {
+     "atRisk": 1060,
+     "censoredBefore": 1075,
+     "defaults": 165,
+     "prepays": 587
+    }
+   },
+   "excluded": {},
+   "integratedBrier": {
+    "default": {
+     "baseline": 0.030584057010052672,
+     "difference": 0.000304257248687604,
+     "differenceInterval": {
+      "lower": -0.00014788829531787412,
+      "replications": 1000,
+      "upper": 0.0007433378356302508
+     },
+     "model": 0.030888314258740276,
+     "monthCount": 36,
+     "months": [
+      1,
+      36
+     ]
+    },
+    "prepaid": {
+     "baseline": 0.10699415841550369,
+     "difference": -0.02088484253286138,
+     "differenceInterval": {
+      "lower": -0.022512964378433805,
+      "replications": 1000,
+      "upper": -0.019200123214565712
+     },
+     "model": 0.08610931588264231,
+     "monthCount": 36,
+     "months": [
+      1,
+      36
+     ]
+    }
+   },
+   "loans": 2880,
+   "prepays": 587,
+   "survivedHorizon": 1053
+  }
+ },
+ "producer": {
+  "files": {
+   "gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+   "gefi_quant/forecast_common.py": "ef8438dcbc7be2adc02c7bb952f5ee4d3058a35b41af9f8ef7192551f1590fb9",
+   "gefi_quant/glm_fit.py": "68504c989576fe258942c7ee6f199e20ab07165fe77c87191ee718607163dc77",
+   "gefi_quant/mortgage_hazard.py": "ff61cae7f4f61ec60b6376c5fb18164ed8e95ea7bcc536a06fdf52e2b7489f1d",
+   "gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+  },
+  "module": "gefi_quant.mortgage_hazard",
+  "version": "mortgage-hazard-1.0.0"
+ },
+ "producerCrossCheck": {
+  "byHorizon": {
+   "12": {
+    "brierDefault": "0.018741628659",
+    "brierPrepay": "0.056677222274",
+    "censoredBeforeHorizon": 69,
+    "included": 2811,
+    "meanPredictedDefault": "0.020306544170",
+    "meanPredictedPrepay": "0.079326433241",
+    "observedDefault": "0.019210245464",
+    "observedPrepay": "0.060476698684"
+   },
+   "24": {
+    "brierDefault": "0.040224203162",
+    "brierPrepay": "0.121391671451",
+    "censoredBeforeHorizon": 146,
+    "included": 2734,
+    "meanPredictedDefault": "0.052030200286",
+    "meanPredictedPrepay": "0.186084369464",
+    "observedDefault": "0.042062911485",
+    "observedPrepay": "0.147403072421"
+   },
+   "36": {
+    "brierDefault": "0.083648699612",
+    "brierPrepay": "0.181881109203",
+    "censoredBeforeHorizon": 1075,
+    "included": 1805,
+    "meanPredictedDefault": "0.106153282467",
+    "meanPredictedPrepay": "0.286939037847",
+    "observedDefault": "0.091412742382",
+    "observedPrepay": "0.325207756233"
+   }
+  },
+  "integratedBrierCompleteCase": {
+   "default": "0.047538177144",
+   "method": "unweighted mean over declared horizons, complete-case; IPCW not implemented",
+   "prepay": "0.119983334309"
+  },
+  "population": "laterVintages",
+  "testLoans": 2880
+ },
+ "protocolCanonicalSha256": "6b482ac607e5c952127de3515c15c1925a7e968a1acaa834b0261f9d046ecdfb",
+ "protocolCommit": "236c7be599e89158af8d26bda6499d3388608740",
+ "protocolId": "gfm08-mortgage-competing-risk",
+ "protocolSha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+ "protocolVersion": "v1",
+ "runtime": {
+  "cpuSeconds": 191.139,
+  "maxRssBytes": 512745472,
+  "wallSeconds": 192.649
+ },
+ "sourceRevision": "713a082e467d9012a90b398bb3b9076c13395235",
+ "stage": "final",
+ "training": {
+  "loans": 4200,
+  "loansWithoutMonthsAtRisk": 120,
+  "observedThrough": "2029-12"
+ },
+ "treeDirty": false
+}

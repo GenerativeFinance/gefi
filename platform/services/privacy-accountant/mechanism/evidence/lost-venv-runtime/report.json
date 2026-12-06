@@ -1,0 +1,34 @@
+{
+  "sourceRevision": "fdf1a2adaba32b09672a9b201db97b38fa3762ff",
+  "status": "failed",
+  "tests": {
+    "collected": 10,
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "ledgerStatus": "failed",
+  "runtime": {
+    "python": "3.11.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "backend": {
+      "version": "0.16.0",
+      "librarySha256": "b44e8ee7c965558fe7b810cb9ad1bcebbad41df09bc105c158ff8322567e4cf3",
+      "libraryBytes": 235074592
+    }
+  },
+  "wallSeconds": 11.368285792006645,
+  "completedChildMaximumResidentBytes": 239878144,
+  "memoryLimitEnforced": false,
+  "perJobCpuSeconds": null,
+  "costMicros": null,
+  "sourceSha256": {
+    "mechanism.py": "3a3091c56417a58b28f875d4e459640e0ba87350e0696b9213d1557ae5d0aeaf",
+    "run.py": "fb910adbed021712990fe2cc5343b5bfab75a229b1be4e65d041b77297ac7c75",
+    "ledger.mts": "2dc4a04f2939cfb7091bacb7bbf17f18745712a5bd05126eb80d661679afcb44",
+    "requirements.lock": "7cbce83cce5d13ba2ce5b6f649cd4b9692ccd588c0e865896c148465c04ea2a7",
+    "tests/test_mechanism.py": "627e2a0e20c5ecf58e2c50c050762ba01dc1c6b59526293658ea33cd4cb6a0ee"
+  },
+  "scope": "public synthetic component conformance; contrib review, protected scope approval and production integration remain required",
+  "productionRelease": "blocked_sampler_unavailable"
+}

@@ -1,0 +1,163 @@
+{
+  "protocolId": "gfm13-synthetic-full-page-ocr-v1",
+  "issue": 126,
+  "scope": "public_synthetic_full_page_images",
+  "registeredAt": "2026-12-06",
+  "rationale": "Measure full-page image recognition and labeled field localization separately from the archived caller-supplied bundle corpus and single-field crops.",
+  "dataRights": "Hand-authored public synthetic documents. No customer, trade, identity, or proprietary document data.",
+  "informationCutoff": "All labels, render conditions and evaluation rules are fixed in this protocol before engine runs. No historical externally sourced page enters this population.",
+  "splitting": {
+    "development": "Protocol-independent invented parser fixtures only. No image from the final population may be used to choose parser rules or confidence.",
+    "final": "Every declared document and render condition. Technical retries before any image is recognized do not consume the final set."
+  },
+  "engine": {
+    "name": "Apple Vision VNRecognizeTextRequest",
+    "revision": 3,
+    "recognitionLevel": "accurate",
+    "languages": [
+      "en-US"
+    ],
+    "usesLanguageCorrection": false,
+    "renderer": "CoreText and CoreGraphics, Arial"
+  },
+  "page": {
+    "width": 1200,
+    "height": 900,
+    "labelLineBaselineFromTop": 260,
+    "lineSpacing": 120
+  },
+  "conditions": [
+    "clean",
+    "low_contrast",
+    "erased_first_value"
+  ],
+  "fieldPolicy": "Match one exact normalized label on a recognized line; require nonempty detected value and valid value-only bounding box, then retain or abstain at the fixed threshold. Duplicate labels abstain. No field crops, supplied value locations or expected strings reach the OCR request.",
+  "minConfidence": "0.8",
+  "minLocationIoU": "0.5",
+  "comparisons": {
+    "confidenceBaseline": "Identical OCR and unique-label location, accepting every located value regardless of confidence.",
+    "fieldExact": "Compare exact text after trimming and collapsing whitespace only; preserve case, digits and punctuation.",
+    "coordinates": "Use intersection over union of actual OCR value-only box and the independently measured CoreText drawing bounds. Boxes use top-left normalized coordinates.",
+    "primaryDenominator": "Every expected present field in each declared page and condition. Erased fields are independent negative controls.",
+    "descriptive": [
+      "present recall",
+      "exact acceptance precision",
+      "abstention counts by document type and condition",
+      "wrong acceptances",
+      "location failures",
+      "eligible/abstained bundle fields",
+      "median OCR latency by condition"
+    ],
+    "thresholds": {
+      "minimumCleanLocatedExactCount": 9,
+      "maximumWrongAcceptedCount": 0,
+      "requiredErasedAbstentions": 4
+    },
+    "decision": "failed if a declared threshold fails; blocked if required engine/runtime is unavailable; otherwise passed within this synthetic scope"
+  },
+  "resources": {
+    "maximumPages": 12,
+    "maximumFieldsPerPage": 3,
+    "secondsPerOCRProcess": 15,
+    "rendererAndEngineNetwork": "none"
+  },
+  "documents": [
+    {
+      "id": "s06-invoice",
+      "documentType": "commercial_invoice",
+      "heading": "COMMERCIAL INVOICE",
+      "footer": "Synthetic item ledger / document retained by exporting party",
+      "fields": [
+        {
+          "label": "INVOICE TOTAL",
+          "field": "amount",
+          "value": "USD 1240.50"
+        },
+        {
+          "label": "BENEFICIARY",
+          "field": "beneficiary",
+          "value": "NORTH PIER TOOLS"
+        },
+        {
+          "label": "INVOICE DATE",
+          "field": "invoiceDate",
+          "value": "2026-10-08"
+        }
+      ]
+    },
+    {
+      "id": "s06-shipment",
+      "documentType": "bill_of_lading",
+      "heading": "BILL OF LADING",
+      "footer": "Synthetic carriage record / confirmation subject to review",
+      "fields": [
+        {
+          "label": "SHIPPED ON",
+          "field": "shipmentDate",
+          "value": "2026-10-10"
+        },
+        {
+          "label": "SHIPPER",
+          "field": "shipper",
+          "value": "HARBOR MAPLE WORKS"
+        },
+        {
+          "label": "PACKAGE COUNT",
+          "field": "quantity",
+          "value": "18 PCS"
+        }
+      ]
+    },
+    {
+      "id": "s06-credit",
+      "documentType": "letter_of_credit",
+      "heading": "DOCUMENTARY LETTER OF CREDIT",
+      "footer": "Synthetic bank form / no issuance authorization",
+      "fields": [
+        {
+          "label": "CREDIT AMOUNT",
+          "field": "amount",
+          "value": "USD 2410.25"
+        },
+        {
+          "label": "APPLICANT",
+          "field": "applicant",
+          "value": "BAY RIDGE IMPORTS"
+        },
+        {
+          "label": "SHIP BY DATE",
+          "field": "latestShipmentDate",
+          "value": "2026-11-18"
+        }
+      ]
+    },
+    {
+      "id": "s06-inspection",
+      "documentType": "inspection_certificate",
+      "heading": "INSPECTION CERTIFICATE",
+      "footer": "Synthetic testing record / reviewer decision required",
+      "fields": [
+        {
+          "label": "INSPECTION DATE",
+          "field": "inspectionDate",
+          "value": "2026-10-12"
+        },
+        {
+          "label": "INSPECTED COUNT",
+          "field": "quantity",
+          "value": "24 PCS"
+        },
+        {
+          "label": "CONSIGNEE",
+          "field": "consignee",
+          "value": "CLEAR RIVER MACHINERY"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "This is a synthetic labeled-form study, not a representative scan population or a legal or screening decision.",
+    "Full-page OCR and printed-label field capture are measured; arbitrary layouts, end-to-end trade discrepancy performance and operational reviewer time are outside this population.",
+    "The previous crop and supplied-field outcomes remain unchanged."
+  ]
+}

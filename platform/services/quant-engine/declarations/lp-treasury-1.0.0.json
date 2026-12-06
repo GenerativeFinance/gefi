@@ -1,0 +1,781 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-lp-treasury-cash-management",
+  "experimentId": "GF-M90",
+  "issue": 202,
+  "producer": {
+    "version": "lp-treasury-1.0.0",
+    "modelVersionId": "lp-treasury-1_0_0",
+    "module": "gefi_quant.lp_treasury",
+    "entry": "gefi_quant.lp_treasury.lp_treasury",
+    "path": "services/quant-engine/gefi_quant/lp_treasury.py",
+    "sha256": "e80850c095468cab42e84820db423e7e4a5dba0b4de8cec283a54a83ad25494e"
+  },
+  "evidence": {
+    "protocol": "evaluation/gfm_protocols/GF-M90.json",
+    "protocolSha256": "1f98aa06ce4b9702588ff2173a49e6384968c59a6b3b796bd53b4eeb2cdb953d",
+    "referenceStudy": "treasury-2026-12-03",
+    "workedCases": ["feasible-leap-sweep", "delayed-distribution"],
+    "referenceStudyInputSha256": "73d81992a3c160c95f8974b4fa9ba78e3b0367952b7f6c8c1a067e727a0b7554",
+    "referenceStudyObservedSha256": "5aef585ffb6237441683696c2e710cda01db4397e5b310c2f680c5efb586f9e0"
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "Canonical integer minor-unit strings of the one declared currency. Currency and display precision are supplied and no FX is performed.",
+    "shares": "Decimal-string inputs and exact rational reported weighted shares. Supplied scenario weights sum to one."
+  },
+  "horizon": {
+    "range": "[asOfDate, horizonEndExclusive), 1–366 calendar days.",
+    "bounds": "At most 8 supplied scenarios, 16 proposals and an estimated work limit of 5,000,000. The opening floor is mandatory."
+  },
+  "rounding": "Half-even when posting maturity payoffs and weighted distribution amounts.",
+  "missingValues": "Null first unmet obligation means no missed call was seen in that scenario. Opportunity cost and call correlation are unavailable without the missing evidence named on the output.",
+  "permittedUse": [
+    "Assess supplied proposals under the declared deterministic research cases. Preserve the distinction between unsettled cash, reserves, receivables and cash available to meet obligations."
+  ],
+  "limitations": [
+    "This is scenario feasibility for caller-supplied sizes and input ordering. No global optimum, calibrated probability, transfer or investment instruction is produced.",
+    "Cross-row dates, references, bounds and reconciliation identities are validated by the producer."
+  ],
+  "proof": "unsupported_complete_workload",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {"type":"string","pattern":"^[A-Za-z0-9_.:-]{1,128}$"},
+      "date": {"type":"string","format":"date"},
+      "amount": {"type":"string","pattern":"^(0|[1-9][0-9]{0,18})$"},
+      "money": {"type":"string","pattern":"^(0|-?[1-9][0-9]{0,18})$"},
+      "decimal": {"type":"string","pattern":"^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"},
+      "currency": {"type":"string","pattern":"^[A-Z]{3}$"},
+      "minorDigits": {"type":"integer","minimum":0,"maximum":6},
+      "scenarioInput": {
+        "type": "object",
+        "required": [
+          "id",
+          "ownerId",
+          "sourceId",
+          "effectiveDate",
+          "weight",
+          "distributionMultiplier",
+          "distributionDelayDays",
+          "callDateOverrides",
+          "outages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/$defs/id"},
+          "ownerId": {"$ref":"#/$defs/id"},
+          "sourceId": {"$ref":"#/$defs/id"},
+          "effectiveDate": {"$ref":"#/$defs/date"},
+          "weight": {"$ref":"#/$defs/decimal"},
+          "distributionMultiplier": {"$ref":"#/$defs/decimal"},
+          "distributionDelayDays": {"type":"integer","minimum":0,"maximum":366},
+          "callDateOverrides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["callId","dueDate"],
+              "additionalProperties": false,
+              "properties": {"callId":{"$ref":"#/$defs/id"},"dueDate":{"$ref":"#/$defs/date"}}
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "outages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["counterpartyId","startDate","endDateExclusive"],
+              "additionalProperties": false,
+              "properties": {
+                "counterpartyId": {"$ref":"#/$defs/id"},
+                "startDate": {"$ref":"#/$defs/date"},
+                "endDateExclusive": {"$ref":"#/$defs/date"}
+              }
+            },
+            "minItems": 0,
+            "maxItems": 64
+          }
+        }
+      }
+    },
+    "type": "object",
+    "required": [
+      "currency",
+      "minorDigits",
+      "asOfDate",
+      "horizonEndExclusive",
+      "settlementOrder",
+      "outagePolicy",
+      "commitmentReservePolicy",
+      "proposalPolicy",
+      "counterparties",
+      "accounts",
+      "commitments",
+      "calls",
+      "distributions",
+      "instruments",
+      "positions",
+      "cashFloors",
+      "proposals",
+      "scenarios",
+      "requestedAssurance"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "currency": {"$ref":"#/$defs/currency"},
+      "minorDigits": {"$ref":"#/$defs/minorDigits"},
+      "asOfDate": {"$ref":"#/$defs/date"},
+      "horizonEndExclusive": {"$ref":"#/$defs/date"},
+      "settlementOrder": {"enum":["inflows_before_outflows","outflows_before_inflows"]},
+      "outagePolicy": {"const":"defer_receipts_keep_obligations"},
+      "commitmentReservePolicy": {"const":"reserve_unscheduled_and_after_horizon_calls"},
+      "proposalPolicy": {"const":"input_order_all_scenarios"},
+      "counterparties": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id","maxExposureMinor"],
+          "additionalProperties": false,
+          "properties": {"id":{"$ref":"#/$defs/id"},"maxExposureMinor":{"$ref":"#/$defs/amount"}}
+        },
+        "minItems": 1,
+        "maxItems": 32
+      },
+      "accounts": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id","counterpartyId","openingFreeMinor","openingRestrictedMinor"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "counterpartyId": {"$ref":"#/$defs/id"},
+            "openingFreeMinor": {"$ref":"#/$defs/amount"},
+            "openingRestrictedMinor": {"$ref":"#/$defs/amount"}
+          }
+        },
+        "minItems": 1,
+        "maxItems": 16
+      },
+      "commitments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id","uncalledMinor","sourceId"],
+          "additionalProperties": false,
+          "properties": {"id":{"$ref":"#/$defs/id"},"uncalledMinor":{"$ref":"#/$defs/amount"},"sourceId":{"$ref":"#/$defs/id"}}
+        },
+        "minItems": 0,
+        "maxItems": 64
+      },
+      "calls": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id","commitmentId","accountId","amountMinor","sourceId","dueDate"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "commitmentId": {"$ref":"#/$defs/id"},
+            "accountId": {"$ref":"#/$defs/id"},
+            "amountMinor": {"$ref":"#/$defs/amount"},
+            "sourceId": {"$ref":"#/$defs/id"},
+            "dueDate": {"$ref":"#/$defs/date"}
+          }
+        },
+        "minItems": 0,
+        "maxItems": 256
+      },
+      "distributions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id","commitmentId","accountId","amountMinor","sourceId","settlementDate"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "commitmentId": {"$ref":"#/$defs/id"},
+            "accountId": {"$ref":"#/$defs/id"},
+            "amountMinor": {"$ref":"#/$defs/amount"},
+            "sourceId": {"$ref":"#/$defs/id"},
+            "settlementDate": {"$ref":"#/$defs/date"}
+          }
+        },
+        "minItems": 0,
+        "maxItems": 256
+      },
+      "instruments": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "counterpartyId",
+            "eligible",
+            "settlementLagDays",
+            "maturityDate",
+            "maturityMultiplier",
+            "minSubscriptionMinor",
+            "maxSubscriptionMinor",
+            "sourceId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "counterpartyId": {"$ref":"#/$defs/id"},
+            "eligible": {"type":"boolean"},
+            "settlementLagDays": {"type":"integer","minimum":0,"maximum":366},
+            "maturityDate": {"$ref":"#/$defs/date"},
+            "maturityMultiplier": {"$ref":"#/$defs/decimal"},
+            "minSubscriptionMinor": {"$ref":"#/$defs/amount"},
+            "maxSubscriptionMinor": {"$ref":"#/$defs/amount"},
+            "sourceId": {"$ref":"#/$defs/id"}
+          }
+        },
+        "minItems": 0,
+        "maxItems": 32
+      },
+      "positions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id","instrumentId","accountId","principalMinor"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "instrumentId": {"$ref":"#/$defs/id"},
+            "accountId": {"$ref":"#/$defs/id"},
+            "principalMinor": {"$ref":"#/$defs/amount"}
+          }
+        },
+        "minItems": 0,
+        "maxItems": 64
+      },
+      "cashFloors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["effectiveDate","minimumAvailableMinor"],
+          "additionalProperties": false,
+          "properties": {"effectiveDate":{"$ref":"#/$defs/date"},"minimumAvailableMinor":{"$ref":"#/$defs/amount"}}
+        },
+        "minItems": 1,
+        "maxItems": 366
+      },
+      "proposals": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id","instrumentId","accountId","tradeDate","amountMinor"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"$ref":"#/$defs/id"},
+            "instrumentId": {"$ref":"#/$defs/id"},
+            "accountId": {"$ref":"#/$defs/id"},
+            "tradeDate": {"$ref":"#/$defs/date"},
+            "amountMinor": {"$ref":"#/$defs/amount"}
+          }
+        },
+        "minItems": 0,
+        "maxItems": 16
+      },
+      "scenarios": {"type":"array","items":{"$ref":"#/$defs/scenarioInput"},"minItems":1,"maxItems":8},
+      "requestedAssurance": {"enum":["none","proof_required"]}
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {"type":"string","pattern":"^[A-Za-z0-9_.:-]{1,128}$"},
+      "date": {"type":"string","format":"date"},
+      "amount": {"type":"string","pattern":"^(0|[1-9][0-9]{0,18})$"},
+      "money": {"type":"string","pattern":"^(0|-?[1-9][0-9]{0,18})$"},
+      "decimal": {"type":"string","pattern":"^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"},
+      "currency": {"type":"string","pattern":"^[A-Z]{3}$"},
+      "minorDigits": {"type":"integer","minimum":0,"maximum":6},
+      "scenarioInput": {
+        "type": "object",
+        "required": [
+          "id",
+          "ownerId",
+          "sourceId",
+          "effectiveDate",
+          "weight",
+          "distributionMultiplier",
+          "distributionDelayDays",
+          "callDateOverrides",
+          "outages"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/$defs/id"},
+          "ownerId": {"$ref":"#/$defs/id"},
+          "sourceId": {"$ref":"#/$defs/id"},
+          "effectiveDate": {"$ref":"#/$defs/date"},
+          "weight": {"$ref":"#/$defs/decimal"},
+          "distributionMultiplier": {"$ref":"#/$defs/decimal"},
+          "distributionDelayDays": {"type":"integer","minimum":0,"maximum":366},
+          "callDateOverrides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["callId","dueDate"],
+              "additionalProperties": false,
+              "properties": {"callId":{"$ref":"#/$defs/id"},"dueDate":{"$ref":"#/$defs/date"}}
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "outages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["counterpartyId","startDate","endDateExclusive"],
+              "additionalProperties": false,
+              "properties": {
+                "counterpartyId": {"$ref":"#/$defs/id"},
+                "startDate": {"$ref":"#/$defs/date"},
+                "endDateExclusive": {"$ref":"#/$defs/date"}
+              }
+            },
+            "minItems": 0,
+            "maxItems": 64
+          }
+        }
+      },
+      "rational": {
+        "type": "object",
+        "required": ["numerator","denominator"],
+        "additionalProperties": false,
+        "properties": {
+          "numerator": {"type":"string","pattern":"^(0|-?[1-9][0-9]*)$"},
+          "denominator": {"type":"string","pattern":"^[1-9][0-9]*$"}
+        }
+      },
+      "event": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["kind","id","amountMinor"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {"enum":["distribution","subscription_reserved","subscription_settled"]},
+              "id": {"$ref":"#/$defs/id"},
+              "amountMinor": {"$ref":"#/$defs/amount"}
+            }
+          },
+          {
+            "type": "object",
+            "required": ["kind","id","amountMinor","late"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {"const":"call_paid"},
+              "id": {"$ref":"#/$defs/id"},
+              "amountMinor": {"$ref":"#/$defs/amount"},
+              "late": {"type":"boolean"}
+            }
+          },
+          {
+            "type": "object",
+            "required": ["kind","id","amountMinor","rawProceedsMinor","roundingAdjustmentMinor"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {"const":"maturity"},
+              "id": {"$ref":"#/$defs/id"},
+              "amountMinor": {"$ref":"#/$defs/amount"},
+              "rawProceedsMinor": {"$ref":"#/$defs/rational"},
+              "roundingAdjustmentMinor": {"$ref":"#/$defs/rational"}
+            }
+          }
+        ]
+      },
+      "violation": {
+        "type": "object",
+        "required": ["code","date","phase","subjectId","severityMinor"],
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "CASH_FLOOR",
+              "COUNTERPARTY_LIMIT",
+              "MISSED_CALL",
+              "SUBSCRIPTION_CASH_UNAVAILABLE",
+              "SUBSCRIPTION_SETTLEMENT_UNAVAILABLE"
+            ]
+          },
+          "date": {"$ref":"#/$defs/date"},
+          "phase": {"enum":["opening","closing","distribution","maturity","calls","trade","settlement"]},
+          "subjectId": {"$ref":"#/$defs/id"},
+          "severityMinor": {"$ref":"#/$defs/amount"}
+        }
+      },
+      "unmet": {
+        "type": "object",
+        "required": ["id","date","accountId","requiredMinor","availableMinor","gapMinor"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref":"#/$defs/id"},
+          "date": {"$ref":"#/$defs/date"},
+          "accountId": {"$ref":"#/$defs/id"},
+          "requiredMinor": {"$ref":"#/$defs/amount"},
+          "availableMinor": {"$ref":"#/$defs/amount"},
+          "gapMinor": {"$ref":"#/$defs/amount"}
+        }
+      },
+      "period": {
+        "type": "object",
+        "required": [
+          "date",
+          "openingAssetsMinor",
+          "distributionsReceivedMinor",
+          "maturityYieldMinor",
+          "callsPaidMinor",
+          "closingAssetsMinor",
+          "assetReconciliationResidualMinor",
+          "availableFreeMinor",
+          "commitmentReserveMinor",
+          "unpaidCallsMinor",
+          "availableAfterReservesMinor",
+          "cashFloorMinor",
+          "accounts",
+          "counterpartyExposureMinor",
+          "events"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "date": {"$ref":"#/$defs/date"},
+          "openingAssetsMinor": {"$ref":"#/$defs/amount"},
+          "distributionsReceivedMinor": {"$ref":"#/$defs/amount"},
+          "maturityYieldMinor": {"$ref":"#/$defs/money"},
+          "callsPaidMinor": {"$ref":"#/$defs/amount"},
+          "closingAssetsMinor": {"$ref":"#/$defs/amount"},
+          "assetReconciliationResidualMinor": {"const":"0"},
+          "availableFreeMinor": {"$ref":"#/$defs/amount"},
+          "commitmentReserveMinor": {"$ref":"#/$defs/amount"},
+          "unpaidCallsMinor": {"$ref":"#/$defs/amount"},
+          "availableAfterReservesMinor": {"$ref":"#/$defs/money"},
+          "cashFloorMinor": {"$ref":"#/$defs/amount"},
+          "accounts": {
+            "type": "object",
+            "propertyNames": {"$ref":"#/$defs/id"},
+            "additionalProperties": {
+              "type": "object",
+              "required": ["freeMinor","restrictedMinor","reservedMinor"],
+              "additionalProperties": false,
+              "properties": {
+                "freeMinor": {"$ref":"#/$defs/amount"},
+                "restrictedMinor": {"$ref":"#/$defs/amount"},
+                "reservedMinor": {"$ref":"#/$defs/amount"}
+              }
+            }
+          },
+          "counterpartyExposureMinor": {"type":"object","propertyNames":{"$ref":"#/$defs/id"},"additionalProperties":{"$ref":"#/$defs/amount"}},
+          "events": {"type":"array","items":{"$ref":"#/$defs/event"}}
+        }
+      },
+      "maturity": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["id","instrumentId","counterpartyId","maturityDate","principalMinor","state"],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"$ref":"#/$defs/id"},
+              "instrumentId": {"$ref":"#/$defs/id"},
+              "counterpartyId": {"$ref":"#/$defs/id"},
+              "maturityDate": {"$ref":"#/$defs/date"},
+              "principalMinor": {"$ref":"#/$defs/amount"},
+              "state": {"const":"locked_until_maturity"}
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "id",
+              "instrumentId",
+              "counterpartyId",
+              "maturityDate",
+              "proceedsMinor",
+              "rawProceedsMinor",
+              "roundingAdjustmentMinor",
+              "state"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {"$ref":"#/$defs/id"},
+              "instrumentId": {"$ref":"#/$defs/id"},
+              "counterpartyId": {"$ref":"#/$defs/id"},
+              "maturityDate": {"$ref":"#/$defs/date"},
+              "proceedsMinor": {"$ref":"#/$defs/amount"},
+              "rawProceedsMinor": {"$ref":"#/$defs/rational"},
+              "roundingAdjustmentMinor": {"$ref":"#/$defs/rational"},
+              "state": {"const":"matured_receivable_unavailable"}
+            }
+          }
+        ]
+      },
+      "scenarioResult": {
+        "type": "object",
+        "required": [
+          "scenario",
+          "feasible",
+          "periods",
+          "violations",
+          "firstUnmetObligation",
+          "peakUnpaidCallsMinor",
+          "maximumCallFundingGapMinor",
+          "maximumCashFloorGapMinor",
+          "commitments",
+          "closingAssetsMinor",
+          "maturityExposure",
+          "forecastCoverage",
+          "pendingCalls",
+          "unpaidCalls",
+          "pendingDistributions",
+          "unsettledProposalIds",
+          "settledProposalIds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "scenario": {"$ref":"#/$defs/scenarioInput"},
+          "feasible": {"type":"boolean"},
+          "periods": {"type":"array","items":{"$ref":"#/$defs/period"},"minItems":1,"maxItems":366},
+          "violations": {"type":"array","items":{"$ref":"#/$defs/violation"}},
+          "firstUnmetObligation": {"anyOf":[{"$ref":"#/$defs/unmet"},{"type":"null"}]},
+          "peakUnpaidCallsMinor": {"$ref":"#/$defs/amount"},
+          "maximumCallFundingGapMinor": {"$ref":"#/$defs/amount"},
+          "maximumCashFloorGapMinor": {"$ref":"#/$defs/amount"},
+          "commitments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "openingUncalledMinor",
+                "calledMinor",
+                "paidMinor",
+                "remainingUncalledMinor",
+                "payableMinor",
+                "residualMinor"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {"$ref":"#/$defs/id"},
+                "openingUncalledMinor": {"$ref":"#/$defs/amount"},
+                "calledMinor": {"$ref":"#/$defs/amount"},
+                "paidMinor": {"$ref":"#/$defs/amount"},
+                "remainingUncalledMinor": {"$ref":"#/$defs/amount"},
+                "payableMinor": {"$ref":"#/$defs/amount"},
+                "residualMinor": {"const":"0"}
+              }
+            },
+            "minItems": 0,
+            "maxItems": 64
+          },
+          "closingAssetsMinor": {"$ref":"#/$defs/amount"},
+          "maturityExposure": {"type":"array","items":{"$ref":"#/$defs/maturity"}},
+          "forecastCoverage": {
+            "type": "object",
+            "required": [
+              "calendarDays",
+              "scheduledCallsAfterHorizonMinor",
+              "unscheduledCommitmentsMinor",
+              "reservedForUnforecastCallsMinor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "calendarDays": {"type":"integer","minimum":1,"maximum":366},
+              "scheduledCallsAfterHorizonMinor": {"$ref":"#/$defs/amount"},
+              "unscheduledCommitmentsMinor": {"$ref":"#/$defs/amount"},
+              "reservedForUnforecastCallsMinor": {"$ref":"#/$defs/amount"}
+            }
+          },
+          "pendingCalls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id","dueDate","amountMinor"],
+              "additionalProperties": false,
+              "properties": {"id":{"$ref":"#/$defs/id"},"dueDate":{"$ref":"#/$defs/date"},"amountMinor":{"$ref":"#/$defs/amount"}}
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "unpaidCalls": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id","dueDate","amountMinor","accountId"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {"$ref":"#/$defs/id"},
+                "dueDate": {"$ref":"#/$defs/date"},
+                "amountMinor": {"$ref":"#/$defs/amount"},
+                "accountId": {"$ref":"#/$defs/id"}
+              }
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "pendingDistributions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id","cashDate","amountMinor"],
+              "additionalProperties": false,
+              "properties": {"id":{"$ref":"#/$defs/id"},"cashDate":{"$ref":"#/$defs/date"},"amountMinor":{"$ref":"#/$defs/amount"}}
+            },
+            "minItems": 0,
+            "maxItems": 256
+          },
+          "unsettledProposalIds": {"type":"array","items":{"$ref":"#/$defs/id"},"minItems":0,"maxItems":16},
+          "settledProposalIds": {"type":"array","items":{"$ref":"#/$defs/id"},"minItems":0,"maxItems":16}
+        }
+      },
+      "proposalReason": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["code"],
+            "additionalProperties": false,
+            "properties": {
+              "code": {"enum":["INELIGIBLE_INSTRUMENT","SUBSCRIPTION_SIZE","PROPOSAL_OUTSIDE_FULL_MATURITY_FORECAST"]}
+            }
+          },
+          {
+            "type": "object",
+            "required": ["scenarioId","codes","firstViolation","firstUnmetObligation","maximumCashFloorGapMinor"],
+            "additionalProperties": false,
+            "properties": {
+              "scenarioId": {"$ref":"#/$defs/id"},
+              "codes": {"type":"array","items":{"type":"string","pattern":"^[A-Z_]+$"},"minItems":1},
+              "firstViolation": {"$ref":"#/$defs/violation"},
+              "firstUnmetObligation": {"anyOf":[{"$ref":"#/$defs/unmet"},{"type":"null"}]},
+              "maximumCashFloorGapMinor": {"$ref":"#/$defs/amount"}
+            }
+          }
+        ]
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {"const":"GF-M90"},
+          "modelVersion": {"const":"lp-treasury-1.0.0"},
+          "configurationSha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+          "experimentStatus": {"const":"not_run"},
+          "assurance": {"const":"unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const":"caller_declared_not_registry_verified"},
+          "computationStatus": {"const":"blocked"},
+          "code": {"const":"UNSUPPORTED_CAPABILITY"}
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "computationStatus",
+          "settlementOrder",
+          "outagePolicy",
+          "commitmentReservePolicy",
+          "proposalPolicy",
+          "phasePolicy",
+          "roundingPolicy",
+          "transferExecution",
+          "acceptedProposalIds",
+          "proposalDecisions",
+          "baseline",
+          "scenarios",
+          "weightedScenarioShortfallShare",
+          "weightedScenarioConstraintViolationShare",
+          "allSuppliedScenariosRequired",
+          "probabilityStatus",
+          "opportunityCostMinor",
+          "opportunityCostReason",
+          "callCorrelationSensitivity",
+          "callCorrelationReason",
+          "search"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {"const":"GF-M90"},
+          "modelVersion": {"const":"lp-treasury-1.0.0"},
+          "configurationSha256": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+          "experimentStatus": {"const":"not_run"},
+          "assurance": {"const":"unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const":"caller_declared_not_registry_verified"},
+          "currency": {"$ref":"#/$defs/currency"},
+          "minorDigits": {"$ref":"#/$defs/minorDigits"},
+          "computationStatus": {"enum":["computed_provisional","infeasible_scenario_constraints"]},
+          "settlementOrder": {"enum":["inflows_before_outflows","outflows_before_inflows"]},
+          "outagePolicy": {"const":"defer_receipts_keep_obligations"},
+          "commitmentReservePolicy": {"const":"reserve_unscheduled_and_after_horizon_calls"},
+          "proposalPolicy": {"const":"input_order_all_scenarios"},
+          "phasePolicy": {
+            "const": "opening_floor_then_receipts_or_calls_then_subscriptions; lexicographic_flow_ids; maturity_positions_in_input_order"
+          },
+          "roundingPolicy": {"const":"half_even_supplied_distribution_shocks_and_maturity_payoffs"},
+          "transferExecution": {"const":"not_executed_proposals_only"},
+          "acceptedProposalIds": {"type":"array","items":{"$ref":"#/$defs/id"},"minItems":0,"maxItems":16},
+          "proposalDecisions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id","accepted","reasons"],
+              "additionalProperties": false,
+              "properties": {
+                "id": {"$ref":"#/$defs/id"},
+                "accepted": {"type":"boolean"},
+                "reasons": {"type":"array","items":{"$ref":"#/$defs/proposalReason"},"minItems":0,"maxItems":8}
+              }
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "baseline": {"type":"array","items":{"$ref":"#/$defs/scenarioResult"},"minItems":1,"maxItems":8},
+          "scenarios": {"type":"array","items":{"$ref":"#/$defs/scenarioResult"},"minItems":1,"maxItems":8},
+          "weightedScenarioShortfallShare": {"$ref":"#/$defs/rational"},
+          "weightedScenarioConstraintViolationShare": {"$ref":"#/$defs/rational"},
+          "allSuppliedScenariosRequired": {"const":true},
+          "probabilityStatus": {"const":"supplied_scenario_weights_not_calibrated"},
+          "opportunityCostMinor": {"const":null},
+          "opportunityCostReason": {"const":"no_comparable_reinvestment_benchmark_supplied"},
+          "callCorrelationSensitivity": {"const":null},
+          "callCorrelationReason": {"const":"no_calibrated_joint_call_model"},
+          "search": {
+            "type": "object",
+            "required": ["policy","proposalLimit","scenarioLimit","dayLimit","estimatedWorkLimit"],
+            "additionalProperties": false,
+            "properties": {
+              "policy": {"const":"caller_sized_input_order_feasibility_no_global_optimality_claim"},
+              "proposalLimit": {"const":16},
+              "scenarioLimit": {"const":8},
+              "dayLimit": {"const":366},
+              "estimatedWorkLimit": {"const":5000000}
+            }
+          }
+        }
+      }
+    ]
+  }
+}

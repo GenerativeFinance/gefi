@@ -1,30 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  invitationErrors,
   fundingErrors,
   draftSignature,
 } from "./module-workflows.ts";
-test("invitation preview requires a valid identity string, bounded demo role and explicit future fixture expiry", () => {
-  assert.deepEqual(
-    invitationErrors(
-      "demo@example.com",
-      "report_observer",
-      "2026-12-08T00:00:00Z",
-    ),
-    {},
-  );
-  assert.ok(
-    invitationErrors("bad", "report_observer", "2026-12-08T00:00:00Z").email,
-  );
-  assert.ok(
-    invitationErrors("demo@example.com", "owner", "2026-12-08T00:00:00Z").role,
-  );
-  assert.ok(
-    invitationErrors("demo@example.com", "reviewer", "2026-02-31T00:00:00Z")
-      .expiry,
-  );
-});
 test("funding draft rejects undefined instruments, missing rights and invalid monetary amounts", () => {
   const valid = {
     instrument: "task_bounty",

@@ -2,13 +2,14 @@
 
     python ci/bounded_checks.py native-observations [--report ci-results/bounded-native-observations.json]
     python ci/bounded_checks.py transport-coordinator
+    sudo -E python ci/bounded_checks.py transport-netns   # needs root for network namespaces
 
 The scripts already exit non-zero on a failure. A zero exit is not enough: a cargo filter that matches nothing, a
 test target compiled out on another OS, or a vitest suite whose `describe.skipIf` fired all exit 0 having run
 nothing. This wrapper reads what each part actually ran (cargo's per-target `test result` lines, unittest's `Ran N`
 line and the vitest JSON report) and passes only if every part ran its declared number of cases, all passed and
 none were skipped or ignored. A part that ran nothing is reported as `not_run`, distinct from `failed`; either
-fails the check.
+fails the check. Every script is on main, so a missing script is a failed check, never "not run".
 """
 from __future__ import annotations
 
@@ -31,8 +32,9 @@ CHECKS = {
             "rust-observation-ring": {"kind": "cargo", "target": "unittests src/lib.rs", "expected": 1},
             "rust-actual-native-supervisor": {"kind": "cargo", "target": "tests/linux_observation_sequence.rs", "expected": 1},
             "python-normalizer": {"kind": "unittest", "index": 0, "expected": 10},
+            # Real-record attribution, and late evidence after lease expiry and worker stop (c838b49e).
             "postgres-native-observations": {"kind": "vitest", "suite": "tests/native-observation-ingestion.integration.ts",
-                                             "expected": 1},
+                                             "expected": 2},
         },
     },
     "transport-coordinator": {
@@ -41,6 +43,15 @@ CHECKS = {
             "python-transport-methods": {"kind": "unittest", "index": 0, "expected": 15},
             "postgres-transport-coordinator": {"kind": "vitest", "suite": "tests/transport-coordinator.integration.ts",
                                                "expected": 9},
+        },
+    },
+    # #446: coordinator, participants and recipients in separate Linux network namespaces on one host (#79, #76).
+    "transport-netns": {
+        "script": "scripts/test-transport-netns.sh",
+        "parts": {
+            "python-transport-methods": {"kind": "unittest", "index": 0, "expected": 15},
+            "python-dispatch-reply-boundary": {"kind": "unittest", "index": 1, "expected": 2},
+            "postgres-transport-netns": {"kind": "vitest", "suite": "tests/transport-netns.integration.ts", "expected": 10},
         },
     },
 }
@@ -104,6 +115,15 @@ def judge(counts: dict | None, expected: int) -> str:
 
 def run(name: str, report: Path) -> int:
     check = CHECKS[name]
+    if not (ROOT / check["script"]).is_file():
+        result = {"check": name, "script": check["script"], "status": "failed", "exit_code": None,
+                  "reason": "script missing at this revision",
+                  "parts": {part: {"status": "not_run", "expected": spec["expected"], "counts": None}
+                            for part, spec in check["parts"].items()}}
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(json.dumps(result, indent=2) + "\n")
+        print(json.dumps(result, indent=2))
+        return 1
     with tempfile.TemporaryDirectory(prefix="gefi-bounded-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         process = subprocess.run(["bash", check["script"]], cwd=ROOT, env=env, text=True,
@@ -129,19 +149,20 @@ def run(name: str, report: Path) -> int:
 
 
 def summary(directory: Path) -> str:
-    """Markdown lines for a job summary; a check without a report did not run at this revision."""
+    """Markdown lines for a job summary; a check without a report failed, whether or not its script is present."""
     lines = ["### Bounded Linux/PostgreSQL checks"]
     for name in sorted(CHECKS):
         path = directory / f"{name}.json"
         if not path.is_file():
             present = (ROOT / CHECKS[name]["script"]).is_file()
-            lines.append(f"- {name}: **{'failed' if present else 'not run'}** (" + ("no report was written"
+            lines.append(f"- {name}: **failed** (" + ("no report was written"
                          if present else f"`{CHECKS[name]['script']}` is not present at this revision") + ")")
             continue
         report = json.loads(path.read_text())
         parts = ", ".join(f"{part} {value['status']} {(value['counts'] or {}).get('passed', 0)}/{value['expected']}"
                           for part, value in report["parts"].items())
-        lines.append(f"- {name}: **{report['status']}** ({parts})")
+        reason = f"; {report['reason']}" if report.get("reason") else ""
+        lines.append(f"- {name}: **{report['status']}** ({parts}{reason})")
     return "\n".join(lines)
 
 

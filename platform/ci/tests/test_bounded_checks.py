@@ -1,8 +1,12 @@
 """The bounded-check wrapper tells a run that executed its cases from one that ran nothing or skipped them."""
+import contextlib
+import io
 import json
+import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -62,10 +66,41 @@ class BoundedChecks(unittest.TestCase):
             path.write_text(json.dumps({"testResults": []}))
             self.assertIsNone(bc.vitest_counts(path, suite))
 
+    def test_native_observation_inventory_matches_its_suite(self):
+        part = bc.CHECKS["native-observations"]["parts"]["postgres-native-observations"]
+        source = (bc.ROOT / "packages/db" / part["suite"]).read_text(encoding="utf-8")
+        # The suite declares each case directly (no generated cases), so the declaration must equal its `it(` count.
+        self.assertEqual(len(re.findall(r"^\s*it(?:\.\w+)?\(", source, re.M)), part["expected"])
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "report.json"
+            for passed, verdict in ((part["expected"], "passed"), (part["expected"] - 1, "incomplete")):
+                path.write_text(json.dumps({"testResults": [{"name": f"/x/{part['suite']}",
+                                                              "assertionResults": [{"status": "passed"}] * passed}]}))
+                self.assertEqual(bc.judge(bc.vitest_counts(path, part["suite"]), part["expected"]), verdict, passed)
+
     def test_expected_sizes_are_declared_for_each_part(self):
         for check in bc.CHECKS.values():
             self.assertTrue((bc.ROOT / check["script"]).name.startswith("test-"))
             self.assertTrue(all(part["expected"] > 0 for part in check["parts"].values()))
+
+    def test_every_declared_script_exists_on_this_revision(self):
+        for name, check in bc.CHECKS.items():
+            self.assertTrue((bc.ROOT / check["script"]).is_file(), name)
+
+    def test_missing_script_fails_and_is_never_reported_as_not_run(self):
+        with tempfile.TemporaryDirectory() as directory, mock.patch.dict(
+                bc.CHECKS, {"gone": {"script": "scripts/test-gone.sh", "parts": {"p": {"kind": "unittest", "index": 0, "expected": 1}}}}):
+            report = Path(directory) / "gone.json"
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(bc.run("gone", report), 1)
+            result = json.loads(report.read_text())
+            self.assertEqual((result["status"], result["parts"]["p"]["status"]), ("failed", "not_run"))
+            self.assertIn("**failed**", bc.summary(Path(directory)).split("- gone:")[1].splitlines()[0])
+            report.unlink()
+            line = bc.summary(Path(directory)).split("- gone:")[1].splitlines()[0]
+            self.assertIn("**failed**", line)
+            self.assertIn("not present", line)
+            self.assertNotIn("not run", line)
 
 
 if __name__ == "__main__":

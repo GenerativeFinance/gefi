@@ -48,6 +48,8 @@ export type MemoryCalculation = {
   version: number;
   engine: string;
   metrics: Record<string, number>;
+  /** Additive presentation data on in-memory demo results. */
+  runway?: unknown;
   series: unknown;
   warnings: string[];
   artifactUri: string | null;
@@ -117,6 +119,7 @@ export type MemoryStore = {
   runManifests: RunManifestRow[];
   runAttempts: RunAttemptRow[];
   runOutputs: RunOutputRow[];
+  runOutputArtifacts: RunOutputArtifactRow[];
   cashRuns: CashRunRow[];
   cashReviews: CashReviewRow[];
   cashReviewDecisions: CashReviewDecisionRow[];
@@ -190,6 +193,7 @@ export function createMemoryStore(): MemoryStore {
     runManifests: [],
   runAttempts: [],
   runOutputs: [],
+  runOutputArtifacts: [],
   cashRuns: [],
   cashReviews: [],
   cashReviewDecisions: [],
@@ -310,6 +314,7 @@ export type VerifierRevocation={id:string;organizationId:string;admissionId:stri
 export type RunManifestRow = { id: string; organizationId: string; projectId: string; manifest: unknown; createdAt: Date };
 export type RunAttemptRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; parentAttemptId: string | null; createdAt: Date; attempt: unknown };
 export type RunOutputRow = { id: string; organizationId: string; projectId: string; manifestId: string; runId: string; attemptId: string; createdAt: Date; receipt: unknown };
+export type RunOutputArtifactRow = { id: string; organizationId: string; projectId: string; artifactId: string; content: string; createdAt: Date };
 
 export type DomainProjectRow = { id: string; organizationId: string; createdAt: Date; archivedAt: Date | null };
 type ProjectAuthorityRow = { id: string; organizationId: string; projectId: string; createdAt: Date; revokedAt: Date | null };
