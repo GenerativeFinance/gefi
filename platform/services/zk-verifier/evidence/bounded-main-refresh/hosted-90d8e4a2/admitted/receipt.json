@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "requiredGateSatisfied": true,
+  "sourceRevision": "90d8e4a20ba614fc294f1ba47597d93a6ecace53",
+  "cases": 8,
+  "skipped": 0,
+  "python": "3.12.3",
+  "runtime": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+  "command": [
+    "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+    "--import",
+    "/home/runner/work/gefi/gefi/_owner-jobs/platform/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/loader.mjs",
+    "/home/runner/work/gefi/gefi/platform/services/zk-verifier/artifact-conformance/consume.mts",
+    "/home/runner/work/gefi/gefi/_owner-jobs",
+    "/home/runner/work/gefi/gefi/platform/services/zk-verifier/target/release/gefi-zk-verifier",
+    "/home/runner/work/_temp/admitted-native-evidence",
+    "90d8e4a20ba614fc294f1ba47597d93a6ecace53"
+  ]
+}
