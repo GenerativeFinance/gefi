@@ -1,5 +1,7 @@
 # Bound policy terms for a cash result
 
+Historical #567 record below. Its deferred browser gates are now exercised in the [main integration acceptance record](main-acceptance-2026-12-06/README.md); the original commands and observations remain intact.
+
 Refs #101. Draft UI slice stacked on #444, base `b4ebfcefb6adafb9ef822d6124b7263264298463`. Tested implementation `3cd28b794345aa4da1414d448fd39779a17c7c26`. No API, migration, shared schema, canonical encoding or CI change was authored.
 
 ## Actual boundary
