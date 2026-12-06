@@ -110,22 +110,25 @@ export function Shell({
       </div>
       <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected."} <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
       </div>
-      <details className="scope-mobile">
-        <summary>{axes.find(axis => axis.label === "Data")?.value ?? "Scope"} · {axes.find(axis => axis.label === "Environment")?.value ?? "Environment unspecified"} · scope details</summary>
-      <div className="axes" aria-label="Session scope">
-        {axes.map((a) => (
-          <span className="ax" key={a.label}>
-            <Icon name={a.icon} size={12} />
-            <b>{a.label}</b>
-            {a.value}
-          </span>
-        ))}
-        <span className="mu2 xs hide-sm" style={{ marginLeft: 4 }}>
-          {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
-        </span>
+      <div className="scope-mobile">
+        <details>
+          <summary>{axes.find(axis => axis.label === "Data")?.value ?? "Scope"} · {axes.find(axis => axis.label === "Environment")?.value ?? "Environment unspecified"} · scope details</summary>
+          <div className="axes" aria-label="Session scope">
+            {axes.map((a) => (
+              <span className="ax" key={a.label}>
+                <Icon name={a.icon} size={12} />
+                <b>{a.label}</b>
+                {a.value}
+              </span>
+            ))}
+            <span className="mu2 xs hide-sm" style={{ marginLeft: 4 }}>
+              {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
+            </span>
+          </div>
+          <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected."} <Link href="/integration-review">Integration status</Link></p>
+        </details>
+        <p className="prototype-boundary xs mu"><Link href="/">Leave the demo for the public site</Link></p>
       </div>
-      <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected."} <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
-      </details>
       <div className="lay">
         <button ref={menuButton} className="btn navigation-toggle" type="button" aria-expanded={navigationOpen} aria-controls={`${id}-navigation`} onClick={() => setNavigationOpen(!navigationOpen)}>Workspace navigation <Icon name="chev" size={12} /></button>
         <nav id={`${id}-navigation`} className={`side${navigationOpen ? " expanded" : ""}`} aria-label="Workspace navigation" onKeyDown={event => {
