@@ -1,5 +1,7 @@
 # S03 shell and first-use evidence — #95 / #492
 
+Latest current-main route-style and exact-result checks: [6 December follow-up](route-style-2026-12-06/README.md). Original execution records below remain preserved.
+
 Existing author `a10eb4cb7606d59194d7bdcf91e9841a289da2b9` is preserved. Current-main integration `53a04c3238d26efd00988ce5940478030a801918` has main parent `c29824404f29acb0d06474031d1862cc2760e7b2`. Initial task/scope implementation `2e3db224ea22f4902e7751f4ece83f478f7687ac`; exact financial navigation fix `f0dfc38f427ae6b289e268a6aee466228e92fbee`; final browser-tested source **`a4e5a71ae37d6b4fbff321d8c099b2c41e1d8bb9`**. Tested 2026-12-06 with connected Chrome/CUA against a local production Next 15.5.29 build.
 
 ## What changed
