@@ -37,9 +37,9 @@ export function currentPrincipal(state: MemoryStore, subject: string, organizati
   return { userId:user.id,organizationId:membership.organizationId,subject,email:user.email,role:membership.role };
 }
 export function isCashRoute(method: string, path: string) {
-  return method === "POST" && (path === "/v1/financial/cash-runs" || path === "/v1/ai/tools/project_cash") ||
+  return method === "POST" && (path === "/v1/financial/cash-runs" || path === "/v1/ai/tools/project_cash" || /^\/v1\/financial\/cash-runs\/[^/]+\/replays$/.test(path)) ||
     method === "GET" && (path === "/v1/financial/cash-runs" || path === "/v1/financial/cash-projects" ||
-      /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact|\/explanations\/first-shortfall)?)$/.test(path));
+      /^\/v1\/financial\/(cash-projects\/[^/]+\/contexts|cash-runs\/[^/]+(\/artifact|\/explanations\/first-shortfall|\/historical|\/replays\/[^/]+)?)$/.test(path));
 }
 
 /** Project-scoped review of one exact cash result; project grants decide who may review. */
@@ -71,6 +71,12 @@ export function isProjectEvidenceRoute(method: string, path: string) {
 
 /** Complete allowlist for today's canonical routes. New feature modules must declare policy. */
 export function authorizeRoute(principal: Principal, method: string, path: string): void {
+  if(path.startsWith('/v1/generative/')) {
+    if(method==='GET'&&/^\/v1\/generative\/(drafts\/[^/]+|attempts)$/.test(path)&&['owner','admin','analyst','developer','reviewer','viewer','regulator'].includes(principal.role))return;
+    if(method==='POST'&&/^\/v1\/generative\/drafts\/[^/]+\/reviews$/.test(path)&&['owner','admin','analyst','reviewer'].includes(principal.role))return;
+    if(method==='POST'&&/^\/v1\/generative\/(attempts|drafts\/[^/]+\/(revisions|exports))$/.test(path)&&['owner','admin','analyst','developer'].includes(principal.role))return;
+    throw new AccessError(403,'permission_denied');
+  }
   const governanceRead=method==='GET'&&/^\/v1\/governance\/reviews\/[^/]+(?:\/artifacts\/[^/]+)?$/.test(path);
   const governanceReview=method==='POST'&&/^\/v1\/governance\/reviews\/[^/]+\/(decisions|findings|remediation)$/.test(path);
   if (isCashReviewRoute(method, path)) {
