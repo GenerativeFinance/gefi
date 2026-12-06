@@ -239,7 +239,9 @@ def exercise(pilot, name):
     record['sealedMaterial'] = caches
     if name in ('participant-dropout', 'insufficient-recipients'):
         record['cancel'] = pilot.operator_request('cancel')
-        record['passed'] = record['cancel'].get('phase') == 'aborted' and legacy.released(pilot) is None
+        record['passed'] = (record['cancel'].get('phase') == 'aborted' and legacy.released(pilot) is None
+                            and (name != 'insufficient-recipients'
+                                 or all(c['exit'] != 0 for c in record['clients'].values())))
         return record
     before_recovery = pilot.accounting()
     if name == 'coordinator-restart':
@@ -278,11 +280,19 @@ def exercise(pilot, name):
         record['rowsBeforeCancel'] = pilot.accounting()
         record['cancel'] = pilot.operator_request('cancel')
         record['rowsAfterCancel'] = pilot.accounting()
-        record['passed'] = (not record['matchesReference'] and record['coordinatorExit'] != 0
-                            and len(record['rowsAfterCancel']['rows']) >= len(record['rowsBeforeCancel']['rows']))
+        record['passed'] = (result is None and record['coordinatorExit'] != 0
+                            and record['cancel'].get('phase') == 'aborted'
+                            and record['cancel'].get('disclosure_class') == 'possibly-exposed-clean-sum'
+                            and bool(record['rowsBeforeCancel']['rows'])
+                            and all(row in record['rowsAfterCancel']['rows']
+                                    for row in record['rowsBeforeCancel']['rows']))
     else:
         record['receipt'] = pilot.receipt()
-        record['passed'] = (record['matchesReference'] and record['receipt']['verifierExit'] == 0
+        record['passed'] = (record['matchesReference'] and record['coordinatorExit'] == 0
+                            and all(c['exit'] == 0 for c in record['clients'].values())
+                            and record['statusBeforeTrigger']['disclosure_class'] == 'none'
+                            and record['statusAfter']['phase'] == 'released'
+                            and record['receipt']['verifierExit'] == 0
                             and record.get('cacheUnchanged', True)
                             and record.get('admissionsRetained', True)
                             and all(x['exit'] == 0 for x in record.get('retry', {}).values()))
