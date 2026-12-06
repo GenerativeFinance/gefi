@@ -32,6 +32,12 @@ import type { Readiness } from "./readiness.js";
 class RequestRollback extends Error {}
 
 const CURRENT_PRIVACY_CLAIM = "Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable. Explicit reference/demo outputs do not establish those guarantees.";
+/** What a per-model budget's epsilon is on the ordinary round path (#64). The stored label predates this and is kept. */
+const LEGACY_ACCOUNTING = {
+  status: "legacy_reservation_counter",
+  differentialPrivacy: "not_established",
+  detail: "epsilon is a per-model reservation counter summed by addition; no executed mechanism or accountant derives it, and it does not compose across models. The supported accountant and durable exposure ledger are the protected-scope path.",
+} as const;
 
 export type AppEnv = {
   Variables: {
@@ -378,7 +384,8 @@ export function createApp(
         epsilonPerRound: eps, privacy: round.privacy, ...(frozen?{policy:frozen.policy,policyHash:frozen.policyHash}:{}) }, createdAt: new Date() });
     store.budgetReservations.push({ id: randomUUID(), modelId: body.modelId,
       roundId: round.id, epsilon: eps, status: "reserved", createdAt: new Date() });
-    return c.json({ ...round, ...(frozen?{policyHash:frozen.policyHash,approvedParticipantIds:frozen.members.map(m=>m.participantId)}:{}) }, 201);
+    return c.json({ ...round, ...(frozen?{policyHash:frozen.policyHash,approvedParticipantIds:frozen.members.map(m=>m.participantId)}:{}),
+      accounting: LEGACY_ACCOUNTING, privacyClaim: CURRENT_PRIVACY_CLAIM }, 201);
   });
 
   app.get("/v1/federation/rounds/:roundId", (c) => {
@@ -388,7 +395,7 @@ export function createApp(
     const updates = store.clientUpdates.filter((u) => u.roundId === round.id);
     const proofs = store.proofArtifacts.filter((p) => p.roundId === round.id);
     const operation=store.roundOperations.find(o=>o.roundId===round.id);
-    return c.json({ round, updates, proofs, ...(operation?{acceptance:{operationId:operation.id,stage:operation.stage,revision:operation.revision,failure:operation.failure},history:store.roundEvents.filter(e=>e.operationId===operation.id)}:{}), privacyClaim: CURRENT_PRIVACY_CLAIM });
+    return c.json({ round, updates, proofs, accounting: LEGACY_ACCOUNTING, ...(operation?{acceptance:{operationId:operation.id,stage:operation.stage,revision:operation.revision,failure:operation.failure},history:store.roundEvents.filter(e=>e.operationId===operation.id)}:{}), privacyClaim: CURRENT_PRIVACY_CLAIM });
   });
 
   app.post("/v1/federation/rounds/:roundId/updates", async (c) => {
@@ -495,7 +502,8 @@ export function createApp(
     const store = c.get("store");
     const budget = store.privacyBudgets.find(b => b.modelId === c.req.param("modelId"));
     if (!budget || !modelAllowed(c, budget.modelId, "models:read")) return c.json({ error: "not_found" }, 404);
-    return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0) });
+    return c.json({ ...budget, epsilonReserved: store.budgetReservations.filter(r => r.modelId === budget.modelId && r.status === "reserved").reduce((sum, r) => sum + r.epsilon, 0),
+      accounting: LEGACY_ACCOUNTING, privacyClaim: CURRENT_PRIVACY_CLAIM });
   });
 
   app.get("/v1/audit", (c) => {
