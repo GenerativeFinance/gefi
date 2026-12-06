@@ -136,7 +136,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
         explanation="Local runs live only in browser memory and disappear on refresh. The requested run was not replaced with another result. Choose a run that is still available to continue on this page."
         options={runs}
         hrefFor={(id) =>
-          `${VIEW_PATH[view]}?${journeyQuery(id, id !== comparison && runs.some((item) => item.id === comparison) ? comparison : undefined)}`
+          `${VIEW_PATH[view]}?${journeyQuery(id, id !== comparison && runs.some((item) => item.id === comparison) ? comparison : undefined)}#financial-run`
         }
       />
     );
@@ -220,7 +220,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
     );
   }
   return (
-    <section className="col" aria-label="Connected financial demo">
+    <section className="col" id="financial-run" tabIndex={-1} aria-label="Connected financial demo">
       {view === "reviews" && (
         <section
           className="card col"
