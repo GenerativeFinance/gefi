@@ -12,6 +12,31 @@ The historical `mbo`, `recapitalization` and `renewable` entries retain their v1
 
 The dated management incentive assumes independent cliffs and treats unvested awards as unearned at exit. Employment, performance, acceleration and instrument-specific forfeiture terms require a separately specified policy. The recap result is a financing scenario. It does not authorize a transfer or a covenant interpretation. The renewable result accepts supplied cash receipts and physical inputs. It does not determine credit eligibility or estimate resource probabilities.
 
+### Renewable construction and negative prices
+
+The worked cases in `services/quant-engine/tests/test_m44_renewable_acceptance.py`
+exercise the current `renewable-1.1.0` entry. They use a public synthetic
+one-MW project, USD minor-unit cash and explicit lender terms.
+
+- A 1,200-minor-unit loan at 12% ACT/360 accrues 12 each 30-day period.
+  Moving commercial operation to the second period makes the first 12
+  payable in construction, when electricity cash is zero. With 20 cash at
+  opening, the project pays the construction interest and closes the
+  first period at 8. Without opening cash, it retains 12 of unpaid
+  interest, stops at `blocked_default_terms_required`, and reports sponsor
+  IRR as unavailable. Interest capitalization is outside the supported
+  lender terms. Moving the operating date under the same loan terms does
+  not itself extend maturity or change the interest accrual schedule.
+- At −5 minor units/MWh, the uncurtailed 24 MWh day costs 120 minor units.
+  Supplied 25% and 100% curtailment leave 18 and 0 MWh, and costs of 90 and
+  0. The project cash bridge carries these payments as operating costs.
+  Curtailment is an operating input. Automatic dispatch and separate
+  contract suspension require their own supported policy and input.
+
+These checks exercise the revised cash-policy entry without changing its
+calculation or the original registered GF-M44 population. The separate
+`ppa-settlement-1.0.0` contract suspension study retains its own identity.
+
 ## Separation reconciliation
 
 - **#138 GF-M25.** Reconcile historical shared cost by the reported driver and retain that allocation. Separately require an explicit outcome for every forecast pool in each period. Parent-retained, SpinCo-transferred and eliminated amounts must add to the supplied unseparated forecast amount. Stranded costs are a subset of the parent's share. An explicitly supplied zero forecast pool can reconcile while the historical pool remains nonzero. Transition fees are a transfer between the two entities. New and one-time costs appear in the adjustments to combined operating cash.
