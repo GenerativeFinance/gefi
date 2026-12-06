@@ -255,7 +255,9 @@ jobs:
         if: always()
         with:
           name: research-summary
-          path: platform/ci-results/research.json
+          path: |
+            platform/ci-results/research.json
+            platform/ci-results/research-contribution.json
           if-no-files-found: error
           retention-days: 7
 

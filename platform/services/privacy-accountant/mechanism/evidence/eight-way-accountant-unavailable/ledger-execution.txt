@@ -1,0 +1,152 @@
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'drop cascades to 107 other objects',
+  detail: 'drop cascades to table aggregation_commitments\n' +
+    'drop cascades to table assumptions\n' +
+    'drop cascades to table audit_events\n' +
+    'drop cascades to table calculations\n' +
+    'drop cascades to table client_updates\n' +
+    'drop cascades to table memberships\n' +
+    'drop cascades to table model_versions\n' +
+    'drop cascades to table models\n' +
+    'drop cascades to table organizations\n' +
+    'drop cascades to table participants\n' +
+    'drop cascades to table privacy_budgets\n' +
+    'drop cascades to table proof_artifacts\n' +
+    'drop cascades to table scenarios\n' +
+    'drop cascades to table training_rounds\n' +
+    'drop cascades to table update_commitments\n' +
+    'drop cascades to table users\n' +
+    'drop cascades to table budget_reservations\n' +
+    'drop cascades to table round_manifests\n' +
+    'drop cascades to function gefi_check_contribution_owner()\n' +
+    'drop cascades to function gefi_check_budget_ledger()\n' +
+    'drop cascades to function gefi_check_write_scope()\n' +
+    'drop cascades to function gefi_immutable_receipt()\n' +
+    'drop cascades to function gefi_check_accepted_round()\n' +
+    'drop cascades to table round_roster\n' +
+    'drop cascades to function gefi_check_frozen_roster()\n' +
+    'drop cascades to table artifacts\n' +
+    'drop cascades to table tool_changes\n' +
+    'drop cascades to function gefi_tool_scope()\n' +
+    'drop cascades to function gefi_change_history()\n' +
+    'drop cascades to table exposure_events\n' +
+    'drop cascades to table round_effects\n' +
+    'drop cascades to table round_events\n' +
+    'drop cascades to table round_operations\n' +
+    'drop cascades to function gefi_operation_owner()\n' +
+    'drop cascades to function gefi_operation_history()\n' +
+    'drop cascades to function gefi_effect_history()\n' +
+    'drop cascades to function gefi_acceptance_consistency()\n' +
+    'drop cascades to function gefi_exposure_charge()\n' +
+    'drop cascades to table governance_events\n' +
+    'drop cascades to table governance_reviews\n' +
+    'drop cascades to table release_authorizations\n' +
+    'drop cascades to function gefi_governance_scope()\n' +
+    'drop cascades to function gefi_release_approval()\n' +
+    'drop cascades to table billing_events\n' +
+    'drop cascades to table billing_ledger\n' +
+    'drop cascades to table billing_operations\n' +
+    'drop cascades to table billing_products\n' +
+    'drop cascades to table billing_subscriptions\n' +
+    'drop cascades to function gefi_billing_operation_history()\n' +
+    'drop cascades to function gefi_billing_event_history()\n' +
+    'drop cascades to function gefi_billing_subscription_history()\n' +
+    'drop cascades to function gefi_billing_paid_receipt()\n' +
+    'drop cascades to function gefi_billing_refund_limit()\n' +
+    'drop cascades to table numeric_verifications\n' +
+    'drop cascades to table verifier_admissions\n' +
+    'drop cascades to table verifier_revocations\n' +
+    'drop cascades to table model_privacy_policies\n' +
+    'drop cascades to table privacy_release_events\n' +
+    'drop cascades to table privacy_releases\n' +
+    'drop cascades to table protected_privacy_scopes\n' +
+    'drop cascades to function gefi_protected_scope_history()\n' +
+    'drop cascades to function gefi_privacy_release_history()\n' +
+    'drop cascades to table domain_run_attempts\n' +
+    'drop cascades to table domain_run_manifests\n' +
+    'drop cascades to table domain_run_outputs\n' +
+    'drop cascades to table domain_experiment_plans\n' +
+    'drop cascades to table domain_experiment_results\n' +
+    'drop cascades to table domain_model_versions\n' +
+    'drop cascades to table domain_job_events\n' +
+    'drop cascades to table domain_jobs\n' +
+    'drop cascades to function gefi_job_monotonic()\n' +
+    'drop cascades to table domain_cash_runs\n' +
+    'drop cascades to function gefi_cash_run_bindings()\n' +
+    'drop cascades to table domain_dataset_policies\n' +
+    'drop cascades to table domain_dataset_snapshots\n' +
+    'drop cascades to table domain_datasets\n' +
+    'drop cascades to function gefi_dataset_history_append()\n' +
+    'drop cascades to table domain_cash_policies\n' +
+    'drop cascades to table domain_dataset_provider_grants\n' +
+    'drop cascades to table domain_project_grants\n' +
+    'drop cascades to table domain_projects\n' +
+    'drop cascades to function gefi_cash_policy_scope()\n' +
+    'drop cascades to table domain_cash_review_decisions\n' +
+    'drop cascades to table domain_cash_reviews\n' +
+    'drop cascades to function gefi_cash_review_binding()\n' +
+    'drop cascades to function gefi_cash_review_decision_scope()\n' +
+    'drop cascades to table domain_model_activation_revocations\n' +
+    'drop cascades to table domain_model_activations\n' +
+    'drop cascades to function gefi_model_activation_binding()\n' +
+    'drop cascades to table domain_job_attempt_bindings\n' +
+    'drop cascades to table domain_job_observations\n' +
+    'drop cascades to function gefi_job_attempt_binding()\n' +
+    'drop cascades to table transport_dispatch_attempts\n' +
+    'drop cascades to table transport_dispatch_grants\n' +
+    'drop cascades to table transport_dispatch_outcomes\n' +
+    'drop cascades to function gefi_transport_grant_admission()\n' +
+    'drop cascades to function gefi_transport_attempt_admission()\n' +
+    'drop cascades to function gefi_transport_outcome_admission()\n' +
+    'drop cascades to function gefi_model_project_fixed()\n' +
+    'drop cascades to table billing_observations\n' +
+    'and 7 other objects (see server log for list)',
+  file: 'dependency.c',
+  line: '1171',
+  routine: 'reportDependentObjects'
+}
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '00000',
+  message: 'drop cascades to table drizzle.__drizzle_migrations',
+  file: 'dependency.c',
+  line: '1177',
+  routine: 'reportDependentObjects'
+}
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42622',
+  message: 'identifier "domain_cash_review_decisions_organization_id_organizations_id_fk" will be truncated to "domain_cash_review_decisions_organization_id_organizations_id_f"',
+  file: 'scansup.c',
+  line: '102',
+  routine: 'truncate_identifier'
+}
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42622',
+  message: 'identifier "domain_model_activation_revocations_organization_id_organizations_id_fk" will be truncated to "domain_model_activation_revocations_organization_id_organizatio"',
+  file: 'scansup.c',
+  line: '102',
+  routine: 'truncate_identifier'
+}
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-bounded-verification/platform/apps/api/src/privacy-ledger.ts:28
+  let result:unknown;try{result=JSON.parse(await run(options.python,[fileURLToPath(new URL('../scripts/accountant-reference.py',import.meta.url))],input));}catch{throw new PrivacyLedgerError('accountant_unavailable');}
+                                                                                                                                                                        ^
+
+PrivacyLedgerError: accountant_unavailable
+    at Object.account (/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-bounded-verification/platform/apps/api/src/privacy-ledger.ts:28:169)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async account (/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-bounded-verification/platform/apps/api/src/privacy-ledger.ts:41:188)
+    at async Object.reserve (/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-bounded-verification/platform/apps/api/src/privacy-ledger.ts:53:17)
+    at async Promise.all (index 0)
+    at async <anonymous> (/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-opendp-mechanism/platform/services/privacy-accountant/mechanism/ledger.mts:54:21) {
+  code: 'accountant_unavailable'
+}
+
+Node.js v24.22.3
