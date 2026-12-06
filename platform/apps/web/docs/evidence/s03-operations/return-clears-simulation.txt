@@ -1,0 +1,131 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, SME Credit Pilot"':
+    - /url: /models?project=PRJ-011
+    - generic: Northwind Analytics (demo) / SME Credit Pilot
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo metadata · freshness issue
+  - generic: Compute
+  - text: Simulated service
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: SME Credit Pilot
+      - listitem: /Operations
+      - listitem: /DEP-009
+  - heading "Deployment release and recovery" [level=1]
+  - paragraph: Inspect the affected result, immutable release limits and next operational decision. Live operations are unavailable.
+  - region "DEP-009 · paper-scoring decision":
+    - heading "DEP-009 · paper-scoring decision" [level=2]
+    - generic: Demo deployment — no live service
+    - text: Deployment state example
+    - combobox "Deployment state example":
+      - option "Degraded freshness" [selected]
+      - option "Paper release available"
+      - option "Not configured"
+      - option "Planned runtime"
+      - option "Permission denied example"
+      - option "Missing release gate"
+      - option "Expired data licence example"
+      - option "Queued rollout"
+      - option "Partial rollout"
+      - option "Stale telemetry"
+      - option "Service unavailable example"
+      - option "Failed release check"
+      - option "Rollback failure example"
+      - option "Paused example"
+      - option "Retired example"
+    - term: Affected model run
+    - definition: MDL-0012 v0.5 · PRJ-011 · DEP-009. No financial run or output receipt is linked.
+    - term: Can its result be used?
+    - definition: Financial use is unestablished. This is a paper-deployment story, not an approved cash result. A pause or rollback cannot authorize, change or export a financial result.
+    - term: Current stage
+    - definition: Deployed (fixture)
+    - term: Last event
+    - definition: "INC-0012: DS-0108 features are 52 hours old · fixed story, no live timestamp"
+    - term: Next step · owner
+    - definition: Data custodian restores freshness; operator reviews pausing new paper scores
+    - paragraph: State selection opens independent examples. It does not change a running service. Marketplace entitlement, model release review and financial execution remain separate.
+  - region "Immutable release reference · MDL-0012 v0.5":
+    - heading "Immutable release reference · MDL-0012 v0.5" [level=2]
+    - paragraph: "Review: approved with conditions (fixture). Artifact validation: not established. Deployment: Deployed (fixture). These are separate dimensions; the review label does not establish operational permission."
+    - generic "Artifact, evidence, access, runtime and intended-use constraints"
+    - paragraph: A DEP-009-bound review or evidence link is unavailable because the complete artifact digest and service linkage are missing. The generic pages below cannot approve or attest this deployment.
+    - navigation "Release reference destinations":
+      - link "Inspect MDL-0012 v0.5":
+        - /url: /models?source=demo&q=MDL-0012
+      - link "Browse review examples (unbound)":
+        - /url: /reviews
+      - link "Browse evidence scope (unbound)":
+        - /url: /evidence
+  - region "Incident and monitoring scope":
+    - heading "Incident and monitoring scope" [level=2]
+    - paragraph: DEP-009 · Paper · original M8 simulated 24-hour window; start/end timestamps not recorded. No live traffic, service availability or measured financial value.
+    - region "Deployment example metrics":
+      - table "Fixed illustration, not current telemetry; each value keeps its source and unit":
+        - caption: Fixed illustration, not current telemetry; each value keeps its source and unit
+        - rowgroup:
+          - row "Metric Value · denominator Limit · interpretation":
+            - columnheader "Metric"
+            - columnheader "Value · denominator"
+            - columnheader "Limit · interpretation"
+        - rowgroup:
+          - row "Input freshness 52 hours · DS-0108 Story limit 24 hours; exceeded by 28 hours":
+            - rowheader "Input freshness"
+            - cell "52 hours · DS-0108"
+            - cell "Story limit 24 hours; exceeded by 28 hours"
+          - row "Request errors 7 / 3412 requests · 0.21% Story limit 1%; a transport statistic, not model quality":
+            - rowheader "Request errors"
+            - cell "7 / 3412 requests · 0.21%"
+            - cell "Story limit 1%; a transport statistic, not model quality"
+          - row "Latency p50 / p95 38 / 112 ms · original fixture Story p95 limit 250 ms; raw request timings unavailable, quantiles not independently recomputed":
+            - rowheader "Latency p50 / p95"
+            - cell "38 / 112 ms · original fixture"
+            - cell "Story p95 limit 250 ms; raw request timings unavailable, quantiles not independently recomputed"
+          - row "Availability · drift Unknown · denominator/distribution unavailable No uptime or predictive-quality score inferred":
+            - rowheader "Availability · drift"
+            - cell "Unknown · denominator/distribution unavailable"
+            - cell "No uptime or predictive-quality score inferred"
+          - row "Delayed-label quality Unknown · no matured labels evaluated here Not replaced by uptime or request success":
+            - rowheader "Delayed-label quality"
+            - cell "Unknown · no matured labels evaluated here"
+            - cell "Not replaced by uptime or request success"
+    - generic "INC-0012 · investigate the original freshness story"
+  - region "Review a proposed operational effect":
+    - heading "Review a proposed operational effect" [level=2]
+    - text: Proposed operation
+    - combobox "Proposed operation":
+      - option "Pause new work" [selected]
+      - option "Rollback to an earlier artifact"
+      - option "Retire deployment"
+    - text: Review reason
+    - textbox "Review reason"
+    - button "Inspect proposed effect"
+    - button "Apply operation · unavailable" [disabled]
+  - paragraph: The job snapshots are separate examples, not jobs proven to belong to DEP-009. Their original attempt, lease and worker-cancellation semantics are preserved.
+  - navigation "Related job examples":
+    - link "Inspect recovered job sample":
+      - /url: /deployments/jobs?example=retry-running
+    - link "Inspect pending cancellation sample":
+      - /url: /deployments/jobs?example=cancel-requested
+- alert: Deployment release and recovery — GeFi

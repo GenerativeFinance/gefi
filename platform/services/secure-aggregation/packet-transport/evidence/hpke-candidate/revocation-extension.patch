@@ -1,0 +1,65 @@
+diff --git a/platform/services/secure-aggregation/packet-transport/pilot_v2.py b/platform/services/secure-aggregation/packet-transport/pilot_v2.py
+index 90820966..516c977d 100644
+--- a/platform/services/secure-aggregation/packet-transport/pilot_v2.py
++++ b/platform/services/secure-aggregation/packet-transport/pilot_v2.py
+@@ -224,7 +224,50 @@ def reject_transport_identity(pilot):
+             'rejectionBoundary': 'bridge_tls_role_to_enrolled_hello_key', 'cancel': cancelled}
+ 
+ 
++
++def reject_revocation(pilot, name):
++    if name == 'revoked-transport':
++        return legacy.case_revoked_participant(pilot)
++    legacy.full_roles(pilot)
++    count = 3 if name == 'revoked-before-freeze' else 2
++    clients = {str(i): pilot.run_client(i) for i in range(1, count+1)}
++    if not all(c['exit'] == 0 for c in clients.values()):
++        raise RuntimeError('valid revocation controls failed')
++    admissions = pilot.submissions()
++    # This candidate has an operator CLI, not GeFi's identity API. Reap the
++    # authority before acquiring its fenced writer, then restart the real role.
++    pilot.kill_role('authority', 'authority')
++    revocation = json.loads(pilot.run_root(str(pilot.bin/'fzkml-run'), 'revoke',
++                            '--setup', str(pilot.master), '--ledger', str(pilot.ledger), '--index', '3'))
++    pilot.start_authority(name='authority-after-revocation')
++    result = {'clients': clients, 'operatorRevocation': revocation,
++              'admissionsBeforeRevocation': admissions,
++              'admissionsAfterRevocation': pilot.submissions()}
++    if name == 'revoked-before-admission':
++        result['revokedClient'] = pilot.run_client(3)
++        inbound = [r for r in pilot.edges() if r['observedBy'] == 'inbound'
++                   and r['edge'].startswith('client-3->recipient-')]
++        result['recipientFramesFromRevoked'] = sum(r['frameMarkerSent'] or r['frameMarkerReceived'] for r in inbound)
++        refused = result['revokedClient']['exit'] != 0 and result['recipientFramesFromRevoked'] == 0
++        result['rejectionBoundary'] = 'native_authority_credential_revocation_at_coordinator_hello_before_packet_delivery'
++    else:
++        pilot.trigger()
++        result['coordinatorExit'] = pilot.active_coordinator.wait()
++        refused = result['coordinatorExit'] != 0
++        result['rejectionBoundary'] = 'native_authority_revocation_before_freeze'
++    result['statusBeforeCancel'] = pilot.operator_request('status')
++    result['cancel'] = pilot.operator_request('cancel')
++    result['accountingAfter'] = pilot.accounting()
++    result['passed'] = (refused and legacy.released(pilot) is None
++                        and result['admissionsBeforeRevocation']['submissions']
++                        == result['admissionsAfterRevocation']['submissions']
++                        and result['cancel']['phase'] == 'aborted'
++                        and result['cancel']['disclosure_class'] == 'none')
++    return result
++
++
+ def exercise(pilot, name):
++    if name.startswith('revoked-'): return reject_revocation(pilot, name)
+     if name in ('changed-context', 'changed-roster'): return reject_changed_setup(pilot, name)
+     if name == 'wrong-recipient-key': return reject_recipient_key(pilot)
+     if name == 'transport-identity': return reject_transport_identity(pilot)
+@@ -312,7 +355,8 @@ def exercise(pilot, name):
+ 
+ CASES = ('release', 'recipient-dropout', 'insufficient-recipients', 'participant-dropout',
+          'threshold-failure', 'duplicate-delivery', 'recipient-restart', 'authority-restart', 'coordinator-restart',
+-         'changed-context', 'changed-roster', 'wrong-recipient-key', 'transport-identity', 'postrelease-restart')
++         'changed-context', 'changed-roster', 'wrong-recipient-key', 'transport-identity', 'postrelease-restart', 'revoked-transport',
++         'revoked-before-admission', 'revoked-before-freeze')
+ 
+ 
+ def main():

@@ -1,0 +1,56 @@
+{
+  "testedRevision": "2bfd9cc2839aa5a5e34b4aebbcb41df582bd2b82",
+  "base": "e7e032f64eb2a83017abb9adf0e382b35ff8b0f3",
+  "declaration": {
+    "path": "platform/services/quant-engine/declarations/disclosure-facts-1.1.0.json",
+    "sha256": "fb45d7cf8f27d2f6306687e37d967349c5e7379972a112632c989dee5a0b2249",
+    "bytes": 34381
+  },
+  "evidence": {
+    "originalRegistered": {
+      "profile": "disclosure-facts-2026-12-04",
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/disclosure-facts-2026-12-04-inputs.json",
+        "sha256": "59112f5fe889a3cf7606072b9365cebff0a64eddb9ce382ae7980dd9fe70daf7"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/disclosure-facts-2026-12-04-observed.json",
+        "sha256": "9b5cfdf5fff81578af65f61277ce0dc99855fb8dcb389e88fd74c09740bf22d6"
+      },
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M80.json",
+        "sha256": "daa4f7364a25ab0008e710ae2c09e9c24e2755e04c2081f2ef1fe66ad6e1edd4"
+      },
+      "replayVersionMapping": [
+        "disclosure-facts-1.0.0",
+        "disclosure-facts-1.1.0"
+      ],
+      "execution": "Original GF-M80 archive is immutable; only declared modelVersion is mapped for compatibility replay. This is not a replacement registered receipt."
+    },
+    "supersessionRegression": {
+      "profile": "disclosure-facts-supersession-2026-12-04",
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-inputs.json",
+        "sha256": "921945ec73266cef1ce26bf8c6f0d5d89c2c21b10d0fb177db7c7a3c42610fcd"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-observed.json",
+        "sha256": "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d"
+      }
+    }
+  },
+  "tests": {
+    "declaration": 6,
+    "owner": 5,
+    "originalReferenceOutcomes": 5,
+    "supersessionReferenceOutcomes": 7,
+    "skipped": 0
+  },
+  "scope": "Public synthetic component contract, not new GF-M80 receipt, language evaluation, professional approval, submission or activation.",
+  "closure": "#192 remains open for production grant/activation and configured/evaluated provider plus permitted review/quality evidence.",
+  "environment": {
+    "python": "3.11.14 (main, Nov 19 2025, 23:12:58) [Clang 21.1.4 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "jsonschema": "4.23.0"
+  }
+}

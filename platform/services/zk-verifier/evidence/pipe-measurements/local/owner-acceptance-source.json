@@ -1,0 +1,26 @@
+{
+  "testedSourceRevision": "f92e9cdce9175074472882cb480ef229d635a76c",
+  "database": "PostgreSQL18.6; task-owned loopback port57424",
+  "phases": {
+    "signedContributions": {
+      "passed": 8,
+      "skipped": 0
+    },
+    "acceptancePrimary": {
+      "passed": 16,
+      "complementaryRestoreNotRun": 1
+    },
+    "acceptanceAfterActualRestartDumpRestore": {
+      "passed": 1,
+      "complementaryPrimaryNotRun": 16
+    }
+  },
+  "distinctAcceptanceCasesExecuted": 17,
+  "providerScope": "controlled effect fixtures; real enrolled Ed25519 rejection case, PostgreSQL durable state; no genuine application-aggregation positive",
+  "sourceSha256": {
+    "platform/packages/db/tests/contributions.test.ts": "28859f39275a4a28b10edf5a4b83886721470db0e92f09e13c5a35aaf34e8926",
+    "platform/packages/db/tests/acceptance.test.ts": "b0691473989069ef48354168091e79a3bcf0bfe027695fb808486e5004b9fbbf",
+    "platform/apps/api/src/acceptance.ts": "783ea6d8e78f80d0b9295bf4c9de1ad4f821a8d8335bb10c819d3377c64e39b5",
+    "platform/apps/api/src/contributions.ts": "9f9f03c3d1c84de59b95c1f6df2a2acae0098e7120322d4b509fa40494c7a470"
+  }
+}
