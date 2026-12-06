@@ -22,7 +22,7 @@ import time
 
 import bridge
 import pilot as legacy
-from build_v2 import PROFILE, REVISION, sha
+from build_v2 import PROFILE, PREFLIGHT_PROFILE, PREFLIGHT_PATCH, REVISION, sha
 
 
 def available_port():
@@ -366,6 +366,7 @@ def main():
     parser.add_argument('--bin', type=Path, required=True)
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--allow-unreviewed-upstream', action='store_true')
+    parser.add_argument('--native-profile', choices=(PROFILE, PREFLIGHT_PROFILE), default=PROFILE)
     parser.add_argument('--case', choices=CASES, action='append')
     parser.add_argument('--topology', choices=('trusted-processes', 'linux-users-netns'), default='trusted-processes')
     args = parser.parse_args()
@@ -374,14 +375,17 @@ def main():
         parser.error('required Linux/root isolation unavailable; no topology fallback')
     source_revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
     sources = [legacy.HERE/n for n in ('pilot_v2.py', 'pilot.py', 'bridge.py', 'build_v2.py')]
+    if args.native_profile == PREFLIGHT_PROFILE: sources.append(PREFLIGHT_PATCH)
     if subprocess.check_output(['git', 'status', '--porcelain', '--', *map(str, sources)], text=True).strip():
         parser.error('commit integration source before retaining candidate evidence')
     source_hashes = {p.name: sha(p) for p in sources}
     try:
         bins = args.bin.resolve(strict=True)
         provenance = json.loads((bins/'provenance.json').read_text())
-        if provenance['revision'] != REVISION or provenance['profile'] != PROFILE:
+        if provenance['revision'] != REVISION or provenance['profile'] != args.native_profile:
             raise ValueError('candidate identity mismatch')
+        if args.native_profile == PREFLIGHT_PROFILE and provenance.get('overlaySha256') != sha(PREFLIGHT_PATCH):
+            raise ValueError('credential preflight overlay identity mismatch')
         for name in ('fzkml-run', 'fzkml-verify'):
             if sha(bins/name) != provenance['binarySha256'][name]: raise ValueError('binary substitution')
     except (OSError, ValueError, KeyError):
@@ -425,7 +429,7 @@ def main():
     passed = all(r['passed'] for r in results)
     if any(sha(p) != source_hashes[p.name] for p in sources): passed = False
     if args.topology == 'linux-users-netns': legacy.topology_down()
-    report = {'profile': PROFILE, 'upstreamRevision': REVISION,
+    report = {'profile': args.native_profile, 'upstreamRevision': REVISION,
               'sourceRevision': source_revision, 'sourceSha256': source_hashes,
               'status': 'passed' if passed else 'failed', 'cases': results, 'skipped': 0,
               'runtime': {'python': platform.python_version(), 'platform': platform.platform()},

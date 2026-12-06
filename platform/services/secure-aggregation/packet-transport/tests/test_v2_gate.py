@@ -8,13 +8,14 @@ import unittest
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
-from build_v2 import PROFILE, REVISION
+from build_v2 import PROFILE, PREFLIGHT_PROFILE, REVISION
 
 
 class CandidateGate(unittest.TestCase):
-    def invoke(self, root, opt_in=True):
+    def invoke(self, root, opt_in=True, native_profile=PROFILE):
         return subprocess.run([sys.executable, str(HERE/'pilot_v2.py'),
                                *(['--allow-unreviewed-upstream'] if opt_in else []),
+                               '--native-profile', native_profile,
                                '--bin', str(root/'bin'), '--out', str(root/'out')],
                               capture_output=True, text=True, timeout=5)
 
@@ -43,6 +44,17 @@ class CandidateGate(unittest.TestCase):
                 (bins/'provenance.json').write_text(json.dumps({'revision': revision, 'profile': PROFILE,
                     'binarySha256': {'fzkml-run': '0'*64, 'fzkml-verify': '0'*64}}))
                 result = self.invoke(root)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn('required exact native candidate unavailable', result.stderr)
+                self.assertFalse((root/'out').exists())
+
+    def test_preflight_profile_refuses_original_profile_or_changed_overlay(self):
+        for profile in (PROFILE, PREFLIGHT_PROFILE):
+            with self.subTest(profile=profile), TemporaryDirectory() as temp:
+                root = Path(temp); bins = root/'bin'; bins.mkdir()
+                (bins/'provenance.json').write_text(json.dumps({'revision': REVISION,
+                    'profile': profile, 'overlaySha256': '0'*64}))
+                result = self.invoke(root, native_profile=PREFLIGHT_PROFILE)
                 self.assertEqual(result.returncode, 2)
                 self.assertIn('required exact native candidate unavailable', result.stderr)
                 self.assertFalse((root/'out').exists())
