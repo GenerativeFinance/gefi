@@ -1,0 +1,199 @@
+[
+  {
+    "attempt": "first",
+    "sha256": "a0db6789d4683d9e5b755cb2c28e334a70cd7f977dc6e4b239343016794ac7dd",
+    "success": false,
+    "collected": 0,
+    "failed": 0,
+    "pending": 0,
+    "results": [
+      {
+        "message": "Cannot find package '@gefi/schemas/domain/common' imported from /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/packages/db/tests/document-workflow-report.test.ts",
+        "assertions": []
+      }
+    ]
+  },
+  {
+    "attempt": "second",
+    "sha256": "24ec715c2e83910c6b3610ab4b804c643b7b93f46992e083fcc3b35711bd9746",
+    "success": false,
+    "collected": 5,
+    "failed": 0,
+    "pending": 5,
+    "results": [
+      {
+        "message": "",
+        "assertions": [
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes generates and retrieves exact gross/net figures, totals and source-revision citations",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes records an actual independent fixture review and exports only for an authorized recipient",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes regenerates from corrected marks and retains the original source attribution",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes rejects a substituted old citation and a mixed reporting period before admitting a draft",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes rechecks access at retrieval/export and retains attempts without claiming language evaluation",
+            "status": "skipped",
+            "failureMessages": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "attempt": "third",
+    "sha256": "d7563177d39676eb6f137dd8c5c77360575c05804fbd1b1ea7d46c722f47d412",
+    "success": false,
+    "collected": 6,
+    "failed": 0,
+    "pending": 6,
+    "results": [
+      {
+        "message": "",
+        "assertions": [
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes retains the production scope-grant blocker before using fixture authority",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes generates and retrieves exact gross/net figures, totals and source-revision citations",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes records an actual independent fixture review and exports only for an authorized recipient",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes regenerates from corrected marks and retains the original source attribution",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes rejects a substituted old citation and a mixed reporting period before admitting a draft",
+            "status": "skipped",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes rechecks access at retrieval/export and retains attempts without claiming language evaluation",
+            "status": "skipped",
+            "failureMessages": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "attempt": "fourth",
+    "sha256": "5fd8b62c71782623a15ec8fc56bc84421895b201398055dee929db007b1b4849",
+    "success": false,
+    "collected": 6,
+    "failed": 3,
+    "pending": 0,
+    "results": [
+      {
+        "message": "",
+        "assertions": [
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes retains the production scope-grant blocker before using fixture authority",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes generates and retrieves exact gross/net figures, totals and source-revision citations",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes records an actual independent fixture review and exports only for an authorized recipient",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes regenerates from corrected marks and retains the original source attribution",
+            "status": "failed",
+            "failureMessages": [
+              "PostgresError: duplicate key value violates unique constraint \"artifact_content_identity\"\n    at ErrorResponse (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:818:30)\n    at handle (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:492:6)\n    at Socket.data (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/connection.js:327:9)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Socket.Readable.push (node:internal/streams/readable:400:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:194:23)\n    at cachedError (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/query.js:170:23)\n    at new Query (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/query.js:36:24)\n    at sql (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/postgres@3.4.10/node_modules/postgres/src/index.js:112:11)\n    at /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/packages/db/src/repository.ts:117:21"
+            ]
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes rejects a substituted old citation and a mixed reporting period before admitting a draft",
+            "status": "failed",
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'attemptId')\n    at /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/packages/db/tests/document-workflow-report.test.ts:109:81\n    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+            ]
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes rechecks access at retrieval/export and retains attempts without claiming language evaluation",
+            "status": "failed",
+            "failureMessages": [
+              "TypeError: Cannot read properties of undefined (reading 'draftId')\n    at /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/packages/db/tests/document-workflow-report.test.ts:115:42\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "attempt": "fifth",
+    "sha256": "149f67203f70b86389dc97729cc3005925a6ebcfa763109ea9f8d84a0abf9c9a",
+    "success": false,
+    "collected": 6,
+    "failed": 1,
+    "pending": 0,
+    "results": [
+      {
+        "message": "",
+        "assertions": [
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes retains the production scope-grant blocker before using fixture authority",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes generates and retrieves exact gross/net figures, totals and source-revision citations",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes records an actual independent fixture review and exports only for an authorized recipient",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes regenerates from corrected marks and retains the original source attribution",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes rejects a substituted old citation and a mixed reporting period before admitting a draft",
+            "status": "passed",
+            "failureMessages": []
+          },
+          {
+            "name": "Python Board/LP facts through authenticated PostgreSQL document routes rechecks access at retrieval/export and retains attempts without claiming language evaluation",
+            "status": "failed",
+            "failureMessages": [
+              "AssertionError: expected 503 to be 403 // Object.is equality\n    at /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/packages/db/tests/document-workflow-report.test.ts:116:127\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-workflow/platform/node_modules/.pnpm/@vitest+runner@4.1.12/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

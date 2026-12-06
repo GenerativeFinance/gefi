@@ -44,6 +44,7 @@
 .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:var(--rc);border:1px solid var(--ln2);background:transparent;color:var(--tx);font-size:13px;font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn.wrap{height:auto;min-height:38px;padding:8px 14px;white-space:normal;overflow-wrap:anywhere;text-align:left}.any{overflow-wrap:anywhere}
 .btn:hover{background:var(--s2);text-decoration:none}
 .btn.p{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}.btn.p:hover{background:var(--prih)}
 .btn.d{border-color:rgba(248,113,113,.5);color:var(--bad)}
@@ -198,3 +199,15 @@
 /* Run selectors list local run IDs (UUIDs); keep them inside narrow viewports. */
 .app select.btn{max-width:100%;min-width:0;text-overflow:ellipsis}
 .app label.col:has(> select.btn){min-width:0;max-width:100%}
+/* #96 reflow: a long button or link-button label wraps inside its container instead of widening the page at 320 CSS px or 400% zoom. Short labels keep the 38/32 px control height. */
+.app .btn{max-width:100%;min-height:38px;height:auto;padding-block:4px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.app .btn.s{min-height:32px}
+/* #96 reflow: object tabs wrap onto a second line on narrow screens, so no tab label is clipped out of keyboard and touch reach. */
+@media (max-width:720px){.app .otabs{flex-wrap:wrap;overflow-x:visible}.app .otabs a,.app .otabs span{padding:8px 10px}}
+/* Marketplace result cards (#106): a pressed button holding the question and result sample. */
+.market-results{list-style:none;margin:0;padding:0;gap:8px}.btn.market-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;height:auto;padding:10px 12px;text-align:left;white-space:normal}.btn.market-card[aria-pressed="true"]{border-color:var(--pl);box-shadow:inset 3px 0 0 var(--pl)}
+.btn.market-card>span{align-self:stretch;text-align:left}
+/* #112 capability register: label/value pairs side by side when there is room, stacked on a phone. */
+.app [data-testid^="capability-"] dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:6px 0 0}
+.app [data-testid^="capability-"] dd{margin:0;min-width:0}
+@media (max-width:560px){.app [data-testid^="capability-"] dl{grid-template-columns:1fr}.app [data-testid^="capability-"] dd{margin-bottom:6px}}

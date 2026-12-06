@@ -41,3 +41,170 @@ test("review projection rejects an unknown status", () => {
   assert.ok(reviewResponse.safeParse({ ...base, effectiveStatus: "pending" }).success);
   assert.ok(!reviewResponse.safeParse({ ...base, effectiveStatus: "approved_maybe" }).success);
 });
+
+test("RFC 6901 pointers resolve escapes, arrays and misses", async () => {
+  const { resolvePointer } = await import("./authorized-cash.ts");
+  const doc = { a: [{ "b/c": 1, "d~e": 2 }], "": 3 };
+  assert.equal(resolvePointer(doc, "/a/0/b~1c"), 1);
+  assert.equal(resolvePointer(doc, "/a/0/d~0e"), 2);
+  assert.equal(resolvePointer(doc, "/"), 3);
+  assert.equal(resolvePointer(doc, "/a/1"), undefined);
+  assert.equal(resolvePointer(doc, "/a/01"), undefined);
+  assert.equal(resolvePointer(doc, "/a/0/missing"), undefined);
+  assert.equal(resolvePointer(doc, "a"), undefined);
+  assert.equal(resolvePointer({ toString: 1 }, "/hasOwnProperty"), undefined);
+});
+
+test("first-shortfall citations are checked against the verified bytes, field by field", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { checkCitations, explanationResponse } = await import("./authorized-cash.ts");
+  const example = JSON.parse(readFileSync(new URL("../../../../../docs/financial/examples/cash-journey-explanation-after-edit.json", import.meta.url), "utf8"));
+  const parsed = explanationResponse.parse(example);
+  assert.equal(parsed.revision.status, "current");
+  assert.equal(parsed.explanation.status, "observed");
+  // Bytes holding exactly the cited values, plus fields the citation does not name.
+  const artifact = {
+    input: { thresholdMinor: "250000" },
+    result: {
+      thresholdCrossing: { status: "observed", date: "2026-05-31", pointIndex: 8 },
+      points: [
+        ...Array(7).fill(null),
+        { date: "2026-05-30", kind: "posting", closingMinor: "333889" },
+        { date: "2026-05-31", kind: "posting", closingMinor: "83889" },
+      ],
+      periods: [null, null, null, null, { startDate: "2026-05-01", endExclusive: "2026-06-01", openingMinor: "333889", closingMinor: "83889" }],
+    },
+  };
+  const checks = checkCitations(parsed.explanation.citations, artifact);
+  assert.equal(checks.length, 5);
+  assert.ok(checks.every((check) => check.ok), JSON.stringify(checks.filter((c) => !c.ok)));
+  // One changed byte value fails only that citation.
+  artifact.result.points[8].closingMinor = "83890";
+  const tampered = checkCitations(parsed.explanation.citations, artifact);
+  assert.deepEqual(tampered.filter((check) => !check.ok).map((check) => check.claim), ["first_shortfall_point"]);
+  // A pointer that does not resolve fails.
+  assert.equal(checkCitations([{ claim: "threshold", pointer: "/input/missing", value: "250000" }], artifact)[0].ok, false);
+});
+
+test("not-reached explanations and current revisions parse; recorded values are shown as stored", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { explanationResponse, recordedValue, revisionSchema } = await import("./authorized-cash.ts");
+  const example = JSON.parse(readFileSync(new URL("../../../../../docs/financial/examples/cash-journey-explanation-before-edit.json", import.meta.url), "utf8"));
+  const parsed = explanationResponse.parse(example);
+  assert.equal(parsed.explanation.status, "not_reached");
+  assert.equal(parsed.explanation.period, null);
+  assert.equal(parsed.revision.status, "current");
+  assert.deepEqual(parsed.revision.changedAssumptions, []);
+  const staleRun = JSON.parse(readFileSync(new URL("../../../../../docs/financial/examples/cash-journey-stale-run.json", import.meta.url), "utf8"));
+  const stale = revisionSchema.parse(staleRun.revision);
+  assert.equal(stale.status, "stale");
+  assert.equal(stale.changedAssumptions[0].key, "monthly_payments");
+  assert.equal(recordedValue(stale.changedAssumptions[0].before), "150000 currency · source: Board plan v1");
+  assert.equal(recordedValue(stale.changedAssumptions[0].after), "250000 currency · source: Board plan v2");
+  assert.equal(recordedValue(null), "not present");
+  // Unknown change (snapshot unreadable) stays distinguishable from "no change".
+  assert.equal(revisionSchema.parse({ ...stale, changedAssumptions: null }).changedAssumptions, null);
+});
+
+import { checkSupportingEvidence, evidenceRecord, privacyAnswers, receiptRecord, runResponse } from "./authorized-cash.ts";
+import { cashAmountMinor, cashSnapshotResponse, currentCashInput } from "./authorized-cash.ts";
+
+test("currency entry converts decimal text exactly within the recorded-assumption contract", () => {
+  assert.equal(cashAmountMinor("3000.00", 2), 300000);
+  assert.equal(cashAmountMinor("0.01", 2), 1);
+  assert.equal(cashAmountMinor("0", 2), 0);
+  assert.equal(cashAmountMinor(" 2.5 ", 2), 250);
+  assert.equal(cashAmountMinor("90071992547409.91", 2), Number.MAX_SAFE_INTEGER);
+  for (const text of ["", "abc", "-1", "NaN", "1e3", "1,000", "1.001", "90071992547409.92"])
+    assert.throws(() => cashAmountMinor(text, 2));
+});
+
+test("recalculation uses current scenario bindings and preserves the verified historical input", () => {
+  const modelId = "33333333-3333-4333-8333-333333333333", scenarioId = "44444444-4444-4444-8444-444444444444";
+  const input = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 6,
+    openingCashMinor: "1000000", thresholdMinor: "400000", monthlyReceiptsMinor: "100000", monthlyPaymentsMinor: "250000",
+    growthPpm: 0, collectionDelayDays: 0, events: [] };
+  const assumption = { scenarioId, key: "monthly_payments", value: 300000, unit: "currency", source: "Board plan v2" };
+  const snapshot = cashSnapshotResponse.parse({ model: { id: modelId, version: 2 }, assumptions: [assumption,
+    { ...assumption, scenarioId: modelId, value: 900000 }] });
+  const before = structuredClone({ input, snapshot });
+  assert.equal(currentCashInput(input, snapshot, scenarioId).monthlyPaymentsMinor, "300000");
+  assert.deepEqual({ input, snapshot }, before);
+  for (const value of ["300000", 1.5, Number.MAX_SAFE_INTEGER + 1, -1])
+    assert.throws(() => currentCashInput(input, { ...snapshot, assumptions: [{ ...assumption, value }] }, scenarioId));
+  assert.throws(() => currentCashInput(input, { ...snapshot, assumptions: [assumption, assumption] }, scenarioId), /Ambiguous/);
+  assert.throws(() => currentCashInput(input, { ...snapshot, assumptions: [{ ...assumption, unit: "ratio" }] }, scenarioId), /usable/);
+});
+
+test("zero and signed periodic bindings remain distinct and respect the current cash ranges", () => {
+  const modelId = "33333333-3333-4333-8333-333333333333", scenarioId = "44444444-4444-4444-8444-444444444444";
+  const input = { currency: "USD", minorDigits: 2, startDate: "2026-01-01", horizonMonths: 24,
+    openingCashMinor: "1000000", thresholdMinor: "0", monthlyReceiptsMinor: "100000", monthlyPaymentsMinor: "250000",
+    growthPpm: 0, collectionDelayDays: 0, events: [] };
+  const row = (key, value, unit) => ({ scenarioId, key, value, unit, source: null });
+  const snapshot = { model: { id: modelId, version: 2 }, assumptions: [row("monthly_payments", 0, "currency"), row("receipts_growth_ppm", -1000000, "ppm"), row("collection_delay_days", 3660, "days")] };
+  const result = currentCashInput(input, snapshot, scenarioId);
+  assert.equal(result.monthlyPaymentsMinor, "0");
+  assert.equal(result.growthPpm, -1000000);
+  assert.equal(result.collectionDelayDays, 3660);
+  for (const assumption of [row("receipts_growth_ppm", -1000001, "ppm"), row("collection_delay_days", 3661, "days")])
+    assert.throws(() => currentCashInput(input, { ...snapshot, assumptions: [assumption] }, scenarioId));
+});
+const H = (c) => c.repeat(64);
+const privacyRun = (overrides = {}) => runResponse.parse({
+  runId: "ce38f814-2c1c-490c-9c80-69b87e230643",
+  manifest: { manifestId: H("a"), body: { scope: { tenantId: "t", projectId: "portfolio" }, modelVersionId: "m-v1", environmentDigest: H("e"),
+    datasets: [{ datasetId: "fixture-data", snapshotId: "snapshot-1", snapshotDigest: H("5"), policyDigest: H("6") }] } },
+  receipt: { id: "r1", modelVersionId: "m-v1", artifact: { sha256: H("b"), bytes: 10 } },
+  wire: { status: "passed" }, evidenceId: "ev1", artifact: { mediaType: "application/json", bytes: 10 },
+  assurance: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" }, ...overrides,
+});
+const document = { runId: "x", scope: { tenantId: "t", projectId: "portfolio" }, input: { openingCashMinor: "1", thresholdMinor: "0" },
+  result: { periods: [{}, {}], points: [{}, {}, {}] }, futureField: 1 };
+const text = JSON.stringify(document);
+const review = reviewResponse.parse({ reviewId: "91359d3f-48f4-42d4-9e95-e9a15b316a69", runId: "ce38f814-2c1c-490c-9c80-69b87e230643",
+  projectId: "portfolio", bindingDigest: H("c"), binding: { artifact: { sha256: H("b") } }, requestedBy: "22222222-2222-4222-8222-222222222222",
+  reviewerIds: ["a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1"], reason: "Board pack check", effectiveStatus: "pending", decisions: [], export: null });
+
+test("privacy answers: recorded facts, browser checks and explicit unknowns", () => {
+  const answers = Object.fromEntries(privacyAnswers({ projectId: "portfolio", run: privacyRun(), receiptSha: H("b"), text, document, review })
+    .map((answer) => [answer.id, answer]));
+  assert.deepEqual(Object.keys(answers), ["applies", "recipients", "contents", "input-use", "protections", "location"]);
+  assert.equal(answers.applies.state, "recorded");
+  assert.equal(answers.applies.summary, "Project portfolio · run ce38f814-2c1c-490c-9c80-69b87e230643");
+  assert.equal(answers.recipients.state, "unknown");
+  assert.match(answers.recipients.details[1], /requested by 22222222-.* from a1a1a1a1-.*not a list of recipients/);
+  assert.equal(answers.contents.state, "checked");
+  assert.ok(answers.contents.details.includes("scope: your organization (tenant) ID and the project ID"));
+  assert.ok(answers.contents.details.includes("result: the calculated result: 2 monthly periods, 3 dated balance points, threshold and zero-cash crossings, static runway"));
+  assert.ok(answers.contents.details.includes("futureField: not described by this page"));
+  assert.match(answers.contents.details.at(-1), /contain none of the review's reason, reviewer IDs or requester ID/);
+  assert.equal(answers["input-use"].state, "unknown");
+  assert.match(answers["input-use"].details[0], /dataset fixture-data, snapshot snapshot-1 .* policy digest 666666666666…/);
+  assert.equal(answers.protections.summary, "Recorded privacy assurance: not run · proof: not run.");
+  assert.equal(answers.location.state, "unknown");
+});
+
+test("privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields", () => {
+  const other = privacyAnswers({ projectId: "limited", run: privacyRun(), receiptSha: H("b"), text, document, review: null });
+  assert.equal(other[0].state, "mismatch");
+  assert.match(other[1].details[1], /No review has been requested/);
+  const leaked = privacyAnswers({ projectId: "portfolio", run: privacyRun(), receiptSha: H("b"), text: text + "Board pack check", document, review });
+  assert.equal(leaked.find((a) => a.id === "contents").state, "mismatch");
+  const none = privacyRun();
+  none.manifest.body.datasets = [];
+  assert.equal(privacyAnswers({ projectId: "portfolio", run: none, receiptSha: H("b"), text, document, review }).find((a) => a.id === "input-use").state, "recorded");
+  const bare = runResponse.parse({ runId: "ce38f814-2c1c-490c-9c80-69b87e230643", manifest: { manifestId: H("a") }, receipt: null, wire: { status: "passed" } });
+  const unknown = privacyAnswers({ projectId: "portfolio", run: bare, receiptSha: H("b"), text, document, review: null });
+  assert.deepEqual(unknown.filter((a) => a.state === "unknown").map((a) => a.id), ["recipients", "input-use", "protections", "location"]);
+});
+
+test("supporting evidence is checked against the verified bytes, run, manifest and dataset snapshots", () => {
+  const receipt = receiptRecord.parse({ id: "r1", runId: "ce38f814-2c1c-490c-9c80-69b87e230643", manifestId: H("a"), modelVersionId: "m-v1",
+    artifact: { sha256: H("b"), bytes: 10, mediaType: "application/json" } });
+  const evidence = evidenceRecord.parse({ id: "ev1", manifestId: H("a"), scope: { projectId: "portfolio" }, dataVersions: ["snapshot-1"],
+    states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" }, artifacts: [{ role: "cash_result", receiptId: "r1" }], limitations: [] });
+  assert.equal(checkSupportingEvidence({ run: privacyRun(), receiptSha: H("b"), receipt, evidence }).ok, true);
+  const wrong = checkSupportingEvidence({ run: privacyRun(), receiptSha: H("9"), receipt, evidence: { ...evidence, dataVersions: ["snapshot-2"] } });
+  assert.deepEqual(wrong.checks.filter((c) => !c.ok).map((c) => c.id), ["receipt-bytes", "evidence-data"]);
+});

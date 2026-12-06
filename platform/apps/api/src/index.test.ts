@@ -48,6 +48,39 @@ describe("gefi-api", () => {
     expect(calcRes.status).toBe(201);
     const calc = await calcRes.json();
     expect(calc.metrics.runway_months).toBe(20);
+    expect(calc.runway).toMatchObject({
+      staticEstimate: { status: "finite", months: 20 },
+      zeroCashCrossing: { status: "reached", period: 20 },
+    });
+    const stored = await app.request(`/v1/calculations/${calc.calculationId}`);
+    expect(stored.status).toBe(200);
+    expect(await stored.json()).toMatchObject({ runway: calc.runway, metrics: calc.metrics });
+    delete store.calculations[0].runway;
+    const historical = await (await app.request(`/v1/calculations/${calc.calculationId}`)).json();
+    expect(historical.runway).toBeUndefined();
+    expect(historical.metrics).toEqual(calc.metrics);
+  });
+
+  it("refuses a demo calculation with a missing required input instead of substituting a sample value", async () => {
+    const store = createMemoryStore();
+    const app = createApp(store);
+    const org = await (await app.request("/v1/organizations", {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Inputs Co", slug: "inputs" }),
+    })).json();
+    const model = await (await app.request("/v1/models", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ organizationId: org.id, name: "Inputs" }),
+    })).json();
+    const scenario = await (await app.request(`/v1/models/${model.id}/scenarios`, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: "Base" }),
+    })).json();
+    const res = await app.request(`/v1/models/${model.id}/calculations`, {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ scenarioId: scenario.id, assumptions: [{ key: "monthly_burn", value: 50_000, unit: "currency" }] }),
+    });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "calculation_input_invalid", code: "missing_required_assumption", key: "cash_on_hand" });
+    expect(store.calculations).toHaveLength(0);
   });
 
   it("returns validation details for invalid calculation input without saving a result", async () => {

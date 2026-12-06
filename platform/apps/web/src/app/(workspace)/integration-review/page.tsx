@@ -2,12 +2,21 @@ import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import audit from "../../../../docs/m8-baseline-audit.json";
+import { CapabilityRegister } from "@/components/m8/capability-register";
 
 export const metadata = { title: "Integration review — GeFi" };
 
 export default function IntegrationReviewPage() {
   return <Shell active="" crumbs={["Northwind Analytics", "Programme map", "Integration review"]}>
     <div className="ph"><div><h1>Integration review</h1><p>What works, what is a fixture, and what still needs a service. The financial and ML journeys remain demo workflows.</p></div><span className="chip wa">Integration incomplete</span></div>
+    <section className="card col" aria-labelledby="start-heading"><h2 id="start-heading" className="b">Start here</h2>
+      <div className="g2">
+        <div className="col" data-testid="entry-sample"><h3 className="sm b">Safe sample</h3><p className="sm mu">Fictional Northwind data in this browser. Nothing is sent to a service and nothing is saved beyond this tab.</p><Link className="btn" href="/models/builder">Open the demo sample</Link></div>
+        <div className="col" data-testid="entry-access"><h3 className="sm b">Your current access</h3><p className="sm mu">Reads your identity and current project grants from the owner API. The demo role selector does not change what this shows.</p><Link className="btn p" href="/workspace/access">Check workspace access</Link></div>
+      </div>
+    </section>
+    <CapabilityRegister />
+    <details className="card col" data-testid="historical-inventory"><summary><span className="b">Historical source inventory</span> <span className="sm mu">· PR #215 baseline and earlier handoff notes; may be out of date</span></summary>
     <StatePanel title="Current interaction boundary" action={{ href: "/models/builder", label: "Inspect the fixture calculation" }}>
       Shared navigation and registry filtering work locally. The cash-flow Builder validates inputs and creates immutable browser-memory snapshots used by Scenario Studio, Evaluation, review/governance drafts and a real local JSON download. Baseline RUN-2291, downside RUN-2292 and the 8% upside are fixture snapshots. Marketplace discovery, paper rebalance proposals, collaboration/funding drafts, task guides and deployment/admin previews now work locally; consequential service actions remain unavailable. No M8 page submits a service request, saves a server model, records approval or sends a message.
     </StatePanel>
@@ -19,7 +28,7 @@ export default function IntegrationReviewPage() {
     </section>
     <section className="card" aria-labelledby="audit-heading"><div className="ch"><h2 id="audit-heading" className="b">Baseline audit of PR #215</h2><span className="tag">ba4af640</span></div>
       <p className="sm mu">Static source inventory of {audit.routes.length} routes before Session 05 changes: {audit.routes.reduce((n, row) => n + row.placeholderLinks, 0)} placeholder links, {audit.routes.reduce((n, row) => n + row.buttons, 0)} buttons and zero service calls. Counts exclude the shared shell and do not establish click behavior. Open a module to inspect its demo states.</p>
-      <div className="tw"><table className="tbl"><caption className="sm mu">Baseline false affordances to resolve through the frontend queue</caption><thead><tr><th scope="col">Module</th><th scope="col">Placeholder links</th><th scope="col">Buttons</th><th scope="col">Inputs / selects</th><th scope="col">Service integration</th></tr></thead><tbody>{audit.routes.map(row => <tr key={row.route}><th scope="row"><Link href={row.route}>{row.route}</Link></th><td>{row.placeholderLinks}</td><td>{row.buttons}</td><td>{row.inputsAndSelects}</td><td>Not connected</td></tr>)}</tbody></table></div>
+      <div className="tw" role="region" tabIndex={0} aria-label="Baseline false affordances by module"><table className="tbl"><caption className="sm mu">Baseline false affordances to resolve through the frontend queue</caption><thead><tr><th scope="col">Module</th><th scope="col">Placeholder links</th><th scope="col">Buttons</th><th scope="col">Inputs / selects</th><th scope="col">Service integration</th></tr></thead><tbody>{audit.routes.map(row => <tr key={row.route}><th scope="row"><Link href={row.route}>{row.route}</Link></th><td>{row.placeholderLinks}</td><td>{row.buttons}</td><td>{row.inputsAndSelects}</td><td>Not connected</td></tr>)}</tbody></table></div>
     </section>
     <section className="card" aria-labelledby="journey-heading"><h2 id="journey-heading" className="b">Financial journey · PRJ-014 / MDL-0007 v1.3</h2><ol className="col sm">
       <li><Link href="/models">Registry</Link> → <Link href="/models/builder">sourced assumptions and formula graph</Link>: typed registry filters and bounded local assumption editing work; server creation and formula editing are unavailable.</li>
@@ -28,7 +37,7 @@ export default function IntegrationReviewPage() {
       <li><Link href="/reports">RPT-0013</Link> → <Link href="/collaboration">collaboration</Link>: selected-run JSON downloads are generated locally with source and unrecorded-review labels. Server artifact retrieval, sharing, invitations and message delivery remain unavailable.</li>
     </ol></section>
     <section className="card" aria-labelledby="ml-heading"><h2 id="ml-heading" className="b">ML journey · PRJ-011 / MDL-0012 v0.5</h2><p className="sm mu"><Link href="/data">DS-0102 v3</Link> → <Link href="/federations">FR-118</Link> → <Link href="/evaluation">EVAL-0440</Link> → <Link href="/evidence">evidence</Link> → <Link href="/reviews">REV-0058</Link> → <Link href="/deployments">DEP-009</Link>. All are fixture views; no participant training, verification, deployment or monitoring service is connected. FZKML-EX-01 remains a separate bounded example and proves neither financial model.</p></section>
-    <section className="card" aria-labelledby="dependencies-heading"><h2 id="dependencies-heading" className="b">Backend handoff</h2><div className="tw"><table className="tbl"><caption className="sm mu">Required contracts before production-backed UI can be enabled</caption><thead><tr><th>Capability</th><th>Existing implementation</th><th>Required integration</th></tr></thead><tbody>
+    <section className="card" aria-labelledby="dependencies-heading"><h2 id="dependencies-heading" className="b">Backend handoff</h2><div className="tw" role="region" tabIndex={0} aria-labelledby="dependencies-heading"><table className="tbl"><caption className="sm mu">Required contracts before production-backed UI can be enabled</caption><thead><tr><th>Capability</th><th>Existing implementation</th><th>Required integration</th></tr></thead><tbody>
       <tr><th>Identity / persistence</th><td>Control API demo identity and MemoryStore; separate auth Worker</td><td>#58 / #59: authenticated tenant/project scope, durable reads and writes, revoked-session and conflict responses</td></tr>
       <tr><th>Registry / Builder</th><td>Control API model list/create, scenario create and calculation endpoints; public /workspace calls these directly</td><td>#81 / #82 / #65 / #66: versioned model capabilities, assumption sources, graph execution and immutable run linkage. Fixture growth/period conventions must not be silently mapped to a different engine.</td></tr>
       <tr><th>Results / explanations</th><td>Typed service contracts; M8 has no result ingestion</td><td>#72 / #73 / #86: immutable manifests and result artifacts; source-bound narrative provider with exact run citations</td></tr>
@@ -36,6 +45,7 @@ export default function IntegrationReviewPage() {
       <tr><th>Data / federation / evidence</th><td>Separate engineering services and bounded FZKML adapter work</td><td>#85 / #63 / #74 / #75 / #76: permitted dataset versions, authenticated participants, contextual verification and atomic acceptance</td></tr>
       <tr><th>Commerce / operations</th><td>Fixture paper orders, licenses, invitations and deployment records</td><td>#71 / #84 / #93: authorized durable state transitions and real receipts before enabling consequential actions</td></tr>
     </tbody></table></div></section>
+    </details>
     <StatePanel title="Validation is evidence, not a checklist of green badges" tone="warning" action={{ href: "/design-system", label: "Inspect shared demo states" }}>Fixture arithmetic tests do not verify screen-reader behavior, backend authorization, persistence or financial quality. The checked revision, commands, browser observations and remaining gaps are recorded in the frontend audit documentation and PR. Full assistive-technology validation remains outstanding.</StatePanel>
   </Shell>;
 }

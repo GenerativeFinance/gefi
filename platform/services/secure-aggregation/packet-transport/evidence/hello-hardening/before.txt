@@ -1,0 +1,146 @@
+test_allow_list_is_upstream_call_graph (test_bridge.CallGraph) ... ok
+test_hello_role_names (test_bridge.CallGraph) ... ok
+test_no_edge_carries_client_traffic_into_the_authority (test_bridge.CallGraph) ... ok
+test_deeply_nested_json_rejects_without_recursion_escape (test_bridge.FirstHello) ... ERROR
+test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) ... test_non_hello_first_frame_rejected (test_bridge.FirstHello) ... ok
+test_oversized_first_frame_rejected_before_reading_it (test_bridge.FirstHello) ... ok
+test_reads_exactly_one_hello_frame (test_bridge.FirstHello) ... ok
+test_truncated_hello_rejected (test_bridge.FirstHello) ... ok
+test_marker_split_across_chunks_is_seen_and_bytes_unchanged (test_bridge.FrameMarker) ... ok
+test_no_marker (test_bridge.FrameMarker) ... ok
+test_independent_reference_round (test_bridge.Reference) ... ok
+test_round_even (test_bridge.Reference) ... ok
+test_every_role_accepts_its_exact_configuration (test_bridge.Validation) ... ok
+test_extra_or_missing_peer_rejected (test_bridge.Validation) ... ok
+test_hello_keys_cover_exactly_the_accepted_roles (test_bridge.Validation) ... ok
+test_one_fingerprint_per_enrolled_role (test_bridge.Validation) ... ok
+test_peer_pin_required_and_well_formed (test_bridge.Validation) ... ok
+test_server_must_listen_and_client_must_not (test_bridge.Validation) ... ok
+test_unknown_role_rejected (test_bridge.Validation) ... ok
+
+======================================================================
+ERROR: test_deeply_nested_json_rejects_without_recursion_escape (test_bridge.FirstHello)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 144, in test_deeply_nested_json_rejects_without_recursion_escape
+    self.read(len(body).to_bytes(4, 'big') + body)
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 110, in read
+    return bridge.first_hello(b)
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/bridge.py", line 71, in first_hello
+    message = json.loads(body)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/Library/Developer/CommandLineTools/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+RecursionError: maximum recursion depth exceeded while decoding a JSON array from a unicode string
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=None)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key='0000000000000000000000000000000000000000000000000000000000000000')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[True, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[False, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[-1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[256, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[1.0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[None, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[[], 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=[{}, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+======================================================================
+FAIL: test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello) (key=['1', 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-packet-review/platform/services/secure-aggregation/packet-transport/tests/test_bridge.py", line 139, in test_malformed_key_rejects_before_identity_conversion
+    self.read(self.frame({'type': 'hello', 'hello': {'role': 'client', 'key': bad}}))
+AssertionError: ValueError not raised
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.008s
+
+FAILED (failures=13, errors=1)

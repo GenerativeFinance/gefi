@@ -209,10 +209,6 @@ def run(bootstrap=80):
     snapshot_digest = digest([asdict(row) for row in rows])
     access = Access("research-evaluator", "public-synthetic-v1", snapshot_digest, "public_synthetic")
     store = PublicHoldout(access.snapshot_id, snapshot_digest, lambda: rows, lambda a: a.reader == "research-evaluator")
-    ledger = ProtocolLedger()
-    ledger.register(replace(p, version="v1"))
-    protocol_change = "v2 adds owner covariance, paired contrasts and disclosure inventory to previously observed public synthetic mechanics; predictors/data/games unchanged"
-    ledger.register(p, parent_version="v1", change_reason=protocol_change)
     # Coefficients and scenarios are declared in source before any held-out read.
     models = [Predictor("a", "owner-a", 1.4, .25, 100), Predictor("b", "owner-b", 1.8, .1, 100), Predictor("c", "owner-c", -.7, 1, 100)]
     scenarios = {
@@ -222,6 +218,12 @@ def run(bootstrap=80):
         "sybil_split_same_total_count": [replace(models[0], declared_count=50), replace(models[0], id="a-sybil", declared_count=50), *models[1:]],
         "cohort_without_c": models[:2],
     }
+    ledger = ProtocolLedger()
+    ledger.register(replace(p, version="v1"))
+    protocol_change = "v2 adds owner covariance, paired contrasts and disclosure inventory to previously observed public synthetic mechanics; predictors/data/games unchanged"
+    # Every scenario that reads the holdout is declared with the version, before any read.
+    ledger.register(p, parent_version="v1", change_reason=protocol_change,
+                    attempts=tuple(f"public-sensitivity-{name}" for name in scenarios))
     reports, owner_draws = {}, {}
     for name, cohort in scenarios.items():
         ledger.use_holdout(p, f"public-sensitivity-{name}")
@@ -230,7 +232,8 @@ def run(bootstrap=80):
         result, draws = _evaluate_with_draws(cohort, xs, ys, bootstrap)
         owner_draws[name] = draws
         predicted = [math.fsum(m.slope*x+m.intercept for m in cohort)/len(cohort) for x in xs]
-        result["evaluation_contract"] = compare_mse(p, ys, predicted, [0.0]*len(ys), [r.id for r in selected])
+        result["evaluation_contract"] = compare_mse(p, ys, predicted, [0.0]*len(ys), [r.id for r in selected],
+                                                    split_manifest=split_manifest, samples=selected)
         reports[name] = result
     baseline = reports["baseline"]["contributions"]
     for name, result in reports.items():

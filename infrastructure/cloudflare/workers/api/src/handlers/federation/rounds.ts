@@ -128,7 +128,7 @@ export const createRoundHandler: Handler = async (rc) => {
     maxParticipants: body.max_participants,
     baselineVersionId: body.baseline_version_id,
   });
-  return Response.json({ ok: true, round }, { status: 201 });
+  return Response.json({ ok: true, round, assurance: REFERENCE_ASSURANCE }, { status: 201 });
 };
 
 interface InviteBody {
@@ -421,7 +421,10 @@ export const aggregateRoundHandler: Handler = async (rc) => {
   const registry = modelRegistry(rc.env);
   const ledger = contributionLedger(rc.env);
   const versionTag = `v${round.roundNumber}`;
+  // Only a commit that reached a chain carries a transaction hash. The stub
+  // ledger's 0xstub... value is not a transaction and is never recorded.
   let chainTxHash: string | null = null;
+  let chainCommit: "committed" | "not_committed" | "failed" = "not_committed";
   try {
     await registry.register({ modelId: round.modelId, versionId: versionTag, artifactSha256: sha });
     const commit = await ledger.commit({
@@ -430,8 +433,9 @@ export const aggregateRoundHandler: Handler = async (rc) => {
       aggregateSha256: sha,
       contributionsRoot,
     });
-    chainTxHash = commit.txHash;
+    if (commit.onChain) { chainTxHash = commit.txHash; chainCommit = "committed"; }
   } catch (err) {
+    chainCommit = "failed";
     console.error("[gefi-api] federation on-chain commit failed", err);
     // Still record the off-chain aggregate so the operator can retry the
     // chain commit out of band; the round just doesn't carry a tx hash.
@@ -449,6 +453,7 @@ export const aggregateRoundHandler: Handler = async (rc) => {
     aggregate_dim: aggregate.length,
     contributions_root: contributionsRoot,
     chain_tx_hash: chainTxHash,
+    chain_commit: chainCommit,
     participants: updates.length,
     contributions_persisted: scoreRows.length,
     assurance:REFERENCE_ASSURANCE,

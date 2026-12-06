@@ -1,0 +1,75 @@
+
+running 11 tests
+test genuine::tests::absent_backend_never_satisfies_genuine_gate ... ok
+test job_worker::tests::approved_fractional_budgets_do_not_expand_to_default_limits ... ok
+test job_worker::tests::binding_drift_and_reclaim_reject_before_authority_io ... ok
+test native_process::linux::observation_ring_tests::producer_sequence_is_stable_across_eviction ... ok
+test native_process::pipe_measurements::tests::actual_nonblocking_failure_and_reset_keep_only_transferred_bytes ... ok
+test native_process::pipe_measurements::tests::actual_pipe_counts_partial_consumption_and_eof_once ... ok
+test native_process::pipe_measurements::tests::partial_write_then_failure_retains_actual_count ... ok
+test native_process::tests::invalid_limits_and_cancellation_do_not_coerce_or_escalate ... ok
+test genuine::tests::agreed_structural_fixtures_and_canonical_vectors ... ok
+V2_CASE actual_prover_capacity_busy status=503 code=backend_unavailable boundary=native_capacity
+V2_CASE client_cancellation_keeps_native_capacity status=503 code=backend_unavailable boundary=native_capacity
+V2_CASE real_numeric_positive status=200 verified=true
+V2_CASE identical_numeric_retry status=200 verified=true acceptance=not_claimed
+V2_CASE wrong_tenantId status=422 code=context_mismatch native_calls=0
+V2_CASE wrong_projectId status=422 code=context_mismatch native_calls=0
+V2_CASE wrong_modelId status=422 code=context_mismatch native_calls=0
+V2_CASE wrong_modelVersionId status=422 code=context_mismatch native_calls=0
+V2_CASE wrong_roundId status=422 code=context_mismatch native_calls=0
+V2_CASE wrong_rosterDigest status=422 code=context_mismatch native_calls=0
+V2_CASE wrong_policyDigest status=422 code=context_mismatch native_calls=0
+V2_CASE wrong_parent status=422 code=context_mismatch native_calls=0
+V2_CASE replay_other_request status=422 code=context_mismatch native_calls=0
+V2_CASE unknown_admission status=401 code=unauthorized native_calls=0
+V2_CASE changed_proof_bytes status=422 code=artifact_mismatch native_calls=0
+V2_CASE changed_input status=422 code=statement_mismatch native_calls=0
+V2_CASE changed_output status=422 code=statement_mismatch native_calls=0
+V2_CASE changed_count status=422 code=statement_mismatch native_calls=0
+V2_CASE changed_weight status=422 code=statement_mismatch native_calls=0
+V2_CASE changed_client_order status=422 code=statement_mismatch native_calls=0
+V2_CASE admitted_zero_proof status=200 verified=false boundary=native
+V2_CASE admitted_wrong_output status=200 verified=false boundary=native
+V2_CASE admitted_wrong_count status=200 verified=false boundary=native
+V2_CASE admitted_wrong_weight status=200 verified=false boundary=native
+V2_CASE actual_prover_recovers_after_cancellation status=200 verified=true boundary=native
+test genuine::tests::actual_prover_capacity_survives_client_cancellation ... ok
+V2_CASE admitted_wrong_input status=200 verified=false boundary=native
+V2_CASE admitted_wrong_client_order status=200 verified=false boundary=native
+V2_CASE rogue_key_proof_with_trusted_metadata status=200 verified=false boundary=native
+V2_CASE foreign_key_context status=422 code=key_mismatch native_calls=0
+V2_CASE revoked_key status=503 code=key_context_unavailable native_calls=0
+V2_CASE lost_key_context status=503 code=key_context_unavailable native_calls=0
+V2_CASE wrong_active_key_digest status=422 code=key_mismatch native_calls=0
+V2_CASE expired_admission status=503 code=deadline_exceeded native_calls=0
+V2_CASE expired_deadline status=503 code=deadline_exceeded native_calls=0
+V2_CASE overlong_deadline status=503 code=deadline_exceeded native_calls=0
+V2_CASE revoked_after_native_work status=503 code=key_context_unavailable native_calls=1
+V2_CASE expired_after_native_work status=503 code=deadline_exceeded native_calls=1
+V2_CASE native_capacity_exhaustion status=503 code=backend_unavailable native_calls=0
+V2_CASE http_capacity_exhaustion status=503 code=backend_unavailable native_calls=0
+V2_CASE unsupported_private_relation status=503 code=unsupported_relation native_calls=0
+V2_CASE caller_verified_flag status=422 code=validation_failed native_calls=0
+V2_CASE oversized_body status=422 code=validation_failed native_calls=0
+V2_CASE malformed_proof status=422 code=validation_failed native_calls=0
+V2_CASE missing_service_credential status=401
+V2_CASE broker_unavailable status=503 code=backend_unavailable native_calls=0
+V2_CASE oversized_broker_response status=503 code=internal_error native_calls=0
+V2_CASE broker_revoked_admission status=422 code=context_mismatch native_calls=0
+V2_CASE broker_expired_admission status=503 code=deadline_exceeded native_calls=0
+V2_CASE broker_redirect_not_followed status=503 code=backend_unavailable native_calls=0
+V2_CASE broker_real_response_timeout status=503 code=backend_unavailable native_calls=0
+test genuine::tests::native_proof_and_independent_broker_over_real_http ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.31s
+
+
+running 4 tests
+test tests::unconfigured_readiness_preserves_explicit_unavailable_scope ... ok
+test tests::oversized_json_is_rejected_before_processing ... ok
+test tests::uri_hash_and_cohort_shapes_never_verify ... ok
+test tests::http_contract_fixtures ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

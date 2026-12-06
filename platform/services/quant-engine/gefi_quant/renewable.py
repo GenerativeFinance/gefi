@@ -9,6 +9,16 @@ from .project_finance import project_finance
 
 
 def renewable(c):
+    """Replay renewable-1.0.0 under the original recorded policy."""
+    return _renewable(c, enforce_terminal_and_credit_policy=False)
+
+
+def renewable_v1_1(c):
+    """Apply the debt-tail and operating-credit acceptance rules for new runs."""
+    return _renewable(c, enforce_terminal_and_credit_policy=True)
+
+
+def _renewable(c, *, enforce_terminal_and_credit_policy):
     _fields(
         c,
         {
@@ -83,6 +93,9 @@ def renewable(c):
         exact = energy * price
         settlement = checked(round_even(exact.numerator, exact.denominator))
         credits = _nonnegative(x["realizedCreditCashMinor"], "realizedCreditCashMinor")
+        if enforce_terminal_and_credit_policy and credits and not hours:
+            # Realized generation-linked credit cash cannot arise in a period with no operating hours.
+            raise NumericalError("CREDIT_WITHOUT_OPERATION", "realizedCreditCashMinor")
         period["phase"] = "operation" if hours else "construction"
         period["revenueMinor"] = str(checked(max(0, settlement) + credits))
         period["cashOperatingCostMinor"] = str(
@@ -113,14 +126,18 @@ def renewable(c):
             }
         )
     result = project_finance(project)
+    status = result["computationStatus"]
+    if enforce_terminal_and_credit_policy and status == "computed" and int(result["debtTailMinor"]):
+        # Same terminal rule as GF-M43: debt left after the last period is not a completed result.
+        status = "blocked_terminal_debt"
     return {
         "model": "GF-M44",
-        "modelVersion": "renewable-1.0.0",
+        "modelVersion": "renewable-1.1.0" if enforce_terminal_and_credit_policy else "renewable-1.0.0",
         "experimentStatus": "not_run",
         "assurance": "unsupported_complete_workload",
         "currency": project["currency"],
         "minorDigits": project["minorDigits"],
-        "computationStatus": result["computationStatus"],
+        "computationStatus": status,
         "generation": rows,
         "projectFinance": result,
         "probabilisticYieldStatus": "unavailable_resource_calibration_required",

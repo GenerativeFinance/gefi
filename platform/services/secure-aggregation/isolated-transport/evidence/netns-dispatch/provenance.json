@@ -1,0 +1,44 @@
+{
+  "sourceRevision": "6138b12",
+  "sourceBranch": "claude/adoring-planck-452n5r-netns",
+  "commands": [
+    "platform/scripts/test-transport-netns.sh",
+    "platform/scripts/test-transport-coordinator.sh (loopback regression)"
+  ],
+  "results": {
+    "netns": {
+      "collected": 10,
+      "passed": 10,
+      "skipped": 0,
+      "wallSeconds": 151
+    },
+    "loopbackRegression": {
+      "collected": 9,
+      "passed": 9,
+      "skipped": 0,
+      "wallSeconds": 101
+    },
+    "gateTests": 15,
+    "replyChecks": 2
+  },
+  "environment": {
+    "postgres": "16.15 (local cluster, restarted mid-suite)",
+    "python": "CPython 3.11.18",
+    "openssl": "3.0.13",
+    "accountant": "dp-accounting 0.6.0",
+    "iproute2": "6.1.0",
+    "kernel": "Linux 6.18.44"
+  },
+  "topology": "One Linux host (container). One network namespace per role on a bridge; grant service on the bridge address over HTTPS. Not independent hosts.",
+  "artifact": "evidence/canonical-recovery/public-proof.bin, 128 bytes, sha256 07514e6d3f10d33c08ff37803533e9a47e023a5b2a62527683fdf997578146cf; relation transported_bytes_only_unverified_relation (no proof verification in this harness)",
+  "files": {
+    "execution.txt": "05bcdc401fd801205e171456235b4bcf708dbee34756c57a9f36af503f8785ac",
+    "loopback-regression/coordinator-cases.json": "645ba23f6a9894e8d77b888de1720a40a6e99321e45c9460cc9f5e5bf7d89e30",
+    "loopback-regression/execution.txt": "c1c053423bae64dbb30db3365679f1e8c9fb65f76fedca807f77e90086b247b6",
+    "loopback-regression/postgres-transport-coordinator.json": "73b8c72dff16c7956a4e55fa6227963f9d7f11c517934f7f0cf4a57627d64679",
+    "netns-cases.json": "6f6ca698bcf70c00bea7b0373e9e252951adcf1c2f010c6ba7eec55706618609",
+    "postgres-transport-netns.json": "f7a9bc93c547d4e804be70fd0a19fdf770eb51b39de1861bc4b84dd70f7a92d7",
+    "topology-probe.json": "9743afa0e3cd6bc4d8c68a583de0cf82f7ac5689cb086a0a3287374ea1d6519d",
+    "topology.json": "ccb14034f4480dd92668d867fa79e17ad5ae390002c439f1822a7b37128843f2"
+  }
+}

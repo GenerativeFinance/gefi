@@ -1,0 +1,107 @@
+// #102: /federations leads with why FR-118 cannot start, keeps each participant's exact version, failing checks and
+// recovery owner, and previews dropout → restore without claiming live connectivity.
+//   WEB_TEST_URL=http://127.0.0.1:3217 node scripts/federation-readiness-browser-check.mjs
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+
+const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3217";
+const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s05-federation";
+mkdirSync(output, { recursive: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+const page = await browser.newPage();
+const errors = [];
+const requests = [];
+page.on("pageerror", (error) => errors.push(String(error)));
+page.on("request", (request) => { if (request.method() !== "GET") requests.push(`${request.method()} ${request.url()}`); });
+const report = [];
+
+try {
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/federations?dataset=DS-0102%403", { waitUntil: "networkidle" });
+    const view = page.getByTestId("federation-readiness");
+    const blockers = page.getByTestId("federation-blockers").locator("li");
+    const kinds = await blockers.evaluateAll((items) => items.map((item) => item.dataset.kind));
+    assert.deepEqual(kinds, ["insufficient_quorum", "missing_authorization", "incompatible_metadata", "service_not_integrated"], `${width}: blockers`);
+    assert.match(await blockers.first().innerText(), /1 of 4 participants eligible, 3 required/);
+    assert.match(await blockers.last().innerText(), /not an outage/);
+
+    // The blockers precede the existing inspector in reading order.
+    const order = await page.evaluate(() => {
+      const readiness = document.querySelector('[data-testid="federation-readiness"]');
+      const inspector = [...document.querySelectorAll("h2")].find((h) => /readiness preflight/.test(h.textContent ?? ""));
+      return readiness && inspector ? Boolean(readiness.compareDocumentPosition(inspector) & Node.DOCUMENT_POSITION_FOLLOWING) : null;
+    });
+    assert.equal(order, true, "blockers come before the dataset inspector");
+
+    const harbor = page.getByTestId("participant-DS-0102");
+    const fjord = page.getByTestId("participant-DS-0108");
+    assert.match(await harbor.innerText(), /DS-0102 v3[\s\S]*Metadata passes \(fixture\)/);
+    assert.match(await fjord.innerText(), /DS-0108 v5[\s\S]*Missing authorization[\s\S]*Fjord Savings Bank custodian/);
+
+    // Step 1: dropout. Step 2: restore. The restored state never claims live connectivity or a startable run.
+    const consequence = page.getByTestId("federation-consequence");
+    await view.getByRole("button", { name: "1 · Preview Harbor dropout" }).click();
+    await consequence.filter({ hasText: "0 of 4 participants eligible" }).waitFor();
+    assert.match(await harbor.innerText(), /Not connected[\s\S]*A fixture toggle cannot do this/);
+    assert.match(await blockers.first().innerText(), /0 of 4/);
+    await view.getByRole("button", { name: "2 · Restore Harbor (fixture)" }).click();
+    await consequence.filter({ hasText: "Live connectivity is not claimed" }).waitFor();
+    assert.match(await blockers.first().innerText(), /1 of 4/);
+    assert.equal(await view.getByRole("button", { name: /Start/ }).count(), 0, "no start control in the readiness view");
+
+    // Requiring proof adds a distinct unsupported-verification blocker.
+    await view.getByLabel("Require proof for classifier training").check();
+    await page.getByTestId("federation-blockers").locator('li[data-kind="unsupported_verification"]').waitFor();
+    await view.getByLabel("Require proof for classifier training").uncheck();
+
+    // Policy coverage separates participant-local inputs from what the coordinator receives.
+    const policy = page.getByTestId("federation-policy");
+    await policy.locator("summary").click();
+    assert.match(await policy.innerText(), /Stays with each participant[\s\S]*Raw repayment-ledger rows[\s\S]*Sent to the coordinator[\s\S]*One model update per round/);
+
+    const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    assert.ok(scroll <= client + 1, `${width}: no page-level horizontal scroll (${scroll}/${client})`);
+    await page.screenshot({ path: `${output}/federations-${width}.png`, fullPage: width === 390 });
+    report.push(`${width}px: blockers first; dropout 0/4 → restore 1/4 without live claim; proof blocker separate; policy coverage`);
+  }
+
+  // Keyboard: the two recovery steps and the participant table are reachable and operable without a pointer.
+  await page.setViewportSize({ width: 1024, height: 900 });
+  await page.goto(base + "/federations", { waitUntil: "networkidle" });
+  await page.getByRole("heading", { name: "Why FR-118 cannot start" }).click();
+  const focusTo = async (name) => {
+    for (let i = 0; i < 30; i += 1) {
+      await page.keyboard.press("Tab");
+      if ((await page.evaluate(() => document.activeElement?.textContent?.trim() ?? "")) === name) return true;
+    }
+    return false;
+  };
+  assert.ok(await focusTo("1 · Preview Harbor dropout"), "Tab reaches step 1");
+  const outline = await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle);
+  await page.keyboard.press("Enter");
+  await page.getByTestId("federation-consequence").filter({ hasText: "0 of 4" }).waitFor();
+  assert.ok(await focusTo("2 · Restore Harbor (fixture)"), "Tab reaches step 2");
+  await page.keyboard.press("Enter");
+  await page.getByTestId("federation-consequence").filter({ hasText: "Live connectivity is not claimed" }).waitFor();
+  const table = page.getByRole("region", { name: /Participants for MDL-0012 v0.5/ });
+  await table.focus();
+  assert.equal(await table.evaluate((el) => el === document.activeElement), true);
+  report.push(`keyboard: Tab+Enter ran both steps (focus outline ${outline}); participant table region focusable`);
+
+  // Return navigation: back to the originating dataset version and to the model.
+  await page.goto(base + "/federations?dataset=DS-0102%403", { waitUntil: "networkidle" });
+  await page.getByRole("link", { name: "Back to dataset DS-0102 v3" }).click();
+  await page.waitForURL(/\/data\?dataset=DS-0102%403$/);
+  await page.goBack();
+  await page.getByRole("link", { name: "Back to MDL-0012 v0.5 in the model registry" }).click();
+  await page.waitForURL(/\/models\?source=demo&q=MDL-0012$/);
+  report.push("return links: dataset DS-0102 v3 and MDL-0012 v0.5 registry");
+
+  assert.deepEqual(requests, [], "the readiness view sends no writes");
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ report }, null, 2));
+} finally {
+  await browser.close();
+}

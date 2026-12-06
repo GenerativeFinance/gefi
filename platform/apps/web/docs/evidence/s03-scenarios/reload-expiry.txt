@@ -1,0 +1,348 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, Atlas Runway Plan"':
+    - /url: /models?project=PRJ-014
+    - generic: Northwind Analytics (demo) / Atlas Runway Plan
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Model builder
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+  - generic: Session-only demo · changes are not saved
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Atlas Runway Plan":
+        - /url: /collaboration
+      - text: /
+      - link "Models":
+        - /url: /models
+      - listitem: /Scenario Studio
+  - heading "Scenario Studio" [level=1]
+  - paragraph: Compare exact deterministic runs, prepare an unsubmitted conditional-generation request and inspect a recorded synthetic reference. Each retains its own inputs, method and source identity.
+  - paragraph:
+    - link "Compare recorded cash scenarios":
+      - /url: /scenarios/observed
+  - region "Connected financial demo":
+    - generic: Local financial demo · MDL-0007 v1.3 · ASM-0007 v4 · RUN-2291. Browser memory only; refresh resets local runs. Verification not integrated; no recorded human approval.
+    - link "Return to the runway guide":
+      - /url: /learn?guide=runway&from-run=RUN-2291&from-view=scenarios
+    - navigation "Financial journey":
+      - link "Assumptions & graph":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2291
+      - link "Scenarios":
+        - /url: /scenarios?model=MDL-0007&source=demo&run=RUN-2291
+      - link "Evaluation":
+        - /url: /evaluation?model=MDL-0007&source=demo&run=RUN-2291
+      - link "Review packet":
+        - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2291
+      - link "Governance":
+        - /url: /governance?model=MDL-0007&source=demo&run=RUN-2291
+      - link "Reports":
+        - /url: /reports?model=MDL-0007&source=demo&run=RUN-2291
+    - text: Selected immutable demo run
+    - combobox "Selected immutable demo run":
+      - option "RUN-2291 · Baseline · ASM-0007 v4" [selected]
+      - option "RUN-2292 · Downside (user-defined) · ASM-0007 v4 + A-03 override"
+      - option "DEMO-UPSIDE-08 · Upside (8% monthly growth) · ASM-0007 v4 + upside A-03 override"
+    - generic: Closing cash · Dec 2028 · USD
+    - generic: 1,196,313
+    - generic: RUN-2291/D-05/24 · local calculation
+    - link "How closing cash is calculated for RUN-2291":
+      - /url: /learn?guide=runway&from-run=RUN-2291&from-view=scenarios&metric=closing
+      - text: How is this calculated?
+    - generic: Runway · full non-negative months
+    - generic: 24+
+    - generic: 24+ means no shortfall within this horizon, not unlimited funding.
+    - link "How runway is calculated for RUN-2291":
+      - /url: /learn?guide=runway&from-run=RUN-2291&from-view=scenarios&metric=runway
+      - text: How is this calculated?
+    - generic: C-01 reconciliation
+    - generic: Pass
+    - generic: Opening cash + sum of net cash flows = closing cash; tolerance USD 0.50. No forecast-quality or proof claim.
+    - link "How the C-01 reconciliation is checked for RUN-2291":
+      - /url: /learn?guide=runway&from-run=RUN-2291&from-view=scenarios&metric=reconciliation
+      - text: How is this checked?
+    - heading "Calculated scenarios · same model v1.3" [level=2]
+    - text: Compare with
+    - combobox "Compare with":
+      - option "LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f · no longer available" [disabled] [selected]
+      - option "RUN-2291 · Baseline"
+      - option "RUN-2292 · Downside (user-defined)"
+      - option "DEMO-UPSIDE-08 · Upside (8% monthly growth)"
+    - button "Swap base and comparison" [disabled]
+    - heading "Comparison run LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f is not available" [level=2]
+    - generic: Local runs exist only in this browser session and are gone after a refresh. No other run was substituted. Choose an available comparison run above.
+    - region "24-month cash-flow comparison":
+      - table "Jan 2027–Dec 2028 · all amounts USD · end-of-month cash; inflow positive, outflow negative":
+        - caption: Jan 2027–Dec 2028 · all amounts USD · end-of-month cash; inflow positive, outflow negative
+        - rowgroup:
+          - row "Period Revenue · RUN-2291 Gross profit Opex Net cash flow Cash · RUN-2291 Cash · comparison unavailable":
+            - columnheader "Period"
+            - columnheader "Revenue · RUN-2291"
+            - columnheader "Gross profit"
+            - columnheader "Opex"
+            - columnheader "Net cash flow"
+            - columnheader "Cash · RUN-2291"
+            - columnheader "Cash · comparison unavailable"
+        - rowgroup
+    - region "Source-bound explanation · deterministic template":
+      - heading "Source-bound explanation · deterministic template" [level=2]
+      - paragraph: For RUN-2291, A-03 is 6% per month. Closing cash in Dec 2028 is USD 1,196,313 [RUN-2291/D-05/24]. Runway is 24+ months [RUN-2291/O-02]. No negative closing month occurs in the 24-month horizon.
+      - link "Inspect closing cash source":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2291#period-24
+      - link "Inspect the frozen inputs":
+        - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2291#snapshot-inputs
+      - paragraph: "Inputs: ASM-0007 v4. This text formats the selected run values; no LLM provider was invoked. A failed calculation cannot produce a new explanation. A fixture result is not evidence of future financial outcomes."
+  - region "Conditional generation · configuration request":
+    - heading "Conditional generation · configuration request" [level=2]
+    - paragraph: Review a monthly operating cash-flow request separately from the recorded synthetic output below. New generation is unavailable here. Keeping a draft reviews a request; it creates no job, output or model activation.
+    - generic: Task
+    - combobox "Task":
+      - option "Monthly operating cash flow · request draft" [selected]
+      - option "Synthetic ledger · unsupported task example"
+    - paragraph: Requested producer cashflow-generator-1.3.1; recorded reference uses 1.3.0. Registry activation and a complete request must be checked by an owner service.
+    - generic: Input data and compatibility
+    - combobox "Input data and compatibility":
+      - option "ENG-28 public synthetic study · summary only" [selected]
+      - option "Example · no eligible data"
+      - option "Example · incompatible currency/frequency"
+      - option "Example · no current data access"
+      - option "Example · stale source version"
+    - paragraph: USD, two minor digits, monthly history through June 2025; July 2025 origin. The displayed record omits its 78-month history. Full history, current permission and provenance are required before any new execution.
+    - generic: Horizon (monthly periods)
+    - textbox "Horizon (monthly periods)": "6"
+    - paragraph: "1–24 monthly periods. Registered display reference: July–December 2025, six periods."
+    - generic: Sample paths
+    - textbox "Sample paths": "3"
+    - paragraph: 1–5000 in the producer contract. The display reference has three paths; the registered study used 500. Those populations are separate.
+    - generic: Exact decimal seed
+    - textbox "Exact decimal seed": "447553635756223879"
+    - paragraph: 0–9223372036854775807. Kept as decimal text so large integer seeds are never rounded by JavaScript.
+    - generic: Illustrative condition preset
+    - combobox "Illustrative condition preset":
+      - option "Stress in every requested month" [selected]
+      - option "No stress in the requested months"
+    - paragraph: A user-defined stress flag, not a prediction of future events. Changing it does not modify the frozen reference.
+    - generic: Requested assurance
+    - combobox "Requested assurance":
+      - option "None · no complete-workload proof" [selected]
+      - option "Proof required · unsupported example"
+    - paragraph: The recorded generator output states unsupported_complete_workload and caller_declared_not_registry_verified. No privacy or hardware assurance is added.
+    - paragraph: "Fixed producer policy: receipts/payments are integer minor units; generated flows are non-negative; closing cash equals opening plus receipts minus payments. Equity and debt financing are excluded. At least 24 observed history months are requested here; an owner must validate consecutive history and the information cutoff. Runtime, cost and output permission have not been established for a new request."
+    - button "Review configuration request"
+    - button "Reset configuration editor"
+    - button "Run new generation · unavailable" [disabled]
+    - generic "Kept configuration requests · session only" [active]
+    - paragraph: These use the existing local draft list. They survive workspace navigation and reset on reload; they are not saved jobs or accepted model activations.
+    - generic "Execution and recovery states"
+    - region "Recorded synthetic reference · independent of the request draft":
+      - heading "Recorded synthetic reference · independent of the request draft" [level=2]
+      - paragraph: ENG-28 holdout example e089@2025-07, generator 1.3.0, three retained paths. This screen reads a recorded output; it does not generate new paths or evaluate a changed draft. The method is a recorded seasonal AR bootstrap fit on synthetic history, with the limitations shown below.
+      - region "Recorded model and baseline distributions · 500 paths each":
+        - heading "Recorded model and baseline distributions · 500 paths each" [level=3]
+        - paragraph: Same synthetic unit e089@2025-07, USD cumulative operating net, July–December 2025; generator cashflow-generator-1.3.0. These are registered study observations, separate from the three display paths below and from a new request. Both methods use the same history, opening cash and horizon; the seasonal-naive baseline ignores stress by design. Changing method and method-derived seed is not a causal test of one assumption.
+        - region "Recorded study quantile chart":
+          - img "Recorded 500-path model and baseline cumulative net p5 to p95, with p50 markers. Exact USD values are in the table.":
+            - generic: Seasonal AR model
+            - generic: Seasonal naive baseline
+            - generic: Cumulative net · USD · common axis, not closing cash
+        - region "Recorded model and baseline quantiles":
+          - table "e089@2025-07 · 500 paths per method · p5, p50 and p95 cumulative operating net in USD":
+            - caption: e089@2025-07 · 500 paths per method · p5, p50 and p95 cumulative operating net in USD
+            - rowgroup:
+              - row "Method p5 USD p50 USD p95 USD":
+                - columnheader "Method"
+                - columnheader "p5 USD"
+                - columnheader "p50 USD"
+                - columnheader "p95 USD"
+            - rowgroup:
+              - row "seasonal_ar_bootstrap −122,595.81 USD −96,099.93 USD −50,701.50 USD":
+                - rowheader "seasonal_ar_bootstrap"
+                - cell "−122,595.81 USD"
+                - cell "−96,099.93 USD"
+                - cell "−50,701.50 USD"
+              - row "seasonal_naive_bootstrap −99,503.69 USD −42,536.27 USD 80,363.10 USD":
+                - rowheader "seasonal_naive_bootstrap"
+                - cell "−99,503.69 USD"
+                - cell "−42,536.27 USD"
+                - cell "80,363.10 USD"
+        - paragraph: "Median difference, model minus baseline: −53,563.66 USD. Subtracted in integer minor units before display. Synthetic realised net: −101,610.03 USD. A single held-out unit does not establish population coverage or real-world forecast accuracy."
+        - generic "Registered comparison provenance"
+      - term: Currency / horizon
+      - definition: USD, two decimal minor units · 2025-07–2025-12 · monthly
+      - term: Opening cash
+      - definition: 235,932.16 USD
+      - term: Condition
+      - definition: Stress in all six recorded months
+      - term: Recorded static runway
+      - definition: unbounded under the last-observed-month burn definition; it is not the generated cash trajectory.
+      - term: Generated crossing count
+      - definition: 0 of 3 retained paths at or below zero. This is not a real-world risk estimate.
+      - figure "Path 1 solid purple · Path 2 dashed yellow · Path 3 dotted cyan. All three retained trajectories are shown, not a population fan or calibrated interval. Historical observations are not included in this artifact.":
+        - region "Recorded synthetic paths chart":
+          - img "Three recorded synthetic closing-cash paths, July through December 2025, USD. Exact values are in the path table.":
+            - generic: 0 USD
+            - generic: Closing cash · USD
+            - generic: July 2025
+            - generic: December 2025
+        - generic: Path 1 solid purple · Path 2 dashed yellow · Path 3 dotted cyan. All three retained trajectories are shown, not a population fan or calibrated interval. Historical observations are not included in this artifact.
+      - generic: Recorded cumulative net p5 · six months
+      - generic: −125,916.88 USD
+      - generic: Recorded cumulative net p50 · six months
+      - generic: −111,755.55 USD
+      - generic: Recorded cumulative net p95 · six months
+      - generic: −95,817.85 USD
+      - paragraph: These nearest-rank quantiles use three paths; p5 and p95 are their extreme order statistics. They are not 90% coverage of actual future cash. Cumulative operating net differs from closing cash and from static opening-cash/burn runway. No distribution is attached to the deterministic model above.
+      - paragraph: "Synthetic-process realised comparison: cumulative operating net −101,610.03 USD; zero-cash crossing no. This is a held-out synthetic truth, not real customer history or an observed future financial outcome."
+      - text: Recorded path to inspect
+      - combobox "Recorded path to inspect":
+        - option "Path 1 · retained synthetic output" [selected]
+        - option "Path 2 · retained synthetic output"
+        - option "Path 3 · retained synthetic output"
+      - region "Exact recorded scenario path":
+        - table "Path 1 · exact USD values. Closing cash = previous closing cash + receipts − payments.":
+          - caption: Path 1 · exact USD values. Closing cash = previous closing cash + receipts − payments.
+          - rowgroup:
+            - row "Month Receipts USD Payments USD Net USD Closing USD":
+              - columnheader "Month"
+              - columnheader "Receipts USD"
+              - columnheader "Payments USD"
+              - columnheader "Net USD"
+              - columnheader "Closing USD"
+          - rowgroup:
+            - row "2025-07 51,999.86 USD 66,057.82 USD −14,057.96 USD 221,874.20 USD":
+              - rowheader "2025-07"
+              - cell "51,999.86 USD"
+              - cell "66,057.82 USD"
+              - cell "−14,057.96 USD"
+              - cell "221,874.20 USD"
+            - row "2025-08 55,373.56 USD 85,502.15 USD −30,128.59 USD 191,745.61 USD":
+              - rowheader "2025-08"
+              - cell "55,373.56 USD"
+              - cell "85,502.15 USD"
+              - cell "−30,128.59 USD"
+              - cell "191,745.61 USD"
+            - row "2025-09 56,181.31 USD 69,223.14 USD −13,041.83 USD 178,703.78 USD":
+              - rowheader "2025-09"
+              - cell "56,181.31 USD"
+              - cell "69,223.14 USD"
+              - cell "−13,041.83 USD"
+              - cell "178,703.78 USD"
+            - row "2025-10 48,067.13 USD 64,179.05 USD −16,111.92 USD 162,591.86 USD":
+              - rowheader "2025-10"
+              - cell "48,067.13 USD"
+              - cell "64,179.05 USD"
+              - cell "−16,111.92 USD"
+              - cell "162,591.86 USD"
+            - row "2025-11 44,117.20 USD 62,438.62 USD −18,321.42 USD 144,270.44 USD":
+              - rowheader "2025-11"
+              - cell "44,117.20 USD"
+              - cell "62,438.62 USD"
+              - cell "−18,321.42 USD"
+              - cell "144,270.44 USD"
+            - row "2025-12 46,573.64 USD 66,667.47 USD −20,093.83 USD 124,176.61 USD":
+              - rowheader "2025-12"
+              - cell "46,573.64 USD"
+              - cell "66,667.47 USD"
+              - cell "−20,093.83 USD"
+              - cell "124,176.61 USD"
+      - generic "Source identities, limits and scope"
+      - link "Download recorded public reference":
+        - /url: /scenario-reference.json
+      - link "Read exact path table":
+        - /url: "#recorded-scenario-table"
+      - paragraph: Download contains the public synthetic input summary, three generated paths, synthetic-process comparison and provenance; no new draft result or private history. It retains the repository publication terms and issues no additional data-license grant. Actual private/new-generation export is unavailable.
+- alert

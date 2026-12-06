@@ -39,6 +39,7 @@ jobs:
   verify:
     name: Typecheck + test
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4.2.2
@@ -67,6 +68,9 @@ jobs:
       - name: Authentication runtime tests (workerd + D1 + R2)
         run: pnpm test:auth-runtime
 
+      - name: Artifact integrity and capability runtime tests (workerd + D1 + R2)
+        run: pnpm test:artifact-runtime
+
       - name: UI and dashboard tests
         run: pnpm --filter @gefi/ui --filter @gefi/dashboard test
 
@@ -84,6 +88,7 @@ jobs:
     name: Deploy ${{ github.event.inputs.env || 'staging' }}
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     # Deploy is gated on workflow_dispatch only — push events run the
     # `verify` job for fast CI signal but never trigger a real deploy.
     # This avoids first-run failures when `cloudflare-staging` /

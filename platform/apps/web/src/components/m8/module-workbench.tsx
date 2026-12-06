@@ -8,7 +8,6 @@ import {
   fundingErrors,
   filterGuides,
   GUIDES,
-  invitationErrors,
   selectionPlacement,
   rebalanceProposal,
   type LocalDraftKind,
@@ -16,6 +15,9 @@ import {
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { DraftField } from "./draft-field";
+import { CollaborationDrafts } from "./collaboration-drafts";
+import { OriginHelp, RunwayChoice } from "./learning-context";
+import type { LearningOrigin } from "@/lib/m8/learning-context";
 type View =
   | "marketplace"
   | "portfolio"
@@ -31,9 +33,12 @@ const draftKinds: Record<View, readonly LocalDraftKind[]> = {
 export function ModuleWorkbench({
   view,
   guide = "runway",
+  origin,
 }: {
   view: View;
   guide?: string;
+  /** Learning only: the run, comparison and page the reader opened help from (#111). */
+  origin?: LearningOrigin;
 }) {
   const { runs, moduleDrafts, keepModuleDraft } = useWorkspace();
   const visibleDrafts = moduleDrafts.filter(draft => draftKinds[view].includes(draft.kind));
@@ -53,7 +58,6 @@ export function ModuleWorkbench({
   useEffect(() => {
     if (preview) previewRegion.current?.focus();
   }, [preview]);
-  const [runId, setRunId] = useState("RUN-2291");
   const [operation, setOperation] = useState("pause");
   const [account, setAccount] = useState("active");
   const [identity, setIdentity] = useState("not_checked");
@@ -96,25 +100,12 @@ export function ModuleWorkbench({
         : "Unsubmitted draft kept in browser memory. No external action, permission, charge, order, approval or message was created.",
     );
   }
-  function validate(
-    event: FormEvent<HTMLFormElement>,
-    type: "invitation" | "funding" | "task",
-  ) {
+  function validate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const input = Object.fromEntries(
       new FormData(event.currentTarget),
     ) as Record<string, string>;
-    const invalid =
-      type === "invitation"
-        ? invitationErrors(input.email, input.role, input.expiry)
-        : type === "funding"
-          ? fundingErrors(input)
-          : !input.comment?.trim() || !input.remediation?.trim()
-            ? {
-                comment:
-                  "Provide both source-linked discussion and a concrete remediation task.",
-              }
-            : {};
+    const invalid = fundingErrors(input);
     setErrors(invalid);
     if (Object.keys(invalid).length) {
       setPreview(null);
@@ -125,17 +116,17 @@ export function ModuleWorkbench({
       )?.focus();
       return;
     }
-    setPreview({
-      ...input,
-      type,
-      ...(type === "task" ? { sourceRun: runId } : {}),
-    });
+    setPreview({ ...input, type: "funding" });
     setReceipt(
       "Draft preview prepared below. Review its exact scope before keeping it in this session.",
     );
   }
   const guideRecord = GUIDES.find((record) => record.id === guide);
   const guidePlacement = selectionPlacement(guideResults, guideRecord?.id);
+  const readGuides = new Set(
+    moduleDrafts.filter((draft) => draft.kind === "learning").map((draft) => draft.scope),
+  );
+  const nextGuide = guideRecord && GUIDES.find((record) => record.id === guideRecord.next);
   return (
     <section className="col" aria-label="Connected module demo">
       <div className="call sim">
@@ -386,112 +377,14 @@ export function ModuleWorkbench({
           )}
         </section>
       )}
-      {view === "collaboration" && (
-        <>
-          <form
-            noValidate
-            ref={form}
-            className="card col"
-            onChange={() => setPreview(null)}
-            onSubmit={(event) => validate(event, "invitation")}
-          >
-            <h2 className="b">PRJ-014 · invitation preview</h2>
-            <p className="sm mu">
-              Review role, project and expiry before retaining an unsubmitted
-              draft. Fixture clock: Dec 1, 2026 UTC. No email, token or
-              permission is created.
-            </p>
-            {Object.keys(errors).length > 0 && (
-              <p role="alert" className="bad-t">
-                {Object.values(errors).join(" ")}
-              </p>
-            )}
-            <DraftField
-              name="email"
-              label="Invitee email"
-              type="email"
-              maxLength={254}
-              error={errors.email}
-            />
-            <label className="col sm">
-              Proposed demo role
-              <select className="btn" name="role">
-                <option value="report_observer">
-                  Report observer · selected reports only
-                </option>
-                <option value="reviewer">
-                  Reviewer · selected model packets
-                </option>
-              </select>
-            </label>
-            <DraftField
-              name="expiry"
-              label="Proposed expiry (ISO UTC)"
-              defaultValue="2026-12-08T00:00:00Z"
-              error={errors.expiry}
-            />
-            <button className="btn" type="submit">
-              Review invitation draft
-            </button>
-          </form>
-          <form
-            noValidate
-            className="card col"
-            onChange={() => setPreview(null)}
-            onSubmit={(event) => validate(event, "task")}
-          >
-            <h2 className="b">Discuss an exact run and propose remediation</h2>
-            <label className="col sm">
-              Source run
-              <select
-                aria-label="Source run"
-                className="btn"
-                value={runId}
-                onChange={(event) => {
-                  setRunId(event.target.value);
-                  setPreview(null);
-                }}
-              >
-                {runs.map((run) => (
-                  <option key={run.id}>{run.id}</option>
-                ))}
-              </select>
-            </label>
-            <label className="col sm">
-              Discussion text
-              <textarea
-                name="comment"
-                aria-invalid={!!errors.comment}
-                aria-describedby="task-help"
-                className="btn resize-none"
-                style={{ height: 100 }}
-                maxLength={1000}
-              />
-            </label>
-            <label className="col sm">
-              Remediation task
-              <input className="btn" name="remediation" maxLength={256} />
-            </label>
-            <p className="xs mu" id="task-help">
-              {errors.comment ??
-                "Both discussion and remediation text are required; source run is frozen in the preview."}
-            </p>
-            <button className="btn" type="submit">
-              Review source-linked task draft
-            </button>
-            <Link className="sm" href={`/reviews?run=${runId}`}>
-              Inspect the selected run packet
-            </Link>
-          </form>
-        </>
-      )}
+      {view === "collaboration" && <CollaborationDrafts keep={keep} runs={runs} />}
       {view === "funding" && (
         <form
           noValidate
           ref={form}
           className="card col"
           onChange={() => setPreview(null)}
-          onSubmit={(event) => validate(event, "funding")}
+          onSubmit={(event) => validate(event)}
         >
           <h2 className="b">PRJ-014 · proposed funding brief</h2>
           <p className="sm mu">
@@ -574,6 +467,7 @@ export function ModuleWorkbench({
       )}
       {view === "learn" && (
         <>
+          {origin && <OriginHelp origin={origin} runs={runs} />}
           <section className="card col">
             <h2 className="b">Task guides</h2>
             <label className="col sm">
@@ -609,6 +503,9 @@ export function ModuleWorkbench({
                       {record.title}
                     </Link>{" "}
                     · {record.task}
+                    {readGuides.has(record.id) && (
+                      <span className="xs mu"> · read in this session</span>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -665,17 +562,32 @@ export function ModuleWorkbench({
                 {guideRecord.title}
               </h2>
               <p className="sm mu">
-                Compatibility: {guideRecord.version}. Prerequisite: use the
-                labelled demo, not production accounts or protected data.
+                Task: {guideRecord.task} · Compatibility: {guideRecord.version} ·{" "}
+                {guideRecord.steps.length} steps
               </p>
+              <h3 className="b sm">Before you start</h3>
+              <ul className="sm">
+                {guideRecord.prerequisites.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <h3 className="b sm">Steps</h3>
               <ol className="col sm">
                 {guideRecord.steps.map((step) => (
                   <li key={step}>{step}</li>
                 ))}
               </ol>
-              <Link className="btn p" href={guideRecord.href}>
-                Open the supported demo step
-              </Link>
+              {guideRecord.id === "runway" ? (
+                <RunwayChoice
+                  origin={origin}
+                  runs={runs}
+                  guideVersion={guideRecord.compatibleWith}
+                />
+              ) : (
+                <Link className="btn p" href={guideRecord.href}>
+                  Open the supported demo step
+                </Link>
+              )}
               <button
                 className="btn"
                 type="button"
@@ -689,10 +601,23 @@ export function ModuleWorkbench({
               >
                 Mark read in this session
               </button>
+              {readGuides.has(guideRecord.id) && (
+                <p className="sm" data-testid="guide-read">
+                  Marked read in this session. It is kept in this browser&apos;s
+                  memory only and is cleared by a refresh.
+                </p>
+              )}
               <p className="xs mu">
-                Reading progress is local only. No course completion,
-                certification or external community message is implied.
+                Reading progress is not saved to an account or server. &ldquo;Read
+                in this session&rdquo; records only that you marked it; it is not
+                an assessment, course completion or certificate.
               </p>
+              {nextGuide && (
+                <p className="sm">
+                  Next:{" "}
+                  <Link href={`/learn?guide=${nextGuide.id}`}>{nextGuide.title}</Link>
+                </p>
+              )}
             </article>
           )}
         </>

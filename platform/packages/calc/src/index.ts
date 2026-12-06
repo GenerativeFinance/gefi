@@ -6,10 +6,49 @@ export * from "./working-capital.js";
 
 export type AssumptionMap = Record<string, number>;
 
-function num(assumptions: CalculationRequest["assumptions"], key: string, fallback: number): number {
+/**
+ * A required legacy-runway input is missing, or an input is present but not a finite number.
+ * The engine refuses rather than substituting a plausible value (#65).
+ */
+export class CalculationInputError extends Error {
+  constructor(
+    readonly code: "missing_required_assumption" | "non_numeric_assumption" | "negative_assumption"
+      | "assumption_out_of_domain" | "calculation_out_of_range",
+    readonly key: string,
+  ) {
+    super(`${code}: ${key}`);
+    this.name = "CalculationInputError";
+  }
+}
+
+type Assumptions = CalculationRequest["assumptions"];
+
+function read(assumptions: Assumptions, key: string): number | undefined {
   const hit = assumptions.find((a) => a.key === key);
-  if (!hit) return fallback;
-  return typeof hit.value === "number" ? hit.value : fallback;
+  if (!hit) return undefined;
+  if (typeof hit.value !== "number" || !Number.isFinite(hit.value)) {
+    throw new CalculationInputError("non_numeric_assumption", key);
+  }
+  return hit.value;
+}
+
+function required(assumptions: Assumptions, key: string): number {
+  const value = read(assumptions, key);
+  if (value === undefined) throw new CalculationInputError("missing_required_assumption", key);
+  return value;
+}
+
+/** Optional inputs default to zero (no revenue, no growth), never to a plausible sample value. */
+function optional(assumptions: Assumptions, key: string, warnings: string[]): number {
+  const value = read(assumptions, key);
+  if (value !== undefined) return value;
+  warnings.push(`assumption ${key} not supplied; 0 used`);
+  return 0;
+}
+
+function finiteResult(value: number, key: string): number {
+  if (!Number.isFinite(value)) throw new CalculationInputError("calculation_out_of_range", key);
+  return value;
 }
 
 /**
@@ -17,21 +56,28 @@ function num(assumptions: CalculationRequest["assumptions"], key: string, fallba
  * Complex forecasting / Monte Carlo move to the Python quant service in Phase 2.
  */
 export function runRunwayCalculation(req: CalculationRequest): CalculationResult {
-  const cash = num(req.assumptions, "cash_on_hand", 1_000_000);
-  const monthlyBurn = num(req.assumptions, "monthly_burn", 80_000);
-  const monthlyRevenue = num(req.assumptions, "monthly_revenue", 20_000);
-  const growthRate = num(req.assumptions, "revenue_growth_mom", 0.03);
-
   const warnings: string[] = [];
-  if (monthlyBurn <= 0) warnings.push("monthly_burn must be positive");
+  const cash = required(req.assumptions, "cash_on_hand");
+  const monthlyBurn = required(req.assumptions, "monthly_burn");
+  if (cash < 0) throw new CalculationInputError("negative_assumption", "cash_on_hand");
+  if (monthlyBurn < 0) throw new CalculationInputError("negative_assumption", "monthly_burn");
+  const monthlyRevenue = optional(req.assumptions, "monthly_revenue", warnings);
+  const growthRate = optional(req.assumptions, "revenue_growth_mom", warnings);
+  if (monthlyRevenue < 0) throw new CalculationInputError("negative_assumption", "monthly_revenue");
+  if (growthRate < -1) throw new CalculationInputError("assumption_out_of_domain", "revenue_growth_mom");
+  if (monthlyBurn === 0) warnings.push("monthly_burn is 0");
   const netBurn = monthlyBurn - monthlyRevenue;
-  const runwayMonths = netBurn > 0 ? cash / netBurn : Number.POSITIVE_INFINITY;
+  const runwayMonths = netBurn > 0 ? finiteResult(cash / netBurn, "runway_months") : -1;
+  if (runwayMonths === -1) warnings.push("runway_months is unbounded under flat net burn");
 
   const series: { period: string; values: Record<string, number> }[] = [];
   let rev = monthlyRevenue;
   let balance = cash;
+  let firstZeroCashPeriod: number | null = cash === 0 ? 0 : null;
   for (let m = 1; m <= 24; m++) {
-    balance = balance - monthlyBurn + rev;
+    finiteResult(rev, "revenue");
+    balance = finiteResult(balance - monthlyBurn + rev, "cash");
+    if (firstZeroCashPeriod === null && balance <= 0) firstZeroCashPeriod = m;
     series.push({
       period: `M${m}`,
       values: {
@@ -49,10 +95,20 @@ export function runRunwayCalculation(req: CalculationRequest): CalculationResult
     scenarioId: req.scenarioId,
     version: 1,
     metrics: {
-      runway_months: Number.isFinite(runwayMonths) ? Math.round(runwayMonths * 10) / 10 : -1,
+      runway_months: runwayMonths < 1e21 ? Math.round(runwayMonths * 10) / 10 : runwayMonths,
       net_monthly_burn: Math.round(netBurn),
       cash_on_hand: cash,
       break_even_month: series.findIndex((s) => s.values.cash >= cash && s.values.revenue >= monthlyBurn) + 1 || -1,
+    },
+    runway: {
+      staticEstimate: netBurn > 0
+        ? { status: "finite", months: runwayMonths }
+        : { status: "unbounded", months: null },
+      zeroCashCrossing: firstZeroCashPeriod === null
+        ? { status: "not_reached", period: null }
+        : { status: "reached", period: firstZeroCashPeriod },
+      horizonMonths: 24,
+      projectionBasis: "deterministic_base_receipt_first_period",
     },
     series,
     warnings,
@@ -66,8 +122,9 @@ export function runSensitivityTable(
   paramKey: string,
   deltas: number[],
 ): CalculationResult {
-  const base = num(req.assumptions, paramKey, 0);
+  const base = required(req.assumptions, paramKey);
   const rows: Record<string, number> = {};
+  const warnings: string[] = [];
   for (const d of deltas) {
     const cloned: CalculationRequest = {
       ...req,
@@ -75,14 +132,10 @@ export function runSensitivityTable(
         a.key === paramKey ? { ...a, value: base * (1 + d) } : a,
       ),
     };
-    if (!cloned.assumptions.some((a) => a.key === paramKey)) {
-      cloned.assumptions = [
-        ...cloned.assumptions,
-        { key: paramKey, value: base * (1 + d), unit: "currency" },
-      ];
-    }
     const result = runRunwayCalculation(cloned);
-    rows[`delta_${Math.round(d * 100)}pct`] = result.metrics.runway_months;
+    const key = `delta_${Math.round(d * 100)}pct`;
+    rows[key] = result.metrics.runway_months;
+    if (rows[key] === -1) warnings.push(`${key}: runway_months is unbounded under flat net burn`);
   }
   return {
     calculationId: randomUUID(),
@@ -90,7 +143,7 @@ export function runSensitivityTable(
     scenarioId: req.scenarioId,
     version: 1,
     metrics: rows,
-    warnings: [],
+    warnings,
     engine: "typescript",
     createdAt: new Date().toISOString(),
   };
@@ -104,7 +157,7 @@ export function validateModelAssumptions(req: CalculationRequest): string[] {
       warnings.push(`missing required assumption: ${key}`);
     }
   }
-  const burn = num(req.assumptions, "monthly_burn", 0);
-  if (burn < 0) warnings.push("monthly_burn cannot be negative");
+  const burn = req.assumptions.find((a) => a.key === "monthly_burn")?.value;
+  if (typeof burn === "number" && burn < 0) warnings.push("monthly_burn cannot be negative");
   return warnings;
 }

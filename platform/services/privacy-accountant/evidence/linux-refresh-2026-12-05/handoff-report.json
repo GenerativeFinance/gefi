@@ -1,0 +1,598 @@
+{
+  "sourceRevision": "a9c6f8c45c902b4b55c557787f0d60fa256e4a9e",
+  "ownerAdapterSource": "0905e70a05bffb2b48ae082969ad913f659a4374",
+  "ownerAdapterSha256": "7155a082acbe48ec601c9ada6bee10a2b85dfd48fdfda02259202158a53618e1",
+  "corpusSha256": "b40ffd59a2c26840e2038088e0bbc034083b9a9602975221ef4ff1916036fa06",
+  "python": "3.11.18",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "dpAccounting": "0.6.0",
+  "cases": [
+    {
+      "case": "empty_complete_history",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 0,
+      "response": {
+        "protected_scope_id": "protected-public-a",
+        "epsilon": 0.0,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "optimal_order": 1.25,
+        "exposure_count": 0,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "19b72b65072e88ad83cd52267e452fbb143e8e2522e80f014705e195e6ac79b5",
+      "wallSeconds": 0.5718983540000409,
+      "independentReference": {
+        "independentRdp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "analyticGaussianLowerBound": 0.0,
+        "classicalRdpUpperBound": 0.0
+      }
+    },
+    {
+      "case": "possible_exposure_survives_failed_response",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 0,
+      "response": {
+        "protected_scope_id": "protected-public-a",
+        "epsilon": 2.2141091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "assumption": "Owner must retain this possible exposure after acknowledgement failure. This vector does not itself execute or persist a disclosure.",
+      "requestSha256": "38ffefd3b34d503247855889f560f12980ecbb979d0ec0e5c7c9aef0000b4e9d",
+      "wallSeconds": 0.5247459800002616,
+      "independentReference": {
+        "independentRdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "analyticGaussianLowerBound": 1.9930914044151196,
+        "classicalRdpUpperBound": 2.64470363785289
+      }
+    },
+    {
+      "case": "identical_delivery_retry",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 0,
+      "response": {
+        "protected_scope_id": "protected-public-a",
+        "epsilon": 2.2141091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 1,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "c381a967b401c6a787ed1be301df897b3c4b80fb20cc0b0f2f70f65540e355a8",
+      "wallSeconds": 0.6915475200003129,
+      "independentReference": {
+        "independentRdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "analyticGaussianLowerBound": 1.9930914044151196,
+        "classicalRdpUpperBound": 2.64470363785289
+      }
+    },
+    {
+      "case": "new_release_identity_same_artifact",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 0,
+      "response": {
+        "protected_scope_id": "protected-public-a",
+        "epsilon": 3.2141091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.3125,
+          0.375,
+          0.4375,
+          0.5,
+          0.75,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 2,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "assumption": "Distinct owner-confirmed independent releases compose even if their output bytes coincide; no sampler runs in this vector.",
+      "requestSha256": "c95fa8bd404a85a97f658e5af6d8bf4cf2904603f4c2f828ed9e8e074de1e008",
+      "wallSeconds": 0.4679610739999589,
+      "independentReference": {
+        "independentRdp": [
+          0.3125,
+          0.375,
+          0.4375,
+          0.5,
+          0.75,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0
+        ],
+        "analyticGaussianLowerBound": 2.943225239801364,
+        "classicalRdpUpperBound": 3.64470363785289
+      }
+    },
+    {
+      "case": "complete_cross_model_history",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 0,
+      "response": {
+        "protected_scope_id": "protected-public-a",
+        "epsilon": 2.658553612289978,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.22569444444444445,
+          0.2708333333333333,
+          0.3159722222222222,
+          0.3611111111111111,
+          0.5416666666666666,
+          0.7222222222222222,
+          1.4444444444444444,
+          2.888888888888889,
+          5.777777777777778,
+          11.555555555555555,
+          23.11111111111111,
+          46.22222222222222,
+          92.44444444444444
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 2,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "180373d5b5a1c4852785f5ebc20c8e7dd448dbdad40f2accb80fb7e28fb0f81e",
+      "wallSeconds": 0.46184555499985436,
+      "independentReference": {
+        "independentRdp": [
+          0.22569444444444445,
+          0.2708333333333333,
+          0.3159722222222222,
+          0.3611111111111111,
+          0.5416666666666666,
+          0.7222222222222222,
+          1.4444444444444444,
+          2.888888888888889,
+          5.777777777777778,
+          11.555555555555555,
+          23.11111111111111,
+          46.22222222222222,
+          92.44444444444444
+        ],
+        "analyticGaussianLowerBound": 2.44916577825962,
+        "classicalRdpUpperBound": 3.089148082297334
+      }
+    },
+    {
+      "case": "tighter_scope_delta",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 0,
+      "response": {
+        "protected_scope_id": "protected-public-a",
+        "epsilon": 2.978667613643268,
+        "delta": 1e-08,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "optimal_order": 16.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "1a3f7b2a491d45dae02855f8cfed32e52910d4388b8d2f8e2da7189023073373",
+      "wallSeconds": 0.4801334690000658,
+      "independentReference": {
+        "independentRdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "analyticGaussianLowerBound": 2.7076063342228487,
+        "classicalRdpUpperBound": 3.2280453829301576
+      }
+    },
+    {
+      "case": "fixed_mean_sum_noise_ratio",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 0,
+      "response": {
+        "protected_scope_id": "protected-public-a",
+        "epsilon": 2.2141091678455336,
+        "delta": 1e-05,
+        "orders": [
+          1.25,
+          1.5,
+          1.75,
+          2.0,
+          3.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0,
+          128.0,
+          256.0,
+          512.0
+        ],
+        "rdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "optimal_order": 8.0,
+        "exposure_count": 1,
+        "duplicate_deliveries": 0,
+        "accountant": "dp-accounting/0.6.0:RdpAccountant",
+        "assurance": "conditional_accounting_only"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "5771efad87541d758fc38ac97380eee1227bd9749f9801c3de0460db0e2e7eae",
+      "wallSeconds": 0.4722360949999711,
+      "independentReference": {
+        "independentRdp": [
+          0.15625,
+          0.1875,
+          0.21875,
+          0.25,
+          0.375,
+          0.5,
+          1.0,
+          2.0,
+          4.0,
+          8.0,
+          16.0,
+          32.0,
+          64.0
+        ],
+        "analyticGaussianLowerBound": 1.9930914044151196,
+        "classicalRdpUpperBound": 2.64470363785289
+      }
+    },
+    {
+      "case": "same_identity_changed_artifact_digest",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "79d466e5da17a32a4057549feac0c94a040de9343b4c35140d0862924cc7d91b",
+      "wallSeconds": 0.05405358100006197,
+      "independentReference": null
+    },
+    {
+      "case": "same_identity_changed_model_id",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "a277b415a38751948244e76a11e792eb81db8a9f70bea28679e68393dc8372ca",
+      "wallSeconds": 0.06830435399979251,
+      "independentReference": null
+    },
+    {
+      "case": "same_identity_changed_policy",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "f6b8c3966dbc32762c93e462e8e4a33d705b647f7c74d91be58cc8dc24a824b3",
+      "wallSeconds": 0.05846237400010068,
+      "independentReference": null
+    },
+    {
+      "case": "mixed_scope_must_not_filter",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "d2df09af3df09fc45a77e5fd8127232f52df74bee4f8bebc3875fb2a45baa26c",
+      "wallSeconds": 0.06384725700036142,
+      "independentReference": null
+    },
+    {
+      "case": "unsupported_sampling_rate",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "c7f99853351acfa196e4aa540cd5bb69e07bf2af8ebd0946da72b6c8757390f6",
+      "wallSeconds": 0.0663815840002826,
+      "independentReference": null
+    },
+    {
+      "case": "unsupported_adjacency",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "8a10fb54db74575c5e6de17cc39f36dc1b50808ebf39f7b50ae9de309dd2e0e7",
+      "wallSeconds": 0.07537266600002113,
+      "independentReference": null
+    },
+    {
+      "case": "unrecognized_exposure_metadata",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "494513cee06c1a08a706ee7f4f105531f37d7e20edc6552de7f254ce8ed233d2",
+      "wallSeconds": 0.06341299899986552,
+      "independentReference": null
+    },
+    {
+      "case": "caller_epsilon_cannot_override",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "assumption": "Conditional accounting only; complete history is supplied by the owner.",
+      "requestSha256": "57f1f06b53a293a8527f40551fbe4b656b68bf8850e00d8ea9e309b7ba08d5b8",
+      "wallSeconds": 0.05414139699996667,
+      "independentReference": null
+    },
+    {
+      "case": "real_backend_absent_even_for_empty_history",
+      "expectedOutcomeSatisfied": true,
+      "processExitCode": 1,
+      "response": {
+        "status": "blocked",
+        "reason": "accountant_unavailable_or_invalid_history"
+      },
+      "method": "CPython -S excludes installed site dependencies; the accountant source remains available"
+    }
+  ],
+  "mechanismExecution": "not_run",
+  "productionRelease": "blocked_sampler_unavailable",
+  "durableHistoryCompleteness": "owner responsibility; not established by these supplied input vectors",
+  "measurementScope": "Per-process wall time includes imports; no CPU/memory ceiling or privacy mechanism performance claim."
+}

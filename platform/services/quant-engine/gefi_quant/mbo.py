@@ -9,21 +9,47 @@ from .waterfall import largest_remainder
 from .sparse_dated_returns import sparse_dated_irrs
 
 
+MBO_FIELDS = {
+    "transaction", "sponsorCashMinor", "managementCashMinor", "managementRolloverMinor",
+    "incentivePoolPpm", "vestedPpm", "incentiveHurdleMinor", "allocationPolicy",
+}
+
+
 def mbo(c):
-    _fields(
-        c,
-        {
-            "transaction",
-            "sponsorCashMinor",
-            "managementCashMinor",
-            "managementRolloverMinor",
-            "incentivePoolPpm",
-            "vestedPpm",
-            "incentiveHurdleMinor",
-            "allocationPolicy",
-        },
-        "mbo",
-    )
+    _fields(c, MBO_FIELDS, "mbo")
+    return _mbo(c)
+
+
+def mbo_dated_vesting(c):
+    """Apply a supplied schedule of discrete awards at the modelled exit date."""
+    _fields(c, (MBO_FIELDS - {"vestedPpm"}) | {"vestingSchedule"}, "mbo")
+    schedule = c["vestingSchedule"]
+    if not isinstance(schedule, list) or not 1 <= len(schedule) <= 120:
+        raise NumericalError("MBO_VESTING_SCHEDULE", "vestingSchedule")
+    return _mbo(c, schedule)
+
+
+def _vesting_as_of(schedule, opening, exit_date):
+    vested = total = 0
+    seen = set()
+    rows = []
+    for row in schedule:
+        _fields(row, {"vestDate", "awardPpm"}, "vestingSchedule")
+        date = day(row["vestDate"], "vestDate")
+        if date < opening or date in seen:
+            raise NumericalError("MBO_VESTING_DATE", "vestDate")
+        seen.add(date)
+        award = integer(row["awardPpm"], 1, 1_000_000, "awardPpm")
+        earned = date <= exit_date
+        total += award
+        vested += award if earned else 0
+        rows.append({"vestDate": date.isoformat(), "awardPpm": award, "vestedAtExit": earned})
+    if total != 1_000_000:
+        raise NumericalError("MBO_VESTING_TOTAL", "vestingSchedule")
+    return vested, sorted(rows, key=lambda row: row["vestDate"])
+
+
+def _mbo(c, schedule=None):
     if (
         c["allocationPolicy"]
         != "equal_price_common_then_vested_share_of_excess_over_absolute_hurdle"
@@ -34,7 +60,8 @@ def mbo(c):
     roll = _nonnegative(c["managementRolloverMinor"], "managementRolloverMinor")
     total = sponsor + cash + roll
     pool = integer(c["incentivePoolPpm"], 0, 1000000, "incentivePoolPpm")
-    vest = integer(c["vestedPpm"], 0, 1000000, "vestedPpm")
+    if schedule is None:
+        vest = integer(c["vestedPpm"], 0, 1000000, "vestedPpm")
     hurdle = _nonnegative(c["incentiveHurdleMinor"], "incentiveHurdleMinor")
     result = lbo(c["transaction"])
     if (
@@ -43,9 +70,17 @@ def mbo(c):
         or roll > int(c["transaction"]["entryEnterpriseValueMinor"])
     ):
         raise NumericalError("MBO_EQUITY_RECONCILIATION", "transaction")
+    dated = {}
+    if schedule is not None:
+        transaction = c["transaction"]
+        periods = transaction["debt"]["periods"]
+        opening = day(periods[0]["startDate"], "entryDate")
+        exit_date = day(periods[transaction["exitPeriodCount"] - 1]["endExclusive"], "exitDate")
+        vest, rows = _vesting_as_of(schedule, opening, exit_date)
+        dated = {"vestingAsOfDate": exit_date.isoformat(), "vestingSchedule": rows}
     meta = {
         "model": "GF-M24",
-        "modelVersion": "mbo-1.0.0",
+        "modelVersion": "mbo-1.0.0" if schedule is None else "mbo-1.1.0",
         "experimentStatus": "not_run",
         "assurance": "unsupported_complete_workload",
         "currency": result["currency"],
@@ -64,6 +99,7 @@ def mbo(c):
             "management": ratio(Fraction(cash + roll, total)),
         },
         "headlineMaximumIncentiveShare": ratio(Fraction(pool, 1000000)),
+        **dated,
     }
     if result["equityProceedsMinor"] is None:
         return {

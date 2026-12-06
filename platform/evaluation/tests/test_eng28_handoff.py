@@ -96,11 +96,23 @@ class Eng28Posthoc(unittest.TestCase):
     def test_reproduces_committed_posthoc_and_stored_secondary(self):
         out = posthoc.analyse(self.result, self.protocol, hashlib.sha256(self.raw).hexdigest())
         committed = json.loads(posthoc.OUTPUT.read_text())
+        # The replay identifies its current reader and retains the historical archive bytes.
+        self.assertEqual(out["code"].pop("eng28_posthoc.py"), posthoc._blob(Path(posthoc.__file__)))
+        committed["code"].pop("eng28_posthoc.py")
+        observed_t = out["comparison"]["posthoc_entity_cluster"]["clusterRobustT"]
+        committed_t = committed["comparison"]["posthoc_entity_cluster"]["clusterRobustT"]
+        self.assertTrue(posthoc.same_tail_probability(observed_t.pop("pValue"), committed_t.pop("pValue")))
         self.assertEqual(out, committed)
         self.assertEqual(out["storedReproduced"]["mismatches"], [])
         self.assertFalse(out["registered"])
         self.assertEqual(out["comparison"]["posthoc_entity_cluster"]["bootstrap"]["clusters"], 153)
         self.assertEqual(out["comparison"]["posthoc_entity_cluster"]["status"], "passed")
+
+    def test_relative_tail_tolerance_preserves_extreme_nonzero_probabilities(self):
+        self.assertTrue(posthoc.same_tail_probability(1.585829190887084e-67, 1.5858291908870842e-67))
+        self.assertFalse(posthoc.same_tail_probability(0.0, 1.585829190887084e-67))
+        self.assertFalse(posthoc.same_tail_probability(None, 1.585829190887084e-67))
+        self.assertFalse(posthoc.same_tail_probability(1.585829190887084e-66, 1.585829190887084e-67))
 
     def test_a_stored_result_that_does_not_reproduce_is_refused(self):
         result = copy.deepcopy(self.result)

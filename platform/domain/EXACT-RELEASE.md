@@ -31,12 +31,34 @@ stays failed even if compensating rollback restores the fixture. A test-double
 driver returns fixture_only and cannot satisfy the release gate. No driver is
 blocked; no second database/schema/migration chain was created.
 
+`postgresRecoveryDriver` (`@gefi/db` `src/recovery-driver.ts`) is an actual PostgreSQL driver for that seam:
+pg_dump/pg_restore of a `release-validation-*` database, a state digest over every public table, a separate
+audit digest, and rollback to the snapshot pinned for the prior release. `scripts/test-release-recovery-drill.sh`
+runs it in a disposable cluster: the prior release's own cash suite writes an accepted, reviewed result with its
+receipt and audit events; the candidate's migrations commit; a controlled configuration fault fails the rollout's
+smoke read; rollback restores the pinned snapshot; `exerciseRecovery` then passes with `actual_persistence`; the
+prior and the candidate service each read the original result back. The drill is evidence for one candidate in a
+disposable environment. It does not change the review gate, which still needs the approved broker and plan.
+
+Hosted evidence: dispatch **Canonical platform CI** with tier `recovery` (or `release`). The job
+**Platform / Release recovery drill** runs the script in a fresh `initdb` cluster and uploads `release-recovery-drill`
+(per-phase vitest reports, `drill.json`, `execution.txt`; dumps removed). At roll-forward the candidate's migrations
+may add columns but must not change a value in any column the prior release had. Added columns are left out of each
+row's digest, must be NULL on every pre-existing row (a backfill or default fails), and are listed in
+`drill.json` as `rollforward.addedColumns`.
+`Platform / Required` verifies the seven phases and candidate SHA from the same run on
+both `recovery` and `release`. A release also requires the separate native package
+inspection for that SHA. The drill exercises the candidate's source against a disposable
+database. The approved release broker must still bind recovery to the deployable build,
+configuration, migration manifest and rollback target.
+
 Local validation is policy/control-flow testing, including malformed candidate
 bindings, stale branch/artifact/config reports, missing notices/rights, zero/skipped
 tests, stub/dependency-only native reports, memory smoke, fixture-only restore and
 failed-rollout recovery. It is **not** an actual Postgres restore, rollback, deployment
-or production readiness claim. Session 01's intended recovery/broker integration
-is not available on current main. The merged #212 dependency and #214 runtime workflows provide independent build and outage evidence for their actual runs. The workflow's release readiness remains closed until
+or production readiness claim. The disposable PostgreSQL drill above is available;
+the approved broker must still bind its evidence to an actual deployable build and
+configuration. The merged #212 dependency and #214 runtime workflows provide independent build and outage evidence for their actual runs. The workflow's release readiness remains closed until
 accepted prerequisites and actual owner integrations are available.
 
 The CLI's output always keeps publication, deployment and financial-use approval
