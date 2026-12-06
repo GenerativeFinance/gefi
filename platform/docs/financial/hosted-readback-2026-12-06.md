@@ -95,8 +95,9 @@ checkout; an unset adoption runtime returns 503. The server checks its producer
 bytes, verifies the bundle and re-records the evidence in the authorized project.
 
 Identical authorized adoption is idempotent (200); new adoption is 201; changed
-adoption identities conflict (409); invalid bundles are 422; denied grants are
-403. S01 owns this implementation in `apps/api/src/admission-bundle-adoption.ts`
+adoption identities conflict (409); invalid bundles are 422. A caller who is not
+an organization owner/admin receives 403; missing project grants or an unknown
+project receive 404. S01 owns this implementation in `apps/api/src/admission-bundle-adoption.ts`
 and `project-model-routes.ts`. Adopting does not activate a model. Registry
 admission and owner/admin activation must bind the same version, engine and
 environment before model use. Preserve unavailable, revoked and superseded
