@@ -228,6 +228,7 @@ def splice(local, remote, record, observations, forwarded=b'', markers=FRAME_MAR
 def client_context(config):
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.minimum_version = ssl.TLSVersion.TLSv1_3
+    context.verify_flags |= ssl.VERIFY_X509_STRICT
     context.load_verify_locations(config['ca'])
     context.load_cert_chain(config['cert'], config['key'])
     return context
@@ -237,6 +238,7 @@ def server_context(config):
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.minimum_version = ssl.TLSVersion.TLSv1_3
     context.verify_mode = ssl.CERT_REQUIRED
+    context.verify_flags |= ssl.VERIFY_X509_STRICT
     context.load_verify_locations(config['ca'])
     context.load_cert_chain(config['cert'], config['key'])
     return context
