@@ -2,10 +2,9 @@
 
 Review requests bind an owned, immutable JSON artifact and its model version,
 intended use, trusted manifest/dataset/policy identities, required proof and
-evaluation evidence, and monitoring policy. Observations come only from an
-injected server-side `GovernanceAdapter`; HTTP callers cannot set evidence or
-approval. This internal interface does not replace Session 02's #72/#73 contracts.
-The default adapter reports unavailable evidence and blocks approval/release.
+evaluation evidence, and monitoring policy. The server-side `GovernanceAdapter`
+supplies observations. An API caller cannot submit evidence or approval flags.
+Without runtime configuration, evidence and release approval remain unavailable.
 
 Routes under `/v1/governance` persist requests, assigned reviewer findings,
 submitter remediation, reviewer resolution, independent decisions and release
@@ -47,19 +46,20 @@ constraints. The route module uses its own short transactions so a rejected
 approval or release can retain truthful blocked history without committing an
 unrelated mutation.
 
-Remaining gates: integrate authoritative #72/#73 evidence retrieval and restricted
-evidence classification; define historical-version rollback against the accepted
-run registry; supply an authorized deployment adapter and reconcile confirmed
-deployment/retirement/rollback outcomes. No external deployment is invoked here.
-The tests inject synthetic trusted observations to exercise the domain transitions;
-they do not establish genuine proof, evaluation quality or live release readiness.
+Migration `0024_release_executions` adds append-only dispatch and outcome records.
+The configured executor must return the same execution ID, action, environment
+and artifact digest it received. An interrupted dispatch retains
+`outcome_unknown`. Migration `0025_grounded_records` adds grounded draft and
+review history and follows release executions in the journal.
 
 ## Durable review evidence
 
-Production composition can supply `GovernanceEvidenceServices` to
-`createRuntime`. The service resolves the current actor's project and intended
-use, dataset snapshot rights, selected manifest and evaluation plan, research
-or paper environments, and current policy and monitoring digests. The durable
+Set `GEFI_GOVERNANCE_POLICIES` on the authenticated PostgreSQL API to a JSON
+array of operator-selected policies. Each entry has `scope` (tenant and project),
+`modelId`, `artifactId`, `intendedUse`, `manifestId`, `experimentId`,
+`experimentVersion`, `monitoringPolicyDigest`, and `environments` drawn from
+`research` and `paper`. The API requires current project model/evidence grants
+and source rights for evaluation and aggregate metrics. The durable
 adapter loads the stored manifest, typed registry version, output receipt,
 actual authorized artifact bytes, evaluation plan and latest outcome from the
 same tenant transaction. It checks the frozen identity and criteria against
@@ -71,8 +71,11 @@ Independent proof approval requires a trusted verifier outcome for the full
 workload and distinct, stored bytes bound to the same admitted attempt. The
 genuine v2 numeric-only verifier cannot satisfy this requirement. The operator
 must supply the independently authorized proof source to enable approval.
-Missing evidence leaves the release gate blocked. An approved release
-authorization still returns `executionState: "not_executed"`.
+The configured evidence reader has no full-workload verifier or deployment
+service credentials. It leaves proof blocked. An approved release
+authorization still returns `executionState: "not_executed"` until an authorized
+executor records an outcome. Rollback to a superseded model version still
+requires integration with the accepted historical registry.
 
 The PostgreSQL tests use an explicitly seeded independent proof receipt and
 trusted fixture outcome to exercise the approval path. They also exercise

@@ -16,6 +16,17 @@ or durable protocol registry is claimed. Session 01 supplies durable atomic
 versions/holdout-use records; Session 03 supplies financial units and model-specific
 cost/return semantics and independent known-answer tests.
 
+### Holdout use and evaluation population
+
+- A protocol version allows a single attempt unless `ProtocolLedger.register(..., attempts=...)` froze a list before the first read. Those IDs may represent repeated seeds or fixed sensitivity measurements. New tuning requires a child version and a recorded reason. `holdout_previously_used_by` records earlier uses from every ancestor whose half-open test window overlaps the new one. Reusing an observed holdout is a sensitivity or follow-up measurement. A fresh evaluation needs a disjoint authorized holdout.
+- `compare_mse(..., split_manifest=manifest, samples=admitted_samples)` recomputes the split and verifies the complete test population and its labels. Callers supply samples from the admitted snapshot. When both inputs are omitted, `population_binding` is `caller_declared_unverified`.
+
+### Durable admission handoff
+
+In one database transaction, lock the protocol family by tenant, project and protocol ID. Verify the immutable version digest, parent, predeclared attempt IDs, authorized snapshot and split-manifest digest. Check the proposed attempt and collect the overlapping ancestor uses under the same lock. Insert the immutable holdout-use record with a unique `(tenant, project, protocol, version, attempt)` key. A version with no predeclared attempts allows one such insertion. Commit before delivering holdout data or a read grant. A worker failure after commit retains the consumption record. A retry may recover that record without obtaining a new holdout read.
+
+Exercise two workers concurrently against an undeclared single-use version and expect exactly one committed use. Race two claims for one preregistered ID and expect the same result. Two distinct preregistered IDs may both commit. Attempt IDs added after registration and altered snapshot/split bindings must be rejected before the read. A child version must record any overlapping ancestor use committed before its own claim, including when the immediate parent's window was disjoint.
+
 ## Rolling-origin backtesting (`backtest.py`, Session 09)
 
 `backtest.py` extends the harness without changing it:
@@ -74,3 +85,22 @@ counted out of every denominator.
 
 Attempts are retained under `results/gfm06-credit-calibration/`. Results and limitations are in
 `GFM06-CREDIT-CALIBRATION.md`. The PR-CI tests are `tests/test_credit_calibration_experiment.py`.
+
+## GF-M08 mortgage competing-risk study (#121, Session 09)
+
+`mortgage_competing_risk_experiment.py` runs the registered protocol `protocols/gfm08-mortgage-competing-risk-v1.json`
+on the explicit synthetic mortgage process `synthetic_mortgage_dgp.py`. It fits `gefi_quant.mortgage_hazard.fit_hazards`
+on training servicers, vintages and months only, projects each test loan with `project_mortgage` under a scenario
+matched to its realised rates and house prices, and compares against constant training hazards.
+
+Default and prepayment are scored as competing outcomes, by vintage and servicer, for:
+- later vintages;
+- held-out servicers;
+- a later calendar period.
+
+Scores use Aalen-Johansen incidence, IPCW integrated Brier scores and expected-versus-realised investor cash. Right
+censoring (servicing transfer, the data as-of date, the training cutoff) and the observation window are declared in the
+protocol.
+
+Attempts are retained under `results/gfm08-mortgage-competing-risk/`. Results and limitations are in
+`GFM08-MORTGAGE-COMPETING-RISK.md`. The PR-CI tests are `tests/test_mortgage_competing_risk_experiment.py`.

@@ -1,0 +1,139 @@
+{
+  "input": {
+    "scorecard": {
+      "id": "retail-pd",
+      "version": "1.0.0",
+      "intercept": "-4",
+      "horizonMonths": 12,
+      "defaultDefinition": "dpd90-12m",
+      "features": [
+        {
+          "name": "dti",
+          "coefficient": "3",
+          "reference": "0.3",
+          "required": true,
+          "postOutcome": false
+        },
+        {
+          "name": "delinquencies",
+          "coefficient": "0.5",
+          "reference": "0",
+          "required": true,
+          "postOutcome": false
+        },
+        {
+          "name": "tradelines",
+          "coefficient": "-0.1",
+          "reference": "5",
+          "required": false,
+          "postOutcome": false
+        }
+      ]
+    },
+    "currency": "USD",
+    "minorDigits": 2,
+    "requestedAssurance": "none",
+    "applicant": {
+      "id": "app-1",
+      "lenderId": "lender-a",
+      "decisionDate": "2024-06-01",
+      "features": {
+        "dti": {
+          "value": "0.5",
+          "observedAt": "2024-05-01",
+          "sourceId": "bureau-x"
+        },
+        "delinquencies": {
+          "value": "2",
+          "observedAt": "2024-05-01",
+          "sourceId": "bureau-x"
+        }
+      }
+    },
+    "lgd": {
+      "value": "0.45",
+      "status": "assumed",
+      "sourceId": "policy-lgd-v1"
+    },
+    "ead": {
+      "amountMinor": "1000000",
+      "status": "estimated",
+      "sourceId": "ccf-v2"
+    },
+    "policy": {
+      "approveBelowPd": "0.05",
+      "declineAtOrAbovePd": "0.3",
+      "thinFileFeature": "tradelines",
+      "thinFileMinimum": "3"
+    }
+  },
+  "output": {
+    "model": "GF-M06",
+    "modelVersion": "credit-oracle-1.0.0",
+    "configurationSha256": "4180e48abbfdbc2fb29b999184f15b76a2face5b1a193323dfe02b388a458812",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "completed",
+    "scorecard": {
+      "id": "retail-pd",
+      "version": "1.0.0",
+      "horizonMonths": 12,
+      "defaultDefinition": "dpd90-12m"
+    },
+    "applicantId": "app-1",
+    "lenderId": "lender-a",
+    "decisionDate": "2024-06-01",
+    "probabilityOfDefault": "0.119202922022",
+    "logOdds": "-2.000000000000",
+    "lossGivenDefault": {
+      "value": "0.450000000000",
+      "status": "assumed",
+      "sourceId": "policy-lgd-v1"
+    },
+    "exposureAtDefault": {
+      "amountMinor": "1000000",
+      "status": "estimated",
+      "sourceId": "ccf-v2"
+    },
+    "expectedLossMinor": "53641",
+    "currency": "USD",
+    "reasonCodes": [
+      {
+        "feature": "delinquencies",
+        "logOddsContribution": "1.000000000000"
+      },
+      {
+        "feature": "dti",
+        "logOddsContribution": "0.600000000000"
+      }
+    ],
+    "missingRequired": [],
+    "featureProvenance": {
+      "dti": {
+        "status": "observed",
+        "observedAt": "2024-05-01",
+        "sourceId": "bureau-x"
+      },
+      "delinquencies": {
+        "status": "observed",
+        "observedAt": "2024-05-01",
+        "sourceId": "bureau-x"
+      },
+      "tradelines": {
+        "status": "missing_reference_imputed"
+      }
+    },
+    "policyCandidate": "manual_escalation",
+    "escalations": [
+      "THIN_FILE",
+      "GREY_BAND_PD"
+    ],
+    "recommendationStatus": "reviewer_decision_required",
+    "limitations": [
+      "scorecard coefficients are caller-supplied, not trained here",
+      "no fairness or underwriting-correctness claim",
+      "federated training is a proposed deployment mode only"
+    ]
+  }
+}

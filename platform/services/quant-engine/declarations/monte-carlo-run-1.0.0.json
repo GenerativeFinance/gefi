@@ -1,0 +1,48 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-monte-carlo-simulation-service",
+  "experimentId": "GF-M88",
+  "issue": 200,
+  "producer": {"version":"monte-carlo-run-1.0.0","modelVersionId":"monte-carlo-run-1_0_0","entry":"gefi_quant.monte_carlo_run.run_monte_carlo","path":"services/quant-engine/gefi_quant/monte_carlo_run.py","numericalVersion":"monte-carlo-1.0.0"},
+  "capability": "deterministic",
+  "units": {"state":"dimensionless index level, no currency", "annualInput":"integer parts per million", "time":"ACT/365F and calendar day steps", "rng":"unsigned decimal string, seed 64 bits and stream 63 bits"},
+  "horizon": {"maxSteps":120,"maxStepDays":366,"maxPaths":20000,"maxStates":8,"maxPathStepStateProduct":250000,"maxSamplePaths":5},
+  "rounding": {"diagnostics":"binary64 with no currency or minor-unit rounding", "replay":"pin Python executable, operating system, architecture and math environment; retain exact bytes within that context"},
+  "missingValues": {"inputs":"no implicit inputs", "uncertainty":"sample variance and mean standard error are null with one path; batch quantile error is null below 256 paths"},
+  "permittedUse": ["Bounded synthetic Monte Carlo stress and research scenarios under declared assumptions."],
+  "limitations": ["No market calibration or realistic investment claim. The existing synthetic numerical study applies to the underlying producer, not an activated project runtime.", "Complete-workload proof unavailable."],
+  "inputSchema": {
+    "$schema":"https://json-schema.org/draft/2020-12/schema", "type":"object", "additionalProperties":false,
+    "required":["configuration","requestedAssurance"],
+    "properties": {"requestedAssurance":{"enum":["none","proof_required"]},"configuration":{
+      "type":"object","additionalProperties":false,
+      "required":["process","currency","stateUnit","timeBasis","startDate","stepDays","steps","paths","rng","seed","stream","driftConvention","states","correlation","samplePaths"],
+      "properties":{
+        "process":{"const":"correlated_geometric_index"},"currency":{"type":"null"},"stateUnit":{"const":"dimensionless_index_level"},
+        "timeBasis":{"const":"ACT/365F"},"startDate":{"type":"string","pattern":"^[0-9]{4}-[0-9]{2}-[0-9]{2}$"},
+        "stepDays":{"type":"integer","minimum":1,"maximum":366},"steps":{"type":"integer","minimum":1,"maximum":120},
+        "paths":{"type":"integer","minimum":1,"maximum":20000},"rng":{"const":"pcg32-xsh-rr-64-32-box-muller-v1"},
+        "seed":{"type":"string","pattern":"^(0|[1-9][0-9]{0,19})$"},"stream":{"type":"string","pattern":"^(0|[1-9][0-9]{0,18})$"},
+        "driftConvention":{"enum":["arithmetic_sde_drift","log_return_mean"]},"samplePaths":{"type":"integer","minimum":0,"maximum":5},
+        "states":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"object","additionalProperties":false,
+          "required":["id","initialLevel","annualDriftPpm","annualVolatilityPpm"],"properties":{
+            "id":{"type":"string","minLength":1,"maxLength":128},"initialLevel":{"type":"number","exclusiveMinimum":0,"maximum":1000000000000},
+            "annualDriftPpm":{"type":"integer","minimum":-1000000,"maximum":1000000},"annualVolatilityPpm":{"type":"integer","minimum":0,"maximum":2000000}
+          }}},"correlation":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"array","minItems":1,"maxItems":8,"items":{"type":"number","minimum":-1,"maximum":1}}}
+      }
+    }}
+  },
+  "crossFieldValidation": ["The Python producer enforces the workload product, square symmetric PSD matrix, unique state IDs, exact RNG ranges and finite analytic moment domain."],
+  "outputSchema": {
+    "$schema":"https://json-schema.org/draft/2020-12/schema", "type":"object",
+    "required":["model","modelVersion","configurationSha256","experimentStatus","assurance","computationStatus"],
+    "properties":{
+      "model":{"const":"GF-M88"},"modelVersion":{"const":"monte-carlo-run-1.0.0"},"configurationSha256":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+      "experimentStatus":{"const":"not_run"},"assurance":{"const":"unsupported_complete_workload"},
+      "computationStatus":{"enum":["completed","blocked"]},"code":{"const":"UNSUPPORTED_CAPABILITY"},"scope":{"const":"synthetic_index_simulation"},
+      "runtimeObservation":{"type":"object","required":["pythonVersion","implementation","system","machine","libc","executableSha256"],"properties":{"executableSha256":{"type":"string","pattern":"^[a-f0-9]{64}$"}}},
+      "modelResult":{"type":"object","required":["rng","seed","stream","stateUnit","timeBasis","terminal","meanPath","samplePaths","calibrationStatus"],"properties":{"calibrationStatus":{"const":"not_calibrated"}}}
+    },
+    "if":{"properties":{"computationStatus":{"const":"completed"}}},"then":{"required":["scope","runtimeObservation","modelResult"]},"else":{"required":["code"]}
+  }
+}
