@@ -36,7 +36,7 @@ export default async function FederationRunPage({searchParams}: {searchParams: P
 
 <section className="card" aria-labelledby="h-parts">
 <div className="ch"><h3 id="h-parts">Participants</h3><span className="xs mu2">Participants are organisations contributing compute on their own data — not team members</span></div>
-<div className="tw" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Participant</th><th>Dataset</th><th>Status</th><th className="r">Rounds contributed</th><th className="r">Local examples</th><th>Last heartbeat</th></tr></thead><tbody>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-parts" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>Participant</th><th>Dataset</th><th>Status</th><th className="r">Rounds contributed</th><th className="r">Local examples</th><th>Last heartbeat</th></tr></thead><tbody>
 <tr><td><b>Harbor Credit Union</b> <span className="mu2 xs">(demo)</span></td><td className="mono">DS-0102 v3</td><td><span className="chip ok"><Icon name="check" size={11} />Contributing</span></td><td className="r num">7</td><td className="r num">41,200</td><td className="mono xs">10:38</td></tr>
 <tr><td><b>Fjord Savings Bank</b></td><td className="mono">DS-0108 v5</td><td><span className="chip ok"><Icon name="check" size={11} />Contributing</span></td><td className="r num">7</td><td className="r num">28,750</td><td className="mono xs">10:39</td></tr>
 <tr><td><b>Lakeside Co-op</b></td><td className="mono">DS-0111 v2</td><td><span className="chip wa"><Icon name="clock" size={11} />Late · round 7</span></td><td className="r num">7</td><td className="r num">12,960</td><td className="mono xs">10:21</td></tr>

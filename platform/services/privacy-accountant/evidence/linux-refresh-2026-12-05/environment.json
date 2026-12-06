@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-05",
+ "sourceRevision": "a9c6f8c45c902b4b55c557787f0d60fa256e4a9e",
+ "os": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+ "machine": "x86_64",
+ "python": "3.11.18",
+ "dpAccounting": "0.6.0",
+ "install": "pip --require-hashes --only-binary=:all: -r requirements.lock",
+ "postgres": "16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)",
+ "node": "v22.23.5",
+ "vitest": "vitest/4.1.12 linux-x64 node-v22.23.5",
+ "ownerAdapterSha256": "7155a082acbe48ec601c9ada6bee10a2b85dfd48fdfda02259202158a53618e1",
+ "notes": "PostgreSQL 16 on loopback, not the script's Docker PostgreSQL 17. Restart was a pg_ctl restart of the local server between phases."
+}

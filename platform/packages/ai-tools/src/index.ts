@@ -7,6 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  CalculationInputError,
   runRunwayCalculation,
   runSensitivityTable,
   validateModelAssumptions,
@@ -175,8 +176,8 @@ export function invokeTool(name: ToolName, args: unknown): ToolResult {
   try {
     const result=dispatch(name,parsed.data as Record<string,unknown>);
     return result.ok && !finiteResult(result.result) ? audit(name,false,undefined,"non_finite_result") : result;
-  } catch {
-    return audit(name,false,undefined,"tool_evaluation_failed");
+  } catch (error) {
+    return audit(name,false,undefined,error instanceof CalculationInputError ? `${error.code}:${error.key}` : "tool_evaluation_failed");
   }
 }
 /** Casts below occur only after the operation-specific runtime schema succeeds. */

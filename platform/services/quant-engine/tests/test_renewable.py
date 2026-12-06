@@ -1,6 +1,6 @@
 import copy, json, unittest
 from pathlib import Path
-from gefi_quant.renewable import renewable
+from gefi_quant.renewable import renewable, renewable_v1_1
 from gefi_quant.cash import NumericalError
 from record_model_evidence import assert_subset
 from reference_study import replay
@@ -26,8 +26,15 @@ class RenewableTests(unittest.TestCase):
             {"numerator": "8784", "denominator": "1"},
         )
         c["commercialOperationDate"] = "2025-01-01"
-        r = renewable(c)
+        # A COD after the whole period: no operating hours, so supplied credit cash is refused
+        # rather than booked as construction-period revenue.
+        with self.assertRaisesRegex(NumericalError, "CREDIT_WITHOUT_OPERATION"):
+            renewable_v1_1(c)
+        c["intervals"][0]["realizedCreditCashMinor"] = "0"
+        r = renewable_v1_1(c)
         self.assertEqual(r["generation"][0]["activeHours"], 0)
+        self.assertEqual(r["projectFinance"]["periods"][0]["phase"], "construction")
+        self.assertEqual(r["projectFinance"]["periods"][0]["cfadsMinor"], "0")
 
     def test_overgeneration_outages_and_invented_probability_rejected(self):
         for field, value in [("capacityFactorPpm", 1000001), ("outageHours", 8785)]:
