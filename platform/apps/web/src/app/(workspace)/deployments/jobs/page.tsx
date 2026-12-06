@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { deploymentReturnHref, jobContextHref, jobExampleHref, originDeploymentState, type ContextQuery } from "@/lib/m8/operation-context";
 import { JobHistory } from "@/components/m8/job-history";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
@@ -13,9 +14,12 @@ const route = "/deployments/jobs";
 export default async function JobHistoryPage({
   searchParams,
 }: {
-  searchParams: Promise<{ example?: string | string[] }>;
+  searchParams: Promise<ContextQuery>;
 }) {
-  const { example } = await searchParams;
+  const params = await searchParams;
+  const { example } = params;
+  const origin = originDeploymentState(params);
+  const selectedExample = typeof example === "string" ? example : "retry-running";
   const job = await jobHistoryExample(example);
   return (
     <Shell
@@ -43,7 +47,7 @@ export default async function JobHistoryPage({
           <Link
             className="btn"
             key={key}
-            href={{ pathname: route, query: { example: key } }}
+            href={jobExampleHref(key, origin ?? undefined)}
             aria-current={
               (example ?? "retry-running") === key ? "page" : undefined
             }
@@ -52,6 +56,8 @@ export default async function JobHistoryPage({
           </Link>
         ))}
       </nav>
+      {!origin && (params.originDeployment !== undefined || params.originState !== undefined) && <StatePanel title="Deployment navigation origin unavailable" tone="warning">The origin is unknown or conflicting. The selected job below is independent; no deployment relationship was inferred.</StatePanel>}
+      {origin && <p>Opened from DEP-009. This navigation origin does not establish that this synthetic job belongs to that deployment.</p>}
       {job ? (
         <JobHistory job={job} />
       ) : (
@@ -63,7 +69,8 @@ export default async function JobHistoryPage({
           Choose an example to see its recorded job state.
         </StatePanel>
       )}
-      <Link className="btn" href="/deployments">
+      {job && <nav className="card row" aria-label="Selected job context destinations"><Link className="btn" href={jobContextHref("reviews", selectedExample, origin ?? undefined)}>Review this job’s result prerequisites</Link><Link className="btn" href={jobContextHref("evidence", selectedExample, origin ?? undefined)}>Inspect this job’s evidence context</Link></nav>}
+      <Link className="btn" href={origin ? deploymentReturnHref(origin) : "/deployments"}>
         Back to deployments
       </Link>
     </Shell>

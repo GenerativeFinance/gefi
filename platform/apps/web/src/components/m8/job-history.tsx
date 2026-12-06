@@ -66,7 +66,7 @@ export function JobHistory({ job }: { job: JobState }) {
           Sample snapshot — not a live job
         </span>
       </p>
-      <h2>{stageLabel[stage]}</h2>
+      <h2 id="job-summary-heading" tabIndex={-1}>{stageLabel[stage]}</h2>
       <dl className="kvs" data-testid="job-summary">
         <dt>Affected model run</dt>
         <dd>

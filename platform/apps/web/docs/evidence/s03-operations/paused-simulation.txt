@@ -1,0 +1,182 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, SME Credit Pilot"':
+    - /url: /models?project=PRJ-011
+    - generic: Northwind Analytics (demo) / SME Credit Pilot
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Model builder
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo metadata · freshness issue
+  - generic: Compute
+  - text: Simulated service
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+  - generic: Session-only demo · changes are not saved
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: SME Credit Pilot
+      - listitem: /Operations
+      - listitem: /DEP-009
+  - heading "Deployment release and recovery" [level=1]
+  - paragraph: Inspect the affected result, immutable release limits and next operational decision. Live operations are unavailable.
+  - region "DEP-009 · paper-scoring decision":
+    - heading "DEP-009 · paper-scoring decision" [level=2]
+    - generic: Demo deployment — no live service
+    - text: Deployment state example
+    - combobox "Deployment state example":
+      - option "Degraded freshness"
+      - option "Paper release available"
+      - option "Not configured"
+      - option "Planned runtime"
+      - option "Permission denied example"
+      - option "Missing release gate"
+      - option "Expired data licence example"
+      - option "Queued rollout"
+      - option "Partial rollout"
+      - option "Stale telemetry"
+      - option "Service unavailable example"
+      - option "Failed release check"
+      - option "Rollback failure example"
+      - option "Paused example" [selected]
+      - option "Retired example"
+    - term: Affected model run
+    - definition: MDL-0012 v0.5 · PRJ-011 · DEP-009. No financial run or output receipt is linked.
+    - term: Can its result be used?
+    - definition: Financial use is unestablished. This is a paper-deployment story, not an approved cash result. A pause or rollback cannot authorize, change or export a financial result.
+    - term: Current stage
+    - definition: Paused (simulation)
+    - term: Last event
+    - definition: New paper-score admission paused in this local story · fixed story, no live timestamp
+    - term: Next step · owner
+    - definition: Review current data rights/freshness and service acknowledgement before any real resume
+    - paragraph: State selection opens independent examples. It does not change a running service. Marketplace entitlement, model release review and financial execution remain separate.
+  - region "Immutable release reference · MDL-0012 v0.5":
+    - heading "Immutable release reference · MDL-0012 v0.5" [level=2]
+    - paragraph: "Review: approved with conditions (fixture). Artifact validation: not established. Deployment: Paused (simulation). These are separate dimensions; the review label does not establish operational permission."
+    - generic "Artifact, evidence, access, runtime and intended-use constraints"
+    - paragraph: A DEP-009-bound review or evidence link is unavailable because the complete artifact digest and service linkage are missing. The generic pages below cannot approve or attest this deployment.
+    - navigation "Release reference destinations":
+      - link "Inspect MDL-0012 v0.5":
+        - /url: /models?source=demo&q=MDL-0012
+      - link "Browse review examples (unbound)":
+        - /url: /reviews
+      - link "Browse evidence scope (unbound)":
+        - /url: /evidence
+  - region "Incident and monitoring scope":
+    - heading "Incident and monitoring scope" [level=2]
+    - paragraph: DEP-009 · Paper · original M8 simulated 24-hour window; start/end timestamps not recorded. No live traffic, service availability or measured financial value.
+    - status: Telemetry withheld for paused example. No current values or healthy status are inferred from a stale, failed or inactive story.
+    - generic "INC-0012 · investigate the original freshness story"
+  - region "Review a proposed operational effect":
+    - heading "Review a proposed operational effect" [level=2]
+    - text: Proposed operation
+    - combobox "Proposed operation":
+      - option "Pause new work" [selected]
+      - option "Rollback to an earlier artifact"
+      - option "Retire deployment"
+    - text: Review reason
+    - textbox "Review reason": "INC-0012: stop new paper scores while data freshness is reviewed."
+    - button "Inspect proposed effect"
+    - button "Apply operation · unavailable" [disabled]
+    - region "Simulation recorded · no service action":
+      - heading "Simulation recorded · no service action" [active] [level=3]
+      - paragraph: SIM-DEP-009-1 · DEP-009 · MDL-0012 v0.5 · pause → paused
+      - paragraph: "Authorization: not_checked · service acknowledgement: not_sent. Existing job leases and financial outputs were not changed."
+    - generic "Local simulation history · 1"
+  - paragraph: The job snapshots are separate examples, not jobs proven to belong to DEP-009. Their original attempt, lease and worker-cancellation semantics are preserved.
+  - navigation "Related job examples":
+    - link "Inspect recovered job sample":
+      - /url: /deployments/jobs?example=retry-running
+    - link "Inspect pending cancellation sample":
+      - /url: /deployments/jobs?example=cancel-requested
+- alert

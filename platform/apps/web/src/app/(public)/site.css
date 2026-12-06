@@ -104,3 +104,6 @@ a.chip{color:inherit;text-decoration:none}
 a.chip[aria-current=true]{background:var(--ptx);border-color:var(--ptx);color:#fff}
 .seg a{min-height:40px;padding:0 14px;border-radius:7px;font-size:15px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:none}
 .seg a[aria-current=true]{background:var(--ptx);color:#fff}
+/* Privacy activities (#328): one labelled panel per activity on narrow screens; the side-by-side table stays available. */
+.privacy-panels{display:none;gap:16px}.privacy-answers{display:grid;gap:10px;margin:14px 0}.privacy-answers dt{font-weight:600}.privacy-answers dd{margin:2px 0 0}
+@media (max-width:960px){.privacy-panels{display:grid}}
