@@ -3,7 +3,6 @@
 import Form from "next/form";
 import type { CalculationResult } from "@gefi/schemas";
 import { useEffect, useState } from "react";
-import { API_BASE } from "@/lib/utils";
 import {
   localCalculationOrigin,
   readCalculation,
@@ -15,7 +14,7 @@ export function CalculationReader({ id }: { id: string }) {
   const [receipt, setReceipt] = useState<CalculationRead | null>(null);
   const [attempt, setAttempt] = useState(0);
   useEffect(
-    () => setOrigin(localCalculationOrigin(location.hostname, API_BASE)),
+    () => setOrigin(localCalculationOrigin(location.hostname, process.env.NEXT_PUBLIC_API_BASE ?? "")),
     [],
   );
   useEffect(() => {
@@ -111,16 +110,35 @@ export function CalculationReader({ id }: { id: string }) {
                 <dt>Created (UTC)</dt>
                 <dd>{receipt.result.createdAt}</dd>
               </dl>
+              {receipt.result.runway && (
+                <dl>
+                  <dt>Static runway · flat net burn</dt>
+                  <dd data-testid="demo-static-runway">
+                    {receipt.result.runway.staticEstimate.status === "unbounded"
+                      ? "Unbounded under flat net burn"
+                      : `${receipt.result.runway.staticEstimate.months.toLocaleString("en-US", { maximumFractionDigits: 1 })} months`}
+                  </dd>
+                  <dt>Projected zero cash · deterministic demo</dt>
+                  <dd data-testid="demo-zero-cash">
+                    {receipt.result.runway.zeroCashCrossing.status === "not_reached"
+                      ? `Not reached within ${receipt.result.runway.horizonMonths} months`
+                      : receipt.result.runway.zeroCashCrossing.period === 0
+                        ? "At opening"
+                        : `Month ${receipt.result.runway.zeroCashCrossing.period}`}
+                  </dd>
+                </dl>
+              )}
               <h3 className="font-semibold">Returned metrics</h3>
               <dl>
                 {Object.entries(receipt.result.metrics).map(([key, value]) => (
                   <div key={key}>
                     <dt>{key}</dt>
                     <dd>
-                      {value === -1 &&
-                      ["runway_months", "break_even_month"].includes(key)
-                        ? "No finite result reported (engine code −1)"
-                        : String(value)}
+                      {value === -1 && key === "runway_months"
+                        ? "Unbounded under flat net burn (engine code −1)"
+                        : value === -1 && key === "break_even_month"
+                          ? "Break-even not reported (engine code −1)"
+                          : String(value)}
                     </dd>
                   </div>
                 ))}

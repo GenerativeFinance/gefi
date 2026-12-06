@@ -1,0 +1,259 @@
+{
+  "registeredStatus": "inconclusive",
+  "criteria": [
+    {
+      "metricId": "brier-difference-later",
+      "unit": "squared probability",
+      "description": "laterOrigination: mean Brier(model) - Brier(baseline). passed if the 95% bootstrap upper bound < 0, failed if the lower bound > 0, otherwise inconclusive",
+      "id": "brier-later",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "brier-difference-held-out-lenders",
+      "unit": "squared probability",
+      "description": "heldOutLenders: as brier-later",
+      "id": "brier-held-out-lenders",
+      "operator": "lte",
+      "threshold": 0
+    },
+    {
+      "metricId": "pr-auc-difference-later",
+      "unit": "average precision",
+      "description": "laterOrigination: PR-AUC(model) - PR-AUC(baseline). passed if the 95% bootstrap lower bound > 0, failed if the upper bound < 0, otherwise inconclusive",
+      "id": "pr-auc-later",
+      "operator": "gte",
+      "threshold": 0
+    },
+    {
+      "metricId": "pr-auc-difference-held-out-lenders",
+      "unit": "average precision",
+      "description": "heldOutLenders: as pr-auc-later",
+      "id": "pr-auc-held-out-lenders",
+      "operator": "gte",
+      "threshold": 0
+    },
+    {
+      "metricId": "ten-percent-band-error-later",
+      "unit": "probability",
+      "description": "laterOrigination, loans with 0.08 <= PD < 0.12: observed default rate - mean predicted PD, with the Wilson 95% interval of the observed rate shifted by the mean PD. passed if the whole interval lies in [-0.03, 0.03], failed if it lies entirely outside, otherwise inconclusive. The tolerance is 3 percentage points: a band labelled 10% whose realised rate is outside 7%-13% misstates its default count by more than 30%.",
+      "id": "ten-percent-band-later-lower",
+      "operator": "gte",
+      "threshold": -0.03
+    },
+    {
+      "metricId": "ten-percent-band-error-later",
+      "unit": "probability",
+      "description": "laterOrigination, loans with 0.08 <= PD < 0.12: observed default rate - mean predicted PD, with the Wilson 95% interval of the observed rate shifted by the mean PD. passed if the whole interval lies in [-0.03, 0.03], failed if it lies entirely outside, otherwise inconclusive. The tolerance is 3 percentage points: a band labelled 10% whose realised rate is outside 7%-13% misstates its default count by more than 30%.",
+      "id": "ten-percent-band-later-upper",
+      "operator": "lte",
+      "threshold": 0.03
+    },
+    {
+      "metricId": "ten-percent-band-error-held-out-lenders",
+      "unit": "probability",
+      "description": "heldOutLenders: as ten-percent-band-later",
+      "id": "ten-percent-band-held-out-lenders-lower",
+      "operator": "gte",
+      "threshold": -0.03
+    },
+    {
+      "metricId": "ten-percent-band-error-held-out-lenders",
+      "unit": "probability",
+      "description": "heldOutLenders: as ten-percent-band-later",
+      "id": "ten-percent-band-held-out-lenders-upper",
+      "operator": "lte",
+      "threshold": 0.03
+    },
+    {
+      "metricId": "invalid-probability-count",
+      "unit": "loans",
+      "description": "Scored loans whose PD is not in [0, 1] or not finite",
+      "id": "invalid-probability",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "partition-violation-count",
+      "unit": "violations",
+      "description": "A loan in more than one partition, a held-out lender among fitted loans, a fitted loan originated outside the training dates, a fitted loan count different from the training partition's evaluated count, or a scored or fitted loan whose features were observed after its decision date",
+      "id": "partition-violations",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "denominator-identity-violation-count",
+      "unit": "partitions",
+      "description": "Partitions where originated != ineligible + immature + censored + evaluated, or defaults > evaluated",
+      "id": "denominator-identity",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "score-trace-mismatch-count",
+      "unit": "loans",
+      "description": "Scored loans whose log-odds, PD, reason codes or escalations differ from an independent recomputation: intercept + sum(coefficient x value) in exact rationals; PD = logistic(log-odds) at the producer's 12 decimals; reason codes are the top four positive coefficient x (value - reference) terms; grey-band escalation when 0.05 <= PD < 0.20",
+      "id": "score-trace",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "undetected-canary-count",
+      "unit": "canaries",
+      "description": "Declared canaries that must be rejected: a fitted loan whose features were observed on its default date, one observed after its decision date, a scored applicant feature observed after the decision date, a scorecard feature marked post-outcome, and evaluate_scorecard rows with PD 1.2 and -0.1",
+      "id": "leakage-canaries",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "description": "A second fit returns byte-identical canonical JSON, and a second scoring of every 25th scored loan returns byte-identical output",
+      "id": "reexecution",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "producer-cross-check-mismatch-count",
+      "unit": "values",
+      "description": "On heldOutLendersLater, evaluate_scorecard and this harness disagree on loan count, defaults, Brier, PR-AUC or any calibration band's count or observed rate (absolute tolerance 1e-9)",
+      "id": "producer-cross-check",
+      "operator": "eq",
+      "threshold": 0
+    },
+    {
+      "metricId": "fit-unavailable-count",
+      "unit": "fits",
+      "description": "The final training fit does not return a converged scorecard",
+      "id": "fit-available",
+      "operator": "eq",
+      "threshold": 0
+    }
+  ],
+  "metrics": [
+    {
+      "id": "brier-difference-later",
+      "unit": "squared probability",
+      "value": -0.00379350864163705,
+      "interval": [
+        -0.0049675024474857485,
+        -0.0026041132571583254
+      ],
+      "denominator": null
+    },
+    {
+      "id": "brier-difference-held-out-lenders",
+      "unit": "squared probability",
+      "value": -0.00562065716911421,
+      "interval": [
+        -0.0070206273781711825,
+        -0.00429077997909972
+      ],
+      "denominator": null
+    },
+    {
+      "id": "pr-auc-difference-later",
+      "unit": "average precision",
+      "value": 0.08618947897198576,
+      "interval": [
+        0.06641201714658486,
+        0.10922017958951646
+      ],
+      "denominator": null
+    },
+    {
+      "id": "pr-auc-difference-held-out-lenders",
+      "unit": "average precision",
+      "value": 0.11781355260086583,
+      "interval": [
+        0.09432340985613756,
+        0.14726429274608804
+      ],
+      "denominator": null
+    },
+    {
+      "id": "ten-percent-band-error-later",
+      "unit": "probability",
+      "value": 0.040019189954779835,
+      "interval": [
+        0.024086346356733956,
+        0.05765669288989626
+      ],
+      "denominator": null
+    },
+    {
+      "id": "ten-percent-band-error-held-out-lenders",
+      "unit": "probability",
+      "value": 0.015688456068590415,
+      "interval": [
+        -0.00031747197898485124,
+        0.03394585484170626
+      ],
+      "denominator": null
+    },
+    {
+      "id": "invalid-probability-count",
+      "unit": "loans",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "partition-violation-count",
+      "unit": "violations",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "denominator-identity-violation-count",
+      "unit": "partitions",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "score-trace-mismatch-count",
+      "unit": "loans",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "undetected-canary-count",
+      "unit": "canaries",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "unit": "executions",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "producer-cross-check-mismatch-count",
+      "unit": "values",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "fit-unavailable-count",
+      "unit": "fits",
+      "value": 0,
+      "interval": null,
+      "denominator": null
+    }
+  ],
+  "limitations": [
+    "Projection of the immutable observed synthetic attempt. The source experiment and its criteria retain their exact original semantics.",
+    "No strict-zero registered interval in this archived report touches zero. A future exact-zero boundary needs its original decision rule.",
+    "Criterion-level denominators are absent in the metric envelope. Population, counts and per-group denominators remain in the unchanged source report.",
+    "This validates evidence criteria and numeric observations. It does not admit a dataset or activate a model."
+  ],
+  "sourceProtocolSha256": "a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e",
+  "sourceReportSha256": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59"
+}

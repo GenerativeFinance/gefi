@@ -1,0 +1,34 @@
+[
+  {
+    "case": "zero_flat_net_burn",
+    "assumptions": [
+      { "key": "cash_on_hand", "value": 60, "unit": "currency" },
+      { "key": "monthly_burn", "value": 60, "unit": "currency" },
+      { "key": "monthly_revenue", "value": 60, "unit": "currency" },
+      { "key": "revenue_growth_mom", "value": 0, "unit": "percentage" }
+    ],
+    "expected": {
+      "staticEstimate": { "status": "unbounded", "months": null },
+      "zeroCashCrossing": { "status": "not_reached", "period": null },
+      "horizonMonths": 24,
+      "projectionBasis": "deterministic_base_receipt_first_period"
+    },
+    "displayedCashFirstFour": [60, 60, 60, 60]
+  },
+  {
+    "case": "growing_revenue_reaches_zero_in_month_two",
+    "assumptions": [
+      { "key": "cash_on_hand", "value": 60, "unit": "currency" },
+      { "key": "monthly_burn", "value": 60, "unit": "currency" },
+      { "key": "monthly_revenue", "value": 20, "unit": "currency" },
+      { "key": "revenue_growth_mom", "value": 0.5, "unit": "percentage" }
+    ],
+    "expected": {
+      "staticEstimate": { "status": "finite", "months": 1.5 },
+      "zeroCashCrossing": { "status": "reached", "period": 2 },
+      "horizonMonths": 24,
+      "projectionBasis": "deterministic_base_receipt_first_period"
+    },
+    "displayedCashFirstFour": [20, -10, -25, -17]
+  }
+]
