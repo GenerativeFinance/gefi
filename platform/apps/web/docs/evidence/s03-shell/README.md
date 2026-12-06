@@ -40,8 +40,15 @@ Removing only the proxy's injected fixture identity produces the signed-out web 
 ## Remaining acceptance gates
 
 - Exact-head hosted Pages preview/deployed commit and landing-to-dashboard check remain pending; local production evidence is not hosted evidence.
-- The optional actual revoke/restore of the disposable owner grant is pending specific user authorization after automatic approval review rejected that permission mutation. No grant was changed or rejection bypassed. Current real no-grants/expired/denied cases are not claimed as browser executions here.
+- **Actual grant loss and recovery now passed after explicit user authorization on 6 December.** Only the disposable owner/project grant described below was temporarily revoked and restored. The real API returned no projects, the UI cleared its selection and next action, and fresh recheck/selection recovered access. Actual expiry and generic denied cases remain unexecuted; no expiry or organization membership mutation was authorized or performed.
 - No-organization, missing-profile and invitation-expiry causes lack distinct accepted owner-API responses; they are labelled planned guidance. No project names are invented from service IDs.
 - The full cash edit/independent-review/export flow and cash-specific service scope wording remain in existing #444, with its API dependency #522. This PR preserves separate UI ownership and does not duplicate those kernels/components.
 
 Refs #95 / #94 / #96; no issue closure or merge is claimed. Final screenshots use `first-use-final-*`; earlier screenshots and before-state readbacks are retained as defect evidence.
+
+
+## User-authorized real grant-loss check
+
+The user explicitly authorized temporary revoke/restore only for local database `gefi_s03_cash_test`, organization `11111111-1111-4111-8111-111111111111`, project `portfolio`, fixture owner `22222222-2222-4222-8222-222222222222`. The existing fixture helper updates only that row's `revoked_at`. Before mutation, the real API confirmed the original active project. After revocation, `/v1/projects` returned `projectIds: []`; normal **Check access again** showed “Your previous project is no longer available in this session,” removed the next supported action and left only Select a project. The grant was immediately restored and the same API returned portfolio again. A fresh UI check/selection restored the action.
+
+An independent 45-second watchdog restored/verifies the same grant even if browser control stalls; manual restoration occurred first. Its final `restoredAt` is the backup verification time, not a claim that the grant stayed revoked for 45 seconds. [API audit](authorized-grant-recovery/api-before-revoked-restored.json), [lost-access UI](authorized-grant-recovery/revoked.txt), [fresh recovery](authorized-grant-recovery/restored.txt), screenshots alongside. No role, expiry, other user, other project or production grant changed. Earlier automatic rejection was respected; this later action followed the user's specific authorization.
