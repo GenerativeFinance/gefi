@@ -24,6 +24,7 @@ const org=randomUUID(),other=randomUUID(),user=randomUUID();let db:ReturnType<ty
 const principal:Principal={userId:user,organizationId:org,subject:'github|401',email:'privacy@example.test',role:'admin'};
 // The transport worker is an ordinary current member; only grants issued to its subject are reachable.
 const workerUser=randomUUID(),worker:Principal={userId:workerUser,organizationId:org,subject:'github|402',email:'transport@example.test',role:'viewer'};
+const meteredJobCost = { cpuSeconds: null, peakMemoryBytes: null, artifactBytes: null, costMicros: "17" };
 const policy={clip_norm:1,noise_multiplier:2,dimensions:2,roster_size:3,query:'mean' as const,profile:'gefi.central-gaussian.zero-out.v1' as const,adjacency:'zero_out_one_participant_slot' as const,sampling_rate:1 as const};
 const hash=(s:string)=>createHash('sha256').update(s).digest('hex');
 const ledger=(repository=repo,override:Partial<Parameters<typeof privacyExposureLedger>[2]>={})=>privacyExposureLedger(repository,org,{account,verifyStagedArtifact:(s,model,digest)=>s.artifacts.some(a=>a.modelId===model&&a.sha256===digest),...override});
@@ -99,14 +100,14 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
    expect(await read()).toEqual([selected.id]);
    expect(await read({ ...spec, scope: { ...spec.scope, projectId: "other" } })).toEqual([]);
  }, 30_000);
- it("retains the actual ledger receipt across SIGKILL, fenced recovery and a fresh job attempt", async () => {
+ it("retains incurred cost and the actual ledger receipt across SIGKILL, fenced recovery and retry", async () => {
    const fixtureState = await fixture();
    const selected = await reserve(fixtureState, 0, "job-after-crash");
    const unrelated = await reserve(fixtureState, 1, "other-job");
    const source = fixtureState.models[0];
    const scope = { tenantId: org, projectId: "ledger-job" };
    await db`insert into domain_projects (organization_id, id) values (${org}, ${scope.projectId})`;
-   const ceilings = { cpuSeconds: 1, memoryBytes: 1048576, wallSeconds: 15, artifactBytes: 1024, gpuCount: 0, spendingMicros: "0" };
+   const ceilings = { cpuSeconds: 1, memoryBytes: 1048576, wallSeconds: 15, artifactBytes: 1024, gpuCount: 0, spendingMicros: "20" };
    const manifest = await buildManifest({ schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: "fixture-model",
      modelVersionId: "fixture-version", sourceRevision: "a".repeat(40), sourceDigest: hash("source"),
      environmentDigest: hash("environment"), engine: { id: "fixture", sha256: hash("engine"), bytes: 6, mediaType: "text/plain" },
@@ -140,7 +141,7 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
    const owner = createDurableJobs(repo, principal, ownerServices);
    expect((await owner.admit(spec)).exposureReceiptIds).toEqual([]);
    const child = spawn(process.execPath, ["--import", "tsx", "src/fixtures/durable-job-worker.ts", JSON.stringify({
-     scope, subject: worker.subject, id: spec.id, attemptId: initial.id, time: now,
+     scope, subject: worker.subject, id: spec.id, attemptId: initial.id, time: now, measurements: meteredJobCost,
    })], { cwd: fileURLToPath(new URL("../../../apps/api/", import.meta.url)),
      env: { ...process.env, TEST_RUN_MANIFEST_URL: url }, stdio: ["ignore", "ignore", "inherit", "ipc"] });
    const exited = once(child, "exit");
@@ -148,6 +149,7 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
    try {
      const [{ fence }] = await once(child, "message", { signal: AbortSignal.timeout(10_000) });
      execution = { attemptId: initial.id, workerSubject: worker.subject, fence };
+     await expect(owner.get(scope, spec.id)).resolves.toMatchObject({ measurements: meteredJobCost });
      await ledger().markPossible(principal, unrelated.id);
      expect((await owner.get(scope, spec.id)).exposureReceiptIds).toEqual([]);
      await ledger().markPossible(principal, selected.id);
@@ -163,13 +165,17 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
    try {
      const recovered = createDurableJobs(second, principal, ownerServices);
      const before = await ledger(second).readCompleteProtectedScope(principal, fixtureState.scope);
-     await expect(recovered.recover(scope, spec.id)).resolves.toMatchObject({ stage: "queued", exposureReceiptIds: [selected.id] });
+     await expect(recovered.recover(scope, spec.id)).resolves.toMatchObject({
+       stage: "queued", exposureReceiptIds: [selected.id], measurements: meteredJobCost,
+     });
      const retry = await runs.attempt({ ...initial, id: "retry", parentAttemptId: initial.id, createdAt: new Date(now).toISOString() });
      const restarted = createDurableJobs(second, worker, ownerServices);
      const claim = await restarted.reserve(scope, spec.id, retry.id);
      expect(claim.fence).toBeGreaterThan(execution.fence);
      expect(claim.exposureReceiptIds).toEqual([selected.id]);
+     expect(claim.measurements).toEqual(meteredJobCost);
      await expect(restarted.heartbeat(scope, spec.id, execution.fence)).rejects.toThrow("stale_worker_lease");
+     await expect(restarted.measure(scope, spec.id, claim.fence, { ...meteredJobCost, costMicros: "0" })).rejects.toThrow("cost_cannot_decrease");
      await expect(ledger(second).cancelBeforeDispatch(principal, selected.id)).rejects.toThrow("possible_exposure_cannot_be_refunded");
      expect((await ledger(second).readCompleteProtectedScope(principal, fixtureState.scope)).actual).toEqual(before.actual);
    } finally { await second.close(); }

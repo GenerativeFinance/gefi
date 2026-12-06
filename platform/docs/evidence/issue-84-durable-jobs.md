@@ -23,9 +23,12 @@ receipt from the pinned conditional accountant. The owner binds one exact
 job, run and manifest to a scope, model, round, operation and artifact.
 Recovery requires the expired lease and observed process exit. The fresh
 attempt retains the selected possible-exposure receipt, excludes an unrelated
-receipt, and rejects the old fence. The ledger refuses a refund and retains
-the same charge history. The database dump/restore comparison includes both
-the ledger and job rows. Run this check with `scripts/test-privacy-ledger.sh`.
+receipt, and rejects the old fence. The retry also retains the 17 micros
+recorded by the fixture worker, rejects a lower cumulative cost, and leaves
+CPU, memory and artifact measurements null. The ledger refuses a refund and
+retains the same charge history. The database dump/restore comparison includes
+both the ledger and job rows. Run this check with
+`scripts/test-privacy-ledger.sh`.
 
 | Verification | Actual scope and outcome |
 |---|---|
