@@ -32,6 +32,10 @@ mechanism requires owner approval. It is **not** a silent substitution of a
 new mechanism under the old version. The public conformance fixture explicitly
 sets that projection; no protected-data enrollment is involved.
 
+[PROJECTION-REVIEW.md](PROJECTION-REVIEW.md) supplies the actual separately
+executed OpenDP/accountant comparison, supported parameter cases, meaningful
+negatives and exact remaining approval obligations. It authorizes no release.
+
 ## Run
 
 Use CPython 3.11.14 and wheel-only hash-locked dependencies:
