@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { POLICY, federationState, type Condition } from "@/lib/m8/federation-readiness";
+import styles from "./federation-example.module.css";
 
 const CONDITION_LABEL: Record<Condition, string> = {
   ready: "Metadata passes (fixture)",
@@ -67,7 +68,7 @@ export function FederationReadiness({ selected }: { selected?: string }) {
       </fieldset>
 
       <div className="tw" role="region" tabIndex={0} aria-labelledby="fed-participants-caption">
-        <table className="tbl">
+        <table className={`tbl ${styles.table}`}>
           <caption id="fed-participants-caption" className="sm mu">
             Participants for {POLICY.model} / {POLICY.configuration} under {POLICY.id} (fixture policy dated {POLICY.date})
           </caption>
@@ -101,7 +102,7 @@ export function FederationReadiness({ selected }: { selected?: string }) {
           <div><h3 className="sm b">Sent to the coordinator</h3><ul>{POLICY.shared.map((item) => <li key={item}>{item}</li>)}</ul></div>
           <div><h3 className="sm b">Never received by the coordinator</h3><ul>{POLICY.coordinatorNeverReceives.map((item) => <li key={item}>{item}</li>)}</ul></div>
         </div>
-        <p className="xs mu">Design intent of the fixture policy. No transport, secure aggregation, differential privacy or proof enforces it in this deployment.</p>
+        <p className="xs mu">Design intent of the fixture policy. No transport, secure aggregation, differential privacy or proof enforces it in this UI example.</p>
       </details>
 
       <nav className="row" aria-label="Return to the originating work">
