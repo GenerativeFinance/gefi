@@ -67,3 +67,26 @@ and weighted MOIC, exclusions, scaling, ledger). Reference-study inputs (no
 receipts recorded): `follow-on-s04-2026-12-04` (7 cases, slice 1) and
 `follow-on-preferred-2026-12-04` (8 cases). Observed full quant suite: 398 before,
 412 after. Gates #81 contracts, #73 result schema/evidence and #67 CI tiers remain open.
+
+## Reserve-bound decisions for new use
+
+`gefi_quant.follow_on_reserve_binding.preferred_follow_on_bound` accepts the
+same analysis inputs as the 1.0.0 entry. It preserves the scenario economics
+and produces `follow-on-preferred-1.1.0`. The decision digest carries the
+opening `reservesMinor` as a canonical minor-unit string, the model version,
+and the unchanged 1.0.0 analysis digest. Its SHA-256 covers all three.
+
+`record_bound_reserve_decision` accepts the new digest and the existing
+decision and ledger input shapes. A different ledger opening reserve raises
+`ANALYSIS_RESERVE_MISMATCH` before producing a ledger record. After a change
+in opening reserve, run a fresh analysis. Earlier commitments still reduce
+the spendable amount separately and retain their original digests. Each new
+entry stores the 1.1.0 digest alongside the original analysis configuration
+identity. A matching digest checks consistency of these model-local inputs.
+S01 must bind and authorize the actual ledger and analysis in the runtime.
+
+With 60 USD minor units supplied to the analysis, a 100-unit full option is
+ineligible. Substituting a 100-unit ledger now refuses to record that option.
+With a new 100-unit analysis and matching ledger, a 50-unit half option
+records and leaves 50. A later 100-unit decision against the same opening
+reserve and that commitment is retained as an insufficient-reserve result.
