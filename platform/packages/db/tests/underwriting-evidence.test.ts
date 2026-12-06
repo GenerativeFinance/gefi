@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -21,8 +22,28 @@ const unmeasured = [
   "out-of-time-rate-stability", "actuarial-review-findings",
 ];
 
-describe.skipIf(!database)("GF-M91 authorized technical-pricing evidence", () => {
-  it("adopts the exact tier result and preserves the actual review state in its export", async () => {
+describe("GF-M91 technical-pricing evidence", () => {
+  it("binds the frozen inputs and preserves the research limits of the observed quote", () => {
+    const protocol = JSON.parse(readFileSync(join(platform, "evaluation/gfm_protocols/GF-M91.json"), "utf8"));
+    const study = join(platform, "services/quant-engine/tests/reference_studies", protocol.population.study);
+    const inputs = readFileSync(study + "-inputs.json");
+    const observed = JSON.parse(readFileSync(study + "-observed.json", "utf8"));
+    const inputSha256 = hash(inputs);
+    expect(protocol.population.inputSha256).toBe(inputSha256);
+    expect(observed.inputSha256).toBe(inputSha256);
+    expect(observed.cases.map((item: { id: string }) => item.id)).toEqual(protocol.population.caseIds);
+    expect(observed.cases.find((item: { id: string }) => item.id === "reference-experience").observed).toMatchObject({
+      modelVersion: "underwriting-pricing-1.0.0",
+      rateStatus: "technical_indication_not_approved_or_filed_rate",
+      statisticalEvaluation: "not_run_permitted_policy_and_claims_data_required",
+      quote: { premiumMinor: "13101", status: "technical_indication_not_approved_rate" },
+    });
+    expect(protocol.descriptiveMetrics.filter((item: { availability?: string }) => item.availability)
+      .map((item: { metricId: string }) => item.metricId).sort()).toEqual([...unmeasured].sort());
+  });
+
+  // The authorization fixture needs a separate loopback database and verified tier bundle.
+  if (database) it("adopts the exact tier result and preserves the actual review state in its export", async () => {
     const url = new URL(database!);
     if (url.hostname !== "127.0.0.1" || url.pathname !== "/gefi_underwriting_evidence_test") {
       throw new Error("Use an isolated loopback underwriting evidence database");
