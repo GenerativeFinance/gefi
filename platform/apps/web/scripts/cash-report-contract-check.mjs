@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { checkCashReceipt } from "../src/lib/m8/cash-receipt.ts";
 import { prepareCashReport } from "../src/lib/m8/cash-report.ts";
-import { formatMinor } from "../src/lib/m8/authorized-cash.ts";
+import { formatMinor } from "../src/lib/m8/report-format.ts";
 
 const fixture = name => new URL(`fixtures/cash-receipt/${name}.json`, import.meta.url);
 const settings = { purpose: "Cash planning", audience: "Board review", classification: "synthetic" };
