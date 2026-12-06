@@ -13,6 +13,7 @@ export type RunManifestServices = {
     scope: Scope,
     artifact: Readonly<OutputReceipt["artifact"]>,
     limitBytes: number,
+    receiptId?: string,
   ): Promise<Uint8Array>;
 };
 
@@ -184,15 +185,10 @@ export function createRunManifestRepository(
         if (!row || row.runId !== receipt.runId || row.manifestId !== receipt.manifestId ||
           receipt.modelVersionId !== manifest.body.modelVersionId) throw new Error("output_binding_mismatch");
         if (services.approveArtifactRead && !await services.approveArtifactRead(state, principal, manifest, receipt)) throw new Error("artifact_use_denied");
-        const stored = state.runOutputArtifacts.find(artifact => artifact.id === scopedDomainId(scope.projectId, receipt.id) &&
-          artifact.projectId === scope.projectId && artifact.organizationId === scope.tenantId);
-        if (stored && stored.artifactId !== receipt.artifact.id) throw new Error("output_binding_mismatch");
-        return { receipt, manifest, content: stored?.content };
+        return { receipt, manifest };
       }, scope.projectId);
-      const { receipt, manifest, content } = await checkedReceipt();
-      const bytes = content === undefined
-        ? Uint8Array.from(await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes))
-        : new TextEncoder().encode(content);
+      const { receipt, manifest } = await checkedReceipt();
+      const bytes = Uint8Array.from(await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes, receipt.id));
       await checkBytes(receipt, manifest, bytes);
       await checkedReceipt();
       return { receipt, bytes };
