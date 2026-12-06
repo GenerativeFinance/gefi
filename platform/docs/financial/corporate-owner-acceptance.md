@@ -10,6 +10,17 @@
 
 The historical `mbo`, `recapitalization` and `renewable` entries retain their v1.0.0 behavior for replay and identity binding. New project activation must select the version-specific entry above. The published v1.0.0 experiments and archived receipts keep their original source and input identities. The corrected cases are model-local conformance evidence for the new entries.
 
+The [recapitalization declaration](../../services/quant-engine/declarations/recapitalization-1.1.0.json)
+binds the revised entry, nested debt schedule, and the historical GF-M27 protocol
+and archive. The historical six-case experiment ran nine executions. It remains
+attributed to `recapitalization-1.0.0`. For new runs, use the bounded
+`recapitalization-1_1_0` registry identity and the worked inputs in
+`evaluation/tests/test_recapitalization_declaration.py`. A 50-unit operating
+outflow leaves 35 cash after all 20 interest is paid when the 100-unit distribution
+is withheld. At a 1,000-unit outflow it still withholds 100, records 20 unpaid
+interest and reports the remaining funding block. Show the original proposed
+funding status and the final disposition separately.
+
 The dated management incentive assumes independent cliffs and treats unvested awards as unearned at exit. Employment, performance, acceleration and instrument-specific forfeiture terms require a separately specified policy. The recap result is a financing scenario. It does not authorize a transfer or a covenant interpretation. The renewable result accepts supplied cash receipts and physical inputs. It does not determine credit eligibility or estimate resource probabilities.
 
 ### Renewable construction and negative prices
