@@ -23,6 +23,7 @@ POSTGRES_FIXTURES = {
         "postgres-persistence": "src/repository.test.ts",
         "postgres-authorization": "tests/authorization.test.ts",
         "postgres-route-authorization": "tests/route-authorization.test.ts",
+        "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
         "postgres-tools": "tests/tools.test.ts",
@@ -62,6 +63,23 @@ FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-refe
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
                            "gfm-replay", "gfm-admission-bundle")
 FINANCIAL_LANGUAGES = ("typescript", "python")
+CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
+
+
+def contribution_study_identity(report):
+    """Identify the reviewed public study and the snapshot produced by this runtime."""
+    protocol = report["protocol"]
+    identity = {"method": report["method"], "protocol_id": protocol["id"], "protocol_version": protocol["version"],
+                "protocol_digest": report["protocol_digest"], "snapshot_id": report["snapshot_id"]}
+    if identity != {"method": "exact-uniform-fixed-predictor-coalition-shapley-v1",
+                    "protocol_id": "contribution-fixed-predictors", "protocol_version": "v2",
+                    "protocol_digest": "9662271e3ea828f711e6ddacb965d62a0421b0c85f983d96575656ecd96ae87c",
+                    "snapshot_id": "public-synthetic-v1"}:
+        return None
+    snapshot_digest = report["snapshot_digest"]
+    if not isinstance(snapshot_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", snapshot_digest):
+        return None
+    return {**identity, "snapshot_digest": snapshot_digest}
 
 
 def execute(command, cwd=ROOT, timeout=600, env=None):
@@ -241,15 +259,23 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=()):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=()):
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
-    worker = """import json, sys, unittest
+    worker = """import fnmatch, json, sys, unittest
 from pathlib import Path
 
-output, folder, pattern, *import_paths = sys.argv[1:]
+output, folder, pattern, exclude, *import_paths = sys.argv[1:]
 sys.path[:0] = import_paths
-suite = unittest.TestLoader().discover(folder, pattern=pattern, top_level_dir=folder)
+excluded = json.loads(exclude)
+
+class SuiteLoader(unittest.TestLoader):
+    # Partition filenames before import so a broken module is reported by only its owning suite.
+    def _match_path(self, path, full_path, pattern):
+        return super()._match_path(path, full_path, pattern) and not any(
+            fnmatch.fnmatch(path, rule) for rule in excluded)
+
+suite = SuiteLoader().discover(folder, pattern=pattern, top_level_dir=folder)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
 skipped = len(result.skipped) + len(result.expectedFailures)
@@ -259,7 +285,7 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern,
+        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
                            *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
         try:
             value = json.loads(report.read_text())
@@ -274,11 +300,22 @@ def python_tests():
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
+        # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml and
+        # pinned privacy-accountant suites stay in their own native/durable tiers because they need those artifacts.
+        ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
+        ("python-contribution-evaluation-tests", ROOT / "services/fl-coordinator/contribution-evaluation/tests", "test_*.py",
+         (ROOT / "services/fl-coordinator/contribution-evaluation",)),
+        ("python-secure-aggregation-transport-tests", ROOT / "services/secure-aggregation/isolated-transport/tests", "test_*.py",
+         (ROOT / "services/secure-aggregation/isolated-transport",)),
         # GF-M61..M68 numerical invariants (relative-value and trading-research
         # producers). Arithmetic checks only; not predictive or investment evidence.
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
         # GF-M42..M45 follow-on adapters over the merged project-finance producers.
         ("python-project-finance-adapter-tests", ROOT / "services/quant-engine/tests", "test_m4[2-5]_*.py", (ROOT / "services/quant-engine",)),
+        # Every other quant-engine test module (#67): numerical, protocol and frozen-evaluation invariants that were not
+        # collected by any required job. The two groups above keep their own counts and are excluded here.
+        ("python-quant-engine-tests", ROOT / "services/quant-engine/tests", "test_*.py", (ROOT / "services/quant-engine",),
+         ("test_m6[1-8]_*.py", "test_m4[2-5]_*.py")),
         # GF-M19 liquidation and GF-M20 real options: version declarations held to their producers, reconciliation and
         # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
         # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.
@@ -361,6 +398,45 @@ def release():
     return write_report("release", checks)
 
 
+def contribution_research():
+    study = ROOT / "services/fl-coordinator/contribution-evaluation/experiment.py"
+    expected = {"baseline", "manipulated_count", "duplicate_content_new_identity", "sybil_split_same_total_count", "cohort_without_c"}
+    identity_fields = {}
+    with tempfile.TemporaryDirectory(prefix="gefi-contribution-research-") as temporary:
+        output = Path(temporary) / "contribution.json"
+        code, _ = execute([sys.executable, str(study), "--bootstrap", "80", "--out", str(output)], timeout=120)
+        try:
+            raw = output.read_bytes()
+            report = json.loads(raw)
+            scenarios = report["scenarios"]
+            access = report["access_cost"]
+            observations = report["observations"]
+            revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+            study_identity = contribution_study_identity(report)
+            complete = (report["source_revision"] == revision and study_identity is not None
+                        and set(scenarios) == expected and access["private_data_read"] is False
+                        and access["actual_holdout_reads"] == len(expected) and access["holdout_scenarios_predeclared"] is True
+                        and access["immutable_attempts"] == len(expected) and access["private_epsilon"] is None
+                        and access["production_disclosure_authorization"] == "unavailable"
+                        and all(scenario["evaluation_contract"]["proof_status"] == "not_run" for scenario in scenarios.values())
+                        and access["bootstrap_index_vectors_per_game"] == 80)
+            value = counts(0, 0)
+            if complete:
+                # Use the owner's contribution-sensitivity v2 efficiency and count-independence criteria.
+                passed = sum(0 <= scenario["efficiency_residual"] <= 1e-10
+                             and (name != "manipulated_count" or observations["count_manipulation_score_delta"] == 0)
+                             for name, scenario in scenarios.items())
+                value = counts(len(scenarios), passed, len(scenarios) - passed)
+                RESULTS.mkdir(exist_ok=True)
+                (RESULTS / "research-contribution.json").write_bytes(raw)
+                identity_fields = {"artifact_sha256": hashlib.sha256(raw).hexdigest(), "artifact_bytes": len(raw),
+                                   "study": study_identity, "assurance": CONTRIBUTION_ASSURANCE}
+        except (OSError, ValueError, KeyError, TypeError):
+            value = counts(0, 0)
+    return {"name": "public-contribution-sensitivity", "status": test_status(code, value), "exit_code": code, "counts": value, **identity_fields,
+            "scope": "fixed predictors on public synthetic data; proof, privacy and payout were not executed"}
+
+
 def research():
     sys.path.insert(0, str(ROOT / "services/fl-coordinator"))
     from coordinator import run_round
@@ -373,7 +449,8 @@ def research():
     # Only synthetic aggregate metrics; never publish updates, datasets or witnesses.
     return write_report("research", [{"name": "synthetic-fedavg-seeds", "status": test_status(0, value), "counts": value,
                                      "accuracy_range": [min(r["accuracy"] for r in results), max(r["accuracy"] for r in results)],
-                                     "scope": "synthetic prototype only; no privacy or proof acceptance claim"}])
+                                     "scope": "synthetic prototype only; no privacy or proof acceptance claim"},
+                                    contribution_research()])
 
 
 def financial_report(path, revision):

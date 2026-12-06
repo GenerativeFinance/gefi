@@ -15,6 +15,7 @@ import signal
 import socket
 import ssl
 import sys
+from tempfile import TemporaryDirectory
 import time
 import urllib.error
 import urllib.parse
@@ -79,6 +80,14 @@ def tls(config,server=False):
 def observations(start):
     r=resource.getrusage(resource.RUSAGE_SELF)
     return {"pid":os.getpid(),"wall_seconds":time.perf_counter()-start,"user_cpu_seconds":r.ru_utime,"system_cpu_seconds":r.ru_stime,"maximum_resident_set_bytes":r.ru_maxrss if sys.platform=="darwin" else 1024*r.ru_maxrss}
+
+def publish_snapshot(path, value, *, indent=None):
+    """Publish complete JSON to readers that poll while the coordinator runs."""
+    target = Path(path)
+    with TemporaryDirectory(prefix=f".{target.name}.", dir=target.parent) as staging:
+        snapshot = Path(staging) / target.name
+        snapshot.write_text(json.dumps(value, indent=indent), encoding="utf-8")
+        snapshot.replace(target)
 
 DISPATCH_KEYS={"apiUrl","apiCa","tokenFile","ledgerReleaseId","grants","minLeaseMs","timeoutSeconds"}
 HOSTNAME=re.compile(r"(?=.{1,253}$)([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*")
@@ -209,7 +218,7 @@ class Dispatch:
     def hold(self,stage,marker):
         """Explicit test-only interruption point; the harness SIGKILLs the process while it is held here."""
         if self.fault==stage:
-            Path(marker).write_text(json.dumps({"fault":stage,"pid":os.getpid()}))
+            publish_snapshot(marker, {"fault":stage,"pid":os.getpid()})
             while True:time.sleep(60)
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -279,10 +288,10 @@ class Coordinator:
         host,port=self.address
         listener=socket.socket(socket.AF_INET6 if ":" in host else socket.AF_INET)
         listener.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1);listener.bind((host,port));listener.listen(8);listener.settimeout(.2)
-        Path(ready_path).write_text(json.dumps({"host":host,"port":listener.getsockname()[1],"epoch":self.epoch,"pid":os.getpid()}))
+        publish_snapshot(ready_path, {"host":host,"port":listener.getsockname()[1],"epoch":self.epoch,"pid":os.getpid()})
         signal.signal(signal.SIGTERM,lambda *_:setattr(self,"stop",True))
         def telemetry():
-            Path(report_path).write_text(json.dumps({**observations(start),"application_bytes_sent":self.tx,"application_bytes_received":self.rx,"events":self.events,"participants_staged":len(self.artifacts),"recipients_ready":len(self.ready),"public_delivery_observed":self.release is not None,"durable_acceptance":"unavailable"},indent=2))
+            publish_snapshot(report_path, {**observations(start),"application_bytes_sent":self.tx,"application_bytes_received":self.rx,"events":self.events,"participants_staged":len(self.artifacts),"recipients_ready":len(self.ready),"public_delivery_observed":self.release is not None,"durable_acceptance":"unavailable"}, indent=2)
         while not self.stop:
             try:connection,address=listener.accept()
             except socket.timeout:continue

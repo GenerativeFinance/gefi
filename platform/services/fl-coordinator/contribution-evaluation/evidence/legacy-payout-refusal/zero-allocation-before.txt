@@ -1,0 +1,19 @@
+PASS: immutable upload, duplicate, corruption and bounded-input checks (32)
+{"configuredRewardObservation":{"status":200,"error":null,"rows":0,"round":"closed","externalCalls":0}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: configured rail refuses unapproved legacy scores before RPC, payout rows or round closure
+    at check (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/scripts/test-artifact-runtime.mjs:34:42)
+    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/scripts/test-artifact-runtime.mjs:113:2
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

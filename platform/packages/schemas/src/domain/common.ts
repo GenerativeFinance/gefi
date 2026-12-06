@@ -12,6 +12,10 @@ export type Scope = z.infer<typeof Scope>;
 export type Admission = { subjectId: string; tenantId: string; projectIds: readonly string[]; permissions: readonly string[] };
 
 /** Admission must be constructed by Session 01's verified auth boundary. */
+/** Reference repositories key records by tenant, as the durable tables key them by organization: an identifier used
+ * in one tenant never collides with, reveals or reserves the same identifier in another. */
+export const tenantKey = (tenantId: string, ...parts: string[]): string => [tenantId, ...parts].join("\u0000");
+
 export function authorize(admission: Admission, scope: Scope, permission: string): void {
   Scope.parse(scope);
   if (!admission.subjectId || admission.tenantId !== scope.tenantId || !admission.projectIds.includes(scope.projectId)

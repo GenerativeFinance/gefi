@@ -1,0 +1,52 @@
+{
+  "testedSource": "e9593615525d65966980e7844bb105c5d87d4520",
+  "scope": "Actual local workerd/D1/R2, GitHub identity HTTP fixture, public synthetic legacy count-share, configured rail and active KYC. All external RPC blocked by fixture; no transaction or deployment.",
+  "before": {
+    "httpStatus": 200,
+    "payoutRows": 0,
+    "roundStatus": "closed",
+    "externalCalls": 0,
+    "limitation": "RealRewardDistributor was entered but an illegal-this runtime error prevented RPC. No successful payment or transaction was observed. A separate zero-allocation control also closed without authorization."
+  },
+  "after": {
+    "checks": 59,
+    "failed": 0,
+    "skipped": 0,
+    "configuredRailStatus": 503,
+    "error": "reward_approval_unavailable",
+    "payoutRows": 0,
+    "roundStatus": "distribute",
+    "externalCalls": 0
+  },
+  "negativeCases": [
+    "configured rail with active KYC and unverified positive legacy share",
+    "concurrent identical retry",
+    "changed amount with forged verified/approved/method flags",
+    "legacy proxy/eligibility label"
+  ],
+  "typecheck": "@gefi/worker-api tsc --noEmit passed",
+  "setupFailure": "Initial KYC fixture omitted existing required fields; retained, corrected before the substantive reproduction. Wrong relative-path patch invocation was corrected before qualification.",
+  "ownerGap": "S01 independent durable approved reward operation, dispute/recipient/amount binding and idempotency. No positive payout implementation.",
+  "files": {
+    "zero-allocation-before.txt": {
+      "sha256": "4599721b28503538aea08d264cf957ef94c5e765c0600f51ab637b37f0fe3165",
+      "bytes": 943
+    },
+    "report.json": {
+      "sha256": "2259caecb659e837fe49894d351bba466538041fa6b08e3f7539de3a76d2373e",
+      "bytes": 20355
+    },
+    "before.txt": {
+      "sha256": "ea9ef1b7abf523726400cbbfdfb059e2b49aa0f9e43d38eb6314bc52eb230186",
+      "bytes": 2017
+    },
+    "after.txt": {
+      "sha256": "fadd762569c9a838c28fb6417257355c427462b9b6970fedff4adeba354039d4",
+      "bytes": 350
+    },
+    "initial-fixture-failure.txt": {
+      "sha256": "6c15bd52461e300afdcf196736eb21c47e560ab2ea1b029daf3d92f6f818655d",
+      "bytes": 838
+    }
+  }
+}

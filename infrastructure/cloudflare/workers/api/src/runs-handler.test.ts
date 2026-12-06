@@ -24,7 +24,7 @@ import type { RouteContext } from "./router.js";
 import type { GefiAuthClaims } from "@gefi/auth/types";
 
 // --- in-memory D1 ---------------------------------------------------------
-function memDb() {
+function memDb(afterRunRead?: () => void) {
   const ent = new Map<string, Record<string, unknown>>();
   const keyQ = new Map<string, Record<string, unknown>>();
   const models = new Map<string, Record<string, unknown>>();
@@ -66,6 +66,7 @@ function memDb() {
         }
         if (/SELECT \* FROM model_runs WHERE id = \?/.test(sql)) {
           const r = runs.find(row => row.id === bindings[0]);
+          afterRunRead?.();
           return (r ? { ...r } : null) as T | null;
         }
         return null;
@@ -316,12 +317,12 @@ describe("runModelHandler quota pre-flight", () => {
 
 describe("ordinary gateway replay source rights", () => {
   const handlers = [getRunEvidenceHandler, replayRunHandler];
-  const ctx = (store: ReturnType<typeof memDb>, claims: Partial<GefiAuthClaims>) => ({
-    ...makeCtx({ db: store.db, kv: memKv(), body: { mode: "approximate_rerun" }, claims }),
+  const ctx = (store: ReturnType<typeof memDb>, claims: Partial<GefiAuthClaims>, body: unknown = { mode: "approximate_rerun" }) => ({
+    ...makeCtx({ db: store.db, kv: memKv(), body, claims }),
     params: { runId: "r1" },
   });
-  function originalRun() {
-    const store = memDb();
+  function originalRun(afterRunRead?: () => void) {
+    const store = memDb(afterRunRead);
     seedModel(store);
     store.runs.push({ id: "r1", tenant_id: "tenant-B", model_id: "m1", version_id: "v1" });
     return store;
@@ -354,8 +355,7 @@ describe("ordinary gateway replay source rights", () => {
     expect(store.runs).toHaveLength(1);
   });
 
-  it("returns verified historical bytes and withholds an artifact whose digest changed", async () => {
-    const store = originalRun();
+  async function storeOriginalBytes(store: ReturnType<typeof originalRun>) {
     const input = canonicaliseRequest({ prompt: "Fixture input", region: "us" });
     const sha256 = async (text: string) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",
       new TextEncoder().encode(text))), byte => byte.toString(16).padStart(2, "0")).join("");
@@ -364,11 +364,44 @@ describe("ordinary gateway replay source rights", () => {
       provider: "deterministic", model_string: "deterministic", created_at: 1,
       input_json: input, input_sha: await sha256(input), output_json: '{"text":"original"}', output_sha: await sha256("original"),
     });
+    return row;
+  }
+
+  it("returns verified historical bytes and withholds an artifact whose digest changed", async () => {
+    const store = originalRun();
+    const row = await storeOriginalBytes(store);
     const request = () => getRunEvidenceHandler(ctx(store, { tenant_id: "tenant-B" }));
     expect(await (await request()).json()).toMatchObject({ executed: false, output: "original", outputShaMatches: true });
     row.output_json = '{"text":"substituted"}';
     const rejected = await request();
     expect(rejected.status).toBe(503);
     expect(await rejected.json()).toEqual({ ok: false, error: "stored_evidence_digest_mismatch" });
+  });
+
+  it("rejects replacement inputs before reading the original run or recording an attempt", async () => {
+    let reads = 0;
+    const store = originalRun(() => { reads++; });
+    await storeOriginalBytes(store);
+    const response = await replayRunHandler(ctx(store, { tenant_id: "tenant-B" }, {
+      mode: "exact_replay", prompt: "replacement",
+    }));
+    expect(response.status).toBe(400);
+    expect(await response.json()).toMatchObject({ error: "replay_inputs_must_match_original" });
+    expect(reads).toBe(0);
+  });
+
+  it.each([
+    { mode: "historical retrieval", handler: getRunEvidenceHandler, body: {} },
+    { mode: "exact replay", handler: replayRunHandler, body: { mode: "exact_replay" } },
+    { mode: "approximate rerun", handler: replayRunHandler, body: { mode: "approximate_rerun" } },
+  ])("withholds $mode output when source visibility changes after reading evidence", async ({ handler, body }) => {
+    const store = originalRun(() => { store.models.get("m1")!.visibility = "private"; });
+    await storeOriginalBytes(store);
+    const response = await handler(ctx(store, { tenant_id: "tenant-B" }, body));
+    expect(response.status).toBe(403);
+    const result = await response.json();
+    expect(result).not.toHaveProperty("output");
+    expect(result).not.toHaveProperty("originalOutputSha");
+    expect(store.ent.size).toBe(0);
   });
 });

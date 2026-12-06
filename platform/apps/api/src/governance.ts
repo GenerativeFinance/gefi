@@ -31,6 +31,7 @@ const deploymentReportSchema = z.object({ state: z.enum(['completed', 'failed'])
 export type DeploymentReport = z.infer<typeof deploymentReportSchema>;
 export interface GovernanceAdapter {
     inspect(state: MemoryStore, subject: GovernanceSubject, actor: Principal): GovernanceObservation;
+    reviewerAuthorized?(state: MemoryStore, subject: GovernanceSubject, actor: Principal): boolean;
     /**
      * Optional runtime deployment adapter. It must be idempotent on executionId: the API calls it again with the
      * same id when an earlier call's outcome was not recorded. Without it no release is ever reported as executed.
@@ -87,13 +88,22 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         return { modelId: subject.modelId, artifactId: subject.artifactId, intendedUse: subject.intendedUse, modelVersion: model.version, artifactModelVersion: artifact.modelVersion, artifactDigest: artifact.sha256, observation };
     }
     function assess(state: MemoryStore, review: GovernanceReview, actor: Principal) {
-        const current = scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
+        const subject = { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) };
+        const current = scope(state, subject, actor);
         const events = state.governanceEvents.filter(e => e.reviewId === review.id);
         const stale = hash(current) !== review.scopeHash || current.artifactModelVersion !== current.modelVersion;
         const blocked = !current.observation.supported || !current.observation.manifestDigest || [current.observation.proof, current.observation.evaluation].some(e => e.status !== 'passed' || !e.artifactDigest);
         const unresolved = events.filter(e => e.kind === 'finding.opened' && e.payload.severity === 'blocking' && !events.some(r => r.kind === 'finding.resolved' && r.payload.findingId === e.id));
         const decisions = events.filter(e => e.kind === 'decision.recorded');
-        const reviewerCurrent = (id: string) => state.users.some(u => u.id === id && !u.disabledAt) && state.memberships.some(m => m.userId === id && m.organizationId === review.organizationId && canReview({ role: m.role } as Principal));
+        const reviewerCurrent = (id: string) => {
+            const user = state.users.find(candidate => candidate.id === id && !candidate.disabledAt);
+            const member = state.memberships.find(candidate => candidate.userId === id && candidate.organizationId === review.organizationId);
+            if (!user || !member || !canReview({ role: member.role } as Principal)) return false;
+            if (!adapter.reviewerAuthorized) return true;
+            return !!user.identitySubject && adapter.reviewerAuthorized(state, subject, {
+                userId: id, organizationId: review.organizationId, subject: user.identitySubject, email: user.email, role: member.role,
+            });
+        };
         const approved = review.reviewerIds.every(id => reviewerCurrent(id) && decisions.some(e => e.actorId === id && e.payload.decision === 'approve'));
         const rejected = decisions.some(e => e.payload.decision === 'reject');
         return { current, events, status: stale ? 'stale' : blocked ? 'blocked' : rejected ? 'rejected' : unresolved.length ? 'findings_open' : approved ? 'approved' : 'pending', unresolved: unresolved.map(e => e.id) };
@@ -165,6 +175,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         const review = find(state, c.req.param('id')!, actor), input = findingSchema.parse(await c.req.json());
         if (!review.reviewerIds.includes(actor.userId) || !canReview(actor))
             throw new AccessError(403, 'assigned_reviewer_required');
+        scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
         return { body: { finding: event(state, review, actor, 'finding.opened', input.reason, { severity: input.severity }) }, status: 201 };
     }));
     app.post('/v1/governance/reviews/:id/remediation', c => run(c, async (state, actor) => {
@@ -175,6 +186,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
             throw new AccessError(403, 'finding_owner_required');
         if (input.action === 'remediate' && actor.userId !== review.requestedBy)
             throw new AccessError(403, 'review_submitter_required');
+        scope(state, { modelId: review.modelId, artifactId: review.artifactId, intendedUse: String(review.scope.intendedUse) }, actor);
         return { body: { event: event(state, review, actor, input.action === 'resolve' ? 'finding.resolved' : 'finding.remediated', input.reason, { findingId: opened.id }) }, status: 201 };
     }));
     app.post('/v1/governance/releases', c => run(c, async (state, actor) => {

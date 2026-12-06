@@ -1,0 +1,16 @@
+PASS: immutable upload, duplicate, corruption and bounded-input checks (32)
+node:internal/process/task_queues:104
+    runMicrotasks();
+    ^
+
+Error: D1_ERROR: NOT NULL constraint failed: kyc_whitelist.added_by: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-evaluation-policy/infrastructure/cloudflare/scripts/test-artifact-runtime.mjs:108:2 {
+  [cause]: Error: NOT NULL constraint failed: kyc_whitelist.added_by: SQLITE_CONSTRAINT (extended: SQLITE_CONSTRAINT_NOTNULL)
+      at D1DatabaseSessionAlwaysPrimary._sendOrThrow (cloudflare-internal:d1-api:192:24)
+      at async cloudflare-internal:d1-api:451:19 {
+    [cause]: undefined
+  }
+}
+
+Node.js v24.22.3

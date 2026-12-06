@@ -1,0 +1,62 @@
+{
+  "proof": {
+    "bytes": "X9pUtPaMaEosE/+93AXx3nqvz1MEBBrZ5SaroABwXhT7tc4UGB3f6/WXA7+5e9frKa2MnCNRJYzPcmnS5kl3GZUBRQSlz89oZSeVH/KFNTCdj3P4ro/icCaEvBQwW1Uhv+GbUqX3vLhFrngER4StQJ+PfLbf9/cj237E9HY6BS8=",
+    "encoding": "base64"
+  },
+  "backend": "fzkml_groth16",
+  "expected": {
+    "key": {
+      "keyContextId": "fzknum_context_22cbe032ec9ba7295b6efc4ee83bf80c",
+      "verifyingKeyDigest": "c50ef442f3690a57564ef0b5209e11593486cffa9663331f417d667374d3bc79",
+      "provingParametersDigest": "f1c3d4c302ed9a08cd560ab31e67cfe013b3931559deaf23b6e56ebb339c5aa6"
+    },
+    "application": {
+      "parent": {
+        "kind": "root"
+      },
+      "modelId": "a91903fc-36fa-4495-8593-ebe7389220b3",
+      "roundId": "dc228841-29e4-4811-821c-7bfc4738964a",
+      "tenantId": "22b5d410-b8da-4a62-b34e-8964d091e77e",
+      "projectId": "native-fixture-project",
+      "policyDigest": "2a7f889bf62aaf7843363aa5596351fb578596e4d84977404ae074562308602e",
+      "rosterDigest": "ebc6293a9a8eed234dbd98a156d37798d50509a979939b2cc4cce25f09460dff",
+      "modelVersionId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "proofArtifact": {
+      "sha256": "81ddabd18e414a83f3db402cb496cb6c11faf32292336077e7fa28b1f3fdac0c",
+      "byteLength": 128
+    },
+    "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+    "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+    "numericContractId": "fzknum-1.0.0",
+    "admissionContextId": "0c7a157e-fa2e-4b6b-b2cf-22c287d148bf",
+    "numericContractDigest": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0"
+  },
+  "relation": "fzknum-1.0.0",
+  "requestId": "34100ffd-f512-4cc4-815c-c451219e9b4d",
+  "statement": {
+    "output": "9",
+    "weight": "8",
+    "clients": [
+      {
+        "x": "16",
+        "y": "16",
+        "count": 1
+      },
+      {
+        "x": "-8",
+        "y": "-16",
+        "count": 2
+      },
+      {
+        "x": "24",
+        "y": "8",
+        "count": 1
+      }
+    ],
+    "relation": "fzknum-1.0.0",
+    "schemaVersion": "gefi.contracts.v1"
+  },
+  "deadlineAt": "2026-12-05T23:21:16.489Z",
+  "schemaVersion": "gefi.verifier.v2"
+}

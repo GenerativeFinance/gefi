@@ -1,8 +1,8 @@
 import type { Repository } from "@gefi/db";
-import { bytesDigest, canonical, digest, type Scope } from "@gefi/schemas/domain/common";
+import { authorize, bytesDigest, canonical, digest, type Scope } from "@gefi/schemas/domain/common";
 import type { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { buildManifest, type Attempt, type OutputReceipt, type RunManifest } from "@gefi/schemas/domain/manifests";
-import type { VerifiedDomainPrincipal } from "./domain-access.js";
+import { createDomainAccess, scopedDomainId, type VerifiedDomainPrincipal } from "./domain-access.js";
 import { resolveProjectGrants } from "./project-admission.js";
 import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
 import { createRunManifestRepository } from "./run-manifests.js";
@@ -146,6 +146,22 @@ export async function adoptAdmissionBundle(
   }
   await existing(() => runs.attempt(attempt), "attempt_exists", () => runs.attemptRecord(scope, attempt.id).then(row => row.attempt), attempt);
   await existing(() => runs.recordOutput(receipt), "receipt_exists", () => runs.receipt(scope, receipt.id), receipt);
+  const writeReport = createDomainAccess(repository, principal, resolveProjectGrants);
+  await writeReport(async (state, access) => {
+    authorize(access, scope, "runs:write");
+    authorize(access, scope, "evidence:write");
+    const id = scopedDomainId(scope.projectId, receipt.id);
+    const accepted = state.runOutputs.find(row => row.id === id && row.projectId === scope.projectId);
+    if (!accepted || !same(accepted.receipt, receipt)) reject("conflicting_adoption");
+    const stored = state.runOutputArtifacts.find(row => row.id === id);
+    if (stored) {
+      if (stored.projectId !== scope.projectId || stored.artifactId !== receipt.artifact.id ||
+        stored.content !== bundle.report.content) reject("conflicting_adoption");
+      return;
+    }
+    state.runOutputArtifacts.push({ id, organizationId: scope.tenantId, projectId: scope.projectId,
+      artifactId: receipt.artifact.id, content: bundle.report.content, createdAt: new Date() });
+  }, scope.projectId);
   let repeated: boolean;
   try {
     repeated = await existing(() => evidence.ingest(result), "attempt_result_exists", () => evidence.get(scope, result.id), result);
