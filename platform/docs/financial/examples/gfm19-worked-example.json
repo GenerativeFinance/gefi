@@ -1,0 +1,319 @@
+{
+  "title": "GF-M19 worked example: one partially funded estate (liquidation-1.0.0)",
+  "issue": "https://github.com/GenerativeFinance/gefi/issues/132",
+  "modelDefinitionId": "model-liquidation-valuation",
+  "modelVersionId": "liquidation-1_0_0",
+  "declaration": "services/quant-engine/declarations/liquidation-1.0.0.json",
+  "reproduce": "cd platform/services/quant-engine && python3 -c \"import json; from gefi_quant.liquidation import liquidation; print(json.dumps(liquidation(json.load(open('../../docs/financial/examples/gfm19-worked-example.json'))['input']), indent=1))\"",
+  "synthetic": "Public synthetic estate written for this example; no customer, market or personal data.",
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-01-01",
+    "distributionDate": "2026-06-30",
+    "openingCashMinor": "50000",
+    "estateCostsMinor": "15000",
+    "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+    "assets": [
+      {
+        "id": "inventory",
+        "bookMinor": "100000",
+        "recoveryPpm": 600000,
+        "saleCostsMinor": "5000",
+        "realisationDate": "2026-03-31"
+      },
+      {
+        "id": "receivables",
+        "bookMinor": "40000",
+        "recoveryPpm": 750000,
+        "saleCostsMinor": "0",
+        "realisationDate": "2026-02-15"
+      }
+    ],
+    "claims": [
+      {
+        "id": "secured-lender",
+        "priority": 0,
+        "allowedClaimMinor": "30000",
+        "contested": false
+      },
+      {
+        "id": "employee-wages",
+        "priority": 1,
+        "allowedClaimMinor": "12000",
+        "contested": false
+      },
+      {
+        "id": "tax-authority",
+        "priority": 1,
+        "allowedClaimMinor": "8000",
+        "contested": true
+      },
+      {
+        "id": "trade-creditors",
+        "priority": 2,
+        "allowedClaimMinor": "90000",
+        "contested": false
+      },
+      {
+        "id": "landlord",
+        "priority": 2,
+        "allowedClaimMinor": "45000",
+        "contested": false
+      }
+    ]
+  },
+  "handDerivation": [
+    "Estate cash before realisations: opening USD 500.00 - estate costs USD 150.00 = USD 350.00 on 2026-01-01.",
+    "Receivables: USD 400.00 x 75% = USD 300.00 gross, no sale costs, USD 300.00 net on 2026-02-15 (cash USD 650.00).",
+    "Inventory: USD 1,000.00 x 60% = USD 600.00 gross - USD 50.00 sale costs = USD 550.00 net on 2026-03-31 (cash USD 1,200.00).",
+    "Distributable proceeds: USD 1,200.00. No interim or terminal funding gap.",
+    "Rank 0: secured lender allowed USD 300.00, paid in full; USD 900.00 remains.",
+    "Rank 1: employee wages USD 120.00 paid in full; tax authority USD 80.00 is contested, so it is reserved at its rank, not paid; USD 700.00 remains.",
+    "Rank 2: trade creditors USD 900.00 and landlord USD 450.00 share USD 700.00 pro rata 2 : 1 = USD 466.666... and USD 233.333...; floors 46,666 and 23,333 cents leave one cent, which goes to the larger remainder (trade creditors): USD 466.67 and USD 233.33.",
+    "Retained cash: USD 0.00, because rank 2 is not paid in full.",
+    "Reconciliation: paid 300.00 + 120.00 + 466.67 + 233.33 = USD 1,120.00; reserved USD 80.00; retained USD 0.00; total USD 1,200.00 = distributable proceeds."
+  ],
+  "output": {
+    "model": "GF-M19",
+    "modelVersion": "liquidation-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "assets": [
+      {
+        "id": "inventory",
+        "grossRecoveryMinor": "60000",
+        "saleCostsMinor": "5000",
+        "netRecoveryMinor": "55000",
+        "realisationDate": "2026-03-31"
+      },
+      {
+        "id": "receivables",
+        "grossRecoveryMinor": "30000",
+        "saleCostsMinor": "0",
+        "netRecoveryMinor": "30000",
+        "realisationDate": "2026-02-15"
+      }
+    ],
+    "claims": [
+      {
+        "id": "secured-lender",
+        "paidMinor": "30000",
+        "reservedMinor": "0",
+        "unpaidUnreservedMinor": "0",
+        "cashRecoveryRatio": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "employee-wages",
+        "paidMinor": "12000",
+        "reservedMinor": "0",
+        "unpaidUnreservedMinor": "0",
+        "cashRecoveryRatio": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "tax-authority",
+        "paidMinor": "0",
+        "reservedMinor": "8000",
+        "unpaidUnreservedMinor": "0",
+        "cashRecoveryRatio": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "trade-creditors",
+        "paidMinor": "46667",
+        "reservedMinor": "0",
+        "unpaidUnreservedMinor": "43333",
+        "cashRecoveryRatio": {
+          "numerator": "46667",
+          "denominator": "90000"
+        }
+      },
+      {
+        "id": "landlord",
+        "paidMinor": "23333",
+        "reservedMinor": "0",
+        "unpaidUnreservedMinor": "21667",
+        "cashRecoveryRatio": {
+          "numerator": "23333",
+          "denominator": "45000"
+        }
+      }
+    ],
+    "netEstateCashMinor": "120000",
+    "paidMinor": "112000",
+    "contestedReserveMinor": "8000",
+    "retainedResidualMinor": "0",
+    "terminalFundingGapMinor": "0",
+    "maximumInterimFundingGapMinor": "0",
+    "cashPointsBeforeDistribution": [
+      {
+        "date": "2026-01-01",
+        "cashBeforeDistributionsMinor": "35000"
+      },
+      {
+        "date": "2026-02-15",
+        "cashBeforeDistributionsMinor": "65000"
+      },
+      {
+        "date": "2026-03-31",
+        "cashBeforeDistributionsMinor": "120000"
+      }
+    ],
+    "unresolvedPriorityCount": 0,
+    "computationStatus": "computed",
+    "conservationResidualMinor": "0",
+    "legalPriorityStatus": "supplied_rules_not_adjudicated"
+  },
+  "reconciliation": {
+    "distributableProceedsMinor": "120000",
+    "paidMinor": "112000",
+    "contestedReserveMinor": "8000",
+    "retainedResidualMinor": "0",
+    "sumMinor": "120000",
+    "conservationResidualMinor": "0"
+  },
+  "unresolvedPriorityVariant": {
+    "meaning": "The same estate with the landlord's rank not yet resolved (priority null). The producer refuses to guess: it pays and reserves nothing and reports the unresolved input. All USD 1,200.00 stays retained until the rank is supplied.",
+    "changes": [
+      {
+        "claimIndex": 4,
+        "priority": null
+      }
+    ],
+    "output": {
+      "model": "GF-M19",
+      "modelVersion": "liquidation-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "assets": [
+        {
+          "id": "inventory",
+          "grossRecoveryMinor": "60000",
+          "saleCostsMinor": "5000",
+          "netRecoveryMinor": "55000",
+          "realisationDate": "2026-03-31"
+        },
+        {
+          "id": "receivables",
+          "grossRecoveryMinor": "30000",
+          "saleCostsMinor": "0",
+          "netRecoveryMinor": "30000",
+          "realisationDate": "2026-02-15"
+        }
+      ],
+      "claims": [
+        {
+          "id": "secured-lender",
+          "paidMinor": "0",
+          "reservedMinor": "0",
+          "unpaidUnreservedMinor": "30000",
+          "cashRecoveryRatio": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "id": "employee-wages",
+          "paidMinor": "0",
+          "reservedMinor": "0",
+          "unpaidUnreservedMinor": "12000",
+          "cashRecoveryRatio": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "id": "tax-authority",
+          "paidMinor": "0",
+          "reservedMinor": "0",
+          "unpaidUnreservedMinor": "8000",
+          "cashRecoveryRatio": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "id": "trade-creditors",
+          "paidMinor": "0",
+          "reservedMinor": "0",
+          "unpaidUnreservedMinor": "90000",
+          "cashRecoveryRatio": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "id": "landlord",
+          "paidMinor": "0",
+          "reservedMinor": "0",
+          "unpaidUnreservedMinor": "45000",
+          "cashRecoveryRatio": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "netEstateCashMinor": "120000",
+      "paidMinor": "0",
+      "contestedReserveMinor": "0",
+      "retainedResidualMinor": "120000",
+      "terminalFundingGapMinor": "0",
+      "maximumInterimFundingGapMinor": "0",
+      "cashPointsBeforeDistribution": [
+        {
+          "date": "2026-01-01",
+          "cashBeforeDistributionsMinor": "35000"
+        },
+        {
+          "date": "2026-02-15",
+          "cashBeforeDistributionsMinor": "65000"
+        },
+        {
+          "date": "2026-03-31",
+          "cashBeforeDistributionsMinor": "120000"
+        }
+      ],
+      "unresolvedPriorityCount": 1,
+      "computationStatus": "blocked_unresolved_priorities",
+      "conservationResidualMinor": "0",
+      "legalPriorityStatus": "supplied_rules_not_adjudicated"
+    }
+  },
+  "evidence": {
+    "experimentId": "GF-M19",
+    "experimentVersion": "v1",
+    "status": "passed",
+    "protocol": "evaluation/gfm_protocols/GF-M19.json",
+    "protocolSha256": "208c185b4974936447cd856a9cd004fae8957fe307ea4d2b69c20bf2241a0947",
+    "producerEngine": {
+      "id": "gefi_quant-liquidation",
+      "sha256": "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
+      "bytes": 5844
+    },
+    "criteria": {
+      "reference-check-agreement": "47 of 47 checks",
+      "allocation-residual-max": "0 USD minor units (n=18)",
+      "overpaid-claim-count": "0 claims (n=18)",
+      "reexecution-mismatch-count": "0 executions (n=28)"
+    },
+    "descriptive": {
+      "scenario-recovery-dispersion": "0.266667 ratio",
+      "valuation-sensitivity": "20 USD minor units",
+      "unresolved-input-count": "6 inputs"
+    },
+    "proof": "not_run (unsupported_complete_workload)",
+    "note": "The GF-M19 report and admission bundle digests depend on the measuring environment (the report records the Python runtime). Retrieve them from the financial tier's gfm-admissions/GF-M19.json and verify with ci/gfm-admission-bundle.mts; docs/financial/valuation-models.md lists the identities observed for this branch."
+  }
+}
