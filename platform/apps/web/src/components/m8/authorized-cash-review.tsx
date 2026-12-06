@@ -12,6 +12,7 @@ import {
   receiptRecord,
   explanationResponse,
   recordedValue,
+  recordedCashContext,
   contextsResponse,
   exportMismatch,
   formatMinor,
@@ -84,6 +85,7 @@ export function AuthorizedCashReview() {
   const [busy, setBusy] = useState(false);
   const [loadingRun, setLoadingRun] = useState("");
   const recoveryRegion = useRef<HTMLElement>(null);
+  const projectPicker = useRef<HTMLSelectElement>(null);
   /** The run the analyst most recently asked to open; a slower response for any other run is discarded. */
   const opening = useRef("");
   const selection = useRef(0);
@@ -141,10 +143,6 @@ export function AuthorizedCashReview() {
     setActivations(detail.data.activations);
   }
 
-  const versionContexts = contexts.filter((context) => context.registryVersionId === versionId);
-  const versionRuns = runs.filter((candidate) =>
-    versionContexts.some((context) => context.modelId === candidate.modelId && context.scenarioId === candidate.scenarioId));
-
   async function readReview(runId: string, reviewId: string, epoch = selection.current) {
     const current = await cashCall(`/v1/financial/cash-runs/${runId}/reviews/${reviewId}`, reviewResponse);
     if (opening.current !== runId || selection.current !== epoch) return;
@@ -176,10 +174,9 @@ export function AuthorizedCashReview() {
         setRuns(fresh.data.runs);
         listed = fresh.data.runs.find((candidate) => candidate.runId === runId);
       }
-      const context = listed && availableContexts.find((item) => item.modelId === listed.modelId && item.scenarioId === listed.scenarioId);
-      if (!listed || !context)
-        return setRecovery({ kind: "not_found", title: "This run is not in an authorized cash context",
-          detail: "The run is not listed for this project's current cash contexts.", action: "Reload the project" });
+      if (!listed)
+        return setRecovery({ kind: "not_found", title: "This run is not in the authorized project history",
+          detail: "The owner did not list this run for the selected project.", action: "Reload the project" });
       if (!receipt || record.data.wire.status !== "passed")
         return setRecovery({ kind: "not_found", title: "No exact result was recorded for this run",
           detail: `The run's status is ${record.data.wire.status}; there are no result bytes to review.`, action: "Choose another run" });
@@ -207,6 +204,7 @@ export function AuthorizedCashReview() {
       const document = JSON.parse(new TextDecoder().decode(bytes));
       if (document.runId !== runId || document.manifestId !== record.data.manifest.manifestId || document.scope?.projectId !== projectId)
         return fail(502, "unexpected_response_shape", true);
+      const context = recordedCashContext(projectId, listed, record.data, parsed.data.result, availableContexts);
       // The explanation is resolved against these verified bytes; a statement with any unmatched citation is withheld.
       let explained: Explained;
       const explanation = await cashCall(`/v1/financial/cash-runs/${runId}/explanations/first-shortfall`, explanationResponse);
@@ -363,6 +361,7 @@ export function AuthorizedCashReview() {
       if (projectId && result.data.projectIds.includes(projectId)) {
         await chooseProject(projectId);
         if (versionId) await chooseVersion(versionId);
+        projectPicker.current?.focus();
         return;
       }
       setProjectId(""); setVersionId(""); setExactCash(null); setActivations(null); setRecovery(null);
@@ -400,7 +399,7 @@ export function AuthorizedCashReview() {
         {!!projects?.length && (
           <label className="col sm">
             Authorized project
-            <select className="btn" value={projectId} onChange={(event) => void chooseProject(event.target.value)}>
+            <select ref={projectPicker} className="btn" value={projectId} onChange={(event) => void chooseProject(event.target.value)}>
               <option value="">Choose a project</option>
               {projects.map((id) => <option key={id} value={id}>{id}</option>)}
             </select>
@@ -420,26 +419,28 @@ export function AuthorizedCashReview() {
         {activations && <ModelActivationPanel activations={activations} />}
         {exactCash?.status === "blocked" && (
           <StatePanel title="Exact cash is unavailable for this version" tone="warning">
-            The owner reported {exactCash.reason}. No run can be opened for this version.
+            The owner reported {exactCash.reason}. New calculations are unavailable for this version. Access to retained results below is checked separately.
           </StatePanel>
         )}
         {exactCash?.status === "available" && (
-          <p className="sm" role="status">Exact cash available · {exactCash.profile} · {versionRuns.length} recorded runs for this version.</p>
+          <p className="sm" role="status">Exact cash available · {exactCash.profile}. Recorded project results below retain the version that produced each run.</p>
         )}
-        {exactCash?.status === "available" && (
+        {projectId && runs.length > 0 && <>
+          <h3 className="b">Recorded project results</h3>
+          <p className="sm">Historical results can be reviewed even when new calculations are unavailable. Opening a run checks current access and verifies its original version and currency against the recorded bytes.</p>
           <ul className="col" aria-label="Recorded runs">
-            {versionRuns.map((candidate) => {
-              const context = versionContexts.find((item) => item.modelId === candidate.modelId && item.scenarioId === candidate.scenarioId)!;
+            {runs.map((candidate) => {
+              const context = contexts.find((item) => item.modelId === candidate.modelId && item.scenarioId === candidate.scenarioId);
               return (
                 <li key={candidate.runId}>
                   <button type="button" className="btn wrap" aria-pressed={run?.runId === candidate.runId} onClick={() => void openRun(candidate.runId)}>
-                    Open run {candidate.runId} · {context.modelName} · {context.scenarioName} · {candidate.status}
+                    Open run {candidate.runId} · {context?.modelName ?? `Model ${candidate.modelId}`} · {context?.scenarioName ?? `Scenario ${candidate.scenarioId}`} · {candidate.status}
                   </button>
                 </li>
               );
             })}
           </ul>
-        )}
+        </>}
       </section>
       {loadingRun && <p className="sm" role="status">Reading run {loadingRun} and its current review…</p>}
       {run && closing && (

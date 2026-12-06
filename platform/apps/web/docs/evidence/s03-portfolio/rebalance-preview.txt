@@ -1,0 +1,408 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Model builder
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+  - generic: Session-only demo · changes are not saved
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Northwind Analytics":
+        - /url: /home
+      - listitem: /Portfolio
+  - heading "Paper portfolio proposals" [level=1]
+  - paragraph: Inspect frozen holdings, distinguish strategy and license scope, and review explicitly simulated outcomes. Live accounts, quotes and broker orders are not connected.
+  - region "Connected module demo":
+    - paragraph: Local interaction demo · Existing typed fixtures and unsubmitted browser-memory drafts. There is no connected auth, entitlement, broker, payment, messaging or deployment service. Full refresh resets these drafts.
+    - region "Holdings, strategies, licenses and bots":
+      - heading "Holdings, strategies, licenses and bots" [level=2]
+      - paragraph: Paper / research examples. PF-01 is a frozen fixture, not a connected brokerage account. Live execution is unavailable; no control on this page sends an order or moves money.
+      - text: Explore account availability (labelled examples)
+      - combobox "Explore account availability (labelled examples)":
+        - option "PF-01 · frozen paper portfolio" [selected]
+        - option "Example · no account"
+        - option "Example · cash only, no holdings"
+        - option "Example · permission denied"
+        - option "Example · service disconnected"
+      - paragraph: Changing this example discards its open proposal. These options are not server responses, permission changes or account-creation actions.
+    - region "Holdings and asset exposure":
+      - heading "Holdings and asset exposure" [level=2]
+      - term: Account / currency
+      - definition: PF-01 fixture · USD
+      - term: Valuation
+      - definition: Nov 30, 2026 close, frozen sample prices, not current quotes. No live buying-power check.
+      - term: Transaction fees
+      - definition: Enter the explicit basis-point assumption in the proposal below. License/subscription costs and taxes are not silently assumed to be zero.
+      - generic: Cash
+      - generic: 12,750.00 USD
+      - generic: Holdings value
+      - generic: 95,454.00 USD
+      - generic: Total valuation
+      - generic: 108,204.00 USD
+      - generic: Unrealised vs fixture cost
+      - generic: 6,190.50 USD
+      - region "PF-01 holdings and exposure":
+        - table "PF-01 · shares, USD and portfolio weights at the frozen price date":
+          - caption: PF-01 · shares, USD and portfolio weights at the frozen price date
+          - rowgroup:
+            - row "Holding Shares Price USD Value USD Weight Target":
+              - columnheader "Holding"
+              - columnheader "Shares"
+              - columnheader "Price USD"
+              - columnheader "Value USD"
+              - columnheader "Weight"
+              - columnheader "Target"
+          - rowgroup:
+            - row "VTI · Vanguard Total Stock Market ETF 90 292.80 26,352.00 24.35% 25%":
+              - rowheader "VTI · Vanguard Total Stock Market ETF"
+              - cell "90"
+              - cell "292.80"
+              - cell "26,352.00"
+              - cell "24.35%"
+              - cell "25%"
+            - row "MSFT · Microsoft 40 430.10 17,204.00 15.90% 15%":
+              - rowheader "MSFT · Microsoft"
+              - cell "40"
+              - cell "430.10"
+              - cell "17,204.00"
+              - cell "15.90%"
+              - cell "15%"
+            - row "AAPL · Apple 70 231.40 16,198.00 14.97% 15%":
+              - rowheader "AAPL · Apple"
+              - cell "70"
+              - cell "231.40"
+              - cell "16,198.00"
+              - cell "14.97%"
+              - cell "15%"
+            - row "NVDA · NVIDIA 95 141.20 13,414.00 12.40% 10%":
+              - rowheader "NVDA · NVIDIA"
+              - cell "95"
+              - cell "141.20"
+              - cell "13,414.00"
+              - cell "12.40%"
+              - cell "10%"
+            - row "BND · Vanguard Total Bond Market ETF 160 73.10 11,696.00 10.81% 20%":
+              - rowheader "BND · Vanguard Total Bond Market ETF"
+              - cell "160"
+              - cell "73.10"
+              - cell "11,696.00"
+              - cell "10.81%"
+              - cell "20%"
+            - row "GOOGL · Alphabet Class A 60 176.50 10,590.00 9.79% 10%":
+              - rowheader "GOOGL · Alphabet Class A"
+              - cell "60"
+              - cell "176.50"
+              - cell "10,590.00"
+              - cell "9.79%"
+              - cell "10%"
+            - row "Cash — — 12,750.00 11.78% 5%":
+              - rowheader "Cash"
+              - cell "—"
+              - cell "—"
+              - cell "12,750.00"
+              - cell "11.78%"
+              - cell "5%"
+          - rowgroup:
+            - row "Total — — 108,204.00 100% 100%":
+              - rowheader "Total"
+              - cell "—"
+              - cell "—"
+              - cell "108,204.00"
+              - cell "100%"
+              - cell "100%"
+      - paragraph: Fixture net deposits 102,000.00 USD and reported income 13.50 USD are not a dated cash-flow history. Realised P&L is not supplied. The unrealised cost difference is not a period return.
+    - region "Strategy allocation · advisory sample":
+      - heading "Strategy allocation · advisory sample" [level=2]
+      - paragraph: STR-04 momentum sleeve references MSFT, AAPL, NVDA and GOOGL targets. Its advisory coverage is 50% of portfolio target weights; 50% remains in VTI, BND and cash targets.
+      - paragraph: "This defines target-weight coverage, not capital paid to a model or an active execution mandate. Runtime: research example. Review: not recorded. No generated recommendation, calibrated confidence or investment outcome is claimed."
+    - region "Model license · separate from capital":
+      - heading "Model license · separate from capital" [level=2]
+      - paragraph: Historical sample reference LIC-0005 / BT-0031 · demo research. Current entitlement, commercial terms and version rights have not been checked.
+      - paragraph: A license never allocates portfolio capital, gives dataset access or places an order. No purchase or billing receipt is implied.
+      - link "Inspect model and license disclosures":
+        - /url: /marketplace
+    - heading "Bots · none executing" [level=2]
+    - paragraph: 0 executing bots in PF-01. No measured ROI is available; there is no bot performance population to divide by.
+    - paragraph: Pausing future automation would not automatically cancel outstanding orders or liquidate positions. There is no connected bot or pause action here.
+    - heading "No historical performance series" [level=2]
+    - paragraph: One frozen valuation is available. Return period, TWR/MWR, benchmark comparison and drawdown are unavailable without dated flows and valuation history. Fills and deposits are not investment profit.
+    - region "PF-01 · paper rebalance proposal":
+      - heading "PF-01 · paper rebalance proposal" [level=2]
+      - term: Account
+      - definition: PF-01 paper portfolio (fixture)
+      - term: Mode
+      - definition: "Paper · simulated. Live orders are unavailable: no broker or account is connected."
+      - term: Currency
+      - definition: USD
+      - term: Price date
+      - definition: Nov 30, 2026 close. Frozen fixture prices, not live quotes.
+      - list "Rebalance steps":
+        - generic: "1"
+        - text: Proposal
+        - generic: "2"
+        - text: Review
+        - generic: "3"
+        - text: Simulated receipt
+      - form "Proposal inputs":
+        - generic: Illustrative transaction-fee assumption (basis points)
+        - textbox "Illustrative transaction-fee assumption (basis points)": "10"
+        - paragraph: 0 to 100 basis points, applied to each order’s notional. 10 bps = 0.10%.
+        - generic: Cash to keep after the rebalance (USD)
+        - textbox "Cash to keep after the rebalance (USD)": "0"
+        - paragraph: Insufficient cash blocks the proposal instead of trimming orders. 0 means any non-negative ending cash.
+        - text: Price and holdings snapshot
+        - combobox "Price and holdings snapshot":
+          - option "PF-01 · all six prices at Nov 30, 2026 close" [selected]
+          - option "Demo condition · NVDA price unavailable"
+          - option "Demo condition · NVDA price loading"
+          - option "Demo condition · NVDA quote marked stale"
+          - option "Demo condition · imported BTC position"
+        - paragraph: Every holding has a frozen fixture price.
+        - button "Preview whole-share rebalance"
+      - region "Proposal PF01-4C8A0845 · before and after":
+        - heading "Proposal PF01-4C8A0845 · before and after" [active] [level=3]
+        - paragraph: USD · Nov 30, 2026 close fixture prices · fee 10 bps · paper proposal, not orders.
+        - region "Before and after summary":
+          - table "PF-01 before and after the proposal, USD":
+            - caption: PF-01 before and after the proposal, USD
+            - rowgroup:
+              - row "Measure Before After":
+                - columnheader "Measure"
+                - columnheader "Before"
+                - columnheader "After"
+            - rowgroup:
+              - row "Cash 12,750.00 5,433.99":
+                - rowheader "Cash"
+                - cell "12,750.00"
+                - cell "5,433.99"
+              - row "Holdings value 95,454.00 102,755.90":
+                - rowheader "Holdings value"
+                - cell "95,454.00"
+                - cell "102,755.90"
+              - row "Total fees — 14.11":
+                - rowheader "Total fees"
+                - cell "—"
+                - cell "14.11"
+              - row "Portfolio value 108,204.00 108,189.89 (after fees)":
+                - rowheader "Portfolio value"
+                - cell "108,204.00"
+                - cell "108,189.89 (after fees)"
+              - row "Cash weight (implied target 5.00%) 11.78% 5.02%":
+                - rowheader "Cash weight (implied target 5.00%)"
+                - cell "11.78%"
+                - cell "5.02%"
+              - row "Largest residual drift — 0.11 pp":
+                - rowheader "Largest residual drift"
+                - cell "—"
+                - cell "0.11 pp"
+        - note "Reconciliation":
+          - generic: "Reconciles:"
+          - text: ending cash 5,433.9945 + holdings 102,755.9000 + fees 14.1055 = 108,204.0000; starting value 108,204.0000; difference 0.0000 USD, checked before display rounding.
+        - region "Holdings before and after whole-share rounding":
+          - 'table "Per holding: target change, whole-share change (rounded toward zero) and resulting weight. Drift is resulting weight minus target, in percentage points."':
+            - caption: "Per holding: target change, whole-share change (rounded toward zero) and resulting weight. Drift is resulting weight minus target, in percentage points."
+            - rowgroup:
+              - row "Holding Price Shares before Exact change to target Whole-share change Shares after Weight before Target Weight after Residual drift Fee":
+                - columnheader "Holding"
+                - columnheader "Price"
+                - columnheader "Shares before"
+                - columnheader "Exact change to target"
+                - columnheader "Whole-share change"
+                - columnheader "Shares after"
+                - columnheader "Weight before"
+                - columnheader "Target"
+                - columnheader "Weight after"
+                - columnheader "Residual drift"
+                - columnheader "Fee"
+            - rowgroup:
+              - row "VTI 292.80 90 +2.387 +2 92 24.35% 25.00% 24.90% −0.10 pp 0.59":
+                - rowheader "VTI"
+                - cell "292.80"
+                - cell "90"
+                - cell "+2.387"
+                - cell "+2"
+                - cell "92"
+                - cell "24.35%"
+                - cell "25.00%"
+                - cell "24.90%"
+                - cell "−0.10 pp"
+                - cell "0.59"
+              - row "MSFT 430.10 40 −2.263 −2 38 15.90% 15.00% 15.11% +0.11 pp 0.86":
+                - rowheader "MSFT"
+                - cell "430.10"
+                - cell "40"
+                - cell "−2.263"
+                - cell "−2"
+                - cell "38"
+                - cell "15.90%"
+                - cell "15.00%"
+                - cell "15.11%"
+                - cell "+0.11 pp"
+                - cell "0.86"
+              - row "AAPL 231.40 70 +0.141 0 70 14.97% 15.00% 14.97% −0.03 pp 0.00":
+                - rowheader "AAPL"
+                - cell "231.40"
+                - cell "70"
+                - cell "+0.141"
+                - cell "0"
+                - cell "70"
+                - cell "14.97%"
+                - cell "15.00%"
+                - cell "14.97%"
+                - cell "−0.03 pp"
+                - cell "0.00"
+              - row "NVDA 141.20 95 −18.368 −18 77 12.40% 10.00% 10.05% +0.05 pp 2.54":
+                - rowheader "NVDA"
+                - cell "141.20"
+                - cell "95"
+                - cell "−18.368"
+                - cell "−18"
+                - cell "77"
+                - cell "12.40%"
+                - cell "10.00%"
+                - cell "10.05%"
+                - cell "+0.05 pp"
+                - cell "2.54"
+              - row "BND 73.10 160 +136.044 +136 296 10.81% 20.00% 20.00% 0.00 pp 9.94":
+                - rowheader "BND"
+                - cell "73.10"
+                - cell "160"
+                - cell "+136.044"
+                - cell "+136"
+                - cell "296"
+                - cell "10.81%"
+                - cell "20.00%"
+                - cell "20.00%"
+                - cell "0.00 pp"
+                - cell "9.94"
+              - row "GOOGL 176.50 60 +1.305 +1 61 9.79% 10.00% 9.95% −0.05 pp 0.18":
+                - rowheader "GOOGL"
+                - cell "176.50"
+                - cell "60"
+                - cell "+1.305"
+                - cell "+1"
+                - cell "61"
+                - cell "9.79%"
+                - cell "10.00%"
+                - cell "9.95%"
+                - cell "−0.05 pp"
+                - cell "0.18"
+              - row "Cash — 12,750.00 — — 5,433.99 11.78% 5.00% 5.02% +0.02 pp 14.11 total":
+                - rowheader "Cash"
+                - cell "—"
+                - cell "12,750.00"
+                - cell "—"
+                - cell "—"
+                - cell "5,433.99"
+                - cell "11.78%"
+                - cell "5.00%"
+                - cell "5.02%"
+                - cell "+0.02 pp"
+                - cell "14.11 total"
+        - paragraph: Why drift remains. Orders are whole shares, so each change is rounded toward zero (AAPL’s +0.141 shares becomes no order). The targets sum to 95%, leaving an implied 5% cash target; rounding leaves cash at 5.02%. Residual drift totals 0.36 pp across all lines.
+        - generic "Whole-share rounding, holding by holding"
+        - button "Review simulated orders"
+        - button "Keep unsubmitted rebalance proposal"
+        - button "Live orders · unavailable" [disabled]
+        - paragraph: Keeping a proposal stores it in this browser session only (cleared on refresh). Live orders need a connected, authorized broker, which does not exist here.
+    - generic "Explore a separate paper order lifecycle"
+    - heading "Unsubmitted drafts in this browser session" [level=2]
+    - paragraph: 0 drafts for this module. Refresh clears these records.
+- alert

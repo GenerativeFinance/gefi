@@ -126,7 +126,7 @@ export const runResponse = z.object({
   artifact: z.object({ mediaType: z.string(), bytes: z.number().int() }).optional(),
   receipt: z.object({ id: z.string(), modelVersionId: z.string(), artifact: z.object({ sha256: sha, bytes: z.number().int() }) }).nullable(),
   wire: z.object({ status: z.string() }),
-  input: z.object({ modelVersion: z.number().int() }).optional(),
+  input: z.object({ modelVersion: z.number().int(), modelId: z.uuid().optional(), scenarioId: z.uuid().optional(), projectId: z.string().optional() }).optional(),
   // Absent from an owner without #429: shown as "not reported", never as current.
   revision: revisionSchema.optional(),
 });
@@ -160,6 +160,25 @@ export const artifactResponse = z.object({
     })).min(1),
   }),
 });
+/** Historical reads do not require a currently executable model. Use the authorized
+ * run identity and verified result's units; current policy must never relabel old bytes. */
+export function recordedCashContext(projectId: string, listed: z.infer<typeof runsResponse>["runs"][number],
+  record: z.infer<typeof runResponse>, result: z.infer<typeof artifactResponse>["result"],
+  contexts: z.infer<typeof contextsResponse>["contexts"]) {
+  const input = record.input;
+  if (record.runId !== listed.runId || input?.projectId !== projectId || input.modelId !== listed.modelId || input.scenarioId !== listed.scenarioId ||
+    !record.manifest.body || record.manifest.body.scope.projectId !== projectId || !record.receipt ||
+    record.receipt.modelVersionId !== record.manifest.body.modelVersionId ||
+    (record.revision && record.revision.used.modelVersion !== input.modelVersion))
+    throw new Error("Historical run identity does not match the authorized project record");
+  const current = contexts.find(c => c.projectId === projectId && c.modelId === input.modelId && c.scenarioId === input.scenarioId);
+  return contextsResponse.shape.contexts.element.parse({
+    projectId, modelId: input.modelId, scenarioId: input.scenarioId, modelVersion: input.modelVersion,
+    registryVersionId: record.manifest.body.modelVersionId,
+    modelName: current?.modelName ?? `Model ${input.modelId}`, scenarioName: current?.scenarioName ?? `Scenario ${input.scenarioId}`,
+    currency: result.currency, minorDigits: result.minorDigits,
+  });
+}
 export const reviewStatus = z.enum(["pending", "approved", "rejected", "stale"]);
 export const reviewResponse = z.object({
   reviewId: z.uuid(), runId: z.uuid(), projectId: z.string(), bindingDigest: sha,

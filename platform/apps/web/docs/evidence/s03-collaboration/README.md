@@ -1,5 +1,7 @@
 # S03 collaboration evidence — #109 / #464
 
+Latest hosted readback and keyboard correction: [6 December follow-up](hosted-2026-12-06/README.md). The original execution below remains historical evidence.
+
 Author head preserved: `2d6cf6ad952ba140e9d9bc7a9f5a39e8396154f3`. Initial overview implementation: `ca8c996fc33c9c952193da253d3154c77ae2362b`. Final paragraph-layout correction: `8268c0528b337a1e70feb20bd478364e1a48f82a`. Local production checks use Next 15.5.29, Node 24.22.3, pnpm 10.33.3 and the connected Chrome/CUA browser on 2026-12-06.
 
 ## Route and identity

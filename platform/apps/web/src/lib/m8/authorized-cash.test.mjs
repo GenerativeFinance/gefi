@@ -1,7 +1,38 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { exportMismatch, formatMinor, recoveryFor, sha256Hex, reviewResponse } from "./authorized-cash.ts";
+import { exportMismatch, formatMinor, recoveryFor, sha256Hex, reviewResponse, recordedCashContext } from "./authorized-cash.ts";
+
+test("retained result context survives loss of current execution availability and uses recorded units", () => {
+  const listed = { runId: crypto.randomUUID(), modelId: crypto.randomUUID(), scenarioId: crypto.randomUUID(), status: "passed" };
+  const record = { runId: listed.runId, input: { ...listed, projectId: "portfolio", modelVersion: 1 },
+    manifest: { body: { scope: { projectId: "portfolio" }, modelVersionId: "recorded-v1" } }, receipt: { modelVersionId: "recorded-v1" } };
+  const result = { currency: "JPY", minorDigits: 0 };
+  const historical = recordedCashContext("portfolio", listed, record, result, []);
+  assert.equal(historical.registryVersionId, "recorded-v1");
+  assert.equal(historical.modelVersion, 1);
+  assert.equal(historical.modelName, `Model ${listed.modelId}`);
+  const current = { ...historical, registryVersionId: "current-v2", modelVersion: 2, currency: "USD", minorDigits: 2, modelName: "Current display name" };
+  const reopened = recordedCashContext("portfolio", listed, record, result, [current]);
+  assert.equal(reopened.currency, "JPY");
+  assert.equal(reopened.minorDigits, 0);
+  assert.equal(formatMinor("1000", reopened.minorDigits, reopened.currency), "1,000 JPY");
+  assert.equal(reopened.modelVersion, 1);
+  assert.equal(reopened.registryVersionId, "recorded-v1");
+});
+
+test("historical run selection rejects crossed project/model/scenario/version bindings", () => {
+  const listed = { runId: crypto.randomUUID(), modelId: crypto.randomUUID(), scenarioId: crypto.randomUUID(), status: "passed" };
+  const record = { runId: listed.runId, input: { ...listed, projectId: "portfolio", modelVersion: 1 },
+    manifest: { body: { scope: { projectId: "portfolio" }, modelVersionId: "v1" } }, receipt: { modelVersionId: "v1" } };
+  const check = candidate => recordedCashContext("portfolio", listed, candidate, { currency: "USD", minorDigits: 2 }, []);
+  for (const patch of [{ projectId: "other" }, { modelId: crypto.randomUUID() }, { scenarioId: crypto.randomUUID() }])
+    assert.throws(() => check({ ...record, input: { ...record.input, ...patch } }), /identity/);
+  assert.throws(() => check({ ...record, input: undefined }), /identity/);
+  assert.throws(() => check({ ...record, runId: crypto.randomUUID() }), /identity/);
+  assert.throws(() => check({ ...record, receipt: { modelVersionId: "v2" } }), /identity/);
+  assert.throws(() => check({ ...record, revision: { used: { modelVersion: 2 } } }), /identity/);
+});
 
 test("exact minor units keep sign, grouping and currency without floating point", () => {
   assert.equal(formatMinor("17749925", 2, "USD"), "177,499.25 USD");
