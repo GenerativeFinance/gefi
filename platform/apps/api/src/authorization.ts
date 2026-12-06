@@ -59,13 +59,17 @@ export function isEvidenceAdoptionRoute(method: string, path: string) {
   return method === "POST" && /^\/v1\/projects\/[^/]+\/model-evidence\/admission-bundles$/.test(path);
 }
 
+export function isValuationRunRoute(method: string, path: string) {
+  return method === "POST" && /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path);
+}
+
 /** Evidence-only job lifecycle observations: supervisors append, project readers retrieve. */
 export function isJobObservationRoute(method: string, path: string) {
   return (method === "GET" || method === "POST") && /^\/v1\/projects\/[^/]+\/jobs\/[^/]+\/observations$/.test(path);
 }
 
 export function isProjectEvidenceRoute(method: string, path: string) {
-  return method === "GET" && (/^\/v1\/projects\/[^/]+\/model-registry(?:\/[^/]+)?$/.test(path) ||
+  return method === "GET" && (/^\/v1\/projects\/[^/]+\/(model-registry|datasets)(?:\/[^/]+)?$/.test(path) ||
     /^\/v1\/projects\/[^/]+\/(runs|attempts|receipts|experiments|evidence)\/[^/]+(?:\/(artifact|publication))?$/.test(path));
 }
 
@@ -96,10 +100,12 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
   }
   if(['reviewer','support'].includes(principal.role)) {
     if(governanceRead||(principal.role==='reviewer'&&governanceReview))return;
+    if (principal.role === "reviewer" && method === "GET" &&
+        (isCashRoute(method, path) || isProjectEvidenceRoute(method, path))) return;
     throw new AccessError(403,'permission_denied');
   }
   if (isProjectEvidenceRoute(method, path)) return;
-  if (isCashRoute(method, path)) {
+  if (isCashRoute(method, path) || isValuationRunRoute(method, path)) {
     if (method === "GET" || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }

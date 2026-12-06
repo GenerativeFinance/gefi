@@ -21,6 +21,37 @@ historical metadata. Participant records and monetary source values are not
 persisted by this repository. Commitments and declared quality checks do not
 establish data truth.
 
+## Authorized provider metadata API
+
+Use the canonical authenticated TypeScript API with migrated PostgreSQL, a
+current organization membership, and `datasets:read` on the project. Start
+with `GET /v1/projects` for the caller's project IDs.
+
+| Request | Response |
+| --- | --- |
+| `GET /v1/projects/portfolio/datasets` | `datasets` with provider IDs, field names, types, units and storage boundaries, plus a `next` cursor |
+| `GET /v1/projects/portfolio/datasets/ledger` | `dataset`, current `policy` with its digest, `snapshots` and `next` |
+| `GET /v1/projects/portfolio/datasets/ledger?snapshotId=vintage-2` | `dataset`, current `policy`, the selected `snapshot` and a null `decision` |
+| `GET /v1/projects/portfolio/datasets/ledger?snapshotId=vintage-2&use=evaluation&output=aggregate_metrics` | The selected snapshot and a current use `decision` |
+
+Pass a non-null `next` as `after` to page through dataset or snapshot IDs.
+Each page has at most 50 IDs. Use `snapshotId` with both `use` and `output` to
+evaluate one exact output. A permitted decision contains `boundary`,
+`permittedOutput` and a `binding` with dataset, snapshot, schema and current
+policy identities. A blocked decision contains `reason` and, when supplied
+by the policy, `existingArtifactAction`. An evaluation is advisory. Run
+admission and artifact retrieval check current rights in their own
+transactions.
+
+Snapshot metadata includes the source interval, availability cutoff, record
+count, correction lineage, quality check IDs and status, and the historical
+policy digest. The API omits record IDs, per-record timestamps, raw values,
+quality annotations and raw content. On `participant_local`, a `raw_records`
+request stays blocked even if the declared policy lists it. Current project
+access controls visibility of metadata, including revoked vintages. Missing
+resources and out-of-scope projects both return 404. Invalid query combinations
+return 400. Responses use `Cache-Control: private, no-store`.
+
 ## Tests
 
 With a disposable PostgreSQL 17 database, set

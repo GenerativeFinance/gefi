@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 import subprocess
 from pathlib import Path
 
@@ -34,6 +35,8 @@ OUTPUT = HERE / "results" / "eng28" / "posthoc" / "eng28-posthoc-1-clustered-sec
 POSTHOC_ID = "eng28-posthoc-1"
 BASELINE = "seasonal_naive_bootstrap"
 KEYS = ("bootstrap", "dieboldMariano", "pooled", "status", "statusReason")
+# libm can differ in the last digits of an extreme tail probability across platforms.
+TAIL_PROBABILITY_REL_TOL = 1e-12
 
 
 def _iso_month(label):
@@ -76,11 +79,26 @@ def _blob(path):
     return done.stdout.strip() if done.returncode == 0 else None
 
 
+def same_tail_probability(actual, archived):
+    if actual == archived:
+        return True
+    return (type(actual) is float and type(archived) is float
+            and math.isclose(actual, archived, rel_tol=TAIL_PROBABILITY_REL_TOL, abs_tol=0.0))
+
+
+def _same_diebold_mariano(actual, archived):
+    actual, archived = dict(actual), dict(archived)
+    return (same_tail_probability(actual.pop("pValue"), archived.pop("pValue"))
+            and actual == archived)
+
+
 def analyse(result, protocol, source_sha256):
     spec = secondary_spec(protocol)
     stored = result["secondaryComparison"]
     reproduced = compare_forecasts(secondary_rows(result, protocol, cluster=False), spec)
-    mismatches = sorted(k for k in KEYS if reproduced[k] != stored[k])
+    mismatches = sorted(k for k in KEYS if k != "dieboldMariano" and reproduced[k] != stored[k])
+    if not _same_diebold_mariano(reproduced["dieboldMariano"], stored["dieboldMariano"]):
+        mismatches.append("dieboldMariano")
     if mismatches:
         raise ValueError(f"stored secondary comparison does not reproduce: {mismatches}")
     clustered = compare_forecasts(secondary_rows(result, protocol, cluster=True), spec)
