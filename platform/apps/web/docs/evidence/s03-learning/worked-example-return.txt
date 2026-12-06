@@ -1,0 +1,354 @@
+- alert: Atlas cash-flow & runway — GeFi
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, Atlas Runway Plan"':
+    - /url: /models?project=PRJ-014
+    - generic: Northwind Analytics (demo) / Atlas Runway Plan
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Demo fixture
+  - generic: Compute
+  - text: Simulated
+  - generic: Verification
+  - text: Not integrated
+  - generic: Environment
+  - text: Paper
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Atlas Runway Plan":
+        - /url: /collaboration
+      - text: /
+      - link "Models":
+        - /url: /models
+      - text: /
+      - link "MDL-0007":
+        - /url: /models/builder
+      - listitem: /Build
+  - text: Deterministic · Cash flow / runway
+  - generic: MDL-0007
+  - generic: v1.3 · fixed demo graph
+  - generic: review not recorded for local runs
+  - heading "Atlas cash-flow & runway" [level=1]
+  - paragraph: "Monthly USD plan, Jan 2027 – Dec 2028 (24 periods). Owner Ana Ribeiro · purpose: board runway review."
+  - region "Connected financial demo":
+    - generic: Local financial demo · MDL-0007 v1.3 · ASM-0007 v4 · RUN-2291. Browser memory only; refresh resets local runs. Verification not integrated; no recorded human approval.
+    - note:
+      - text: Worked example · You opened RUN-2291 from the runway guide. It is a labelled demo fixture, not your analysis.
+      - 'link "Return to your analysis: LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653 compared with RUN-2292 · Scenarios"':
+        - /url: /scenarios?model=MDL-0007&source=demo&run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&compare=RUN-2292
+      - text: ·
+      - link "Return to the runway guide":
+        - /url: /learn?guide=runway&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway
+    - navigation "Financial journey":
+      - link "Assumptions & graph":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway
+      - link "Scenarios":
+        - /url: /scenarios?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway
+      - link "Evaluation":
+        - /url: /evaluation?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway
+      - link "Review packet":
+        - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway
+      - link "Governance":
+        - /url: /governance?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway
+      - link "Reports":
+        - /url: /reports?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway
+    - text: Selected immutable demo run
+    - combobox "Selected immutable demo run":
+      - option "RUN-2291 · Baseline · ASM-0007 v4" [selected]
+      - option "RUN-2292 · Downside (user-defined) · ASM-0007 v4 + A-03 override"
+      - option "DEMO-UPSIDE-08 · Upside (8% monthly growth) · ASM-0007 v4 + upside A-03 override"
+      - option "LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653 · User-defined local calculation · ASM-0007 session revision 1"
+    - heading "Draft differs from this run" [level=2]
+    - generic: The selected result and its explanation/review packet retain their original inputs. Calculate the draft to create a new snapshot; old evidence is not rewritten.
+    - heading "Edit sourced assumptions" [level=2]
+    - paragraph: "Enter rates as percentages: 6 means 6% per month and is calculated as 0.06. Fixed 24-month horizon, Jan 2027–Dec 2028. End-of-month cash = prior cash + revenue × gross margin − operating expenses. No financing or working-capital lag is modeled."
+    - generic: Opening cash (Dec 31, 2026) · A-01 (USD)
+    - textbox "Opening cash (Dec 31, 2026) · A-01 (USD)": "5400000"
+    - paragraph: "Fixture source: Bank statement Nov 2026 · owner Priya Nair. Edited values are user-defined demo overrides."
+    - generic: Revenue, first month · A-02 (USD/month)
+    - textbox "Revenue, first month · A-02 (USD/month)": "180000"
+    - paragraph: "Fixture source: Billing export Nov 2026 · owner Priya Nair. Edited values are user-defined demo overrides."
+    - generic: Revenue growth · A-03 (% per month)
+    - textbox "Revenue growth · A-03 (% per month)": "3"
+    - generic: "%"
+    - paragraph: Read as 3% per month · calculated as 0.03
+    - paragraph: "Fixture source: Board plan Nov 2026 · owner Ana Ribeiro. Edited values are user-defined demo overrides."
+    - generic: Gross margin · A-04 (% of revenue)
+    - textbox "Gross margin · A-04 (% of revenue)": "72"
+    - generic: "%"
+    - paragraph: Read as 72% of revenue · calculated as 0.72
+    - paragraph: "Fixture source: FY2026 management accounts · owner Priya Nair. Edited values are user-defined demo overrides."
+    - generic: Operating expenses, first month · A-05 (USD/month)
+    - textbox "Operating expenses, first month · A-05 (USD/month)": "400000"
+    - paragraph: "Fixture source: Budget v3 · owner Ana Ribeiro. Edited values are user-defined demo overrides."
+    - generic: Opex growth · A-06 (% per month)
+    - textbox "Opex growth · A-06 (% per month)": "1"
+    - generic: "%"
+    - paragraph: Read as 1% per month · calculated as 0.01
+    - paragraph: "Fixture source: Hiring plan · owner Ana Ribeiro. Edited values are user-defined demo overrides."
+    - button "Calculate local snapshot"
+    - button "Restore baseline inputs"
+    - button "Save to server · unavailable" [disabled]
+    - paragraph: Formula editing is unavailable. Input edits create local assumption revisions, not new model-code versions. Drafts survive navigation inside this workspace; they are not saved across refresh.
+    - generic: Closing cash · Dec 2028 · USD
+    - generic: 1,196,313
+    - generic: RUN-2291/D-05/24 · local calculation
+    - link "How closing cash is calculated for RUN-2291":
+      - /url: /learn?guide=runway&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=closing
+      - text: How is this calculated?
+    - generic: Runway · full non-negative months
+    - generic: 24+
+    - generic: 24+ means no shortfall within this horizon, not unlimited funding.
+    - link "How runway is calculated for RUN-2291":
+      - /url: /learn?guide=runway&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway
+      - text: How is this calculated?
+    - generic: C-01 reconciliation
+    - generic: Pass
+    - generic: Opening cash + sum of net cash flows = closing cash; tolerance USD 0.50. No forecast-quality or proof claim.
+    - link "How the C-01 reconciliation is checked for RUN-2291":
+      - /url: /learn?guide=runway&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=reconciliation
+      - text: How is this checked?
+    - heading "Calculated scenarios · same model v1.3" [level=2]
+    - text: Compare with
+    - combobox "Compare with":
+      - option "RUN-2291 · Baseline"
+      - option "RUN-2292 · Downside (user-defined)" [selected]
+      - option "DEMO-UPSIDE-08 · Upside (8% monthly growth)"
+      - option "LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653 · User-defined local calculation"
+    - button "Swap base and comparison"
+    - paragraph:
+      - text: "Base RUN-2291 closes Dec 2028 at USD 1,196,313; comparison RUN-2292 closes at USD -1,446,713. Signed difference (base minus comparison):"
+      - generic: USD +2,643,025
+      - text: . These are changed-assumption calculations, not generated forecasts. Model version and horizon match; assumption snapshots may differ.
+    - list "Assumptions that differ between the compared runs":
+      - listitem: "A-03 Revenue growth: 6% per month (RUN-2291) vs 2% per month (RUN-2292)"
+    - region "24-month cash-flow comparison":
+      - table "Jan 2027–Dec 2028 · all amounts USD · end-of-month cash; inflow positive, outflow negative":
+        - caption: Jan 2027–Dec 2028 · all amounts USD · end-of-month cash; inflow positive, outflow negative
+        - rowgroup:
+          - row "Period Revenue · RUN-2291 Gross profit Opex Net cash flow Cash · RUN-2291 Cash · RUN-2292":
+            - columnheader "Period"
+            - columnheader "Revenue · RUN-2291"
+            - columnheader "Gross profit"
+            - columnheader "Opex"
+            - columnheader "Net cash flow"
+            - columnheader "Cash · RUN-2291"
+            - columnheader "Cash · RUN-2292"
+        - rowgroup:
+          - row "Jan 2027 180,000 129,600 400,000 -270,400 5,129,600 5,129,600":
+            - rowheader "Jan 2027"
+            - cell "180,000"
+            - cell "129,600"
+            - cell "400,000"
+            - cell "-270,400"
+            - cell "5,129,600"
+            - cell "5,129,600"
+          - row "Feb 2027 190,800 137,376 404,000 -266,624 4,862,976 4,857,792":
+            - rowheader "Feb 2027"
+            - cell "190,800"
+            - cell "137,376"
+            - cell "404,000"
+            - cell "-266,624"
+            - cell "4,862,976"
+            - cell "4,857,792"
+          - row "Mar 2027 202,248 145,619 408,040 -262,421 4,600,555 4,584,588":
+            - rowheader "Mar 2027"
+            - cell "202,248"
+            - cell "145,619"
+            - cell "408,040"
+            - cell "-262,421"
+            - cell "4,600,555"
+            - cell "4,584,588"
+          - row "Apr 2027 214,383 154,356 412,120 -257,765 4,342,790 4,310,000":
+            - rowheader "Apr 2027"
+            - cell "214,383"
+            - cell "154,356"
+            - cell "412,120"
+            - cell "-257,765"
+            - cell "4,342,790"
+            - cell "4,310,000"
+          - row "May 2027 227,246 163,617 416,242 -252,625 4,090,165 4,034,042":
+            - rowheader "May 2027"
+            - cell "227,246"
+            - cell "163,617"
+            - cell "416,242"
+            - cell "-252,625"
+            - cell "4,090,165"
+            - cell "4,034,042"
+          - row "Jun 2027 240,881 173,434 420,404 -246,970 3,843,195 3,756,726":
+            - rowheader "Jun 2027"
+            - cell "240,881"
+            - cell "173,434"
+            - cell "420,404"
+            - cell "-246,970"
+            - cell "3,843,195"
+            - cell "3,756,726"
+          - row "Jul 2027 255,333 183,840 424,608 -240,768 3,602,427 3,478,069":
+            - rowheader "Jul 2027"
+            - cell "255,333"
+            - cell "183,840"
+            - cell "424,608"
+            - cell "-240,768"
+            - cell "3,602,427"
+            - cell "3,478,069"
+          - row "Aug 2027 270,653 194,870 428,854 -233,984 3,368,444 3,198,085":
+            - rowheader "Aug 2027"
+            - cell "270,653"
+            - cell "194,870"
+            - cell "428,854"
+            - cell "-233,984"
+            - cell "3,368,444"
+            - cell "3,198,085"
+          - row "Sep 2027 286,893 206,563 433,143 -226,580 3,141,864 2,916,789":
+            - rowheader "Sep 2027"
+            - cell "286,893"
+            - cell "206,563"
+            - cell "433,143"
+            - cell "-226,580"
+            - cell "3,141,864"
+            - cell "2,916,789"
+          - row "Oct 2027 304,106 218,956 437,474 -218,518 2,923,346 2,634,199":
+            - rowheader "Oct 2027"
+            - cell "304,106"
+            - cell "218,956"
+            - cell "437,474"
+            - cell "-218,518"
+            - cell "2,923,346"
+            - cell "2,634,199"
+          - row "Nov 2027 322,353 232,094 441,849 -209,755 2,713,591 2,350,332":
+            - rowheader "Nov 2027"
+            - cell "322,353"
+            - cell "232,094"
+            - cell "441,849"
+            - cell "-209,755"
+            - cell "2,713,591"
+            - cell "2,350,332"
+          - row "Dec 2027 341,694 246,019 446,267 -200,248 2,513,343 2,065,206":
+            - rowheader "Dec 2027"
+            - cell "341,694"
+            - cell "246,019"
+            - cell "446,267"
+            - cell "-200,248"
+            - cell "2,513,343"
+            - cell "2,065,206"
+          - row "Jan 2028 362,195 260,781 450,730 -189,949 2,323,394 1,778,840":
+            - rowheader "Jan 2028"
+            - cell "362,195"
+            - cell "260,781"
+            - cell "450,730"
+            - cell "-189,949"
+            - cell "2,323,394"
+            - cell "1,778,840"
+          - row "Feb 2028 383,927 276,428 455,237 -178,810 2,144,584 1,491,254":
+            - rowheader "Feb 2028"
+            - cell "383,927"
+            - cell "276,428"
+            - cell "455,237"
+            - cell "-178,810"
+            - cell "2,144,584"
+            - cell "1,491,254"
+          - row "Mar 2028 406,963 293,013 459,790 -166,777 1,977,807 1,202,469":
+            - rowheader "Mar 2028"
+            - cell "406,963"
+            - cell "293,013"
+            - cell "459,790"
+            - cell "-166,777"
+            - cell "1,977,807"
+            - cell "1,202,469"
+          - row "Apr 2028 431,380 310,594 464,388 -153,794 1,824,014 912,506":
+            - rowheader "Apr 2028"
+            - cell "431,380"
+            - cell "310,594"
+            - cell "464,388"
+            - cell "-153,794"
+            - cell "1,824,014"
+            - cell "912,506"
+          - row "May 2028 457,263 329,230 469,031 -139,802 1,684,212 621,387":
+            - rowheader "May 2028"
+            - cell "457,263"
+            - cell "329,230"
+            - cell "469,031"
+            - cell "-139,802"
+            - cell "1,684,212"
+            - cell "621,387"
+          - row "Jun 2028 484,699 348,983 473,722 -124,738 1,559,474 329,137":
+            - rowheader "Jun 2028"
+            - cell "484,699"
+            - cell "348,983"
+            - cell "473,722"
+            - cell "-124,738"
+            - cell "1,559,474"
+            - cell "329,137"
+          - row "Jul 2028 513,781 369,922 478,459 -108,537 1,450,937 35,778":
+            - rowheader "Jul 2028"
+            - cell "513,781"
+            - cell "369,922"
+            - cell "478,459"
+            - cell "-108,537"
+            - cell "1,450,937"
+            - cell "35,778"
+          - row "Aug 2028 544,608 392,118 483,244 -91,126 1,359,811 -258,662":
+            - rowheader "Aug 2028"
+            - cell "544,608"
+            - cell "392,118"
+            - cell "483,244"
+            - cell "-91,126"
+            - cell "1,359,811"
+            - cell "-258,662"
+          - row "Sep 2028 577,284 415,645 488,076 -72,431 1,287,380 -554,160":
+            - rowheader "Sep 2028"
+            - cell "577,284"
+            - cell "415,645"
+            - cell "488,076"
+            - cell "-72,431"
+            - cell "1,287,380"
+            - cell "-554,160"
+          - row "Oct 2028 611,921 440,583 492,957 -52,373 1,235,006 -850,686":
+            - rowheader "Oct 2028"
+            - cell "611,921"
+            - cell "440,583"
+            - cell "492,957"
+            - cell "-52,373"
+            - cell "1,235,006"
+            - cell "-850,686"
+          - row "Nov 2028 648,637 467,018 497,886 -30,868 1,204,139 -1,148,214":
+            - rowheader "Nov 2028"
+            - cell "648,637"
+            - cell "467,018"
+            - cell "497,886"
+            - cell "-30,868"
+            - cell "1,204,139"
+            - cell "-1,148,214"
+          - row "Dec 2028 687,555 495,040 502,865 -7,826 1,196,313 -1,446,713":
+            - rowheader "Dec 2028"
+            - cell "687,555"
+            - cell "495,040"
+            - cell "502,865"
+            - cell "-7,826"
+            - cell "1,196,313"
+            - cell "-1,446,713"
+    - region "Source-bound explanation · deterministic template":
+      - heading "Source-bound explanation · deterministic template" [level=2]
+      - paragraph: For RUN-2291, A-03 is 6% per month. Closing cash in Dec 2028 is USD 1,196,313 [RUN-2291/D-05/24]. Runway is 24+ months [RUN-2291/O-02]. No negative closing month occurs in the 24-month horizon.
+      - link "Inspect closing cash source":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway#period-24
+      - link "Inspect the frozen inputs":
+        - /url: /reviews?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292&from-run=LOCAL-RUN-c76e204d-b592-4e2d-90eb-fb4d16101653&from-view=scenarios&from-compare=RUN-2292&metric=runway#snapshot-inputs
+      - paragraph: "Inputs: ASM-0007 v4. This text formats the selected run values; no LLM provider was invoked. A failed calculation cannot produce a new explanation. A fixture result is not evidence of future financial outcomes."
+  - generic "Original static M8 reference example · not the selected run"
