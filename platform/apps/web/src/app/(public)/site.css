@@ -117,3 +117,6 @@ a.chip[aria-current=true]{background:var(--ptx);border-color:var(--ptx);color:#f
 .hero-sec{padding-top:64px}.hero-result{padding:22px}
 @media (max-width:700px){.hero-sec{padding-top:24px}.hero-result{padding:16px}.hero-result .g3{gap:8px!important}.hero-kpi-sep{display:block;height:0;overflow:hidden}}
 @media (max-width:480px){.hero-head .h1{margin-top:8px!important}.hero .hero-result{margin-top:16px}.hero-result .g3{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}.hero-result .kpi{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:baseline}.hero-result .kpi .v{grid-column:2;grid-row:1;margin:0}.hero-result .kpi .s{grid-column:1/-1;margin:0}.hero-kpi-sep{display:inline;height:auto}}
+/* Unconfirmed public facts (#328): a linked status chip plus owner and date. */
+.pending{display:inline}.app a.pending-chip,.site a.pending-chip{text-decoration:none;min-height:24px;font-size:12px;vertical-align:baseline}.site a.pending-chip:hover{text-decoration:underline}
+.open-items{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}.open-items li:target{outline:2px solid var(--wa);background:var(--was)}

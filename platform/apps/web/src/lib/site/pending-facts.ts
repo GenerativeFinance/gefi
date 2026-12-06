@@ -1,0 +1,113 @@
+/**
+ * Facts the public site may not state yet (#328 trust path).
+ *
+ * Each entry names what is unknown, who must confirm it and what a visitor can rely on or
+ * do meanwhile. Pages render these through <PendingFact>, and /legal lists them all as
+ * "Open items", so an unconfirmed value can't be quietly filled in or left as a "[...]"
+ * placeholder. When an owner confirms a fact, replace its <PendingFact> with the confirmed
+ * text and delete the entry here; pending-facts.test.mjs keeps the two in step.
+ */
+export const PENDING_AS_OF = "6 Dec 2026";
+
+export const OWNERS = {
+  privacy: "Privacy policy owner",
+  commercial: "Commercial owner",
+  contact: "Contact operations",
+} as const;
+export type OwnerKey = keyof typeof OWNERS;
+
+export type PendingFactEntry = Readonly<{
+  /** What is not yet confirmed, as a noun phrase. */
+  item: string;
+  owner: OwnerKey;
+  /** What a visitor can rely on or do until it is confirmed. */
+  meanwhile: string;
+  /** Public page where the gap shows. */
+  page: "/privacy" | "/legal" | "/pricing" | "/contact";
+}>;
+
+export const PENDING_FACTS = {
+  "contact-processor": {
+    item: "Form service provider and processing region for contact requests",
+    owner: "privacy",
+    meanwhile: "Leave sensitive personal or financial details out of contact messages.",
+    page: "/privacy",
+  },
+  "contact-training": {
+    item: "Written policy commitment that contact messages are never used to train models",
+    owner: "privacy",
+    meanwhile: "No GeFi model is trained on contact messages today.",
+    page: "/privacy",
+  },
+  "contact-retention": {
+    item: "How long contact requests are kept",
+    owner: "privacy",
+    meanwhile: "Ask for deletion at any time: choose “A privacy question” on the contact form.",
+    page: "/legal",
+  },
+  "account-retention": {
+    item: "How long account data will be kept",
+    owner: "privacy",
+    meanwhile: "There are no accounts yet, so no account data exists.",
+    page: "/legal",
+  },
+  "log-retention": {
+    item: "How long security and audit logs are kept",
+    owner: "privacy",
+    meanwhile: "The runway example and demo workspace run in your browser and create no GeFi log of your numbers.",
+    page: "/legal",
+  },
+  "privacy-policy": {
+    item: "Full privacy policy text, legal entity and address for privacy requests",
+    owner: "privacy",
+    meanwhile: "The privacy overview describes what each activity does with your data today.",
+    page: "/legal",
+  },
+  "other-legal": {
+    item: "Terms of service, cookies, data processing agreement and acceptable use texts",
+    owner: "privacy",
+    meanwhile: "Nothing on the site today needs an account, payment or signed agreement.",
+    page: "/legal",
+  },
+  "pro-price": {
+    item: "Pro plan price and included usage",
+    owner: "commercial",
+    meanwhile: "Request access for a written quote. No payment is taken on the site.",
+    page: "/pricing",
+  },
+  "usage-terms": {
+    item: "Overage rate, spend-cap behaviour and usage alerts",
+    owner: "commercial",
+    meanwhile: "Nothing is metered or billed today.",
+    page: "/pricing",
+  },
+  "yearly-billing": {
+    item: "Yearly billing and any discount",
+    owner: "commercial",
+    meanwhile: "Prices are shown per month only.",
+    page: "/pricing",
+  },
+  "payment-methods": {
+    item: "Accepted payment methods and payment provider",
+    owner: "commercial",
+    meanwhile: "No payment is taken on the site.",
+    page: "/pricing",
+  },
+  "direct-contact": {
+    item: "A direct contact address for when the contact form is not connected",
+    owner: "contact",
+    meanwhile: "If the form says it isn’t connected, nothing was sent. Keep your text and try again later.",
+    page: "/contact",
+  },
+} as const satisfies Record<string, PendingFactEntry>;
+
+export type PendingFactId = keyof typeof PENDING_FACTS;
+
+export function pendingFact(id: PendingFactId) {
+  const entry: PendingFactEntry = PENDING_FACTS[id];
+  return { id, ...entry, ownerName: OWNERS[entry.owner], asOf: PENDING_AS_OF };
+}
+
+export function pendingFacts() {
+  return (Object.keys(PENDING_FACTS) as PendingFactId[]).map(pendingFact);
+}
