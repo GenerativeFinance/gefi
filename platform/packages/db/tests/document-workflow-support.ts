@@ -13,7 +13,7 @@ import type {Repository} from '../src/index';
 export const sha=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex');
 type ProducerSource={role:string;payload:GroundingPayload;parameters:Record<string,unknown>};
 type ProducerCase={id:string;input:Record<string,unknown>;result:Record<string,unknown>;inputSha256:string;resultSha256:string;sources:ProducerSource[]};
-export type ProducerEvidence={issue:number;originalExperiment:{id:string;study:string;inputsSha256:string;modified:false};cases:ProducerCase[];provenance:{sourceRevision:string;sourceDigest:string;engine:{id:string;sha256:string;bytes:number;mediaType:string};environment:Record<string,string>;mode:string;languageEvaluation:string}};
+export type ProducerEvidence={issue:number;originalExperiment:{id:string;study:string;inputsSha256:string;modified:false};producerErrors?:{id:string;code:string;stage:string;input:unknown}[];cases:ProducerCase[];provenance:{sourceRevision:string;sourceDigest:string;engine:{id:string;sha256:string;bytes:number;mediaType:string};environment:Record<string,string>;mode:string;languageEvaluation:string}};
 export function produce(issue:number):ProducerEvidence {
   const cwd=fileURLToPath(new URL('../../../services/quant-engine/',import.meta.url));
   const python=process.env.GEFI_DOCUMENT_PYTHON;
