@@ -211,3 +211,8 @@
 .app [data-testid^="capability-"] dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:6px 0 0}
 .app [data-testid^="capability-"] dd{margin:0;min-width:0}
 @media (max-width:560px){.app [data-testid^="capability-"] dl{grid-template-columns:1fr}.app [data-testid^="capability-"] dd{margin-bottom:6px}}
+/* #106 marketplace: orthogonal filters, one native select each. */
+.market-filters{border:0;margin:0;padding:0;gap:8px;min-width:0}.market-filters>legend{padding:0;margin-bottom:4px}
+.market-filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px 12px}
+.market-filter-grid select{width:100%;min-width:0}
+.market-filters>.btn{align-self:flex-start}

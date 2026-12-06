@@ -109,6 +109,33 @@ try {
     await region.getByRole("heading", { name: "SME 12-month default classifier v0.5" }).waitFor();
     assert.equal(await region.getByLabel("Model class").inputValue(), "predictive");
     assert.equal(await region.getByRole("button", { name: /SME 12-month default classifier/ }).getAttribute("aria-pressed"), "true");
+    // #106: orthogonal filters with counts that respect the other filters, kept in the URL.
+    const statusText = () => region.getByRole("status").filter({ hasText: /of 6 demo descriptors/ }).innerText();
+    await region.getByLabel("Model class").selectOption("");
+    await region.getByLabel("Domain").selectOption("Lending");
+    assert.match(await statusText(), /^2 of 6 demo descriptors · 1 filter applied/);
+    const taskOptions = await region.getByLabel("Task").locator("option").allInnerTexts();
+    assert.ok(taskOptions.includes("Credit risk scoring (1)") && taskOptions.includes("Cash forecasting (0)"), taskOptions.join("|"));
+    await region.getByLabel("Licence state").selectOption("Expired entitlement");
+    assert.match(await statusText(), /^1 of 6 demo descriptors · 2 filters applied/);
+    assert.match(page.url(), /domain=Lending/);
+    assert.match(page.url(), /licence=Expired\+entitlement/);
+    await page.reload();
+    region = page.getByRole("region", { name: "Connected module demo" });
+    await region.getByRole("status").filter({ hasText: /^1 of 6/ }).waitFor();
+    assert.equal(await region.getByLabel("Domain").inputValue(), "Lending");
+    // A combination with no match offers to clear the filters, not just the search.
+    await region.getByLabel("Licence state").selectOption("");
+    await region.getByLabel("Runtime").selectOption("Local fixture calculator");
+    await region.getByRole("heading", { name: "No matching descriptors" }).waitFor();
+    await region.getByRole("button", { name: "Clear filters", exact: true }).click();
+    assert.match(await statusText(), /^6 of 6 demo descriptors;/);
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("type")), "search");
+    // Keyboard: the filters are native selects reachable with Tab.
+    await region.getByLabel("Task").focus();
+    await page.keyboard.press("ArrowDown");
+    assert.notEqual(await region.getByLabel("Task").inputValue(), "");
+    await region.getByRole("button", { name: /^Clear all filters \(1\)$/ }).click();
     await page.screenshot({ path: `${output}/marketplace-${width}.png`, fullPage: true });
     await page.goto(base + "/portfolio");
     region = page.getByRole("region", { name: "Connected module demo" });
