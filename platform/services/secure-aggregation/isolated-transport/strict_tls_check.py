@@ -7,6 +7,7 @@ from pathlib import Path
 import platform
 import ssl
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -121,7 +122,8 @@ def main():
                           'opensslCli': subprocess.check_output(['openssl', 'version'], text=True).strip(),
                           'platform': platform.platform(), 'wallSeconds': time.monotonic()-started},
               'scope': 'real HTTPS Dispatch.call and X.509 verification; one trusted host/process plus server thread',
-              'python313Executed': False, 'nativeProofVerification': 'not_run', 'privacy': 'not_run',
+              'python313Executed': sys.version_info[:2] == (3, 13),
+              'nativeProofVerification': 'not_run', 'privacy': 'not_run',
               'durableLedger': 'not_run', 'isolatedRolePilot': 'not_run'}
     (args.out/'report.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps({'status': report['status'], 'cases': len(results), 'skipped': 0}))
