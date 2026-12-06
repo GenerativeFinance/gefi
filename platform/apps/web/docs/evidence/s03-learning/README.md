@@ -63,7 +63,19 @@ The local production landing page's actual **Demo workspace** link reached `/hom
 
 ## Actual remaining acceptance gates
 
-- **Offline reading browser check: not_run.** The implementation keeps loaded reference text/search usable and withholds related-page links when the browser reports offline. The connected tab API exposes no network emulation. Native Chrome focus was being used by other work, so no global network setting was changed to manufacture this evidence. This state must still be tested with a controlled offline test tab before declaring the whole issue complete.
+- **Offline reading: passed in a fresh user-authorized isolated test on 6 December.** `scripts/learning-offline-browser-check.mjs` ran against the existing local production source `003a343b03d580f3f4d388be76131ecd98da71da` at localhost3237 in a headless Chrome158.0.8127.108 instance with no personal profile, credentials or owner API. At 1440/1024/390, loaded documentation/search worked offline, related links were withheld, the same article and links returned on reconnect without an authorization claim, and keyboard/empty-search recovery passed. All three cases had zero page errors and zero owner-API attempts. [Actual browser/observations](offline-authorized/offline-browser-evidence.json), screenshots alongside. The earlier connected-tab offline limitation was resolved by the user’s explicit authorization for this exact isolated script; no global network setting was changed.
 - **Exact-head Pages preview / hosted landing-to-dashboard:** pending after publication. Local production evidence does not substitute for it. Existing #444's exact-head deployment was still queued in Cloudflare when checked; no workflow changes were made by S03.
 - Live event registration, media, community membership/posting/moderation and server-backed course progress remain **not connected**, as the UI explicitly states. The design brief permits labelled sample flows; no live service receipt is claimed.
 - No #111 closure is claimed while its remaining browser/hosted gates are open. Use Refs #111 until they pass, then put Closes #111 on the final main-targeting PR.
+
+
+## Authorized offline execution command
+
+```sh
+CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' \
+WEB_TEST_URL=http://127.0.0.1:3237 \
+WEB_TEST_EVIDENCE=platform/apps/web/docs/evidence/s03-learning/offline-authorized \
+node scripts/learning-offline-browser-check.mjs
+```
+
+The command ran from `platform/apps/web` with an absolute evidence output path (the shortened path above names the resulting repository location). Actual output: `{"cases":3,"widths":[1440,1024,390],"pageErrors":0}`. Browser contexts route only loopback requests, block owner-API paths and have no personal profile or credentials. This is a documentation UI test, not an owner-API or identity test.
