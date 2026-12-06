@@ -241,15 +241,23 @@ def typescript():
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=()):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=()):
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
-    worker = """import json, sys, unittest
+    worker = """import fnmatch, json, sys, unittest
 from pathlib import Path
 
-output, folder, pattern, *import_paths = sys.argv[1:]
+output, folder, pattern, exclude, *import_paths = sys.argv[1:]
 sys.path[:0] = import_paths
-suite = unittest.TestLoader().discover(folder, pattern=pattern, top_level_dir=folder)
+excluded = json.loads(exclude)
+
+class SuiteLoader(unittest.TestLoader):
+    # Partition filenames before import so a broken module is reported by only its owning suite.
+    def _match_path(self, path, full_path, pattern):
+        return super()._match_path(path, full_path, pattern) and not any(
+            fnmatch.fnmatch(path, rule) for rule in excluded)
+
+suite = SuiteLoader().discover(folder, pattern=pattern, top_level_dir=folder)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
 skipped = len(result.skipped) + len(result.expectedFailures)
@@ -259,7 +267,7 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern,
+        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
                            *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
         try:
             value = json.loads(report.read_text())
@@ -274,11 +282,22 @@ def python_tests():
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
+        # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml and
+        # pinned privacy-accountant suites stay in their own native/durable tiers because they need those artifacts.
+        ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
+        ("python-contribution-evaluation-tests", ROOT / "services/fl-coordinator/contribution-evaluation/tests", "test_*.py",
+         (ROOT / "services/fl-coordinator/contribution-evaluation",)),
+        ("python-secure-aggregation-transport-tests", ROOT / "services/secure-aggregation/isolated-transport/tests", "test_*.py",
+         (ROOT / "services/secure-aggregation/isolated-transport",)),
         # GF-M61..M68 numerical invariants (relative-value and trading-research
         # producers). Arithmetic checks only; not predictive or investment evidence.
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
         # GF-M42..M45 follow-on adapters over the merged project-finance producers.
         ("python-project-finance-adapter-tests", ROOT / "services/quant-engine/tests", "test_m4[2-5]_*.py", (ROOT / "services/quant-engine",)),
+        # Every other quant-engine test module (#67): numerical, protocol and frozen-evaluation invariants that were not
+        # collected by any required job. The two groups above keep their own counts and are excluded here.
+        ("python-quant-engine-tests", ROOT / "services/quant-engine/tests", "test_*.py", (ROOT / "services/quant-engine",),
+         ("test_m6[1-8]_*.py", "test_m4[2-5]_*.py")),
         # GF-M19 liquidation and GF-M20 real options: version declarations held to their producers, reconciliation and
         # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
         # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.

@@ -157,6 +157,24 @@ class RunnerTests(unittest.TestCase):
             jobs[tier]["result"] = "cancelled"
             self.assertEqual(assess(receipt, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
 
+    def test_required_python_lanes_reject_each_missing_or_empty_new_suite(self):
+        jobs = {lane: {"result": "success"} for lane in BASE_LANES}
+        suite_names = ("python-quant-engine-tests", "python-fl-mechanism-tests",
+                       "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests")
+        for name in suite_names:
+            for mode in ("missing", "empty", "skipped"):
+                with self.subTest(name=name, mode=mode):
+                    reports = passing_reports(jobs)
+                    checks = reports["python"]["checks"]
+                    check = next(check for check in checks if check["name"] == name)
+                    if mode == "missing":
+                        checks.remove(check)
+                    else:
+                        check["counts"] = run.counts(1, 0, skipped=1) if mode == "skipped" else run.counts(0, 0)
+                    failures = [item["name"] for item in assess(reports, jobs, "candidate", "same-source")
+                                if item["status"] == "failed"]
+                    self.assertEqual(failures, ["python"])
+
     def test_financial_receipt_rejects_missing_malformed_or_stale_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "summary.json"
@@ -172,6 +190,22 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(run.financial_report(path, "candidate"), (False, {"typescript": run.counts(3, 2, 1)}))
             path.write_text("{")
             self.assertEqual(run.financial_report(path, "candidate"), (False, {}))
+
+    def test_python_exclusion_routes_tests_and_import_errors_to_the_owning_suite(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            (folder / "test_m61_counted.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n")
+            (folder / "test_other.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_a(self): pass\n    def test_b(self): pass\n")
+            code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
+            self.assertEqual((code, value), (0, run.counts(2, 2)))
+            (folder / "test_m62_broken.py").write_text("import missing_module_for_runner_test\n")
+            code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
+            self.assertEqual((code, value), (0, run.counts(2, 2)))
+            code, value = run.run_python_suite(folder, "test_m6[1-8]_*.py")
+            self.assertEqual((code, value), (1, run.counts(2, 1, 1)))
+            (folder / "test_other_broken.py").write_text("import missing_module_for_runner_test\n")
+            code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
+            self.assertEqual((code, value), (1, run.counts(3, 2, 1)))
 
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
