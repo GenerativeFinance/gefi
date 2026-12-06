@@ -18,14 +18,15 @@ const actors = ['developer', 'reviewer', 'admin'].map((role, index) => {
   state.memberships.push({ id: randomUUID(), organizationId, userId: id, role: role as 'developer' | 'reviewer' | 'admin', createdAt });
   return { id, subject, token };
 });
+let identityExpired = false, adapterUnavailable = false;
 const observations = new Map<string, GovernanceObservation>();
 const api = createApp({ kind: 'memory', transaction<T>(tenant: string | null, work: (state: MemoryStore) => Promise<T>): Promise<T> { assert.equal(tenant, organizationId); return memory.transaction(null, work); }, close: () => memory.close() }, organizationId,
   { mode: 'authenticated', audience: 'local-browser-fixture', async verifyIdentity(request) {
     const actor = actors.find(a => a.token === request.headers.get('authorization'));
     if (!actor) return { active: false };
     const now = Math.floor(Date.now() / 1000);
-    return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: actor.subject, aud: 'local-browser-fixture', iat: now - 1, exp: now + 60 } };
-  } }, undefined, { inspect: (_state, subject) => structuredClone(observations.get(subject.artifactId)) });
+    return { active: true, credential_type: 'user', claims: { iss: 'https://github.com', sub: actor.subject, aud: 'local-browser-fixture', iat: identityExpired ? now - 120 : now - 1, exp: identityExpired ? now - 60 : now + 60 } };
+  } }, undefined, { inspect: (_state, subject) => { if (adapterUnavailable) throw new Error('synthetic_adapter_outage'); return structuredClone(observations.get(subject.artifactId)); } });
 async function call(actor: number, path: string, input?: unknown, headers: Record<string, string> = {}) {
   const result = await api.request(path, { method: input ? 'POST' : 'GET', headers: { authorization: actors[actor].token, 'content-type': 'application/json', ...headers }, ...(input ? { body: JSON.stringify(input) } : {}) });
   return { status: result.status, body: await result.json() as Record<string, unknown> };
@@ -59,13 +60,16 @@ for (const phase of ['blocked', 'pending', 'authorized', 'stale']) {
 let removedMembership: typeof state.memberships[number] | undefined;
 const server = createServer(async (request, response) => {
   if (request.method === 'POST' && request.url?.startsWith('/__fixture/')) {
-    if (request.url === '/__fixture/revoke' && !removedMembership) {
+    if (request.url === '/__fixture/expire-identity') identityExpired = true;
+    else if (request.url === '/__fixture/fail-evidence') adapterUnavailable = true;
+    else if (request.url === '/__fixture/restore-service') { identityExpired = false; adapterUnavailable = false; }
+    else if (request.url === '/__fixture/revoke' && !removedMembership) {
       const index = state.memberships.findIndex(row => row.userId === actors[1].id);
       removedMembership = state.memberships.splice(index, 1)[0];
     } else if (request.url === '/__fixture/restore' && removedMembership) {
       state.memberships.push(removedMembership); removedMembership = undefined;
     }
-    response.end(JSON.stringify({ revoked: !!removedMembership })); return;
+    response.end(JSON.stringify({ revoked: !!removedMembership, identityExpired, adapterUnavailable })); return;
   }
   const result = await api.request(request.url!, { method: 'GET', headers: { authorization: actors[1].token } });
   response.writeHead(result.status, Object.fromEntries(result.headers)); response.end(Buffer.from(await result.arrayBuffer()));
