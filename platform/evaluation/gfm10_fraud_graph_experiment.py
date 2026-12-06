@@ -350,7 +350,7 @@ def run(protocol, stage):
     labelled_fraud = sum(x["label"] == "fraud" for x in g_lab)
     metrics = {
         "ap-difference": {"value": float(diff), "unit": "average-precision", "denominator": len(g_lab),
-                          "interval": interval, "exact": str(diff)},
+                          "interval": interval},
         "future-edge-leakage-mismatch-count": {"value": leak_n, "unit": "transactions", "denominator": leak_size, "interval": None},
         "holdout-connection-count": {"value": connection, "unit": "items", "denominator": None, "interval": None},
         "ranking-reproduction-mismatch-count": {"value": len(mism), "unit": "items",
