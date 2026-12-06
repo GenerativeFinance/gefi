@@ -55,16 +55,23 @@ def main():
 
 
 def build_exact(source, original, out, preflight):
+    environment = os.environ.copy()
+    flags = None
     if preflight:
+        if environment.get('RUSTFLAGS') or environment.get('CARGO_ENCODED_RUSTFLAGS'):
+            raise ValueError('custom compiler flags require a separately reviewed build profile')
+        flags = '--remap-path-prefix='+str(source)+'=/fzkml/'+REVISION
+        environment['CARGO_ENCODED_RUSTFLAGS'] = flags
         subprocess.run(['rustfmt', '+1.85.1', '--edition', '2024', '--check',
                         str(source/'crates/fzkml-run/src/roles.rs')], check=True)
         tested = subprocess.run(['cargo', '+1.85.1', 'test', '--release', '--locked',
                                  '-p', 'fzkml-run', '--lib', 'gefi_preflight_tests', '--', '--nocapture'],
-                                cwd=source, capture_output=True, text=True)
+                                cwd=source, env=environment, capture_output=True, text=True)
         (out/'preflight-native-tests.txt').write_text(tested.stdout+tested.stderr)
         tested.check_returncode()
     subprocess.run(['cargo', '+1.85.1', 'build', '--release', '--locked', '-p', 'fzkml-run',
-                    '-p', 'fzkml-core', '--bin', 'fzkml-run', '--bin', 'fzkml-verify'], cwd=source, check=True)
+                    '-p', 'fzkml-core', '--bin', 'fzkml-run', '--bin', 'fzkml-verify'],
+                   cwd=source, env=environment, check=True)
     target = Path(os.environ.get('CARGO_TARGET_DIR', source/'target'))
     if not target.is_absolute(): target = source/target
     binaries = {}
@@ -82,6 +89,7 @@ def build_exact(source, original, out, preflight):
     report = {'profile': PREFLIGHT_PROFILE if preflight else PROFILE, 'revision': REVISION,
               'repository': 'https://github.com/FZKML/fzkml',
               'overlaySha256': sha(PREFLIGHT_PATCH) if preflight else None,
+              'sourcePathRemap': '/fzkml/'+REVISION if preflight else None,
               'baseSourceSha256': {p: sha(original/p) for p in paths},
               'unmergedCandidate': True, 'cryptographicReview': 'not_established',
               'productionRelease': 'unavailable', 'binarySha256': binaries,
