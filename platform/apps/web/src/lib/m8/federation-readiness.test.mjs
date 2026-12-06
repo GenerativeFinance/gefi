@@ -7,7 +7,7 @@ import { POLICY, federationState } from "./federation-readiness.ts";
 test("the fixture run is blocked by quorum, authorization and the unintegrated service, in that order", () => {
   const state = federationState();
   assert.equal(state.eligible, 1);
-  assert.deepEqual(state.blockers.map((b) => b.kind), ["insufficient_quorum", "missing_authorization", "service_not_integrated"]);
+  assert.deepEqual(state.blockers.map((b) => b.kind), ["insufficient_quorum", "missing_authorization", "incompatible_metadata", "service_not_integrated"]);
   assert.match(state.blockers[0].title, /1 of 4 participants eligible, 3 required/);
   assert.match(state.blockers.at(-1).detail, /not an outage/);
 });

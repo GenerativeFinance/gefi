@@ -5,12 +5,8 @@ import {
   type JobState,
 } from "@gefi/schemas/domain/jobs";
 
-export const jobHistoryExamples = {
-  "retry-running": "Running after recovery",
-  "cancel-requested": "Cancellation requested",
-  "cancel-acknowledged": "Cancellation acknowledged",
-  "resource-limit": "Resource limit exceeded",
-} as const;
+import { jobHistoryExamples } from "./job-history-examples";
+export { jobHistoryExamples } from "./job-history-examples";
 
 type Example = keyof typeof jobHistoryExamples;
 type Event = JobState["events"][number];

@@ -1,0 +1,103 @@
+# Producer-to-document workflow evidence
+
+This gate composes actual Python fact producers, the accepted manifest/result
+validators, the configured PostgreSQL artifact reader and the existing authenticated
+`/v1/generative` HTTP handlers. It uses public synthetic input and identity fixtures.
+It does not enable a production planner or prove financial utility, language quality,
+standards compliance, actual distribution, or complete-workload FZKML.
+
+## #190 Board and LP reports
+
+Original acceptance evidence remains GF-M78 in
+[`GFM-EXPERIMENTS-S03.md`](../../evaluation/GFM-EXPERIMENTS-S03.md), admitted by
+[PR #407](https://github.com/GenerativeFinance/gefi/pull/407). Its frozen input and
+receipt are unchanged. The new workload is a separate document-component gate.
+
+`gefi_quant.document_workflow --issue 190` builds an explicit original net residual
+of 85 minor USD units (investor allocations 51 + 34), followed by the registered
+correction input at 80 (48 + 32). The registered baseline itself is already 80;
+the gate does **not** misrepresent it as an 85→80 change. Amounts in documents are
+major USD: 0.85→0.80 and correction −0.05. This is a tiny synthetic fixture, not
+the performance of a real fund.
+
+Six executed cases cover:
+
+1. The unmodified runtime cannot provision `reports:board:fund:read`: PostgreSQL
+   rejects it with `23514 domain_project_permissions`; generation denies access
+   with 403 before planning. This retained blocker is not a passing production
+   activation test. Remaining cases use explicit **fixture-only scope authority**
+   layered over current durable project grants; no database constraint is bypassed.
+2. Python `lp-report-facts-1.0.0` → stored artifact bytes → configured source reader
+   → draft retrieval. Period, gross/net paid-in/distribution/residual, TVPI,
+   reconciliation, model source revision and every selected receipt/digest/run
+   are checked. The stored draft digest binds its complete saved body.
+3. The author cannot approve their own draft. A separate synthetic reviewer makes
+   an actual API review event. Reviewed export succeeds for the permitted scope;
+   an enrolled recipient lacking the report scope receives 403. No professional
+   review or human correction-rate metric is inferred from this test.
+4. New immutable manifest/plan versions bind marks-v2 and regenerate a new draft
+   with the critical −0.05 correction. Approval is not inherited. The earlier draft
+   remains readable with marks-v1, 0.85 and its original digest/source revision.
+   A retained historical version is not labeled as the latest report.
+5. An old marks-v1 citation proposed in the marks-v2 source context yields a
+   retained `citation_not_found` blocked attempt and no draft. A mismatched period
+   fails source validation (currently generic HTTP 503) before planning.
+6. Revoked access denies retrieval (403) and export (currently generic 503, no
+   package). Attempts, both source versions, original bytes and the independent
+   fixture review remain immutable and digest-valid.
+
+The export response is a projection carrying the **saved draft's** digest. That
+digest is not represented as the hash of the downloaded response bytes. The
+route returns a package; `distribution:not_performed` remains true.
+
+Topology: separate Python child process, in-process authenticated Hono HTTP
+requests, local PostgreSQL. No browser, deployed identity provider, network
+transport acceptance, or production input dataset was exercised. Manifest
+ceilings are declarations, not measured enforcement of Python resource bounds.
+The evidence file retains exact Python/platform/source inventory and actual
+input/result/receipt hashes. Cost and model-language evaluation remain unavailable.
+
+### Reproduce
+
+Use an isolated migrated `*_test` PostgreSQL database and the repository's locked
+Node/pnpm dependencies. No shared schema is dropped. Each invocation uses a new
+tenant/model/identity fixture and keeps earlier records and failures.
+
+```sh
+cd platform
+GEFI_DOCUMENT_PYTHON=/absolute/path/to/python \
+TEST_DOCUMENT_DATABASE_URL=postgres://user@127.0.0.1:port/document_workflow_test \
+DOCUMENT_EVIDENCE_DIR=/absolute/path/to/evidence \
+pnpm --filter @gefi/db exec vitest run --config vitest.document-workflow.config.ts tests/document-workflow-report.integration.ts \
+  --reporter=verbose --reporter=json --outputFile=/absolute/path/to/report-tests.json
+```
+
+The explicit configuration fails immediately without both the test database and
+Python executable. A failed producer, changed frozen input, schema failure or
+failed assertion fails the gate. These integration files are outside the default
+unit-test pattern; no skip is used to satisfy either lane. S02 owns canonical CI
+promotion. Earlier archived runs used the prior test filename; their evidence
+remains unchanged.
+
+### Closure decision and owner handoffs
+
+**#190 remains open.** This verifies a bounded citation component with fixture
+scope authority. It does not provide the full authorized user document journey.
+
+- **S01:** provision report kind/investor-scope authority through the accepted
+  durable grant interface; retain migration ownership. The current fixed allow-list
+  cannot represent the permission required by the report policy. Preserve correct
+  denial classification for revoked recipient/export and mismatched source periods.
+- **S05/model-provider owner:** configured and evaluated planner/provider, permitted
+  language evaluation and any broader statistical document-quality criteria.
+  Current wire remains blocked and `modelEvaluation:not_run` even when a citation
+  draft is retained. The original numeric experiment has passed independently.
+- **S03:** shared document discovery, reader, source-aware review and export UI;
+  current history returns attempts without linked draft IDs. Browser success,
+  recovery, keyboard and 1440/1024/390 acceptance remain unexecuted.
+- **S02:** run the explicit required gate with Python/PostgreSQL, retain evidence
+  and promote only the measured component scope.
+
+Do not overwrite manifest-bound plans on correction: a new manifest needs a new
+plan version. The original is still attributable. Same-plan result supersession
+and distinct versioned reports are different cases in the configured reader.

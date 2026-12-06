@@ -74,8 +74,15 @@ must supply the independently authorized proof source to enable approval.
 The configured evidence reader has no full-workload verifier or deployment
 service credentials. It leaves proof blocked. An approved release
 authorization still returns `executionState: "not_executed"` until an authorized
-executor records an outcome. Rollback to a superseded model version still
-requires integration with the accepted historical registry.
+executor records an outcome.
+
+After a model advances, use the original review and its promotion authorization
+as `targetId` for rollback in that promotion's environment. The API rechecks the
+reviewed version and actual artifact digest, current policy and evidence,
+reviewer eligibility, and whether retirement has already been authorized.
+The review stays stale for new promotion. Historical rollback execution
+requires a completed outcome on the target promotion. The executor uses that
+previously confirmed promotion as its recovery target.
 
 The PostgreSQL tests use an explicitly seeded independent proof receipt and
 trusted fixture outcome to exercise the approval path. They also exercise
