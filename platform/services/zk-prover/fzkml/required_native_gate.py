@@ -40,8 +40,9 @@ def main():
             "python":platform.python_version(),
             "platform":platform.platform(),"wallSeconds":time.perf_counter()-started,
             "limits":{"wallSeconds":300,"cpuSeconds":300,"logFileBytes":16*1024*1024},
-            "command":command,"blockedCases":["approved production key/context","GeFi cross-tenant evidence access", 
-            "GeFi durable atomic acceptance and replay","authenticated confidential transport","financial utility"]}
+            "command":command,"blockedCases":["approved production key/context",
+            "private application-round proof and acceptance","protected private Packet transport","financial utility"],
+            "separateServiceGate":"packages/db/tests/genuine-verifier-live.test.ts exercises broker admission, tenant/context policy and durable numeric receipts; it does not promote the local fixture to application acceptance"}
     (args.output/"gate.json").write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps(report,indent=2))
     return 0 if code == 0 else 1

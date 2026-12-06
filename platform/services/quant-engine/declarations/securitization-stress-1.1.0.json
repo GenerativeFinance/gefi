@@ -1,0 +1,294 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-securitization-modeler",
+  "experimentId": "GF-M50-SC",
+  "issue": 162,
+  "scope": "deterministic_pool_stress_only",
+  "producer": {
+    "version": "securitization-1.1.0",
+    "modelVersionId": "securitization-1_1_0",
+    "module": "gefi_quant.securitization",
+    "entry": "gefi_quant.securitization.stress_securitization",
+    "path": "services/quant-engine/gefi_quant/securitization.py",
+    "sha256": "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e"
+  },
+  "evidence": {
+    "protocol": "evaluation/protocols/gfm50-stress-conservation-v1.json",
+    "protocolSha256": "869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230",
+    "finalAttempt": "evaluation/results/gfm50-stress-conservation/final-attempt-1.json",
+    "finalAttemptSha256": "6910c26d84f28818923c69815ce4ecffaa463b0b6f37dec4bb604ab1378915f4",
+    "status": "passed"
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "Nonnegative canonical signed-64-bit-range minor-unit strings in the declared single currency.",
+    "rates": "Parts per million. Scenario input multipliers and recovery rates are integers. The corresponding output fields are strings.",
+    "weightedAverageLife": "Exact rational years over paid and reimbursed principal on actual/365 fixed dates."
+  },
+  "horizon": {
+    "dayCount": "actual_365_fixed",
+    "range": "Payment dates are closing date plus successive fixed periodDays.",
+    "limits": "At most 480 periods, 12 tranches, 24 triggers and 50 scenario rows."
+  },
+  "rounding": "Half-even when posting accruals or rate-applied amounts. Largest remainders resolve eligible pro-rata principal shares.",
+  "missingValues": "No trigger diversion is null. WAL is null when no principal is paid or reimbursed. Principal shortfalls and write-downs remain explicit separately.",
+  "permittedUse": [
+    "Compare caller-declared default, prepayment and recovery shocks on a deterministic pool projection."
+  ],
+  "limitations": [
+    "The registered synthetic stress study passed its cash conservation and priority checks. It establishes no empirical credit, cashflow or correlation accuracy.",
+    "This declaration covers the stress entry. A standalone explicit schedule and realised investor yield use a different entry and are outside this declaration.",
+    "The producer configuration digest identifies supplied inputs. Project, registry and dataset bindings are made by the authorized runtime."
+  ],
+  "proof": "unsupported_complete_workload",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "currency",
+      "minorDigits",
+      "closingDate",
+      "waterfallVersion",
+      "dayCountConvention",
+      "fees",
+      "reserve",
+      "tranches",
+      "triggers",
+      "requestedAssurance",
+      "pool",
+      "scenarios"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "closingDate": {"type": "string", "format": "date"},
+      "waterfallVersion": {"enum": ["sequential_pay_oc_ic_turbo_v1", "pro_rata_until_trigger_v1"]},
+      "dayCountConvention": {"const": "actual_365_fixed"},
+      "fees": {
+        "type": "object",
+        "required": ["servicingFeePpmAnnual", "trusteeFeeMinorPerPeriod"],
+        "additionalProperties": false,
+        "properties": {
+          "servicingFeePpmAnnual": {"type": "integer", "minimum": 0, "maximum": 100000},
+          "trusteeFeeMinorPerPeriod": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"}
+        }
+      },
+      "reserve": {
+        "type": "object",
+        "required": ["openingMinor", "targetMinor"],
+        "additionalProperties": false,
+        "properties": {
+          "openingMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+          "targetMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"}
+        }
+      },
+      "tranches": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "priority", "openingBalanceMinor", "couponPpmAnnual"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+            "priority": {"type": "integer", "minimum": 1, "maximum": 100},
+            "openingBalanceMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+            "couponPpmAnnual": {"type": "integer", "minimum": 0, "maximum": 1000000}
+          }
+        },
+        "minItems": 1,
+        "maxItems": 12
+      },
+      "triggers": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "kind", "trancheId", "thresholdPpm"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+            "kind": {"enum": ["overcollateralization", "interest_coverage", "cumulative_net_loss"]},
+            "trancheId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+            "thresholdPpm": {"type": "integer", "minimum": 1, "maximum": 10000000}
+          }
+        },
+        "minItems": 0,
+        "maxItems": 24
+      },
+      "requestedAssurance": {"enum": ["none", "proof_required"]},
+      "pool": {
+        "type": "object",
+        "required": [
+          "kind",
+          "openingBalanceMinor",
+          "periodCount",
+          "periodDays",
+          "couponPpmAnnual",
+          "scheduledAmortisationPpm",
+          "prepaymentPpm",
+          "defaultPpm",
+          "recoveryRatePpm",
+          "recoveryLagPeriods"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {"const": "constant_rate_projection"},
+          "openingBalanceMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+          "periodCount": {"type": "integer", "minimum": 1, "maximum": 480},
+          "periodDays": {"type": "integer", "minimum": 1, "maximum": 366},
+          "couponPpmAnnual": {"type": "integer", "minimum": 0, "maximum": 1000000},
+          "scheduledAmortisationPpm": {"type": "integer", "minimum": 0, "maximum": 1000000},
+          "prepaymentPpm": {"type": "integer", "minimum": 0, "maximum": 1000000},
+          "defaultPpm": {"type": "integer", "minimum": 0, "maximum": 1000000},
+          "recoveryRatePpm": {"type": "integer", "minimum": 0, "maximum": 1000000},
+          "recoveryLagPeriods": {"type": "integer", "minimum": 1, "maximum": 120}
+        }
+      },
+      "scenarios": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "defaultMultiplierPpm", "prepaymentMultiplierPpm", "recoveryRatePpm"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+            "defaultMultiplierPpm": {"type": "integer", "minimum": 0, "maximum": 100000000},
+            "prepaymentMultiplierPpm": {"type": "integer", "minimum": 0, "maximum": 100000000},
+            "recoveryRatePpm": {"type": "integer", "minimum": 0, "maximum": 1000000}
+          }
+        },
+        "minItems": 1,
+        "maxItems": 50
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {"const": "GF-M50"},
+          "modelVersion": {"const": "securitization-1.1.0"},
+          "configurationSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const": "caller_declared_not_registry_verified"},
+          "computationStatus": {"const": "blocked"},
+          "code": {"const": "UNSUPPORTED_CAPABILITY"}
+        }
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "waterfallVersion",
+          "scenarios",
+          "stressInterpretation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "model": {"const": "GF-M50"},
+          "modelVersion": {"const": "securitization-1.1.0"},
+          "configurationSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const": "caller_declared_not_registry_verified"},
+          "computationStatus": {"const": "computed"},
+          "waterfallVersion": {"enum": ["sequential_pay_oc_ic_turbo_v1", "pro_rata_until_trigger_v1"]},
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "defaultMultiplierPpm",
+                "prepaymentMultiplierPpm",
+                "recoveryRatePpm",
+                "firstDiversion",
+                "tranches"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                "defaultMultiplierPpm": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+                "prepaymentMultiplierPpm": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+                "recoveryRatePpm": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+                "firstDiversion": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "required": ["date", "cause"],
+                      "additionalProperties": false,
+                      "properties": {
+                        "date": {"type": "string", "format": "date"},
+                        "cause": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"}
+                      }
+                    },
+                    {"type": "null"}
+                  ]
+                },
+                "tranches": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "trancheId",
+                      "writedownMinor",
+                      "interestShortfallMinor",
+                      "principalShortfallMinor",
+                      "weightedAverageLifeYears"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "trancheId": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+                      "writedownMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+                      "interestShortfallMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+                      "principalShortfallMinor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+                      "weightedAverageLifeYears": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "required": ["numerator", "denominator"],
+                            "additionalProperties": false,
+                            "properties": {
+                              "numerator": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+                              "denominator": {"type": "string", "pattern": "^[1-9][0-9]*$"}
+                            }
+                          },
+                          {"type": "null"}
+                        ]
+                      }
+                    }
+                  },
+                  "minItems": 1,
+                  "maxItems": 12
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 50
+          },
+          "stressInterpretation": {"const": "caller_declared_joint_shock_not_estimated_correlation"}
+        }
+      }
+    ]
+  }
+}

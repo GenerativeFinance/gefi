@@ -1,0 +1,559 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-underwriting-pricing-engine",
+  "experimentId": "GF-M91",
+  "issue": 203,
+  "producer": {
+    "version": "underwriting-pricing-1.0.0",
+    "modelVersionId": "underwriting-pricing-1_0_0",
+    "entry": "gefi_quant.underwriting_pricing.underwriting_pricing",
+    "path": "services/quant-engine/gefi_quant/underwriting_pricing.py"
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "declared currency minor units, no FX",
+    "exposure": "exposure unit-years, ACT/365F",
+    "technicalRate": "minor units per earned exposure unit-year",
+    "componentShares": "dimensionless exact ratios"
+  },
+  "horizon": {
+    "maxExperienceDays": 3660,
+    "maxPolicyOrQuoteDays": 1830,
+    "maxCells": 200,
+    "maxPolicies": 20000,
+    "maxClaims": 100000
+  },
+  "rounding": {"intermediate": "exact reduced rational", "posted": "half-even to signed int64 minor units"},
+  "missingValues": {
+    "quote": "null if not requested; a requested unavailable quote retains its cell and null premium",
+    "severity": "null at zero claims",
+    "rate": "tagged unavailable with no numerical rate if exposure or losses are missing"
+  },
+  "permittedUse": [
+    "Technical indications for a single declared coverage and currency, subject to project rights and independently authorized actuarial review."
+  ],
+  "limitations": [
+    "The caller's factor-policy reviewer is a source assertion. It does not establish approval of the technical rate.",
+    "No empirical utilization or rate filing inference from the retained synthetic GF-M91 result.",
+    "Complete-workload proof is unsupported."
+  ],
+  "crossFieldValidation": [
+    "The producer enforces actual calendar dates, int64 amount bounds, term lengths, rating factors and coverage consistency, unique identifiers, references, exact ratios and expense bounds."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+      "minor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+      "coverage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["coverageId", "limitMinor", "deductibleMinor"],
+        "properties": {
+          "coverageId": {"$ref": "#/$defs/id"},
+          "limitMinor": {"$ref": "#/$defs/minor"},
+          "deductibleMinor": {"$ref": "#/$defs/minor"}
+        }
+      },
+      "development": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor", "authorId", "sourceId", "rationale"],
+        "properties": {
+          "factor": {"type": "string", "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"},
+          "authorId": {"$ref": "#/$defs/id"},
+          "sourceId": {"$ref": "#/$defs/id"},
+          "rationale": {"type": "string", "minLength": 1}
+        }
+      },
+      "date": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "experienceWindow",
+      "coverage",
+      "ratingPolicy",
+      "cells",
+      "policies",
+      "claims",
+      "development",
+      "largeLoss",
+      "credibility",
+      "expenses",
+      "quote",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+      "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+      "experienceWindow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start", "endExclusive"],
+        "properties": {"start": {"$ref": "#/$defs/date"}, "endExclusive": {"$ref": "#/$defs/date"}}
+      },
+      "coverage": {"$ref": "#/$defs/coverage"},
+      "ratingPolicy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["policyId", "reviewedBy", "ratingFactors", "forbiddenFactors"],
+        "properties": {
+          "policyId": {"$ref": "#/$defs/id"},
+          "reviewedBy": {"$ref": "#/$defs/id"},
+          "ratingFactors": {
+            "type": "array",
+            "items": {"$ref": "#/$defs/id"},
+            "minItems": 1,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "forbiddenFactors": {"type": "array", "items": {"$ref": "#/$defs/id"}, "maxItems": 20, "uniqueItems": true}
+        }
+      },
+      "cells": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cellId", "factors"],
+          "properties": {
+            "cellId": {"$ref": "#/$defs/id"},
+            "factors": {
+              "type": "object",
+              "propertyNames": {"$ref": "#/$defs/id"},
+              "additionalProperties": {"$ref": "#/$defs/id"},
+              "minProperties": 1,
+              "maxProperties": 20
+            }
+          }
+        },
+        "minItems": 1,
+        "maxItems": 200
+      },
+      "policies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "policyId",
+            "cellId",
+            "exposureUnits",
+            "start",
+            "endExclusive",
+            "coverageId",
+            "limitMinor",
+            "deductibleMinor"
+          ],
+          "properties": {
+            "policyId": {"$ref": "#/$defs/id"},
+            "cellId": {"$ref": "#/$defs/id"},
+            "exposureUnits": {"type": "integer", "minimum": 1, "maximum": 1000000},
+            "start": {"$ref": "#/$defs/date"},
+            "endExclusive": {"$ref": "#/$defs/date"},
+            "coverageId": {"$ref": "#/$defs/id"},
+            "limitMinor": {"$ref": "#/$defs/minor"},
+            "deductibleMinor": {"$ref": "#/$defs/minor"}
+          }
+        },
+        "minItems": 1,
+        "maxItems": 20000
+      },
+      "claims": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["claimId", "policyId", "lossDate", "reportedIncurredMinor"],
+          "properties": {
+            "claimId": {"$ref": "#/$defs/id"},
+            "policyId": {"$ref": "#/$defs/id"},
+            "lossDate": {"$ref": "#/$defs/date"},
+            "reportedIncurredMinor": {"$ref": "#/$defs/minor"}
+          }
+        },
+        "maxItems": 100000
+      },
+      "development": {"$ref": "#/$defs/development"},
+      "largeLoss": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["thresholdMinor"],
+        "properties": {"thresholdMinor": {"$ref": "#/$defs/minor"}}
+      },
+      "credibility": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["k"],
+        "properties": {"k": {"type": "string", "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"}}
+      },
+      "expenses": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["fixedPerExposureYearMinor", "variableRatio", "riskMarginRatio"],
+        "properties": {
+          "fixedPerExposureYearMinor": {"$ref": "#/$defs/minor"},
+          "variableRatio": {"type": "string", "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"},
+          "riskMarginRatio": {"type": "string", "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"}
+        }
+      },
+      "quote": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cellId", "exposureUnits", "start", "endExclusive"],
+            "properties": {
+              "cellId": {"$ref": "#/$defs/id"},
+              "exposureUnits": {"type": "integer", "minimum": 1, "maximum": 1000000},
+              "start": {"$ref": "#/$defs/date"},
+              "endExclusive": {"$ref": "#/$defs/date"}
+            }
+          },
+          {"type": "null"}
+        ]
+      },
+      "requestedAssurance": {"enum": ["none", "proof_required"]}
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+      "minor": {"type": "string", "pattern": "^(0|[1-9][0-9]{0,18})$"},
+      "coverage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["coverageId", "limitMinor", "deductibleMinor"],
+        "properties": {
+          "coverageId": {"$ref": "#/$defs/id"},
+          "limitMinor": {"$ref": "#/$defs/minor"},
+          "deductibleMinor": {"$ref": "#/$defs/minor"}
+        }
+      },
+      "development": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["factor", "authorId", "sourceId", "rationale"],
+        "properties": {
+          "factor": {"type": "string", "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"},
+          "authorId": {"$ref": "#/$defs/id"},
+          "sourceId": {"$ref": "#/$defs/id"},
+          "rationale": {"type": "string", "minLength": 1}
+        }
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["numerator", "denominator"],
+        "properties": {
+          "numerator": {"type": "string", "pattern": "^(0|-?[1-9][0-9]*)$"},
+          "denominator": {"type": "string", "pattern": "^[1-9][0-9]*$"}
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "computationStatus",
+          "exposureBasis",
+          "coverage",
+          "ratingPolicy",
+          "development",
+          "largeLossThresholdMinor",
+          "portfolio",
+          "credibilityPolicy",
+          "credibilityK",
+          "cells",
+          "claims",
+          "excludedClaims",
+          "quote",
+          "uncertainty",
+          "unsupportedRisks",
+          "rateStatus",
+          "statisticalEvaluation"
+        ],
+        "properties": {
+          "model": {"const": "GF-M91"},
+          "modelVersion": {"const": "underwriting-pricing-1.0.0"},
+          "configurationSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const": "caller_declared_not_registry_verified"},
+          "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+          "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+          "computationStatus": {"enum": ["technical_indication", "unavailable"]},
+          "exposureBasis": {"const": "exposure_units_times_overlap_days_over_365_act365f_end_exclusive"},
+          "coverage": {"$ref": "#/$defs/coverage"},
+          "ratingPolicy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["policyId", "reviewedBy", "ratingFactors", "forbiddenFactorsChecked"],
+            "properties": {
+              "policyId": {"$ref": "#/$defs/id"},
+              "reviewedBy": {"$ref": "#/$defs/id"},
+              "ratingFactors": {
+                "type": "array",
+                "items": {"$ref": "#/$defs/id"},
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true
+              },
+              "forbiddenFactorsChecked": {"type": "array", "items": {"$ref": "#/$defs/id"}, "maxItems": 20, "uniqueItems": true}
+            }
+          },
+          "development": {"$ref": "#/$defs/development"},
+          "largeLossThresholdMinor": {"$ref": "#/$defs/minor"},
+          "portfolio": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "earnedExposureYears",
+              "claimCount",
+              "cappedUltimateMinor",
+              "excessUltimateMinor",
+              "cappedPurePremiumMinor",
+              "largeLossLoadRatio"
+            ],
+            "properties": {
+              "earnedExposureYears": {"$ref": "#/$defs/ratio"},
+              "claimCount": {"type": "integer", "minimum": 0},
+              "cappedUltimateMinor": {"$ref": "#/$defs/ratio"},
+              "excessUltimateMinor": {"$ref": "#/$defs/ratio"},
+              "cappedPurePremiumMinor": {"$ref": "#/$defs/ratio"},
+              "largeLossLoadRatio": {"anyOf": [{"$ref": "#/$defs/ratio"}, {"type": "null"}]}
+            }
+          },
+          "credibilityPolicy": {"const": "buhlmann_style_n_over_n_plus_k_complement_portfolio_pure_premium"},
+          "credibilityK": {"$ref": "#/$defs/ratio"},
+          "cells": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "cellId",
+                    "factors",
+                    "earnedExposureYears",
+                    "claimCount",
+                    "cappedUltimateMinor",
+                    "excessUltimateMinor",
+                    "status"
+                  ],
+                  "properties": {
+                    "cellId": {"$ref": "#/$defs/id"},
+                    "factors": {
+                      "type": "object",
+                      "propertyNames": {"$ref": "#/$defs/id"},
+                      "additionalProperties": {"$ref": "#/$defs/id"},
+                      "minProperties": 1,
+                      "maxProperties": 20
+                    },
+                    "earnedExposureYears": {"$ref": "#/$defs/ratio"},
+                    "claimCount": {"type": "integer", "minimum": 0},
+                    "cappedUltimateMinor": {"$ref": "#/$defs/ratio"},
+                    "excessUltimateMinor": {"$ref": "#/$defs/ratio"},
+                    "status": {"enum": ["unavailable_no_earned_exposure", "unavailable_no_portfolio_losses"]}
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "cellId",
+                    "factors",
+                    "earnedExposureYears",
+                    "claimCount",
+                    "cappedUltimateMinor",
+                    "excessUltimateMinor",
+                    "status",
+                    "frequencyPerExposureYear",
+                    "frequencyPoissonVariance",
+                    "severityCappedMinor",
+                    "cellCappedPurePremiumMinor",
+                    "credibility",
+                    "technicalRatePerExposureYearMinor",
+                    "technicalRatePerExposureYearPostedMinor",
+                    "components",
+                    "componentShares"
+                  ],
+                  "properties": {
+                    "cellId": {"$ref": "#/$defs/id"},
+                    "factors": {
+                      "type": "object",
+                      "propertyNames": {"$ref": "#/$defs/id"},
+                      "additionalProperties": {"$ref": "#/$defs/id"},
+                      "minProperties": 1,
+                      "maxProperties": 20
+                    },
+                    "earnedExposureYears": {"$ref": "#/$defs/ratio"},
+                    "claimCount": {"type": "integer", "minimum": 0},
+                    "cappedUltimateMinor": {"$ref": "#/$defs/ratio"},
+                    "excessUltimateMinor": {"$ref": "#/$defs/ratio"},
+                    "status": {"const": "technical_indication"},
+                    "frequencyPerExposureYear": {"$ref": "#/$defs/ratio"},
+                    "frequencyPoissonVariance": {"$ref": "#/$defs/ratio"},
+                    "severityCappedMinor": {"anyOf": [{"$ref": "#/$defs/ratio"}, {"type": "null"}]},
+                    "cellCappedPurePremiumMinor": {"$ref": "#/$defs/ratio"},
+                    "credibility": {"$ref": "#/$defs/ratio"},
+                    "technicalRatePerExposureYearMinor": {"$ref": "#/$defs/ratio"},
+                    "technicalRatePerExposureYearPostedMinor": {"$ref": "#/$defs/minor"},
+                    "components": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "cappedCredibilityRiskPremium",
+                        "largeLossLoad",
+                        "fixedExpense",
+                        "variableExpense",
+                        "riskMargin"
+                      ],
+                      "properties": {
+                        "cappedCredibilityRiskPremium": {"$ref": "#/$defs/ratio"},
+                        "largeLossLoad": {"$ref": "#/$defs/ratio"},
+                        "fixedExpense": {"$ref": "#/$defs/ratio"},
+                        "variableExpense": {"$ref": "#/$defs/ratio"},
+                        "riskMargin": {"$ref": "#/$defs/ratio"}
+                      }
+                    },
+                    "componentShares": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "cappedCredibilityRiskPremium",
+                            "largeLossLoad",
+                            "fixedExpense",
+                            "variableExpense",
+                            "riskMargin"
+                          ],
+                          "properties": {
+                            "cappedCredibilityRiskPremium": {"$ref": "#/$defs/ratio"},
+                            "largeLossLoad": {"$ref": "#/$defs/ratio"},
+                            "fixedExpense": {"$ref": "#/$defs/ratio"},
+                            "variableExpense": {"$ref": "#/$defs/ratio"},
+                            "riskMargin": {"$ref": "#/$defs/ratio"}
+                          }
+                        },
+                        {"type": "null"}
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 200
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["claimId", "cellId", "ultimateMinor", "cappedMinor", "excessMinor"],
+              "properties": {
+                "claimId": {"$ref": "#/$defs/id"},
+                "cellId": {"$ref": "#/$defs/id"},
+                "ultimateMinor": {"$ref": "#/$defs/ratio"},
+                "cappedMinor": {"$ref": "#/$defs/ratio"},
+                "excessMinor": {"$ref": "#/$defs/ratio"}
+              }
+            },
+            "maxItems": 100000
+          },
+          "excludedClaims": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["claimId", "reason"],
+              "properties": {"claimId": {"$ref": "#/$defs/id"}, "reason": {"const": "outside_experience_window"}}
+            },
+            "maxItems": 100000
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "cellId",
+                  "status",
+                  "exposureYears",
+                  "rawPremiumMinor",
+                  "premiumMinor",
+                  "roundingAdjustmentMinor",
+                  "display"
+                ],
+                "properties": {
+                  "cellId": {"$ref": "#/$defs/id"},
+                  "status": {"const": "technical_indication_not_approved_rate"},
+                  "exposureYears": {"$ref": "#/$defs/ratio"},
+                  "rawPremiumMinor": {"$ref": "#/$defs/ratio"},
+                  "premiumMinor": {"$ref": "#/$defs/minor"},
+                  "roundingAdjustmentMinor": {"$ref": "#/$defs/ratio"},
+                  "display": {"type": "string"}
+                }
+              },
+              {"type": "null"},
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["cellId", "status", "premiumMinor"],
+                "properties": {
+                  "cellId": {"$ref": "#/$defs/id"},
+                  "status": {"const": "unavailable_cell_rate"},
+                  "premiumMinor": {"type": "null"}
+                }
+              }
+            ]
+          },
+          "uncertainty": {"const": "poisson_claim_count_variance_only_no_severity_parameter_or_process_uncertainty"},
+          "unsupportedRisks": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+          "rateStatus": {"const": "technical_indication_not_approved_or_filed_rate"},
+          "statisticalEvaluation": {"const": "not_run_permitted_policy_and_claims_data_required"}
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {"const": "GF-M91"},
+          "modelVersion": {"const": "underwriting-pricing-1.0.0"},
+          "configurationSha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "sourceIdentityStatus": {"const": "caller_declared_not_registry_verified"},
+          "computationStatus": {"const": "blocked"},
+          "code": {"const": "UNSUPPORTED_CAPABILITY"}
+        }
+      }
+    ]
+  }
+}

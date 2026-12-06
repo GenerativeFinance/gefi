@@ -1,0 +1,201 @@
+{
+  "runId": "84358093c0b9f698793ec06b97731913ace623d532d7b391e28c21ace7488a9f",
+  "manifest": {
+    "manifestId": "354f2b4cd5703c7399e17783228ada7ba80d740ef695263fb2ef9c9a7b7fe9c4",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "e4110000-0000-4000-8000-000000000001",
+        "projectId": "valuation-fixture"
+      },
+      "modelDefinitionId": "model-liquidation-valuation",
+      "modelVersionId": "liquidation-1_0_0",
+      "sourceRevision": "fed44fd537d693ddaac007bafb2c602cd1d75c1c",
+      "sourceDigest": "241c8dd20c052212bf561e86d39f5d8c037a416b70708bc4b17b4d561f4e266a",
+      "environmentDigest": "cf0a261c318b2133cfa7fedab6f676fb888e56ffdad34babb63771b6f01128c7",
+      "engine": {
+        "id": "gefi_quant-liquidation",
+        "sha256": "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
+        "mediaType": "text/x-python",
+        "bytes": 5844
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "liquidation-1_0_0",
+      "parameters": {
+        "input": {
+          "assets": [
+            {
+              "id": "inventory",
+              "bookMinor": "100000",
+              "recoveryPpm": 600000,
+              "saleCostsMinor": "5000",
+              "realisationDate": "2026-03-31"
+            },
+            {
+              "id": "receivables",
+              "bookMinor": "40000",
+              "recoveryPpm": 750000,
+              "saleCostsMinor": "0",
+              "realisationDate": "2026-02-15"
+            }
+          ],
+          "claims": [
+            {
+              "id": "secured-lender",
+              "priority": 0,
+              "contested": false,
+              "allowedClaimMinor": "30000"
+            },
+            {
+              "id": "employee-wages",
+              "priority": 1,
+              "contested": false,
+              "allowedClaimMinor": "12000"
+            },
+            {
+              "id": "tax-authority",
+              "priority": 1,
+              "contested": true,
+              "allowedClaimMinor": "8000"
+            },
+            {
+              "id": "trade-creditors",
+              "priority": 2,
+              "contested": false,
+              "allowedClaimMinor": "90000"
+            },
+            {
+              "id": "landlord",
+              "priority": 2,
+              "contested": false,
+              "allowedClaimMinor": "45000"
+            }
+          ],
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2026-01-01",
+          "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+          "distributionDate": "2026-06-30",
+          "estateCostsMinor": "15000",
+          "openingCashMinor": "50000"
+        },
+        "modelId": "e4110000-0000-4000-8000-000000000004",
+        "execution": "catalogue_valuation_v1",
+        "activationId": "c9fbc760-bb5e-41b1-a9e8-1788b5f0e98c",
+        "modelVersion": 1,
+        "configuration": {
+          "id": "liquidation-1_0_0-declaration",
+          "bytes": 10638,
+          "sha256": "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
+          "mediaType": "application/json"
+        },
+        "requestDigest": "e5777c1ea4a8def7106e80abb38c2fb4fc1e9f977de311f77a537f578fc52f03",
+        "modelSnapshotDigest": "0611a6531e763f3dd4dd68d7b565c066191553a1e4ddd7e2460fe2e54044d77a",
+        "admissionEnvironment": {
+          "id": "valuation-admission-environment",
+          "bytes": 0,
+          "sha256": "6cb9b721404ab007a843b5edd480a397aaa1ff2bfdd248129a12ae70e9615d2f",
+          "mediaType": "application/json"
+        }
+      },
+      "policies": [
+        "17b9130a010e3fb8e0e6808f740d4c56e413ee4927557e58ca4b519686b835ee"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "37bab671-d3fc-4534-a14d-e25fe6500a81",
+    "runId": "84358093c0b9f698793ec06b97731913ace623d532d7b391e28c21ace7488a9f",
+    "manifestId": "354f2b4cd5703c7399e17783228ada7ba80d740ef695263fb2ef9c9a7b7fe9c4",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-05T22:48:55.055Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "f76fe0a0-d820-423b-9f82-ae2ed56fe2f1",
+    "experimentId": "84358093c0b9f698793ec06b97731913ace623d532d7b391e28c21ace7488a9f",
+    "experimentVersion": "valuation-v1",
+    "scope": {
+      "tenantId": "e4110000-0000-4000-8000-000000000001",
+      "projectId": "valuation-fixture"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "84358093c0b9f698793ec06b97731913ace623d532d7b391e28c21ace7488a9f",
+      "status": "passed",
+      "sourceRevision": "fed44fd537d693ddaac007bafb2c602cd1d75c1c",
+      "reason": "valuation_output_recorded"
+    },
+    "attemptId": "37bab671-d3fc-4534-a14d-e25fe6500a81",
+    "parentAttemptId": null,
+    "manifestId": "354f2b4cd5703c7399e17783228ada7ba80d740ef695263fb2ef9c9a7b7fe9c4",
+    "environmentDigest": "cf0a261c318b2133cfa7fedab6f676fb888e56ffdad34babb63771b6f01128c7",
+    "dataVersions": [],
+    "configurationDigest": "de0a306564a1a7c94077fc6061a03bb9ece2ddd67b3682c1f9506143f2ea3c29",
+    "criteriaDigest": "c317c56c637ec217c3a001ae63442a17a46d7a43e53a812bf19bd371b9b2c978",
+    "metrics": [
+      {
+        "id": "artifact_valid",
+        "value": 1,
+        "unit": "boolean",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "valuation_result",
+        "receiptId": "818c1fa1-5306-4978-8d2d-bd8f013ab11b"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-05T22:48:55.055Z",
+    "completedAt": "2026-12-05T22:48:55.453Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
+      "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."
+    ]
+  },
+  "receipt": {
+    "id": "818c1fa1-5306-4978-8d2d-bd8f013ab11b",
+    "scope": {
+      "tenantId": "e4110000-0000-4000-8000-000000000001",
+      "projectId": "valuation-fixture"
+    },
+    "runId": "84358093c0b9f698793ec06b97731913ace623d532d7b391e28c21ace7488a9f",
+    "attemptId": "37bab671-d3fc-4534-a14d-e25fe6500a81",
+    "manifestId": "354f2b4cd5703c7399e17783228ada7ba80d740ef695263fb2ef9c9a7b7fe9c4",
+    "modelVersionId": "liquidation-1_0_0",
+    "artifact": {
+      "id": "6b02b726-ace5-4e90-ae1c-82aab70c9978",
+      "sha256": "7f2c5e8e3f5543869df676cae3df5198d554f993b4abe19bd17128a063433929",
+      "mediaType": "application/json",
+      "bytes": 1990
+    },
+    "createdAt": "2026-12-05T22:48:55.452Z"
+  },
+  "artifact": {
+    "id": "6b02b726-ace5-4e90-ae1c-82aab70c9978",
+    "sha256": "7f2c5e8e3f5543869df676cae3df5198d554f993b4abe19bd17128a063433929",
+    "mediaType": "application/json",
+    "bytes": 1990,
+    "uri": "/v1/projects/valuation-fixture/receipts/818c1fa1-5306-4978-8d2d-bd8f013ab11b/artifact"
+  }
+}

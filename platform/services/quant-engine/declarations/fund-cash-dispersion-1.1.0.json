@@ -1,0 +1,942 @@
+{
+  "modelDefinitionId": "model-fund-cash-flow-modeler",
+  "modelVersionId": "fund-cash-dispersion-1_1_0",
+  "modelVersion": "fund-cash-dispersion-1.1.0",
+  "experimentId": "GF-M39",
+  "experimentStatus": "not_run",
+  "producer": "gefi_quant.fund_cash_dispersion_text_seed.fund_cash_dispersion_text_seed",
+  "implementation": [
+    {
+      "path": "gefi_quant/fund_cash_dispersion_text_seed.py",
+      "sha256": "398ec178f2d0f527f4099fc58acf372735081ded92fb28eca283d00145409e1a"
+    },
+    {
+      "path": "gefi_quant/fund_cash_dispersion.py",
+      "sha256": "0b1c5b1ae44044f6a0417515e1c6baafa34ca555bb48ab34f841a2cf991b5c45"
+    },
+    {
+      "path": "gefi_quant/fund_cash_scenarios.py",
+      "sha256": "44241e88dee691541094288b557fe1308e09501eeed1163de6245a8eacdcc36e"
+    },
+    {
+      "path": "gefi_quant/fund_cash.py",
+      "sha256": "dd58d15e266c19f26274e6a43425ad33ecd885799683a32f5cf0f5e7829c53a8"
+    }
+  ],
+  "referenceStudy": {
+    "id": "fund-cash-dispersion-2026-12-04",
+    "inputs": {
+      "path": "tests/reference_studies/fund-cash-dispersion-2026-12-04-inputs.json",
+      "sha256": "72704c1b0c45f7adb6b115941041ee2973abc81298e4b8fc2d944d299050194a"
+    },
+    "observations": {
+      "path": "tests/reference_studies/fund-cash-dispersion-2026-12-04-observed.json",
+      "sha256": "0ca6f56c5935390b681a0a6c466623dddb10de1e030be4ca51ca07065ae6896f"
+    },
+    "producerVersion": "fund-cash-dispersion-1.0.0"
+  },
+  "semantics": {
+    "units": "A single caller-supplied currency. Money is exact integer minor-unit strings; ratios retain numerator and denominator.",
+    "horizon": "Contiguous caller-supplied periods of 1 to 366 days, up to 120 periods; 1 to 1000 sampled timing scenarios.",
+    "rounding": "Underlying plan uses posted minor-unit amounts, half-even rounding and largest-remainder allocations. Dispersion means are exact and quantiles use observed nearest ranks.",
+    "missingValues": "When no scenario is feasible, dispersion and first-gap outcomes are null. Call-date outcomes still retain infeasible and beyond-term samples. Proof-required returns a blocked result.",
+    "validation": "The producer additionally checks signed 64-bit monetary range, calendar dates, contiguous periods, unique IDs and delays, exact probability mass, positive quantiles, and economic reconciliation.",
+    "transport": "Use a canonical decimal string for timing.seed and generator.seed, from 0 through 9223372036854775807. The producer checks the upper bound before using the exact integer. Keep seed text separate from monetary amounts.",
+    "permittedUse": "Synthetic, caller-assumption timing and liquidity research.",
+    "limitations": "Frequencies and quantiles describe sampled scenarios. Calls are forecast period starts, and no notice is issued. Predictive performance, LPA compliance, authorized runtime integration and complete-workload proof are outside the declaration evidence. The historical evidence remains attributed to the earlier numeric-seed declaration."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "requestedAssurance",
+      "base",
+      "timing"
+    ],
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "base": {
+        "type": "object",
+        "required": [
+          "currency",
+          "minorDigits",
+          "startDate",
+          "investmentPeriodEndExclusive",
+          "recyclingEndExclusive",
+          "recyclingLimitMinor",
+          "allocationPolicy",
+          "openingPolicy",
+          "lps",
+          "periods"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "startDate": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "investmentPeriodEndExclusive": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "recyclingEndExclusive": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "recyclingLimitMinor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+          },
+          "allocationPolicy": {
+            "const": "remaining_uncalled_commitment_and_original_commitment_distributions"
+          },
+          "openingPolicy": {
+            "const": "new_fund_zero_prior_activity"
+          },
+          "lps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "commitmentMinor",
+                "callFulfillmentPpm"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "commitmentMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "callFulfillmentPpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "startDate",
+                "endExclusive",
+                "ordinaryCallMinor",
+                "recallCallMinor",
+                "investmentsMinor",
+                "recycledInvestmentMinor",
+                "feesMinor",
+                "expensesMinor",
+                "portfolioDistributionsMinor",
+                "lpDistributionsMinor",
+                "recallableLpDistributionsMinor",
+                "retainedForRecyclingMinor"
+              ],
+              "properties": {
+                "startDate": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "endExclusive": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "ordinaryCallMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "recallCallMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "investmentsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "recycledInvestmentMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "feesMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "expensesMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "portfolioDistributionsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "lpDistributionsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "recallableLpDistributionsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "retainedForRecyclingMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 120
+          }
+        },
+        "additionalProperties": false
+      },
+      "timing": {
+        "type": "object",
+        "required": [
+          "seed",
+          "scenarioCount",
+          "investmentDelays",
+          "distributionDelays",
+          "quantiles"
+        ],
+        "properties": {
+          "seed": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})(?![\\s\\S])"
+          },
+          "scenarioCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "investmentDelays": {
+            "$ref": "#/$defs/delays"
+          },
+          "distributionDelays": {
+            "$ref": "#/$defs/delays"
+          },
+          "quantiles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:0|1)(?:\\.[0-9]{1,12})?$"
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false,
+    "$defs": {
+      "delays": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "delayPeriods",
+            "weight"
+          ],
+          "properties": {
+            "delayPeriods": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 120
+            },
+            "weight": {
+              "type": "string",
+              "pattern": "^(?:0|1)(?:\\.[0-9]{1,12})?$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 20
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "currency",
+          "minorDigits",
+          "callNotices",
+          "scenarioModelVersion",
+          "generator",
+          "quantileRule",
+          "callDateRule",
+          "scenarioCount",
+          "feasibleScenarioCount",
+          "infeasibleScenarioCount",
+          "consistencyCheck",
+          "scenarios",
+          "callDateDistributions",
+          "firstFundingGapDateDistribution",
+          "periodDispersion"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M39"
+          },
+          "modelVersion": {
+            "const": "fund-cash-dispersion-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed_provisional",
+              "failed_consistency_with_scenarios",
+              "unavailable_no_feasible_scenarios"
+            ]
+          },
+          "units": {
+            "type": "object",
+            "required": [
+              "money",
+              "date",
+              "frequency",
+              "mean",
+              "quantile"
+            ],
+            "properties": {
+              "money": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "frequency": {
+                "type": "string"
+              },
+              "mean": {
+                "type": "string"
+              },
+              "quantile": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "callNotices": {
+            "const": "not_issued_forecast_only"
+          },
+          "scenarioModelVersion": {
+            "const": "fund-cash-scenarios-1.0.0"
+          },
+          "generator": {
+            "type": "object",
+            "required": [
+              "algorithm",
+              "multiplier",
+              "increment",
+              "modulus",
+              "seed",
+              "drawRule",
+              "drawOrder"
+            ],
+            "properties": {
+              "algorithm": {
+                "const": "lcg64"
+              },
+              "multiplier": {
+                "const": "6364136223846793005"
+              },
+              "increment": {
+                "const": "1442695040888963407"
+              },
+              "modulus": {
+                "const": "2^64"
+              },
+              "seed": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})(?![\\s\\S])"
+              },
+              "drawRule": {
+                "type": "string"
+              },
+              "drawOrder": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "quantileRule": {
+            "type": "string"
+          },
+          "callDateRule": {
+            "type": "string"
+          },
+          "scenarioCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "feasibleScenarioCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "infeasibleScenarioCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "consistencyCheck": {
+            "type": "object",
+            "required": [
+              "status",
+              "method",
+              "mismatchedScenarioIndices"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              },
+              "method": {
+                "type": "string"
+              },
+              "mismatchedScenarioIndices": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "scenarioIndex",
+                "status",
+                "errorCode",
+                "callDates",
+                "firstFundingGapDate"
+              ],
+              "properties": {
+                "scenarioIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 999
+                },
+                "status": {
+                  "enum": [
+                    "computed",
+                    "infeasible_shifted_plan"
+                  ]
+                },
+                "errorCode": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "callDates": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/callDate"
+                  }
+                },
+                "firstFundingGapDate": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 1000
+          },
+          "callDateDistributions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "itemIndex",
+                "plannedPeriodIndex",
+                "plannedCallDate",
+                "scenarioCount",
+                "outcomes",
+                "quantiles"
+              ],
+              "properties": {
+                "itemIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 239
+                },
+                "plannedPeriodIndex": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 119
+                },
+                "plannedCallDate": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "scenarioCount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "outcomes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "callDate",
+                      "count",
+                      "feasibleCount",
+                      "frequency"
+                    ],
+                    "properties": {
+                      "callDate": {
+                        "$ref": "#/$defs/callDate"
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "feasibleCount": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                      },
+                      "frequency": {
+                        "$ref": "#/$defs/ratio"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 121
+                },
+                "quantiles": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "p",
+                      "rank",
+                      "callDate"
+                    ],
+                    "properties": {
+                      "p": {
+                        "type": "string",
+                        "pattern": "^(?:0|1)(?:\\.[0-9]{1,12})?$"
+                      },
+                      "rank": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 1000
+                      },
+                      "callDate": {
+                        "$ref": "#/$defs/callDate"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 20
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 120
+          },
+          "firstFundingGapDateDistribution": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "basis",
+                  "scenarioCount",
+                  "outcomes"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "computed"
+                  },
+                  "basis": {
+                    "const": "feasible_scenarios_only"
+                  },
+                  "scenarioCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "outcomes": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "firstFundingGapDate",
+                        "count",
+                        "frequency"
+                      ],
+                      "properties": {
+                        "firstFundingGapDate": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                            },
+                            {
+                              "const": "no_funding_gap"
+                            }
+                          ]
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 1000
+                        },
+                        "frequency": {
+                          "$ref": "#/$defs/ratio"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 121
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "basis",
+                  "scenarioCount",
+                  "outcomes"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "unavailable_no_feasible_scenarios"
+                  },
+                  "basis": {
+                    "const": "feasible_scenarios_only"
+                  },
+                  "scenarioCount": {
+                    "const": 0
+                  },
+                  "outcomes": {
+                    "type": "null"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "periodDispersion": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "basis",
+                  "scenarioCount",
+                  "periods"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "computed"
+                  },
+                  "basis": {
+                    "const": "feasible_scenarios_only"
+                  },
+                  "scenarioCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "periods": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "periodIndex",
+                        "startDate",
+                        "calledMinor",
+                        "paidMinor",
+                        "closingCashMinor",
+                        "fundingGapMinor"
+                      ],
+                      "properties": {
+                        "periodIndex": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 119
+                        },
+                        "startDate": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        "calledMinor": {
+                          "$ref": "#/$defs/spread"
+                        },
+                        "paidMinor": {
+                          "$ref": "#/$defs/spread"
+                        },
+                        "closingCashMinor": {
+                          "$ref": "#/$defs/spread"
+                        },
+                        "fundingGapMinor": {
+                          "$ref": "#/$defs/spread"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 120
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "basis",
+                  "scenarioCount",
+                  "periods"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "unavailable_no_feasible_scenarios"
+                  },
+                  "basis": {
+                    "const": "feasible_scenarios_only"
+                  },
+                  "scenarioCount": {
+                    "const": 0
+                  },
+                  "periods": {
+                    "type": "null"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M39"
+          },
+          "modelVersion": {
+            "const": "fund-cash-dispersion-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "additionalProperties": false
+      }
+    ],
+    "$defs": {
+      "callDate": {
+        "oneOf": [
+          {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          {
+            "const": "beyond_term"
+          }
+        ]
+      },
+      "ratio": {
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "spread": {
+        "type": "object",
+        "required": [
+          "min",
+          "max",
+          "range",
+          "mean",
+          "nonzeroCount",
+          "quantiles"
+        ],
+        "properties": {
+          "min": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+          },
+          "max": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+          },
+          "range": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "mean": {
+            "$ref": "#/$defs/ratio"
+          },
+          "nonzeroCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "quantiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "p",
+                "rank",
+                "value"
+              ],
+              "properties": {
+                "p": {
+                  "type": "string",
+                  "pattern": "^(?:0|1)(?:\\.[0-9]{1,12})?$"
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1000
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "previousDeclaration": {
+    "path": "declarations/fund-cash-dispersion-1.0.0.json",
+    "sha256": "5a095176a76a3ff6a03c82b71c032d1a9181422150b716c43773347357878ddd"
+  }
+}

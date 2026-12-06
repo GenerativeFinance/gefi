@@ -1,0 +1,333 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-startup-runway-tracker",
+  "experimentId": "GF-M38",
+  "issue": 113,
+  "capability": "deterministic",
+  "producer": {
+    "version": "runway-1.0.0",
+    "modelVersionId": "runway-1_0_0",
+    "module": "gefi_quant.runway",
+    "entry": "gefi_quant.runway.plan_runway",
+    "path": "services/quant-engine/gefi_quant/runway.py",
+    "sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      }
+    ]
+  },
+  "evidence": {
+    "protocol": "evaluation/gfm_protocols/GF-M38.json",
+    "protocolSha256": "cb5bed4661843a3e166e74e7eaff12f29a9a488bcd932a0b73752f1da72882f1",
+    "referenceStudy": "runway-2026-12-04",
+    "referenceStudyInputSha256": "198349abcfb173276c6f00b85cf9b1dd420bede4f645f80b9e1cd4b1555ef1b4",
+    "referenceStudyObservedSha256": "212c28d01fde8a447ea897455042f9579c542ed255aa1918a6563f556c6aa1be",
+    "admissionFixture": "ci/fixtures/gfm-admission-GF-M38.json",
+    "admissionFixtureSha256": "3b8a0cc17fde58bfcbad9cdadc20cc495e7f614a1f67b7470bac12d6f8c7b810",
+    "artifactRole": "gfm-experiment-report"
+  },
+  "units": {
+    "money": "Canonical signed-64-bit minor-unit strings in one declared currency. No currency conversion.",
+    "growthPpm": "Parts per million of recurring receipts per calendar month.",
+    "freshness": "Whole calendar days from source observation to the valuation start."
+  },
+  "horizon": "One to 120 full calendar months from the first of a month, with an exclusive end. Up to 50 hires and 100 funding entries. The cash ledger accepts at most 10,000 total events after expansion.",
+  "rounding": "Half-even per hire and calendar month before posting on month-end; the exact cash component rounds each recurring growth step half-even.",
+  "missingValues": "An omitted field is an error. Null hire end uses the horizon end. Unbounded static runway and unreached crossings use null output components. Alert delivery is not measured.",
+  "policy": "Staleness uses ageDays > maxAgeDays. Block rejects stale observations; allow_with_warning retains the stale observation warning. Static runway uses base recurring inputs only. Projected threshold uses strictly less than the supplied threshold; zero cash uses at most zero.",
+  "permittedUse": [
+    "Bounded deterministic runway scenarios with supplied hiring, funding and dated cash assumptions."
+  ],
+  "limitations": [
+    "Supplied timestamps and amounts do not establish bank, payroll or external source truth.",
+    "No alert delivery measurement or complete-workload proof. An execution adapter must refuse proof-required runs before invoking this producer."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "cash",
+      "hires",
+      "funding",
+      "fundingScenarioId",
+      "sourceObservedOn",
+      "maxAgeDays",
+      "stalePolicy"
+    ],
+    "properties": {
+      "cash": {
+        "type": "object",
+        "required": [
+          "currency",
+          "minorDigits",
+          "startDate",
+          "horizonMonths",
+          "openingCashMinor",
+          "thresholdMinor",
+          "monthlyReceiptsMinor",
+          "monthlyPaymentsMinor",
+          "growthPpm",
+          "collectionDelayDays",
+          "events"
+        ],
+        "properties": {
+          "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+          "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+          "startDate": {"type": "string", "format": "date"},
+          "horizonMonths": {"type": "integer", "minimum": 1, "maximum": 120},
+          "openingCashMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "thresholdMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "monthlyReceiptsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "monthlyPaymentsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+          "growthPpm": {"type": "integer", "minimum": -1000000, "maximum": 1000000},
+          "collectionDelayDays": {"type": "integer", "minimum": 0, "maximum": 3660},
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["id", "currency", "date", "amountMinor"],
+              "properties": {
+                "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$"},
+                "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+                "date": {"type": "string", "format": "date"},
+                "amountMinor": {"type": "string", "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"}
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 10000
+          }
+        },
+        "additionalProperties": false
+      },
+      "hires": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "startDate", "endExclusive", "monthlyCostMinor"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+            "startDate": {"type": "string", "format": "date"},
+            "endExclusive": {"anyOf": [{"type": "string", "format": "date"}, {"type": "null"}]},
+            "monthlyCostMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"}
+          },
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 50
+      },
+      "funding": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": ["id", "date", "amountMinor"],
+          "properties": {
+            "id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+            "date": {"type": "string", "format": "date"},
+            "amountMinor": {"type": "string", "pattern": "^[1-9][0-9]{0,18}$"}
+          },
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 100
+      },
+      "fundingScenarioId": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+      "sourceObservedOn": {"type": "string", "format": "date"},
+      "maxAgeDays": {"type": "integer", "minimum": 0, "maximum": 3660},
+      "stalePolicy": {"enum": ["block", "allow_with_warning"]}
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "crossing": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": ["status", "date", "pointIndex"],
+            "properties": {
+              "status": {"const": "observed"},
+              "date": {"type": "string", "format": "date"},
+              "pointIndex": {"type": "integer", "minimum": 0}
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": ["status", "date", "pointIndex"],
+            "properties": {
+              "status": {"const": "not_reached"},
+              "date": {"const": null},
+              "pointIndex": {"const": null}
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "fundingScenarioId",
+          "staticRunwayBasis",
+          "dataFreshness",
+          "hiringCostByPeriodMinor",
+          "projection",
+          "warnings",
+          "alertDeliveryStatus"
+        ],
+        "properties": {
+          "model": {"const": "GF-M38"},
+          "modelVersion": {"const": "runway-1.0.0"},
+          "experimentStatus": {"const": "not_run"},
+          "assurance": {"const": "unsupported_complete_workload"},
+          "fundingScenarioId": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+          "staticRunwayBasis": {"const": "base_recurring_inputs_excludes_hiring_and_funding"},
+          "dataFreshness": {
+            "type": "object",
+            "required": ["ageDays", "maxAgeDays", "sourceObservedOn", "status"],
+            "properties": {
+              "ageDays": {"type": "integer", "minimum": 0},
+              "maxAgeDays": {"type": "integer", "minimum": 0, "maximum": 3660},
+              "sourceObservedOn": {"type": "string", "format": "date"},
+              "status": {"enum": ["stale", "fresh"]}
+            },
+            "additionalProperties": false
+          },
+          "hiringCostByPeriodMinor": {
+            "type": "array",
+            "items": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+            "minItems": 1,
+            "maxItems": 120
+          },
+          "projection": {
+            "type": "object",
+            "required": [
+              "numericsVersion",
+              "method",
+              "currency",
+              "minorDigits",
+              "startDate",
+              "endExclusive",
+              "currentNetBurnMinor",
+              "staticRunway",
+              "thresholdCrossing",
+              "zeroCashCrossing",
+              "points",
+              "periods",
+              "pendingReceiptsMinor",
+              "reconciliationResidualMinor"
+            ],
+            "properties": {
+              "numericsVersion": {"const": "cashflow-1.0.0"},
+              "method": {"const": "deterministic_calendar_cash"},
+              "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+              "minorDigits": {"type": "integer", "minimum": 0, "maximum": 6},
+              "startDate": {"type": "string", "format": "date"},
+              "endExclusive": {"type": "string", "format": "date"},
+              "currentNetBurnMinor": {"type": "string", "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"},
+              "staticRunway": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": ["status", "numerator", "denominator", "unit"],
+                    "properties": {
+                      "status": {"const": "finite"},
+                      "numerator": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                      "denominator": {"type": "string", "pattern": "^[1-9][0-9]{0,18}$"},
+                      "unit": {"const": "months"}
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "required": ["status", "numerator", "denominator", "unit"],
+                    "properties": {
+                      "status": {"const": "unbounded"},
+                      "numerator": {"const": null},
+                      "denominator": {"const": null},
+                      "unit": {"const": "months"}
+                    },
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "thresholdCrossing": {"$ref": "#/$defs/crossing"},
+              "zeroCashCrossing": {"$ref": "#/$defs/crossing"},
+              "points": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["date", "kind", "openingMinor", "inflowsMinor", "outflowsMinor", "closingMinor"],
+                  "properties": {
+                    "date": {"type": "string", "format": "date"},
+                    "kind": {"enum": ["opening", "posting"]},
+                    "openingMinor": {"type": "string", "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"},
+                    "inflowsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                    "outflowsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                    "closingMinor": {"type": "string", "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"}
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "periods": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "startDate",
+                    "endExclusive",
+                    "openingMinor",
+                    "inflowsMinor",
+                    "outflowsMinor",
+                    "closingMinor"
+                  ],
+                  "properties": {
+                    "startDate": {"type": "string", "format": "date"},
+                    "endExclusive": {"type": "string", "format": "date"},
+                    "openingMinor": {"type": "string", "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"},
+                    "inflowsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                    "outflowsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+                    "closingMinor": {"type": "string", "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"}
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 120
+              },
+              "pendingReceiptsMinor": {"type": "string", "pattern": "^(?:0|[1-9][0-9]{0,18})$"},
+              "reconciliationResidualMinor": {"const": "0"}
+            },
+            "additionalProperties": false
+          },
+          "warnings": {
+            "type": "array",
+            "items": {"const": "stale_source_observation"},
+            "minItems": 0,
+            "maxItems": 1
+          },
+          "alertDeliveryStatus": {"const": "not_measured"}
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": ["errorCode", "field"],
+        "properties": {
+          "errorCode": {"type": "string", "pattern": "^[A-Za-z0-9_.:-]{1,128}$"},
+          "field": {"type": "string", "minLength": 1}
+        },
+        "additionalProperties": false
+      }
+    ]
+  }
+}

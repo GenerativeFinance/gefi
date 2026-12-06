@@ -1,0 +1,123 @@
+{
+  "collected": 23,
+  "passed": 23,
+  "failed": 0,
+  "notSelected": 0,
+  "cases": [
+    {
+      "name": "native verifier v2 with PostgreSQL broker rechecks revoked membership before requesting native key or proof work",
+      "status": "passed",
+      "durationMs": 55.062417000000096
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker proves and binds a real receipt, retains one pass across client reconnect, and leaves the round unaccepted",
+      "status": "passed",
+      "durationMs": 449.6920829999999
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker rejects a bad contribution signature even when the same round has a valid native numeric proof",
+      "status": "passed",
+      "durationMs": 384.80291600000055
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker separates service and broker credentials and detects altered proof bytes and claimed context",
+      "status": "passed",
+      "durationMs": 187.481084
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker persists statement_mismatch and native proof_rejected separately for altered output",
+      "status": "passed",
+      "durationMs": 325.32058400000005
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker persists statement_mismatch and native proof_rejected separately for altered count",
+      "status": "passed",
+      "durationMs": 202.586542
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker persists statement_mismatch and native proof_rejected separately for altered weight",
+      "status": "passed",
+      "durationMs": 312.76550000000043
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker rejects revoked admissions at the real broker and native verifier",
+      "status": "passed",
+      "durationMs": 180.10695899999973
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker propagates broker deadline expiry through the native HTTP verifier",
+      "status": "passed",
+      "durationMs": 241.4718329999996
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker persists blocked status during a real broker outage and verifies after recovery",
+      "status": "passed",
+      "durationMs": 188.32354099999975
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker blocks old receipts after a native process restart and verifies only fresh admissions on the new key",
+      "status": "passed",
+      "durationMs": 1027.0991249999997
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker native admission rejects a claimed tenantId that differs from the broker-authorized context",
+      "status": "passed",
+      "durationMs": 183.57979200000045
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker native admission rejects a claimed modelId that differs from the broker-authorized context",
+      "status": "passed",
+      "durationMs": 372.1627499999995
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker native admission rejects a claimed modelVersionId that differs from the broker-authorized context",
+      "status": "passed",
+      "durationMs": 155.29383299999972
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker native admission rejects a claimed roundId that differs from the broker-authorized context",
+      "status": "passed",
+      "durationMs": 181.21341699999903
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker native admission rejects a claimed parent that differs from the broker-authorized context",
+      "status": "passed",
+      "durationMs": 336.6083749999998
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker native admission rejects a claimed rosterDigest that differs from the broker-authorized context",
+      "status": "passed",
+      "durationMs": 336.3490419999998
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker native admission rejects a claimed policyDigest that differs from the broker-authorized context",
+      "status": "passed",
+      "durationMs": 593.3491250000006
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker native admission rejects a claimed admissionContextId that differs from the broker-authorized context",
+      "status": "passed",
+      "durationMs": 246.9345000000012
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker rejects a replayed request id and a substituted artifact even when its digest is rewritten",
+      "status": "passed",
+      "durationMs": 674.7035829999986
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker rejects a rogue verifying key and forged key identity metadata",
+      "status": "passed",
+      "durationMs": 526.050541999999
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker rejects malformed, truncated, oversized and unsupported-relation requests before native verification",
+      "status": "passed",
+      "durationMs": 744.485917
+    },
+    {
+      "name": "native verifier v2 with PostgreSQL broker rejects a changed roster at the service recheck without starting native verification",
+      "status": "passed",
+      "durationMs": 224.50650000000132
+    }
+  ]
+}

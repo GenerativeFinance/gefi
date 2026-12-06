@@ -1,0 +1,28 @@
+{
+  "testedSource": "c47aa9fd71192194d7a423dab5e8d709355bfba7",
+  "upstream": "301d56cbc97da6090a3755f90a954dce71c9e184",
+  "python": "3.9.6",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "scope": "Local socketpair/parser bridge checks only; original Linux role evidence remains attributed to its earlier source. No new netns/mTLS native pilot execution.",
+  "before": {
+    "methods": 20,
+    "failureSubtests": 13,
+    "errors": 1,
+    "exit": 1
+  },
+  "after": {
+    "methods": 20,
+    "passed": 20,
+    "skipped": 0,
+    "exit": 0
+  },
+  "rejectionStage": "bridge first-hello parser before bytes(key) conversion, upstream Unix dial or native execution",
+  "changes": [
+    "strict 32 integer bytes, rejecting bools/coercions/nested values",
+    "bounded JSON nesting errors become ordinary ValueError rejection without payload echo"
+  ],
+  "sourceFiles": {
+    "bridge.py": "1747011e56781fa10f1e5737e739119c6d643e28b52150f9f2ddef934f24020f",
+    "tests/test_bridge.py": "26a6dd0161327668355817b41af6e14f1d795fbf0b070b4812f29ba05910c654"
+  }
+}
