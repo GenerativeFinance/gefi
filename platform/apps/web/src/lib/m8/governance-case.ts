@@ -2,15 +2,25 @@
 export type CaseActor = "author" | "reviewer" | "authority";
 export type CasePhase = "blocked" | "evidence_ready" | "approved" | "authorized" | "stale";
 export type CaseEvent = { kind: string; actor: string; detail: string; policy: number };
-export type CaseState = { access: boolean; phase: CasePhase; policy: number; history: CaseEvent[] };
-export type CaseAction = "supply" | "approve" | "authorize" | "change_policy" | "reassess" | "lose_access" | "restore";
+export const ACCESS_FAILURES = {
+  missing_profile: { title: "Reviewer profile unavailable", detail: "No reviewer profile is connected in this sample. The organization administrator must connect the profile and eligible review role before the case can be opened." },
+  wrong_organization: { title: "Wrong organization selected", detail: "This sample case is outside the selected organization. Check the organization with its administrator; no case contents or permission are granted by switching a page perspective." },
+  no_permission: { title: "Case access no longer permitted", detail: "The current viewer is not permitted to read the case. The assignment owner must confirm an eligible independent reviewer and current access before retrying." },
+  service_error: { title: "Case service unavailable", detail: "The service cannot confirm current evidence or rights in this sample. The service operator restores availability; the reviewer must retry before relying on a prior decision." },
+} as const;
+export type AccessFailure = keyof typeof ACCESS_FAILURES;
+export type CaseState = { accessReason?: AccessFailure; access: boolean; phase: CasePhase; policy: number; history: CaseEvent[] };
+export type CaseAction = "supply" | "approve" | "authorize" | "change_policy" | "reassess" | "lose_access" | "restore" | AccessFailure;
 export const initialCase = (): CaseState => ({ access: true, phase: "blocked", policy: 2, history: [
   { kind: "Finding opened", actor: "Mara · assigned reviewer", detail: "DS-0115 v1 permission does not cover model training. Research release blocked; owner: Noor, due 10 Dec 2026.", policy: 2 },
 ] });
 export function caseTransition(state: CaseState, action: CaseAction, actor: CaseActor): CaseState {
   if (action === "restore") return state.access ? state : initialCase();
   // Clear private example data instead of leaving the previous record behind the denied view.
-  if (action === "lose_access") return { access: false, phase: "blocked", policy: 2, history: [] };
+  if (action === "lose_access" || Object.hasOwn(ACCESS_FAILURES, action)) return {
+    access: false, accessReason: action === "lose_access" ? "no_permission" : action as AccessFailure,
+    phase: "blocked", policy: 2, history: [],
+  };
   if (!state.access) return state;
   const add = (phase: CasePhase, kind: string, detail: string, policy = state.policy): CaseState => ({
     ...state, phase, policy, history: [...state.history, { kind, actor: action === "change_policy" ? "Policy owner · simulation" : actor === "author" ? "Noor · author / custodian" : actor === "reviewer" ? "Mara · assigned reviewer" : "Ivo · release authority", detail, policy }],

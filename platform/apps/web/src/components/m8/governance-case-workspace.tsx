@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { caseSummary, caseTransition, initialCase, type CaseAction, type CaseActor } from "@/lib/m8/governance-case";
+import { ACCESS_FAILURES, caseSummary, caseTransition, initialCase, type AccessFailure, type CaseAction, type CaseActor } from "@/lib/m8/governance-case";
 
 export function GovernanceCaseWorkspace() {
   const [state, setState] = useState(initialCase);
@@ -10,10 +10,12 @@ export function GovernanceCaseWorkspace() {
   const status = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (changed) status.current?.focus(); }, [state, changed]);
   const act = (action: CaseAction) => { setChanged(true); setState(previous => caseTransition(previous, action, actor)); };
+  const accessFailure = ACCESS_FAILURES[state.accessReason ?? "no_permission"];
   if (!state.access) return <section className="card col" aria-label="Case access lost">
-    <h2 tabIndex={-1} ref={status}>Case access no longer permitted</h2>
+    <h2 tabIndex={-1} ref={status}>{accessFailure.title}</h2>
+    <p>{accessFailure.detail}</p>
     <p>The previous case, evidence and decision history have been removed from this view. An authorized reviewer can still inspect retained service history. A browser cannot erase facts already seen or downloaded.</p>
-    <p>Sample access-loss state; no organization permission was changed.</p>
+    <p>Simulated recovery state; no real profile, organization permission or service was changed. The live reader may receive a generic denied response without enough information to diagnose its cause.</p>
     <button className="btn" onClick={() => act("restore")}>Restore sample access and reopen the starting case</button>
     <Link href="/reviews/record">Check a submitted record with current service authorization</Link>
   </section>;
@@ -50,6 +52,7 @@ export function GovernanceCaseWorkspace() {
       <dl className="kvs"><dt>Organization / project</dt><dd>Northwind Analytics (demo), Meridian Lending dataset provider / PRJ-011</dd><dt>Model / result</dt><dd>MDL-0012 v0.5 / RUN-118 / ART-118-05</dd><dt>Dataset</dt><dd>DS-0115 v1</dd><dt>Current policy</dt><dd>POL-DATA-04 v{state.policy}, internal sample policy, applies to research training on this dataset.</dd><dt>Jurisdiction</dt><dd>EU borrower-data example; legal applicability requires qualified review.</dd><dt>Digests</dt><dd>Not computed for this sample. No verified bytes or proof are claimed.</dd></dl>
       <p>Internal policy is distinct from external law, a voluntary standard or certification. The original reference catalogue below is draft material, not legal advice or evidence of compliance.</p>
     </details>
+    <details className="card col"><summary>Profile, organization and service recovery examples</summary><p>These independent sample states show distinct recovery owners. A generic live denial does not establish which cause applies.</p><div className="row">{(Object.keys(ACCESS_FAILURES) as AccessFailure[]).map(failure => <button key={failure} className="btn" onClick={() => act(failure)}>Simulate {failure.replaceAll("_", " ")}</button>)}</div></details>
     <Link className="btn" href="/reviews/record">Read a service-backed submitted review</Link>
     <p className="xs mu">This case resets on reload. No legal sign-off, actual permission grant, external correspondence or deployment occurs. The service-backed reader uses current authorization and retains its own immutable history.</p>
   </section>;

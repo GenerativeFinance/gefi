@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { caseTransition as step, initialCase, caseSummary } from './governance-case.ts';
+import { caseTransition as step, initialCase, caseSummary, ACCESS_FAILURES } from './governance-case.ts';
 
 test('missing permission to independently authorized research; policy change retains original decision', () => {
   const original = initialCase();
@@ -34,4 +34,15 @@ test('access loss clears case data and disallows every private transition; resto
   assert.deepEqual(state.history, []);
   for (const action of ['supply', 'approve', 'authorize', 'change_policy', 'reassess']) assert.equal(step(state, action, 'authority'), state);
   assert.deepEqual(step(state, 'restore', 'reviewer'), initialCase());
+});
+
+test('profile, organization, assignment and service failures keep distinct recovery owners and clear case contents', () => {
+  const populated = step(step(initialCase(), 'supply', 'author'), 'approve', 'reviewer');
+  for (const failure of Object.keys(ACCESS_FAILURES)) {
+    const denied = step(populated, failure, 'reviewer');
+    assert.equal(denied.access, false); assert.equal(denied.accessReason, failure);
+    assert.deepEqual(denied.history, []);
+    assert.deepEqual(step(denied, 'restore', 'reviewer'), initialCase());
+  }
+  assert.equal(populated.history.length, 3);
 });
