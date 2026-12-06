@@ -8,10 +8,10 @@ import {postgresRepository} from '../src/repository';
 import {createApp} from '../../../apps/api/src/index';
 import {signedContextDigest,signingBytes,type Contribution} from '../../../apps/api/src/contributions';
 const url=process.env.TEST_CONTRIBUTION_DATABASE_URL;
-const organizationId=randomUUID(),otherOrganization=randomUUID(),userId=randomUUID();
+const organizationId=randomUUID(),otherOrganization=randomUUID(),userId=randomUUID(),developerId=randomUUID();
 let admin:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
 const participants:Array<{id:string;privateKey:KeyObject;publicKey:string}>=[];
-const security={mode:'authenticated' as const,audience:'canonical:test',verifyIdentity:async()=>({active:true,credential_type:'user',claims:{iss:'https://github.com',sub:'github|1',aud:'canonical:test',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}})};
+const security={mode:'authenticated' as const,audience:'canonical:test',verifyIdentity:async(req:Request)=>({active:true,credential_type:'user',claims:{iss:'https://github.com',sub:req.headers.get('authorization')==='Bearer gho_developer'?'github|2':'github|1',aud:'canonical:test',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}})};
 const request=(path:string,body:unknown,authorization='Bearer gho_owner')=>createApp(repo,organizationId,security).request('/v1'+path,{method:'POST',headers:{'content-type':'application/json',authorization,'Idempotency-Key':`fixture-${path.split('/').at(-2)}`},body:JSON.stringify(body)});
 let modelId:string,roundId:string,policyHash:string;
 function payload(participant=participants[0]):Contribution {
@@ -125,6 +125,34 @@ describe.skipIf(!url)('signed enrolled contribution admission',()=>{
   await expect(admin`update training_rounds set min_cohort_size=1 where id=${roundId}`).rejects.toMatchObject({code:'23514'});
   await expect(admin`delete from round_roster where round_id=${roundId}`).rejects.toMatchObject({code:'23514'});
   await admin`update participants set status='enrolled' where id=${participants[1].id}`;
+ });
+ it('keeps rounds, their rosters and proofs inside the model project of a project-scoped developer',async()=>{
+  // An organization role alone must not reach a round on a model in a project the caller holds no grant for.
+  await admin`insert into users(id,email,display_name,identity_subject) values(${developerId},'dev@example.test','Developer','github|2')`;
+  await admin`insert into memberships(organization_id,user_id,role) values(${organizationId},${developerId},'developer')`;
+  await admin`insert into domain_projects(organization_id,id,archived_at) values(${organizationId},'project-alpha',null),(${organizationId},'project-beta',null)`;
+  await admin`insert into domain_project_grants(organization_id,project_id,user_id,permissions,expires_at) values
+    (${organizationId},'project-alpha',${userId},ARRAY['models:read','models:write'],null),(${organizationId},'project-beta',${userId},ARRAY['models:read','models:write'],null),
+    (${organizationId},'project-alpha',${developerId},ARRAY['models:read','models:write'],null)`;
+  const model=async(projectId:string)=>{const r=await request('/models',{organizationId,name:projectId,projectId});expect(r.status).toBe(201);return (await r.json()).id as string;};
+  const alpha=await model('project-alpha'),beta=await model('project-beta');
+  const developer='Bearer gho_developer',roster=participants.slice(0,3).map(p=>p.id);
+  const round=(modelId:string,authorization='Bearer gho_owner')=>request('/federation/rounds',{modelId,modelVersionHash:'a'.repeat(64),approvedParticipantIds:roster},authorization);
+  const rounds=async()=>(await admin`select count(*)::int as n from training_rounds`)[0].n;
+  const before=await rounds();
+  expect((await round(beta,developer)).status).toBe(404);
+  expect(await rounds()).toBe(before);
+  expect((await round(alpha,developer)).status).toBe(201);
+  const ownerRound=await round(beta);expect(ownerRound.status).toBe(201);const betaRound=(await ownerRound.json()).id;
+  const get=(id:string,authorization:string)=>createApp(repo,organizationId,security).request(`/v1/federation/rounds/${id}`,{headers:{authorization}});
+  expect((await get(betaRound,developer)).status).toBe(404);
+  expect((await get(betaRound,'Bearer gho_owner')).status).toBe(200);
+  const proof={kind:'aggregation',publicInputsHash:'a'.repeat(64),proofUri:'r2://fixture/proof'};
+  expect((await request(`/federation/rounds/${betaRound}/proofs/verify`,proof,developer)).status).toBe(404);
+  expect((await request(`/federation/rounds/${betaRound}/proofs/verify`,proof)).status).toBe(409);
+  expect((await request(`/federation/rounds/${betaRound}/aggregate`,{},developer)).status).toBe(404);
+  expect((await request(`/federation/rounds/${betaRound}/aggregate`,{})).status).toBe(409);
+  expect((await admin`select count(*)::int as n from round_operations where round_id=${betaRound}`)[0].n).toBe(0);
  });
  it('returns an existing receipt on a completed simulated round and rejects late conflicting content',async()=>{
   expect((await submit(payload(participants[3]))).status).toBe(403);
