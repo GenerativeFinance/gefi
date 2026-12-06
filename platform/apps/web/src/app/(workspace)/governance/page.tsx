@@ -11,7 +11,7 @@ import { Icon } from "@/components/m8/icon";
 export default async function GovernancePage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
  const entry = governanceEntry(await searchParams);
   return (
-    <Shell project={entry.kind === "case" ? "SME Credit Pilot" : "All demo projects"} active="cases" crumbs={["Northwind Analytics", "Governance", entry.kind === "case" ? "GOV-0019" : "Selected result"]} role="Risk reviewer">
+    <Shell project={entry.kind === "case" ? "SME Credit Pilot" : "All demo projects"} active="cases" crumbs={["Northwind Analytics", "Governance", entry.kind === "case" ? "GOV-0019" : "Selected result"]} role="Risk reviewer" axes={[{icon:"db",label:"Data",value:entry.kind === "case" ? "Simulated case" : "Selected result context"},{icon:"cpu",label:"Compute",value:entry.kind === "case" ? "Page-local simulation" : "No service execution"},{icon:"shield",label:"Verification",value:"No governance assurance inferred"},{icon:"flag",label:"Environment",value:entry.kind === "case" ? "Research-only example" : "Explicit result scope required"}]}>
 <div className="ph">
 <div><h1>Governance</h1><p>Inspect the intended use, result and next independent actor. Sample governance cases are separate from selected cash runs; reviewer perspectives do not grant service authorization.</p></div>
 <div className="acts"><a className="btn" href="#std">Standards & policies</a><a className="btn" href="/reviews/record">Open submitted review</a></div>
