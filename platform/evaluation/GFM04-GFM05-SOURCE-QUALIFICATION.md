@@ -13,7 +13,7 @@ curl -fsS 'https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C
 python3 platform/evaluation/gfm04_ecb_vintages.py ecb-yc.csv 2015-01 2025-12
 ```
 
-Retrieve the source once for a registered run, retain the corresponding raw digest, bind the authorized dataset version and keep later data revisions attributable. Use the scheduled decision cutoff as the model's `asOf` and retain the upstream availability time separately. S02 still needs to register the calm and stress populations, horizon, baselines, uncertainty thresholds and sealed holdout access before scoring. The forward-implied comparison is available only within the supported tenor horizon.
+Retrieve the source once for a registered run, retain the corresponding raw digest, bind the authorized dataset version and keep later data revisions attributable. Use the scheduled decision cutoff as the model's `asOf` and retain the upstream availability time separately. S06 must preregister the calm and stress populations, horizon, baselines, and uncertainty thresholds before scoring. S02 owns the shared holdout-use contract, and S01 owns authorized dataset snapshots and durable access enforcement. The forward-implied comparison is available only within the supported tenor horizon.
 
 ## #118 USDA grain inspection volumes
 
