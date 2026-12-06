@@ -1,5 +1,9 @@
 # Isolated authenticated transport component — #79
 
+[Strict certificate correction and actual execution evidence](STRICT-TLS.md)
+records the grant-HTTPS failure, fixed CA/leaf constraints and unchanged profile
+boundaries. This public component does not execute the native Packet pilot.
+
 Current-main follow-up: #505's [separate Packet pilot](../packet-transport/README.md)
 now runs real upstream frames under a distinct pin. It does not make the
 protected profile of this older public-artifact component available: packet

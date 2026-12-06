@@ -1,0 +1,94 @@
+{
+  "profile": "strict-grant-https-component-v1",
+  "sourceRevision": "4de3f93bd5df13998dfbb649b5b7b7a3a1cce5bf",
+  "sourceSha256": {
+    "strict_tls_check.py": "946c7c2930e705e5a18de9c078e3943ea91b19c315639cf37edf6329fb46bc2c",
+    "pilot.py": "a9f44a728935f5255ecfc7422d77f08d24c67165ebdbfb4540e61896200cfa33",
+    "dispatch_harness.py": "34c459321e7f4b608909485e26aa5dec14da76d168df0d7d82ef5db4da046a31",
+    "role.py": "72b2f883b5edda2ef1209c39e66274bab2c8187c62529259844b891d56d7efcd"
+  },
+  "cases": [
+    {
+      "case": "role_chains_strict",
+      "passed": true,
+      "certificates": 8,
+      "checks": [
+        {
+          "exit": 0,
+          "diagnostic": "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-s8pjbnhj/roles/coordinator.pem: OK"
+        },
+        {
+          "exit": 0,
+          "diagnostic": "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-s8pjbnhj/roles/participant-1.pem: OK"
+        },
+        {
+          "exit": 0,
+          "diagnostic": "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-s8pjbnhj/roles/participant-2.pem: OK"
+        },
+        {
+          "exit": 0,
+          "diagnostic": "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-s8pjbnhj/roles/participant-3.pem: OK"
+        },
+        {
+          "exit": 0,
+          "diagnostic": "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-s8pjbnhj/roles/recipient-1.pem: OK"
+        },
+        {
+          "exit": 0,
+          "diagnostic": "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-s8pjbnhj/roles/recipient-2.pem: OK"
+        },
+        {
+          "exit": 0,
+          "diagnostic": "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-s8pjbnhj/roles/recipient-3.pem: OK"
+        },
+        {
+          "exit": 0,
+          "diagnostic": "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/gefi-strict-grant-s8pjbnhj/roles/unenrolled.pem: OK"
+        }
+      ]
+    },
+    {
+      "case": "strict_https_valid_control",
+      "status": 201,
+      "body": {
+        "received": true,
+        "tls": "TLSv1.3"
+      },
+      "passed": true,
+      "httpRequestsReachedService": 1
+    },
+    {
+      "case": "wrong_service_name_refused_before_http",
+      "dispatchError": "dispatch_unavailable",
+      "verifyCode": 62,
+      "verifyMessage": "Hostname mismatch, certificate is not valid for 'localhost'.",
+      "passed": true,
+      "httpRequestsReachedService": 0
+    },
+    {
+      "case": "foreign_ca_refused_before_http",
+      "dispatchError": "dispatch_unavailable",
+      "verifyCode": 20,
+      "verifyMessage": "unable to get local issuer certificate",
+      "passed": true,
+      "httpRequestsReachedService": 0
+    }
+  ],
+  "status": "passed",
+  "skipped": 0,
+  "runtime": {
+    "python": "3.13.18",
+    "ssl": "OpenSSL 3.5.10 1 Dec 2026",
+    "defaultVerifyFlags": 557088,
+    "strictByDefault": true,
+    "opensslCli": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "wallSeconds": 0.37200166704133153
+  },
+  "scope": "real HTTPS Dispatch.call and X.509 verification; one trusted host/process plus server thread",
+  "python313Executed": true,
+  "nativeProofVerification": "not_run",
+  "privacy": "not_run",
+  "durableLedger": "not_run",
+  "isolatedRolePilot": "not_run"
+}
