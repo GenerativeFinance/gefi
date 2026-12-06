@@ -16,7 +16,8 @@ import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { cashOptionsFromEnvironment } from "../../../apps/api/src/project-admission.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { assertPostgresMigrations } from "../src/migration-state.js";
-import { auditContinuity, changedTables, postgresRecoveryDriver, reconcileDatabase, targetUrl, type Snapshot } from "../src/recovery-driver.js";
+import { addedColumns, auditContinuity, backfilledColumns, changedTables, postgresRecoveryDriver, reconcileDatabase, tableColumns, targetUrl,
+  type Snapshot } from "../src/recovery-driver.js";
 
 const phase = process.env.DRILL_PHASE;
 const adminUrl = process.env.DRILL_ADMIN_URL!;
@@ -132,10 +133,15 @@ describe.runIf(phase && adminUrl && dir)("release recovery drill", () => {
 
   it.runIf(phase === "rollforward")("rolls the candidate forward with its approved configuration and reads the original result", async () => {
     const before = load().preRollout as { accepted: { runId: string; reviewId: string; reviewArtifactSha256: string }; snapshot: Snapshot };
+    const tables = before.snapshot.reconciliation.tables;
+    const priorColumns = await tableColumns(url(), tables);
     const sql = postgres(url(), { max: 1, onnotice: () => undefined });
     try { await migrate(drizzle(sql), { migrationsFolder: candidateMigrations }); } finally { await sql.end({ timeout: 1 }); }
     await assertPostgresMigrations(url());
-    const after = await reconcileDatabase(url(), before.snapshot.reconciliation.tables);
+    // Additive columns are compared out of each row; a value in one on a pre-existing row is a rewrite and fails.
+    const added = addedColumns(priorColumns, await tableColumns(url(), tables));
+    expect(await backfilledColumns(url(), added)).toEqual([]);
+    const after = await reconcileDatabase(url(), tables, added);
     const afterPriorReads = load().afterPriorReads as { tableDigests: Record<string, string>; auditRowDigests: string[] };
     // The candidate migrations change no row of any pre-existing table (compared with the state the prior release left).
     expect(after.tableDigests).toEqual(afterPriorReads.tableDigests);
@@ -151,7 +157,7 @@ describe.runIf(phase && adminUrl && dir)("release recovery drill", () => {
     expect(read.reviewExportSha256).toBe(before.accepted.reviewArtifactSha256);
     expect([403, 404]).toContain(read.foreignOrganization);
     save("rollforward", { status: "passed", migrations: after.migrations.length, preExistingTables: after.tables.length,
-      preExistingRowsChangedByMigration: [], state: summary(after), read,
+      preExistingRowsChangedByMigration: [], addedColumns: added, state: summary(after), read,
       sincePreRollout: { changedTables: changedTables(before.snapshot.reconciliation, after), audit: continuity } });
   }, 120_000);
 
@@ -169,7 +175,7 @@ describe.runIf(phase && adminUrl && dir)("release recovery drill", () => {
 
   it.runIf(phase === "final")("keeps audit continuity after every service read", async () => {
     const before = load().preRollout.snapshot as Snapshot;
-    const after = await reconcileDatabase(url(), before.reconciliation.tables);
+    const after = await reconcileDatabase(url(), before.reconciliation.tables, load().rollforward?.addedColumns ?? {});
     const continuity = auditContinuity(before.reconciliation, after);
     expect(continuity.continuous).toBe(true);
     // The accepted result's own rows are untouched by recovery, roll-forward and every read.

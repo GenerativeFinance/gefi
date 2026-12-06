@@ -1,0 +1,89 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "historicalPeriodStart": "2025-01-01",
+    "historicalPeriodEndExclusive": "2026-01-01",
+    "history": {
+      "parentRevenueMinor": "600",
+      "spinRevenueMinor": "400",
+      "parentDirectCostMinor": "300",
+      "spinDirectCostMinor": "200",
+      "reportedRevenueMinor": "1000",
+      "reportedCostMinor": "600"
+    },
+    "pools": [
+      {
+        "id": "it",
+        "costMinor": "100",
+        "basis": "revenue",
+        "parentDriver": "600",
+        "spinDriver": "400"
+      }
+    ],
+    "parentOpeningCashMinor": "0",
+    "spinOpeningCashMinor": "0",
+    "transitionStartDate": "2026-01-01",
+    "transitionEndExclusive": "2027-01-01",
+    "periods": [
+      {
+        "startDate": "2026-01-01",
+        "endExclusive": "2027-01-01",
+        "parentRevenueMinor": "600",
+        "spinRevenueMinor": "400",
+        "parentDirectCostMinor": "300",
+        "spinDirectCostMinor": "200",
+        "poolOutcomes": [
+          {
+            "poolId": "it",
+            "unseparatedCostMinor": "100",
+            "parentCostMinor": "70",
+            "spinCostMinor": "20",
+            "eliminatedMinor": "10",
+            "parentStrandedSubsetMinor": "10"
+          }
+        ],
+        "spinNewCostMinor": "30",
+        "parentOneTimeCostMinor": "5",
+        "spinOneTimeCostMinor": "15",
+        "fullPeriodTransitionFeeMinor": "20"
+      }
+    ]
+  },
+  "expected": {
+    "model": "GF-M25",
+    "modelVersion": "spin-off-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "historicalAllocations": [
+      {
+        "id": "it",
+        "basis": "revenue",
+        "parentAllocatedMinor": "60",
+        "spinAllocatedMinor": "40"
+      }
+    ],
+    "historicalResidualMinor": "0",
+    "periods": [
+      {
+        "endExclusive": "2027-01-01",
+        "parentOperatingCashMinor": "245",
+        "spinOperatingCashMinor": "115",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-40",
+        "combinedResidualMinor": "0",
+        "parentStrandedCostMinor": "10",
+        "transitionFeeMinor": "20",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      }
+    ],
+    "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+    "computationStatus": "computed"
+  },
+  "oracle": "Hand reconciliation: historical shared100 split60/40; parent600-300-70-5+20=245; spin400-200-20-30-15-20=115; combined360=400-40. Carve historical direct200 minus allocation40=160. Exact minor-unit tolerance0."
+}

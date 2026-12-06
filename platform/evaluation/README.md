@@ -21,6 +21,12 @@ cost/return semantics and independent known-answer tests.
 - A protocol version allows a single attempt unless `ProtocolLedger.register(..., attempts=...)` froze a list before the first read. Those IDs may represent repeated seeds or fixed sensitivity measurements. New tuning requires a child version and a recorded reason. `holdout_previously_used_by` records earlier uses from every ancestor whose half-open test window overlaps the new one. Reusing an observed holdout is a sensitivity or follow-up measurement. A fresh evaluation needs a disjoint authorized holdout.
 - `compare_mse(..., split_manifest=manifest, samples=admitted_samples)` recomputes the split and verifies the complete test population and its labels. Callers supply samples from the admitted snapshot. When both inputs are omitted, `population_binding` is `caller_declared_unverified`.
 
+Run `PYTHONPATH=evaluation python3 evaluation/examples/bound_holdout.py` from
+`platform/` for a frozen-attempt, population-bound scoring example and retuned
+child ancestry. It is a synthetic reference using the in-memory ledger; see the
+[S01/S05/S06 handoff](../docs/financial/hosted-readback-2026-12-06.md) for the
+atomic durable operation, retained empirical-study outcome and artifact readback.
+
 ### Durable admission handoff
 
 In one database transaction, lock the protocol family by tenant, project and protocol ID. Verify the immutable version digest, parent, predeclared attempt IDs, authorized snapshot and split-manifest digest. Check the proposed attempt and collect the overlapping ancestor uses under the same lock. Insert the immutable holdout-use record with a unique `(tenant, project, protocol, version, attempt)` key. A version with no predeclared attempts allows one such insertion. Commit before delivering holdout data or a read grant. A worker failure after commit retains the consumption record. A retry may recover that record without obtaining a new holdout read.
