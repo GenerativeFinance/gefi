@@ -6,7 +6,8 @@ cd -- "$packet_root/../../../.."
 packet_python="${GEFI_PACKET_PYTHON:-python3.11}"
 for packet_arg in "$@"; do
   case "$packet_arg" in
-    --case|--case=*)
+    # The child argparse also accepts unambiguous --c/--ca/--cas prefixes.
+    --c*)
       echo 'required Packet gate does not permit partial case selection' >&2
       exit 2
       ;;

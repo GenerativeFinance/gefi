@@ -70,7 +70,11 @@ methods pass; zero native cases ran and no success report was created. Partial
 `--case` selection exits 2. The initial dirty-source test attempt failed five
 assertions at the clean-source guard and is retained, not counted as a qualified
 32-method run. Actual command-composition evidence is retained separately from
-the initial implementation matrix, with its own exact revision.
+the initial implementation matrix: at `3f7ae6f5441ab465c6fe17475d270b1178f8b79c`,
+the one-command gate also passes all 32 methods and 17 genuine native cases,
+zero skips, exit 0, with seven independently reverified receipts. See
+`required-command/qualification.json` for the exact source identity. The later
+shell-only guard also rejects argparse's abbreviated partial selectors.
 
 ## Assurance boundaries
 
