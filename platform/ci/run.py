@@ -29,6 +29,7 @@ POSTGRES_FIXTURES = {
         "postgres-tool-projects": "tests/tool-projects.test.ts",
         "postgres-acceptance": "tests/acceptance.test.ts",
         "postgres-governance": "tests/governance.test.ts",
+        "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
@@ -53,12 +54,13 @@ POSTGRES_FIXTURES = {
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
-    "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance",
+    "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-generated-snapshots",
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
-                           "experiment-coverage", "gfm-research-admission", "gfm-research-study", "gfm-replay")
+                           "experiment-coverage", "gfm-research-admission", "gfm-research-study",
+                           "gfm-replay", "gfm-admission-bundle")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 
 
@@ -277,6 +279,10 @@ def python_tests():
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
         # GF-M42..M45 follow-on adapters over the merged project-finance producers.
         ("python-project-finance-adapter-tests", ROOT / "services/quant-engine/tests", "test_m4[2-5]_*.py", (ROOT / "services/quant-engine",)),
+        # GF-M19 liquidation and GF-M20 real options: version declarations held to their producers, reconciliation and
+        # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
+        # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.
+        ("python-valuation-model-tests", ROOT / "services/quant-engine/declaration-tests", "test_m[12][90]_*_declaration.py", (ROOT / "services/quant-engine",)),
     )
     checks = []
     for name, folder, pattern, *extra in groups:
