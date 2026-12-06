@@ -39,8 +39,9 @@ export async function documentHarness(issue:number,scopePermission?:string) {
       return scopePermission&&fixtureScopeAuthority&&current.projectIds.includes(project)&&actor.role!=='viewer'
         ?{...current,permissions:[...current.permissions,scopePermission]}:current;
     };
-    options.planner=async({sources})=>proposal??({citations:sources.filter(s=>s.manifest.body.parameters.evidenceRole!=='prior_filing')
+    const fixturePlanner:NonNullable<typeof options.planner>=async({sources})=>proposal??({citations:sources.filter(s=>s.manifest.body.parameters.evidenceRole!=='prior_filing')
       .flatMap(s=>s.payload.facts.map(f=>({sourceId:s.sourceId,factId:f.id,unit:f.unit,currency:f.currency}))),quotes:[]});
+    options.planner=fixturePlanner;
     const app=createApp(repo,tenant,{mode:'authenticated',audience:'document-fixture',verifyIdentity:async request=>{
       const token=request.headers.get('Authorization')?.replace(/^Bearer /,''),actor=actors.find(a=>'gho_'+a.subject.split('|')[1]===token);
       return actor?{active:true,credential_type:'user',claims:{iss:'https://github.com',sub:actor.subject,aud:'document-fixture',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}}:{active:false};
@@ -48,6 +49,7 @@ export async function documentHarness(issue:number,scopePermission?:string) {
     return {
       producer,sql,repo,tenant,model,project,actors,permissions,observations,
       enableFixtureScope(){fixtureScopeAuthority=true;},setPlan(value?:CitationPlan){proposal=value;},
+      setPlannerAvailable(value:boolean){options.planner=value?fixturePlanner:undefined;},
       async sources(caseIndex=0){const item=producer.cases[caseIndex],sources=await Promise.all(item.sources.map(s=>bundle(producer,item,s,tenant,project)));await persist(repo,tenant,model,actors[0].id,sources,new Date());return sources;},
       input(capability:string,sources:SourceBundle[],configuration:Record<string,unknown>,period=JSON.parse(Buffer.from(sources[0].bytes).toString()).period):GenerateInput {
         return {capability,context:{modelId:model,projectId:project,period,units:[...new Set<string>(sources.flatMap(s=>JSON.parse(Buffer.from(s.bytes).toString()).facts.map((f:{unit:string})=>f.unit)))],sourceIds:sources.map(s=>s.sourceId),configuration:configuration as GenerateInput['context']['configuration']},question:'Prepare a source-bound review document and retain critical findings and missing information.',proofRequired:false,parentAttemptId:null};
