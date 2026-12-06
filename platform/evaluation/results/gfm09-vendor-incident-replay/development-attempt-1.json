@@ -1,0 +1,505 @@
+{
+ "attempt": 1,
+ "bootstrap": {
+  "clusters": 105,
+  "level": 0.95,
+  "method": "Resample holdout vendors that have at least one evaluated material incident, with replacement; each replication recomputes the difference over the resampled vendors' incidents. Percentile interval, nearest rank.",
+  "minimumClusters": 20,
+  "replications": 1000,
+  "seed": 122001,
+  "unit": "vendor"
+ },
+ "checks": {
+  "isolation": [
+   {
+    "behaved": true,
+    "check": "proof_required:assess_vendors"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:replay_incidents"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:evaluate_identity_merges"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:replay_alias_incidents"
+   }
+  ],
+  "reproductionMismatches": []
+ },
+ "compute": {
+  "bounds": {
+   "cpuSeconds": 1800,
+   "gpuCount": 0,
+   "memoryBytes": 4294967296,
+   "network": "none",
+   "wallSeconds": 1800
+  },
+  "cpuSeconds": 5.945147425,
+  "maxRssBytes": 107008000,
+  "wallSeconds": 5.975160373999984
+ },
+ "contract": {
+  "criteria": [
+   {
+    "description": "Primary. Passed if the bootstrap interval's lower end is above 0 (threshold is the smallest positive double, so #73 gte passes exactly when lower > 0); failed if its upper end is 0 or below; otherwise inconclusive.",
+    "id": "detection-rate-difference",
+    "metricId": "detection-rate-difference",
+    "operator": "gte",
+    "threshold": 5e-324,
+    "unit": "share-of-material-incidents"
+   },
+   {
+    "description": "Over every holdout (vendor, checkpoint) assessment: a financial or cyber component reported current whose evidence age exceeds evidenceMaxAgeDays, or a non-current component with a score or contribution.",
+    "id": "expired-evidence-as-current-count",
+    "metricId": "expired-evidence-as-current-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "components"
+   },
+   {
+    "description": "Over every holdout assessment with a composite: the contributions do not sum exactly to the composite, or the composite lies outside compositeBounds.",
+    "id": "decomposition-mismatch-count",
+    "metricId": "decomposition-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "assessments"
+   },
+   {
+    "description": "At every holdout checkpoint t, assess_vendors on records with evidence observedOn <= t and incidents reportedOn <= t only gives the same composite for every vendor as on all records.",
+    "id": "point-in-time-mismatch-count",
+    "metricId": "point-in-time-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "assessments"
+   },
+   {
+    "description": "The runner's baseline alert sets per checkpoint, and its detection rule applied to replay_incidents' own alerts for both policies (true-positive alerts and missed incident ids), agree exactly with replay_incidents on the holdout.",
+    "id": "replay-reproduction-mismatch-count",
+    "metricId": "replay-reproduction-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "proof_required requests to assess_vendors, replay_incidents, evaluate_identity_merges and replay_alias_incidents each return blocked with code UNSUPPORTED_CAPABILITY.",
+    "id": "isolation-failure-count",
+    "metricId": "isolation-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   }
+  ],
+  "criterionOutcomes": {
+   "decomposition-mismatch-count": "passed",
+   "detection-rate-difference": "inconclusive",
+   "expired-evidence-as-current-count": "passed",
+   "isolation-failure-count": "passed",
+   "point-in-time-mismatch-count": "passed",
+   "replay-reproduction-mismatch-count": "passed"
+  },
+  "limitations": [
+   "Synthetic population only: no claim about real vendors, real incident rates or real evidence quality.",
+   "Matched workload compares rankings at the baseline's alert counts; the producer's own threshold policy reviews a different number of vendors and is reported descriptively only.",
+   "Supplier-identity merges are not tested here: every synthetic vendor has a unique name and tax id.",
+   "The composite gives uncalibrated scores; no probability of an incident is evaluated.",
+   "Vendor clusters are resampled; dependence across vendors (for example a shared macro shock) is not in this process."
+  ],
+  "metrics": [
+   {
+    "denominator": null,
+    "id": "decomposition-mismatch-count",
+    "interval": null,
+    "unit": "assessments",
+    "value": 0
+   },
+   {
+    "denominator": 143,
+    "id": "detection-rate-difference",
+    "interval": [
+     -0.11805555555555555,
+     0.043478260869565216
+    ],
+    "unit": "share-of-material-incidents",
+    "value": -0.03496503496503497
+   },
+   {
+    "denominator": null,
+    "id": "expired-evidence-as-current-count",
+    "interval": null,
+    "unit": "components",
+    "value": 0
+   },
+   {
+    "denominator": 4,
+    "id": "isolation-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "point-in-time-mismatch-count",
+    "interval": null,
+    "unit": "assessments",
+    "value": 0
+   },
+   {
+    "denominator": 15,
+    "id": "replay-reproduction-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   }
+  ],
+  "note": "proof stays not_run: complete-workload proof is unsupported (proof_required returns blocked / UNSUPPORTED_CAPABILITY, criterion isolation-failure-count)",
+  "states": {
+   "computation": "inconclusive",
+   "privacy": "not_run",
+   "proof": "not_run",
+   "review": "unreviewed"
+  }
+ },
+ "datasetSha256": "f844df1454676cf8e8fbd76afa4e0e0d15ceddb1872d33028425f48a5dbf7e61",
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M09",
+ "generatorParamsSha256": "5fb2d3c696fa6faa3dac0661ae8a33ad8f270d97d508cbd695c0758286bd7012",
+ "generatorVersion": "synthetic-vendor-risk-dgp-1.0.0",
+ "holdout": {
+  "alertsPerCheckpoint": [
+   95,
+   108,
+   106,
+   107,
+   102,
+   109,
+   105,
+   100,
+   104
+  ],
+  "approvedVendors": 423,
+  "baseline": {
+   "alertPrecision": 0.11645299145299146,
+   "alerts": 936,
+   "detected": 68,
+   "detectionRate": 0.4755244755244755,
+   "missed": 75,
+   "truePositiveAlerts": 109
+  },
+  "byCategory": {
+   "cloud": {
+    "baselineDetected": 21,
+    "compositeDetected": 20,
+    "materialIncidents": 33
+   },
+   "consulting": {
+    "baselineDetected": 7,
+    "compositeDetected": 7,
+    "materialIncidents": 21
+   },
+   "facilities": {
+    "baselineDetected": 6,
+    "compositeDetected": 5,
+    "materialIncidents": 13
+   },
+   "logistics": {
+    "baselineDetected": 6,
+    "compositeDetected": 4,
+    "materialIncidents": 19
+   },
+   "payments": {
+    "baselineDetected": 18,
+    "compositeDetected": 16,
+    "materialIncidents": 31
+   },
+   "software": {
+    "baselineDetected": 10,
+    "compositeDetected": 11,
+    "materialIncidents": 26
+   }
+  },
+  "checkpoints": [
+   "2028-01-01",
+   "2028-02-01",
+   "2028-03-01",
+   "2028-04-01",
+   "2028-05-01",
+   "2028-06-01",
+   "2028-07-01",
+   "2028-08-01",
+   "2028-09-01"
+  ],
+  "checkpointsWithTieAtCut": 2,
+  "composite": {
+   "alertPrecision": 0.13141025641025642,
+   "alerts": 936,
+   "detected": 63,
+   "detectionRate": 0.4405594405594406,
+   "missed": 80,
+   "truePositiveAlerts": 123
+  },
+  "detectedDifference": -5,
+  "detectionRateDifference": -0.03496503496503497,
+  "evaluatedMaterialIncidents": 143,
+  "vendorClusters": 105
+ },
+ "metrics": {
+  "decomposition-mismatch-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "assessments",
+   "value": 0
+  },
+  "detection-rate-difference": {
+   "denominator": 143,
+   "interval": {
+    "lower": -0.11805555555555555,
+    "upper": 0.043478260869565216
+   },
+   "unit": "share-of-material-incidents",
+   "value": -0.03496503496503497
+  },
+  "expired-evidence-as-current-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "components",
+   "value": 0
+  },
+  "isolation-failure-count": {
+   "denominator": 4,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "point-in-time-mismatch-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "assessments",
+   "value": 0
+  },
+  "replay-reproduction-mismatch-count": {
+   "denominator": 15,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  }
+ },
+ "population": {
+  "holdout": {
+   "approvedVendors": 423,
+   "evidence": 2598,
+   "incidents": 2002,
+   "materialIncidents": 539,
+   "vendors": 483
+  },
+  "training": {
+   "approvedVendors": 615,
+   "evidence": 2500,
+   "incidents": 2027,
+   "materialIncidents": 502,
+   "vendors": 717
+  }
+ },
+ "producerSha256": {
+  "gefi_quant.vendor_identity_eval": "77611c13aedec6be825ea536773d9a1539db42542321c088ae5c6bdd8ff3f8ff",
+  "gefi_quant.vendor_risk": "a5129619eb0de15ab01e0bd5ef99acff9aed728abc2dd80c45ff37692ce7257b"
+ },
+ "producerThresholdReplay": {
+  "baseline": {
+   "alertPrecision": 0.11645299145299146,
+   "alerts": 936,
+   "alertsPerCheckpoint": [
+    95,
+    108,
+    106,
+    107,
+    102,
+    109,
+    105,
+    100,
+    104
+   ],
+   "materialIncidents": 143,
+   "meanLeadDays": 60.88235294117647,
+   "meanReactiveDetectionDelayDays": 24.85185185185185,
+   "missedMaterialIncidents": 75,
+   "truePositiveAlerts": 109
+  },
+  "model": {
+   "alertPrecision": 0.1751054852320675,
+   "alerts": 474,
+   "alertsPerCheckpoint": [
+    49,
+    55,
+    59,
+    60,
+    53,
+    57,
+    50,
+    46,
+    45
+   ],
+   "materialIncidents": 143,
+   "meanLeadDays": 62.32608695652174,
+   "meanReactiveDetectionDelayDays": 31.146341463414632,
+   "missedMaterialIncidents": 97,
+   "truePositiveAlerts": 83
+  },
+  "note": "the producer's own policy alerts at reviewThreshold; workload differs from the baseline",
+  "sourceCoverageByCategory": {
+   "cloud": {
+    "currentRate": 0.9261603375527426,
+    "expiredRate": 0.010548523206751054,
+    "missingRate": 0.06329113924050633,
+    "slots": 1422
+   },
+   "consulting": {
+    "currentRate": 0.5225694444444444,
+    "expiredRate": 0.12065972222222222,
+    "missingRate": 0.3567708333333333,
+    "slots": 1152
+   },
+   "facilities": {
+    "currentRate": 0.4419568822553897,
+    "expiredRate": 0.14427860696517414,
+    "missingRate": 0.41376451077943616,
+    "slots": 1206
+   },
+   "logistics": {
+    "currentRate": 0.5884502923976608,
+    "expiredRate": 0.07748538011695906,
+    "missingRate": 0.3340643274853801,
+    "slots": 1368
+   },
+   "payments": {
+    "currentRate": 0.9041666666666667,
+    "expiredRate": 0.0020833333333333333,
+    "missingRate": 0.09375,
+    "slots": 1440
+   },
+   "software": {
+    "currentRate": 0.9171539961013645,
+    "expiredRate": 0.021442495126705652,
+    "missingRate": 0.06140350877192982,
+    "slots": 1026
+   }
+  }
+ },
+ "producerVersions": {
+  "gefi_quant.vendor_identity_eval": "vendor-identity-eval-1.0.0",
+  "gefi_quant.vendor_risk": "vendor-risk-1.0.0"
+ },
+ "protocolCommit": "eea3373798af631b5e611914a8128d5a6e851831",
+ "protocolId": "gfm09-vendor-incident-replay",
+ "protocolSha256": "0278eea90f90e09c5a720231f666a8f4956c723f93fea209e20ede628f6e3463",
+ "protocolVersion": "v1",
+ "seed": 12201,
+ "selection": {
+  "chosen": "financial-heavy",
+  "grid": [
+   {
+    "baseline": {
+     "alertPrecision": 0.13451086956521738,
+     "alerts": 2208,
+     "detected": 162,
+     "detectionRate": 0.5110410094637224,
+     "missed": 155,
+     "truePositiveAlerts": 297
+    },
+    "checkpointsWithTieAtCut": 11,
+    "composite": {
+     "alertPrecision": 0.1526268115942029,
+     "alerts": 2208,
+     "detected": 171,
+     "detectionRate": 0.5394321766561514,
+     "missed": 146,
+     "truePositiveAlerts": 337
+    },
+    "detectedDifference": 9,
+    "detectionRateDifference": 0.028391167192429023,
+    "evaluatedMaterialIncidents": 317,
+    "id": "balanced"
+   },
+   {
+    "baseline": {
+     "alertPrecision": 0.13451086956521738,
+     "alerts": 2208,
+     "detected": 162,
+     "detectionRate": 0.5110410094637224,
+     "missed": 155,
+     "truePositiveAlerts": 297
+    },
+    "checkpointsWithTieAtCut": 12,
+    "composite": {
+     "alertPrecision": 0.16168478260869565,
+     "alerts": 2208,
+     "detected": 174,
+     "detectionRate": 0.5488958990536278,
+     "missed": 143,
+     "truePositiveAlerts": 357
+    },
+    "detectedDifference": 12,
+    "detectionRateDifference": 0.03785488958990536,
+    "evaluatedMaterialIncidents": 317,
+    "id": "financial-heavy"
+   },
+   {
+    "baseline": {
+     "alertPrecision": 0.13451086956521738,
+     "alerts": 2208,
+     "detected": 162,
+     "detectionRate": 0.5110410094637224,
+     "missed": 155,
+     "truePositiveAlerts": 297
+    },
+    "checkpointsWithTieAtCut": 8,
+    "composite": {
+     "alertPrecision": 0.14855072463768115,
+     "alerts": 2208,
+     "detected": 171,
+     "detectionRate": 0.5394321766561514,
+     "missed": 146,
+     "truePositiveAlerts": 328
+    },
+    "detectedDifference": 9,
+    "detectionRateDifference": 0.028391167192429023,
+    "evaluatedMaterialIncidents": 317,
+    "id": "operational-heavy"
+   },
+   {
+    "baseline": {
+     "alertPrecision": 0.13451086956521738,
+     "alerts": 2208,
+     "detected": 162,
+     "detectionRate": 0.5110410094637224,
+     "missed": 155,
+     "truePositiveAlerts": 297
+    },
+    "checkpointsWithTieAtCut": 0,
+    "composite": {
+     "alertPrecision": 0.15443840579710144,
+     "alerts": 2208,
+     "detected": 173,
+     "detectionRate": 0.5457413249211357,
+     "missed": 144,
+     "truePositiveAlerts": 341
+    },
+    "detectedDifference": 11,
+    "detectionRateDifference": 0.03470031545741325,
+    "evaluatedMaterialIncidents": 317,
+    "id": "with-concentration"
+   }
+  ],
+  "rule": "For each ruleGrid entry, run the matched-workload replay on training vendors and training checkpoints with the training data cut. Choose the entry with the highest detected-incident difference (composite minus baseline); an exact tie keeps the earlier entry."
+ },
+ "sourceRevision": "eea3373798af631b5e611914a8128d5a6e851831",
+ "sourceTreeSha256": "4a4b9c962adadb91896d7a5671ef5637ae42947c4f36d2710a0d6493afe1662d",
+ "stage": "development",
+ "treeDirty": true
+}

@@ -65,7 +65,8 @@ def partition(pop, holdout, cutoff=None):
     ids = {v["id"] for v in pop["vendors"] if is_holdout(v["id"]) == holdout}
     keep_ev = lambda e: e["vendorId"] in ids and (cutoff is None or e["observedOn"] <= cutoff)  # noqa: E731
     keep_in = lambda x: x["vendorId"] in ids and (cutoff is None or x["reportedOn"] <= cutoff)  # noqa: E731
-    return {"vendors": [v for v in pop["vendors"] if v["id"] in ids],
+    # the producer takes spend as an integer string; the generator emits an int
+    return {"vendors": [{**v, "annualSpendMinor": str(v["annualSpendMinor"])} for v in pop["vendors"] if v["id"] in ids],
             "evidence": [e for e in pop["evidence"] if keep_ev(e)],
             "incidents": [x for x in pop["incidents"] if keep_in(x)]}
 
