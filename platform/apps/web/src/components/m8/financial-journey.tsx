@@ -19,6 +19,7 @@ import {
   sourceBoundExplanation,
   summarizeRun,
   type FieldErrors,
+  type RunSnapshot,
 } from "@/lib/m8/model-workspace";
 import { ReportDownload } from "./report-download";
 import {
@@ -29,6 +30,8 @@ import {
 } from "@/lib/m8/review-packet";
 import { StatePanel } from "./state-panel";
 import { ComparisonOutcome } from "./comparison-outcome";
+import { ComparisonReportPreview } from "./comparison-report-preview";
+import { compatibilityChecks } from "@/lib/m8/report-comparison";
 import {
   describeOrigin,
   helpHref,
@@ -523,7 +526,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           {compare ? (
             <>
               <ComparisonOutcome base={run} comparison={compare} />
-              <ComparisonLine delta={delta!} />
+              <ComparisonLine delta={delta!} base={run} comparison={compare} />
               <ul className="sm" aria-label="Assumptions that differ between the compared runs">
                 {run.assumptions
                   .filter((a) => compare.assumptions.find((b) => b.id === a.id)?.value !== a.value)
@@ -622,7 +625,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           </h2>
           {compare ? (
             <>
-              <ComparisonLine delta={delta!} />
+              <ComparisonLine delta={delta!} base={run} comparison={compare} />
               <div className="row">
                 <Link className="sm" href={`${href("scenarios")}#comparison-table`}>
                   Open the period-by-period comparison
@@ -795,6 +798,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             labels. No public sharing, permission grant, email, schedule or
             server artifact is created.
           </p>
+          {compare && <ComparisonReportPreview base={run} comparison={compare} />}
           <ReportDownload run={run} compare={compare} decision={decisions[run.id]} />
           <Link className="sm" href="/workspace">Retrieve a separate local API calculation by UUID</Link>
         </section>
@@ -803,15 +807,36 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   );
 }
 
-function ComparisonLine({ delta }: { delta: ReturnType<typeof comparisonSummary> }) {
+function ComparisonLine({
+  delta,
+  base,
+  comparison,
+}: {
+  delta: ReturnType<typeof comparisonSummary>;
+  base: RunSnapshot;
+  comparison: RunSnapshot;
+}) {
+  // #108: state what was checked rather than asserting that the runs match.
+  const checks = compatibilityChecks(base, comparison);
+  const blocking = checks.filter((c) => c.required && !c.same);
+  const snapshot = checks.find((c) => c.field === "assumptionVersion")!;
+  const checked = blocking.length
+    ? `Not comparable: ${blocking.map((c) => c.label.toLowerCase()).join(", ")} differ.`
+    : `Checked: model, model version, currency and horizon match; assumption snapshots ${snapshot.same ? "match" : "differ"}.`;
+  if (blocking.length)
+    return (
+      <StatePanel title={`${base.id} and ${comparison.id} cannot be compared`} tone="error">
+        <span data-testid="comparison-checked">{checked}</span> No difference is shown.
+      </StatePanel>
+    );
   return (
     <p className="sm" data-testid="comparison-delta">
       Base <b>{delta.baseRunId}</b> closes Dec 2028 at USD {usd(delta.baseClosing)};
       comparison <b>{delta.comparisonRunId}</b> closes at USD{" "}
       {usd(delta.comparisonClosing)}. Signed difference (base minus comparison):{" "}
       <b data-testid="comparison-signed">USD {signedUsd(delta.closingDifference)}</b>.
-      These are changed-assumption calculations, not generated forecasts. Model
-      version and horizon match; assumption snapshots may differ.
+      These are changed-assumption calculations, not generated forecasts.{" "}
+      <span data-testid="comparison-checked">{checked}</span>
     </p>
   );
 }
