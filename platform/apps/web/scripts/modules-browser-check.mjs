@@ -241,13 +241,14 @@ try {
       .getByRole("button", { name: "Mark read in this session" })
       .click();
     await page.goto(base + "/deployments");
-    region = page.getByRole("region", { name: "Connected module demo" });
+    region = page.getByRole("region", { name: "Review a proposed operational effect" });
     await region.getByLabel("Proposed operation").selectOption("rollback");
     await region
       .getByRole("button", { name: "Inspect proposed effect" })
       .click();
     await region
-      .getByRole("heading", { name: "Operation unavailable" })
+      .getByRole("alert")
+      .filter({ hasText: "Rollback blocked: no eligible immutable target" })
       .waitFor();
     assert.ok(
       await region
