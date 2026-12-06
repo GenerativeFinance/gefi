@@ -13,12 +13,14 @@ const statePath=directory+'/state.json',indexPath=directory+'/index.json',logPat
 const apiPort=Number(process.env.DOCUMENT_API_PORT??3842),gatewayPort=Number(process.env.DOCUMENT_GATEWAY_PORT??3840),nextPort=Number(process.env.DOCUMENT_NEXT_PORT??3841);
 for(const port of [apiPort,gatewayPort,nextPort])if(!Number.isSafeInteger(port)||port<1024||port>65535)throw new Error('invalid fixture port');
 const fixtures=new Map<number,Awaited<ReturnType<typeof documentHarness>>>();
+const reviewRole=process.env.DOCUMENT_INDEPENDENT_REVIEW_ROLE??'reviewer';
+if(reviewRole!=='reviewer'&&reviewRole!=='analyst')throw new Error('Fixture review role must be reviewer or analyst');
 const index:Record<string,unknown>={mode:'public_synthetic_browser_fixture_only',productionAuthentication:'not_exercised',topology:{gatewayPort,nextPort,apiPort,postgres:new URL(process.env.TEST_DOCUMENT_DATABASE_URL!).pathname},models:{}};
 async function generate(h:Awaited<ReturnType<typeof documentHarness>>,capability:string,sources:SourceBundle[],configuration:Record<string,unknown>){
   const response=await h.request('attempts',h.input(capability,sources,configuration));const result=await response.json();if(response.status!==200||!result.draftId)throw new Error(`fixture document not admitted: ${JSON.stringify(result)}`);return result;
 }
 for(const issue of [190,192,189,191]){
-  const h=await documentHarness(issue,issue===190?'reports:board:fund:read':issue===192?'disclosures:CH:read':undefined);h.enableFixtureScope();fixtures.set(issue,h);
+  const h=await documentHarness(issue,issue===190?'reports:board:fund:read':issue===192?'disclosures:CH:read':undefined,reviewRole);h.enableFixtureScope();fixtures.set(issue,h);
   const sources=await h.sources();let documents:Record<string,unknown>;
   if(issue===190){
     const configuration=(rows:SourceBundle[],mark:string)=>({kind:'board',investorScope:'fund',performanceRunId:rows[0].receipt.runId,markSnapshotId:mark,commentaryVersion:'public-commentary-v1'});

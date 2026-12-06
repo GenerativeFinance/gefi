@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {canonical,bytesDigest} from '@gefi/schemas/domain/common';
-import {verifyDocument,verifyExport,DocumentSelection,DocumentError,documentRecovery,factValue} from './grounded-document.ts';
+import {verifyDocument,verifyExport,DocumentSelection,DocumentError,documentRecovery,factLabel,factValue} from './grounded-document.ts';
 const evidence=issue=>JSON.parse(readFileSync(new URL(`../../../../../evaluation/results/document-workflows/${issue}/${{190:'report',192:'disclosure',189:'memo',191:'scenario'}[issue]}-workflow.json`,import.meta.url),'utf8'));
 function saved(issue){
   const e=evidence(issue);
@@ -50,4 +50,13 @@ test('large exact decimals, pp and missing baseline reasons are presented withou
   assert.equal(factValue({value:'9007199254740993.01',unit:'currency_amount',currency:'USD',missingReason:null}),'9,007,199,254,740,993.01 USD');
   assert.equal(factValue({value:'-2.5',unit:'percentage_point',currency:null,missingReason:null}),'-2.5 percentage points');
   assert.equal(factValue({value:null,unit:'percent',currency:null,missingReason:'zero_baseline'}),'Unavailable · zero baseline');
+});
+test('actual source levels, deltas, thresholds and comparatives keep distinct financial labels',()=>{
+  const scenario=saved(191).draft.facts,disclosure=saved(192).draft.facts;
+  assert.equal(factLabel(scenario.find(f=>f.id==='net_income-delta-absolute')),'Absolute change in net income');
+  assert.equal(factLabel(scenario.find(f=>f.id==='net_income-level'&&f.qualifiers.includes('baseline_level'))),'Baseline level: net income');
+  assert.equal(factLabel(scenario.find(f=>f.id==='net_income-level'&&f.qualifiers.includes('scenario_level'))),'Scenario level: net income');
+  assert.equal(factLabel(scenario.find(f=>f.id==='threshold-cet1-floor')),'Threshold: cet1 ratio');
+  assert.equal(factLabel(disclosure.find(f=>f.id==='comparative-net_income')),'Prior-period comparative: net income');
+  assert.equal(factLabel(disclosure.find(f=>f.id==='current-net_income')),'Current period: net income');
 });

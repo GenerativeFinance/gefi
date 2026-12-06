@@ -118,6 +118,23 @@ export function factValue(f:Pick<DocumentFact,'value'|'unit'|'currency'|'missing
   return number+(f.unit==='percent'?' percent':f.unit==='percentage_point'?' percentage points':f.currency?' '+f.currency:' '+f.unit.replaceAll('_',' '));
 }
 
+/** Preserve the producer's financial meaning, not only its decimal bytes. */
+export function factLabel(f:Pick<DocumentFact,'id'|'metric'|'qualifiers'>){
+  const name=f.metric.replaceAll('_',' '),q=f.qualifiers;
+  if(q.includes('delta_percentage_point'))return 'Percentage-point change in '+name;
+  if(q.includes('delta_percent'))return 'Relative change in '+name;
+  if(q.includes('delta_absolute'))return 'Absolute change in '+name;
+  if(q.includes('baseline_level'))return 'Baseline level: '+name;
+  if(q.includes('scenario_level'))return 'Scenario level: '+name;
+  if(q.includes('threshold'))return 'Threshold: '+name;
+  if(q.includes('comparative_prior_period'))return 'Prior-period comparative: '+name;
+  if(q.includes('current_period'))return 'Current period: '+name;
+  if(q.includes('restated'))return 'Restatement: '+name;
+  if(q.includes('stated_in_prior_filing'))return 'Prior-filing stated '+name;
+  if(f.id.startsWith('irr-fund-'))return 'Fund '+(q.includes('gross')?'gross':q.includes('net')?'net':'')+' IRR';
+  return name;
+}
+
 /** Invalidating a selection also invalidates a late mutation/download continuation. */
 export class DocumentSelection {
   private sequence=0;

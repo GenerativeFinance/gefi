@@ -12,12 +12,12 @@ import type {CitationPlan,SourceBundle} from '../../../apps/api/src/generative/g
 import type {GenerateInput} from '../../../apps/api/src/generative/service';
 import {bundle,persist,produce} from './document-workflow-support';
 
-export async function documentHarness(issue:number,scopePermission?:string) {
+export async function documentHarness(issue:number,scopePermission?:string,reviewRole:'reviewer'|'analyst'='reviewer') {
   const url=process.env.TEST_DOCUMENT_DATABASE_URL;
   if(!url||!new URL(url).pathname.endsWith('_test'))throw new Error('dedicated TEST_DOCUMENT_DATABASE_URL *_test required');
   const producer=produce(issue),sql=postgres(url),repo=postgresRepository(url),tenant=randomUUID(),model=randomUUID(),project=`document-${issue}`;
   const actorNumber=randomInt(100000,2000000000);
-  const actors=['admin','reviewer','viewer'].map((role,index)=>({id:randomUUID(),subject:`github|${actorNumber+index}`,role}));
+  const actors=['admin',reviewRole,'viewer'].map((role,index)=>({id:randomUUID(),subject:`github|${actorNumber+index}`,role}));
   const permissions=['drafts:read','drafts:write','drafts:review','drafts:export','runs:read','evidence:read'];
   const observations:Record<string,unknown>[]=[];
   let fixtureScopeAuthority=false,proposal:CitationPlan|undefined;

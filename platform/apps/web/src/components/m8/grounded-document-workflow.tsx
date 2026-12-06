@@ -5,7 +5,7 @@ import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {z} from 'zod';
 import {canonical} from '@gefi/schemas/domain/common';
 import {workspaceAccess,type WorkspaceAccess} from '@/lib/m8/workspace-access';
-import {attemptsResponse,documentCall,documentCapabilities,DocumentError,DocumentSelection,documentRecovery,factValue,generationRequest,generationResponse,verifyDocument,verifyExport,type DocumentAttempt,type VerifiedDocument} from '@/lib/m8/grounded-document';
+import {attemptsResponse,documentCall,documentCapabilities,DocumentError,DocumentSelection,documentRecovery,factLabel,factValue,generationRequest,generationResponse,verifyDocument,verifyExport,type DocumentAttempt,type VerifiedDocument} from '@/lib/m8/grounded-document';
 import styles from './grounded-document.module.css';
 
 type Scope={projectId:string;draftId:string};
@@ -20,7 +20,7 @@ function SourceFacts({document:verified}:{document:VerifiedDocument}){
     <caption>Financial figures and findings · copied from the included source versions</caption>
     <thead><tr><th scope="col">Figure or finding</th><th scope="col">Value</th><th scope="col">Basis and scope</th><th scope="col">Source citation</th></tr></thead>
     <tbody>{d.draft.facts.map((f,index)=><tr key={`${f.citation.sourceId}-${f.id}-${index}`}>
-      <th scope="row">{words(f.metric)}{f.severity==='critical'&&<div className="xs" style={{color:'var(--wa)'}}>Critical finding</div>}</th>
+      <th scope="row">{factLabel(f)}{f.severity==='critical'&&<div className="xs" style={{color:'var(--wa)'}}>Critical finding</div>}</th>
       <td className={styles.value}>{factValue(f)}</td><td>{words(f.basis)}<div className="xs mu">{f.qualifiers.map(words).join(' · ')}</div>
         <div className="xs mu">{f.qualifiers.includes('comparative_prior_period')?'Prior-period comparative; see disclosure period':`${f.period.start} to ${f.period.end}`}</div></td>
       <td className="xs any"><a href={`#source-${f.citation.sourceId}`}>{f.id}</a><div className="mu">{f.runId}</div></td>
@@ -43,7 +43,7 @@ function DisclosureRedlines({document:verified}:{document:VerifiedDocument}){
       <p className="sm">Replacement evidence</p><ul>{records(change.replacement).map((replacement,i)=>{
         const c=replacement.citation as Record<string,unknown>|undefined;
         const fact=d.draft.facts.find(f=>f.citation.sourceId===c?.sourceId&&f.id===c?.factId);
-        return <li key={i}>{fact?<><b>{words(fact.metric)}: {factValue(fact)}</b> · <a href={`#source-${fact.citation.sourceId}`}>{fact.id}</a></>:<span>Replacement citation unavailable; recheck this packet.</span>}</li>;
+        return <li key={i}>{fact?<><b>{factLabel(fact)}: {factValue(fact)}</b> · <a href={`#source-${fact.citation.sourceId}`}>{fact.id}</a></>:<span>Replacement citation unavailable; recheck this packet.</span>}</li>;
       })}</ul><details><summary>Paragraph identity</summary><p className="xs mono any">SHA-256 {text(change.beforeDigest)}</p></details></div>)}
     {unchanged.length>0&&<details><summary>{unchanged.length} unchanged prior-filing paragraphs</summary>{unchanged.map((p,i)=><div key={i} className={styles.redline}><h4>{text(p.id)}</h4><p>{text(p.text)}</p><p className="xs mono any">SHA-256 {text(p.sha256)} · untrusted source text</p></div>)}</details>}
   </section>;
@@ -65,7 +65,7 @@ function DocumentBody({document:verified}:{document:VerifiedDocument}){
         {d.parentDraftId&&<><dt>Earlier draft</dt><dd><Link href={`/reports/documents?project=${encodeURIComponent(d.context.projectId)}&draft=${d.parentDraftId}`}>{d.parentDraftId}</Link></dd></>}
       </dl></details>
     </header>
-    {critical.length>0&&<section className="call wa col" aria-labelledby="critical-findings"><h3 id="critical-findings">Critical findings retained in this packet</h3><ul>{critical.map((f,i)=><li key={i}><b>{words(f.metric)}</b>: {factValue(f)} · <a href={`#source-${f.citation.sourceId}`}>{f.id}</a></li>)}</ul></section>}
+    {critical.length>0&&<section className="call wa col" aria-labelledby="critical-findings"><h3 id="critical-findings">Critical findings retained in this packet</h3><ul>{critical.map((f,i)=><li key={i}><b>{factLabel(f)}</b>: {factValue(f)} · <a href={`#source-${f.citation.sourceId}`}>{f.id}</a></li>)}</ul></section>}
     {(missing.length>0||strings(d.specific.approvalBlockedReasons).length>0)&&<section className="call wa col" aria-labelledby="missing-sections"><h3 id="missing-sections">Outstanding evidence</h3><ul>{strings(d.specific.approvalBlockedReasons).map(reason=><li key={reason}>{words(reason)}</li>)}</ul><p className="sm">This exact revision cannot be approved while these gaps remain.</p></section>}
     <SourceFacts document={verified}/>
     {d.capability==='scenario-narrative-engine'&&<section className="call col"><h3>Conditional scenario results</h3><p>Run differences describe this model under the supplied assumptions. Real-economy causality is unsupported. Register: {text(d.specific.register)??'not reported'}.</p><p className="sm">Upstream run records and fact-projection receipt runs are listed separately below. No reviewer comprehension rating is available.</p></section>}
@@ -73,7 +73,7 @@ function DocumentBody({document:verified}:{document:VerifiedDocument}){
     {d.draft.conflicts.length>0&&<section className="call wa col" aria-labelledby="source-differences"><h3 id="source-differences">Source differences need interpretation</h3><p className="sm">The service marked {d.draft.conflicts.length} pairs as contradictory. Its current detector can also flag legitimate baseline/scenario differences. The original observations are retained below; this reader does not resolve them.</p><details><summary>Inspect service conflict observations</summary><ul>{d.draft.conflicts.map((c,i)=><li key={i}>{words(c.metric)}: {c.left.factId} versus {c.right.factId} · {words(c.reason)}</li>)}</ul></details></section>}
     {d.draft.quotes.length>0&&<section className="col"><h3>Quoted source commentary</h3>{d.draft.quotes.map((q,i)=><blockquote key={i}>{q.text}<footer className="xs mu">Untrusted source text · <a href={`#source-${q.sourceId}`}>{q.paragraphId}</a></footer></blockquote>)}</section>}
     <section className="col" aria-labelledby="document-sources"><h3 id="document-sources">Sources and approved versions</h3><p className="sm mu">Included bytes and citations match this saved record. Current server authorization is checked when opened and again for review/export. Byte consistency is not native proof verification or proof of language.</p>
-      {d.sources.map(s=><details key={s.sourceId} id={`source-${s.sourceId}`} className={styles.source}><summary>{words(text(s.manifest.body.parameters.evidenceRole)??'source')} · {text(s.manifest.body.parameters.producerVersion)??s.manifest.body.modelVersionId}</summary>
+      {d.sources.map(s=><details key={s.sourceId} id={`source-${s.sourceId}`} tabIndex={-1} className={styles.source}><summary>{words(text(s.manifest.body.parameters.evidenceRole)??'source')} · {text(s.manifest.body.parameters.producerVersion)??s.manifest.body.modelVersionId}</summary>
         <dl className="kvs xs"><dt>Source receipt</dt><dd className="mono any">{s.receipt.id}</dd><dt>Fact-projection run</dt><dd className="mono any">{s.receipt.runId}</dd><dt>Period</dt><dd>{s.payload.period.start} to {s.payload.period.end}</dd><dt>Artifact SHA-256</dt><dd className="mono any">{s.receipt.artifact.sha256}</dd><dt>Implementation revision</dt><dd className="mono any">{s.manifest.body.sourceRevision}</dd>
           {['currentVersionId','priorVersionId','upstreamBaselineRunId','upstreamScenarioRunId','runRecordScope','markSnapshotId'].map(key=>text(s.manifest.body.parameters[key])&&<div key={key} className={styles.definition}><dt>{words(key.replaceAll(/([A-Z])/g,' $1').toLowerCase())}</dt><dd className="any">{text(s.manifest.body.parameters[key])}</dd></div>)}
         </dl>
