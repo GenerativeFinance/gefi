@@ -1,0 +1,69 @@
+    Updating crates.io index
+ Downloading crates ...
+  Downloaded zmij v1.0.23
+  Downloaded serde_derive v1.0.229
+  Downloaded serde_core v1.0.229
+  Downloaded serde_json v1.0.151
+  Downloaded serde v1.0.229
+   Compiling itoa v1.0.18
+   Compiling pin-project-lite v0.2.17
+   Compiling futures-core v0.3.34
+   Compiling bytes v1.12.1
+   Compiling serde_core v1.0.229
+   Compiling tower-service v0.3.3
+   Compiling once_cell v1.21.4
+   Compiling tower-layer v0.3.3
+   Compiling libc v0.2.189
+   Compiling zmij v1.0.23
+   Compiling syn v3.0.5
+   Compiling log v0.4.34
+   Compiling slab v0.4.12
+   Compiling futures-task v0.3.34
+   Compiling serde v1.0.229
+   Compiling tracing-core v0.1.36
+   Compiling futures-channel v0.3.34
+   Compiling httparse v1.10.1
+   Compiling futures-util v0.3.34
+   Compiling httpdate v1.0.3
+   Compiling atomic-waker v1.1.2
+   Compiling serde_json v1.0.151
+   Compiling sync_wrapper v1.0.2
+   Compiling percent-encoding v2.3.2
+   Compiling smallvec v1.16.0
+   Compiling http v1.5.0
+   Compiling socket2 v0.6.5
+   Compiling mio v1.2.3
+   Compiling tracing v0.1.44
+   Compiling form_urlencoded v1.2.2
+   Compiling memchr v2.8.3
+   Compiling mime v0.3.17
+   Compiling ryu v1.0.23
+   Compiling bitflags v2.13.2
+   Compiling matchit v0.7.3
+   Compiling hex v0.4.3
+   Compiling http-body v1.1.0
+   Compiling http-body-util v0.1.5
+   Compiling tower-http v0.5.2
+   Compiling tokio-macros v2.7.2
+   Compiling serde_derive v1.0.229
+   Compiling async-trait v0.1.92
+   Compiling tokio v1.53.1
+   Compiling axum-core v0.4.5
+   Compiling serde_path_to_error v0.1.20
+   Compiling serde_urlencoded v0.7.1
+   Compiling hyper v1.11.1
+   Compiling tower v0.5.3
+   Compiling hyper-util v0.1.20
+   Compiling axum v0.7.9
+   Compiling gefi-secure-aggregation v0.1.0 (/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-current-queue-20261206/platform/services/secure-aggregation)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.62s
+     Running unittests src/main.rs (/private/tmp/gefi-s04-resume-native-target/debug/deps/gefi_secagg-d926c4c2c1558e85)
+
+running 4 tests
+test tests::no_central_masking_even_for_malformed_or_secret_shaped_input ... ok
+test tests::bounded_bytes_are_not_authorized_numeric_contributions ... ok
+test tests::malformed_inputs_never_count_or_panic ... ok
+test tests::body_cap_is_enforced_before_cohort_processing ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

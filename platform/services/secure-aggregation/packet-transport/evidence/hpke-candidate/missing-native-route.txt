@@ -1,0 +1,50 @@
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-current-queue-20261206/platform/packages/db
+
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rechecks revoked membership before requesting native key or proof work
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > proves and binds a real receipt, retains one pass across client reconnect, and leaves the round unaccepted
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a bad contribution signature even when the same round has a valid native numeric proof
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > separates service and broker credentials and detects altered proof bytes and claimed context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered output
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered count
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists statement_mismatch and native proof_rejected separately for altered weight
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects revoked admissions at the real broker and native verifier
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > propagates broker deadline expiry through the native HTTP verifier
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > persists blocked status during a real broker outage and verifies after recovery
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > blocks old receipts after a native process restart and verifies only fresh admissions on the new key
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed tenantId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed modelId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed modelVersionId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed roundId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed parent that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed rosterDigest that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed policyDigest that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > native admission rejects a claimed admissionContextId that differs from the broker-authorized context
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a replayed request id and a substituted artifact even when its digest is rewritten
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a rogue verifying key and forged key identity metadata
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects malformed, truncated, oversized and unsupported-relation requests before native verification
+ ↓ tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker > rejects a changed roster at the service recheck without starting native verification
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/genuine-verifier-live.test.ts > native verifier v2 with PostgreSQL broker
+Error: Live verifier requires an isolated PostgreSQL database, native binary, and source revision
+ ❯ tests/genuine-verifier-live.test.ts:159:19
+    157|     beforeAll(async () => {
+    158|         if (!databaseUrl || !binary || !sourceRevision?.match(/^[0-9a-…
+    159|             throw new Error('Live verifier requires an isolated Postgr…
+       |                   ^
+    160|         }
+    161|         const target = new URL(databaseUrl);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  23 skipped (23)
+   Start at  19:24:00
+   Duration  769ms (transform 348ms, setup 0ms, import 692ms, tests 3ms, environment 0ms)
+
+undefined
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-current-queue-20261206/platform/packages/db:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: vitest run tests/genuine-verifier-live.test.ts --reporter=verbose
