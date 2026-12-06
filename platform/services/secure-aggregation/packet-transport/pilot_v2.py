@@ -6,6 +6,7 @@ privacy. Only public receipts, frame digests and byte/resource observations leav
 the private temporary runtime. The accepted numeric verifier pin is unchanged.
 """
 import argparse
+import atexit
 import hashlib
 import json
 import os
@@ -31,6 +32,7 @@ def available_port():
 
 
 class Pilot(legacy.Pilot):
+    isolated_users = False
     def __init__(self, bins, root, case):
         self.case, self.root, self.bin = case, root, bins
         self.logs = root/'logs'; self.logs.mkdir(mode=0o700)
@@ -65,7 +67,7 @@ class Pilot(legacy.Pilot):
             names = [role+'.key'] + ([role+'-encryption.key'] if role in legacy.RECIPIENTS else [])
             for name in names:
                 shutil.copy2(self.master/'keys'/name, dest/'keys'/name)
-        if owner is not None:
+        if owner is not None and self.isolated_users:
             for path in (dest, *dest.rglob('*')): os.chown(path, *owner)
 
     def role_dir(self, role):
@@ -143,6 +145,7 @@ class LinuxPilot(Pilot):
     role_dir = legacy.Pilot.role_dir
     start_bridge = legacy.Pilot.start_bridge
     trigger = legacy.Pilot.trigger
+    isolated_users = True
 
     def bridge_config(self, role, sockets, tls, observations):
         config = legacy.Pilot.bridge_config(self, role, sockets, tls, observations)
@@ -288,13 +291,19 @@ def main():
     except (OSError, ValueError, KeyError):
         parser.error('required exact native candidate unavailable; no skips or fallback')
     args.out.mkdir(parents=True, exist_ok=False)
-    if args.topology == 'linux-users-netns': legacy.topology_up()
+    if args.topology == 'linux-users-netns':
+        atexit.register(legacy.topology_down)
+        legacy.topology_up()
     results = []
     for name in args.case or CASES:
         with tempfile.TemporaryDirectory(prefix='gv2-') as temp:
             pilot = None
             try:
-                pilot = (LinuxPilot if args.topology == 'linux-users-netns' else Pilot)(bins, Path(temp), name)
+                root = Path(temp)
+                if args.topology == 'linux-users-netns':
+                    root.chmod(0o711)
+                    root = root/'runtime'
+                pilot = (LinuxPilot if args.topology == 'linux-users-netns' else Pilot)(bins, root, name)
                 result = exercise(pilot, name)
             except Exception as error:
                 result = {'passed': False, 'error': type(error).__name__+': '+str(error)[:300]}
