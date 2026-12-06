@@ -1,0 +1,131 @@
+{
+  "schemaVersion": "gefi.domain.v1",
+  "id": "S03-GF-M38-attempt-2-result",
+  "experimentId": "GF-M38",
+  "experimentVersion": "v1",
+  "scope": {
+    "tenantId": "11111111-1111-4111-8111-111111111111",
+    "projectId": "portfolio"
+  },
+  "wire": {
+    "schemaVersion": "gefi.contracts.v1",
+    "runId": "GF-M38",
+    "status": "failed",
+    "sourceRevision": "eba7d6e4d614d648ef9e279d142485987cde373e"
+  },
+  "attemptId": "S03-GF-M38-attempt-2",
+  "parentAttemptId": "GF-M38-attempt-1",
+  "manifestId": "a97f40c8bf68693be142a665d3f5814e22dabbfee99295097823bce349cd3f6b",
+  "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+  "dataVersions": [],
+  "configurationDigest": "7b3ed49acc521c3fc4f07ab8b1d7e8f22ed275cf763bd521db76ecf2a1615d3e",
+  "criteriaDigest": "795f2faf0bf4a46366fb4c79269e60399e6d875af05245835236a94c8c3cecaf",
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "value": 23,
+      "unit": "checks",
+      "denominator": 24,
+      "interval": null
+    },
+    {
+      "id": "balance-continuity-residual-max",
+      "value": 0,
+      "unit": "USD minor units",
+      "denominator": 10,
+      "interval": null
+    },
+    {
+      "id": "cash-conservation-residual-max",
+      "value": 0,
+      "unit": "USD minor units",
+      "denominator": 30,
+      "interval": null
+    },
+    {
+      "id": "hiring-proration-residual-max",
+      "value": 0,
+      "unit": "USD minor units",
+      "denominator": 30,
+      "interval": null
+    },
+    {
+      "id": "crossing-logic-violation-count",
+      "value": 0,
+      "unit": "crossings",
+      "denominator": 20,
+      "interval": null
+    },
+    {
+      "id": "static-runway-reference",
+      "value": 5,
+      "unit": "months",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "forecast-horizon-days",
+      "value": 90,
+      "unit": "calendar days",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "threshold-crossing-count",
+      "value": 9,
+      "unit": "executions",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "zero-cash-crossing-count",
+      "value": 4,
+      "unit": "executions",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "stale-input-age-max",
+      "value": 31,
+      "unit": "calendar days",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "growth-sensitivity",
+      "value": 6000,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0,
+      "unit": "executions",
+      "denominator": 12,
+      "interval": null
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "gfm-experiment-report",
+      "receiptId": "S03-GF-M38-attempt-2-report"
+    }
+  ],
+  "suite": null,
+  "processExitCode": 0,
+  "startedAt": "2026-12-05T23:47:05.479Z",
+  "completedAt": "2026-12-05T23:47:05.479Z",
+  "states": {
+    "computation": "failed",
+    "proof": "not_run",
+    "privacy": "not_run",
+    "review": "unreviewed"
+  },
+  "limitations": [
+    "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+    "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+    "Passing invariants is not evidence of predictive accuracy or investment utility."
+  ]
+}
