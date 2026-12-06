@@ -10,10 +10,10 @@ Local production source: `cd79da9a3008a4a287854e696be9dca4af722517`; parent impl
 
 From `platform`, using Node 24.22.3 and pnpm 10.33.3:
 
-- `pnpm --filter @gefi/web test`: **77 passed, 0 failed**. Exact monetary identities, quantity identities, invalid/missing/negative/fractional/oversized inputs, unsupported configurations and fixture immutability covered. See `unit.log`.
-- `pnpm --filter @gefi/web typecheck`: passed. See `typecheck.log`.
-- Scoped `eslint` on changed components, pure model and tests: passed. See `lint.log`.
-- `pnpm --filter @gefi/web build`: passed; current mobile correction included. See `build-layout.log`.
+- `pnpm --filter @gefi/web test`: **77 passed, 0 failed**. Exact monetary identities, quantity identities, invalid/missing/negative/fractional/oversized inputs, unsupported configurations and fixture immutability covered. See `unit.txt`.
+- `pnpm --filter @gefi/web typecheck`: passed. See `typecheck.txt`.
+- Scoped `eslint` on changed components, pure model and tests: passed. See `lint.txt`.
+- `pnpm --filter @gefi/web build`: passed; current mobile correction included. See `build-layout.txt`.
 - Browser actions below used CUA. The author's standalone `test:portfolio-browser` script was preserved but **not rerun in this execution**.
 
 ## Expected and observed results
