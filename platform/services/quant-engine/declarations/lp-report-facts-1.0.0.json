@@ -1,0 +1,857 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-board-lp-report-generator",
+  "experimentId": "GF-M78",
+  "issue": 190,
+  "producer": {
+    "version": "lp-report-facts-1.0.0",
+    "modelVersionId": "lp-report-facts-1_0_0",
+    "module": "gefi_quant.lp_report_facts",
+    "entry": "gefi_quant.lp_report_facts.lp_report_facts",
+    "path": "services/quant-engine/gefi_quant/lp_report_facts.py",
+    "sha256": "c09c912c30e3135c14afa5b59a036ba04d14e9731d8cb87075efdd056d3bc6cb",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/dated_returns.py",
+        "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fund_performance.py",
+        "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "profile": "lp-report-facts-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M78.json",
+        "sha256": "80dec14af1b89dac0cc20c0cf8ea7618915b26bc344e93fded32598f8efa9bc2"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-inputs.json",
+        "sha256": "b43b4dd6eb8e5e56fb1ebdecea93bbd043ba9ea2310b387a02293d6c5332b755"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-observed.json",
+        "sha256": "0ebdd37d0a29ea2a0c23e76a5b5c41d68af5f203c407ec60a2083d40f645b8be"
+      },
+      "execution": "Retained registered experiment is separate from per-call experimentStatus:not_run and from language/reviewer evaluation."
+    }
+  },
+  "capability": "deterministic",
+  "units": "Single currency,0\u20136 minor digits; exact signed64-bit checked input/aggregate money. Output amounts are major-unit decimal strings; DPI/RVPI/TVPI dimensionless multiples; IRR annual_rate_decimal; mark age days.",
+  "horizon": "Explicit reporting start/end with performance asOfDate=end. Supplied cash flows are cumulative through asOfDate and are not filtered by report start. Mark is carried to asOfDate with actual age and explicit stale policy. No automatic period-only/cumulative conversion.",
+  "rounding": "Money retains minor-unit precision. Exact rational multiples display half-even at ratioPlaces0\u201312. Unique bounded ACT/365F IRR uses midpoint of Decimal bracket, then half-even display; nonunique/unavailable IRR is null with reason.",
+  "missingValues": "All fields required. No defaults, inferred fees, FX or estimated marks. Zero paid-in gives null multiple/zero_paid_in. Nonconventional/no-sign IRR stays unavailable/undefined. Stale marks either reject or remain explicit critical findings; mismatched allocations remain critical failed reconciliation.",
+  "permittedUse": [
+    "Produce citation facts from explicitly supplied gross/net fund records and selected investor allocations.",
+    "Use with separately authorized source access and independent document review; no automatic distribution."
+  ],
+  "limitations": [
+    "This producer generates no language, letter or slide deck. A configured/evaluated planner and document-quality evidence remain separate gates.",
+    "Investor scope selects investor-specific totals but fund gross/net IRR remains present. It is not an authorization or investor-isolation boundary.",
+    "Reported values reflect supplied flow history through asOfDate; reportingPeriod.start does not turn cumulative fund metrics into interval metrics.",
+    "Source identities and approved commentary remain caller-declared until authorized service admission. No standards certification, independent audit or financial approval is established.",
+    "These schemas describe the existing component. Producer semantic checks and accepted shared result/source validators remain authoritative; no activation or new shared schema is created."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "control": "NumericalError(code,field); no completed payload for invalid normal inputs.",
+    "examples": [
+      "REPORT_PERIOD_MISMATCH",
+      "GROSS_NET_BASIS",
+      "FX_REQUIRED",
+      "STALE_MARK",
+      "DUPLICATE_INVESTOR",
+      "INVESTOR_SCOPE_UNKNOWN",
+      "MARK_CORRECTION_TERMS",
+      "AMOUNT_RANGE",
+      "INVALID_ID"
+    ]
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "reportingPeriod": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false,
+        "$comment": "Producer enforces end>=start; performance.asOfDate must equal reportingPeriod.end. Input flows are cumulative, not automatically clipped to reportingPeriod.start."
+      },
+      "investorScope": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "markSnapshot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "supersededId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "supersededNetResidualValueMinor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "supersededId",
+          "supersededNetResidualValueMinor"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "supersededId": {
+                  "type": "null"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "supersededNetResidualValueMinor": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "supersededNetResidualValueMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+                }
+              }
+            }
+          }
+        ]
+      },
+      "performance": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "asOfDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "maxMarkAgeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3660
+          },
+          "stalePolicy": {
+            "enum": [
+              "block",
+              "allow_with_warning"
+            ]
+          },
+          "markPolicy": {
+            "const": "carry_mark_to_asof_with_age"
+          },
+          "gross": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "const": "portfolio_before_fund_fees_expenses_carry"
+              },
+              "residualValueMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+              },
+              "markDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "flows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "contributionMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$",
+                      "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+                    },
+                    "distributionMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$",
+                      "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "date",
+                    "contributionMinor",
+                    "distributionMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000
+              }
+            },
+            "required": [
+              "basis",
+              "residualValueMinor",
+              "markDate",
+              "flows"
+            ],
+            "additionalProperties": false
+          },
+          "net": {
+            "type": "object",
+            "properties": {
+              "basis": {
+                "const": "investor_after_all_fees_expenses_carry"
+              },
+              "residualValueMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+              },
+              "markDate": {
+                "type": "string",
+                "format": "date"
+              },
+              "flows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "contributionMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$",
+                      "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+                    },
+                    "distributionMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$",
+                      "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "date",
+                    "contributionMinor",
+                    "distributionMinor",
+                    "currency"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 1000
+              }
+            },
+            "required": [
+              "basis",
+              "residualValueMinor",
+              "markDate",
+              "flows"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "currency",
+          "minorDigits",
+          "asOfDate",
+          "maxMarkAgeDays",
+          "stalePolicy",
+          "markPolicy",
+          "gross",
+          "net"
+        ],
+        "additionalProperties": false
+      },
+      "investors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "paidInMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$",
+              "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+            },
+            "distributedMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$",
+              "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+            },
+            "residualValueMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$",
+              "description": "Nonnegative canonical minor-unit integer; producer enforces signed64-bit value and checked aggregates."
+            }
+          },
+          "required": [
+            "id",
+            "paidInMinor",
+            "distributedMinor",
+            "residualValueMinor"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 1000
+      },
+      "ratioPlaces": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12
+      }
+    },
+    "required": [
+      "requestedAssurance",
+      "reportingPeriod",
+      "investorScope",
+      "markSnapshot",
+      "performance",
+      "investors",
+      "ratioPlaces"
+    ],
+    "additionalProperties": false,
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Model-owned declaration for computation inputs. Semantic uniqueness/date/currency/aggregate/composite-ID constraints are additionally enforced by the unchanged producer. A complete proof_required request blocks before financial input validation; schema is the normal supported computation profile."
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M78"
+          },
+          "modelVersion": {
+            "const": "lp-report-facts-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "projectionVersion": {
+            "const": "grounding-payload-projection-1.0.0"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "performanceModelVersion": {
+            "const": "fund-performance-1.0.0"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "investorScope": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "markSnapshotId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "supersededMarkSnapshotId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "markCorrectionMinor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allocationResidualsMinor": {
+            "type": "object",
+            "properties": {
+              "paidIn": {
+                "type": "string",
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+              },
+              "distributed": {
+                "type": "string",
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+              },
+              "residualValue": {
+                "type": "string",
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+              }
+            },
+            "required": [
+              "paidIn",
+              "distributed",
+              "residualValue"
+            ],
+            "additionalProperties": false
+          },
+          "reconciliationStatus": {
+            "enum": [
+              "engine_reconciled",
+              "failed"
+            ]
+          },
+          "periodAlignment": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "same_dates",
+                  "different_gross_net_dates"
+                ]
+              },
+              "grossOnly": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "minItems": 0,
+                "maxItems": 1001
+              },
+              "netOnly": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "minItems": 0,
+                "maxItems": 1001
+              }
+            },
+            "required": [
+              "status",
+              "grossOnly",
+              "netOnly"
+            ],
+            "additionalProperties": false
+          },
+          "groundingPayload": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false,
+                "$comment": "Producer enforces end>=start; performance.asOfDate must equal reportingPeriod.end. Input flows are cumulative, not automatically clipped to reportingPeriod.start."
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "metric": {
+                      "enum": [
+                        "paid_in",
+                        "distributed",
+                        "residual_value",
+                        "dpi",
+                        "rvpi",
+                        "tvpi",
+                        "irr",
+                        "mark_age_days",
+                        "reconciliation_residual",
+                        "mark_correction"
+                      ]
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "enum": [
+                        "currency_amount",
+                        "multiple",
+                        "annual_rate_decimal",
+                        "days"
+                      ]
+                    },
+                    "currency": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "basis": {
+                      "const": "historical"
+                    },
+                    "severity": {
+                      "enum": [
+                        "normal",
+                        "critical"
+                      ]
+                    },
+                    "missingReason": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "qualifiers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "minItems": 0,
+                      "maxItems": 16
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "metric",
+                    "value",
+                    "unit",
+                    "currency",
+                    "basis",
+                    "severity",
+                    "missingReason",
+                    "qualifiers"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "value": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "unit": {
+                            "const": "currency_amount"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "currency": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "minItems": 0,
+                "maxItems": 256
+              },
+              "paragraphs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0,
+                "maxItems": 128
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "minItems": 1,
+                "maxItems": 64
+              }
+            },
+            "required": [
+              "period",
+              "facts",
+              "paragraphs",
+              "limitations"
+            ],
+            "additionalProperties": false,
+            "$comment": "Describes this model output. The accepted service GroundingPayload validator remains authoritative; this file creates no new shared envelope or serializer."
+          },
+          "groundingPayloadSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "distribution": {
+            "const": "not_performed"
+          },
+          "standardsCertification": {
+            "const": "not_established"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "projectionVersion",
+          "computationStatus",
+          "performanceModelVersion",
+          "currency",
+          "minorDigits",
+          "investorScope",
+          "markSnapshotId",
+          "supersededMarkSnapshotId",
+          "markCorrectionMinor",
+          "allocationResidualsMinor",
+          "reconciliationStatus",
+          "periodAlignment",
+          "groundingPayload",
+          "groundingPayloadSha256",
+          "distribution",
+          "standardsCertification"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M78"
+          },
+          "modelVersion": {
+            "const": "lp-report-facts-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}
