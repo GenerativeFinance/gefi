@@ -27,7 +27,7 @@ def credit_memo_thresholds(config: dict) -> dict:
             raise AssertionError("validated decimal threshold was rounded")
         name = covenant["id"]
         thresholds.append(fact(
-            f"covenant-{name}-threshold", f"covenant_{name}_threshold", value,
+            f"covenant-{name}-limit", f"covenant_{name}_limit", value,
             "ratio", None, "requirement", severity="critical",
             qualifiers=["threshold", "supplied_covenant_threshold",
                         f"limit_{covenant['comparison']}", f"test_basis_{covenant['basis']}"],

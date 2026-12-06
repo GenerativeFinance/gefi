@@ -49,7 +49,7 @@ class CreditMemoThresholdTests(unittest.TestCase):
             self.assertEqual(new["suppliedCovenantDefinitions"], config["covenants"])
             facts = {f["id"]: f for f in new["groundingPayload"]["facts"]}
             for cov in config["covenants"]:
-                term = facts[f"covenant-{cov['id']}-threshold"]
+                term = facts[f"covenant-{cov['id']}-limit"]
                 self.assertEqual(Fraction(term["value"]), Fraction(cov["threshold"]))
                 self.assertEqual((term["basis"], term["severity"], term["unit"]), ("requirement", "critical", "ratio"))
                 self.assertIn("limit_" + cov["comparison"], term["qualifiers"])
@@ -76,14 +76,23 @@ class CreditMemoThresholdTests(unittest.TestCase):
             doc["lines"] = [r for r in doc["lines"] if r["metric"] != "net_debt"]
         facts = {f["id"]: f for f in credit_memo_thresholds(config)["groundingPayload"]["facts"]}
         self.assertIsNone(facts["covenant-max-leverage"]["value"])
-        self.assertEqual(facts["covenant-max-leverage-threshold"]["value"], "3.5")
-        self.assertNotIn("covenant_breached", facts["covenant-max-leverage-threshold"]["qualifiers"])
+        self.assertEqual(facts["covenant-max-leverage-limit"]["value"], "3.5")
+        self.assertNotIn("covenant_breached", facts["covenant-max-leverage-limit"]["qualifiers"])
 
     def test_twelve_digit_term_not_rounded_to_ratio_display_places(self):
         config = copy.deepcopy(CASES[0]["input"])
         config["ratioPlaces"], config["covenants"][0]["threshold"] = 0, "3.500000000001"
         facts = credit_memo_thresholds(config)["groundingPayload"]["facts"]
-        self.assertEqual(next(f["value"] for f in facts if f["id"] == "covenant-max-leverage-threshold"), "3.500000000001")
+        self.assertEqual(next(f["value"] for f in facts if f["id"] == "covenant-max-leverage-limit"), "3.500000000001")
+
+    def test_long_legacy_valid_covenant_id_stays_within_shared_identity_bound(self):
+        config = copy.deepcopy(CASES[0]["input"])
+        config["covenants"] = config["covenants"][:1]
+        config["covenants"][0]["id"] = "x" * 110
+        self.assertEqual(len(credit_memo_facts(config)["groundingPayload"]["facts"][-1]["id"]), 128)
+        facts = credit_memo_thresholds(config)["groundingPayload"]["facts"]
+        self.assertLessEqual(len(facts[-1]["id"]), 128)
+        self.assertLessEqual(len(facts[-1]["metric"]), 128)
 
     def test_document_adapter_identifies_the_executed_projection_and_legacy_dependency(self):
         root = Path(__file__).resolve().parents[1]
