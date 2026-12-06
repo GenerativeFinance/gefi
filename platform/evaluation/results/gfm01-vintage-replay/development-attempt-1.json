@@ -1,0 +1,958 @@
+{
+  "stage": "development",
+  "scope": "synthetic_periodic_release_calendar",
+  "status": "passed",
+  "releasePopulationSha256": "97436ab22b977bac7c0d3741f4f07cf672eb9aaf4b3073ed724e26d9d8593872",
+  "targets": {
+    "gdp_growth": {
+      "status": "passed",
+      "unit": "percent",
+      "expectedOrigins": 16,
+      "scoredOrigins": 16,
+      "unavailable": [],
+      "futureReleaseCanaryMismatches": 0,
+      "releasedTargetsAtOrigin": 0,
+      "metrics": {
+        "model": "GF-M01",
+        "evaluationVersion": "macro-nowcast-evaluation-1.0.0",
+        "experimentStatus": "not_run",
+        "evidenceStatus": "caller_supplied_rows_not_registered_dataset",
+        "assurance": "unsupported_complete_workload",
+        "registrationId": "gfm01-vintage-replay",
+        "overall": {
+          "model": {
+            "count": 16,
+            "bias": "0.023550075048",
+            "mae": "0.246011573158",
+            "mse": "0.073073272028",
+            "rmse": "0.270320683685"
+          },
+          "baseline": {
+            "count": 16,
+            "bias": "0.147500000000",
+            "mae": "0.635000000000",
+            "mse": "0.449700000000",
+            "rmse": "0.670596749172"
+          },
+          "intervalCoverage": "1.000000000000",
+          "meanAbsoluteRevision": "0.055166450402",
+          "relativeMae": "0.387419800248"
+        },
+        "byGeography": {
+          "SYN-A": {
+            "model": {
+              "count": 8,
+              "bias": "0.156991386641",
+              "mae": "0.221855879062",
+              "mse": "0.057563300936",
+              "rmse": "0.239923531435"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "0.132500000000",
+              "mae": "0.572500000000",
+              "mse": "0.345425000000",
+              "rmse": "0.587728678899"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": "0.013450193582",
+            "relativeMae": "0.387521186134"
+          },
+          "SYN-B": {
+            "model": {
+              "count": 8,
+              "bias": "-0.109891236544",
+              "mae": "0.270167267253",
+              "mse": "0.088583243120",
+              "rmse": "0.297629372072"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "0.162500000000",
+              "mae": "0.697500000000",
+              "mse": "0.553975000000",
+              "rmse": "0.744294968410"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": "0.096882707222",
+            "relativeMae": "0.387336583875"
+          }
+        },
+        "byHorizon": {
+          "m1": {
+            "model": {
+              "count": 8,
+              "bias": "0.022464414121",
+              "mae": "0.272306081907",
+              "mse": "0.085354025030",
+              "rmse": "0.292154111779"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "0.147500000000",
+              "mae": "0.635000000000",
+              "mse": "0.449700000000",
+              "rmse": "0.670596749172"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": null,
+            "relativeMae": "0.428828475445"
+          },
+          "m2": {
+            "model": {
+              "count": 8,
+              "bias": "0.024635735976",
+              "mae": "0.219717064408",
+              "mse": "0.060792519027",
+              "rmse": "0.246561389975"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "0.147500000000",
+              "mae": "0.635000000000",
+              "mse": "0.449700000000",
+              "rmse": "0.670596749172"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": "0.055166450402",
+            "relativeMae": "0.346011125051"
+          }
+        },
+        "criteria": {
+          "maxRelativeMae": "1.000000000000",
+          "met": true
+        }
+      },
+      "observations": [
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "4.130789577133",
+          "lower": "3.831979558601",
+          "upper": "4.429599595665",
+          "baseline": "3.420000000000",
+          "previousForecast": null,
+          "actual": "3.86",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-02-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "4.130789577133",
+          "lower": "3.831979558601",
+          "upper": "4.429599595665",
+          "baseline": "3.420000000000",
+          "previousForecast": "4.130789577133",
+          "actual": "3.86",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-03-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "3.310839267548",
+          "lower": "2.986851475076",
+          "upper": "3.634827060020",
+          "baseline": "3.860000000000",
+          "previousForecast": null,
+          "actual": "3.17",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-05-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "3.310839267548",
+          "lower": "2.986851475076",
+          "upper": "3.634827060020",
+          "baseline": "3.860000000000",
+          "previousForecast": "3.310839267548",
+          "actual": "3.17",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-06-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "3.458525493799",
+          "lower": "3.035700505282",
+          "upper": "3.881350482315",
+          "baseline": "3.170000000000",
+          "previousForecast": null,
+          "actual": "3.61",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-08-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "3.502016536518",
+          "lower": "3.079191548002",
+          "upper": "3.924841525034",
+          "baseline": "3.170000000000",
+          "previousForecast": "3.458525493799",
+          "actual": "3.61",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-09-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "3.230910820920",
+          "lower": "2.778761073561",
+          "upper": "3.683060568279",
+          "baseline": "3.610000000000",
+          "previousForecast": null,
+          "actual": "2.89",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-11-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "3.241220552530",
+          "lower": "2.789070805171",
+          "upper": "3.693370299888",
+          "baseline": "3.610000000000",
+          "previousForecast": "3.230910820920",
+          "actual": "2.89",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-12-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "2.747195954362",
+          "lower": "1.906313586767",
+          "upper": "3.588078321957",
+          "baseline": "3.370000000000",
+          "previousForecast": null,
+          "actual": "2.54",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-02-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "2.701784166210",
+          "lower": "1.860901798615",
+          "upper": "3.542666533805",
+          "baseline": "3.370000000000",
+          "previousForecast": "2.747195954362",
+          "actual": "2.54",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-03-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "2.935266718965",
+          "lower": "2.005614826437",
+          "upper": "3.864918611492",
+          "baseline": "2.540000000000",
+          "previousForecast": null,
+          "actual": "3.36",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-05-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "2.983955677584",
+          "lower": "2.054303785056",
+          "upper": "3.913607570112",
+          "baseline": "2.540000000000",
+          "previousForecast": "2.935266718965",
+          "actual": "3.36",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-06-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "3.186841116091",
+          "lower": "2.305863813792",
+          "upper": "4.067818418389",
+          "baseline": "3.360000000000",
+          "previousForecast": null,
+          "actual": "3.61",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-08-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "3.313702472170",
+          "lower": "2.432725169871",
+          "upper": "4.194679774469",
+          "baseline": "3.360000000000",
+          "previousForecast": "3.186841116091",
+          "actual": "3.61",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-09-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "2.939346364151",
+          "lower": "2.123111055245",
+          "upper": "3.755581673056",
+          "baseline": "3.610000000000",
+          "previousForecast": null,
+          "actual": "2.72",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-11-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "2.772777638112",
+          "lower": "1.956542329206",
+          "upper": "3.589012947018",
+          "baseline": "3.610000000000",
+          "previousForecast": "2.939346364151",
+          "actual": "2.72",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-12-15T00:00:00Z"
+        }
+      ]
+    },
+    "inflation": {
+      "status": "passed",
+      "unit": "percent",
+      "expectedOrigins": 16,
+      "scoredOrigins": 16,
+      "unavailable": [],
+      "futureReleaseCanaryMismatches": 0,
+      "releasedTargetsAtOrigin": 0,
+      "metrics": {
+        "model": "GF-M01",
+        "evaluationVersion": "macro-nowcast-evaluation-1.0.0",
+        "experimentStatus": "not_run",
+        "evidenceStatus": "caller_supplied_rows_not_registered_dataset",
+        "assurance": "unsupported_complete_workload",
+        "registrationId": "gfm01-vintage-replay",
+        "overall": {
+          "model": {
+            "count": 16,
+            "bias": "0.086833898455",
+            "mae": "0.271251137220",
+            "mse": "0.125672103125",
+            "rmse": "0.354502613706"
+          },
+          "baseline": {
+            "count": 16,
+            "bias": "0.007500000000",
+            "mae": "0.540000000000",
+            "mse": "0.329925000000",
+            "rmse": "0.574390981823"
+          },
+          "intervalCoverage": "0.875000000000",
+          "meanAbsoluteRevision": "0.047211390379",
+          "relativeMae": "0.502316920778"
+        },
+        "byGeography": {
+          "SYN-A": {
+            "model": {
+              "count": 8,
+              "bias": "-0.015381166524",
+              "mae": "0.342290275602",
+              "mse": "0.193320215616",
+              "rmse": "0.439681948249"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "0.135000000000",
+              "mae": "0.600000000000",
+              "mse": "0.378850000000",
+              "rmse": "0.615507920339"
+            },
+            "intervalCoverage": "0.750000000000",
+            "meanAbsoluteRevision": "0.010610106618",
+            "relativeMae": "0.570483792670"
+          },
+          "SYN-B": {
+            "model": {
+              "count": 8,
+              "bias": "0.189048963434",
+              "mae": "0.200211998838",
+              "mse": "0.058023990633",
+              "rmse": "0.240881694267"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "-0.120000000000",
+              "mae": "0.480000000000",
+              "mse": "0.281000000000",
+              "rmse": "0.530094331228"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": "0.083812674140",
+            "relativeMae": "0.417108330913"
+          }
+        },
+        "byHorizon": {
+          "m1": {
+            "model": {
+              "count": 8,
+              "bias": "0.093209632826",
+              "mae": "0.275940542581",
+              "mse": "0.127830132581",
+              "rmse": "0.357533400651"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "0.007500000000",
+              "mae": "0.540000000000",
+              "mse": "0.329925000000",
+              "rmse": "0.574390981823"
+            },
+            "intervalCoverage": "0.875000000000",
+            "meanAbsoluteRevision": null,
+            "relativeMae": "0.511001004779"
+          },
+          "m2": {
+            "model": {
+              "count": 8,
+              "bias": "0.080458164084",
+              "mae": "0.266561731859",
+              "mse": "0.123514073668",
+              "rmse": "0.351445690923"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "0.007500000000",
+              "mae": "0.540000000000",
+              "mse": "0.329925000000",
+              "rmse": "0.574390981823"
+            },
+            "intervalCoverage": "0.875000000000",
+            "meanAbsoluteRevision": "0.047211390379",
+            "relativeMae": "0.493632836776"
+          }
+        },
+        "criteria": {
+          "maxRelativeMae": "1.000000000000",
+          "met": true
+        }
+      },
+      "observations": [
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "3.332389896373",
+          "lower": "2.544099740933",
+          "upper": "4.120680051813",
+          "baseline": "3.590000000000",
+          "previousForecast": null,
+          "actual": "2.85",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-02-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "3.352849740933",
+          "lower": "2.564559585492",
+          "upper": "4.141139896373",
+          "baseline": "3.590000000000",
+          "previousForecast": "3.332389896373",
+          "actual": "2.85",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-03-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "3.308444444444",
+          "lower": "2.514866666667",
+          "upper": "4.102022222222",
+          "baseline": "2.850000000000",
+          "previousForecast": null,
+          "actual": "3.28",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-05-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "3.306011111111",
+          "lower": "2.512433333333",
+          "upper": "4.099588888889",
+          "baseline": "2.850000000000",
+          "previousForecast": "3.308444444444",
+          "actual": "3.28",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-06-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "3.054883491461",
+          "lower": "2.392716508539",
+          "upper": "3.717050474383",
+          "baseline": "3.280000000000",
+          "previousForecast": null,
+          "actual": "3.78",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-08-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "3.074430740038",
+          "lower": "2.412263757116",
+          "upper": "3.736597722960",
+          "baseline": "3.280000000000",
+          "previousForecast": "3.054883491461",
+          "actual": "3.78",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-09-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "3.183970621726",
+          "lower": "2.326378956957",
+          "upper": "4.041562286495",
+          "baseline": "3.780000000000",
+          "previousForecast": null,
+          "actual": "3.05",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-11-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "3.183970621726",
+          "lower": "2.326378956957",
+          "upper": "4.041562286495",
+          "baseline": "3.780000000000",
+          "previousForecast": "3.183970621726",
+          "actual": "3.05",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-12-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "3.271726442859",
+          "lower": "2.380847009528",
+          "upper": "4.162605876191",
+          "baseline": "2.860000000000",
+          "previousForecast": null,
+          "actual": "3.00",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-02-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "3.369559036265",
+          "lower": "2.478679602933",
+          "upper": "4.260438469596",
+          "baseline": "2.860000000000",
+          "previousForecast": "3.271726442859",
+          "actual": "3.00",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-03-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "3.834354741293",
+          "lower": "3.013199114153",
+          "upper": "4.655510368432",
+          "baseline": "3.000000000000",
+          "previousForecast": null,
+          "actual": "3.64",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-05-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "3.724405073485",
+          "lower": "2.903249446346",
+          "upper": "4.545560700624",
+          "baseline": "3.000000000000",
+          "previousForecast": "3.834354741293",
+          "actual": "3.64",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-06-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "3.285714554934",
+          "lower": "2.562615742195",
+          "upper": "4.008813367674",
+          "baseline": "3.640000000000",
+          "previousForecast": null,
+          "actual": "2.92",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-08-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "3.191284000251",
+          "lower": "2.468185187512",
+          "upper": "3.914382812991",
+          "baseline": "3.640000000000",
+          "previousForecast": "3.285714554934",
+          "actual": "2.92",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-09-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "3.334192869522",
+          "lower": "2.541866798713",
+          "upper": "4.126518940332",
+          "baseline": "2.920000000000",
+          "previousForecast": null,
+          "actual": "3.34",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-11-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "3.301154988859",
+          "lower": "2.508828918049",
+          "upper": "4.093481059668",
+          "baseline": "2.920000000000",
+          "previousForecast": "3.334192869522",
+          "actual": "3.34",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-12-15T00:00:00Z"
+        }
+      ]
+    },
+    "unemployment": {
+      "status": "passed",
+      "unit": "percent_of_labour_force",
+      "expectedOrigins": 16,
+      "scoredOrigins": 16,
+      "unavailable": [],
+      "futureReleaseCanaryMismatches": 0,
+      "releasedTargetsAtOrigin": 0,
+      "metrics": {
+        "model": "GF-M01",
+        "evaluationVersion": "macro-nowcast-evaluation-1.0.0",
+        "experimentStatus": "not_run",
+        "evidenceStatus": "caller_supplied_rows_not_registered_dataset",
+        "assurance": "unsupported_complete_workload",
+        "registrationId": "gfm01-vintage-replay",
+        "overall": {
+          "model": {
+            "count": 16,
+            "bias": "0.011894553471",
+            "mae": "0.151159294805",
+            "mse": "0.032904033341",
+            "rmse": "0.181394689396"
+          },
+          "baseline": {
+            "count": 16,
+            "bias": "-0.056250000000",
+            "mae": "0.233750000000",
+            "mse": "0.071937500000",
+            "rmse": "0.268211670141"
+          },
+          "intervalCoverage": "1.000000000000",
+          "meanAbsoluteRevision": "0.082151690225",
+          "relativeMae": "0.646670779915"
+        },
+        "byGeography": {
+          "SYN-A": {
+            "model": {
+              "count": 8,
+              "bias": "-0.030281485034",
+              "mae": "0.103887860569",
+              "mse": "0.015437218587",
+              "rmse": "0.124246603925"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "-0.092500000000",
+              "mae": "0.252500000000",
+              "mse": "0.075325000000",
+              "rmse": "0.274454003432"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": "0.044760320672",
+            "relativeMae": "0.411437071559"
+          },
+          "SYN-B": {
+            "model": {
+              "count": 8,
+              "bias": "0.054070591976",
+              "mae": "0.198430729041",
+              "mse": "0.050370848095",
+              "rmse": "0.224434507363"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "-0.020000000000",
+              "mae": "0.215000000000",
+              "mse": "0.068550000000",
+              "rmse": "0.261820549232"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": "0.119543059778",
+            "relativeMae": "0.922933623448"
+          }
+        },
+        "byHorizon": {
+          "m1": {
+            "model": {
+              "count": 8,
+              "bias": "0.018942774905",
+              "mae": "0.181797316740",
+              "mse": "0.044844893376",
+              "rmse": "0.211766128964"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "-0.056250000000",
+              "mae": "0.233750000000",
+              "mse": "0.071937500000",
+              "rmse": "0.268211670141"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": null,
+            "relativeMae": "0.777742531509"
+          },
+          "m2": {
+            "model": {
+              "count": 8,
+              "bias": "0.004846332037",
+              "mae": "0.120521272870",
+              "mse": "0.020963173305",
+              "rmse": "0.144786647539"
+            },
+            "baseline": {
+              "count": 8,
+              "bias": "-0.056250000000",
+              "mae": "0.233750000000",
+              "mse": "0.071937500000",
+              "rmse": "0.268211670141"
+            },
+            "intervalCoverage": "1.000000000000",
+            "meanAbsoluteRevision": "0.082151690225",
+            "relativeMae": "0.515599028321"
+          }
+        },
+        "criteria": {
+          "maxRelativeMae": "1.000000000000",
+          "met": true
+        }
+      },
+      "observations": [
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "6.139305161552",
+          "lower": "5.657945326604",
+          "upper": "6.620664996500",
+          "baseline": "5.840000000000",
+          "previousForecast": null,
+          "actual": "5.96",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-02-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "6.055264156504",
+          "lower": "5.573904321556",
+          "upper": "6.536623991453",
+          "baseline": "5.840000000000",
+          "previousForecast": "6.139305161552",
+          "actual": "5.96",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-03-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "6.284760247343",
+          "lower": "5.799557522124",
+          "upper": "6.769962972563",
+          "baseline": "5.960000000000",
+          "previousForecast": null,
+          "actual": "6.35",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-05-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "6.299749139112",
+          "lower": "5.814546413893",
+          "upper": "6.784951864331",
+          "baseline": "5.960000000000",
+          "previousForecast": "6.284760247343",
+          "actual": "6.35",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-06-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "5.849484216460",
+          "lower": "5.445456595265",
+          "upper": "6.253511837655",
+          "baseline": "6.350000000000",
+          "previousForecast": null,
+          "actual": "6.03",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-08-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "5.827356257046",
+          "lower": "5.423328635851",
+          "upper": "6.231383878241",
+          "baseline": "6.350000000000",
+          "previousForecast": "5.849484216460",
+          "actual": "6.03",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-09-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m1",
+          "forecast": "6.229856184084",
+          "lower": "5.663880384832",
+          "upper": "6.795831983337",
+          "baseline": "6.030000000000",
+          "previousForecast": null,
+          "actual": "6.21",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-11-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-A",
+          "horizon": "m2",
+          "forecast": "6.171972757629",
+          "lower": "5.605996958376",
+          "upper": "6.737948556882",
+          "baseline": "6.030000000000",
+          "previousForecast": "6.229856184084",
+          "actual": "6.21",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-12-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "6.473022757360",
+          "lower": "5.943839752884",
+          "upper": "7.002205761836",
+          "baseline": "6.070000000000",
+          "previousForecast": null,
+          "actual": "6.21",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-02-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "6.473022757360",
+          "lower": "5.943839752884",
+          "upper": "7.002205761836",
+          "baseline": "6.070000000000",
+          "previousForecast": "6.473022757360",
+          "actual": "6.21",
+          "actualPublishedAt": "2032-04-20T00:00:00Z",
+          "forecastOrigin": "2032-03-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "5.512809097646",
+          "lower": "4.998898706037",
+          "upper": "6.026719489255",
+          "baseline": "6.210000000000",
+          "previousForecast": null,
+          "actual": "5.82",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-05-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "5.648222082882",
+          "lower": "5.134311691273",
+          "upper": "6.162132474491",
+          "baseline": "6.210000000000",
+          "previousForecast": "5.512809097646",
+          "actual": "5.82",
+          "actualPublishedAt": "2032-07-20T00:00:00Z",
+          "forecastOrigin": "2032-06-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "5.731528271211",
+          "lower": "5.262544710062",
+          "upper": "6.200511832360",
+          "baseline": "5.820000000000",
+          "previousForecast": null,
+          "actual": "5.83",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-08-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "5.853347383633",
+          "lower": "5.384363822484",
+          "upper": "6.322330944782",
+          "baseline": "5.820000000000",
+          "previousForecast": "5.731528271211",
+          "actual": "5.83",
+          "actualPublishedAt": "2032-10-20T00:00:00Z",
+          "forecastOrigin": "2032-09-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m1",
+          "forecast": "6.490776263585",
+          "lower": "6.075123339658",
+          "upper": "6.906429187511",
+          "baseline": "5.830000000000",
+          "previousForecast": null,
+          "actual": "6.15",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-11-15T00:00:00Z"
+        },
+        {
+          "geography": "SYN-B",
+          "horizon": "m2",
+          "forecast": "6.269836122132",
+          "lower": "5.854183198206",
+          "upper": "6.685489046058",
+          "baseline": "5.830000000000",
+          "previousForecast": "6.490776263585",
+          "actual": "6.15",
+          "actualPublishedAt": "2033-01-20T00:00:00Z",
+          "forecastOrigin": "2032-12-15T00:00:00Z"
+        }
+      ]
+    }
+  },
+  "sourceRevision": "24e12358447cf56867f0c9c68017dff48dea3032",
+  "protocolSha256": "354db135a2a62e1d998416e6cfa5e778079593372fb1301064d5c7e83ad45291",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41"
+  },
+  "engineSha256": "d7ffb6374ec10786abd5c30c293794f082cec3fc7ec6330c5807766821f52f23",
+  "proof": "unsupported_complete_workload"
+}
