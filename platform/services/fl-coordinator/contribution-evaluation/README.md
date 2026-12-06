@@ -90,6 +90,46 @@ without additional holdout queries, but they still disclose derived statistics.
 Counts do not define epsilon or authorize private evaluation. The private
 mechanism remains unavailable, with epsilon null.
 
+`reward-review.json` gives a reviewer the exact manifest, result and attempt
+identity, protocol and dataset digests, and digests of the evidence export and
+actual research-report bytes. It labels the held-out score as the payoff of the
+declared synthetic game and the unverified sample share as an allocation proxy.
+It carries no payout approval. An owner-approved payout record must separately
+bind the qualifying result, reward policy, round, authorized recipients and
+amount. A legacy score row or a successful research test cannot provide that
+approval.
+
+The legacy Cloudflare reward route now refuses a configured rail with
+`503 reward_approval_unavailable`: its score table has neither versioned
+evaluation evidence nor an independent reward approval. It creates no payout
+row and leaves the round open. Missing rails retain `payment_rail_unavailable`.
+Legacy contribution responses identify unversioned, unreviewed proxy rows as
+ineligible; caller `verified`, method or payout-approval flags cannot override
+the refusal. This is a non-durable guard, not the missing positive approval
+workflow. [The S01 handoff](./REWARD-APPROVAL-HANDOFF.md) records that boundary.
+
+The review consumer now reads the existing permissioned result, manifest and
+output receipt, checks the supplied report bytes at consumption, and validates
+`gefi.public-synthetic-contribution-review.v1`. The admitted policy names the
+exact evaluation method, fixed synthetic dataset, five scenarios and no payment
+or private evaluation. Source, protocol, snapshot and configuration substitutions
+are rejected even when a producer has registered matching artifact bytes.
+The allocation reference has its own versioned name,
+`unverified-declared-sample-weight-share-v1`. The accepted domain serializer and
+repositories are reused; this adds no cryptographic statement or durable store.
+
+The executable adapter requires eight TypeScript review tests in addition to the
+twelve Python methods. It retains their counts separately and refuses failed,
+missing or skipped tests. The TypeScript cases exercise foreign scope, removed
+permissions, substituted/truncated bytes, another attempt's receipt, policy and
+method changes, undeclared scenarios, context substitutions and private/zero-
+epsilon claims. These are local repository/consumer checks, not deployed identity
+revocation or durable payout acceptance. Standalone command from `platform/`:
+
+```sh
+pnpm --filter @gefi/api exec node --import tsx --test ../../services/fl-coordinator/contribution-evaluation/tests/review.test.mts
+```
+
 The scoring access counter names authorized loader calls in this experiment;
 public synthetic generation, metadata fingerprinting and unit fixtures are
 separate. Original v1 evidence remains retained; new v2 evidence records the

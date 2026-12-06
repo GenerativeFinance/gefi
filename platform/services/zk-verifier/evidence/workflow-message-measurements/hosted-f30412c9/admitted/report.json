@@ -1,0 +1,312 @@
+{
+  "sourceRevision": "f30412c978281d772d50a8c78ed10823fa520e03",
+  "ownerSourceRevision": "6384fe24bcead7743e69bc7a9af88fa0be56ca39",
+  "status": "passed",
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "admitted_real_proof_positive",
+      "stage": "native_verification",
+      "nativeVerificationBegan": true,
+      "result": {
+        "applicationBinding": "not_proven",
+        "backend": "fzkml_groth16",
+        "expectedContextDigest": "01a161da17c9e5fada8267c7eb26415e1132447ae521b6a739555553a4f3213d",
+        "key": {
+          "keyContextId": "fzknum_context_2f3662166c0ca98d061e603baa0cd740",
+          "provingParametersDigest": "2afe782f8da1acd6e8bb7d92cb97f8fd14c9204d33cebeef17e295bcf6d8beca",
+          "verifyingKeyDigest": "68f442b302f63a4eed5e3fb1dfbc5db23af9c10aab2b00d21d6ecbbbe5154e9f"
+        },
+        "proofByteLength": 128,
+        "proofDigest": "16449d38fbf02a0d0bfae9dedf8a3d95baba458e5c2273abcbb2af68ded76770",
+        "reason": "verified_numeric_statement",
+        "requestId": "consumption-0",
+        "schemaVersion": "gefi.verifier.v2",
+        "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+        "status": "passed",
+        "verificationScope": "numeric_statement_only",
+        "verified": true,
+        "verifierEnvironmentDigest": "7190a3f03be5ca9d9ea65645f4840612aa87ed48c02f54a1c784887f38befdb0",
+        "verifierSourceRevision": "f30412c978281d772d50a8c78ed10823fa520e03"
+      }
+    },
+    {
+      "name": "substituted_proof_bytes",
+      "stage": "owner_artifact_digest_check",
+      "verificationDispatched": false,
+      "nativeVerificationBegan": false,
+      "artifactReads": 1,
+      "outcome": "rejected"
+    },
+    {
+      "name": "receipt_from_another_attempt",
+      "stage": "service_active_receipt_binding",
+      "verificationDispatched": false,
+      "nativeVerificationBegan": false,
+      "artifactReads": 1,
+      "outcome": "rejected"
+    },
+    {
+      "name": "correct_digest_wrong_owner",
+      "stage": "owner_current_authorization",
+      "verificationDispatched": false,
+      "nativeVerificationBegan": false,
+      "artifactReads": 0,
+      "outcome": "rejected"
+    },
+    {
+      "name": "correct_digest_wrong_context",
+      "stage": "service_active_receipt_binding",
+      "verificationDispatched": false,
+      "nativeVerificationBegan": false,
+      "artifactReads": 1,
+      "outcome": "rejected"
+    },
+    {
+      "name": "revoked_before_consumption",
+      "stage": "owner_current_authorization",
+      "verificationDispatched": false,
+      "nativeVerificationBegan": false,
+      "artifactReads": 0,
+      "outcome": "rejected"
+    },
+    {
+      "name": "revoked_after_external_read",
+      "stage": "owner_final_authorization",
+      "verificationDispatched": false,
+      "nativeVerificationBegan": false,
+      "artifactReads": 1,
+      "outcome": "rejected"
+    },
+    {
+      "name": "newly_authorized_genuine_consumption_recovery",
+      "stage": "native_verification",
+      "nativeVerificationBegan": true,
+      "result": {
+        "applicationBinding": "not_proven",
+        "backend": "fzkml_groth16",
+        "expectedContextDigest": "5c971a6bbffb27d269959f7852d7589b0366eb9ef3d75eb155d8b6974e93db07",
+        "key": {
+          "keyContextId": "fzknum_context_2f3662166c0ca98d061e603baa0cd740",
+          "provingParametersDigest": "2afe782f8da1acd6e8bb7d92cb97f8fd14c9204d33cebeef17e295bcf6d8beca",
+          "verifyingKeyDigest": "68f442b302f63a4eed5e3fb1dfbc5db23af9c10aab2b00d21d6ecbbbe5154e9f"
+        },
+        "proofByteLength": 128,
+        "proofDigest": "16449d38fbf02a0d0bfae9dedf8a3d95baba458e5c2273abcbb2af68ded76770",
+        "reason": "verified_numeric_statement",
+        "requestId": "consumption-1",
+        "schemaVersion": "gefi.verifier.v2",
+        "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+        "status": "passed",
+        "verificationScope": "numeric_statement_only",
+        "verified": true,
+        "verifierEnvironmentDigest": "7190a3f03be5ca9d9ea65645f4840612aa87ed48c02f54a1c784887f38befdb0",
+        "verifierSourceRevision": "f30412c978281d772d50a8c78ed10823fa520e03"
+      }
+    }
+  ],
+  "verificationDispatches": 2,
+  "receipts": [
+    {
+      "id": "prior-receipt",
+      "scope": {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "projectId": "numeric-public-fixture"
+      },
+      "manifestId": "aed8ad78161791ffdb0db4ceabb53d02a5827b4bc45facedad269862bcded626",
+      "runId": "native-consumption",
+      "attemptId": "attempt-one",
+      "modelVersionId": "fzknum-1-0-0",
+      "artifact": {
+        "id": "public-native-proof",
+        "sha256": "16449d38fbf02a0d0bfae9dedf8a3d95baba458e5c2273abcbb2af68ded76770",
+        "bytes": 128,
+        "mediaType": "application/octet-stream"
+      },
+      "createdAt": "2026-12-06T00:43:26.973Z"
+    },
+    {
+      "id": "active-receipt",
+      "scope": {
+        "tenantId": "11111111-1111-4111-8111-111111111111",
+        "projectId": "numeric-public-fixture"
+      },
+      "manifestId": "aed8ad78161791ffdb0db4ceabb53d02a5827b4bc45facedad269862bcded626",
+      "runId": "native-consumption",
+      "attemptId": "attempt-two",
+      "modelVersionId": "fzknum-1-0-0",
+      "artifact": {
+        "id": "public-native-proof",
+        "sha256": "16449d38fbf02a0d0bfae9dedf8a3d95baba458e5c2273abcbb2af68ded76770",
+        "bytes": 128,
+        "mediaType": "application/octet-stream"
+      },
+      "createdAt": "2026-12-06T00:43:26.973Z"
+    }
+  ],
+  "trustedFixtureConsumptionContext": {
+    "scope": {
+      "tenantId": "11111111-1111-4111-8111-111111111111",
+      "projectId": "numeric-public-fixture"
+    },
+    "manifestId": "aed8ad78161791ffdb0db4ceabb53d02a5827b4bc45facedad269862bcded626",
+    "runId": "native-consumption",
+    "attemptId": "attempt-two",
+    "modelVersionId": "fzknum-1-0-0"
+  },
+  "independentAdmissions": [
+    {
+      "requestId": "consumption-0",
+      "expected": {
+        "admissionContextId": "consumption-0",
+        "application": {
+          "tenantId": "tenant-a",
+          "projectId": "project-a",
+          "modelId": "model-a",
+          "modelVersionId": "model-version-a",
+          "roundId": "round-a",
+          "rosterDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "policyDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "parent": {
+            "kind": "root"
+          }
+        },
+        "key": {
+          "keyContextId": "fzknum_context_2f3662166c0ca98d061e603baa0cd740",
+          "provingParametersDigest": "2afe782f8da1acd6e8bb7d92cb97f8fd14c9204d33cebeef17e295bcf6d8beca",
+          "verifyingKeyDigest": "68f442b302f63a4eed5e3fb1dfbc5db23af9c10aab2b00d21d6ecbbbe5154e9f"
+        },
+        "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+        "numericContractId": "fzknum-1.0.0",
+        "numericContractDigest": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
+        "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+        "proofArtifact": {
+          "sha256": "16449d38fbf02a0d0bfae9dedf8a3d95baba458e5c2273abcbb2af68ded76770",
+          "byteLength": 128
+        }
+      },
+      "activeKey": {
+        "keyContextId": "fzknum_context_2f3662166c0ca98d061e603baa0cd740",
+        "provingParametersDigest": "2afe782f8da1acd6e8bb7d92cb97f8fd14c9204d33cebeef17e295bcf6d8beca",
+        "verifyingKeyDigest": "68f442b302f63a4eed5e3fb1dfbc5db23af9c10aab2b00d21d6ecbbbe5154e9f"
+      },
+      "admissionExpiresAt": "2026-12-06T00:45:27.020Z"
+    },
+    {
+      "requestId": "consumption-1",
+      "expected": {
+        "admissionContextId": "consumption-1",
+        "application": {
+          "tenantId": "tenant-a",
+          "projectId": "project-a",
+          "modelId": "model-a",
+          "modelVersionId": "model-version-a",
+          "roundId": "round-a",
+          "rosterDigest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "policyDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "parent": {
+            "kind": "root"
+          }
+        },
+        "key": {
+          "keyContextId": "fzknum_context_2f3662166c0ca98d061e603baa0cd740",
+          "provingParametersDigest": "2afe782f8da1acd6e8bb7d92cb97f8fd14c9204d33cebeef17e295bcf6d8beca",
+          "verifyingKeyDigest": "68f442b302f63a4eed5e3fb1dfbc5db23af9c10aab2b00d21d6ecbbbe5154e9f"
+        },
+        "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+        "numericContractId": "fzknum-1.0.0",
+        "numericContractDigest": "87d097bb7c7af37def94289290fb53e996fc63094144150bc4b1e7112a8b50c0",
+        "statementDigest": "19b550e03538f6ebedcc033264a087a6f83cd57f93c72738fba05b50e86d1f54",
+        "proofArtifact": {
+          "sha256": "16449d38fbf02a0d0bfae9dedf8a3d95baba458e5c2273abcbb2af68ded76770",
+          "byteLength": 128
+        }
+      },
+      "activeKey": {
+        "keyContextId": "fzknum_context_2f3662166c0ca98d061e603baa0cd740",
+        "provingParametersDigest": "2afe782f8da1acd6e8bb7d92cb97f8fd14c9204d33cebeef17e295bcf6d8beca",
+        "verifyingKeyDigest": "68f442b302f63a4eed5e3fb1dfbc5db23af9c10aab2b00d21d6ecbbbe5154e9f"
+      },
+      "admissionExpiresAt": "2026-12-06T00:45:27.098Z"
+    }
+  ],
+  "artifactSha256": "16449d38fbf02a0d0bfae9dedf8a3d95baba458e5c2273abcbb2af68ded76770",
+  "measurements": {
+    "perJobCpuSeconds": null,
+    "observedPeakRssBytes": null,
+    "costMicros": null
+  },
+  "normalBinarySha256": "070520aaeb5677c7444cd8354ac59c87bd2420cc3a5e337c8239117a24e6bac2",
+  "runtime": {
+    "node": "24.22.3",
+    "postgres": "17.12 (Debian 17.12-1.pgdg13+1)"
+  },
+  "migrations": [
+    {
+      "id": 1,
+      "hash": "3780998c901c214c79296392f931d09f9c31c346c9c05565a968b5c00468c2bd"
+    },
+    {
+      "id": 2,
+      "hash": "040449315422a7d0e6099c6677474f9407deff8d5164949e477d53b79aeb9938"
+    },
+    {
+      "id": 3,
+      "hash": "19ca25e15dc386c34c170018d4a242b5167c4a861bc16ef74510159ba3bbfd19"
+    },
+    {
+      "id": 4,
+      "hash": "e7d2422b292f4bd0b744596a29352384a7dc0f57611db1f2006c31f00cc8fa09"
+    },
+    {
+      "id": 5,
+      "hash": "cffda2fb39d2d3c347d3777d6e1a64f8286a7032f452cd75f506d67919504727"
+    },
+    {
+      "id": 6,
+      "hash": "8c3192a8986b2cd08974ba7c1ae04212dca772d4d9a2b4a68d9eace5c91d525c"
+    },
+    {
+      "id": 7,
+      "hash": "206b95d5c44de272d60db5c62a4451378aa995efe0282887ba963cadba9d8028"
+    },
+    {
+      "id": 8,
+      "hash": "832c996630063f06a12c075beea42e3e9d242dbed6db717821ff12d7c2caec2f"
+    },
+    {
+      "id": 9,
+      "hash": "63edc50f2f2620bb6709825ac2059ff747ceb1f3aa8bee1d968ab07f38124eac"
+    },
+    {
+      "id": 10,
+      "hash": "b9374207224d0036122bf76d5f7ca090d0db184defbb9b7af6358028eb5795cd"
+    },
+    {
+      "id": 11,
+      "hash": "31dc81feafc29f482e472ebefbb1072a1cf58e58e514a97fb8831ed38018a4aa"
+    },
+    {
+      "id": 12,
+      "hash": "a138c57e97e44edb35b7efa2ada3f8a74941c72d20a910e85d90affd821a1d73"
+    },
+    {
+      "id": 13,
+      "hash": "988e67b9e6cc1b1f3cb3fd722bb205726d97ed8e199cb7ba570ddc8f08d9140b"
+    },
+    {
+      "id": 14,
+      "hash": "db688c93c94731f789dca3213b813a83d08b1df6a40448f7c6de8e74c8999c6b"
+    },
+    {
+      "id": 15,
+      "hash": "99fa8e8fa9d01a7e0ec573467b349adadf35b7332b712825e6beb5b570a2e1d0"
+    }
+  ],
+  "scope": "Actual Linux normal Rust supervisor + PostgreSQL owner artifact retrieval with controlled public storage/grants. No production worker authority, durable job/native lifecycle or Cloudflare deployment is established.",
+  "activationGaps": [
+    "Trusted active-job/attempt/worker/fence resolver and executionStopped bridge are still owner interfaces, not supplied by this fixture.",
+    "readPermittedArtifact uses controlled public storage; this is not a Cloudflare R2 deployment test.",
+    "Private Packet transport and validated privacy sampler remain unavailable."
+  ]
+}

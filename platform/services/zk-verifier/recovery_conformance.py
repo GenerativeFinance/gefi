@@ -14,7 +14,8 @@ import subprocess
 import threading
 import time
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request
+from wire_measurements import CountedIO, Meter, measured_opener
 
 SERVICE_TOKEN = 'a' * 64
 BROKER_TOKEN = 'b' * 64
@@ -43,10 +44,18 @@ def main():
     # This independently configured authority is not writable by caller HTTP.
     state = {'records': {}, 'available': True}
     lock = threading.Lock()
+    meter = Meter()
+    opener = measured_opener(meter)
+    http_calls, service_starts = [], []
 
     class Broker(BaseHTTPRequestHandler):
         def log_message(self, *_args):
             pass
+
+        def setup(self):
+            super().setup()
+            self.rfile = CountedIO(self.rfile, meter, 'brokerRequestBytes')
+            self.wfile = CountedIO(self.wfile, meter, 'brokerResponseBytes')
 
         def do_GET(self):
             if self.headers.get('authorization') != 'Bearer ' + BROKER_TOKEN:
@@ -82,14 +91,20 @@ def main():
     def call(base, path, value=None, token=SERVICE_TOKEN):
         headers = {'content-type': 'application/json', 'authorization': 'Bearer ' + token}
         payload = None if value is None else json.dumps(value, allow_nan=False).encode()
+        before, began = meter.snapshot(), time.perf_counter()
         try:
-            response = urlopen(Request(base + path, data=payload, headers=headers), timeout=5)
+            response = opener.open(Request(base + path, data=payload, headers=headers), timeout=5)
         except HTTPError as error:
             response = error
         with response:
             data = response.read(16 * 1024 + 1)
             if len(data) > 16 * 1024:
                 raise RuntimeError('oversized response')
+            after = meter.snapshot()
+            http_calls.append({'path': path, 'status': response.status,
+                               'requestMessageBytes': after['clientRequestBytes'] - before['clientRequestBytes'],
+                               'responseMessageBytes': after['clientResponseBytes'] - before['clientResponseBytes'],
+                               'wallSeconds': time.perf_counter() - began})
             return response.status, json.loads(data) if path != '/health' else data.decode()
 
     def reserve():
@@ -98,6 +113,7 @@ def main():
             return listener.getsockname()[1]
 
     def start(mode):
+        began = time.perf_counter()
         port = reserve()
         environment = {'PATH': os.environ.get('PATH', ''), 'ZK_VERIFIER_BIND': f'127.0.0.1:{port}'}
         if mode is None:
@@ -114,6 +130,8 @@ def main():
         while True:
             try:
                 if call(base, '/health')[0] == 200:
+                    service_starts.append({'mode': mode or 'demo',
+                                           'spawnToHealthSeconds': time.perf_counter() - began})
                     return child, log, base
             except (URLError, TimeoutError, ConnectionError):
                 pass
@@ -214,6 +232,14 @@ def main():
     report = {'sourceRevision': source, 'binarySha256': hashlib.sha256(binary.read_bytes()).hexdigest(),
               'upstreamRevision': '1a8192fb1552ae4e124ef305841e81f540079d43', 'selectedMode': args.mode,
               'python': platform.python_version(), 'platform': platform.platform(), 'wallSeconds': time.perf_counter() - started,
+              'workflowMeasurements': {
+                  'httpMessageBytes': meter.snapshot(), 'httpCalls': http_calls, 'serviceStarts': service_starts,
+                  'scope': 'Actual HTTP message bytes consumed/written, including status lines, headers and bodies; two distinct edges, not double-counted endpoints. Includes readiness and negative cases. Excludes TCP/IP/TLS overhead, failed partial writes, child stdio and unrelated transport. No payloads or credentials retained by the meter.',
+                  'keys': {'lifetime': 'resident native context at pinned upstream; digests retained in receipts',
+                           'serializedVerifyingKeyBytes': None, 'serializedProvingParametersBytes': None,
+                           'reason': 'pinned ResearchSession keeps keys private and exports only identity digests; no alternate encoding added'},
+                  'perJobCpuSeconds': None, 'costMicros': None,
+                  'memory': 'Use separately attributed supervisor RSS observations and enforced per-process virtual-address limits; this HTTP meter imposes no memory limit.'},
               'cases': cases, 'skipped': 0, 'status': 'passed',
               'limits': 'Independent synthetic broker, real root executable and native public proof; no PostgreSQL, private aggregation, DP or accepted application state. Python adds no canonical statement serializer.'}
     (args.out / 'report.json').write_text(json.dumps(report, indent=2) + '\n')
