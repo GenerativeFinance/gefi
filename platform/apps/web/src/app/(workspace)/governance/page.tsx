@@ -1,3 +1,4 @@
+import { GovernanceCaseWorkspace } from "@/components/m8/governance-case-workspace";
 import { FinancialJourney } from "@/components/m8/financial-journey";
 export const metadata = {"title": "Governance \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
@@ -7,12 +8,13 @@ import { Icon } from "@/components/m8/icon";
 export default async function GovernancePage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
  const params=await searchParams;const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
   return (
-    <Shell project="Atlas Runway Plan" active="cases" crumbs={["Northwind Analytics", "Governance", "GOV-0019"]} role="Risk reviewer">
+    <Shell project="SME Credit Pilot" active="cases" crumbs={["Northwind Analytics", "Governance", "GOV-0019"]} role="Risk reviewer">
 <div className="ph">
-<div><h1>Governance</h1><p>Internal risk and compliance review for Northwind Analytics. Reviewers here are organisation roles, not government regulators.</p></div>
-<div className="acts"><a className="btn" href="#std">Standards & policies</a><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Open case</button></div>
+<div><h1>Governance</h1><p>Internal risk review for the Northwind sample case using Meridian Lending data. Reviewers here are organisation roles, not government regulators.</p></div>
+<div className="acts"><a className="btn" href="#std">Standards & policies</a><a className="btn" href="/reviews/record">Open submitted review</a></div>
 </div>
-<FinancialJourney view="governance" runId={value("run")} compareId={value("compare")} source={value("source")} modelId={value("model")} />
+<GovernanceCaseWorkspace />
+<details className="card col"><summary>Inspect the separate cash-flow worked example</summary><FinancialJourney view="governance" runId={value("run")} compareId={value("compare")} source={value("source")} modelId={value("model")} /></details>
 <details className="card col"><summary>Original static governance reference examples · no live decision</summary><nav className="otabs" aria-label="Governance sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Queue 4</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Model audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Dataset audits</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Cases 1</span><a href="#std">Standards</a><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Correspondence</span></nav>
 
 <div className="tw"><table className="tbl">

@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   readReviewRecord,
+  releaseLabel,
+  reviewNextActor,
   reviewIdSchema,
   type ReviewRecord,
   type ReviewStatus,
@@ -25,139 +27,69 @@ type View =
   | null;
 
 function Packet({ record }: { record: ReviewRecord }) {
-  const { review, decisions, effectiveStatus, openFindings } = record;
+  const { review, decisions, effectiveStatus, openFindings, releases } = record;
   const { scope } = review;
   const evidence = scope.observation;
+  const current = record.observation;
+  const findings = record.events.filter(e => e.kind === "finding.opened");
   return (
-    <section className="card col" aria-label="Authorized review record">
+    <section className="card col" aria-label="Authorized review record" style={{ overflowWrap: "anywhere" }}>
       <h2>{statuses[effectiveStatus]}</h2>
-      <p>
-        The status reflects the last service response. The identities and
-        evidence below are those recorded at submission.
-      </p>
       <dl className="kvs">
-        <dt>Review</dt>
-        <dd>
-          <code>{review.id}</code>
-        </dd>
-        <dt>Organization</dt>
-        <dd>
-          <code>{review.organizationId}</code>
-        </dd>
-        <dt>Model and version</dt>
-        <dd>
-          <code>{review.modelId}</code> · {scope.modelVersion}
-        </dd>
-        <dt>Artifact and digest</dt>
-        <dd>
-          <code>{review.artifactId}</code>
-          <br />
-          <code>{scope.artifactDigest}</code>
-        </dd>
-        <dt>Manifest digest</dt>
-        <dd>
-          <code>{evidence.manifestDigest ?? "Unavailable"}</code>
-        </dd>
-        <dt>Dataset digests</dt>
-        <dd>
-          {evidence.datasetDigests.length ? (
-            <ul>
-              {evidence.datasetDigests.map((value, index) => (
-                <li key={index}>
-                  <code>{value}</code>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            "Unavailable"
-          )}
-        </dd>
-        <dt>Policy digest</dt>
-        <dd>
-          <code>{evidence.policyDigest}</code>
-        </dd>
-        <dt>Monitoring policy digest</dt>
-        <dd>
-          <code>{evidence.monitoringPolicyDigest}</code>
-        </dd>
-        <dt>Submitted scope digest</dt>
-        <dd>
-          <code>{review.scopeHash}</code>
-        </dd>
-        <dt>Intended use</dt>
-        <dd>{scope.intendedUse}</dd>
-        <dt>Submitted by</dt>
-        <dd>
-          <code>{review.requestedBy}</code>
-        </dd>
-        <dt>Request reason</dt>
-        <dd>{review.reason}</dd>
-        <dt>Submitted at (UTC)</dt>
-        <dd>
-          <time dateTime={review.createdAt}>{review.createdAt}</time>
-        </dd>
+        <dt>Intended use</dt><dd>{scope.intendedUse}</dd>
+        <dt>Request reason</dt><dd>{review.reason}</dd>
+        <dt>Affected result</dt><dd>Model v{scope.modelVersion} · artifact <code>{review.artifactId}</code>. Project and run identifiers are unavailable in this response.</dd>
+        <dt>Current use</dt><dd>{effectiveStatus === "approved" ? "Review approved for its submitted scope; separate current release authorization is required." : "Release blocked for this scope. The historical artifact is not a current permission grant."}</dd>
+        <dt>Who acts next</dt><dd>{reviewNextActor(record)}</dd>
       </dl>
-      <p>
-        Project, run, and individual dataset version identifiers are unavailable
-        in this response. Release and sharing require separate current
-        authorization.
-      </p>
-      <h3>Evidence recorded at submission</h3>
-      <dl className="kvs">
-        {(["evaluation", "proof"] as const).map((kind) => (
-          <div className="contents" key={kind}>
-            <dt>{kind === "evaluation" ? "Evaluation" : "Proof"}</dt>
-            <dd>
-              {evidence[kind].status.replaceAll("_", " ")} ·{" "}
-              <code>
-                {evidence[kind].artifactDigest ?? "Digest unavailable"}
-              </code>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      <p>Blocking findings still open · {openFindings.length}</p>
-      <h3>Recorded decisions</h3>
-      {decisions.length ? (
-        <div
-          className="tw"
-          tabIndex={0}
-          role="region"
-          aria-label="Recorded decision history"
-        >
-          <table className="tbl">
-            <caption>Independent decisions on the original scope</caption>
-            <thead>
-              <tr>
-                <th scope="col">Reviewer</th>
-                <th scope="col">Recorded decision</th>
-                <th scope="col">Reason</th>
-                <th scope="col">Time (UTC)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {decisions.map((decision) => (
-                <tr key={decision.id}>
-                  <td>
-                    <code>{decision.actorId}</code>
-                  </td>
-                  <td>
-                    {decision.decision === "approve" ? "Approved" : "Rejected"}
-                  </td>
-                  <td>{decision.reason}</td>
-                  <td>
-                    <time dateTime={decision.createdAt}>
-                      {decision.createdAt}
-                    </time>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <p>There are no recorded decisions for this request.</p>
-      )}
+      <h3>Current evidence and blockers</h3>
+      <p>The status and current evidence reflect the last service response. Refresh to recheck rights; submitted evidence below remains historical.</p>
+      {current ? <ul>
+        <li>Evidence adapter: {current.supported ? "available" : "cannot confirm required evidence or permission"}.</li>
+        <li>Manifest: {current.manifestDigest ? "present" : "missing"}.</li>
+        <li>Evaluation: {current.evaluation.status.replaceAll("_", " ")}; proof: {current.proof.status.replaceAll("_", " ")}. These are distinct evidence checks.</li>
+        <li>Allowed environments: {current.allowedEnvironments.join(", ") || "none"}.</li>
+        <li>Dataset permission detail and individual dataset versions: unavailable in this response. No missing permission is inferred from a digest.</li>
+      </ul> : <p>Current evidence detail is unavailable. The submitted snapshot is not a current rights check.</p>}
+      <p>Open blocking findings: {openFindings.length}.</p>
+      {findings.map(finding => <article className="card col" key={finding.id}>
+        <h4>{openFindings.includes(finding.id) ? "Open finding" : "Historical finding"}</h4>
+        <p>{finding.reason}</p>
+        <p>Finding owner: <code>{finding.actorId}</code> · due date not supplied by the service.</p>
+        <p>Closure requires the finding owner’s resolution after author remediation. Finding <code>{finding.id}</code>.</p>
+      </article>)}
+      <h3>Release authorization and execution</h3>
+      {releases.length ? releases.map(release => <article className="card col" key={release.id}>
+        <h4>{releaseLabel(release)}</h4>
+        <p>{release.action} · {release.environment}. {release.currentlyEffective ? "Authorization is currently effective." : "This record is not a current release permission."}</p>
+        <p>{release.reason}</p>
+        <p>No execution is inferred from approval. Authorization <code>{release.id}</code>.</p>
+      </article>) : <p>No release authorization was supplied. Review approval does not establish execution.</p>}
+      <h3>Recorded decisions · original scope</h3>
+      {decisions.length ? <ol className="col">{decisions.map(decision => <li key={decision.id}>
+        <b>{decision.decision === "approve" ? "Approved" : "Rejected"}</b> — {decision.reason}
+        <p>Independent assigned reviewer <code>{decision.actorId}</code> · <time dateTime={decision.createdAt}>{decision.createdAt}</time> UTC.</p>
+        {effectiveStatus === "stale" && <p>This earlier decision is retained; it does not approve the changed policy or evidence.</p>}
+      </li>)}</ol> : <p>No recorded decisions for this request.</p>}
+      <details className="card col"><summary>Inspect submitted identities and evidence</summary>
+        <dl className="kvs">
+          <dt>Review</dt><dd><code>{review.id}</code></dd>
+          <dt>Organization</dt><dd><code>{review.organizationId}</code></dd>
+          <dt>Model/version</dt><dd><code>{review.modelId}</code> · v{scope.modelVersion}</dd>
+          <dt>Artifact SHA-256</dt><dd><code>{scope.artifactDigest}</code></dd>
+          <dt>Manifest SHA-256</dt><dd><code>{evidence.manifestDigest ?? "Unavailable"}</code></dd>
+          <dt>Dataset SHA-256</dt><dd>{evidence.datasetDigests.join(", ") || "Unavailable"}</dd>
+          <dt>Policy SHA-256</dt><dd><code>{evidence.policyDigest}</code></dd>
+          <dt>Monitoring policy SHA-256</dt><dd><code>{evidence.monitoringPolicyDigest}</code></dd>
+          <dt>Submitted scope SHA-256</dt><dd><code>{review.scopeHash}</code></dd>
+          <dt>Submitted by</dt><dd><code>{review.requestedBy}</code></dd>
+          <dt>Assigned reviewers</dt><dd>{review.reviewerIds.join(", ")}</dd>
+          <dt>Submitted (UTC)</dt><dd><time dateTime={review.createdAt}>{review.createdAt}</time></dd>
+          {(["evaluation", "proof"] as const).map(kind => <div className="contents" key={kind}><dt>Submitted {kind}</dt><dd>{evidence[kind].status.replaceAll("_", " ")} · <code>{evidence[kind].artifactDigest ?? "Digest unavailable"}</code></dd></div>)}
+        </dl>
+        <p>Project, run and individual dataset version identifiers are unavailable. This reader does not manufacture those bindings.</p>
+      </details>
+      <details className="card col"><summary>Inspect the audit history · {record.events.length} events</summary><ol className="col">{record.events.map(event => <li key={event.id}><b>{event.kind}</b> · {event.reason}<p><time dateTime={event.createdAt}>{event.createdAt}</time> UTC · actor <code>{event.actorId}</code></p></li>)}</ol></details>
     </section>
   );
 }
@@ -175,6 +107,10 @@ function statusError(status: number) {
 export function GovernanceReviewReader() {
   const [view, setView] = useState<View>(null);
   const request = useRef<AbortController | null>(null);
+  const outcome = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (view?.phase === "loaded" || view?.phase === "error") outcome.current?.focus();
+  }, [view]);
   useEffect(() => () => request.current?.abort(), []);
 
   async function read(event: FormEvent<HTMLFormElement>) {
@@ -258,12 +194,13 @@ export function GovernanceReviewReader() {
           />
         </label>
         <div>
-          <button className="btn p">Read review record</button>
+          <button className="btn p">Read or refresh review record</button>
         </div>
       </form>
       {view?.phase === "loading" && (
         <p role="status">Reading the current review state…</p>
       )}
+      <div ref={outcome} tabIndex={-1} aria-label="Review read outcome">
       {view?.phase === "error" && (
         <div role="alert">
           <StatePanel title="Review record unavailable" tone="error">
@@ -272,6 +209,7 @@ export function GovernanceReviewReader() {
         </div>
       )}
       {view?.phase === "loaded" && <Packet record={view.record} />}
+      </div>
     </div>
   );
 }
