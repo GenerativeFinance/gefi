@@ -1,0 +1,121 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Project member
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Owner-authorized records
+  - generic: Compute
+  - text: Recorded exact cash runs
+  - generic: Verification
+  - text: Per-result checks below
+  - generic: Environment
+  - text: Owner API · deployment not asserted
+  - generic: Service actions · current API authorization required
+- paragraph:
+  - text: Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access.
+  - link "Integration status":
+    - /url: /integration-review
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /collaboration
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - link "Federations":
+    - /url: /federations
+    - text: Federations
+  - heading "Operations" [level=4]
+  - link "Deployments":
+    - /url: /deployments
+    - text: Deployments
+  - link "Monitoring":
+    - /url: /deployments#h-slo
+    - text: Monitoring
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: Reviews
+      - listitem: /Authorized cash result
+  - heading "Authorized cash result review" [level=1]
+  - paragraph: Open a recorded exact cash run in a project you are authorized for, request an independent review, and download only the approved bytes. The owner API decides access on every request; the browser re-verifies each SHA-256.
+  - paragraph:
+    - text: An approved review attests the exact recorded result bytes only. It is not a proof, a model evaluation or a deployment promotion.
+    - link "Return to the demo review packet":
+      - /url: /reviews
+  - region "Authorized cash result review":
+    - alert "Recovery" [active]:
+      - heading "Service unavailable" [level=2]
+      - paragraph: The owner API could not complete the request (runtime_not_configured).
+      - button "Retry"
+    - heading "1 · Authorized project and returned model version" [level=2]
+- alert

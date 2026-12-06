@@ -1,0 +1,213 @@
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - navigation "Main":
+    - link "Models":
+      - /url: /explore/models
+    - link "Use cases":
+      - /url: /use-cases/forecast-cash-runway
+    - link "Privacy":
+      - /url: /privacy
+    - link "Resources":
+      - /url: /resources
+    - link "Pricing":
+      - /url: /pricing
+  - link "Request access":
+    - /url: /contact?topic=access
+  - link "Try the runway example":
+    - /url: /explore/models/cash-flow-runway#try
+- main:
+  - region "See the financial outcome. And what drives it.":
+    - paragraph: Financial models you can inspect
+    - heading "See the financial outcome. And what drives it." [level=1]
+    - paragraph: Run a cash-flow and runway model on sample data, change an assumption and compare the results side by side. Every number shows its inputs, method and limits.
+    - link "Try the runway example":
+      - /url: /explore/models/cash-flow-runway#try
+      - text: Try the runway example
+    - link "Browse all models":
+      - /url: /explore/models
+    - paragraph: No account needed. Runs in your browser on fictional sample data.
+    - figure "Atlas Runway Plan · cash balance, USD":
+      - paragraph: Atlas Runway Plan · cash balance, USD
+      - generic: Sample data
+      - paragraph: Baseline · 6% growth
+      - paragraph: 24+ mo
+      - paragraph: $1,196,313 left Dec 2028
+      - paragraph: Downside · 2% growth
+      - paragraph: 19 mo
+      - paragraph: below zero Aug 2028
+      - paragraph: Upside · 8% growth
+      - paragraph: 24+ mo
+      - paragraph: low point $2.40M, May 2028
+      - img "Cash balance by month, Jan 2027 to Dec 2028, three demo scenarios.":
+        - generic: −$2M
+        - generic: $0M
+        - generic: $2M
+        - generic: $4M
+        - generic: $6M
+        - generic: Jan 2027
+        - generic: Dec 2027
+        - generic: Dec 2028
+        - generic: "Downside: cash below zero, Aug 2028"
+      - text: Baseline
+      - text: Downside
+      - text: Upside
+      - link "View as table":
+        - /url: /explore/models/cash-flow-runway#table
+      - generic: Only monthly revenue growth changes between scenarios. Deterministic calculation, so there are no confidence bands. This isn't a forecast of any real company.
+  - region "What can you answer here?":
+    - heading "What can you answer here?" [level=2]
+    - paragraph: Start from the financial question. Each job shows what you can actually use today.
+    - link "Available to run How long will our cash last? Monthly cash, burn and runway over 24 months, with baseline, downside and upside cases. Forecast cash & runway":
+      - /url: /use-cases/forecast-cash-runway
+      - text: Available to run
+      - heading "How long will our cash last?" [level=3]
+      - paragraph: Monthly cash, burn and runway over 24 months, with baseline, downside and upside cases.
+      - paragraph:
+        - text: Forecast cash & runway
+    - link "Research specification What is this company worth? Liquidation Valuation and Real Options Valuation methods, written up as research specifications. No DCF or comparable-transactions specification yet. Not runnable yet. See the 2 valuation specifications":
+      - /url: /explore/models?job=valuations
+      - text: Research specification
+      - heading "What is this company worth?" [level=3]
+      - paragraph: Liquidation Valuation and Real Options Valuation methods, written up as research specifications. No DCF or comparable-transactions specification yet. Not runnable yet.
+      - paragraph:
+        - text: See the 2 valuation specifications
+    - link "Research specification Where is our portfolio exposed? Factor, allocation and signal methods, written up as research specifications. Not runnable yet. See the 30 portfolio specifications":
+      - /url: /explore/models?job=portfolio
+      - text: Research specification
+      - heading "Where is our portfolio exposed?" [level=3]
+      - paragraph: Factor, allocation and signal methods, written up as research specifications. Not runnable yet.
+      - paragraph:
+        - text: See the 30 portfolio specifications
+  - region "From a question to a result you can explain":
+    - paragraph: Sample workflow · Atlas Runway Plan (fictional)
+    - heading "From a question to a result you can explain" [level=2]
+    - list:
+      - paragraph: 1 · Choose a model
+      - heading "Cash-flow & runway" [level=3]
+      - paragraph: Monthly, USD, Jan 2027 – Dec 2028. Six inputs.
+      - text: Available to run
+      - paragraph: 2 · Inspect assumptions
+      - heading "Six sourced inputs" [level=3]
+      - generic: Opening cash
+      - generic: $5,400,000
+      - generic: Revenue growth
+      - generic: 6.0% / mo
+      - generic: Opex, Jan 2027
+      - generic: $400,000
+      - paragraph: 3 · Compare outcomes
+      - heading "Change one thing" [level=3]
+      - region "Table, scrolls sideways on small screens":
+        - table:
+          - rowgroup:
+            - row "Growth Runway":
+              - columnheader "Growth"
+              - columnheader "Runway"
+          - rowgroup:
+            - row "6% base 24+ mo":
+              - cell "6% base"
+              - cell "24+ mo"
+            - row "2% down 19 mo":
+              - cell "2% down"
+              - cell "19 mo"
+            - row "8% up 24+ mo":
+              - cell "8% up"
+              - cell "24+ mo"
+      - paragraph: 4 · Understand the result
+      - heading "A cited explanation" [level=3]
+      - paragraph: “With growth at 2% instead of 6%, cash falls below zero in Aug 2028 (−$258,662)…”
+      - paragraph: Written from the selected run’s values, not by a language model.
+    - link "Run it yourself":
+      - /url: /explore/models/cash-flow-runway#try
+    - link "How the calculation works":
+      - /url: /resources/methods/runway-calculation
+  - region "What was checked, and what wasn’t":
+    - heading "What was checked, and what wasn’t" [level=2]
+    - paragraph: A calculation can be correct and still rest on wrong assumptions. We say which is which.
+    - heading "Checked on every run" [level=3]
+    - list:
+      - text: Closing cash = opening cash + every month’s net cash flow
+      - text: All inputs present, finite and in range
+      - text: Every flow is USD per month; the formula graph has no loops
+    - heading "Not claimed" [level=3]
+    - list:
+      - text: That 6% growth is realistic. It is a sample assumption
+      - text: "Accuracy against actual results: there is no history to test against"
+      - text: Any investment or funding advice
+    - complementary "Nothing leaves your browser":
+      - paragraph: Your data in this example
+      - heading "Nothing leaves your browser" [level=2]
+      - paragraph: The runway example calculates in this tab. Your inputs aren’t sent to GeFi, aren’t stored and disappear when you reload. A download contains only the inputs, the 24 monthly rows and the explanation.
+      - link "What happens to my data":
+        - /url: /privacy
+  - region "Learn to read the results":
+    - heading "Learn to read the results" [level=2]
+    - link "Method How the runway calculation works 6 min":
+      - /url: /resources/methods/runway-calculation
+      - text: Method
+      - text: How the runway calculation works
+      - generic: 6 min
+    - link "Guide Reading a scenario comparison In preparation":
+      - /url: /resources#in-preparation
+      - text: Guide
+      - text: Reading a scenario comparison
+      - generic: In preparation
+    - link "Guide Calculated, forecast or generated? Telling outputs apart In preparation":
+      - /url: /resources#in-preparation
+      - text: Guide
+      - text: Calculated, forecast or generated? Telling outputs apart
+      - generic: In preparation
+    - heading "Questions" [level=2]
+    - generic "Is the runway result a forecast?":
+      - text: Is the runway result a forecast?
+    - generic "Can I use my own numbers?":
+      - text: Can I use my own numbers?
+    - generic "How many models can I run today?":
+      - text: How many models can I run today?
+  - region "Try it on your own numbers":
+    - heading "Try it on your own numbers" [level=2]
+    - paragraph: Five minutes, no account, nothing stored.
+    - link "Try the runway example":
+      - /url: /explore/models/cash-flow-runway#try
+    - link "Request access":
+      - /url: /contact
+- contentinfo:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - paragraph: Financial models with their assumptions, evidence and limits in view.
+  - heading "Product" [level=2]
+  - list:
+    - link "Models":
+      - /url: /explore/models
+    - link "Use cases":
+      - /url: /use-cases/forecast-cash-runway
+    - link "Pricing":
+      - /url: /pricing
+    - link "Runway example":
+      - /url: /explore/models/cash-flow-runway#try
+  - heading "Learn" [level=2]
+  - list:
+    - link "Resources":
+      - /url: /resources
+    - link "Methods":
+      - /url: /resources/methods/runway-calculation
+    - link "Privacy overview":
+      - /url: /privacy
+    - link "Support":
+      - /url: /legal#support
+  - heading "Company" [level=2]
+  - list:
+    - link "About & partnerships":
+      - /url: /about
+    - link "Contact":
+      - /url: /contact
+    - link "Legal":
+      - /url: /legal
+    - link "Demo workspace":
+      - /url: /home
+  - paragraph: © 2026 GeFi. Examples use fictional demo data. Nothing on this site is investment advice. Model outputs depend on the assumptions shown with them.
+- alert
