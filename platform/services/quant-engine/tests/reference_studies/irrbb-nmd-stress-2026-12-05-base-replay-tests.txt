@@ -1,0 +1,38 @@
+test_receipts_passed_and_replay_unchanged (test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged) ... 
+  test_receipts_passed_and_replay_unchanged (test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged) (profile='fund-pme-2026-12-04') ... FAIL
+test_delisting_forced_exit_and_costs (test_stat_arb.StatArbTests.test_delisting_forced_exit_and_costs) ... ok
+test_independent_versioned_reference_outputs (test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs) ... FAIL
+test_invalid_inputs_proof_and_immutability (test_stat_arb.StatArbTests.test_invalid_inputs_proof_and_immutability) ... ok
+test_mean_reverting_names_survive_controls_more_often (test_stat_arb.StatArbTests.test_mean_reverting_names_survive_controls_more_often) ... ok
+test_multiple_testing_hand_references (test_stat_arb.StatArbTests.test_multiple_testing_hand_references) ... ok
+test_walk_forward_separation_and_nested_selection (test_stat_arb.StatArbTests.test_walk_forward_separation_and_nested_selection) ... ok
+test_weight_identities_hand_reference (test_stat_arb.StatArbTests.test_weight_identities_hand_reference) ... ok
+
+======================================================================
+FAIL: test_receipts_passed_and_replay_unchanged (test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged) (profile='fund-pme-2026-12-04')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/s03-194-base-check/platform/services/quant-engine/tests/test_session04_followup_receipts.py", line 27, in test_receipts_passed_and_replay_unchanged
+    self.assertEqual(len(replay(profile)), count)
+                         ^^^^^^^^^^^^^^^
+  File "/private/tmp/s03-194-base-check/platform/services/quant-engine/tests/reference_study.py", line 74, in replay
+    assert rows == archived, 'changed complete observations'
+           ^^^^^^^^^^^^^^^^
+AssertionError: changed complete observations
+
+======================================================================
+FAIL: test_independent_versioned_reference_outputs (test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/s03-194-base-check/platform/services/quant-engine/tests/test_stat_arb.py", line 144, in test_independent_versioned_reference_outputs
+    self.assertEqual(len(replay('stat-arb-deterministic-2026-12-04')), len(spec['cases']))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/s03-194-base-check/platform/services/quant-engine/tests/reference_study.py", line 74, in replay
+    assert rows == archived, 'changed complete observations'
+           ^^^^^^^^^^^^^^^^
+AssertionError: changed complete observations
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.349s
+
+FAILED (failures=2)
