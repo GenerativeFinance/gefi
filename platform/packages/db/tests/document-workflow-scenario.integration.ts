@@ -11,6 +11,7 @@ describe.skipIf(!url)('scenario comparison producer through durable narrative pa
   it('binds quantitative statements to the identified source comparison and flags unsupported causality',async()=>{
     const manifest=h.producer.cases[0].result.comparisonManifest;
     expect(await digest('scenario-comparison',manifest)).toBe(h.producer.cases[0].result.comparisonManifestDigest);
+    expect(manifest).toMatchObject({algorithmVersion:'scenario-comparison-1.1.0',displayPlaces:6,scenarioThresholds:(h.producer.cases[0].input.scenario as {thresholds:unknown}).thresholds,scenarioContributors:(h.producer.cases[0].input.scenario as {contributors:unknown}).contributors});
     const generated=await h.request('attempts',h.input('scenario-narrative-engine',sources,configuration()));expect(generated.status).toBe(200);const value=await generated.json();draftId=value.draftId;expect(draftId).toBeTruthy();
     const response=await h.request('drafts/'+draftId);expect(response.status).toBe(200);const document=await response.json();
     expect(document.sources[0].manifest.body.parameters).toMatchObject({upstreamBaselineRunId:'run-base',upstreamScenarioRunId:'run-adverse',runRecordScope:'public_synthetic_input_not_executed_stress_engine'});
@@ -46,5 +47,22 @@ describe.skipIf(!url)('scenario comparison producer through durable narrative pa
     h.setPlan({citations:[{sourceId:sources[0].sourceId,factId:first.id,unit:first.unit,currency:first.currency}],quotes:[{sourceId:sources[1].sourceId,paragraphId:'causal-explanation'}]});
     const rejected=await (await h.request('attempts',h.input('scenario-narrative-engine',sources,configuration()))).json();expect(rejected).toMatchObject({draftId:null,wire:{reason:'invalid_grounded_proposal'}});h.setPlan();
     const original=await (await h.request('drafts/'+draftId)).json();expect(original.specific.causalClaims).toBe('unsupported');expect(original.draft.languageGeneration).toBe('not_run');
+  });
+  it('keeps a small positive baseline and exact delta through the ordinary scenario route',async()=>{
+    const small=await h.sources(2),config=configuration('net_income','board',small);
+    const response=await h.request('attempts',h.input('scenario-narrative-engine',small,config));expect(response.status).toBe(200);const generated=await response.json();expect(generated.draftId).toBeTruthy();
+    const retained=await (await h.request('drafts/'+generated.draftId)).json();
+    expect(retained.sources[0].manifest.body.parameters.producerVersion).toBe('scenario-comparison-1.1.0');
+    expect(retained.draft.facts.find((f:{id:string;qualifiers:string[]})=>f.id==='net_income-level'&&f.qualifiers.includes('baseline_level'))).toMatchObject({value:'0.125',qualifiers:expect.arrayContaining(['source_precision_preserved'])});
+    expect(retained.specific.statements).toContainEqual(expect.objectContaining({value:'0.125',kind:'delta_absolute',direction:'increase'}));
+    expect(retained.specific.statements).toContainEqual(expect.objectContaining({value:'100',kind:'delta_percent',direction:'increase'}));
+  });
+  it('rejects legacy incomplete comparison identity at policy validation after actual source loading',async()=>{
+    const actual=h.producer.cases[0].result.comparisonManifest as Record<string,unknown>;
+    const legacy:Record<string,unknown>={...actual,algorithmVersion:'scenario-comparison-1.0.0'};delete legacy.displayPlaces;delete legacy.scenarioThresholds;delete legacy.scenarioContributors;
+    const before=h.plannerCalls,config={...configuration(),comparisonManifestDigest:await digest('scenario-comparison',legacy)};
+    const result=await (await h.request('attempts',h.input('scenario-narrative-engine',sources,config))).json();
+    expect(result).toMatchObject({draftId:null,wire:{status:'blocked',reason:'invalid_grounded_proposal'}});expect(h.plannerCalls).toBe(before+1);
+    h.observations.push({case:'legacy_comparison_digest',stage:'grounded proposal policy after source loading and citation planning',nativeExecution:'not_part_of_this_component'});
   });
 });
