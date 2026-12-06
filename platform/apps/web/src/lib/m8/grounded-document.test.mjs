@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {canonical,bytesDigest} from '@gefi/schemas/domain/common';
+import {canonical,bytesDigest,digest} from '@gefi/schemas/domain/common';
 import {verifyDocument,verifyExport,DocumentSelection,DocumentError,documentRecovery,sourceScopeDeclarations,factLabel,factValue} from './grounded-document.ts';
 const evidence=issue=>JSON.parse(readFileSync(new URL(`../../../../../evaluation/results/document-workflows/${issue}/${{190:'report',192:'disclosure',189:'memo',191:'scenario'}[issue]}-workflow.json`,import.meta.url),'utf8'));
 function saved(issue){
@@ -84,4 +84,20 @@ test('rehashed packets cannot suppress or substitute a material covenant thresho
   await assert.rejects(verifyDocument(omitted,expected(omitted)),{code:'document_critical_finding_missing'});
   const changed=structuredClone(thresholdDocument());changed.draft.facts.find(f=>f.id==='covenant-max-leverage-limit').value='4.5';await resign(changed);
   await assert.rejects(verifyDocument(changed,expected(changed)),{code:'document_citation_mismatch'});
+});
+
+const boundScenarioEvidence=()=>JSON.parse(readFileSync(new URL('../../../../../evaluation/results/document-workflows/191-bound/document-191.json',import.meta.url),'utf8'));
+test('reader verifies actual1.1 full comparison terms with the accepted serializer',async()=>{
+  const raw=boundScenarioEvidence().observations.find(o=>o.path?.startsWith('drafts/')&&o.response?.draft).response;
+  const verified=await verifyDocument(raw,expected(raw)),parameters=verified.data.sources[0].manifest.body.parameters;
+  assert.equal(parameters.producerVersion,'scenario-comparison-1.1.0');assert.equal(parameters.comparisonManifest.algorithmVersion,'scenario-comparison-1.1.0');
+  assert.equal(parameters.comparisonManifestDigest,await digest('scenario-comparison',parameters.comparisonManifest));
+  assert.ok(parameters.comparisonManifest.scenarioThresholds.length);assert.ok(parameters.comparisonManifest.scenarioContributors.length);
+});
+test('reader retains exact small baseline, delta and direction in the actual1.1 packet',async()=>{
+  const raw=boundScenarioEvidence().observations.find(o=>o.path?.startsWith('drafts/')&&o.response?.sources?.[0]?.manifest.body.parameters.caseId==='positive-baseline-below-display-precision').response;
+  const verified=await verifyDocument(raw,expected(raw));
+  assert.equal(verified.data.draft.facts.find(f=>f.id==='net_income-level'&&f.qualifiers.includes('baseline_level')).value,'0.125');
+  assert.equal(verified.data.draft.facts.find(f=>f.id==='net_income-delta-absolute').value,'0.125');
+  assert.ok(verified.data.specific.statements.some(s=>s.value==='100'&&s.direction==='increase'));
 });
