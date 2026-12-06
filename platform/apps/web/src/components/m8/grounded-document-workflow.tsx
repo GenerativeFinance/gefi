@@ -5,7 +5,7 @@ import {useCallback,useEffect,useRef,useState,type FormEvent} from 'react';
 import {z} from 'zod';
 import {canonical} from '@gefi/schemas/domain/common';
 import {workspaceAccess,type WorkspaceAccess} from '@/lib/m8/workspace-access';
-import {attemptsResponse,documentCall,documentCapabilities,DocumentError,DocumentSelection,documentRecovery,factLabel,factValue,generationRequest,generationResponse,verifyDocument,verifyExport,type DocumentAttempt,type VerifiedDocument} from '@/lib/m8/grounded-document';
+import {attemptsResponse,documentCall,documentCapabilities,DocumentError,DocumentSelection,documentRecovery,sourceScopeDeclarations,factLabel,factValue,generationRequest,generationResponse,verifyDocument,verifyExport,type DocumentAttempt,type VerifiedDocument} from '@/lib/m8/grounded-document';
 import styles from './grounded-document.module.css';
 
 type Scope={projectId:string;draftId:string};
@@ -50,10 +50,11 @@ function DisclosureRedlines({document:verified}:{document:VerifiedDocument}){
 }
 
 function DocumentBody({document:verified}:{document:VerifiedDocument}){
-  const d=verified.data,critical=d.draft.facts.filter(f=>f.severity==='critical'),missing=records(d.specific.missingInformation),parameters=d.sources[0].manifest.body.parameters;
+  const d=verified.data,critical=d.draft.facts.filter(f=>f.severity==='critical'),missing=records(d.specific.missingInformation),parameters=d.sources[0].manifest.body.parameters,sourceScope=sourceScopeDeclarations(d);
   return <article className="col" aria-labelledby="document-heading">
     <header className="col"><div className="row" style={{flexWrap:'wrap'}}><span className={`chip ${d.status==='approved'?'ok':d.status==='rejected'?'bad':'wa'}`}>{d.status==='approved'?'Review recorded':d.status==='rejected'?'Rejected revision':'Unreviewed revision'}</span><span className="chip">Citation component · language unavailable</span></div>
       <h2 id="document-heading" tabIndex={-1}>{documentCapabilities[d.capability]}</h2><p>{d.context.period.start} to {d.context.period.end} · {[...new Set(d.sources.map(s=>text(s.manifest.body.parameters.producerVersion)??s.manifest.body.modelVersionId))].join(' · ')}</p>
+      {sourceScope.length>0&&<section className="call wa col" aria-labelledby="source-scope"><h3 id="source-scope">Source-declared scope</h3><ul>{sourceScope.map((item,i)=><li key={i}>{item.value} <a href={`#source-${item.sourceId}`}>{words(item.role)} source</a></li>)}</ul></section>}
       {d.capability==='board-lp-report-generator'&&<ReportTotals document={verified}/>}
       <p className="sm mu">Saved source version. The service does not report whether this is the latest report. Review status applies to this exact revision; it does not establish financial approval, legal sufficiency or a full-workload proof.</p>
       <details><summary>Document identity and source-version bindings</summary><dl className="kvs"><dt>Model versions</dt><dd>{[...new Set(d.sources.map(s=>text(s.manifest.body.parameters.producerVersion)??s.manifest.body.modelVersionId))].join(' · ')}</dd>
@@ -65,7 +66,7 @@ function DocumentBody({document:verified}:{document:VerifiedDocument}){
         {d.parentDraftId&&<><dt>Earlier draft</dt><dd><Link href={`/reports/documents?project=${encodeURIComponent(d.context.projectId)}&draft=${d.parentDraftId}`}>{d.parentDraftId}</Link></dd></>}
       </dl></details>
     </header>
-    {critical.length>0&&<section className="call wa col" aria-labelledby="critical-findings"><h3 id="critical-findings">Critical findings retained in this packet</h3><ul>{critical.map((f,i)=><li key={i}><b>{factLabel(f)}</b>: {factValue(f)} · <a href={`#source-${f.citation.sourceId}`}>{f.id}</a></li>)}</ul></section>}
+    {critical.length>0&&<section className="call wa col" aria-labelledby="critical-findings"><h3 id="critical-findings">Critical findings retained in this packet</h3><ul>{critical.map((f,i)=><li key={i}><b>{factLabel(f)}</b>: {factValue(f)} · <a href={`#source-${f.citation.sourceId}`}>{words(text(d.sources.find(s=>s.sourceId===f.citation.sourceId)?.manifest.body.parameters.evidenceRole)??'source')} · {f.id}</a><div className="xs mu">{words(f.basis)} · {f.qualifiers.map(words).join(' · ')}</div></li>)}</ul></section>}
     {(missing.length>0||strings(d.specific.approvalBlockedReasons).length>0)&&<section className="call wa col" aria-labelledby="missing-sections"><h3 id="missing-sections">Outstanding evidence</h3><ul>{strings(d.specific.approvalBlockedReasons).map(reason=><li key={reason}>{words(reason)}</li>)}</ul><p className="sm">This exact revision cannot be approved while these gaps remain.</p></section>}
     <SourceFacts document={verified}/>
     {d.capability==='scenario-narrative-engine'&&<section className="call col"><h3>Conditional scenario results</h3><p>Run differences describe this model under the supplied assumptions. Real-economy causality is unsupported. Register: {text(d.specific.register)??'not reported'}.</p><p className="sm">Upstream run records and fact-projection receipt runs are listed separately below. No reviewer comprehension rating is available.</p></section>}
@@ -78,6 +79,7 @@ function DocumentBody({document:verified}:{document:VerifiedDocument}){
           {['currentVersionId','priorVersionId','upstreamBaselineRunId','upstreamScenarioRunId','runRecordScope','markSnapshotId'].map(key=>text(s.manifest.body.parameters[key])&&<div key={key} className={styles.definition}><dt>{words(key.replaceAll(/([A-Z])/g,' $1').toLowerCase())}</dt><dd className="any">{text(s.manifest.body.parameters[key])}</dd></div>)}
         </dl>
         {records(s.manifest.body.parameters.versionChain).length>0&&<><p className="sm mu">Source-declared version status · separate from this document’s review and filing approval.</p><ul>{records(s.manifest.body.parameters.versionChain).map((v,i)=><li key={i}>{text(v.versionId)} · {text(v.status)}{text(v.supersedes)&&` · supersedes ${text(v.supersedes)}`}</li>)}</ul></>}
+        <ul className="sm">{s.payload.limitations.map((value,i)=><li key={i}>{value}</li>)}</ul>
         {s.payload.facts.length>0&&<div className="tw" tabIndex={0} role="region" aria-label={`Included facts for ${s.sourceId}`}><table className="tbl"><caption>Included source facts · may include values not selected in the document</caption><thead><tr><th scope="col">Fact identity</th><th scope="col">Value</th><th scope="col">Scope</th></tr></thead><tbody>{s.payload.facts.map(f=><tr key={f.id}><th scope="row">{f.id}</th><td className={styles.value}>{factValue(f)}</td><td>{f.qualifiers.map(words).join(' · ')}</td></tr>)}</tbody></table></div>}
       </details>)}
     </section>

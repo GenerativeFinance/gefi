@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {canonical,bytesDigest} from '@gefi/schemas/domain/common';
-import {verifyDocument,verifyExport,DocumentSelection,DocumentError,documentRecovery,factLabel,factValue} from './grounded-document.ts';
+import {verifyDocument,verifyExport,DocumentSelection,DocumentError,documentRecovery,sourceScopeDeclarations,factLabel,factValue} from './grounded-document.ts';
 const evidence=issue=>JSON.parse(readFileSync(new URL(`../../../../../evaluation/results/document-workflows/${issue}/${{190:'report',192:'disclosure',189:'memo',191:'scenario'}[issue]}-workflow.json`,import.meta.url),'utf8'));
 function saved(issue){
   const e=evidence(issue);
@@ -59,4 +59,11 @@ test('actual source levels, deltas, thresholds and comparatives keep distinct fi
   assert.equal(factLabel(scenario.find(f=>f.id==='threshold-cet1-floor')),'Threshold: cet1 ratio');
   assert.equal(factLabel(disclosure.find(f=>f.id==='comparative-net_income')),'Prior-period comparative: net income');
   assert.equal(factLabel(disclosure.find(f=>f.id==='current-net_income')),'Current period: net income');
+});
+
+test('source scope quotes actual fixture declarations without assigning them to unrelated future data',async()=>{
+  const d=(await verifyDocument(saved(190),expected(saved(190)))).data;
+  const declarations=sourceScopeDeclarations(d);assert.ok(declarations.some(x=>/synthetic/i.test(x.value)));
+  for(const x of declarations)assert.ok(d.sources.find(s=>s.sourceId===x.sourceId).payload.limitations.includes(x.value));
+  const ordinary=structuredClone(d);for(const s of ordinary.sources)s.payload.limitations=['No valuation judgment is produced.'];assert.deepEqual(sourceScopeDeclarations(ordinary),[]);
 });

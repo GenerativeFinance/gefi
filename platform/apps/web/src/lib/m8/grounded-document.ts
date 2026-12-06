@@ -142,3 +142,8 @@ export class DocumentSelection {
   begin(){this.active?.abort();const controller=new AbortController(),sequence=++this.sequence;this.active=controller;return {signal:controller.signal,current:()=>sequence===this.sequence&&!controller.signal.aborted};}
   clear(){++this.sequence;this.active?.abort();this.active=null;}
 }
+
+/** Quote only explicit source declarations; never infer data rights or trust from a hash. */
+export function sourceScopeDeclarations(d:VerifiedDocument['data']){
+  return d.sources.flatMap(s=>s.payload.limitations.filter(value=>/synthetic|fixture|permitted use|permitted data|data rights/i.test(value)).map(value=>({sourceId:s.sourceId,role:typeof s.manifest.body.parameters.evidenceRole==='string'?s.manifest.body.parameters.evidenceRole:'source',value})));
+}
