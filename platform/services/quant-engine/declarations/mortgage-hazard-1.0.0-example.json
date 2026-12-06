@@ -1,0 +1,146 @@
+{
+  "input": {
+    "loan": {
+      "id": "loan-1",
+      "servicerId": "sv-a",
+      "vintage": "2021",
+      "currency": "USD",
+      "minorDigits": 2,
+      "balanceMinor": "120000",
+      "noteRatePercent": "12",
+      "remainingTermMonths": 3,
+      "loanAgeMonths": 10,
+      "propertyValueMinor": "200000"
+    },
+    "model": {
+      "id": "mnl-hazard",
+      "version": "1.0.0",
+      "default": {
+        "intercept": "0",
+        "age": "0",
+        "ltv": "0",
+        "incentive": "0"
+      },
+      "prepay": {
+        "intercept": "0",
+        "age": "0",
+        "ltv": "0",
+        "incentive": "0"
+      }
+    },
+    "scenario": {
+      "id": "base",
+      "marketRatePercent": "6",
+      "rateShockBp": 0,
+      "hpiShockPercent": "0",
+      "hpiMonthlyChangePercent": "0",
+      "lossSeverity": "0.25"
+    },
+    "horizonMonths": 3,
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M08",
+    "modelVersion": "mortgage-hazard-1.0.0",
+    "configurationSha256": "852494d618525571f1443bf1291101f47cf1a84703e715af86b0a82e8425af89",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "completed",
+    "loanId": "loan-1",
+    "servicerId": "sv-a",
+    "vintage": "2021",
+    "currency": "USD",
+    "scenario": {
+      "id": "base",
+      "marketRatePercent": "6.000000000000",
+      "rateShockBp": 0,
+      "hpiShockPercent": "0",
+      "incentivePercentagePoints": "6.000000000000"
+    },
+    "scheduledPaymentMinor": "40803",
+    "periods": [
+      {
+        "month": 1,
+        "loanAgeMonths": 11,
+        "ltv": "0.600000000000",
+        "defaultHazard": "0.333333333333",
+        "prepayHazard": "0.333333333333",
+        "survival": "0.333333333333",
+        "cumulativeDefault": "0.333333333333",
+        "cumulativePrepay": "0.333333333333",
+        "expectedSurvivingBalanceMinor": "26799",
+        "cashFlowsMinor": {
+          "interest": "800",
+          "scheduledPrincipal": "13201",
+          "prepaidPrincipal": "40000",
+          "defaultedBalance": "40000",
+          "recovery": "30000",
+          "loss": "10000"
+        },
+        "investorCashMinor": "84001"
+      },
+      {
+        "month": 2,
+        "loanAgeMonths": 12,
+        "ltv": "0.401985000000",
+        "defaultHazard": "0.333333333333",
+        "prepayHazard": "0.333333333333",
+        "survival": "0.111111111111",
+        "cumulativeDefault": "0.444444444444",
+        "cumulativePrepay": "0.444444444444",
+        "expectedSurvivingBalanceMinor": "4489",
+        "cashFlowsMinor": {
+          "interest": "179",
+          "scheduledPrincipal": "4444",
+          "prepaidPrincipal": "8933",
+          "defaultedBalance": "8933",
+          "recovery": "6700",
+          "loss": "2233"
+        },
+        "investorCashMinor": "20256"
+      },
+      {
+        "month": 3,
+        "loanAgeMonths": 13,
+        "ltv": "0.201990000000",
+        "defaultHazard": "0.333333333333",
+        "prepayHazard": "0.333333333333",
+        "survival": "0.037037037037",
+        "cumulativeDefault": "0.481481481481",
+        "cumulativePrepay": "0.481481481481",
+        "expectedSurvivingBalanceMinor": "0",
+        "cashFlowsMinor": {
+          "interest": "30",
+          "scheduledPrincipal": "1496",
+          "prepaidPrincipal": "1496",
+          "defaultedBalance": "1496",
+          "recovery": "1122",
+          "loss": "374"
+        },
+        "investorCashMinor": "4145"
+      }
+    ],
+    "terminal": {
+      "survival": "0.037037037037",
+      "cumulativeDefault": "0.481481481481",
+      "cumulativePrepay": "0.481481481481",
+      "massConserved": true,
+      "survivorsMatured": true
+    },
+    "totalsMinor": {
+      "interest": "1009",
+      "scheduledPrincipal": "19142",
+      "prepaidPrincipal": "50429",
+      "defaultedBalance": "50429",
+      "recovery": "37822",
+      "loss": "12607"
+    },
+    "servicingActions": "reviewer_decision_required",
+    "limitations": [
+      "hazard coefficients are caller-supplied, not estimated here",
+      "no recovery lag, modification or cure states",
+      "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+    ]
+  }
+}
