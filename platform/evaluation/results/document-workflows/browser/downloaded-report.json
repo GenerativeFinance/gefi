@@ -1,0 +1,1091 @@
+{
+  "id": "c368f913-2d80-49ea-99de-b61ced06fdcf",
+  "digest": "4e32d4e8c03308f685e89bd160d22460ea2c1221a9f596aebdd254a7dda4cbd1",
+  "status": "approved",
+  "watermark": "REVIEWED",
+  "draft": {
+    "kind": "grounded_citation_draft",
+    "facts": [
+      {
+        "id": "paid_in-fund-gross-marks-v2",
+        "unit": "currency_amount",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "1",
+        "metric": "paid_in",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "currency_amount",
+          "factId": "paid_in-fund-gross-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": "USD",
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "gross"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "distributed-fund-gross-marks-v2",
+        "unit": "currency_amount",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.3",
+        "metric": "distributed",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "currency_amount",
+          "factId": "distributed-fund-gross-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": "USD",
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "gross",
+          "performance_metric",
+          "realised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "residual_value-fund-gross-marks-v2",
+        "unit": "currency_amount",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.9",
+        "metric": "residual_value",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "currency_amount",
+          "factId": "residual_value-fund-gross-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": "USD",
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "gross",
+          "performance_metric",
+          "unrealised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "dpi-fund-gross-marks-v2",
+        "unit": "multiple",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.3",
+        "metric": "dpi",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "multiple",
+          "factId": "dpi-fund-gross-marks-v2",
+          "currency": null,
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": null,
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "gross",
+          "performance_metric",
+          "realised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "rvpi-fund-gross-marks-v2",
+        "unit": "multiple",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.9",
+        "metric": "rvpi",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "multiple",
+          "factId": "rvpi-fund-gross-marks-v2",
+          "currency": null,
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": null,
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "gross",
+          "performance_metric",
+          "unrealised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "tvpi-fund-gross-marks-v2",
+        "unit": "multiple",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "1.2",
+        "metric": "tvpi",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "multiple",
+          "factId": "tvpi-fund-gross-marks-v2",
+          "currency": null,
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": null,
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "gross",
+          "realised_plus_unrealised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "irr-fund-gross-marks-v2",
+        "unit": "annual_rate_decimal",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.200601",
+        "metric": "irr",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "annual_rate_decimal",
+          "factId": "irr-fund-gross-marks-v2",
+          "currency": null,
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": null,
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "act365f",
+          "bracketed_root_midpoint",
+          "gross",
+          "realised_plus_unrealised",
+          "rounded_half_even_6dp"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "paid_in-fund-net-marks-v2",
+        "unit": "currency_amount",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "1.1",
+        "metric": "paid_in",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "currency_amount",
+          "factId": "paid_in-fund-net-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": "USD",
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "net"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "distributed-fund-net-marks-v2",
+        "unit": "currency_amount",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.2",
+        "metric": "distributed",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "currency_amount",
+          "factId": "distributed-fund-net-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": "USD",
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "net",
+          "performance_metric",
+          "realised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "residual_value-fund-net-marks-v2",
+        "unit": "currency_amount",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.8",
+        "metric": "residual_value",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "currency_amount",
+          "factId": "residual_value-fund-net-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": "USD",
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "net",
+          "performance_metric",
+          "unrealised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "dpi-fund-net-marks-v2",
+        "unit": "multiple",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.181818",
+        "metric": "dpi",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "multiple",
+          "factId": "dpi-fund-net-marks-v2",
+          "currency": null,
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": null,
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "net",
+          "performance_metric",
+          "realised",
+          "rounded_half_even_6dp"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "rvpi-fund-net-marks-v2",
+        "unit": "multiple",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.727273",
+        "metric": "rvpi",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "multiple",
+          "factId": "rvpi-fund-net-marks-v2",
+          "currency": null,
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": null,
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "net",
+          "performance_metric",
+          "rounded_half_even_6dp",
+          "unrealised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "tvpi-fund-net-marks-v2",
+        "unit": "multiple",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0.909091",
+        "metric": "tvpi",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "multiple",
+          "factId": "tvpi-fund-net-marks-v2",
+          "currency": null,
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": null,
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "net",
+          "realised_plus_unrealised",
+          "rounded_half_even_6dp"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "irr-fund-net-marks-v2",
+        "unit": "annual_rate_decimal",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "-0.091147",
+        "metric": "irr",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "annual_rate_decimal",
+          "factId": "irr-fund-net-marks-v2",
+          "currency": null,
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": null,
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "act365f",
+          "bracketed_root_midpoint",
+          "net",
+          "realised_plus_unrealised",
+          "rounded_half_even_6dp"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "reconciliation-residual-marks-v2",
+        "unit": "currency_amount",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "0",
+        "metric": "reconciliation_residual",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "currency_amount",
+          "factId": "reconciliation-residual-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": "USD",
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "normal",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "investor_allocations_vs_net_fund"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "mark-correction-marks-v2",
+        "unit": "currency_amount",
+        "basis": "historical",
+        "runId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+        "value": "-0.05",
+        "metric": "mark_correction",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "currency_amount",
+          "factId": "mark-correction-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        "currency": "USD",
+        "resultId": "result-8d7a96fc-8204-4f48-831e-55783a9698d2",
+        "severity": "critical",
+        "receiptId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "qualifiers": [
+          "corrected_mark",
+          "net",
+          "supersedes_marks-v1",
+          "unrealised"
+        ],
+        "missingReason": null,
+        "artifactDigest": "f8e8b05e011bb8feb5fb7a8587bba4777bd6c1bb3022643343f2dc708993e04e"
+      },
+      {
+        "id": "gross-call-contribution",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-f8258e60-7898-4022-8921-74a5da7672a3",
+        "value": "1",
+        "metric": "cash_flow_contribution",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "gross-call-contribution",
+          "currency": "USD",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        "currency": "USD",
+        "resultId": "result-b98d83d9-9d01-4b57-95fc-095391d27b4b",
+        "severity": "normal",
+        "receiptId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79",
+        "qualifiers": [
+          "20260101",
+          "gross",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "ecbf7a6891bea4f6c3c513337947b8fd53f8b256c71068c3889447b28e3cdbad"
+      },
+      {
+        "id": "gross-call-distribution",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-f8258e60-7898-4022-8921-74a5da7672a3",
+        "value": "0",
+        "metric": "cash_flow_distribution",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "gross-call-distribution",
+          "currency": "USD",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        "currency": "USD",
+        "resultId": "result-b98d83d9-9d01-4b57-95fc-095391d27b4b",
+        "severity": "normal",
+        "receiptId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79",
+        "qualifiers": [
+          "20260101",
+          "gross",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "ecbf7a6891bea4f6c3c513337947b8fd53f8b256c71068c3889447b28e3cdbad"
+      },
+      {
+        "id": "gross-exit-contribution",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-f8258e60-7898-4022-8921-74a5da7672a3",
+        "value": "0",
+        "metric": "cash_flow_contribution",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "gross-exit-contribution",
+          "currency": "USD",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        "currency": "USD",
+        "resultId": "result-b98d83d9-9d01-4b57-95fc-095391d27b4b",
+        "severity": "normal",
+        "receiptId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79",
+        "qualifiers": [
+          "20261231",
+          "gross",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "ecbf7a6891bea4f6c3c513337947b8fd53f8b256c71068c3889447b28e3cdbad"
+      },
+      {
+        "id": "gross-exit-distribution",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-f8258e60-7898-4022-8921-74a5da7672a3",
+        "value": "0.3",
+        "metric": "cash_flow_distribution",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "gross-exit-distribution",
+          "currency": "USD",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        "currency": "USD",
+        "resultId": "result-b98d83d9-9d01-4b57-95fc-095391d27b4b",
+        "severity": "normal",
+        "receiptId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79",
+        "qualifiers": [
+          "20261231",
+          "gross",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "ecbf7a6891bea4f6c3c513337947b8fd53f8b256c71068c3889447b28e3cdbad"
+      },
+      {
+        "id": "net-call-contribution",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-f8258e60-7898-4022-8921-74a5da7672a3",
+        "value": "1.1",
+        "metric": "cash_flow_contribution",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "net-call-contribution",
+          "currency": "USD",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        "currency": "USD",
+        "resultId": "result-b98d83d9-9d01-4b57-95fc-095391d27b4b",
+        "severity": "normal",
+        "receiptId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79",
+        "qualifiers": [
+          "20260101",
+          "net",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "ecbf7a6891bea4f6c3c513337947b8fd53f8b256c71068c3889447b28e3cdbad"
+      },
+      {
+        "id": "net-call-distribution",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-f8258e60-7898-4022-8921-74a5da7672a3",
+        "value": "0",
+        "metric": "cash_flow_distribution",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "net-call-distribution",
+          "currency": "USD",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        "currency": "USD",
+        "resultId": "result-b98d83d9-9d01-4b57-95fc-095391d27b4b",
+        "severity": "normal",
+        "receiptId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79",
+        "qualifiers": [
+          "20260101",
+          "net",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "ecbf7a6891bea4f6c3c513337947b8fd53f8b256c71068c3889447b28e3cdbad"
+      },
+      {
+        "id": "net-exit-contribution",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-f8258e60-7898-4022-8921-74a5da7672a3",
+        "value": "0",
+        "metric": "cash_flow_contribution",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "net-exit-contribution",
+          "currency": "USD",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        "currency": "USD",
+        "resultId": "result-b98d83d9-9d01-4b57-95fc-095391d27b4b",
+        "severity": "normal",
+        "receiptId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79",
+        "qualifiers": [
+          "20261231",
+          "net",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "ecbf7a6891bea4f6c3c513337947b8fd53f8b256c71068c3889447b28e3cdbad"
+      },
+      {
+        "id": "net-exit-distribution",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-f8258e60-7898-4022-8921-74a5da7672a3",
+        "value": "0.2",
+        "metric": "cash_flow_distribution",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "net-exit-distribution",
+          "currency": "USD",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        "currency": "USD",
+        "resultId": "result-b98d83d9-9d01-4b57-95fc-095391d27b4b",
+        "severity": "normal",
+        "receiptId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79",
+        "qualifiers": [
+          "20261231",
+          "net",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "ecbf7a6891bea4f6c3c513337947b8fd53f8b256c71068c3889447b28e3cdbad"
+      },
+      {
+        "id": "source-mark-gross-marks-v2",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-27e463be-44f2-48a8-ae2a-065a8186119f",
+        "value": "0.9",
+        "metric": "source_mark_gross",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "source-mark-gross-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-b0bb5781-67f2-4ae6-b063-cb93708f70d7"
+        },
+        "currency": "USD",
+        "resultId": "result-365dd227-a2e9-4bb7-8006-4d23fd447a28",
+        "severity": "normal",
+        "receiptId": "receipt-b0bb5781-67f2-4ae6-b063-cb93708f70d7",
+        "qualifiers": [
+          "gross",
+          "marks-v2",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "bbb80eae3f6287c4bf9f8ecf0d2fdf49f0a0938d90cf3c0cc9c9613e3975d145"
+      },
+      {
+        "id": "source-mark-net-marks-v2",
+        "unit": "USD",
+        "basis": "historical",
+        "runId": "run-27e463be-44f2-48a8-ae2a-065a8186119f",
+        "value": "0.8",
+        "metric": "source_mark_net",
+        "period": {
+          "end": "2026-12-31",
+          "start": "2026-01-01"
+        },
+        "citation": {
+          "unit": "USD",
+          "factId": "source-mark-net-marks-v2",
+          "currency": "USD",
+          "sourceId": "receipt-b0bb5781-67f2-4ae6-b063-cb93708f70d7"
+        },
+        "currency": "USD",
+        "resultId": "result-365dd227-a2e9-4bb7-8006-4d23fd447a28",
+        "severity": "normal",
+        "receiptId": "receipt-b0bb5781-67f2-4ae6-b063-cb93708f70d7",
+        "qualifiers": [
+          "marks-v2",
+          "net",
+          "source_input"
+        ],
+        "missingReason": null,
+        "artifactDigest": "bbb80eae3f6287c4bf9f8ecf0d2fdf49f0a0938d90cf3c0cc9c9613e3975d145"
+      }
+    ],
+    "quotes": [],
+    "conflicts": [],
+    "watermark": "DRAFT",
+    "limitations": [
+      "Figures come from fund-performance-1.0.0 records; no performance is estimated by the report layer.",
+      "Realised values are cash distributions; unrealised values are carried marks, not realisations.",
+      "Gross is before fund fees, expenses and carry; net is after all of them, as supplied.",
+      "A standards label or disclaimer does not establish compliance or independent verification.",
+      "The engine performs no report distribution.",
+      "Public synthetic input snapshot; role binding is integration evidence, not report-quality evaluation."
+    ],
+    "languageGeneration": "not_run",
+    "completeWorkloadProof": "unsupported_complete_workload"
+  },
+  "specific": {
+    "kind": "board",
+    "figures": [
+      {
+        "unit": "currency_amount",
+        "value": "0.3",
+        "factId": "distributed-fund-gross-marks-v2",
+        "metric": "distributed",
+        "currency": "USD",
+        "feeBasis": "gross",
+        "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "realisation": "realised"
+      },
+      {
+        "unit": "currency_amount",
+        "value": "0.9",
+        "factId": "residual_value-fund-gross-marks-v2",
+        "metric": "residual_value",
+        "currency": "USD",
+        "feeBasis": "gross",
+        "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "realisation": "unrealised"
+      },
+      {
+        "unit": "multiple",
+        "value": "0.3",
+        "factId": "dpi-fund-gross-marks-v2",
+        "metric": "dpi",
+        "currency": null,
+        "feeBasis": "gross",
+        "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "realisation": "realised"
+      },
+      {
+        "unit": "multiple",
+        "value": "0.9",
+        "factId": "rvpi-fund-gross-marks-v2",
+        "metric": "rvpi",
+        "currency": null,
+        "feeBasis": "gross",
+        "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "realisation": "unrealised"
+      },
+      {
+        "unit": "currency_amount",
+        "value": "0.2",
+        "factId": "distributed-fund-net-marks-v2",
+        "metric": "distributed",
+        "currency": "USD",
+        "feeBasis": "net",
+        "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "realisation": "realised"
+      },
+      {
+        "unit": "currency_amount",
+        "value": "0.8",
+        "factId": "residual_value-fund-net-marks-v2",
+        "metric": "residual_value",
+        "currency": "USD",
+        "feeBasis": "net",
+        "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "realisation": "unrealised"
+      },
+      {
+        "unit": "multiple",
+        "value": "0.181818",
+        "factId": "dpi-fund-net-marks-v2",
+        "metric": "dpi",
+        "currency": null,
+        "feeBasis": "net",
+        "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "realisation": "realised"
+      },
+      {
+        "unit": "multiple",
+        "value": "0.727273",
+        "factId": "rvpi-fund-net-marks-v2",
+        "metric": "rvpi",
+        "currency": null,
+        "feeBasis": "net",
+        "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9",
+        "realisation": "unrealised"
+      }
+    ],
+    "sections": [
+      {
+        "name": "performance",
+        "status": "source_bound"
+      },
+      {
+        "name": "cash_flows",
+        "status": "source_bound"
+      },
+      {
+        "name": "marks",
+        "status": "source_bound"
+      },
+      {
+        "name": "fees",
+        "status": "source_bound"
+      },
+      {
+        "name": "risks",
+        "status": "source_bound"
+      },
+      {
+        "name": "commentary",
+        "status": "source_bound"
+      }
+    ],
+    "distribution": "not_performed",
+    "investorScope": "fund",
+    "markSnapshotId": "marks-v2",
+    "reconciliation": "engine_reconciled",
+    "evidenceClasses": {
+      "forecast": [],
+      "diligence": [],
+      "historical": [
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "paid_in-fund-gross-marks-v2",
+          "metric": "paid_in",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "distributed-fund-gross-marks-v2",
+          "metric": "distributed",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "residual_value-fund-gross-marks-v2",
+          "metric": "residual_value",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "dpi-fund-gross-marks-v2",
+          "metric": "dpi",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "rvpi-fund-gross-marks-v2",
+          "metric": "rvpi",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "tvpi-fund-gross-marks-v2",
+          "metric": "tvpi",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "irr-fund-gross-marks-v2",
+          "metric": "irr",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "paid_in-fund-net-marks-v2",
+          "metric": "paid_in",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "distributed-fund-net-marks-v2",
+          "metric": "distributed",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "residual_value-fund-net-marks-v2",
+          "metric": "residual_value",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "dpi-fund-net-marks-v2",
+          "metric": "dpi",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "rvpi-fund-net-marks-v2",
+          "metric": "rvpi",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "tvpi-fund-net-marks-v2",
+          "metric": "tvpi",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "irr-fund-net-marks-v2",
+          "metric": "irr",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "reconciliation-residual-marks-v2",
+          "metric": "reconciliation_residual",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "performance",
+          "basis": "historical",
+          "factId": "mark-correction-marks-v2",
+          "metric": "mark_correction",
+          "sourceId": "receipt-60ce4d86-da46-4181-81c1-fa9b3e1987d9"
+        },
+        {
+          "role": "cash_flows",
+          "basis": "historical",
+          "factId": "gross-call-contribution",
+          "metric": "cash_flow_contribution",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        {
+          "role": "cash_flows",
+          "basis": "historical",
+          "factId": "gross-call-distribution",
+          "metric": "cash_flow_distribution",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        {
+          "role": "cash_flows",
+          "basis": "historical",
+          "factId": "gross-exit-contribution",
+          "metric": "cash_flow_contribution",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        {
+          "role": "cash_flows",
+          "basis": "historical",
+          "factId": "gross-exit-distribution",
+          "metric": "cash_flow_distribution",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        {
+          "role": "cash_flows",
+          "basis": "historical",
+          "factId": "net-call-contribution",
+          "metric": "cash_flow_contribution",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        {
+          "role": "cash_flows",
+          "basis": "historical",
+          "factId": "net-call-distribution",
+          "metric": "cash_flow_distribution",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        {
+          "role": "cash_flows",
+          "basis": "historical",
+          "factId": "net-exit-contribution",
+          "metric": "cash_flow_contribution",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        {
+          "role": "cash_flows",
+          "basis": "historical",
+          "factId": "net-exit-distribution",
+          "metric": "cash_flow_distribution",
+          "sourceId": "receipt-5d26fc06-bc32-48e9-8756-1e4251aa6f79"
+        },
+        {
+          "role": "marks",
+          "basis": "historical",
+          "factId": "source-mark-gross-marks-v2",
+          "metric": "source_mark_gross",
+          "sourceId": "receipt-b0bb5781-67f2-4ae6-b063-cb93708f70d7"
+        },
+        {
+          "role": "marks",
+          "basis": "historical",
+          "factId": "source-mark-net-marks-v2",
+          "metric": "source_mark_net",
+          "sourceId": "receipt-b0bb5781-67f2-4ae6-b063-cb93708f70d7"
+        }
+      ]
+    },
+    "performanceRunId": "run-1c33226e-3774-47aa-b8ce-c9395ea80071",
+    "commentaryVersion": "public-commentary-v1",
+    "missingInformation": [],
+    "approvalBlockedReasons": [],
+    "standardsCertification": "not_established"
+  },
+  "period": {
+    "end": "2026-12-31",
+    "start": "2026-01-01"
+  },
+  "distribution": "not_performed"
+}
