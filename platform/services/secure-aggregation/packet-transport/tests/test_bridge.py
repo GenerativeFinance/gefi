@@ -26,6 +26,32 @@ def config(role, **changes):
 
 
 class CallGraph(unittest.TestCase):
+    def test_packet_observation_profile_is_explicit_and_bounded(self):
+        self.assertEqual(bridge.validate(config('client-1'))['role'], 'client-1')
+        self.assertEqual(bridge.validate(config('client-1', packetProfile='fzkml-hpke-v1'))['packetProfile'], 'fzkml-hpke-v1')
+        for value in ('unapproved', None, {}, True):
+            with self.subTest(value=value):
+                with self.assertRaises(bridge.ConfigError):
+                    bridge.validate(config('client-1', packetProfile=value))
+
+    def test_hpke_packet_marker_is_observed_across_real_stream_fragments(self):
+        incoming, sender = socket.socketpair()
+        receiver, outgoing = socket.socketpair()
+        counts = {'sentBytes': 0, 'sentFrameMarker': False}
+        thread = threading.Thread(target=bridge.pump, args=(incoming, outgoing, counts, 'sent', bridge.PACKET_PROFILES['fzkml-hpke-v1']))
+        thread.start()
+        chunks = (b'{"ty', b'pe":"pack', b'et","frame":"public-synthetic"}')
+        for chunk in chunks: sender.sendall(chunk)
+        sender.shutdown(socket.SHUT_WR)
+        data = bytearray()
+        while chunk := receiver.recv(4096): data.extend(chunk)
+        thread.join(2)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual(bytes(data), b''.join(chunks))
+        self.assertEqual(counts['sentBytes'], len(data))
+        self.assertTrue(counts['sentFrameMarker'])
+        for sock in (incoming, sender, receiver, outgoing): sock.close()
+
     def test_allow_list_is_upstream_call_graph(self):
         self.assertEqual(bridge.ACCEPTS['authority'], ('coordinator', 'operator'))
         self.assertEqual(bridge.ACCEPTS['coordinator'], bridge.CLIENTS)
