@@ -48,8 +48,8 @@
 .g2,.g3,.g4{display:grid;gap:20px}.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 .split{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.split>.a{flex:999 1 520px;min-width:0}.split>.b{flex:1 1 320px;min-width:0}
 /* cards */
-.card{background:var(--pcard);border:1px solid var(--pln);border-radius:var(--r);padding:24px;min-width:0}
-.card.link{text-decoration:none;color:inherit;display:block}.card.link:hover{border-color:var(--pctl)}
+:where(.site) .card{background:var(--pcard);border:1px solid var(--pln);border-radius:var(--r);padding:24px;min-width:0}
+:where(.site) .card.link{text-decoration:none;color:inherit;display:block}:where(.site) .card.link:hover{border-color:var(--pctl)}
 .dark{background:var(--nbg);color:var(--ntx);border-color:var(--ns2)}.dark .mu{color:var(--nmu)}
 /* status: availability / execution / evaluation / access — text + icon, never colour alone */
 :where(.site) .st{display:inline-flex;align-items:center;gap:6px;min-height:26px;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid transparent}
@@ -92,7 +92,7 @@ details.dis>summary::-webkit-details-marker{display:none}
 @media (max-width:960px){.nav,.hacts .hide-m{display:none}.hacts{margin-left:auto}.hacts .menu-btn{display:inline-flex}.hdr .wrap{gap:12px}
  .hdr[data-open=true] .nav{display:flex;flex-direction:column;align-items:stretch;flex-basis:100%;order:3;padding:8px 0 16px;border-top:1px solid var(--pln)}
  .hdr[data-open=true] .nav .m-only{display:flex;justify-content:center;margin-top:8px}}
-@media (max-width:700px){:root{--gut:20px}.h1{font-size:38px}.h2{font-size:30px}.lead{font-size:18px}.sec{padding:48px 0}.card{padding:18px}.kpi .v{font-size:24px}.btn{white-space:normal;text-align:center}}
+@media (max-width:700px){:root{--gut:20px}.h1{font-size:38px}.h2{font-size:30px}.lead{font-size:18px}.sec{padding:48px 0}:where(.site) .card{padding:18px}.kpi .v{font-size:24px}.btn{white-space:normal;text-align:center}}
 @media (max-width:340px){.h1{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.site *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media (max-width:700px){:where(.site) .st{white-space:normal;text-align:left}.tag{white-space:normal;overflow-wrap:anywhere}}

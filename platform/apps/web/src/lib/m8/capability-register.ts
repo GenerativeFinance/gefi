@@ -70,12 +70,12 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     id: "governance-record",
-    operation: "Record a governance review decision against an exact evidence version",
+    operation: "Read a submitted governance review under current authorization, keeping current evidence separate from decision history",
     route: "/reviews/record",
-    endpoint: "/api/control/v1/governance/**",
+    endpoint: "GET /api/control/v1/governance/reviews/:id",
     evidence: "scripts/governance-review-browser-check.mjs",
     environment: "local Next.js + owner API test worktree",
-    operatorAction: "The check needs GEFI_GOVERNANCE_API_WORKTREE pointing at the #322 owner API; then repeat with a reviewer grant on a provisioned API.",
+    operatorAction: "Use the canonical owner API with current reviewer assignment and evidence adapters. Source integration and local fixture checks do not establish a provisioned hosted runtime/session; this screen cannot record a decision.",
   },
   {
     id: "dataset-versions",
@@ -106,7 +106,7 @@ export const CAPABILITIES: Capability[] = [
   },
   {
     id: "shared-reflow",
-    operation: "Every workspace route reflows at 320 px and every scrolling table is a named, focusable region",
+    operation: "Inspect the recorded narrow-screen and named-table checks, then verify the current routes and revision",
     route: "/home",
     endpoint: null,
     evidence: "scripts/reflow-browser-check.mjs",
