@@ -23,7 +23,8 @@
     "test:review-findings-browser": "node scripts/review-findings-browser-check.mjs",
     "test:integration-review-browser": "node --import ./scripts/ts-extension-hook.mjs scripts/integration-review-browser-check.mjs",
     "test:report-continuity-browser": "node scripts/report-continuity-browser-check.mjs",
-    "test:funding-brief-browser": "node scripts/funding-brief-browser-check.mjs"
+    "test:funding-brief-browser": "node scripts/funding-brief-browser-check.mjs",
+    "test:landing-result-browser": "node scripts/landing-result-browser-check.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",
