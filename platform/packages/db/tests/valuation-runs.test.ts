@@ -17,6 +17,8 @@ import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation
 import { postgresRepository } from "../src/repository.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { validateRegistry } from "../../schemas/src/domain/models.js";
+import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
+import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
 
 const database = process.env.TEST_VALUATION_DATABASE_URL;
 const restored = process.env.TEST_VALUATION_RESTORED === "1";
@@ -43,7 +45,38 @@ const cases = [
   { experiment: "GF-M20", version: "real-options-1_0_0", example: "gfm20-worked-example.json" },
 ] as const;
 
-describe.runIf(database)("activated valuation runs in PostgreSQL", () => {
+// The ordinary counted lane has no PostgreSQL database or retained admission bundles.
+if (!database) it.each(cases)("binds the recorded $experiment API example to its declaration and receipt", async item => {
+  const read = (name: string) => JSON.parse(readFileSync(join(root, "docs/financial/examples/valuation-api", name), "utf8"));
+  const request = read(`${item.experiment}-request.json`);
+  const response = read(`${item.experiment}-response.json`);
+  const manifest = await verifyManifest(response.manifest);
+  const attempt = Attempt.parse(response.attempt);
+  const result = ExperimentResult.parse(response.result);
+  const receipt = OutputReceipt.parse(response.receipt);
+  const tag = item.version.replaceAll("_", ".");
+  const declaration = readFileSync(join(root, "services/quant-engine/declarations", tag + ".json"));
+  expect(manifest.body.modelVersionId).toBe(item.version);
+  expect(manifest.body.parameters).toMatchObject({
+    input: request.input, modelId: request.modelId, modelVersion: request.modelVersion,
+    configuration: { sha256: digest(declaration), bytes: declaration.byteLength },
+  });
+  expect(attempt).toMatchObject({ runId: response.runId, manifestId: manifest.manifestId, parentAttemptId: null });
+  expect(result).toMatchObject({
+    manifestId: manifest.manifestId, attemptId: attempt.id, environmentDigest: manifest.body.environmentDigest,
+    wire: { status: "passed", runId: response.runId }, states: { review: "unreviewed" },
+    artifacts: [{ receiptId: receipt.id }],
+  });
+  expect(receipt).toMatchObject({
+    modelVersionId: item.version, manifestId: manifest.manifestId, attemptId: attempt.id, runId: response.runId,
+    scope: manifest.body.scope,
+  });
+  expect(response.artifact).toEqual({
+    ...receipt.artifact, uri: `/v1/projects/${receipt.scope.projectId}/receipts/${receipt.id}/artifact`,
+  });
+});
+
+if (database) describe("activated valuation runs in PostgreSQL", () => {
   const sql = postgres(database!);
   const repo = postgresRepository(database!);
   const reopenedRepo = postgresRepository(database!);
