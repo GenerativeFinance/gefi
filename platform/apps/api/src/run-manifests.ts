@@ -13,6 +13,7 @@ export type RunManifestServices = {
     scope: Scope,
     artifact: Readonly<OutputReceipt["artifact"]>,
     limitBytes: number,
+    receiptId?: string,
   ): Promise<Uint8Array>;
 };
 
@@ -187,7 +188,7 @@ export function createRunManifestRepository(
         return { receipt, manifest };
       }, scope.projectId);
       const { receipt, manifest } = await checkedReceipt();
-      const bytes = Uint8Array.from(await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes));
+      const bytes = Uint8Array.from(await services.readPermittedArtifact(receipt.scope, receipt.artifact, receipt.artifact.bytes, receipt.id));
       await checkBytes(receipt, manifest, bytes);
       await checkedReceipt();
       return { receipt, bytes };

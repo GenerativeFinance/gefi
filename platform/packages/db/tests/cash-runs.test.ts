@@ -1196,6 +1196,20 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     const again = await adopt(gfm38.authorized);
     expect(again.status).toBe(200);
     expect(await again.json()).toEqual({ ...adopted, status: "already_adopted" });
+    const download = `/v1/projects/${gfm38.authorized}/receipts/${bundle.receipt.id}/artifact`;
+    const reader = createApp(second, org, security);
+    const reportResponse = await reader.request(download, { headers });
+    expect(reportResponse.status).toBe(200);
+    expect(reportResponse.headers.get("x-content-sha256")).toBe(bundle.report.sha256);
+    expect(Buffer.from(await reportResponse.arrayBuffer())).toEqual(Buffer.from(bundle.report.content, "utf8"));
+    expect((await reader.request(download, { headers: as("readonly") })).status).toBe(404);
+    const [stored] = await sql`select id, content from domain_run_output_artifacts where project_id=${gfm38.authorized}`;
+    expect(stored).toEqual({ id: `${gfm38.authorized}:${bundle.receipt.id}`, content: bundle.report.content });
+    await expect(sql`update domain_run_output_artifacts set content='substituted' where id=${stored.id}`)
+      .rejects.toMatchObject({ code: "23514" });
+    await expect(sql`insert into domain_run_output_artifacts (id, organization_id, project_id, artifact_id, content, created_at)
+      values (${stored.id}, ${org}, ${gfm38.authorized}, ${bundle.receipt.artifact.id}, 'forged bytes', now())`)
+      .rejects.toMatchObject({ code: "23514" });
     await registry.append({ tenantId: org, projectId: gfm38.authorized }, versionBody(adopted));
     // An adopted result authorizes nothing: the capability stays blocked until an owner or admin activates it.
     expect(await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json())
@@ -1337,6 +1351,12 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
   it.runIf(restored)("reopens the GF-M38 adoption, activations, revoked access and supersession after restore", async () => {
     const { bytes } = gfm38Bundle();
     const bundle = JSON.parse(bytes.toString("utf8"));
+    const reader = createApp(second, org, security);
+    const retained = await reader.request(`/v1/projects/${gfm38.authorized}/receipts/${bundle.receipt.id}/artifact`, { headers });
+    expect(retained.status).toBe(200);
+    expect(retained.headers.get("x-content-sha256")).toBe(bundle.report.sha256);
+    expect(Buffer.from(await retained.arrayBuffer())).toEqual(Buffer.from(bundle.report.content, "utf8"));
+    expect((await reader.request(`/v1/projects/${gfm38.revoked}/receipts/${bundle.receipt.id}/artifact`, { headers })).status).toBe(404);
     const [renewed] = await sql`select id, record_digest from domain_model_activations where idempotency_key='gfm38-renewed'`;
     const reopened = await another.request(gfm38Capability(gfm38.authorized), { headers });
     expect(await reopened.json()).toMatchObject({ status: "available", activationId: renewed.id, versionId: gfm38Version,
