@@ -1,3 +1,5 @@
+import { spawn } from "node:child_process";
+import { once } from "node:events";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -7,16 +9,51 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
 import { describe, expect, it } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
-import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
-import { createApp } from "../../../apps/api/src/index.js";
 import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
 import { OutputReceipt } from "../../schemas/src/domain/manifests.js";
-import { postgresRepository } from "../src/repository.js";
 
 const database = process.env.TEST_MONTE_CARLO_EVIDENCE_URL;
 const platform = fileURLToPath(new URL("../../../", import.meta.url));
 const hash = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const experiment = "GF-M88";
+const hostedBundleSha256 = "3ff49c7a744ff2c1d801e6bdf5845f0a318d36c281c45371753be29adeab6218";
+const hostedReportSha256 = "4650cc92113440bca510174e8cc2197a9c0ce648e661098987d35b3284ac532e";
+
+async function startServer(mode: "writer" | "reader", org: string, subject: string) {
+  const child = spawn(process.execPath, ["--import", "tsx", "src/fixtures/monte-carlo-evidence-server.ts", mode], {
+    cwd: join(platform, "apps/api"), stdio: ["ignore", "ignore", "inherit", "ipc"],
+    env: { ...process.env, NODE_ENV: "test", TEST_MONTE_CARLO_ORG: org, TEST_MONTE_CARLO_SUBJECT: subject },
+  });
+  const exited = once(child, "exit");
+  const stop = async () => {
+    child.kill("SIGTERM");
+    try {
+      const [code, signal] = await Promise.race([exited, once(AbortSignal.timeout(5_000), "abort").then(() => {
+        throw new Error(`GF-M88 ${mode} process did not stop`);
+      })]);
+      expect([code, signal]).toEqual([0, null]);
+    } finally {
+      if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
+    }
+  };
+  try {
+    const [{ port }] = await Promise.race([
+      once(child, "message", { signal: AbortSignal.timeout(10_000) }),
+      exited.then(([code, signal]) => { throw new Error(`GF-M88 ${mode} exited during startup: ${code}/${signal}`); }),
+    ]);
+    if (!Number.isInteger(port) || port <= 0) throw new Error("Invalid GF-M88 fixture port");
+    return {
+      pid: child.pid,
+      request: (path: string, request: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, {
+        ...request, signal: AbortSignal.timeout(10_000),
+      }),
+      stop,
+    };
+  } catch (error) {
+    child.kill("SIGKILL");
+    throw error;
+  }
+}
 describe("GF-M88 synthetic Monte Carlo evidence", () => {
   it("keeps the simulation execution declaration distinct from the synthetic reference study", () => {
     const protocol = JSON.parse(readFileSync(join(platform, "evaluation/gfm_protocols/GF-M88.json"), "utf8"));
@@ -28,7 +65,7 @@ describe("GF-M88 synthetic Monte Carlo evidence", () => {
   });
 
   // The authorization fixture needs a separate loopback database and verified tier bundle.
-  if (database) it("adopts the exact tier result and reopens its authorized result and receipt", async () => {
+  if (database) it("downloads the exact hosted report after the writer API process exits", async () => {
     const url = new URL(database!);
     if (url.hostname !== "127.0.0.1" || url.pathname !== "/gefi_monte_carlo_evidence_test") {
       throw new Error("Use an isolated loopback monte_carlo evidence database");
@@ -36,9 +73,12 @@ describe("GF-M88 synthetic Monte Carlo evidence", () => {
     const path = process.env.TEST_MONTE_CARLO_BUNDLE;
     if (!path) throw new Error("Set TEST_MONTE_CARLO_BUNDLE to the financial tier's exact gfm-admissions/GF-M88.json");
     const bundleBytes = readFileSync(path);
+    expect(hash(bundleBytes)).toBe(hostedBundleSha256);
     const options = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: platform });
     if (!options) throw new Error("Financial tier bundle verification is unavailable");
     const bundle = await options.verify(JSON.parse(bundleBytes.toString("utf8")));
+    const expectedReport = Buffer.from(bundle.report.content, "utf8");
+    expect(hash(expectedReport)).toBe(hostedReportSha256);
     expect(bundle.producer).toMatchObject({
       version: "monte-carlo-1.0.0", modelVersionId: "monte-carlo-1_0_0",
       modelDefinitionId: "model-monte-carlo-simulation-service",
@@ -50,20 +90,8 @@ describe("GF-M88 synthetic Monte Carlo evidence", () => {
     const subject = `github|${Number.parseInt(user.slice(0, 8), 16) + 1}`;
     const project = "monte_carlo-research";
     const headers = { authorization: "Bearer gho_montecarlofixture", "X-Content-SHA256": hash(bundleBytes) };
-    const security: ApiSecurity = {
-      mode: "authenticated", audience: "monte_carlo-evidence-fixture",
-      async verifyIdentity(request) {
-        if (request.headers.get("authorization") !== headers.authorization) return { active: false };
-        const now = Math.floor(Date.now() / 1000);
-        return { active: true, credential_type: "user", claims: {
-          iss: "https://github.com", sub: subject, aud: "monte_carlo-evidence-fixture", iat: now, exp: now + 60,
-        } };
-      },
-    };
-
     const sql = postgres(database!);
-    const writer = postgresRepository(database!);
-    const reader = postgresRepository(database!);
+    let server: Awaited<ReturnType<typeof startServer>> | undefined;
     try {
       await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
       await sql`insert into organizations (id, name, slug) values (${org}, 'Synthetic monte_carlo fixture', ${org})`;
@@ -75,9 +103,10 @@ describe("GF-M88 synthetic Monte Carlo evidence", () => {
       await sql`insert into domain_project_grants (organization_id, project_id, user_id, permissions)
         values (${org}, ${project}, ${user}, ${permissions}), (${org}, 'other-project', ${user}, ${permissions})`;
 
-      const app = createApp(writer, org, security, undefined, undefined, undefined, undefined, undefined, options);
+      server = await startServer("writer", org, subject);
+      const writer = server;
       const base = `/v1/projects/${project}`;
-      const adopt = () => app.request(base + "/model-evidence/admission-bundles", {
+      const adopt = () => writer.request(base + "/model-evidence/admission-bundles", {
         method: "POST", headers, body: new Uint8Array(bundleBytes),
       });
       const adoption = await adopt();
@@ -91,7 +120,11 @@ describe("GF-M88 synthetic Monte Carlo evidence", () => {
       expect(retried.status).toBe(200);
       expect(await retried.json()).toEqual({ ...adopted, status: "already_adopted" });
 
-      const reopened = createApp(reader, org, security);
+      server = undefined;
+      await writer.stop();
+      const reopened = await startServer("reader", org, subject);
+      server = reopened;
+      expect(reopened.pid).not.toBe(writer.pid);
       const get = (suffix: string) => reopened.request(base + suffix, { headers });
       const evidence = `/evidence/${adopted.resultId}`;
       const response = await get(evidence);
@@ -116,7 +149,11 @@ describe("GF-M88 synthetic Monte Carlo evidence", () => {
       const download = await get(receiptPath + "/artifact");
       if (download.ok) {
         expect(download.headers.get("X-Content-SHA256")).toBe(output.artifact.sha256);
-        expect(hash(new Uint8Array(await download.arrayBuffer()))).toBe(output.artifact.sha256);
+        expect(download.headers.get("Content-Type")).toBe(output.artifact.mediaType);
+        const bytes = Buffer.from(await download.arrayBuffer());
+        expect(bytes.byteLength).toBe(output.artifact.bytes);
+        expect(bytes.equals(expectedReport)).toBe(true);
+        expect(hash(bytes)).toBe(hostedReportSha256);
       } else {
         expect.soft(download.status, await download.text()).toBe(200);
       }
@@ -130,14 +167,16 @@ describe("GF-M88 synthetic Monte Carlo evidence", () => {
         expect((await get(`/model-registry/${version}`)).status).toBe(404);
       }
       expect((await reopened.request("/v1/projects/other-project" + evidence, { headers })).status).toBe(404);
+      expect((await reopened.request("/v1/projects/other-project" + receiptPath + "/artifact", { headers })).status).toBe(404);
       await sql`update domain_project_grants set permissions = array_remove(permissions, 'evidence:publish')
         where organization_id = ${org} and project_id = ${project}`;
       expect((await get(evidence)).status).toBe(200);
       expect((await get(evidence + "/publication")).status).toBe(404);
       await sql`delete from domain_project_grants where organization_id = ${org} and project_id = ${project}`;
       expect((await get(evidence)).status).toBe(404);
+      expect((await get(receiptPath + "/artifact")).status).toBe(404);
     } finally {
-      await Promise.all([reader.close(), writer.close(), sql.end()]);
+      await Promise.all([server?.stop(), sql.end()]);
     }
   }, 45_000);
 });
