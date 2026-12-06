@@ -31,6 +31,7 @@ const hash = (content: string) => createHash("sha256").update(content).digest("h
 
 export function createDurableGovernanceAdapter(services: GovernanceEvidenceServices): GovernanceAdapter {
   return {
+    reviewerAuthorized: (state, subject, actor) => services.currentPolicy(state, actor, subject) !== undefined,
     inspect(state, subject, actor) {
       const trusted = services.currentPolicy(state, actor, subject);
       if (!trusted) throw new AccessError(403, "review_use_not_authorized");
