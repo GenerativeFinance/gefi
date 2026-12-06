@@ -149,7 +149,11 @@ def certificates(root):
     def run(*args):
         sh('openssl', *args, cwd=root, timeout=20)
     run('req', '-x509', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-keyout', 'ca.key',
-        '-out', 'ca.pem', '-subj', '/CN=GeFi packet-transport ephemeral CA', '-days', '1', '-sha256')
+        '-out', 'ca.pem', '-subj', '/CN=GeFi packet-transport ephemeral CA', '-days', '1', '-sha256',
+        '-addext', 'basicConstraints=critical,CA:TRUE',
+        '-addext', 'keyUsage=critical,keyCertSign,cRLSign',
+        '-addext', 'subjectKeyIdentifier=hash', '-addext', 'authorityKeyIdentifier=keyid:always')
+    os.chmod(root / 'ca.key', 0o600)
     usage = {'authority': 'serverAuth', 'coordinator': 'serverAuth,clientAuth', 'operator': 'clientAuth',
              **{r: 'serverAuth' for r in RECIPIENTS}, **{c: 'clientAuth' for c in CLIENTS}, 'unenrolled': 'clientAuth'}
     prints = {}
@@ -158,10 +162,14 @@ def certificates(root):
         run('req', '-new', '-newkey', 'ec', '-pkeyopt', 'ec_paramgen_curve:P-256', '-nodes', '-keyout', f'{name}.key',
             '-out', f'{name}.csr', '-subj', f'/CN={name}')
         (root / f'{name}.ext').write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n'
+                                         'subjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n'
                                          f'extendedKeyUsage={eku}\nsubjectAltName={san}\n')
         run('x509', '-req', '-in', f'{name}.csr', '-CA', 'ca.pem', '-CAkey', 'ca.key', '-CAcreateserial',
             '-out', f'{name}.pem', '-days', '1', '-sha256', '-extfile', f'{name}.ext')
         os.chmod(root / f'{name}.key', 0o600)
+        for purpose in ('sslserver', 'sslclient'):
+            if ('serverAuth' if purpose == 'sslserver' else 'clientAuth') in eku:
+                run('verify', '-x509_strict', '-purpose', purpose, '-CAfile', 'ca.pem', f'{name}.pem')
         prints[name] = sha(ssl.PEM_cert_to_DER_cert((root / f'{name}.pem').read_text()))
     return prints
 
