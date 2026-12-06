@@ -12,8 +12,11 @@ export function CashPolicyTerms({ expected }: { expected: ExpectedCashPolicy }) 
   const [reading, setReading] = useState<Reading>({ state: "idle" });
   const epoch = useRef(0);
   const controller = useRef<AbortController | null>(null);
+  const pending = useRef(false);
   useEffect(() => () => { epoch.current++; controller.current?.abort(); }, []);
   async function read() {
+    if (pending.current) return;
+    pending.current = true;
     const generation = ++epoch.current;
     controller.current?.abort();
     const active = new AbortController();
@@ -30,11 +33,11 @@ export function CashPolicyTerms({ expected }: { expected: ExpectedCashPolicy }) 
       try { result = await readBoundCashPolicy(response.data, expected, new Date().toISOString()); }
       catch { result = { state: "unavailable", reason: "The policy consistency check could not complete. Retry; terms remain unknown." }; }
     }
-    if (generation === epoch.current && !active.signal.aborted) setReading(result);
+    if (generation === epoch.current && !active.signal.aborted) { pending.current = false; setReading(result); }
   }
   const policy = "policy" in reading ? reading.policy : undefined;
   return (
-    <div className="col" style={{ gap: 6 }}>
+    <div className="col" aria-busy={reading.state === "loading"} style={{ gap: 6 }}>
       <p className="xs">Dataset {expected.datasetId} · snapshot {expected.snapshotId} · recorded policy {expected.policyDigest.slice(0, 12)}…</p>
       <div role="status" aria-live="polite">
         {reading.state === "idle" ? "Terms unknown until you read the owner's policy with your current access."
@@ -58,7 +61,7 @@ export function CashPolicyTerms({ expected }: { expected: ExpectedCashPolicy }) 
         </dl>
         <p className="xs mu">This metadata check does not authorize processing, sharing or export. The owner rechecks access and policy at those actions. Recipient/audience and processing region are not supplied by this policy.</p>
       </>}
-      <button type="button" className="btn s" onClick={() => void read()} disabled={reading.state === "loading"}>
+      <button type="button" className="btn s" onClick={() => void read()} aria-disabled={reading.state === "loading"}>
         {reading.state === "loading" ? "Reading policy…" : "Read current policy access and terms"}
       </button>
     </div>
