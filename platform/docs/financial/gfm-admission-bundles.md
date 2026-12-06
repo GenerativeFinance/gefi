@@ -31,6 +31,10 @@ The hosted financial tier runs on manual dispatch (`tier: financial`). Its
 `gfm-experiment-*.json` reports and `gfm-admissions/*.json`. Artifacts are
 kept for 7 days.
 
+For an executed example with a run ID, archive checksum, same-run verification
+log and the supported adoption endpoint, see the
+[6 December 2026 hosted readback](hosted-readback-2026-12-06.md).
+
 Download the artifact (find the run id in the run's URL):
 
 ```bash
