@@ -49,6 +49,8 @@ try {
     await evidence
       .getByRole("heading", { name: "large-exact-money" })
       .waitFor();
+    // Raw JSON sits behind a disclosure after the readable per-criterion table (#103).
+    await page.getByText("Expected and observed values (raw JSON)").click();
     const values = page.getByRole("region", {
       name: "Case values against baseline",
     });
@@ -82,6 +84,7 @@ try {
     await evidence
       .getByRole("heading", { name: "follow-on-partial-exit-and-fund-cash" })
       .waitFor();
+    await page.getByText("Expected and observed values (raw JSON)").click();
     await values
       .getByText("Position units and exact multiples · Matched", {
         exact: true,

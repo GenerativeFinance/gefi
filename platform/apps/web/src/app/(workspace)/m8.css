@@ -199,6 +199,14 @@
 /* Run selectors list local run IDs (UUIDs); keep them inside narrow viewports. */
 .app select.btn{max-width:100%;min-width:0;text-overflow:ellipsis}
 .app label.col:has(> select.btn){min-width:0;max-width:100%}
+/* PF-01 paper rebalance (#107): the holding column stays beside its numbers when a table scrolls on narrow screens. */
+.app .pf-tbl th[scope=row]{position:sticky;left:0;z-index:1;background:var(--s1);color:var(--tx);font-weight:600;box-shadow:1px 0 0 var(--ln)}
+.app .pf-tbl td{white-space:nowrap}.app .pf-tbl tr.sel th[scope=row]{background:var(--pris)}
+.app .pf-tbl caption{text-align:left;padding:8px 12px}
+.app .pf-sum{min-width:0}
+.app .pf .st{white-space:normal;overflow-wrap:anywhere}
+.app .pf-actions{display:flex;flex-wrap:wrap;gap:8px}
+.app .pf-receipt{border:2px dashed var(--prit);background:var(--sims)}
 /* #96 reflow: a long button or link-button label wraps inside its container instead of widening the page at 320 CSS px or 400% zoom. Short labels keep the 38/32 px control height. */
 .app .btn{max-width:100%;min-height:38px;height:auto;padding-block:4px;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .app .btn.s{min-height:32px}
@@ -216,3 +224,7 @@
 .market-filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px 12px}
 .market-filter-grid select{width:100%;min-width:0}
 .market-filters>.btn{align-self:flex-start}
+
+/* Keep the current project and primary task ahead of expanded status on phones. */
+.app .scope-mobile{display:none}
+@media(max-width:700px){.app .scope-wide{display:none}.app .scope-mobile{display:block;background:var(--s1)}.app .scope-mobile details>summary{padding:10px 14px;font-size:12px;color:var(--tx)}.app .scope-mobile details[open]>summary{margin-bottom:0}.app .scope-mobile .axes{padding-inline:14px}.app .scope-mobile .prototype-boundary{padding-inline:14px}}
