@@ -1,0 +1,21 @@
+{
+  "id": "gfm13-synthetic-ocr-probe",
+  "version": "v1",
+  "experimentId": "GF-M13",
+  "issue": 126,
+  "population": "Twelve synthetic English single-field image crops created from four fixed strings and three scan conditions. No real trade document data.",
+  "fields": {
+    "invoice": {"field": "amount", "text": "USD 12345.67"},
+    "bill_of_lading": {"field": "shipper", "text": "IVANOV TRADING"},
+    "letter_of_credit": {"field": "expiryDate", "text": "2026-08-24"},
+    "inspection_certificate": {"field": "quantity", "text": "4000 KG"}
+  },
+  "conditions": {
+    "clean": "Render black 72-point DejaVu Sans Mono on a white 900x160 crop.",
+    "degraded": "Render the same crop, resize to 22%, blur at sigma 1.2 and resize back to 900x160.",
+    "erased": "Replace the same crop with a white 900x160 crop. The field still exists in the source annotation, but is unreadable."
+  },
+  "engine": "Tesseract English LSTM, --oem 1 --psm 7, TSV word boxes. Retain exact engine/tool/font/language-data identities.",
+  "acceptance": "A single field is accepted if at least one word and valid image-bounded boxes are returned and every word confidence is at least 90/100. Compare joined tokens to the exact expected text with normalised whitespace only. Accept-any-readable is the descriptive baseline.",
+  "report": "Counts of exact accepted, wrong accepted, abstained and expected fields by document and condition. Retain engine text, boxes, confidence and wall time per crop. No efficacy threshold or production decision is defined for this n=12 crop probe."
+}
