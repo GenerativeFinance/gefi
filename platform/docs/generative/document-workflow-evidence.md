@@ -134,7 +134,7 @@ Five service cases execute with the same topology and limitations as #190:
    and `distribution:not_performed`. A fixture event is not legal or professional
    review and supplies no human correction-rate statistic.
 
-Reproduce with `tests/document-workflow-disclosure.test.ts` and the #190 environment
+Reproduce with `tests/document-workflow-disclosure.integration.ts` and the #190 environment
 variables. `document-workflow-harness.ts` reuses the configured source reader;
 it does not replace source loading with a map or inject a verified flag.
 
