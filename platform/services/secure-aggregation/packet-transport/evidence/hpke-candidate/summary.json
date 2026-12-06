@@ -1,0 +1,2041 @@
+{
+  "testedSource": "364deec29f05e85626f063e56b9c637e0238491a",
+  "upstreamRevision": "90c4bc94edbd48db827f4af1bbe33813e01f180a",
+  "status": "passed",
+  "fullCases": 14,
+  "skipped": 0,
+  "cases": [
+    {
+      "case": "release",
+      "passed": true
+    },
+    {
+      "case": "recipient-dropout",
+      "passed": true
+    },
+    {
+      "case": "insufficient-recipients",
+      "passed": true
+    },
+    {
+      "case": "participant-dropout",
+      "passed": true
+    },
+    {
+      "case": "threshold-failure",
+      "passed": true
+    },
+    {
+      "case": "duplicate-delivery",
+      "passed": true
+    },
+    {
+      "case": "recipient-restart",
+      "passed": true
+    },
+    {
+      "case": "authority-restart",
+      "passed": true
+    },
+    {
+      "case": "coordinator-restart",
+      "passed": true
+    },
+    {
+      "case": "changed-context",
+      "passed": true
+    },
+    {
+      "case": "changed-roster",
+      "passed": true
+    },
+    {
+      "case": "wrong-recipient-key",
+      "passed": true
+    },
+    {
+      "case": "transport-identity",
+      "passed": true
+    },
+    {
+      "case": "postrelease-restart",
+      "passed": true
+    }
+  ],
+  "firstRelease": {
+    "reference": {
+      "updates": [
+        10,
+        10,
+        6
+      ],
+      "weighted_sum": 36,
+      "denominator": 4,
+      "model": 9
+    },
+    "receiptSha256": "ebca6890001a80a52712d6b8650ecfa07ffa53c071ac71a383ce18f299438ff3",
+    "outboundAppBytesSent": 101522,
+    "outboundAppBytesReceived": 19174,
+    "splicedOutboundConnections": 17
+  },
+  "processes": [
+    {
+      "case": "release",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 18.047,
+      "observedPeakRssBytes": 25935872,
+      "userSeconds": 0.041,
+      "systemSeconds": 0.023
+    },
+    {
+      "case": "release",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 18.023,
+      "observedPeakRssBytes": 26345472,
+      "userSeconds": 0.054,
+      "systemSeconds": 0.029
+    },
+    {
+      "case": "release",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 18.0,
+      "observedPeakRssBytes": 23560192,
+      "userSeconds": 0.031,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "release",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 17.992,
+      "observedPeakRssBytes": 23592960,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "release",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 17.989,
+      "observedPeakRssBytes": 23609344,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "release",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 17.981,
+      "observedPeakRssBytes": 25116672,
+      "userSeconds": 0.027,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "release",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 17.979,
+      "observedPeakRssBytes": 25116672,
+      "userSeconds": 0.026,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "release",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 17.97,
+      "observedPeakRssBytes": 25083904,
+      "userSeconds": 0.025,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "release",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 17.968,
+      "observedPeakRssBytes": 23461888,
+      "userSeconds": 0.025,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "release",
+      "process": "authority",
+      "waitedWallSeconds": 17.963,
+      "observedPeakRssBytes": 6373376,
+      "userSeconds": 0.018,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "release",
+      "process": "recipient-1",
+      "waitedWallSeconds": 17.924,
+      "observedPeakRssBytes": 10141696,
+      "userSeconds": 0.692,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "release",
+      "process": "recipient-2",
+      "waitedWallSeconds": 17.255,
+      "observedPeakRssBytes": 10141696,
+      "userSeconds": 0.692,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "release",
+      "process": "recipient-3",
+      "waitedWallSeconds": 16.547,
+      "observedPeakRssBytes": 10158080,
+      "userSeconds": 0.686,
+      "systemSeconds": 0.02
+    },
+    {
+      "case": "release",
+      "process": "coordinator",
+      "waitedWallSeconds": 14.812,
+      "observedPeakRssBytes": 3293184,
+      "userSeconds": 0.005,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "release",
+      "process": "client-1",
+      "waitedWallSeconds": 4.074,
+      "observedPeakRssBytes": 25362432,
+      "userSeconds": 1.045,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "release",
+      "process": "client-2",
+      "waitedWallSeconds": 3.574,
+      "observedPeakRssBytes": 24903680,
+      "userSeconds": 0.965,
+      "systemSeconds": 0.008
+    },
+    {
+      "case": "release",
+      "process": "client-3",
+      "waitedWallSeconds": 3.95,
+      "observedPeakRssBytes": 24772608,
+      "userSeconds": 0.96,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 16.616,
+      "observedPeakRssBytes": 25952256,
+      "userSeconds": 0.045,
+      "systemSeconds": 0.026
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 16.609,
+      "observedPeakRssBytes": 26492928,
+      "userSeconds": 0.061,
+      "systemSeconds": 0.03
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 16.565,
+      "observedPeakRssBytes": 23429120,
+      "userSeconds": 0.031,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 16.555,
+      "observedPeakRssBytes": 23511040,
+      "userSeconds": 0.032,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 16.545,
+      "observedPeakRssBytes": 23592960,
+      "userSeconds": 0.031,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 16.54,
+      "observedPeakRssBytes": 25001984,
+      "userSeconds": 0.027,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 16.507,
+      "observedPeakRssBytes": 25165824,
+      "userSeconds": 0.027,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 16.473,
+      "observedPeakRssBytes": 25083904,
+      "userSeconds": 0.026,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 16.455,
+      "observedPeakRssBytes": 23314432,
+      "userSeconds": 0.023,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "authority",
+      "waitedWallSeconds": 16.426,
+      "observedPeakRssBytes": 6324224,
+      "userSeconds": 0.021,
+      "systemSeconds": 0.029
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "recipient-1",
+      "waitedWallSeconds": 16.4,
+      "observedPeakRssBytes": 10141696,
+      "userSeconds": 0.695,
+      "systemSeconds": 0.022
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "recipient-2",
+      "waitedWallSeconds": 15.677,
+      "observedPeakRssBytes": 10141696,
+      "userSeconds": 0.698,
+      "systemSeconds": 0.022
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "recipient-3",
+      "waitedWallSeconds": 11.14,
+      "observedPeakRssBytes": 10158080,
+      "userSeconds": 0.955,
+      "systemSeconds": 0.027
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "coordinator",
+      "waitedWallSeconds": 11.954,
+      "observedPeakRssBytes": 3244032,
+      "userSeconds": 0.006,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "client-1",
+      "waitedWallSeconds": 3.776,
+      "observedPeakRssBytes": 25149440,
+      "userSeconds": 1.364,
+      "systemSeconds": 0.027
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "client-2",
+      "waitedWallSeconds": 2.884,
+      "observedPeakRssBytes": 25264128,
+      "userSeconds": 1.203,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "recipient-dropout",
+      "process": "client-3",
+      "waitedWallSeconds": 2.53,
+      "observedPeakRssBytes": 25264128,
+      "userSeconds": 1.139,
+      "systemSeconds": 0.018
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 6.924,
+      "observedPeakRssBytes": 26099712,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 6.9,
+      "observedPeakRssBytes": 26705920,
+      "userSeconds": 0.035,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 6.872,
+      "observedPeakRssBytes": 26787840,
+      "userSeconds": 0.024,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 6.837,
+      "observedPeakRssBytes": 26755072,
+      "userSeconds": 0.024,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 6.803,
+      "observedPeakRssBytes": 26836992,
+      "userSeconds": 0.025,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 6.764,
+      "observedPeakRssBytes": 25903104,
+      "userSeconds": 0.025,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 6.734,
+      "observedPeakRssBytes": 25690112,
+      "userSeconds": 0.022,
+      "systemSeconds": 0.006
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 6.706,
+      "observedPeakRssBytes": 25083904,
+      "userSeconds": 0.02,
+      "systemSeconds": 0.006
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 6.695,
+      "observedPeakRssBytes": 26181632,
+      "userSeconds": 0.023,
+      "systemSeconds": 0.008
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "authority",
+      "waitedWallSeconds": 6.693,
+      "observedPeakRssBytes": 5980160,
+      "userSeconds": 0.006,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "recipient-1",
+      "waitedWallSeconds": 6.659,
+      "observedPeakRssBytes": 10993664,
+      "userSeconds": 0.739,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "coordinator",
+      "waitedWallSeconds": 5.9,
+      "observedPeakRssBytes": 3211264,
+      "userSeconds": 0.003,
+      "systemSeconds": 0.007
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "client-1",
+      "waitedWallSeconds": 1.689,
+      "observedPeakRssBytes": 25886720,
+      "userSeconds": 0.98,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "client-2",
+      "waitedWallSeconds": 1.484,
+      "observedPeakRssBytes": 24772608,
+      "userSeconds": 0.979,
+      "systemSeconds": 0.008
+    },
+    {
+      "case": "insufficient-recipients",
+      "process": "client-3",
+      "waitedWallSeconds": 1.943,
+      "observedPeakRssBytes": 25051136,
+      "userSeconds": 0.989,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 7.794,
+      "observedPeakRssBytes": 25133056,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 7.77,
+      "observedPeakRssBytes": 25329664,
+      "userSeconds": 0.034,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 7.738,
+      "observedPeakRssBytes": 23576576,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 7.705,
+      "observedPeakRssBytes": 23461888,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 7.682,
+      "observedPeakRssBytes": 23609344,
+      "userSeconds": 0.02,
+      "systemSeconds": 0.008
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 7.675,
+      "observedPeakRssBytes": 25165824,
+      "userSeconds": 0.025,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 7.65,
+      "observedPeakRssBytes": 25051136,
+      "userSeconds": 0.024,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 7.637,
+      "observedPeakRssBytes": 25116672,
+      "userSeconds": 0.025,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "participant-dropout",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 7.606,
+      "observedPeakRssBytes": 23314432,
+      "userSeconds": 0.023,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "participant-dropout",
+      "process": "authority",
+      "waitedWallSeconds": 7.578,
+      "observedPeakRssBytes": 6078464,
+      "userSeconds": 0.011,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "participant-dropout",
+      "process": "recipient-1",
+      "waitedWallSeconds": 7.545,
+      "observedPeakRssBytes": 10534912,
+      "userSeconds": 0.716,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "participant-dropout",
+      "process": "recipient-2",
+      "waitedWallSeconds": 6.793,
+      "observedPeakRssBytes": 10764288,
+      "userSeconds": 0.709,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "participant-dropout",
+      "process": "recipient-3",
+      "waitedWallSeconds": 6.08,
+      "observedPeakRssBytes": 10731520,
+      "userSeconds": 0.713,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "participant-dropout",
+      "process": "coordinator",
+      "waitedWallSeconds": 5.367,
+      "observedPeakRssBytes": 3227648,
+      "userSeconds": 0.003,
+      "systemSeconds": 0.008
+    },
+    {
+      "case": "participant-dropout",
+      "process": "client-1",
+      "waitedWallSeconds": 2.522,
+      "observedPeakRssBytes": 25116672,
+      "userSeconds": 0.983,
+      "systemSeconds": 0.008
+    },
+    {
+      "case": "participant-dropout",
+      "process": "client-2",
+      "waitedWallSeconds": 1.992,
+      "observedPeakRssBytes": 24821760,
+      "userSeconds": 0.986,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 13.171,
+      "observedPeakRssBytes": 25067520,
+      "userSeconds": 0.045,
+      "systemSeconds": 0.027
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 13.144,
+      "observedPeakRssBytes": 25329664,
+      "userSeconds": 0.059,
+      "systemSeconds": 0.034
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 13.122,
+      "observedPeakRssBytes": 23412736,
+      "userSeconds": 0.031,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 13.114,
+      "observedPeakRssBytes": 23560192,
+      "userSeconds": 0.034,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 13.091,
+      "observedPeakRssBytes": 23576576,
+      "userSeconds": 0.035,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 13.069,
+      "observedPeakRssBytes": 25214976,
+      "userSeconds": 0.031,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 13.043,
+      "observedPeakRssBytes": 25051136,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 13.019,
+      "observedPeakRssBytes": 25116672,
+      "userSeconds": 0.028,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "threshold-failure",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 12.996,
+      "observedPeakRssBytes": 23478272,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "threshold-failure",
+      "process": "authority",
+      "waitedWallSeconds": 12.973,
+      "observedPeakRssBytes": 6078464,
+      "userSeconds": 0.017,
+      "systemSeconds": 0.024
+    },
+    {
+      "case": "threshold-failure",
+      "process": "recipient-1",
+      "waitedWallSeconds": 12.932,
+      "observedPeakRssBytes": 10158080,
+      "userSeconds": 0.717,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "threshold-failure",
+      "process": "recipient-2",
+      "waitedWallSeconds": 9.972,
+      "observedPeakRssBytes": 10141696,
+      "userSeconds": 0.718,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "threshold-failure",
+      "process": "recipient-3",
+      "waitedWallSeconds": 9.274,
+      "observedPeakRssBytes": 9797632,
+      "userSeconds": 0.711,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "threshold-failure",
+      "process": "coordinator",
+      "waitedWallSeconds": 9.924,
+      "observedPeakRssBytes": 3227648,
+      "userSeconds": 0.005,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "threshold-failure",
+      "process": "client-1",
+      "waitedWallSeconds": 2.57,
+      "observedPeakRssBytes": 24608768,
+      "userSeconds": 0.993,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "threshold-failure",
+      "process": "client-2",
+      "waitedWallSeconds": 2.801,
+      "observedPeakRssBytes": 24477696,
+      "userSeconds": 0.984,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "threshold-failure",
+      "process": "client-3",
+      "waitedWallSeconds": 2.997,
+      "observedPeakRssBytes": 24395776,
+      "userSeconds": 1.065,
+      "systemSeconds": 0.022
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 15.91,
+      "observedPeakRssBytes": 25100288,
+      "userSeconds": 0.052,
+      "systemSeconds": 0.033
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 15.879,
+      "observedPeakRssBytes": 25247744,
+      "userSeconds": 0.072,
+      "systemSeconds": 0.038
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 15.857,
+      "observedPeakRssBytes": 23412736,
+      "userSeconds": 0.04,
+      "systemSeconds": 0.02
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 15.826,
+      "observedPeakRssBytes": 23740416,
+      "userSeconds": 0.043,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 15.794,
+      "observedPeakRssBytes": 23511040,
+      "userSeconds": 0.041,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 15.776,
+      "observedPeakRssBytes": 25165824,
+      "userSeconds": 0.036,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 15.753,
+      "observedPeakRssBytes": 25214976,
+      "userSeconds": 0.038,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 15.721,
+      "observedPeakRssBytes": 25182208,
+      "userSeconds": 0.033,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 15.693,
+      "observedPeakRssBytes": 23330816,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "authority",
+      "waitedWallSeconds": 15.685,
+      "observedPeakRssBytes": 6356992,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.036
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "recipient-1",
+      "waitedWallSeconds": 15.649,
+      "observedPeakRssBytes": 10665984,
+      "userSeconds": 0.833,
+      "systemSeconds": 0.032
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "recipient-2",
+      "waitedWallSeconds": 14.479,
+      "observedPeakRssBytes": 11780096,
+      "userSeconds": 0.874,
+      "systemSeconds": 0.031
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "recipient-3",
+      "waitedWallSeconds": 13.207,
+      "observedPeakRssBytes": 10633216,
+      "userSeconds": 0.879,
+      "systemSeconds": 0.028
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "coordinator",
+      "waitedWallSeconds": 11.447,
+      "observedPeakRssBytes": 3276800,
+      "userSeconds": 0.007,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "client-1",
+      "waitedWallSeconds": 3.129,
+      "observedPeakRssBytes": 26427392,
+      "userSeconds": 1.218,
+      "systemSeconds": 0.024
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "client-2",
+      "waitedWallSeconds": 3.118,
+      "observedPeakRssBytes": 26558464,
+      "userSeconds": 1.205,
+      "systemSeconds": 0.023
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "client-1-retry",
+      "waitedWallSeconds": 0.53,
+      "observedPeakRssBytes": 3899392,
+      "userSeconds": 0.004,
+      "systemSeconds": 0.004
+    },
+    {
+      "case": "duplicate-delivery",
+      "process": "client-3",
+      "waitedWallSeconds": 3.062,
+      "observedPeakRssBytes": 25608192,
+      "userSeconds": 1.237,
+      "systemSeconds": 0.018
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 12.431,
+      "observedPeakRssBytes": 26312704,
+      "userSeconds": 0.045,
+      "systemSeconds": 0.023
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 12.41,
+      "observedPeakRssBytes": 27033600,
+      "userSeconds": 0.058,
+      "systemSeconds": 0.027
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 12.385,
+      "observedPeakRssBytes": 26869760,
+      "userSeconds": 0.035,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 12.354,
+      "observedPeakRssBytes": 26968064,
+      "userSeconds": 0.037,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 12.35,
+      "observedPeakRssBytes": 26820608,
+      "userSeconds": 0.036,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 12.32,
+      "observedPeakRssBytes": 26066944,
+      "userSeconds": 0.034,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 12.293,
+      "observedPeakRssBytes": 26132480,
+      "userSeconds": 0.036,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 12.261,
+      "observedPeakRssBytes": 25919488,
+      "userSeconds": 0.036,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "recipient-restart",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 12.228,
+      "observedPeakRssBytes": 26198016,
+      "userSeconds": 0.026,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "recipient-restart",
+      "process": "authority",
+      "waitedWallSeconds": 12.199,
+      "observedPeakRssBytes": 6684672,
+      "userSeconds": 0.023,
+      "systemSeconds": 0.029
+    },
+    {
+      "case": "recipient-restart",
+      "process": "recipient-1",
+      "waitedWallSeconds": 12.162,
+      "observedPeakRssBytes": 10584064,
+      "userSeconds": 0.769,
+      "systemSeconds": 0.022
+    },
+    {
+      "case": "recipient-restart",
+      "process": "recipient-2",
+      "waitedWallSeconds": 9.146,
+      "observedPeakRssBytes": 12124160,
+      "userSeconds": 0.829,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "recipient-restart",
+      "process": "recipient-3",
+      "waitedWallSeconds": 10.48,
+      "observedPeakRssBytes": 12091392,
+      "userSeconds": 0.878,
+      "systemSeconds": 0.025
+    },
+    {
+      "case": "recipient-restart",
+      "process": "coordinator",
+      "waitedWallSeconds": 8.833,
+      "observedPeakRssBytes": 3555328,
+      "userSeconds": 0.005,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "recipient-restart",
+      "process": "client-1",
+      "waitedWallSeconds": 2.413,
+      "observedPeakRssBytes": 26869760,
+      "userSeconds": 1.201,
+      "systemSeconds": 0.024
+    },
+    {
+      "case": "recipient-restart",
+      "process": "client-2",
+      "waitedWallSeconds": 2.17,
+      "observedPeakRssBytes": 26116096,
+      "userSeconds": 1.183,
+      "systemSeconds": 0.02
+    },
+    {
+      "case": "recipient-restart",
+      "process": "client-3",
+      "waitedWallSeconds": 2.341,
+      "observedPeakRssBytes": 26083328,
+      "userSeconds": 1.1,
+      "systemSeconds": 0.018
+    },
+    {
+      "case": "recipient-restart",
+      "process": "recipient-2-restarted",
+      "waitedWallSeconds": 2.288,
+      "observedPeakRssBytes": 10829824,
+      "userSeconds": 0.741,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 12.216,
+      "observedPeakRssBytes": 26099712,
+      "userSeconds": 0.047,
+      "systemSeconds": 0.027
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 12.182,
+      "observedPeakRssBytes": 27017216,
+      "userSeconds": 0.063,
+      "systemSeconds": 0.03
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 12.147,
+      "observedPeakRssBytes": 26853376,
+      "userSeconds": 0.033,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 12.088,
+      "observedPeakRssBytes": 27164672,
+      "userSeconds": 0.036,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 12.046,
+      "observedPeakRssBytes": 26918912,
+      "userSeconds": 0.034,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 12.005,
+      "observedPeakRssBytes": 26083328,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 11.967,
+      "observedPeakRssBytes": 26017792,
+      "userSeconds": 0.031,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 11.929,
+      "observedPeakRssBytes": 26001408,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "authority-restart",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 11.883,
+      "observedPeakRssBytes": 26263552,
+      "userSeconds": 0.028,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "authority-restart",
+      "process": "authority",
+      "waitedWallSeconds": 9.821,
+      "observedPeakRssBytes": 6242304,
+      "userSeconds": 0.015,
+      "systemSeconds": 0.02
+    },
+    {
+      "case": "authority-restart",
+      "process": "recipient-1",
+      "waitedWallSeconds": 11.797,
+      "observedPeakRssBytes": 11141120,
+      "userSeconds": 0.719,
+      "systemSeconds": 0.024
+    },
+    {
+      "case": "authority-restart",
+      "process": "recipient-2",
+      "waitedWallSeconds": 11.044,
+      "observedPeakRssBytes": 11026432,
+      "userSeconds": 0.784,
+      "systemSeconds": 0.028
+    },
+    {
+      "case": "authority-restart",
+      "process": "recipient-3",
+      "waitedWallSeconds": 10.216,
+      "observedPeakRssBytes": 12124160,
+      "userSeconds": 0.859,
+      "systemSeconds": 0.026
+    },
+    {
+      "case": "authority-restart",
+      "process": "coordinator",
+      "waitedWallSeconds": 8.681,
+      "observedPeakRssBytes": 3522560,
+      "userSeconds": 0.006,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "authority-restart",
+      "process": "client-1",
+      "waitedWallSeconds": 2.544,
+      "observedPeakRssBytes": 26787840,
+      "userSeconds": 1.201,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "authority-restart",
+      "process": "client-2",
+      "waitedWallSeconds": 2.179,
+      "observedPeakRssBytes": 26017792,
+      "userSeconds": 1.18,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "authority-restart",
+      "process": "client-3",
+      "waitedWallSeconds": 2.262,
+      "observedPeakRssBytes": 25133056,
+      "userSeconds": 1.039,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "authority-restart",
+      "process": "authority-restarted",
+      "waitedWallSeconds": 2.107,
+      "observedPeakRssBytes": 6537216,
+      "userSeconds": 0.012,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 12.106,
+      "observedPeakRssBytes": 26116096,
+      "userSeconds": 0.055,
+      "systemSeconds": 0.027
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 12.08,
+      "observedPeakRssBytes": 27033600,
+      "userSeconds": 0.066,
+      "systemSeconds": 0.033
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 12.058,
+      "observedPeakRssBytes": 26968064,
+      "userSeconds": 0.039,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 12.03,
+      "observedPeakRssBytes": 26886144,
+      "userSeconds": 0.04,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 12.014,
+      "observedPeakRssBytes": 26886144,
+      "userSeconds": 0.035,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 11.981,
+      "observedPeakRssBytes": 26083328,
+      "userSeconds": 0.031,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 11.948,
+      "observedPeakRssBytes": 26083328,
+      "userSeconds": 0.032,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 11.936,
+      "observedPeakRssBytes": 26132480,
+      "userSeconds": 0.032,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 11.9,
+      "observedPeakRssBytes": 26296320,
+      "userSeconds": 0.034,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "authority",
+      "waitedWallSeconds": 11.88,
+      "observedPeakRssBytes": 6750208,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.034
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "recipient-1",
+      "waitedWallSeconds": 11.856,
+      "observedPeakRssBytes": 11517952,
+      "userSeconds": 0.786,
+      "systemSeconds": 0.025
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "recipient-2",
+      "waitedWallSeconds": 11.057,
+      "observedPeakRssBytes": 10452992,
+      "userSeconds": 0.815,
+      "systemSeconds": 0.025
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "recipient-3",
+      "waitedWallSeconds": 10.239,
+      "observedPeakRssBytes": 11026432,
+      "userSeconds": 0.825,
+      "systemSeconds": 0.026
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "coordinator",
+      "waitedWallSeconds": 4.7,
+      "observedPeakRssBytes": 3276800,
+      "userSeconds": 0.003,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "client-1",
+      "waitedWallSeconds": 2.053,
+      "observedPeakRssBytes": 26165248,
+      "userSeconds": 1.13,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "client-2",
+      "waitedWallSeconds": 2.367,
+      "observedPeakRssBytes": 26001408,
+      "userSeconds": 1.088,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "coordinator-restarted",
+      "waitedWallSeconds": 4.094,
+      "observedPeakRssBytes": 3506176,
+      "userSeconds": 0.004,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "client-1-retry",
+      "waitedWallSeconds": 0.583,
+      "observedPeakRssBytes": 3899392,
+      "userSeconds": 0.003,
+      "systemSeconds": 0.004
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "client-2-retry",
+      "waitedWallSeconds": 0.321,
+      "observedPeakRssBytes": 3915776,
+      "userSeconds": 0.004,
+      "systemSeconds": 0.003
+    },
+    {
+      "case": "coordinator-restart",
+      "process": "client-3",
+      "waitedWallSeconds": 1.913,
+      "observedPeakRssBytes": 26083328,
+      "userSeconds": 1.113,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 7.68,
+      "observedPeakRssBytes": 26001408,
+      "userSeconds": 0.033,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 7.662,
+      "observedPeakRssBytes": 26624000,
+      "userSeconds": 0.044,
+      "systemSeconds": 0.02
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 7.637,
+      "observedPeakRssBytes": 23773184,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 7.608,
+      "observedPeakRssBytes": 26918912,
+      "userSeconds": 0.036,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 7.593,
+      "observedPeakRssBytes": 26918912,
+      "userSeconds": 0.036,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 7.573,
+      "observedPeakRssBytes": 25903104,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 7.539,
+      "observedPeakRssBytes": 25903104,
+      "userSeconds": 0.037,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 7.505,
+      "observedPeakRssBytes": 25837568,
+      "userSeconds": 0.028,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "changed-context",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 7.478,
+      "observedPeakRssBytes": 26132480,
+      "userSeconds": 0.028,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "changed-context",
+      "process": "authority",
+      "waitedWallSeconds": 7.459,
+      "observedPeakRssBytes": 6389760,
+      "userSeconds": 0.013,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "changed-context",
+      "process": "recipient-1",
+      "waitedWallSeconds": 7.418,
+      "observedPeakRssBytes": 12058624,
+      "userSeconds": 0.82,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "changed-context",
+      "process": "recipient-2",
+      "waitedWallSeconds": 6.565,
+      "observedPeakRssBytes": 11452416,
+      "userSeconds": 0.829,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "changed-context",
+      "process": "recipient-3",
+      "waitedWallSeconds": 5.705,
+      "observedPeakRssBytes": 10862592,
+      "userSeconds": 0.801,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "changed-context",
+      "process": "coordinator",
+      "waitedWallSeconds": 4.896,
+      "observedPeakRssBytes": 3276800,
+      "userSeconds": 0.004,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "changed-context",
+      "process": "client-1-changed",
+      "waitedWallSeconds": 0.025,
+      "observedPeakRssBytes": 3604480,
+      "userSeconds": 0.003,
+      "systemSeconds": 0.002
+    },
+    {
+      "case": "changed-context",
+      "process": "client-2",
+      "waitedWallSeconds": 2.026,
+      "observedPeakRssBytes": 26574848,
+      "userSeconds": 1.061,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "changed-context",
+      "process": "client-3",
+      "waitedWallSeconds": 2.236,
+      "observedPeakRssBytes": 26116096,
+      "userSeconds": 1.088,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 9.462,
+      "observedPeakRssBytes": 26263552,
+      "userSeconds": 0.037,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 9.427,
+      "observedPeakRssBytes": 26689536,
+      "userSeconds": 0.043,
+      "systemSeconds": 0.02
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 9.407,
+      "observedPeakRssBytes": 26345472,
+      "userSeconds": 0.024,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 9.386,
+      "observedPeakRssBytes": 26836992,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 9.364,
+      "observedPeakRssBytes": 26951680,
+      "userSeconds": 0.038,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 9.338,
+      "observedPeakRssBytes": 25985024,
+      "userSeconds": 0.028,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 9.306,
+      "observedPeakRssBytes": 25804800,
+      "userSeconds": 0.027,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 9.272,
+      "observedPeakRssBytes": 25903104,
+      "userSeconds": 0.033,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "changed-roster",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 9.231,
+      "observedPeakRssBytes": 26181632,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "changed-roster",
+      "process": "authority",
+      "waitedWallSeconds": 9.207,
+      "observedPeakRssBytes": 6438912,
+      "userSeconds": 0.012,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "changed-roster",
+      "process": "recipient-1",
+      "waitedWallSeconds": 9.17,
+      "observedPeakRssBytes": 10371072,
+      "userSeconds": 0.84,
+      "systemSeconds": 0.022
+    },
+    {
+      "case": "changed-roster",
+      "process": "recipient-2",
+      "waitedWallSeconds": 8.233,
+      "observedPeakRssBytes": 10928128,
+      "userSeconds": 0.738,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "changed-roster",
+      "process": "recipient-3",
+      "waitedWallSeconds": 7.468,
+      "observedPeakRssBytes": 10928128,
+      "userSeconds": 0.794,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "changed-roster",
+      "process": "coordinator",
+      "waitedWallSeconds": 6.667,
+      "observedPeakRssBytes": 3260416,
+      "userSeconds": 0.005,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "changed-roster",
+      "process": "client-1-changed",
+      "waitedWallSeconds": 1.26,
+      "observedPeakRssBytes": 25509888,
+      "userSeconds": 1.109,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "changed-roster",
+      "process": "client-2",
+      "waitedWallSeconds": 2.403,
+      "observedPeakRssBytes": 25051136,
+      "userSeconds": 0.99,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "changed-roster",
+      "process": "client-3",
+      "waitedWallSeconds": 2.334,
+      "observedPeakRssBytes": 26476544,
+      "userSeconds": 1.231,
+      "systemSeconds": 0.022
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 7.961,
+      "observedPeakRssBytes": 26066944,
+      "userSeconds": 0.042,
+      "systemSeconds": 0.02
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 7.938,
+      "observedPeakRssBytes": 26574848,
+      "userSeconds": 0.049,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 7.911,
+      "observedPeakRssBytes": 26738688,
+      "userSeconds": 0.037,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 7.882,
+      "observedPeakRssBytes": 26787840,
+      "userSeconds": 0.033,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 7.859,
+      "observedPeakRssBytes": 26935296,
+      "userSeconds": 0.032,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 7.853,
+      "observedPeakRssBytes": 26034176,
+      "userSeconds": 0.04,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 7.804,
+      "observedPeakRssBytes": 25755648,
+      "userSeconds": 0.026,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 7.761,
+      "observedPeakRssBytes": 25264128,
+      "userSeconds": 0.024,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 7.737,
+      "observedPeakRssBytes": 25985024,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "authority",
+      "waitedWallSeconds": 7.704,
+      "observedPeakRssBytes": 6078464,
+      "userSeconds": 0.008,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "recipient-1",
+      "waitedWallSeconds": 7.679,
+      "observedPeakRssBytes": 12091392,
+      "userSeconds": 0.833,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "recipient-3",
+      "waitedWallSeconds": 6.725,
+      "observedPeakRssBytes": 9601024,
+      "userSeconds": 0.773,
+      "systemSeconds": 0.017
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "coordinator",
+      "waitedWallSeconds": 5.874,
+      "observedPeakRssBytes": 3227648,
+      "userSeconds": 0.004,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "recipient-2-invalid-key",
+      "waitedWallSeconds": 0.025,
+      "observedPeakRssBytes": 2703360,
+      "userSeconds": 0.002,
+      "systemSeconds": 0.002
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "client-1",
+      "waitedWallSeconds": 1.857,
+      "observedPeakRssBytes": 26542080,
+      "userSeconds": 1.148,
+      "systemSeconds": 0.015
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "client-2",
+      "waitedWallSeconds": 1.551,
+      "observedPeakRssBytes": 26640384,
+      "userSeconds": 1.174,
+      "systemSeconds": 0.016
+    },
+    {
+      "case": "wrong-recipient-key",
+      "process": "client-3",
+      "waitedWallSeconds": 1.589,
+      "observedPeakRssBytes": 26116096,
+      "userSeconds": 1.097,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 3.435,
+      "observedPeakRssBytes": 26050560,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 3.417,
+      "observedPeakRssBytes": 26607616,
+      "userSeconds": 0.03,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 3.383,
+      "observedPeakRssBytes": 23576576,
+      "userSeconds": 0.022,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 3.354,
+      "observedPeakRssBytes": 23445504,
+      "userSeconds": 0.024,
+      "systemSeconds": 0.011
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 3.333,
+      "observedPeakRssBytes": 23576576,
+      "userSeconds": 0.021,
+      "systemSeconds": 0.007
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 3.309,
+      "observedPeakRssBytes": 25313280,
+      "userSeconds": 0.023,
+      "systemSeconds": 0.008
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 3.272,
+      "observedPeakRssBytes": 25346048,
+      "userSeconds": 0.023,
+      "systemSeconds": 0.007
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 3.265,
+      "observedPeakRssBytes": 25018368,
+      "userSeconds": 0.021,
+      "systemSeconds": 0.007
+    },
+    {
+      "case": "transport-identity",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 3.237,
+      "observedPeakRssBytes": 26230784,
+      "userSeconds": 0.027,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "transport-identity",
+      "process": "authority",
+      "waitedWallSeconds": 3.222,
+      "observedPeakRssBytes": 5734400,
+      "userSeconds": 0.005,
+      "systemSeconds": 0.008
+    },
+    {
+      "case": "transport-identity",
+      "process": "recipient-1",
+      "waitedWallSeconds": 3.186,
+      "observedPeakRssBytes": 10141696,
+      "userSeconds": 0.824,
+      "systemSeconds": 0.013
+    },
+    {
+      "case": "transport-identity",
+      "process": "recipient-2",
+      "waitedWallSeconds": 2.29,
+      "observedPeakRssBytes": 10698752,
+      "userSeconds": 0.774,
+      "systemSeconds": 0.009
+    },
+    {
+      "case": "transport-identity",
+      "process": "recipient-3",
+      "waitedWallSeconds": 1.502,
+      "observedPeakRssBytes": 10158080,
+      "userSeconds": 0.849,
+      "systemSeconds": 0.01
+    },
+    {
+      "case": "transport-identity",
+      "process": "coordinator",
+      "waitedWallSeconds": 0.64,
+      "observedPeakRssBytes": 2867200,
+      "userSeconds": 0.002,
+      "systemSeconds": 0.003
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-authority",
+      "waitedWallSeconds": 14.284,
+      "observedPeakRssBytes": 26198016,
+      "userSeconds": 0.049,
+      "systemSeconds": 0.028
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-coordinator",
+      "waitedWallSeconds": 14.246,
+      "observedPeakRssBytes": 26984448,
+      "userSeconds": 0.076,
+      "systemSeconds": 0.037
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-client-1",
+      "waitedWallSeconds": 14.189,
+      "observedPeakRssBytes": 26935296,
+      "userSeconds": 0.043,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-client-2",
+      "waitedWallSeconds": 14.134,
+      "observedPeakRssBytes": 26836992,
+      "userSeconds": 0.05,
+      "systemSeconds": 0.02
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-client-3",
+      "waitedWallSeconds": 14.072,
+      "observedPeakRssBytes": 26902528,
+      "userSeconds": 0.046,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-recipient-1",
+      "waitedWallSeconds": 14.043,
+      "observedPeakRssBytes": 25952256,
+      "userSeconds": 0.034,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-recipient-2",
+      "waitedWallSeconds": 14.023,
+      "observedPeakRssBytes": 25870336,
+      "userSeconds": 0.032,
+      "systemSeconds": 0.014
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-recipient-3",
+      "waitedWallSeconds": 13.991,
+      "observedPeakRssBytes": 26083328,
+      "userSeconds": 0.043,
+      "systemSeconds": 0.018
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "bridge-operator",
+      "waitedWallSeconds": 13.961,
+      "observedPeakRssBytes": 26312704,
+      "userSeconds": 0.027,
+      "systemSeconds": 0.012
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "authority",
+      "waitedWallSeconds": 13.622,
+      "observedPeakRssBytes": 6733824,
+      "userSeconds": 0.029,
+      "systemSeconds": 0.035
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "recipient-1",
+      "waitedWallSeconds": 13.89,
+      "observedPeakRssBytes": 11010048,
+      "userSeconds": 0.871,
+      "systemSeconds": 0.034
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "recipient-2",
+      "waitedWallSeconds": 12.861,
+      "observedPeakRssBytes": 10584064,
+      "userSeconds": 0.855,
+      "systemSeconds": 0.03
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "recipient-3",
+      "waitedWallSeconds": 11.956,
+      "observedPeakRssBytes": 10534912,
+      "userSeconds": 0.897,
+      "systemSeconds": 0.033
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "coordinator",
+      "waitedWallSeconds": 10.18,
+      "observedPeakRssBytes": 3555328,
+      "userSeconds": 0.007,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "client-1",
+      "waitedWallSeconds": 2.173,
+      "observedPeakRssBytes": 26165248,
+      "userSeconds": 1.139,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "client-2",
+      "waitedWallSeconds": 2.862,
+      "observedPeakRssBytes": 26640384,
+      "userSeconds": 1.153,
+      "systemSeconds": 0.019
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "client-3",
+      "waitedWallSeconds": 2.903,
+      "observedPeakRssBytes": 26181632,
+      "userSeconds": 1.148,
+      "systemSeconds": 0.021
+    },
+    {
+      "case": "postrelease-restart",
+      "process": "authority-released-restart",
+      "waitedWallSeconds": 0.399,
+      "observedPeakRssBytes": 5308416,
+      "userSeconds": 0.004,
+      "systemSeconds": 0.004
+    }
+  ],
+  "measurementScope": "waited process lifetimes and observed RSS, not enforced bounds; app bytes exclude TLS/TCP overhead",
+  "nativeUpstreamMethods": 6,
+  "upstreamFilteredNotExecuted": 92,
+  "pythonMethods": 25,
+  "ordinaryServiceMethods": 23,
+  "missingRequiredServiceBackendExit": 1,
+  "candidateLinuxUsersNetns": "not_executed",
+  "revocationSource": "876fdcab451b70549aa2178002c0627abb5ae6f0",
+  "revocationCases": [
+    {
+      "case": "revoked-transport",
+      "passed": true,
+      "revokedClient": null,
+      "recipientFramesFromRevoked": null,
+      "coordinatorExit": null
+    },
+    {
+      "case": "revoked-before-admission",
+      "passed": false,
+      "revokedClient": {
+        "exit": 3,
+        "outcome": {
+          "accepted": false,
+          "code": "revoked-credential",
+          "serial": "0303030303030303030303030303030303030303030303030303030303030303"
+        }
+      },
+      "recipientFramesFromRevoked": 3,
+      "coordinatorExit": null
+    },
+    {
+      "case": "revoked-before-freeze",
+      "passed": true,
+      "revokedClient": null,
+      "recipientFramesFromRevoked": null,
+      "coordinatorExit": 3
+    }
+  ],
+  "revocationStatus": "failed",
+  "defaultCandidateGate": "not_qualified_revocation_before_delivery_failure",
+  "distinctExecutedCases": 17,
+  "distinctPassedCases": 16,
+  "distinctFailedCases": 1,
+  "confirmedRevocationFailureSource": "d640a8756dcf714b7c4e605732151c41f637b1a1",
+  "confirmedRevocationFailure": "three recipient Packet deliveries precede native revoked-credential refusal",
+  "retainedPublicReceiptsIndependentlyVerified": 7
+}

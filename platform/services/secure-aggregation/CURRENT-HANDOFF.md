@@ -3,8 +3,9 @@
 Current main `e7e032f64eb2a83017abb9adf0e382b35ff8b0f3` contains #430,
 #446 and #505. They supply distinct profiles, not one protected production
 deployment. Earlier reports and failures remain retained at their original
-sources. No native pin, cryptography, encoding, API, migration or CI is changed
-by this handoff.
+sources. The original handoff was documentation/evidence only. The opt-in candidate
+below adds native integration tooling without changing the accepted numeric pin,
+upstream encoding, API, migration or shared CI.
 
 | Profile | What actually executes | Assurance and limitation |
 | --- | --- | --- |
@@ -13,17 +14,32 @@ by this handoff.
 | `public-artifact-transport-component-v1` | Separate coordinator/participant/recipient processes and ephemeral role certificates on one trusted host, actual mutual TLS | Public128-byte artifact identity/delivery only; no native verification, numerical aggregation or private Packet/key execution |
 | Upstream Packet pilot, FZKML `301d56cbc97da6090a3755f90a954dce71c9e184` | #505's separate Linux Unix users/netns, role-local keys and bridges; actual client→recipient frames, 2-of-3 recipient release and reference36/4→9 | TLS-channel confidentiality; upstream169-byte SealedPacket is unencrypted and packet-encoding/DEC-8/DEC-10 review remains pending. Upstream authority is not S01's application ledger |
 
+| Opt-in HPKE candidate, FZKML `90c4bc94edbd48db827f4af1bbe33813e01f180a` | Separate native role processes over mTLS, upstream115-byte HPKE frames and typed persisted recipient keys; exact-byte retry and successful coordinator recovery | Unmerged upstream #272, unreviewed cryptography. Executed portable topology shares one UID/trusted host. No GeFi durable application acceptance or DP |
+
 The GeFi numeric verifier remains on `1a8192fb`, public `fzknum-1.0.0`,
 `numeric_statement_only` / `applicationBinding:not_proven`. The transport-only
 pin does not upgrade that receipt or authorize application-round completion.
 
-## Fresh executed checks
+## New private Packet/key candidate
+
+[V2-CANDIDATE.md](packet-transport/V2-CANDIDATE.md) records the explicitly
+opt-in upstream #244/#272 implementation, exact pin/build artifacts and genuine
+14-case execution plus the three-case revocation extension (two pass, one fails
+because a revoked credential is refused only after recipient Packet delivery).
+The default extended candidate gate remains red. It supersedes neither the old Linux profile nor its retained
+failures. Coordinator recovery succeeds in the candidate using cached exact
+submissions; the older301d56cb run still fails as originally observed.
+Software/key review, production enrollment and owner release composition remain
+activation prerequisites. `blocked_sampler_unavailable` is unchanged.
+
+## Earlier fresh main-profile checks
 
 Executed source `92d3d03842f4704784e0b545e1e25cd757920daf` differs from the
 main base only in native verifier observations/evidence; all aggregation,
 simulation and transport source/lock/test files used here are byte-identical to
 main. `evidence/current-main-handoff/source-parity.json` records that comparison
-and exact hashes. This handoff changes documentation/evidence only.
+and exact hashes. That earlier repetition changed documentation/evidence only; the candidate
+integration below has its own tested revision and does not inherit those checks.
 
 - **20/20** Packet bridge parser/socketpair methods, zero skips. These include
   the merged malformed hello byte-array and nesting corrections. They are not
@@ -76,9 +92,9 @@ Concrete next deliverables:
 
 1. Reviewed upstream Packet/key protection and approved versioned integration
    profile, preserving the accepted codec rather than adding a GeFi encoding.
-2. Recoverable coordinator admission/cohort state with idempotent retry under
-   that upstream profile. Fail-closed cancellation is observed; successful
-   coordinator recovery is not.
+2. Review/promote the candidate recovery profile. Successful coordinator
+   reconstruction with exact cached resubmissions is now observed at90c4bc94;
+   the old301d56cb profile still fails closed. Neither is a GeFi ledger receipt.
 3. S01 project-authorized enrollment/current credentials, durable application
    admission and release/exposure composition, plus S02's separately approved
    application-aggregation receipt. The current numeric receipt is ineligible.

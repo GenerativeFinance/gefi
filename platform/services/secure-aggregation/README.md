@@ -13,7 +13,9 @@ transport component does not silently adopt this separate pin.
 [CURRENT-HANDOFF.md](CURRENT-HANDOFF.md) maps the available profiles, fresh
 bounded checks, earlier Linux evidence and exact remaining #78/#79 criteria.
 Independent hosts are not required by #79, which explicitly permits separate
-processes or environments. Packet/key review, coordinator recovery and actual
+processes or environments. The explicit [HPKE candidate](packet-transport/V2-CANDIDATE.md) now exercises
+upstream115-byte encrypted frames and successful coordinator recovery at a
+separate unmerged pin. Packet/key review, approved profile promotion and actual
 owner application-release/exposure composition remain concrete gaps.
 
 The Rust HTTP boundary no longer computes XOR/hash-shaped aggregation success.
