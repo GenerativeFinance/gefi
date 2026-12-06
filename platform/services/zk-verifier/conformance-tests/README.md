@@ -14,6 +14,11 @@ measurement profile. Spawn-to-health includes polling and process initialization
 not just cryptographic key generation. The workflow includes readiness and
 negative cases; its aggregate latency is not a prove/verify latency benchmark.
 
+The Linux supervisor now records a separate byte-only pipe observation for each
+successful setup and attempted job. See [PIPE-MEASUREMENTS.md](PIPE-MEASUREMENTS.md)
+for partial-I/O semantics, actual frame reconciliation and the required native
+gate. This does not retroactively measure child traffic in older HTTP reports.
+
 At upstream `1a8192fb`, `ResearchSession` keeps its proving and prepared verifying
 keys private and exposes their identity digests. Those digests remain in the
 actual receipts. Serialized resident-key sizes stay unavailable: no alternate

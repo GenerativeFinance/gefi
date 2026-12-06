@@ -1,0 +1,28 @@
+CPython 3.11.14 OpenSSL 3.5.4 30 Sep 2025
+CPython 3.11.14 dp-accounting 0.6.0
+OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)
+...............
+----------------------------------------------------------------------
+Ran 15 tests in 4.192s
+
+OK
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-79-strict-tls-20261206/platform/packages/db
+
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > delivers once under a one-attempt grant, records handed_off, then fails closed when exhausted 2968ms
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > records not_sent and sends nothing when the remaining lease is below the coordinator minimum 2742ms
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > refuses a grant bound to a different round or recipient before opening any attempt 3108ms
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > fails closed without sending when the transport worker loses membership 1552ms
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > records send_error when sendall raises (injected) and a grant allowing a retry delivers once 2760ms
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > coordinator SIGKILLed after-open with maxAttempts=2 keeps one charge and settles the attempt as possibly sent 9337ms
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > coordinator SIGKILLed after-open with maxAttempts=1 keeps one charge and settles the attempt as possibly sent 9296ms
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > coordinator SIGKILLed after-send with maxAttempts=1 keeps one charge and settles the attempt as possibly sent 7812ms
+ ✓ tests/transport-coordinator.integration.ts > actual mTLS coordinator under durable transport grants > coordinator SIGKILLed after-send with maxAttempts=2 keeps one charge and settles the attempt as possibly sent 7815ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  20:40:36
+   Duration  49.64s (transform 87ms, setup 0ms, import 364ms, tests 49.20s, environment 0ms)
+
+JSON report written to /private/tmp/gefi-s04-strict-pg-reports/postgres-transport-coordinator.json
+PASS: actual mTLS coordinator processes under durable transport grants (one trusted host)

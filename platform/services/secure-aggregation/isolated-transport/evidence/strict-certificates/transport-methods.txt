@@ -1,0 +1,20 @@
+test_client_context_never_defines_authorized_enrollment (test_policy.BoundaryTests.test_client_context_never_defines_authorized_enrollment) ... ok
+test_missing_or_malformed_trusted_artifact_binding_fails_before_listen (test_policy.BoundaryTests.test_missing_or_malformed_trusted_artifact_binding_fails_before_listen) ... ok
+test_required_protected_gate_exits_blocked (test_policy.BoundaryTests.test_required_protected_gate_exits_blocked) ... ok
+test_three_enrolled_peers_cannot_authorize_a_substituted_artifact (test_policy.BoundaryTests.test_three_enrolled_peers_cannot_authorize_a_substituted_artifact) ... ok
+test_truthy_release_flags_cannot_enable_authorization (test_policy.BoundaryTests.test_truthy_release_flags_cannot_enable_authorization) ... ok
+test_coordinator_rotation_requires_new_pin_and_rejects_old_epoch (test_recipient_trust.RecipientTrustTests.test_coordinator_rotation_requires_new_pin_and_rejects_old_epoch) ... ok
+test_recipient_rejects_coordinator_dates_and_wrong_purpose_before_message (test_recipient_trust.RecipientTrustTests.test_recipient_rejects_coordinator_dates_and_wrong_purpose_before_message) ... ok
+test_revoked_recipient_cannot_prepare_or_release_and_authorized_peer_recovers (test_recipient_trust.RecipientTrustTests.test_revoked_recipient_cannot_prepare_or_release_and_authorized_peer_recovers) ... ok
+test_context_is_derived_from_trusted_roster_policy_and_artifact (test_transport_config.TrustedConfigTests.test_context_is_derived_from_trusted_roster_policy_and_artifact) ... ok
+test_duplicate_json_fingerprint_cannot_be_silently_overwritten (test_transport_config.TrustedConfigTests.test_duplicate_json_fingerprint_cannot_be_silently_overwritten) ... ok
+test_exact_cardinality_and_roles (test_transport_config.TrustedConfigTests.test_exact_cardinality_and_roles) ... ok
+test_invalid_config_process_never_advertises_listener (test_transport_config.TrustedConfigTests.test_invalid_config_process_never_advertises_listener) ... ok
+test_malformed_fingerprints_and_role_values (test_transport_config.TrustedConfigTests.test_malformed_fingerprints_and_role_values) ... ok
+test_real_tls_dates_purpose_rotation_and_old_context (test_transport_config.TrustedConfigTests.test_real_tls_dates_purpose_rotation_and_old_context) ... ok
+test_revocation_is_unique_known_role_list (test_transport_config.TrustedConfigTests.test_revocation_is_unique_known_role_list) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 4.135s
+
+OK

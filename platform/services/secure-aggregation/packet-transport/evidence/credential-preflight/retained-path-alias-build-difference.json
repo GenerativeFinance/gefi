@@ -1,0 +1,16 @@
+{
+  "status": "not_bit_identical",
+  "reasonObserved": "archived source path /var/folders resolves to /private/var/folders; binary strings retain the canonical source prefix not covered by the first remap",
+  "samePatch": true,
+  "binaries": {
+    "remapped": {
+      "fzkml-run": "b8f3b4e2758b6303e35404080c6ddd4bd0dcf576d276d8dba08ff6f8cab3a80e",
+      "fzkml-verify": "3be0362734aa77f7c5e6772cd37376e88efe6b474f4d727929d0777fcbe5305e"
+    },
+    "repeat": {
+      "fzkml-run": "8c5a9920b97f614f6c2a915754a3aa8319fbf5974f9328280b4cbce624d4b81b",
+      "fzkml-verify": "3be0362734aa77f7c5e6772cd37376e88efe6b474f4d727929d0777fcbe5305e"
+    }
+  },
+  "functionalNativeMethods": "four passed in each build; difference is not hidden or called a reproduction pass"
+}
