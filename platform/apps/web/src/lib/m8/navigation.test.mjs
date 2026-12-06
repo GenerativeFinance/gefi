@@ -13,14 +13,18 @@ test('local page search supports case, whitespace, multiple terms and recovery',
 test('every shared destination resolves to an existing route and anchor', () => {
   for (const item of DESTINATIONS) {
     const [route, anchor] = item.href.split('#');
-    const path = new URL(`../../app/(workspace)${route}/page.tsx`, import.meta.url);
-    assert.ok(existsSync(path), item.href);
+    // Workspace pages and the authorized service pages (#95: Projects opens the real grant reader).
+    const path = ['(workspace)', '(services)'].map(group => new URL(`../../app/${group}${route}/page.tsx`, import.meta.url)).find(existsSync);
+    assert.ok(path, item.href);
     if (anchor) assert.match(readFileSync(path, 'utf8'), new RegExp(`id=["']${anchor}["']`), item.href);
   }
 });
 test('known breadcrumb parents resolve to pages without fabricated hierarchy', () => {
   assert.equal(breadcrumbHref('Models'), '/models');
   assert.equal(breadcrumbHref('Northwind Analytics'), '/home');
+  // #95: Projects and Collaboration are distinct destinations.
+  assert.equal(breadcrumbHref('Projects'), '/workspace/access');
+  assert.notEqual(DESTINATIONS.find(item => item.key === 'projects').href, DESTINATIONS.find(item => item.key === 'collab').href);
   assert.equal(breadcrumbHref('unmapped artifact'), undefined);
   assert.equal(new Set(NAV.flatMap(group => group.items.map(item => item.key))).size, DESTINATIONS.length);
 });

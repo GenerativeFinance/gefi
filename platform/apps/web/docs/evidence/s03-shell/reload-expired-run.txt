@@ -1,0 +1,48 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "GeFi home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, Atlas Runway Plan"':
+    - /url: /models?project=PRJ-014
+    - generic: Northwind Analytics (demo) / Atlas Runway Plan
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Demo fixture · Paper · scope details"
+- button "Workspace navigation":
+  - text: Workspace navigation
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - link "Atlas Runway Plan":
+        - /url: /collaboration
+      - text: /
+      - link "Models":
+        - /url: /models
+      - text: /
+      - link "MDL-0007":
+        - /url: /models/builder
+      - listitem: /Build
+  - text: Deterministic · Cash flow / runway
+  - generic: MDL-0007
+  - generic: v1.3 · fixed demo graph
+  - generic: review not recorded for local runs
+  - heading "Atlas cash-flow & runway" [level=1]
+  - paragraph: "Monthly USD plan, Jan 2027 – Dec 2028 (24 periods). Owner Ana Ribeiro · purpose: board runway review."
+  - alert "Run LOCAL-RUN-7ed93d80-e0eb-4e36-a764-cb6d86dff296 is not available in this session":
+    - heading "Run LOCAL-RUN-7ed93d80-e0eb-4e36-a764-cb6d86dff296 is not available in this session" [level=2]
+    - paragraph: Local runs live only in browser memory and disappear on refresh. The requested run was not replaced with another result. Choose a run that is still available to continue on this page.
+    - heading "Available runs" [level=3]
+    - list:
+      - link "Open RUN-2291 · Baseline · ASM-0007 v4":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292
+      - link "Open RUN-2292 · Downside (user-defined) · ASM-0007 v4 + A-03 override":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=RUN-2292
+      - link "Open DEMO-UPSIDE-08 · Upside (8% monthly growth) · ASM-0007 v4 + upside A-03 override":
+        - /url: /models/builder?model=MDL-0007&source=demo&run=DEMO-UPSIDE-08&compare=RUN-2292
+  - generic "Original static M8 reference example · not the selected run"
+- alert

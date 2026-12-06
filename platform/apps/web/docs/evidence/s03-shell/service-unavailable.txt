@@ -1,0 +1,27 @@
+- alert: Authorized workspace — GeFi
+- banner:
+  - link "GeFi":
+    - /url: /
+  - navigation:
+    - link "Home":
+      - /url: /
+    - link "M8 workspace":
+      - /url: /home
+    - link "Models":
+      - /url: /models
+    - link "Calculation lookup":
+      - /url: /workspace
+    - link "Federation readiness":
+      - /url: /federations
+    - link "Privacy":
+      - /url: /privacy
+- main:
+  - heading "Authorized workspace" [level=1]
+  - heading "Project access" [level=2]
+  - button "Check access again" [active]
+  - status: The workspace access service is unavailable. Try checking again.
+  - generic: Project
+  - combobox "Project" [disabled]:
+    - option "Select a project" [disabled] [selected]
+  - link "Browse the public model catalogue":
+    - /url: /explore/models

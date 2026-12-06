@@ -3,7 +3,7 @@ type NavItem = { key: string; icon: string; label: string; href: string; };
 export const NAV: { group: string; items: NavItem[] }[] = [
   { group: "Workspace", items: [
     { key: "home", icon: "home", label: "Home", href: "/home" },
-    { key: "projects", icon: "folder", label: "Projects", href: "/collaboration" },
+    { key: "projects", icon: "folder", label: "Projects", href: "/workspace/access" },
   ] },
   { group: "Data", items: [
     { key: "data", icon: "db", label: "Datasets", href: "/data" },
@@ -51,7 +51,7 @@ export function searchDestinations(query: string) {
 
 const PARENTS: Record<string, string> = {
   "Northwind Analytics": "/home", "Atlas Runway Plan": "/collaboration",
-  "Models": "/models", "Projects": "/collaboration", "Programme map": "/programme",
+  "Models": "/models", "Projects": "/workspace/access", "Programme map": "/programme",
   "MDL-0007": "/models/builder",
 };
 export function breadcrumbHref(label: string) { return PARENTS[label]; }

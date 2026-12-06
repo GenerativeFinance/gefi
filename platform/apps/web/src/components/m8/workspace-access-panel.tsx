@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   workspaceAccess,
@@ -115,7 +116,7 @@ export function WorkspaceAccessPanel() {
         : state.access.projectIds.length === 0
           ? "This session has no authorized projects."
           : state.selection
-            ? `Active project ${state.selection.projectId}.`
+            ? `Active project ${state.selection.projectId}. The server granted it in this check; the choice is kept in this tab only and is not saved.`
             : "Choose an authorized project.";
 
   return (
@@ -145,6 +146,7 @@ export function WorkspaceAccessPanel() {
           </div>
         </dl>
       )}
+      {ready?.selection && <section className="space-y-2" aria-labelledby="permitted-next-step"><h3 id="permitted-next-step" className="font-semibold">Next supported action</h3><p className="text-sm">Inspect cash runs through the supported review interface. It rechecks authorization and asks you to choose the project again; this tab’s choice does not grant access or silently select a demo project.</p><Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href="/reviews/cash">Inspect authorized cash runs</Link></section>}
       <div className="grid gap-2">
         <label htmlFor="authorized-project" className="text-sm font-semibold">
           Project
