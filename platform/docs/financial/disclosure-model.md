@@ -83,3 +83,10 @@ production `disclosures:<jurisdiction>:read` grant remains unprovisionable as
 observed in #574/#580. The reader in #580 presents exact source chains/redlines/
 gaps and retains failed/recovery evidence. Evaluated language and permitted
 quality/legal review remain provider-owner prerequisites. #192 stays open.
+
+
+Tested `2bfd9cc2839aa5a5e34b4aebbcb41df582bd2b82`:6 declaration tests and5 existing producer tests passed,
+zero skips; all5 original and7 supersession reference outcomes are replayed
+inside the declaration gate. Python3.11.14/jsonschema4.23.0 and exact declaration
+identity/results are retained in
+[`disclosure-declaration`](../../evaluation/results/disclosure-declaration).
