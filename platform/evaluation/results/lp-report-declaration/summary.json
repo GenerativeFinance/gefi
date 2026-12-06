@@ -1,0 +1,38 @@
+{
+  "testedRevision": "a73b05c91aa7f5db49c69537b9600109b415744f",
+  "base": "62fc9d2242bc4deb54bfe93ca020dd3633111a96",
+  "scope": "public synthetic model-owned contract and exact numeric/source conformance; not new registered experiment, language evaluation or activation",
+  "declaration": {
+    "path": "platform/services/quant-engine/declarations/lp-report-facts-1.0.0.json",
+    "sha256": "823b7ac93ec48abddf54e80db4ab6d7a4233bf6be18b4d06c6e31b3afe653eee",
+    "bytes": 29105
+  },
+  "registeredProfile": {
+    "profile": "lp-report-facts-2026-12-04",
+    "protocol": {
+      "path": "evaluation/gfm_protocols/GF-M78.json",
+      "sha256": "80dec14af1b89dac0cc20c0cf8ea7618915b26bc344e93fded32598f8efa9bc2"
+    },
+    "inputs": {
+      "path": "services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-inputs.json",
+      "sha256": "b43b4dd6eb8e5e56fb1ebdecea93bbd043ba9ea2310b387a02293d6c5332b755"
+    },
+    "observations": {
+      "path": "services/quant-engine/tests/reference_studies/lp-report-facts-2026-12-04-observed.json",
+      "sha256": "0ebdd37d0a29ea2a0c23e76a5b5c41d68af5f203c407ec60a2083d40f645b8be"
+    },
+    "execution": "Retained registered experiment is separate from per-call experimentStatus:not_run and from language/reviewer evaluation."
+  },
+  "suite": {
+    "declaration": 9,
+    "owner": 6,
+    "skipped": 0
+  },
+  "retainedInitialOutcome": "Initial declaration gate5pass/2fail: an assumed8case count was corrected to the6 preregistered case IDs; nonconventional IRR fixture needed a genuine intermediate positive cash flow before the later call, not two negative cash flows. Source/frozen study unchanged.",
+  "closure": "#190 remains open for production authority/activation, configured/evaluated language and permitted quality/reviewer evidence.",
+  "environment": {
+    "python": "3.11.14 (main, Nov 19 2025, 23:12:58) [Clang 21.1.4 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "jsonschema": "4.23.0"
+  }
+}

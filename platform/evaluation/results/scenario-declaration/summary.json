@@ -1,0 +1,44 @@
+{
+  "testedRevision": "843a1dceae027d5e912c5172569ee5772091de64",
+  "base": "e7e032f64eb2a83017abb9adf0e382b35ff8b0f3",
+  "declaration": {
+    "path": "platform/services/quant-engine/declarations/scenario-comparison-1.0.0.json",
+    "bytes": 40990,
+    "sha256": "efd57db281c20d640a71fa02dc99399a5707bec5715d0ce8a21e588107bfce9b"
+  },
+  "evidence": {
+    "registered": {
+      "profile": "scenario-comparison-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M79.json",
+        "sha256": "c9238277d537cbc112b4e2976004912f44dbc267c609c027903586f5266eaedc"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-inputs.json",
+        "sha256": "2a872eb00fe82ecd144ff755384312edfdb225a2d71df67dbfa1e59f322359fb"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-observed.json",
+        "sha256": "1272619b4f41e9de56779a3cb643b02cf33c884cb4e68ab54eb03cdfb517df08"
+      },
+      "scope": "Original public synthetic numeric comparison experiment, not deployed upstream stress execution or language/comprehension evaluation."
+    }
+  },
+  "tests": {
+    "declaration": 8,
+    "owner": 6,
+    "originalReferenceOutcomes": 6,
+    "skipped": 0
+  },
+  "scope": "Public synthetic1.0 numeric comparison; no actual upstream stress execution, language or comprehension review.",
+  "retainedLimits": [
+    "Comparison digest omits threshold/contributor lists; full config/output identities remain needed.",
+    "Level display rounds without legacy rounded qualifier; declared precision must remain visible."
+  ],
+  "closure": "#191 remains open for the declared limits, actual source activation, qualified service conflict semantics and evaluated language/register/comprehension evidence.",
+  "environment": {
+    "python": "3.11.14 (main, Nov 19 2025, 23:12:58) [Clang 21.1.4 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "jsonschema": "4.23.0"
+  }
+}

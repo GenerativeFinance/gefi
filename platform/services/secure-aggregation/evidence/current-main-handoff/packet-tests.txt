@@ -1,0 +1,25 @@
+test_allow_list_is_upstream_call_graph (test_bridge.CallGraph.test_allow_list_is_upstream_call_graph) ... ok
+test_hello_role_names (test_bridge.CallGraph.test_hello_role_names) ... ok
+test_no_edge_carries_client_traffic_into_the_authority (test_bridge.CallGraph.test_no_edge_carries_client_traffic_into_the_authority) ... ok
+test_deeply_nested_json_rejects_without_recursion_escape (test_bridge.FirstHello.test_deeply_nested_json_rejects_without_recursion_escape) ... ok
+test_malformed_key_rejects_before_identity_conversion (test_bridge.FirstHello.test_malformed_key_rejects_before_identity_conversion) ... ok
+test_non_hello_first_frame_rejected (test_bridge.FirstHello.test_non_hello_first_frame_rejected) ... ok
+test_oversized_first_frame_rejected_before_reading_it (test_bridge.FirstHello.test_oversized_first_frame_rejected_before_reading_it) ... ok
+test_reads_exactly_one_hello_frame (test_bridge.FirstHello.test_reads_exactly_one_hello_frame) ... ok
+test_truncated_hello_rejected (test_bridge.FirstHello.test_truncated_hello_rejected) ... ok
+test_marker_split_across_chunks_is_seen_and_bytes_unchanged (test_bridge.FrameMarker.test_marker_split_across_chunks_is_seen_and_bytes_unchanged) ... ok
+test_no_marker (test_bridge.FrameMarker.test_no_marker) ... ok
+test_independent_reference_round (test_bridge.Reference.test_independent_reference_round) ... ok
+test_round_even (test_bridge.Reference.test_round_even) ... ok
+test_every_role_accepts_its_exact_configuration (test_bridge.Validation.test_every_role_accepts_its_exact_configuration) ... ok
+test_extra_or_missing_peer_rejected (test_bridge.Validation.test_extra_or_missing_peer_rejected) ... ok
+test_hello_keys_cover_exactly_the_accepted_roles (test_bridge.Validation.test_hello_keys_cover_exactly_the_accepted_roles) ... ok
+test_one_fingerprint_per_enrolled_role (test_bridge.Validation.test_one_fingerprint_per_enrolled_role) ... ok
+test_peer_pin_required_and_well_formed (test_bridge.Validation.test_peer_pin_required_and_well_formed) ... ok
+test_server_must_listen_and_client_must_not (test_bridge.Validation.test_server_must_listen_and_client_must_not) ... ok
+test_unknown_role_rejected (test_bridge.Validation.test_unknown_role_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 0.008s
+
+OK

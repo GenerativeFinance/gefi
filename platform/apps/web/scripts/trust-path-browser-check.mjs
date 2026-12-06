@@ -1,0 +1,91 @@
+// #328 trust path: privacy, legal and pricing at 1440/390/320 px, plus contact delivery states.
+// CONTACT_MODE=unavailable: the app runs without CONTACT_WEBHOOK_URL.
+// CONTACT_MODE=failing: the app's CONTACT_WEBHOOK_URL points at FAILING_WEBHOOK_PORT, which this
+// script serves with HTTP 500. Only fictional details are typed; nothing is delivered anywhere.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { chromium } from "playwright";
+import { mkdirSync, writeFileSync } from "node:fs";
+
+const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
+const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-trust-path";
+const mode = process.env.CONTACT_MODE || "unavailable";
+mkdirSync(output, { recursive: true });
+
+let webhookHits = 0;
+const webhook = mode === "failing"
+  ? createServer((req, res) => { webhookHits += 1; req.resume(); res.writeHead(500).end(); })
+      .listen(Number(process.env.FAILING_WEBHOOK_PORT || 3399), "127.0.0.1")
+  : null;
+
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+const page = await browser.newPage();
+const errors = [];
+page.on("pageerror", (error) => errors.push(String(error)));
+const results = [];
+const placeholder = /\[[^\]]*(confirm|period|date|policy text|legal entity)[^\]]*\]|Design review note|text to migrate/i;
+try {
+  if (mode === "unavailable") {
+    for (const width of [1440, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const path of ["/privacy", "/legal", "/pricing"]) {
+        await page.goto(base + path);
+        const text = await page.locator("main").innerText();
+        assert.doesNotMatch(text, placeholder, `${path} at ${width}`);
+        const pending = await page.locator("[data-pending]").count();
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+        assert.ok(overflow <= 0, `${path} overflows by ${overflow}px at ${width}`);
+        results.push({ width, path, pending, overflow });
+        await page.screenshot({ path: `${output}${path.replace("/", "-")}-${width}.png`, fullPage: true });
+      }
+      // Pricing: the billing control that did nothing is gone.
+      await page.goto(base + "/pricing");
+      assert.equal(await page.locator("main button[aria-pressed]").count(), 0);
+      // Legal: one row per open item; the caption states the count and date.
+      await page.goto(base + "/legal");
+      const count = await page.locator("#oi-count").innerText();
+      const rows = await page.locator(".open-items > li").count();
+      assert.equal(count, `${rows} open items as of 6 Dec 2026`);
+      assert.equal(rows, 12);
+      // Privacy → the chip opens its open item on /legal.
+      await page.goto(base + "/privacy");
+      // The panels (below 960 px) and the comparison table (above) each hold one copy.
+      await page.locator('[data-pending="contact-processor"] a:visible').first().click();
+      await page.waitForURL("**/legal#open-contact-processor");
+      const row = page.locator("#open-contact-processor");
+      assert.match(await row.innerText(), /Privacy policy owner/);
+      assert.ok(await row.isVisible());
+    }
+  }
+
+  // Contact: edited-input validation, then the delivery state for this mode.
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto(base + "/contact?topic=privacy");
+  await page.locator("#c-name").fill("Test Visitor");
+  await page.locator("#c-email").fill("not-an-email");
+  await page.getByRole("button", { name: /send request/i }).click();
+  await page.getByText("Enter an email like name@company.com.").waitFor();
+  await page.locator("#c-email").fill("visitor@example.com");
+  const message = page.locator("#c-msg");
+  await message.fill("Fictional test message; please ignore.");
+  await page.getByRole("button", { name: /send request|try again/i }).click();
+  const status = page.locator('[role="status"]').filter({ hasText: /sent|connected/ });
+  if (mode === "failing") {
+    await status.getByText("Your request wasn’t sent.").waitFor();
+    assert.equal(await page.getByRole("button", { name: "Try again" }).count(), 1);
+    assert.ok(webhookHits >= 1, "the failing endpoint was called");
+  } else {
+    await status.getByText("The contact form isn’t connected yet, so nothing was sent.").waitFor();
+    assert.equal(await status.locator('[data-pending="direct-contact"]').count(), 1);
+  }
+  assert.equal(await message.inputValue(), "Fictional test message; please ignore.");
+  await page.screenshot({ path: `${output}/contact-${mode}-390.png`, fullPage: true });
+  results.push({ contact: mode, webhookHits, textKept: true });
+
+  assert.deepEqual(errors, []);
+  writeFileSync(`${output}/results-${mode}.json`, JSON.stringify({ base, mode, results }, null, 2));
+  console.log(JSON.stringify(results));
+} finally {
+  await browser.close();
+  webhook?.close();
+}

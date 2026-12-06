@@ -6,7 +6,7 @@ export const metadata = { title: "Read a scoped review record — GeFi" };
 
 export default function GovernanceReviewRecordPage() {
   return (
-    <Shell active="review" crumbs={["Reviews", "Submitted record"]}>
+    <Shell active="review" crumbs={["Reviews", "Submitted record"]} role="Review reader" axes={[{icon:"db",label:"Data",value:"Current access required"},{icon:"cpu",label:"Compute",value:"Read only · no execution"},{icon:"shield",label:"Verification",value:"Per-record evidence"},{icon:"flag",label:"Environment",value:"Per-record scope"}]}>
       <div className="ph">
         <div>
           <h1>Read a submitted review</h1>
