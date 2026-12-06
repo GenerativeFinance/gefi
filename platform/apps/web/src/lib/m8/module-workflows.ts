@@ -1,6 +1,6 @@
 import { PF_01, portfolioValue } from "./fixtures.ts";
 export type LocalDraftKind =
-  "license" | "rebalance" | "invitation" | "task" | "funding" | "learning";
+  "license" | "rebalance" | "invitation" | "task" | "funding" | "learning" | "scenario";
 export type LocalDraft = Readonly<{
   id: string;
   kind: LocalDraftKind;

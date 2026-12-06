@@ -22,6 +22,7 @@ import {
 } from "@/lib/m8/model-workspace";
 import { ReportDownload } from "./report-download";
 import { StatePanel } from "./state-panel";
+import { ComparisonOutcome } from "./comparison-outcome";
 import {
   describeOrigin,
   helpHref,
@@ -464,6 +465,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           </div>
           {compare ? (
             <>
+              <ComparisonOutcome base={run} comparison={compare} />
               <ComparisonLine delta={delta!} />
               <ul className="sm" aria-label="Assumptions that differ between the compared runs">
                 {run.assumptions
