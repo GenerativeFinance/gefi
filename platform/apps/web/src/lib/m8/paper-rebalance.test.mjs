@@ -89,3 +89,14 @@ test("simulated receipt: labelled, sells first, totals match the proposal, id ch
   assert.notEqual(proposalId(proposeRebalance({ ...base, fee: "11" })), proposalId(p));
   assert.equal(proposalId(proposeRebalance(base)), proposalId(p));
 });
+
+test("loading, stale and unrecognised snapshots withhold orders without mutating the request", () => {
+  for (const [condition, reason] of [["prices_loading", "price_loading"], ["stale_price", "stale_price"], ["unknown", "snapshot_unavailable"]]) {
+    const request = { ...base, condition };
+    const before = structuredClone(request);
+    const result = proposeRebalance(request);
+    assert.equal(result.ok, false, condition);
+    assert.equal(result.holdingBlockers[0].reason, reason);
+    assert.deepEqual(request, before);
+  }
+});

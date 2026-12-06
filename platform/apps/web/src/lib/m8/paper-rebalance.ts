@@ -8,12 +8,16 @@ export const PRICE_DATE_LABEL = "Nov 30, 2026 close";
 export const MAX_FEE_BPS = 100;
 
 /** Which fixture data condition the proposal runs against. Each is a labelled demo state, not a service response. */
-export type DataCondition = "complete" | "price_unavailable" | "unsupported_asset";
+export type DataCondition = "complete" | "price_unavailable" | "prices_loading" | "stale_price" | "unsupported_asset";
 export const DATA_CONDITIONS: readonly { id: DataCondition; label: string; detail: string }[] = [
   { id: "complete", label: "PF-01 · all six prices at Nov 30, 2026 close",
     detail: "Every holding has a frozen fixture price." },
   { id: "price_unavailable", label: "Demo condition · NVDA price unavailable",
     detail: "The fixture snapshot has no NVDA price, as when a quote is still loading or stale." },
+  { id: "prices_loading", label: "Demo condition · NVDA price loading",
+    detail: "No NVDA quote has arrived in this labelled sample. A loading price is not zero." },
+  { id: "stale_price", label: "Demo condition · NVDA quote marked stale",
+    detail: "The supplied example marks the NVDA quote stale and unusable. No maximum-age policy or live quote refresh is invented." },
   { id: "unsupported_asset", label: "Demo condition · imported BTC position",
     detail: "An imported crypto position the paper equity/ETF simulator does not support." },
 ];
@@ -31,7 +35,7 @@ const NAMES: Record<string, string> = {
 export function holdingsFor(condition: DataCondition): PaperHolding[] {
   const rows: PaperHolding[] = PF_01.holdings.map(h => ({
     symbol: h.symbol, name: NAMES[h.symbol] ?? h.symbol, qty: h.qty, target: h.target, supported: true,
-    price: condition === "price_unavailable" && h.symbol === "NVDA" ? null : h.price,
+    price: (condition === "price_unavailable" || condition === "prices_loading") && h.symbol === "NVDA" ? null : h.price,
   }));
   if (condition === "unsupported_asset")
     rows.push({ symbol: "BTC", name: NAMES.BTC, qty: 0.25, price: 96_400, target: 0, supported: false,
@@ -40,7 +44,7 @@ export function holdingsFor(condition: DataCondition): PaperHolding[] {
 }
 
 export type FieldError = { field: "fee" | "reserve"; message: string };
-export type HoldingBlocker = { symbol: string; reason: "price_unavailable" | "unsupported_asset"; message: string };
+export type HoldingBlocker = { symbol: string; reason: "price_unavailable" | "price_loading" | "stale_price" | "unsupported_asset" | "snapshot_unavailable"; message: string };
 
 /** Parse the fee exactly as typed; the raw text is never rewritten. */
 export function parseFee(raw: string): { ok: true; bps: number } | { ok: false; error: FieldError } {
@@ -83,11 +87,14 @@ export type Blocked = {
  * and insufficient cash, naming the field or holding.
  */
 export function proposeRebalance(input: { fee: string; reserve: string; condition: DataCondition }): Proposal | Blocked {
+  if (!DATA_CONDITIONS.some(condition => condition.id === input.condition)) return { ok: false, fieldErrors: [], holdingBlockers: [{ symbol: "Snapshot", reason: "snapshot_unavailable", message: "The requested snapshot is not supported. Choose one of the labelled fixture snapshots; no baseline was substituted." }] };
   const fee = parseFee(input.fee), reserve = parseReserve(input.reserve);
   const fieldErrors = [fee, reserve].flatMap(r => r.ok ? [] : [r.error]);
   const holdings = holdingsFor(input.condition);
   const holdingBlockers = holdings.flatMap((h): HoldingBlocker[] =>
     !h.supported ? [{ symbol: h.symbol, reason: "unsupported_asset", message: `${h.symbol}: ${h.unsupportedReason}` }]
+    : input.condition === "stale_price" && h.symbol === "NVDA" ? [{ symbol: h.symbol, reason: "stale_price", message: "NVDA: this labelled quote is marked stale, so its order and the whole proposal are withheld. No refresh service is connected; choose the frozen priced fixture to continue the example." }]
+    : input.condition === "prices_loading" && h.symbol === "NVDA" ? [{ symbol: h.symbol, reason: "price_loading", message: "NVDA: the quote is loading in this example. No zero price, order or whole-portfolio valuation is substituted." }]
     : h.price === null ? [{ symbol: h.symbol, reason: "price_unavailable",
         message: `${h.symbol}: no price in this snapshot. Its value, target and order cannot be calculated, so no proposal is made.` }]
     : []);

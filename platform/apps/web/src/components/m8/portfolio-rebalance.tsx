@@ -17,8 +17,9 @@ const pp = (n: number) => {
 };
 const signed = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
 
-export function PortfolioRebalance({ keep }: {
+export function PortfolioRebalance({ keep, onSnapshotChange }: {
   keep: (kind: LocalDraftKind, scope: string, payload: Record<string, string>) => void;
+  onSnapshotChange?: (condition: DataCondition) => void;
 }) {
   const [fee, setFee] = useState("10");
   const [reserve, setReserve] = useState("0");
@@ -104,7 +105,7 @@ export function PortfolioRebalance({ keep }: {
         <label className="col sm">
           Price and holdings snapshot
           <select className="btn" name="condition" value={condition}
-            onChange={event => { setCondition(event.target.value as DataCondition); invalidate(); }}>
+            onChange={event => { const value = event.target.value as DataCondition; setCondition(value); onSnapshotChange?.(value); invalidate(); }}>
             {DATA_CONDITIONS.map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
         </label>
@@ -129,7 +130,7 @@ export function PortfolioRebalance({ keep }: {
                 return <tr key={h.symbol} className={block ? "sel" : undefined}>
                   <th scope="row">{h.symbol}</th><td className="r">{h.qty}</td>
                   <td className="r">{h.price === null ? "Unavailable" : usd(h.price, 2)}</td>
-                  <td className={block ? "bad-t" : undefined}>{block ? (block.reason === "price_unavailable" ? "Blocks: price unavailable" : "Blocks: unsupported asset") : "Priced"}</td>
+                  <td className={block ? "bad-t" : undefined}>{block ? `Blocks: ${block.reason.replaceAll("_", " ")}` : "Priced"}</td>
                 </tr>;
               })}</tbody>
             </table>

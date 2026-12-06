@@ -14,7 +14,7 @@ import {
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { DraftField } from "./draft-field";
-import { PortfolioRebalance } from "./portfolio-rebalance";
+import { PortfolioWorkspace } from "./portfolio-workspace";
 import { OriginHelp, RunwayChoice } from "./learning-context";
 import type { LearningOrigin } from "@/lib/m8/learning-context";
 type View =
@@ -292,7 +292,7 @@ export function ModuleWorkbench({
           )}
         </>
       )}
-      {view === "portfolio" && <PortfolioRebalance keep={keep} />}
+      {view === "portfolio" && <PortfolioWorkspace keep={keep} />}
       {view === "collaboration" && (
         <>
           <form
