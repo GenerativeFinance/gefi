@@ -227,3 +227,13 @@ Original GF-M79 arithmetic evidence remains passed in its declared scope.
 
 Run `tests/document-workflow-scenario.integration.ts` with
 `--config vitest.document-workflow.config.ts` and the required environment.
+
+
+## Shared browser document reader follow-through
+
+The initial component outcomes above remain retained. The additive
+[`document-reader.md`](document-reader.md) records the actual shared-reader browser
+run, exact revisions, twelve1440/1024/390 layouts, independent fixture analyst
+review and downloaded file identity. The earlier “browser unexecuted” statements
+describe those earlier runs. Production grants/provider and literal reviewer
+discovery remain unresolved; all four issues remain open.
