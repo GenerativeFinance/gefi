@@ -1,0 +1,74 @@
+Local financial demo · MDL-0007 v1.3 · ASM-0007 v4 · RUN-2291. Browser memory only; refresh resets local runs. Verification not integrated; no recorded human approval.
+Return to the runway guide
+Assumptions & graph
+Scenarios
+Evaluation
+Review packet
+Governance
+Reports
+Selected immutable demo run
+RUN-2291 · Baseline · ASM-0007 v4
+RUN-2292 · Downside (user-defined) · ASM-0007 v4 + A-03 override
+DEMO-UPSIDE-08 · Upside (8% monthly growth) · ASM-0007 v4 + upside A-03 override
+LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f · User-defined local calculation · ASM-0007 session revision 1
+Draft differs from this run
+The selected result and its explanation/review packet retain their original inputs. Calculate the draft to create a new snapshot; old evidence is not rewritten.
+Closing cash · Dec 2028 · USD
+1,196,313
+RUN-2291/D-05/24 · local calculation
+How is this calculated?
+Runway · full non-negative months
+24+
+24+ means no shortfall within this horizon, not unlimited funding.
+How is this calculated?
+C-01 reconciliation
+Pass
+Opening cash + sum of net cash flows = closing cash; tolerance USD 0.50. No forecast-quality or proof claim.
+How is this checked?
+Calculated scenarios · same model v1.3
+Compare with
+RUN-2291 · Baseline
+RUN-2292 · Downside (user-defined)
+DEMO-UPSIDE-08 · Upside (8% monthly growth)
+LOCAL-RUN-c2a0f7fa-6b86-45eb-b35d-a53a129c7b3f · User-defined local calculation
+Swap base and comparison
+Same run selected twice
+Base and comparison are the same run, so there is nothing to compare. Choose a different comparison run.
+
+Base RUN-2291 closes Dec 2028 at USD 1,196,313; comparison RUN-2291 closes at USD 1,196,313. Signed difference (base minus comparison): USD 0. These are changed-assumption calculations, not generated forecasts. Model version and horizon match; assumption snapshots may differ.
+
+No assumption differs; both runs use identical inputs.
+Jan 2027–Dec 2028 · all amounts USD · end-of-month cash; inflow positive, outflow negative
+Period	Revenue · RUN-2291	Gross profit	Opex	Net cash flow	Cash · RUN-2291	Cash · RUN-2291
+Jan 2027	180,000	129,600	400,000	-270,400	5,129,600	5,129,600
+Feb 2027	190,800	137,376	404,000	-266,624	4,862,976	4,862,976
+Mar 2027	202,248	145,619	408,040	-262,421	4,600,555	4,600,555
+Apr 2027	214,383	154,356	412,120	-257,765	4,342,790	4,342,790
+May 2027	227,246	163,617	416,242	-252,625	4,090,165	4,090,165
+Jun 2027	240,881	173,434	420,404	-246,970	3,843,195	3,843,195
+Jul 2027	255,333	183,840	424,608	-240,768	3,602,427	3,602,427
+Aug 2027	270,653	194,870	428,854	-233,984	3,368,444	3,368,444
+Sep 2027	286,893	206,563	433,143	-226,580	3,141,864	3,141,864
+Oct 2027	304,106	218,956	437,474	-218,518	2,923,346	2,923,346
+Nov 2027	322,353	232,094	441,849	-209,755	2,713,591	2,713,591
+Dec 2027	341,694	246,019	446,267	-200,248	2,513,343	2,513,343
+Jan 2028	362,195	260,781	450,730	-189,949	2,323,394	2,323,394
+Feb 2028	383,927	276,428	455,237	-178,810	2,144,584	2,144,584
+Mar 2028	406,963	293,013	459,790	-166,777	1,977,807	1,977,807
+Apr 2028	431,380	310,594	464,388	-153,794	1,824,014	1,824,014
+May 2028	457,263	329,230	469,031	-139,802	1,684,212	1,684,212
+Jun 2028	484,699	348,983	473,722	-124,738	1,559,474	1,559,474
+Jul 2028	513,781	369,922	478,459	-108,537	1,450,937	1,450,937
+Aug 2028	544,608	392,118	483,244	-91,126	1,359,811	1,359,811
+Sep 2028	577,284	415,645	488,076	-72,431	1,287,380	1,287,380
+Oct 2028	611,921	440,583	492,957	-52,373	1,235,006	1,235,006
+Nov 2028	648,637	467,018	497,886	-30,868	1,204,139	1,204,139
+Dec 2028	687,555	495,040	502,865	-7,826	1,196,313	1,196,313
+Source-bound explanation · deterministic template
+
+For RUN-2291, A-03 is 6% per month. Closing cash in Dec 2028 is USD 1,196,313 [RUN-2291/D-05/24]. Runway is 24+ months [RUN-2291/O-02]. No negative closing month occurs in the 24-month horizon.
+
+Inspect closing cash source
+Inspect the frozen inputs
+
+Inputs: ASM-0007 v4. This text formats the selected run values; no LLM provider was invoked. A failed calculation cannot produce a new explanation. A fixture result is not evidence of future financial outcomes.

@@ -26,6 +26,7 @@ const { createRunManifestRepository } = await load("apps/api/src/run-manifests.t
 const { createExperimentEvidenceRepository } = await load("apps/api/src/experiment-evidence.ts");
 const { createRegistryModelVersions } = await load("apps/api/src/registry-model-versions.ts");
 const { postgresRepository } = await load("packages/db/src/repository.ts");
+const { admissionBundleOptionsFromEnvironment } = await load("apps/api/src/admission-bundle-runtime.ts");
 const { canonical, digest } = await load("packages/schemas/src/domain/common.ts");
 const { buildManifest } = await load("packages/schemas/src/domain/manifests.ts");
 const { CashFlowArtifactV1 } = await load("packages/schemas/src/financial-cash-v1.ts");
@@ -114,6 +115,7 @@ export async function startAuthorizedCashApi({ databaseUrl, python }) {
     (${org},${project},${owner},ARRAY['runs:read','runs:write','models:read','models:write','evidence:read','evidence:write','evidence:publish','datasets:read','datasets:write']),
     (${org},${project},${ids.reviewerOne},ARRAY['runs:read','evidence:read','models:read','results:review']),
     (${org},${project},${ids.reviewerTwo},ARRAY['runs:read','evidence:read','models:read','results:review']),
+    (${org},${project},${ids.modelAdmin},ARRAY['runs:read','evidence:read','models:read','models:write']),
     (${org},${project},${ids.readOnly},ARRAY['runs:read','evidence:read','models:read'])`;
   await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id) values (${org},${project},${owner},'fixture')`;
   await repository.transaction(org, async (state) => {
@@ -214,7 +216,9 @@ export async function startAuthorizedCashApi({ databaseUrl, python }) {
   };
   await admitBurn(1);
 
-  const runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, undefined, options);
+  // GF-M admission bundles adopt against this checkout's verifier and producer modules (#427).
+  const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: platform });
+  const runtime = createRuntime(env, security, undefined, undefined, undefined, undefined, undefined, options, undefined, bundles);
   const app = runtime.app;
   const server = createServer(async (request, response) => {
     try {
