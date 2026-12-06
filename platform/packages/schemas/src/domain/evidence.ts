@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { EvidenceSchema } from "../service-contracts";
-import { DOMAIN_VERSION, Digest, Id, Scope, Status, Timestamp, authorize, digest, immutable, type Admission } from "./common";
+import { DOMAIN_VERSION, Digest, Id, Scope, Status, Timestamp, authorize, digest, immutable, tenantKey, type Admission } from "./common";
 import { ManifestRepository } from "./manifests";
 import { NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId } from "./numerical-evidence";
 
@@ -65,7 +65,7 @@ export class EvidenceRepository {
     if (manifest.body.parameters.scope === NUMERICAL_CONFORMANCE_SCOPE && plan.id !== numericalConformanceId(manifest.body.modelVersionId)) {
       throw new Error("numerical_conformance_requires_separate_plan");
     }
-    const key = plan.id + "/" + plan.version;
+    const key = tenantKey(plan.scope.tenantId, plan.id, plan.version);
     if (this.plans.has(key)) throw new Error("plan_version_exists");
     this.plans.set(key, immutable(plan));
     return digest("criteria", plan.criteria);
@@ -73,7 +73,7 @@ export class EvidenceRepository {
   async ingest(context: Admission, input: unknown): Promise<ExperimentResult> {
     const result = ExperimentResult.parse(input);
     authorize(context, result.scope, "evidence:write");
-    const plan = this.plans.get(result.experimentId + "/" + result.experimentVersion);
+    const plan = this.plans.get(tenantKey(context.tenantId, result.experimentId, result.experimentVersion));
     if (!plan || plan.scope.tenantId !== context.tenantId || plan.scope.projectId !== result.scope.projectId) throw new Error("not_found");
     const manifest = this.runs.get(context, result.manifestId);
     if (result.manifestId !== plan.manifestId || result.criteriaDigest !== await digest("criteria", plan.criteria)
@@ -99,13 +99,14 @@ export class EvidenceRepository {
       if (plan.requiredArtifactRoles.some((role) => !result.artifacts.some((a) => a.role === role))) throw new Error("required_artifact_missing");
       if (plan.requiredSuite && (!result.suite || result.suite.collected === 0 || result.suite.passed === 0 || result.suite.failed || result.suite.skipped)) throw new Error("required_suite_not_passed");
     }
-    if (this.results.has(result.id) || [...this.results.values()].some((r) => r.attemptId && r.attemptId === result.attemptId)) throw new Error("attempt_result_exists");
-    if (result.wire.status === "not_run" && [...this.results.values()].some((r) => r.experimentId === result.experimentId && r.experimentVersion === result.experimentVersion && r.wire.status !== "not_run")) throw new Error("experiment_already_attempted");
-    this.results.set(result.id, immutable(result));
+    const sameTenant = [...this.results.values()].filter((r) => r.scope.tenantId === result.scope.tenantId);
+    if (this.results.has(tenantKey(result.scope.tenantId, result.id)) || sameTenant.some((r) => r.attemptId && r.attemptId === result.attemptId)) throw new Error("attempt_result_exists");
+    if (result.wire.status === "not_run" && sameTenant.some((r) => r.experimentId === result.experimentId && r.experimentVersion === result.experimentVersion && r.wire.status !== "not_run")) throw new Error("experiment_already_attempted");
+    this.results.set(tenantKey(result.scope.tenantId, result.id), immutable(result));
     return immutable(result);
   }
   get(context: Admission, id: string): ExperimentResult {
-    const result = this.results.get(id);
+    const result = this.results.get(tenantKey(context.tenantId, id));
     if (!result) throw new Error("not_found");
     authorize(context, result.scope, "evidence:read");
     return immutable(result);
@@ -121,7 +122,7 @@ export class EvidenceRepository {
     return immutable({ schemaVersion: DOMAIN_VERSION, experimentId: result.experimentId, experimentVersion: result.experimentVersion,
       attemptId: result.attemptId, status: result.wire.status, sourceRevision: result.wire.sourceRevision, manifestId: result.manifestId,
       parentAttemptId: result.parentAttemptId, environmentDigest: result.environmentDigest, dataVersions: result.dataVersions,
-      configurationDigest: result.configurationDigest, criteria: this.plans.get(result.experimentId + "/" + result.experimentVersion)!.criteria,
+      configurationDigest: result.configurationDigest, criteria: this.plans.get(tenantKey(result.scope.tenantId, result.experimentId, result.experimentVersion))!.criteria,
       metrics: result.metrics, states: result.states, limitations: result.limitations, artifacts: result.artifacts.map((a) => ({ role: a.role, sha256: this.runs.receipt(context, a.receiptId).artifact.sha256 })) });
   }
 }

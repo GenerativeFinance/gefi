@@ -60,6 +60,9 @@ try {
       "9007199254740993",
     );
     assert.equal(await rows.last().getByText("2029-01-01").count(), 1);
+    const display = area.getByLabel("Amount display");
+    await display.selectOption("currency");
+    assert.equal(await rows.first().locator("td").nth(1).textContent(), "90,071,992,547,409.93 USD");
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -85,6 +88,8 @@ try {
       baseline.runId + "-cash-artifact.json",
     );
     assert.deepEqual(readFileSync(await file.path()), baselineBytes);
+    await display.selectOption("minor");
+    assert.equal(await rows.first().locator("td").nth(1).textContent(), "9007199254740993");
     await record.setInputFiles(fixture("alternate-run"));
     assert.equal(await exportButton.count(), 0);
     assert.equal(await rows.count(), 0);
@@ -153,6 +158,7 @@ try {
       checked: [
         "24 exact periods",
         "unsafe-integer precision preserved",
+      "recorded currency display switch",
         "missing output",
         "context replacement",
         "cross-project mismatch",

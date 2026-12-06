@@ -1,0 +1,62 @@
+{
+  "modelId": "e4110000-0000-4000-8000-000000000004",
+  "modelVersion": 1,
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-01-01",
+    "distributionDate": "2026-06-30",
+    "openingCashMinor": "50000",
+    "estateCostsMinor": "15000",
+    "priorityPolicy": "supplied_rank_contested_reserved_at_rank",
+    "assets": [
+      {
+        "id": "inventory",
+        "bookMinor": "100000",
+        "recoveryPpm": 600000,
+        "saleCostsMinor": "5000",
+        "realisationDate": "2026-03-31"
+      },
+      {
+        "id": "receivables",
+        "bookMinor": "40000",
+        "recoveryPpm": 750000,
+        "saleCostsMinor": "0",
+        "realisationDate": "2026-02-15"
+      }
+    ],
+    "claims": [
+      {
+        "id": "secured-lender",
+        "priority": 0,
+        "allowedClaimMinor": "30000",
+        "contested": false
+      },
+      {
+        "id": "employee-wages",
+        "priority": 1,
+        "allowedClaimMinor": "12000",
+        "contested": false
+      },
+      {
+        "id": "tax-authority",
+        "priority": 1,
+        "allowedClaimMinor": "8000",
+        "contested": true
+      },
+      {
+        "id": "trade-creditors",
+        "priority": 2,
+        "allowedClaimMinor": "90000",
+        "contested": false
+      },
+      {
+        "id": "landlord",
+        "priority": 2,
+        "allowedClaimMinor": "45000",
+        "contested": false
+      }
+    ]
+  },
+  "proofRequired": false
+}

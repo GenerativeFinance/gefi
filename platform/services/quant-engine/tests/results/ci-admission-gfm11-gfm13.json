@@ -1,0 +1,70 @@
+{
+ "manifest": "gfm11-gfm13-ci-admission-v1",
+ "for": "Session 02 (shared CI and experiment admission)",
+ "status": "GF-M11 and GF-M13 experiments remain not_run; these are PR-tier invariant suites and frozen synthetic evaluations, not experiment results",
+ "currentGap": "platform/ci/run.py python_tests() discovers only test_m6[1-8]_*.py and test_m4[2-5]_*.py under services/quant-engine/tests, so no GF-M11 or GF-M13 test is collected in CI today",
+ "proposedPythonGroups": [
+  {
+   "name": "python-gfm11-tm-explainer-tests",
+   "folder": "services/quant-engine/tests",
+   "pattern": "test_tm_*.py",
+   "importPaths": [
+    "services/quant-engine"
+   ],
+   "expectedCollected": 39,
+   "modules": {
+    "test_tm_explainer": "checker invariants",
+    "test_tm_review_metrics": "review/typology/robustness metrics",
+    "test_tm_checker_revision": "regression set (independent probes)",
+    "test_tm_grounding_eval": "blinded held-out set, 1.1.0 vs 1.2.0"
+   }
+  },
+  {
+   "name": "python-gfm13-trade-doc-tests",
+   "folder": "services/quant-engine/tests",
+   "pattern": "test_trade_doc_*.py",
+   "importPaths": [
+    "services/quant-engine"
+   ],
+   "expectedCollected": 42,
+   "modules": {
+    "test_trade_doc_recon": "slice 1",
+    "test_trade_doc_presentation": "slice 2",
+    "test_trade_doc_bundle": "slice 3",
+    "test_trade_doc_corpus_eval": "annotated bundles by document type"
+   }
+  }
+ ],
+ "modelVersions": {
+  "tm-explainer": "1.2.0",
+  "tm-grounding-eval": "1.0.0",
+  "trade-doc-recon": "1.0.0",
+  "trade-doc-bundle": "1.0.0",
+  "trade-doc-corpus": "1.0.0",
+  "trade-doc-corpus-eval": "1.0.0"
+ },
+ "frozenInputs": {
+  "tests/tm-checker-independent-probes.json": "8feb0b56dfc4da20bf80b7b93151e83f5ecfcd6dfd68f059c26aef520ed3a8a1",
+  "tests/tm-grounding-blinded-cases.json": "f3d0562c641bd63eab5a277179a8117e42ce298cb00237b57ef4935812bd8a5f",
+  "tests/tm-grounding-dev-cases.json": "cf87685d30ea58b01373ac147c85983cee4e86f7306c1bfd383af9b05c7b81dd",
+  "tests/tm-grounding-eval-protocol.json": "66fe1d0fab1b0fcdcd5296839001fb30476bb652e951ca212085fa7e772d16a5",
+  "tests/trade-doc-annotated-bundles-v1.json": "ac01ba9c44eed792d9bf0945f4672e316c1220136670fef2ac7d63c738b079db"
+ },
+ "results": {
+  "tests/results/tm-grounding-blinded-1.1.0.json": "4cbce56268fc2be3a3901522656167bda33906efcaecb426ec49b5d2db6ae1a0",
+  "tests/results/tm-grounding-blinded-1.2.0.json": "12e3bf816bd8f93fd53cda61603d72635df307955a0a5c0b51daa6787d1ea2eb",
+  "tests/results/tm-grounding-blinded-diagnostic-1.1.0.json": "5c5ae1d1eaeae33b75ffae012197f105b8a090731aa2ff94635509542557c389",
+  "tests/results/tm-grounding-blinded-diagnostic-1.2.0.json": "f3ff56e97a7c59093b33bc708f542289b42246438f7be217ba12e04262364c49",
+  "tests/results/trade-doc-annotated-bundles-v1-eval.json": "6a144855c0bb307de29ba3e085f3ba61d2c0846c4f20f5778cfe2dd71825b639"
+ },
+ "reproduce": [
+  "cd platform/services/quant-engine",
+  "python -m gefi_quant.tm_grounding_eval tests/tm-grounding-blinded-cases.json | sha256sum   # = results/tm-grounding-blinded-1.2.0.json",
+  "python -m gefi_quant.trade_doc_corpus_eval tests/trade-doc-annotated-bundles-v1.json | sha256sum   # = results/trade-doc-annotated-bundles-v1-eval.json",
+  "python -m unittest discover -s tests -t tests -p \"test_tm_*.py\"; python -m unittest discover -s tests -t tests -p \"test_trade_doc_*.py\""
+ ],
+ "handoffs": [
+  "TM-GROUNDING-EVAL-HANDOFF.md",
+  "TRADE-DOC-CORPUS-EVAL-HANDOFF.md"
+ ]
+}

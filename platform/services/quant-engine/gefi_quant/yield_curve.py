@@ -17,6 +17,7 @@ from .reference_common import fields, identity, metadata, blocked, integer
 from .forecast_common import number, rows, choice, text, sqrt_text, mean, ols, registration, evaluation_meta, utc
 
 VERSION = 'yield-curve-1.0.0'
+EVALUATION_VERSION = 'yield-curve-evaluation-1.1.0'
 COMPOUNDING = ('annual', 'semiannual', 'continuous', 'simple')
 PREC = 40
 
@@ -62,7 +63,7 @@ def parse_curve(c, field='curve'):
     fields(c, 'curveId geography asOf period constructionVersion compounding unit regime points', field)
     for k in ('curveId', 'geography', 'constructionVersion'):
         identity(c[k], f'{field}.{k}')
-    utc(c['asOf'], f'{field}.asOf')
+    as_of = utc(c['asOf'], f'{field}.asOf')
     if not isinstance(c['period'], str) or not re.fullmatch(r'[0-9]{4}-(0[1-9]|1[0-2])', c['period']):
         raise NumericalError('INVALID_PERIOD', f'{field}.period')
     choice(c['compounding'], COMPOUNDING, f'{field}.compounding')
@@ -85,7 +86,7 @@ def parse_curve(c, field='curve'):
         if abs(back - r) > F(1, 10 ** 25):
             raise NumericalError('ROUND_TRIP', f'{field}.points')
         dfs.append(df)
-    return {'compounding': c['compounding'], 'points': points, 'dfs': dfs, 'period': c['period'], 'regime': c['regime'],
+    return {'compounding': c['compounding'], 'points': points, 'dfs': dfs, 'period': c['period'], 'asOf': as_of, 'regime': c['regime'],
             'curveId': c['curveId'], 'geography': c['geography'], 'constructionVersion': c['constructionVersion']}
 
 
@@ -194,20 +195,31 @@ def rolling_forecast(c):
     first = curves[0]
     tenors = [m for m, _ in first['points']]
     for i, cur in enumerate(curves):
-        if [m for m, _ in cur['points']] != tenors or cur['compounding'] != first['compounding'] or cur['constructionVersion'] != first['constructionVersion']:
+        if ([m for m, _ in cur['points']] != tenors or cur['compounding'] != first['compounding']
+                or cur['constructionVersion'] != first['constructionVersion'] or cur['geography'] != first['geography']):
             raise NumericalError('CURVE_CONVENTION_CHANGE', f'curves.{i}')
         y, mo = int(cur['period'][:4]), int(cur['period'][5:])
         y0, m0 = int(first['period'][:4]), int(first['period'][5:])
         if (y - y0) * 12 + mo - m0 != i:
             raise NumericalError('NON_CONSECUTIVE_PERIODS', f'curves.{i}.period')
-    registration(c['registration'], [utc(c['curves'][i]['asOf'], f'curves.{i}.asOf') for i in range(minimum + h - 1, len(curves))])
+        published = cur['asOf']
+        if (published.year, published.month) < (y, mo) or (i and published <= curves[i - 1]['asOf']):
+            raise NumericalError('CURVE_AVAILABILITY_ORDER', f'curves.{i}.asOf')
+    registration(c['registration'], [cur['asOf'] for cur in curves[minimum + h - 1:]])
     betas = [ns_fit(cur, lam) for cur in curves]
     records, past_errors = [], {m: [] for m in tenors}
     for t in range(minimum - 1, len(curves) - h):
         origin, actual = curves[t], curves[t + h]
+        # An earlier forecast error is admissible when its target curve has been published.
+        if len(records) >= h:
+            matured = records[-h]['tenors']
+            for m in tenors:
+                previous = matured[m]
+                past_errors[m].append(abs(previous['model'] - previous['actual']))
         factors, methods = _ar_forecast(betas[:t + 1], h)
         fwd = forward_implied(origin, h, tenors)
         row = {'originPeriod': origin['period'], 'targetPeriod': actual['period'], 'regime': actual['regime'], 'factorMethods': methods,
+               'maturedIntervalErrors': len(past_errors[tenors[0]]),
                'factorErrors': [f - b for f, b in zip(factors, betas[t + h])], 'tenors': {}}
         for (m, now), (_, truth) in zip(origin['points'], actual['points']):
             model = ns_rate(factors, m, lam)
@@ -216,7 +228,6 @@ def rolling_forecast(c):
             width = q[rank - 1] if q and rank <= len(q) else None
             row['tenors'][m] = {'model': model, 'unchanged': now, 'forward': fwd[m], 'actual': truth,
                                 'covered': None if width is None else abs(model - truth) <= width}
-            past_errors[m].append(abs(model - truth))
         records.append(row)
     if not records:
         raise NumericalError('NO_EVALUATION_ORIGINS', 'curves')
@@ -236,8 +247,9 @@ def rolling_forecast(c):
         return out
 
     regimes = sorted({r['regime'] for r in records})
-    return {**evaluation_meta('GF-M04', 'yield-curve-evaluation-1.0.0'), 'registrationId': c['registration']['id'],
+    return {**evaluation_meta('GF-M04', EVALUATION_VERSION), 'registrationId': c['registration']['id'],
             'origins': len(records), 'horizonMonths': h, 'units': 'basis_points',
             'byTenor': summarise(records), 'byRegime': {g: summarise([r for r in records if r['regime'] == g]) for g in regimes},
             'factorRmseBp': {name: sqrt_text(mean(_bp(r['factorErrors'][k]) ** 2 for r in records)) for k, name in enumerate(('level', 'slope', 'curvature'))},
-            'factorMethods': [r['factorMethods'] for r in records]}
+            'factorMethods': [r['factorMethods'] for r in records],
+            'maturedIntervalErrorsByOrigin': [r['maturedIntervalErrors'] for r in records]}
