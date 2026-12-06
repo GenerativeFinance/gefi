@@ -141,6 +141,12 @@ class Pilot(legacy.Pilot):
         return json.loads(self.run_root(str(self.bin/'fzkml-run'), 'accounting-rows',
                                        '--setup', str(self.master), '--ledger', str(self.ledger)))
 
+    def receipt(self):
+        # Export copies are ephemeral operator material, not durable role state.
+        ops = self.operator/'receipt-setup'
+        if ops.exists(): shutil.rmtree(ops)
+        return super().receipt()
+
 
 class LinuxPilot(Pilot):
     """Same upstream codec with the existing Unix-user/netns isolation."""
@@ -237,10 +243,14 @@ def exercise(pilot, name):
         return record
     before_recovery = pilot.accounting()
     if name == 'coordinator-restart':
+        record['admissionsBeforeRestart'] = pilot.submissions()
         pilot.kill_role('coordinator', 'coordinator'); pilot.start_coordinator(name='coordinator-restarted')
+        record['admissionsAfterRestart'] = pilot.submissions()
         record['retry'] = {str(i): pilot.run_client(i, name=f'client-{i}-retry') for i in (1, 2)}
         record['cacheUnchanged'] = all(pilot.cache(i) == caches[str(i)] for i in (1, 2))
         record['clients']['3'] = pilot.run_client(3)
+        record['admissionsRetained'] = (record['admissionsBeforeRestart']['submissions']
+                                        == record['admissionsAfterRestart']['submissions'])
     if name == 'duplicate-delivery':
         record['retry'] = {'1': pilot.run_client(1, name='client-1-retry')}
         record['cacheUnchanged'] = pilot.cache(1) == caches['1']
@@ -274,15 +284,25 @@ def exercise(pilot, name):
         record['receipt'] = pilot.receipt()
         record['passed'] = (record['matchesReference'] and record['receipt']['verifierExit'] == 0
                             and record.get('cacheUnchanged', True)
+                            and record.get('admissionsRetained', True)
                             and all(x['exit'] == 0 for x in record.get('retry', {}).values()))
     record['accountingBeforeRecovery'] = before_recovery
     record['accountingAfter'] = pilot.accounting()
+    if name == 'postrelease-restart':
+        previous_rows = record['accountingAfter']
+        previous_receipt = record['receipt']['receiptSha256']
+        pilot.kill_role('authority', 'authority'); pilot.start_authority(name='authority-released-restart')
+        record['accountingAfterReleasedRestart'] = pilot.accounting()
+        record['receiptAfterReleasedRestart'] = pilot.receipt()
+        record['passed'] = (record['passed'] and record['accountingAfterReleasedRestart'] == previous_rows
+                            and record['receiptAfterReleasedRestart']['receiptSha256'] == previous_receipt
+                            and record['receiptAfterReleasedRestart']['verifierExit'] == 0)
     return record
 
 
 CASES = ('release', 'recipient-dropout', 'insufficient-recipients', 'participant-dropout',
          'threshold-failure', 'duplicate-delivery', 'recipient-restart', 'authority-restart', 'coordinator-restart',
-         'changed-context', 'changed-roster', 'wrong-recipient-key', 'transport-identity')
+         'changed-context', 'changed-roster', 'wrong-recipient-key', 'transport-identity', 'postrelease-restart')
 
 
 def main():
@@ -296,6 +316,11 @@ def main():
     if not args.allow_unreviewed_upstream: parser.error('explicit candidate opt-in required')
     if args.topology == 'linux-users-netns' and (sys.platform != 'linux' or os.geteuid() != 0):
         parser.error('required Linux/root isolation unavailable; no topology fallback')
+    source_revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+    sources = [legacy.HERE/n for n in ('pilot_v2.py', 'pilot.py', 'bridge.py', 'build_v2.py')]
+    if subprocess.check_output(['git', 'status', '--porcelain', '--', *map(str, sources)], text=True).strip():
+        parser.error('commit integration source before retaining candidate evidence')
+    source_hashes = {p.name: sha(p) for p in sources}
     try:
         bins = args.bin.resolve(strict=True)
         provenance = json.loads((bins/'provenance.json').read_text())
@@ -342,9 +367,10 @@ def main():
             result['case'] = name; results.append(result)
             (args.out/'progress.json').write_text(json.dumps(results, indent=2)+'\n')
     passed = all(r['passed'] for r in results)
+    if any(sha(p) != source_hashes[p.name] for p in sources): passed = False
     if args.topology == 'linux-users-netns': legacy.topology_down()
     report = {'profile': PROFILE, 'upstreamRevision': REVISION,
-              'sourceRevision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'sourceRevision': source_revision, 'sourceSha256': source_hashes,
               'status': 'passed' if passed else 'failed', 'cases': results, 'skipped': 0,
               'runtime': {'python': platform.python_version(), 'platform': platform.platform()},
               'topology': {'profile': args.topology, 'separateRoleProcesses': True, 'oneTrustedHost': True,

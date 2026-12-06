@@ -37,6 +37,9 @@ def main():
     for name in ('fzkml-run', 'fzkml-verify'):
         shutil.copy2(target/'release'/name, args.out/name)
         binaries[name] = sha(args.out/name)
+    notices = args.out/'notices'; notices.mkdir()
+    shutil.copy2(source/'LICENSE', notices/'FZKML-LICENSE')
+    shutil.copytree(source/'bindings/python/fzkml_native/licenses/rust', notices/'rust')
     paths = ['Cargo.lock', 'rust-toolchain.toml', 'specs/aggregation-v2.json',
              'specs/packet-encoding-v1.json', 'crates/fzkml-core/src/aggregation/wire.rs',
              'crates/fzkml-run/src/roles.rs', 'crates/fzkml-run/src/keys.rs']
@@ -45,7 +48,9 @@ def main():
               'productionRelease': 'unavailable', 'binarySha256': binaries,
               'sourceSha256': {p: sha(source/p) for p in paths},
               'rustc': subprocess.check_output(['rustc', '+1.85.1', '--version'], text=True).strip(),
-              'softwareNotices': 'upstream Apache-2.0 and its locked dependency notices; no data/model permissions inferred'}
+              'noticeSha256': {str(p.relative_to(args.out)): sha(p) for p in notices.rglob('*') if p.is_file()},
+              'softwareNotices': 'upstream Apache-2.0 and locked dependency notices copied; no data/model permissions inferred',
+              'trust': 'operator-controlled local build provenance, not remote attestation'}
     (args.out/'provenance.json').write_text(json.dumps(report, indent=2)+'\n')
     print(json.dumps(report))
 
