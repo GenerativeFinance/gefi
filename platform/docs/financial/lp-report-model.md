@@ -29,8 +29,8 @@ cash realised; net100/110 displays0.909091 at six decimal places.
 
 The original registered baseline also has net residual80. The worked correction
 uses its explicit superseded85 term; it does not claim the original GF-M78
-baseline was85 or invent a prior experiment run. Regeneration produces mark-v2
-fact identities; old mark-v1 citations cannot resolve against that new payload.
+baseline was85 or invent a prior experiment run. Regeneration produces marks-v2
+fact identities; old marks-v1 citations cannot resolve against that new payload.
 Historical report attribution and current-recipient authorization remain service
 responsibilities, exercised separately in #573/#580.
 

@@ -141,6 +141,23 @@ class LpReportDeclaration(unittest.TestCase):
             lp_report_facts(data)
         self.assertEqual(error.exception.code, "STALE_MARK")
 
+    def test_display_rounding_is_half_even_and_keeps_exact_money(self):
+        for distributed, expected in [(25,"0.12"),(27,"0.14")]:
+            data = deepcopy(EXAMPLE["input"])
+            data["ratioPlaces"] = 2
+            data["markSnapshot"] = {"id":"rounding-v1","supersededId":None,"supersededNetResidualValueMinor":None}
+            data["investors"] = [{"id":"lp-a","paidInMinor":"200","distributedMinor":str(distributed),"residualValueMinor":"0"}]
+            for basis in ("gross","net"):
+                series = data["performance"][basis]
+                series["residualValueMinor"] = "0"
+                series["flows"][0].update(contributionMinor="200",distributionMinor="0")
+                series["flows"][1].update(contributionMinor="0",distributionMinor=str(distributed))
+            self.inputs.validate(data);output=lp_report_facts(data);self.outputs.validate(output)
+            selected=facts(output)
+            self.assertEqual(selected["dpi-fund-net-rounding-v1"]["value"],expected)
+            self.assertEqual(Fraction(selected["distributed-fund-net-rounding-v1"]["value"]),Fraction(distributed,100))
+            self.assertIn("rounded_half_even_2dp",selected["dpi-fund-net-rounding-v1"]["qualifiers"])
+
     def test_projection_schema_rejects_lost_units_missing_reasons_and_unsupported_assurance(self):
         original = lp_report_facts(EXAMPLE["input"])
         for mutation in (
