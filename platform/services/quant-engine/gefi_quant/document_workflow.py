@@ -18,7 +18,7 @@ import sys
 from .grounding import canonical, fact, money_text, payload
 from .lp_report_facts import lp_report_facts
 from .disclosure_facts import disclosure_facts
-from .credit_memo_facts import credit_memo_facts
+from .credit_memo_thresholds import credit_memo_thresholds
 from .scenario_comparison import scenario_comparison
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -132,7 +132,7 @@ def memos():
     obsolete.update(id="prior-period-financials", period={"start": "2025-01-01", "end": "2025-12-31"})
     obsolete["lines"][0]["amountMinor"] = "999999999"
     data["documents"].append(obsolete)
-    result = credit_memo_facts(data)
+    result = credit_memo_thresholds(data)
     assert result["covenants"][0]["status"] == "breached"
     assert result["documents"][1]["status"] == "excluded_period_mismatch"
     period = data["reportingPeriod"]
@@ -140,14 +140,15 @@ def memos():
     template = payload(period, [], [{"id": "credit-template", "text":
         "Review financial figures, valuation, covenants, risks, assumptions and unresolved diligence."}], limitation)
     deal = payload(period, [], [{"id": "deal-file", "text": "Public synthetic issuer; investment decision not performed."}], limitation)
-    risk = payload(period, [f for f in result["groundingPayload"]["facts"] if "covenant_breached" in f["qualifiers"]], [], limitation)
+    risk = payload(period, [f for f in result["groundingPayload"]["facts"] if "covenant_breached" in f["qualifiers"] or "supplied_covenant_threshold" in f["qualifiers"]], [], limitation)
     valuation = payload(period, [fact("valuation-pending", "valuation", None, "currency_amount", "USD", "historical",
                                     severity="critical", missing="valuation_not_supplied", qualifiers=["missing_information"])], [], limitation)
     return {"issue": 189, "originalExperiment": {"id": "GF-M77", "study": study.name,
               "inputsSha256": sha256(study.read_bytes()).hexdigest(), "modified": False},
             "cases": [{"id": "mixed-period-adverse-covenant", "input": data, "result": result,
                        "inputSha256": sha256(json_bytes(data)).hexdigest(), "resultSha256": sha256(json_bytes(result)).hexdigest(),
-                       "sources": [source("financials", result["groundingPayload"], reviewed=True, documentVersions=result["documents"]),
+                       "sources": [source("financials", result["groundingPayload"], reviewed=True, documentVersions=result["documents"],
+                                          suppliedCovenantDefinitions=result["suppliedCovenantDefinitions"]),
                                    source("template", template, reviewed=True, templateId="credit-review", templateVersion="public-v1"),
                                    source("deal_file", deal, reviewed=True), source("risk", risk, reviewed=True),
                                    source("valuation", valuation, reviewed=False)]}]}
