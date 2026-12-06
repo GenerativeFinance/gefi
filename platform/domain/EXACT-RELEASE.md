@@ -56,8 +56,9 @@ Local validation is policy/control-flow testing, including malformed candidate
 bindings, stale branch/artifact/config reports, missing notices/rights, zero/skipped
 tests, stub/dependency-only native reports, memory smoke, fixture-only restore and
 failed-rollout recovery. It is **not** an actual Postgres restore, rollback, deployment
-or production readiness claim. Session 01's intended recovery/broker integration
-is not available on current main. The merged #212 dependency and #214 runtime workflows provide independent build and outage evidence for their actual runs. The workflow's release readiness remains closed until
+or production readiness claim. The disposable PostgreSQL drill above is available;
+the approved broker must still bind its evidence to an actual deployable build and
+configuration. The merged #212 dependency and #214 runtime workflows provide independent build and outage evidence for their actual runs. The workflow's release readiness remains closed until
 accepted prerequisites and actual owner integrations are available.
 
 The CLI's output always keeps publication, deployment and financial-use approval
