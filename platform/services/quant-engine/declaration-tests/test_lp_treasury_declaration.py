@@ -15,6 +15,11 @@ DECLARATION = json.loads((ENGINE / "declarations/lp-treasury-1.0.0.json").read_t
 STUDY = ENGINE / "tests/reference_studies" / DECLARATION["evidence"]["referenceStudy"]
 
 
+def worked_result(case_id):
+    cases = json.loads(STUDY.with_name(STUDY.name + "-inputs.json").read_text())["cases"]
+    return lp_treasury(next(row["input"] for row in cases if row["id"] == case_id))
+
+
 class TreasuryDeclarationTests(unittest.TestCase):
     def test_binds_source_protocol_and_retained_study(self):
         engine = DECLARATION["producer"]
@@ -43,3 +48,50 @@ class TreasuryDeclarationTests(unittest.TestCase):
                 actual = lp_treasury(case["input"])
                 outputs.validate(actual)
                 self.assertEqual(actual, case["observed"])
+
+    def test_account_reservation_restriction_and_policy_reserve_are_distinct(self):
+        reserved = worked_result("reserved-before-settlement")["scenarios"][0]["periods"][0]
+        self.assertEqual(reserved["accounts"]["cash"], {
+            "freeMinor": "80", "restrictedMinor": "0", "reservedMinor": "20",
+        })
+        self.assertEqual(reserved["availableFreeMinor"], "80")
+        self.assertEqual(reserved["closingAssetsMinor"], "100")
+        restricted = worked_result("restricted-is-not-cash")["scenarios"][0]["periods"][0]
+        self.assertEqual(restricted["accounts"]["cash"], {
+            "freeMinor": "0", "restrictedMinor": "100", "reservedMinor": "0",
+        })
+        self.assertEqual(restricted["availableFreeMinor"], "0")
+        self.assertEqual(restricted["closingAssetsMinor"], "100")
+        policy = worked_result("reserve-unscheduled-commitment")["scenarios"][0]["periods"][0]
+        self.assertEqual(policy["accounts"]["cash"]["reservedMinor"], "0")
+        self.assertEqual(
+            (policy["availableFreeMinor"], policy["commitmentReserveMinor"], policy["availableAfterReservesMinor"]),
+            ("80", "60", "20"),
+        )
+
+    def test_paid_late_preserves_the_missed_deadline_and_funding_gap(self):
+        result = worked_result("delayed-distribution")
+        scenario = result["scenarios"][0]
+        self.assertEqual(result["computationStatus"], "infeasible_scenario_constraints")
+        self.assertEqual(scenario["firstUnmetObligation"], {
+            "id": "call-a", "date": "2028-02-29", "accountId": "cash",
+            "requiredMinor": "60", "availableMinor": "20", "gapMinor": "40",
+        })
+        paid_day = next(p for p in scenario["periods"] if p["date"] == "2028-03-01")
+        self.assertIn({"kind": "call_paid", "id": "call-a", "amountMinor": "60", "late": True},
+                      paid_day["events"])
+        self.assertEqual(scenario["unpaidCalls"], [])
+
+    def test_feasible_and_rejected_sweeps_stay_proposals(self):
+        accepted = worked_result("feasible-leap-sweep")
+        self.assertEqual(accepted["acceptedProposalIds"], ["sweep-20"])
+        self.assertEqual(accepted["scenarios"][0]["closingAssetsMinor"], "42")
+        declined = worked_result("floor-rejects-sweep")
+        self.assertEqual(declined["acceptedProposalIds"], [])
+        self.assertFalse(declined["proposalDecisions"][0]["accepted"])
+        self.assertEqual(declined["scenarios"], declined["baseline"])
+        for result in (accepted, declined):
+            self.assertEqual(result["transferExecution"], "not_executed_proposals_only")
+            self.assertEqual(result["probabilityStatus"], "supplied_scenario_weights_not_calibrated")
+            self.assertIsNone(result["opportunityCostMinor"])
+            self.assertIsNone(result["callCorrelationSensitivity"])

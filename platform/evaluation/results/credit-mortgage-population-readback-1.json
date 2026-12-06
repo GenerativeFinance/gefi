@@ -1,0 +1,210 @@
+{
+  "id": "credit-mortgage-population-readback-1",
+  "modelExecution": "not_run",
+  "scope": "historical_synthetic_membership_and_observed_labels",
+  "studies": [
+    {
+      "archivedScoresSha256": "c8f1853f6b90c04682ed008fe902502bea1bb33b4e96cfc20e0f8e17edfdc95a",
+      "attempt": 1,
+      "dataset": {
+        "generator": "synthetic-loan-dgp-1.0.0",
+        "loans": 29400,
+        "seed": 119,
+        "sha256": "8d919090d0b65414e843a09ddb6eb1d38ba3ff987d1eb7cb2ecf009af6dfa3a4"
+      },
+      "evidenceContractSha256": "ddb3346397d835e1cd2eec46f193788b27345f5254926abdb70ed2f58c7c559e",
+      "experimentId": "GF-M06",
+      "populations": {
+        "heldOutLenders": {
+          "denominators": {
+            "censored": 110,
+            "defaults": 605,
+            "evaluated": 4843,
+            "immature": 0,
+            "immatureDefaultedByAsOf": 0,
+            "immatureRepaidByAsOf": 0,
+            "ineligible": {
+              "missing_required_feature": 62,
+              "term_shorter_than_horizon": 205
+            },
+            "originated": 5220
+          },
+          "memberCount": 4843,
+          "membersSha256": "3fd1c5aaefece16b356c5f80ce06e62444a2cd421310a0c167274437a1331ed2",
+          "partition": {
+            "lenders": "heldOutLenders",
+            "originated": [
+              "2027-01-01",
+              "2029-12-31"
+            ]
+          },
+          "role": "holdout"
+        },
+        "heldOutLendersLater": {
+          "denominators": {
+            "censored": 60,
+            "defaults": 354,
+            "evaluated": 2428,
+            "immature": 0,
+            "immatureDefaultedByAsOf": 0,
+            "immatureRepaidByAsOf": 0,
+            "ineligible": {
+              "missing_required_feature": 20,
+              "term_shorter_than_horizon": 102
+            },
+            "originated": 2610
+          },
+          "memberCount": 2428,
+          "membersSha256": "fbb27acd5ddb1a9f666638ad5d9cbbccb700661c15f01d5939da29472aaba373",
+          "partition": {
+            "lenders": "heldOutLenders",
+            "originated": [
+              "2030-01-01",
+              "2031-06-30"
+            ]
+          },
+          "role": "holdout"
+        },
+        "laterOrigination": {
+          "denominators": {
+            "censored": 145,
+            "defaults": 784,
+            "evaluated": 5760,
+            "immature": 0,
+            "immatureDefaultedByAsOf": 0,
+            "immatureRepaidByAsOf": 0,
+            "ineligible": {
+              "missing_required_feature": 72,
+              "term_shorter_than_horizon": 233
+            },
+            "originated": 6210
+          },
+          "memberCount": 5760,
+          "membersSha256": "889e3774a6c1247a982259f75c75da67055a7bb0a318681d7976fc2f1c00675f",
+          "partition": {
+            "lenders": "trainingLenders",
+            "originated": [
+              "2030-01-01",
+              "2031-06-30"
+            ]
+          },
+          "role": "holdout"
+        },
+        "train (in-sample)": {
+          "denominators": {
+            "censored": 250,
+            "defaults": 1122,
+            "evaluated": 11481,
+            "immature": 0,
+            "immatureDefaultedByAsOf": 0,
+            "immatureRepaidByAsOf": 0,
+            "ineligible": {
+              "missing_required_feature": 148,
+              "term_shorter_than_horizon": 541
+            },
+            "originated": 12420
+          },
+          "memberCount": 11481,
+          "membersSha256": "10dd8fcd9ae551b10cdb9921e241605349ece55bb134dde12a684c2c85538195",
+          "partition": {
+            "lenders": "trainingLenders",
+            "originated": [
+              "2027-01-01",
+              "2029-12-31"
+            ]
+          },
+          "role": "in_sample"
+        }
+      },
+      "protocolSha256": "a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e",
+      "registeredStatus": "inconclusive",
+      "reportSha256": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59"
+    },
+    {
+      "archivedScoresSha256": null,
+      "attempt": 1,
+      "dataset": {
+        "generator": "synthetic-mortgage-dgp-1.0.0",
+        "loanMonths": 401389,
+        "loans": 10800,
+        "seed": 121,
+        "sha256": "6a429ad058b186145ba623947929f98b13dc9633b65ffc13cb5292da904633ff"
+      },
+      "evidenceContractSha256": "89f5d4fc340e8f9ac0a2c310dbfc742fec9db20ed68b735b12ebcaf5b0f60ac0",
+      "experimentId": "GF-M08",
+      "populations": {
+        "futureTime": {
+          "memberCount": 3060,
+          "membersSha256": "a84bba0d493b26715c1a0bbd451a37842b38ace10a8f8618ad99d1da29be34c9",
+          "observed": {
+            "censoredBeforeHorizon": 240,
+            "defaults": 192,
+            "excluded": {
+              "not_observed_current_at_start": 1260
+            },
+            "loans": 3060,
+            "prepays": 644,
+            "survivedHorizon": 1984
+          },
+          "partition": {
+            "observedThrough": "2033-12",
+            "servicers": "trainingServicers",
+            "start": "2030-01",
+            "vintages": [
+              "2027",
+              "2029"
+            ]
+          },
+          "role": "holdout"
+        },
+        "heldOutServicers": {
+          "memberCount": 2160,
+          "membersSha256": "f9b0014f02eb75f70644d1c05d9b31d893aa10e3e8a0f983b8218ec1964c5e9c",
+          "observed": {
+            "censoredBeforeHorizon": 151,
+            "defaults": 141,
+            "excluded": {},
+            "loans": 2160,
+            "prepays": 703,
+            "survivedHorizon": 1165
+          },
+          "partition": {
+            "observedThrough": "2033-12",
+            "servicers": "heldOutServicers",
+            "start": "origination",
+            "vintages": [
+              "2027",
+              "2029"
+            ]
+          },
+          "role": "holdout"
+        },
+        "laterVintages": {
+          "memberCount": 2880,
+          "membersSha256": "ef3688f8423a0a71675dc9ce640e0cebb8ed99ef16a12a7f7fda9eff1be5ade0",
+          "observed": {
+            "censoredBeforeHorizon": 1075,
+            "defaults": 165,
+            "excluded": {},
+            "loans": 2880,
+            "prepays": 587,
+            "survivedHorizon": 1053
+          },
+          "partition": {
+            "observedThrough": "2033-12",
+            "servicers": "trainingServicers",
+            "start": "origination",
+            "vintages": [
+              "2030",
+              "2031"
+            ]
+          },
+          "role": "holdout"
+        }
+      },
+      "protocolSha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+      "registeredStatus": "failed",
+      "reportSha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24"
+    }
+  ]
+}

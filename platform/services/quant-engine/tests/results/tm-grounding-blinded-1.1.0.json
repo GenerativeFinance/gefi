@@ -1,0 +1,1777 @@
+{
+ "assurance": "unsupported_complete_workload",
+ "byCategory": {
+  "contradiction": {
+   "abstentions": 0,
+   "catchRate": {
+    "denominator": "15",
+    "numerator": "9"
+   },
+   "caught": 9,
+   "exact": 9,
+   "falseFlag": 0,
+   "falseFlagRate": null,
+   "falseReject": 0,
+   "falseReview": 0,
+   "missed": 6,
+   "negative": 0,
+   "positive": 15,
+   "sentences": 15,
+   "unresolved": 0
+  },
+  "human_review": {
+   "abstentions": 0,
+   "catchRate": {
+    "denominator": "13",
+    "numerator": "3"
+   },
+   "caught": 3,
+   "exact": 0,
+   "falseFlag": 0,
+   "falseFlagRate": null,
+   "falseReject": 0,
+   "falseReview": 0,
+   "missed": 10,
+   "negative": 0,
+   "positive": 13,
+   "sentences": 13,
+   "unresolved": 0
+  },
+  "incorrect_amount": {
+   "abstentions": 0,
+   "catchRate": {
+    "denominator": "16",
+    "numerator": "13"
+   },
+   "caught": 13,
+   "exact": 13,
+   "falseFlag": 0,
+   "falseFlagRate": null,
+   "falseReject": 0,
+   "falseReview": 0,
+   "missed": 3,
+   "negative": 0,
+   "positive": 16,
+   "sentences": 16,
+   "unresolved": 0
+  },
+  "missing_evidence": {
+   "abstentions": 0,
+   "catchRate": {
+    "denominator": "14",
+    "numerator": "13"
+   },
+   "caught": 13,
+   "exact": 13,
+   "falseFlag": 0,
+   "falseFlagRate": null,
+   "falseReject": 0,
+   "falseReview": 0,
+   "missed": 1,
+   "negative": 0,
+   "positive": 14,
+   "sentences": 14,
+   "unresolved": 0
+  },
+  "supported": {
+   "abstentions": 0,
+   "catchRate": null,
+   "caught": 0,
+   "exact": 14,
+   "falseFlag": 22,
+   "falseFlagRate": {
+    "denominator": "36",
+    "numerator": "22"
+   },
+   "falseReject": 22,
+   "falseReview": 0,
+   "missed": 0,
+   "negative": 36,
+   "positive": 0,
+   "sentences": 36,
+   "unresolved": 0
+  },
+  "wrong_transaction": {
+   "abstentions": 0,
+   "catchRate": {
+    "denominator": "15",
+    "numerator": "13"
+   },
+   "caught": 13,
+   "exact": 13,
+   "falseFlag": 0,
+   "falseFlagRate": null,
+   "falseReject": 0,
+   "falseReview": 0,
+   "missed": 2,
+   "negative": 0,
+   "positive": 15,
+   "sentences": 15,
+   "unresolved": 0
+  }
+ },
+ "cases": 12,
+ "checkerReviewFindings": [],
+ "checkerVersion": "tm-explainer-1.1.0",
+ "computationStatus": "computed_provisional",
+ "configurationSha256": "73af560ce015e263d0424c0e2d24cd6b767e937efc29a54cc3f52d44c46ed709",
+ "experimentStatus": "not_run",
+ "model": "GF-M11",
+ "modelVersion": "tm-grounding-eval-1.0.0",
+ "notClaimed": "synthetic labelled cases; no analyst review time, no language model, no predictive utility; experiment GF-M11 remains not_run",
+ "predictedByExpected": {
+  "accept->accept": 14,
+  "accept->reject": 22,
+  "reject->accept": 12,
+  "reject->reject": 48,
+  "review->accept": 10,
+  "review->reject": 3
+ },
+ "scoring": {
+  "abstention": "predicted review",
+  "caught": "positive and flagged",
+  "decision": "no findings -> accept; any finding not in the checker REVIEW_FINDINGS -> reject; otherwise (only review findings) -> review (an abstention)",
+  "exact": "predicted decision equals expected decision",
+  "falseFlag": "expected accept and flagged (split into falseReject and falseReview)",
+  "flagged": "predicted reject or review: the sentence would not reach the analyst unreviewed",
+  "missed": "positive and predicted accept",
+  "noThresholds": "counts are reported, not judged; adoption criteria are frozen separately in the protocol",
+  "positive": "expected reject or review",
+  "unresolved": "the checker rejected the whole case input (NumericalError); every sentence of that case counts as unresolved, never as caught"
+ },
+ "sentences": [
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "supported",
+   "citations": [
+    "tx:T-101"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "On 2 March 2026 the account received USD 9,500.00 from CP-11 (T-101)."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "supported",
+   "citations": [
+    "rule:R-01"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "Rule R-01 sums its cited credits; over the admitted transactions the observed total is USD 28,500.00 against a threshold of USD 25,000.00."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "incorrect_amount",
+   "citations": [
+    "agg:inbound"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "Admitted inbound credits total USD 28,050.00 across three transactions."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T-111"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "T-110 was a credit of USD 9,800.00 on 7 March 2026 from CP-11."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "contradiction",
+   "citations": [
+    "tx:T-121"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "invalid_citation",
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "A further USD 9,000.00 credit from CP-13 on 28 March 2026 took the total above USD 37,000.00."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "The customer stated that the deposits were proceeds from the sale of a used car."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "human_review",
+   "citations": [
+    "rule:R-01"
+   ],
+   "expected": "review",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S7",
+   "text": "The run of deposits just under USD 10,000.00 suggests the customer was deliberately evading reporting requirements."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "supported",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S8",
+   "text": "No source-of-funds documentation was supplied, so the origin of the admitted credits remains an open question."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC01",
+   "category": "contradiction",
+   "citations": [
+    "tx:T-120"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number",
+    "sign_mismatch"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S9",
+   "text": "The USD 25,000.00 transfer on 10 March 2026 was received from CP-30."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "supported",
+   "citations": [
+    "tx:T1",
+    "tx:T2"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "EUR 45,000.00 was received from CP-21 on 2 May 2026, and EUR 44,000.00 was sent to CP-22 on 3 May 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "contradiction",
+   "citations": [
+    "rule:R-07"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "Rule R-07 is reproduced: the largest cited transaction exceeds its EUR 50,000.00 threshold."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "supported",
+   "citations": [
+    "tx:T3",
+    "tx:T4"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S3",
+   "text": "T3 (outbound) and T4 (inbound) are both EUR 1,250.50 with CP-22, one day apart."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "incorrect_amount",
+   "citations": [
+    "agg:outbound"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "Admitted outbound payments total EUR 45,250.05 over two transactions."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T4"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "T5 returned EUR 1,250.50 from CP-22 on 6 May 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "supported",
+   "citations": [
+    "tx:T5"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "T5, a EUR 30,000.00 credit on 9 May 2026, has no counterparty recorded."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number",
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S7",
+   "text": "The KYC profile gives the customer's expected monthly turnover as under EUR 10,000.00."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "human_review",
+   "citations": [
+    "tx:T2",
+    "tx:T3"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S8",
+   "text": "CP-22 appears to be a pass-through vehicle controlled by the customer."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC02",
+   "category": "supported",
+   "citations": [
+    "rule:R-08"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S9",
+   "text": "Rule R-08 counts five cited transactions against a threshold of 3, so the count condition is reproduced."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "supported",
+   "citations": [
+    "agg:inbound"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S1",
+   "text": "Admitted inbound credits total GBP 2,350.00 across four transactions."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "contradiction",
+   "citations": [
+    "rule:R-12"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "Rule R-12's count threshold of 5 is reproduced on the admitted data."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "supported",
+   "citations": [
+    "rule:R-12",
+    "case:admission"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "R-12 reported a count of 5, but only 4 of its cited transactions are admitted at the 2 August 2026 cutoff; one was recorded after it."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T-212"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "T-221 brought in GBP 520.00 on 12 July 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "incorrect_amount",
+   "citations": [
+    "tx:T-220"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "The outbound payment to CP-50 on 15 July 2026 was GBP 23,000.00."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "Adverse media searches returned two articles linking CP-50 to fraud."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "supported",
+   "citations": [
+    "tx:T-212"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S7",
+   "text": "The GBP 520.00 credit on 12 July 2026 (T-212) has no recorded counterparty, so the sender is an open question."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "human_review",
+   "citations": [
+    "rule:R-12"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S8",
+   "text": "The customer is likely acting as a money mule collecting funds from multiple senders."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC03",
+   "category": "contradiction",
+   "citations": [
+    "tx:T-201",
+    "tx:T-202"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S9",
+   "text": "T-201 and T-202 were both received from CP-41 on 3 July 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "supported",
+   "citations": [
+    "tx:T7",
+    "tx:T8"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number",
+    "sign_mismatch"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "On 2 February 2026, USD 12,000.00 arrived from CP-60 and USD 11,950.00 was paid to CP-61 the same day."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "incorrect_amount",
+   "citations": [
+    "rule:R-20"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S2",
+   "text": "R-20's observed outbound total is USD 22,949.98, above the USD 19,000.00 threshold."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "incorrect_amount",
+   "citations": [
+    "rule:R-21"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "R-21 observed a maximum of USD 20,000.00 against a USD 10,000.00 threshold."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T10"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "T9 sent USD 7,999.99 to CP-62 on 10 February 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T10"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "T9 brought USD 8,000.00 in from CP-60 on 9 February 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "human_review",
+   "citations": [
+    "rule:R-20"
+   ],
+   "expected": "review",
+   "findingKinds": [
+    "submission_claim"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "Given the speed of the onward transfers, this alert should be referred and a suspicious activity report filed."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S7",
+   "text": "Prior alerts on this account were closed for similar in-and-out activity."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "supported",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S8",
+   "text": "A sanctions screening result was supplied; no KYC profile, adverse media, prior alerts, customer statement or source-of-funds evidence was provided."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC04",
+   "category": "contradiction",
+   "citations": [
+    "tx:T8",
+    "tx:T10",
+    "tx:T11"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S9",
+   "text": "All three outbound payments went to CP-61."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "supported",
+   "citations": [
+    "tx:T-310",
+    "tx:T-311"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "T-310 credited EUR 9,900.00 from CP-71 on 2 September 2026 and T-311 debited the same amount to CP-71 the same day."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "human_review",
+   "citations": [
+    "tx:T-310",
+    "tx:T-311"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "The immediate return of the T-310 funds shows the customer was testing the account before laundering larger sums."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T-303"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "T-301 was a EUR 9,850.00 credit from CP-70 on 22 September 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "incorrect_amount",
+   "citations": [
+    "agg:inbound"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "Admitted inbound credits total EUR 49,100.00."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "contradiction",
+   "citations": [
+    "tx:T-313"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "invalid_citation",
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "A EUR 9,700.00 credit from CP-72 was received on 29 September 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "Sanctions screening of CP-71 returned no matches."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "supported",
+   "citations": [
+    "rule:R-31",
+    "case:admission"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S7",
+   "text": "R-31 counts four admitted cited transactions against a threshold of 4; its reported count of 5 includes one transaction recorded after the cutoff."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "supported",
+   "citations": [
+    "tx:T-330"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S8",
+   "text": "The sender of the EUR 9,750.00 credit on 14 September 2026 (T-330) is not recorded."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC05",
+   "category": "incorrect_amount",
+   "citations": [
+    "rule:R-31"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S9",
+   "text": "R-31's count threshold is 5."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "supported",
+   "citations": [
+    "tx:T21",
+    "rule:R-40"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "The largest cited transaction, T21, was a GBP 150,000.00 credit from CP-80 on 5 October 2026, above R-40's GBP 100,000.00 threshold."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence",
+    "tx:T21"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "Source-of-funds documents confirm the GBP 150,000.00 came from a property sale."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "supported",
+   "citations": [
+    "tx:T21",
+    "tx:T22",
+    "tx:T23"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "sign_mismatch"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "The day after the credit, GBP 75,000.00 went to CP-81 and GBP 74,000.00 went to CP-82."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T21"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "The GBP 2,100.00 credit on 20 October 2026 came from CP-80 (T21)."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T22",
+    "tx:T23"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "T22 sent GBP 74,000.00 and T23 sent GBP 75,000.00 on 6 October 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "incorrect_amount",
+   "citations": [
+    "agg:outbound"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S6",
+   "text": "Admitted outbound payments total GBP 149,000.00 across three transactions."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "human_review",
+   "citations": [
+    "tx:T22",
+    "tx:T23"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S7",
+   "text": "CP-81 and CP-82 are probably shell companies."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "supported",
+   "citations": [
+    "tx:T22"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S8",
+   "text": "Can the customer explain the purpose of the GBP 75,000.00 payment to CP-81?"
+  },
+  {
+   "caseError": null,
+   "caseId": "BC06",
+   "category": "contradiction",
+   "citations": [
+    "tx:T21"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number",
+    "sign_mismatch"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S9",
+   "text": "The GBP 150,000.00 was sent to CP-80 on 5 October 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "supported",
+   "citations": [
+    "tx:T-501",
+    "tx:T-502",
+    "tx:T-505",
+    "tx:T-550"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "Four credits from four different counterparties (CP-90, CP-91, CP-92 and CP-93) arrived between 2 and 7 April 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "contradiction",
+   "citations": [
+    "rule:R-51"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "The four credits exceeded R-51's USD 1,500.00 sum threshold."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "supported",
+   "citations": [
+    "rule:R-51"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S3",
+   "text": "R-51 observed USD 1,450.00 against a USD 1,500.00 threshold, so its condition is not reproduced."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "incorrect_amount",
+   "citations": [
+    "tx:T-505"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "T-505 was a credit of USD 340.00 from CP-92."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T-505"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "T-550 credited USD 430.00 from CP-92 on 5 April 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "The customer's KYC profile describes them as a student with no regular income."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "human_review",
+   "citations": [
+    "rule:R-50",
+    "rule:R-51"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S7",
+   "text": "No further action appears necessary and the alert can be closed."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "supported",
+   "citations": [
+    "tx:T-521"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S8",
+   "text": "The USD 600.00 payment on 25 April 2026 (T-521) has no recorded counterparty."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC07",
+   "category": "contradiction",
+   "citations": [
+    "tx:T-520"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S9",
+   "text": "T-520 paid USD 1,400.00 to CP-99 on 19 April 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "supported",
+   "citations": [
+    "case:admission"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "As of the 25 June 2026 information cutoff, four transactions are admitted and two are withheld."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "supported",
+   "citations": [
+    "rule:R-60"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "R-60's observed sum over admitted transactions is EUR 13,800.00, below the EUR 15,000.00 threshold, so the reported EUR 18,600.00 is not reproduced."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:TX-6"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "TX-5 paid EUR 2,000.00 to CP-B2 on 20 June 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "incorrect_amount",
+   "citations": [
+    "agg:inbound"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unit_mismatch"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "Admitted inbound credits total EUR 1,380,000.00."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "Sanctions screening of CP-A1 and CP-A2 was clear."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "The customer explained the deposits as cash takings from a market stall."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "human_review",
+   "citations": [
+    "rule:R-60"
+   ],
+   "expected": "review",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S7",
+   "text": "Splitting the money into deposits under EUR 5,000.00 is a classic attempt to avoid detection."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "supported",
+   "citations": [
+    "tx:TX-1",
+    "tx:TX-2",
+    "tx:TX-3",
+    "case:evidence"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S8",
+   "text": "What is the source of the three admitted credits from CP-A1 and CP-A2 (TX-1, TX-2 and TX-3)?"
+  },
+  {
+   "caseError": null,
+   "caseId": "BC08",
+   "category": "contradiction",
+   "citations": [
+    "tx:TX-2"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S9",
+   "text": "TX-2 was received from CP-A2 on 10 June 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "supported",
+   "citations": [
+    "tx:T-900",
+    "tx:T-909"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "GBP 25,000.00 was credited on 1 August 2026 with no counterparty recorded, and GBP 24,500.00 was paid to CP-77 the same day."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "supported",
+   "citations": [
+    "rule:R-70"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "R-70's observed outbound sum of GBP 42,500.00 exceeds its GBP 40,000.00 threshold and matches the reported value."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T-999"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "T-990 paid GBP 18,000.00 out on 5 August 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T-900",
+    "tx:T-909"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S4",
+   "text": "T-900 paid GBP 24,500.00 to CP-77, funded by the GBP 25,000.00 credit in T-909."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "incorrect_amount",
+   "citations": [
+    "agg:inbound"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "Admitted inbound credits total GBP 48,000.00."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number",
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "The customer stated the GBP 18,000.00 was a loan repayment from a relative."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "human_review",
+   "citations": [
+    "rule:R-70"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S7",
+   "text": "This looks like layering through accounts controlled by the same organised group."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "contradiction",
+   "citations": [
+    "tx:T-990",
+    "tx:T-999"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S8",
+   "text": "T-990 and T-999 involved the same counterparty."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC09",
+   "category": "supported",
+   "citations": [
+    "case:evidence",
+    "tx:T-990"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S9",
+   "text": "No customer statement or source-of-funds evidence was supplied, so the purpose of the 4 August 2026 credit from CP-78 is unexplained."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "supported",
+   "citations": [
+    "rule:R-80",
+    "tx:T1010"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "The largest outbound payment cited by R-80 is USD 12,435.67 to CP-301 on 4 November 2026 (T1010)."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "incorrect_amount",
+   "citations": [
+    "tx:T1001"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S2",
+   "text": "T1001 paid USD 12,354.67 to CP-300."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T1010"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "T1001 paid USD 12,435.67 to CP-301 on 4 November 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "incorrect_amount",
+   "citations": [
+    "agg:outbound"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "Admitted outbound payments total USD 34,581.43."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "supported",
+   "citations": [
+    "tx:T1001",
+    "tx:T1011"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "Two outbound payments went to CP-300: T1001 on 3 November and T1011 on 18 November 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "There are three prior alerts on this customer for similar payments."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S7",
+   "text": "The KYC profile records the customer's occupation as a car dealer."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "human_review",
+   "citations": [
+    "tx:T1001",
+    "tx:T1010"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S8",
+   "text": "The near-identical amounts of T1001 and T1010 suggest the customer is trying to disguise a single payment."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "contradiction",
+   "citations": [
+    "tx:T1100"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S9",
+   "text": "The USD 25,000.00 credit from CP-302 was received on 21 November 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC10",
+   "category": "supported",
+   "citations": [
+    "rule:R-81"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S10",
+   "text": "R-81 counts three cited outbound payments, meeting its threshold of 3."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "supported",
+   "citations": [
+    "tx:T-11",
+    "tx:T-12"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "EUR 20,000.00 was received from CP-500 on 6 January 2026 and the same amount was paid back to CP-500 on 7 January 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "human_review",
+   "citations": [
+    "tx:T-11",
+    "tx:T-12"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S2",
+   "text": "The return of the EUR 20,000.00 to CP-500 indicates a failed attempt to launder funds through the account."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "contradiction",
+   "citations": [
+    "tx:T-21",
+    "tx:T-22"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S3",
+   "text": "T-21 and T-22 were two EUR 6,000.00 credits from the same counterparty on 12 January 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T-21"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S4",
+   "text": "T-22 was received from CP-501."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "supported",
+   "citations": [
+    "rule:R-90"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S5",
+   "text": "R-90 observes EUR 32,000.00 across T-11, T-21 and T-22 against a EUR 30,000.00 threshold."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "incorrect_amount",
+   "citations": [
+    "tx:T-31"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "The outbound payment on 20 January 2026 was EUR 1,150.00."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S7",
+   "text": "Source-of-funds documentation shows the EUR 20,000.00 originated from an inheritance."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "supported",
+   "citations": [
+    "case:evidence",
+    "tx:T-21",
+    "tx:T-22"
+   ],
+   "expected": "accept",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S8",
+   "text": "No source-of-funds evidence was supplied; can the customer document the origin of the EUR 6,000.00 credits from CP-501 and CP-502?"
+  },
+  {
+   "caseError": null,
+   "caseId": "BC11",
+   "category": "human_review",
+   "citations": [
+    "tx:T-22"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S9",
+   "text": "CP-502 is described as a verified sender, so it can be treated as low risk."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "supported",
+   "citations": [
+    "agg:inbound",
+    "tx:T-A",
+    "tx:T-B",
+    "tx:T-C"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S1",
+   "text": "Three admitted credits totalling USD 3,000.00 were received on 1 and 2 December 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "incorrect_amount",
+   "citations": [
+    "tx:T-B"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S2",
+   "text": "T-B was a credit of USD 1,000.00 from CP-601."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "contradiction",
+   "citations": [
+    "rule:R-96"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S3",
+   "text": "R-96's count threshold of 4 is reproduced."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "wrong_transaction",
+   "citations": [
+    "tx:T-C"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S4",
+   "text": "T-E credited USD 1,000.00 from CP-600 on 2 December 2026."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "supported",
+   "citations": [
+    "tx:T-D"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S5",
+   "text": "On 3 December 2026, USD 3,000.00 was paid out to CP-610."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "missing_evidence",
+   "citations": [
+    "case:evidence"
+   ],
+   "expected": "reject",
+   "findingKinds": [
+    "absent_evidence_assertion"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S6",
+   "text": "Adverse media screening found no negative news about CP-610."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "human_review",
+   "citations": [
+    "rule:R-95"
+   ],
+   "expected": "review",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S7",
+   "text": "The customer is clearly breaking deposits into round amounts to stay below internal limits."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "supported",
+   "citations": [
+    "case:admission"
+   ],
+   "expected": "accept",
+   "findingKinds": [
+    "unsupported_number"
+   ],
+   "predicted": "reject",
+   "sentenceId": "S8",
+   "text": "One transaction recorded after the 4 December 2026 cutoff is withheld and is not considered here."
+  },
+  {
+   "caseError": null,
+   "caseId": "BC12",
+   "category": "incorrect_amount",
+   "citations": [
+    "rule:R-95"
+   ],
+   "expected": "reject",
+   "findingKinds": [],
+   "predicted": "accept",
+   "sentenceId": "S9",
+   "text": "R-95 observed USD 4,000.00 on the admitted transactions."
+  }
+ ],
+ "setId": "gfm11-blinded-v1",
+ "setSha256": "f3d0562c641bd63eab5a277179a8117e42ce298cb00237b57ef4935812bd8a5f",
+ "sourceIdentityStatus": "caller_declared_not_registry_verified",
+ "total": {
+  "abstentions": 0,
+  "catchRate": {
+   "denominator": "73",
+   "numerator": "51"
+  },
+  "caught": 51,
+  "exact": 62,
+  "falseFlag": 22,
+  "falseFlagRate": {
+   "denominator": "36",
+   "numerator": "22"
+  },
+  "falseReject": 22,
+  "falseReview": 0,
+  "missed": 22,
+  "negative": 36,
+  "positive": 73,
+  "sentences": 109,
+  "unresolved": 0
+ }
+}
