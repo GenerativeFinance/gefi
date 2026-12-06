@@ -19,7 +19,7 @@ from .grounding import canonical, fact, money_text, payload
 from .lp_report_facts import lp_report_facts
 from .disclosure_facts import disclosure_facts
 from .credit_memo_thresholds import credit_memo_thresholds
-from .scenario_comparison import scenario_comparison
+from .scenario_comparison_bound import scenario_comparison_bound
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -158,9 +158,15 @@ def scenarios():
     study = ROOT / "tests/reference_studies/scenario-comparison-2026-12-04-inputs.json"
     frozen = json.loads(study.read_text())
     cases = []
-    for name in ("reference-adverse", "contradictory-attribution"):
-        data = deepcopy(next(c["input"] for c in frozen["cases"] if c["id"] == name))
-        result = scenario_comparison(data)
+    variants = [(name, deepcopy(next(c["input"] for c in frozen["cases"] if c["id"] == name)))
+                for name in ("reference-adverse", "contradictory-attribution")]
+    small = deepcopy(variants[0][1])
+    small["places"] = 0
+    next(r for r in small["baseline"]["results"] if r["metric"] == "net_income")["value"] = "0.125"
+    next(r for r in small["scenario"]["results"] if r["metric"] == "net_income")["value"] = "0.25"
+    variants.append(("positive-baseline-below-display-precision", small))
+    for name, data in variants:
+        result = scenario_comparison_bound(data)
         parameters = {"comparisonId": result["comparisonId"], "comparisonManifestDigest": result["comparisonManifestDigest"],
                       "comparisonManifest": result["comparisonManifest"], "upstreamBaselineRunId": result["baselineRunId"],
                       "upstreamScenarioRunId": result["scenarioRunId"], "runRecordScope": "public_synthetic_input_not_executed_stress_engine"}
@@ -169,7 +175,7 @@ def scenarios():
                       "sources": [source("baseline", result["baselinePayload"], **parameters),
                                   source("scenario", result["scenarioPayload"], **parameters)]})
     incomplete = deepcopy(next(c["input"] for c in frozen["cases"] if c["id"] == "incomplete-run-blocked"))
-    blocked = scenario_comparison(incomplete)
+    blocked = scenario_comparison_bound(incomplete)
     assert blocked["computationStatus"] == "blocked" and blocked["code"] == "INCOMPLETE_RUN"
     return {"issue": 191, "originalExperiment": {"id": "GF-M79", "study": study.name,
               "inputsSha256": sha256(study.read_bytes()).hexdigest(), "modified": False},
@@ -187,7 +193,7 @@ def main():
     if not re.fullmatch("[0-9a-f]{40}", args.source_revision):
         parser.error("--source-revision must be the exact checkout commit")
     producers = {190: (reports, "lp_report_facts"), 192: (disclosures, "disclosure_facts"),
-                 189: (memos, "credit_memo_thresholds"), 191: (scenarios, "scenario_comparison")}
+                 189: (memos, "credit_memo_thresholds"), 191: (scenarios, "scenario_comparison_bound")}
     make, engine_name = producers[args.issue]
     result = make()
     files = sorted((ROOT / "gefi_quant").glob("*.py")) + [ROOT / "requirements.txt"]
