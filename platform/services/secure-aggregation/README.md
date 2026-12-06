@@ -1,5 +1,21 @@
 # Aggregation boundary and research fixture (#78)
 
+## Current profile map
+
+The historical sections below retain their original pins and execution scope.
+The merged [packet transport pilot](packet-transport/README.md) from #505 now
+adds a distinct research profile at upstream `301d56cb`: actual upstream Packet
+frames between isolated Linux roles, with TLS-channel confidentiality. Its
+169-byte `SealedPacket` remains an unencrypted stand-in, not approved private
+packet protection. The numeric verifier stays on `1a8192fb`; the older public
+transport component does not silently adopt this separate pin.
+
+[CURRENT-HANDOFF.md](CURRENT-HANDOFF.md) maps the available profiles, fresh
+bounded checks, earlier Linux evidence and exact remaining #78/#79 criteria.
+Independent hosts are not required by #79, which explicitly permits separate
+processes or environments. Packet/key review, coordinator recovery and actual
+owner application-release/exposure composition remain concrete gaps.
+
 The Rust HTTP boundary no longer computes XOR/hash-shaped aggregation success.
 `POST /v1/secagg/mask` returns HTTP 410, `participant_local_masking_required`,
 without extracting a JSON body or processing raw updates/seeds. Participants

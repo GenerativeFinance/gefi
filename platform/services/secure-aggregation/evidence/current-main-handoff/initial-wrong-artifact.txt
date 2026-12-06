@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-current-queue-20261206/platform/services/secure-aggregation/isolated-transport/pilot.py", line 155, in <module>
+    r=run(args.artifact.read_bytes(),args.out);print(json.dumps({"out":str(args.out),"cases":len(r["cases"]),"private_aggregation":r["private_aggregation"]}))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/pathlib.py", line 1050, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/.local/share/uv/python/cpython-3.11.14-macos-aarch64-none/lib/python3.11/pathlib.py", line 1044, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'platform/services/zk-verifier/evidence/canonical-recovery/public-proof.bin'

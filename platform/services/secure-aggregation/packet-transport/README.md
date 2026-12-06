@@ -1,5 +1,12 @@
 # Private packet transport between isolated roles — #79 (partial)
 
+Current-main handoff: [CURRENT-HANDOFF.md](../CURRENT-HANDOFF.md) distinguishes
+this upstream-frame research profile from the older public-artifact component,
+retains the actual Linux outcomes below, and identifies coordinator recovery,
+packet/key review and owner release/exposure composition as remaining gaps.
+Separate processes/environments satisfy the issue's topology requirement;
+independent hosts are not an additional acceptance prerequisite.
+
 This pilot delivers real upstream FZKML secure-aggregation `Packet`s from each
 participant process to each recipient process. The processes run separately,
 each in its own network namespace and Unix user. Every hop between roles goes
