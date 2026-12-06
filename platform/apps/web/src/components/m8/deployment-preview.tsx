@@ -3,11 +3,17 @@
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { RELEASE, DEPLOYMENT_STATES, reviewOperation, simulatedOperation, storyMetrics, type DeploymentState, type Operation, type OperationReview } from "@/lib/m8/deployment-preview";
+import { deploymentContextHref, jobExampleHref } from "@/lib/m8/operation-context";
 import styles from "./deployment-preview.module.css";
 
 type Receipt = NonNullable<ReturnType<typeof simulatedOperation>>;
-export function DeploymentPreview() {
-  const [state, setState] = useState<DeploymentState>("degraded");
+export function DeploymentPreview({ initialState = "degraded" }: { initialState?: DeploymentState }) {
+  const [state, setState] = useState<DeploymentState>(initialState);
+  function selectState(next: DeploymentState) {
+    setState(next);
+    // Preserve the selected example for browser Back without resetting this mounted simulation history.
+    window.history.replaceState(window.history.state, "", `/deployments?state=${next}`);
+  }
   const [operation, setOperation] = useState<Operation>("pause");
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
@@ -15,6 +21,8 @@ export function DeploymentPreview() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const reasonInput = useRef<HTMLTextAreaElement>(null);
+  const errorMessage = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (error && !error.startsWith("Enter a reason")) errorMessage.current?.focus(); }, [error]);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const receiptHeading = useRef<HTMLHeadingElement>(null);
   const snapshot = DEPLOYMENT_STATES[state];
@@ -32,12 +40,12 @@ export function DeploymentPreview() {
     if (!review) return;
     const next = simulatedOperation(review, state, receipts.length + 1);
     if (!next) { setError("The selected story or review changed. Inspect it again; no simulation was recorded."); setReview(null); return; }
-    setReceipts([...receipts, next]); setReceipt(next); setState(next.result); setReview(null);
+    setReceipts([...receipts, next]); setReceipt(next); selectState(next.result); setReview(null);
   }
   return <div className={`col ${styles.view}`}>
     <section className="card col" aria-labelledby="dep-decision-heading">
       <div className="ch"><h2 id="dep-decision-heading" className="b">DEP-009 · paper-scoring decision</h2><span className="chip sim">Demo deployment — no live service</span></div>
-      <label className={`sm ${styles.field}`}>Deployment state example<select className="btn" value={state} onChange={event => { setState(event.target.value as DeploymentState); clearReview(); }}>
+      <label className={`sm ${styles.field}`}>Deployment state example<select className="btn" value={state} onChange={event => { selectState(event.target.value as DeploymentState); clearReview(); }}>
         {Object.entries(DEPLOYMENT_STATES).map(([key, value]) => <option key={key} value={key}>{value.label}</option>)}
       </select></label>
       <dl className={styles.facts}><dt>Affected model run</dt><dd>MDL-0012 v0.5 · PRJ-011 · DEP-009. No financial run or output receipt is linked.</dd><dt>Can its result be used?</dt><dd>Financial use is unestablished. This is a paper-deployment story, not an approved cash result. A pause or rollback cannot authorize, change or export a financial result.</dd><dt>Current stage</dt><dd>{snapshot.stage}</dd><dt>Last event</dt><dd>{snapshot.event} · fixed story, no live timestamp</dd><dt>Next step · owner</dt><dd>{snapshot.next}</dd></dl>
@@ -45,13 +53,13 @@ export function DeploymentPreview() {
     </section>
 
     <section className="card col" aria-labelledby="release-heading">
-      <h2 id="release-heading" className="b">Immutable release reference · MDL-0012 v0.5</h2>
+      <h2 id="release-heading" tabIndex={-1} className="b">Immutable release reference · MDL-0012 v0.5</h2>
       <p className={`sm ${styles.copy}`}>Review: approved with conditions (fixture). Artifact validation: not established. Deployment: {snapshot.stage}. These are separate dimensions; the review label does not establish operational permission.</p>
       <details><summary>Artifact, evidence, access, runtime and intended-use constraints</summary>
         <dl className={`${styles.facts} sm`}><dt>Project · deployment</dt><dd>{RELEASE.project} · {RELEASE.deployment} · Paper only</dd><dt>Artifact digest</dt><dd>Unavailable. The original abbreviated 7d1a…3c is not a usable immutable digest.</dd><dt>Intended use</dt><dd>{RELEASE.intendedUse}</dd><dt>Inputs · outputs</dt><dd>{RELEASE.policy}. Per-row predictions are not present in this page.</dd><dt>Evaluation · review</dt><dd>{RELEASE.evaluation}; {RELEASE.review}</dd><dt>Evidence</dt><dd>No digest-bound acceptance record. Classifier-training verification is not integrated; numeric proof examples do not cover this release.</dd><dt>Current access · licence</dt><dd>Unknown. The original story&apos;s licences are not current-use authorization. Server-bound grants, dates and permitted use are required.</dd><dt>Runtime · location</dt><dd>No endpoint or runtime configured here. Original eu-central region is simulated, not residency evidence. No credentials are displayed.</dd><dt>Cost · resource budget</dt><dd>Original story: 200 USD/month budget, no measured billing record or enforceable ceiling. CPU, memory and actual cost are unknown.</dd><dt>Consumers</dt><dd>{RELEASE.consumers.join("; ")} (fictional). No marketplace subscription is attached in the story.</dd></dl>
       </details>
-      <p className="sm">A DEP-009-bound review or evidence link is unavailable because the complete artifact digest and service linkage are missing. The generic pages below cannot approve or attest this deployment.</p>
-      <nav className="row" aria-label="Release reference destinations"><Link className="btn s" href="/models?source=demo&q=MDL-0012">Inspect MDL-0012 v0.5</Link><Link className="btn s" href="/reviews">Browse review examples (unbound)</Link><Link className="btn s" href="/evidence">Browse evidence scope (unbound)</Link></nav>
+      <p className="sm">A DEP-009-bound review or evidence link is unavailable because the complete artifact digest and service linkage are missing. The scoped destinations below preserve this example and explain the missing bindings; they cannot approve or attest it.</p>
+      <nav className="row" aria-label="Release reference destinations"><Link className="btn s" href="/models?source=demo&q=MDL-0012">Inspect MDL-0012 v0.5</Link><Link className="btn s" href={deploymentContextHref("reviews", state)}>Review DEP-009 prerequisites</Link><Link className="btn s" href={deploymentContextHref("evidence", state)}>Inspect DEP-009 evidence</Link></nav>
     </section>
 
     <section className="card col" id="h-slo" aria-labelledby="dep-monitoring-heading">
@@ -74,7 +82,7 @@ export function DeploymentPreview() {
         <label className={`sm ${styles.field}`}>Review reason<textarea ref={reasonInput} rows={3} value={reason} aria-invalid={error.startsWith("Enter a reason")} aria-describedby={error ? "dep-operation-error" : undefined} onChange={event => { setReason(event.target.value); clearReview(); }}/></label>
         <button className="btn" type="submit">Inspect proposed effect</button>
       </form>
-      {error && <p role="alert" id="dep-operation-error">{error}</p>}
+      {error && <p ref={errorMessage} tabIndex={-1} role="alert" id="dep-operation-error">{error}</p>}
       {operation === "rollback" && <div className="sm"><p>No eligible rollback target:</p><ul>{RELEASE.rollbackTargets.map(target => <li key={target.version}>MDL-0012 v{target.version}: {target.reason}. Digest unavailable.</li>)}</ul><p>No target is auto-selected and the current artifact remains unaltered.</p></div>}
       {review && <section className="col" aria-labelledby="dep-impact-heading"><h3 id="dep-impact-heading" ref={reviewHeading} tabIndex={-1} className="b">Unsubmitted {review.operation} impact review</h3><dl className={`${styles.facts} sm`}><dt>Scope</dt><dd>{review.project} / {review.deployment} / {review.model} v{review.version} · {review.state}</dd><dt>Intent</dt><dd>{review.operation === "pause" ? "Stop admission of new paper scores for the two story consumers" : "Remove this deployment from future story use; retain its history"}</dd><dt>Reason</dt><dd>{review.reason}</dd><dt>Jobs · consumers</dt><dd>No in-flight job is stopped or acknowledged here. A real worker must acknowledge cancellation; these two consumers would require explicit notice and handling.</dd><dt>Financial effects</dt><dd>No open orders or positions closed, no funds moved, no result approval revoked or granted. Subscription/billing changes require their own contract.</dd><dt>Resume · recovery</dt><dd>{review.operation === "pause" ? "A real resume requires fresh data, current rights and runtime acknowledgement; no resume service is offered" : "Retirement has no resume in this example; a new release would need independent review"}</dd><dt>Authorization</dt><dd>Not checked · service operation unavailable</dd><dt>Acknowledgement</dt><dd>Not sent · no service response or durable receipt</dd></dl><button className="btn" type="button" disabled={receipts.length >= 50} onClick={recordSimulation}>Record simulation only</button><p className="xs mu">Changes only this page&apos;s teaching state. This is not a release approval or a live operational request.</p></section>}
       <button className="btn" type="button" disabled>Apply operation · unavailable</button>
@@ -82,6 +90,6 @@ export function DeploymentPreview() {
       {receipts.length > 0 && <details><summary>Local simulation history · {receipts.length}</summary><p className="xs mu">Read-only snapshots for this mounted page; navigation/reload clears them. No durable operational audit record.</p><ol className="col sm">{receipts.map(row => <li key={row.id}>{row.id}: {row.review.project}/{row.review.deployment} · {row.review.state} → {row.result} · reason:{row.review.reason} · authorization:{row.authorization}, acknowledgement:{row.serviceAcknowledgement}</li>)}</ol></details>}
     </section>
     <p className="sm">The job snapshots are separate examples, not jobs proven to belong to DEP-009. Their original attempt, lease and worker-cancellation semantics are preserved.</p>
-    <nav className="row" aria-label="Related job examples"><Link className="btn" href="/deployments/jobs?example=retry-running">Inspect recovered job sample</Link><Link className="btn" href="/deployments/jobs?example=cancel-requested">Inspect pending cancellation sample</Link></nav>
+    <nav className="row" aria-label="Related job examples"><Link className="btn" href={jobExampleHref("retry-running", state)}>Inspect recovered job sample</Link><Link className="btn" href={jobExampleHref("cancel-requested", state)}>Inspect pending cancellation sample</Link></nav>
   </div>;
 }
