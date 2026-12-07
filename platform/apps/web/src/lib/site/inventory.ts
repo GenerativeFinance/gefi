@@ -72,11 +72,14 @@ const QUESTIONS: Record<string, string> = {
   "debt-schedule-engine": "What will interest and principal payments be, period by period?",
   "lp-treasury-cash-management": "How much liquidity buffer covers upcoming fund obligations?",
   "credit-oracle": "How likely is a small-business borrower to default within 12 months?",
+  "vendor-risk-aiops": "Which vendors and shared dependencies warrant a risk review, and why?",
 };
 
 const OVERRIDES: Record<string, Partial<InventoryEntry>> = {
   "startup-runway-tracker": { slug: "cash-flow-runway", name: "Cash-flow & runway", availability: "run", output: "Calculated result" },
   "credit-oracle": { availability: "sample", output: "Forecast" },
+  // The documented GF-M09 reference is a deterministic rule score, not a calibrated event forecast.
+  "vendor-risk-aiops": { output: "Calculated result" },
 };
 
 export const INVENTORY: readonly InventoryEntry[] = definitions.map((d) => ({
