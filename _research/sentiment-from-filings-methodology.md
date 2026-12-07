@@ -342,3 +342,97 @@ Do not claim competitor parity without a like-for-like independent benchmark.
 ---
 
 *Research status: desk research and architecture recommendations. No model training, independent reproduction of the product-page metrics, or legal opinion is represented by this note.*
+
+
+## 12. Additional implementation findings from GF-M03
+
+The quant-engine reference implementation is more specific than the public demo description. Its current version is `filing-sentiment-1.0.0` and it is a deterministic measurement routine, not a trained model:
+
+- The input accepts one caller-versioned lexicon and one language. The five categories are `positive`, `negative`, `uncertainty`, `litigious`, and `forward_looking`.
+- Terms may be single- or multi-word. Matching is longest-first and rejects a term assigned to more than one category. A configured fixed token window flips a matched positive term when a listed negation appears before it.
+- Sentence-level output labels are `tone_positive`, `tone_negative`, `risk`, and `forward_looking`. A sentence may carry multiple labels; the current rules do not provide a mutually exclusive three-class sentiment classifier.
+- Offsets are character indices into the supplied section text. Each returned quote and evidence quote is checked against the original string slice before returning.
+- The evaluator uses exact span-and-label matching. It requires train/test issuer disjointness and strictly earlier training publications than test publications, and requires a preregistered evaluation record.
+- Class probabilities are `null`; calibration is `unavailable_unscored_lexicon`. The module states that it makes no return prediction.
+
+These design choices are valuable as a reproducible, auditable baseline, but they also define its limits. It does not currently implement contextual disambiguation, tokenization beyond its ASCII-oriented regular expression, section heading detection, a learned classifier, calibrated confidence, or a full linguistic treatment of negation and scope. In particular, punctuation and sentence boundaries do not reset token matching or the negation window, and a same-identifier earlier version is labelled an amendment without authenticating a signed version chain. These are known limitations to retain in the product boundary until separately addressed and tested.
+
+### Practical consequence for the next engineering increment
+
+Do not replace this deterministic reference with a transformer in-place. Preserve `filing-sentiment-1.0.0` as a versioned baseline and introduce any contextual model as a separate, versioned implementation with its own tokenizer, label contract, calibration object, training-data provenance and evaluation receipt. This permits longitudinal comparison and prevents model changes from silently changing the meaning of existing results.
+
+A future adapter should make the original text representation explicit. Python string offsets count Unicode code points; browser JavaScript string indexing uses UTF-16 code units. Any API/UI boundary must either convert offsets explicitly or return a documented coordinate system plus the canonical-text hash. Never highlight a client-rendered excerpt using server offsets without a tested conversion.
+
+### Evaluation status: distinguish test invariants from empirical evidence
+
+The reference tests validate hand-constructed examples, span arithmetic, exclusions and abstention boundaries. They do not establish a corpus-level span F1, generalization to unseen issuers, calibrated probabilities, or predictive value. The evaluator can calculate metrics on caller-supplied annotated documents, but a valid evaluation result still needs an independently sourced and permitted annotation corpus, an immutable split, and a preregistration created before holdout outcomes are inspected.
+
+The current code's `requestedAssurance: proof_required` path intentionally blocks unsupported complete-workload assurances. This is an important product invariant: a UI must render a blocked or unavailable state faithfully rather than turning it into a score or confidence badge.
+
+## 13. Data, benchmark and licensing updates (checked 8 December 2026)
+
+### Loughran–McDonald: pin a release and obtain commercial permission
+
+The University of Notre Dame's Software Repository for Accounting and Finance currently lists the Loughran–McDonald Master Dictionary as updated in **March 2026**, with a file named `Loughran-McDonald_MasterDictionary_1993-2025`. It describes seven sentiment categories: negative, positive, uncertainty, litigious, strong modal, weak modal and constraining. The page states that the lists are free for academic research and asks commercial users to contact the authors for a commercial licence.
+
+This has two implementation implications:
+
+1. Store the exact dictionary release, file checksum, category mapping and any local normalization/inflection rules with every result. “Loughran–McDonald” without a release identifier is not reproducible.
+2. Do not bundle or redistribute the dictionary in GeFi's commercial service until written commercial permission is confirmed. The existing GF-M03 five-category interface is a caller-supplied subset and should not be described as implementing all seven current dictionary categories.
+
+Source: [Notre Dame — Loughran–McDonald Master Dictionary](https://sraf.nd.edu/loughranmcdonald-master-dictionary/).
+
+### Financial PhraseBank is a benchmark, not the filing gold set
+
+Financial PhraseBank contains approximately 4,840 financial-news sentences labelled from an investor perspective. Its agreement subsets (50%, 66%, 75% and 100%) are useful for comparing sentence-level financial sentiment and illustrating label ambiguity. But the source material is financial news, not long-form regulatory filing sections. It should therefore be a secondary pretraining or sanity-check benchmark, not the test set supporting filing-specific accuracy claims.
+
+FinBERT work reports strong results on Financial PhraseBank and FiQA. This supports including finance-domain language representations in the baseline matrix; it does not validate the transfer to SEC 10-K/10-Q sections, evidence-span boundaries, risk-factor novelty, or out-of-time investment returns.
+
+Sources: [Financial PhraseBank dataset description](https://huggingface.co/datasets/yiogrdg/FinancialPhraseBank), [FinBERT at IJCAI 2020](https://www.ijcai.org/proceedings/2020/622), [Araci (2019)](https://arxiv.org/abs/1908.10063).
+
+### SEC data access and ingestion details
+
+The SEC's EDGAR API documentation says that submissions history and extracted XBRL facts are available from `data.sec.gov` as unauthenticated JSON APIs. Submissions history includes issuer identity, former names and ticker/exchange information, plus filing metadata; the API updates throughout the day as filings are disseminated. The XBRL APIs cover facts across forms including 10-K, 10-Q, 8-K, 20-F, 40-F and 6-K variants. Bulk ZIP archives are updated nightly, and the SEC notes that typical submissions API processing delay is under a second and XBRL API delay is under a minute, with longer delays possible at peak periods.
+
+For ingestion and research replay:
+
+- Use submissions metadata to discover filings; use the filing archive for narrative document text. XBRL facts complement narrative extraction but do not replace it.
+- Preserve accession number, CIK, form, filing date, acceptance/publication timestamp, primary document, exhibit relationships, source URL, retrieval time and raw bytes hash.
+- Keep original and normalized text separately. Store parser version and offset convention, and make each derived result point to both the original source hash and canonical text hash.
+- Treat amendments and post-acceptance corrections as new versioned events. Do not overwrite the source state that was actually available at a historical decision time.
+- For bulk historical ingestion, prefer the SEC's bulk archives rather than high-frequency individual requests.
+- Respect fair-access guidance: identify the client and keep the aggregate request rate at or below 10 requests per second. The SEC explicitly says this is a total limit across machines.
+
+Sources: [SEC EDGAR APIs](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), [SEC Accessing EDGAR Data](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data), [SEC Developer Resources](https://www.sec.gov/about/developer-resources).
+
+### Filing sections are semantically different tasks
+
+The SEC's investor guide to Form 10-K describes Item 1A as the company's significant risks, while Item 7 (MD&A) presents management's view of results, liquidity, capital resources and trends or uncertainties that may materially affect results. Item 7A concerns quantitative and qualitative market-risk disclosures. These sections should not be pooled into one undifferentiated document score: risk-factor language, management explanation and market-risk quantification have different communicative purposes.
+
+Source: [SEC — How to Read a 10-K](https://www.sec.gov/answers/reada10k.htm).
+
+## 14. Evidence hierarchy and claim controls
+
+Use the following hierarchy when deciding what can be published:
+
+| Evidence level | Minimum basis | Permitted wording |
+|---|---|---|
+| Interface fixture | Hand-written or synthetic example | “Illustrative example” |
+| Deterministic reference test | Hand-calculated test cases and invariants | “Reference implementation passes specified tests” |
+| Annotated NLP holdout | Permitted, adjudicated corpus; issuer-disjoint and time-ordered split; preregistered metrics | “Measured [metric] on [defined corpus/split]” |
+| Investment experiment | Separate preregistered point-in-time backtest, benchmark, costs and leakage audit | “Historical simulated performance under stated assumptions” |
+| Live service | Production monitoring, deployed version, incident and uptime records | “Observed production service metric over [period]” |
+
+Do not infer one level from another. Passing unit tests cannot substantiate F1; F1 cannot substantiate an information ratio; a backtest cannot substantiate live latency or production call volume.
+
+For every public model metric, publish the model version, dataset and split identifiers, sample dates, unit of analysis, metric definition, aggregation rule, confidence interval, test artifact and date of evaluation. For trading metrics also publish the strategy, benchmark, event/holding periods, gross/net convention, costs, annualization, universe, delisting handling and selection controls.
+
+---
+
+## Additional primary references
+
+15. University of Notre Dame, [Loughran–McDonald Master Dictionary, March 2026 release and licensing notice](https://sraf.nd.edu/loughranmcdonald-master-dictionary/).
+16. SEC, [EDGAR Application Programming Interfaces](https://www.sec.gov/search-filings/edgar-application-programming-interfaces), last reviewed 8 April 2025.
+17. SEC, [How to Read a 10-K](https://www.sec.gov/answers/reada10k.htm).
+18. Malo et al., [Financial PhraseBank dataset description](https://huggingface.co/datasets/yiogrdg/FinancialPhraseBank).
+19. Yang et al., [FinBERT: A Pre-trained Financial Language Representation Model for Financial Text Mining](https://www.ijcai.org/proceedings/2020/622).
