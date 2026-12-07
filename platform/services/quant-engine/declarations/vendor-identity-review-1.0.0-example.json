@@ -1,0 +1,218 @@
+{
+  "input": {
+    "vendors": [
+      {
+        "id": "A",
+        "legalName": "Acme",
+        "taxId": "TAX-1",
+        "country": "US",
+        "category": "cloud",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "100"
+      },
+      {
+        "id": "B",
+        "legalName": "Acme",
+        "taxId": "TAX-1",
+        "country": "US",
+        "category": "cloud",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "100"
+      },
+      {
+        "id": "C",
+        "legalName": "Acme",
+        "taxId": "TAX-1",
+        "country": "US",
+        "category": "cloud",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "100"
+      }
+    ],
+    "labelledPairs": [
+      {
+        "id": "P1",
+        "vendorIds": [
+          "A",
+          "B"
+        ],
+        "label": "same_supplier"
+      }
+    ],
+    "maxReviewPairs": 10
+  },
+  "output": {
+    "model": "GF-M09",
+    "modelVersion": "vendor-identity-review-1.0.0",
+    "configurationSha256": "fc44eb3e353612610d8cca10e86a209caa6622cb09d1369edb805301e5a37849",
+    "operationStatus": "bounded_candidate_review_inventory",
+    "reviewState": "draft",
+    "mergesApplied": 0,
+    "casesRecorded": 0,
+    "reviewerTime": null,
+    "incidentPrediction": "not_run",
+    "maxReviewPairs": 10,
+    "vendors": 3,
+    "labelledPairs": 1,
+    "policies": {
+      "slice1_candidate_groups": {
+        "queueState": "prepared_for_review",
+        "candidateReviewCount": 3,
+        "labelledCandidateCount": 1,
+        "unlabelledCandidateCount": 2,
+        "candidateLabelCoverage": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "withheldSuggestions": 0,
+        "suggestions": [
+          {
+            "vendorIds": [
+              "A",
+              "B"
+            ],
+            "matchedOn": [
+              "nameCountry",
+              "taxId"
+            ],
+            "conflicts": [],
+            "label": "same_supplier",
+            "labelState": "caller_labelled",
+            "identityEvidenceGaps": [],
+            "reviewState": "unreviewed",
+            "mergeAction": "none"
+          },
+          {
+            "vendorIds": [
+              "A",
+              "C"
+            ],
+            "matchedOn": [
+              "nameCountry",
+              "taxId"
+            ],
+            "conflicts": [],
+            "label": null,
+            "labelState": "unlabelled_not_adjudicated",
+            "identityEvidenceGaps": [],
+            "reviewState": "unreviewed",
+            "mergeAction": "none"
+          },
+          {
+            "vendorIds": [
+              "B",
+              "C"
+            ],
+            "matchedOn": [
+              "nameCountry",
+              "taxId"
+            ],
+            "conflicts": [],
+            "label": null,
+            "labelState": "unlabelled_not_adjudicated",
+            "identityEvidenceGaps": [],
+            "reviewState": "unreviewed",
+            "mergeAction": "none"
+          }
+        ],
+        "labelledPairMetrics": {
+          "truePositives": 1,
+          "falseMerges": 0,
+          "missedMerges": 0,
+          "trueNegatives": 0,
+          "precision": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "recall": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "falseMergeRate": null
+        },
+        "metricScope": "Caller-labelled pairs only; falseMerges counts proposals, never actual merges."
+      },
+      "exact_normalised_name_baseline": {
+        "queueState": "prepared_for_review",
+        "candidateReviewCount": 3,
+        "labelledCandidateCount": 1,
+        "unlabelledCandidateCount": 2,
+        "candidateLabelCoverage": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "withheldSuggestions": 0,
+        "suggestions": [
+          {
+            "vendorIds": [
+              "A",
+              "B"
+            ],
+            "matchedOn": [
+              "exact_normalised_name"
+            ],
+            "conflicts": [],
+            "label": "same_supplier",
+            "labelState": "caller_labelled",
+            "identityEvidenceGaps": [],
+            "reviewState": "unreviewed",
+            "mergeAction": "none"
+          },
+          {
+            "vendorIds": [
+              "A",
+              "C"
+            ],
+            "matchedOn": [
+              "exact_normalised_name"
+            ],
+            "conflicts": [],
+            "label": null,
+            "labelState": "unlabelled_not_adjudicated",
+            "identityEvidenceGaps": [],
+            "reviewState": "unreviewed",
+            "mergeAction": "none"
+          },
+          {
+            "vendorIds": [
+              "B",
+              "C"
+            ],
+            "matchedOn": [
+              "exact_normalised_name"
+            ],
+            "conflicts": [],
+            "label": null,
+            "labelState": "unlabelled_not_adjudicated",
+            "identityEvidenceGaps": [],
+            "reviewState": "unreviewed",
+            "mergeAction": "none"
+          }
+        ],
+        "labelledPairMetrics": {
+          "truePositives": 1,
+          "falseMerges": 0,
+          "missedMerges": 0,
+          "trueNegatives": 0,
+          "precision": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "recall": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "falseMergeRate": null
+        },
+        "metricScope": "Caller-labelled pairs only; falseMerges counts proposals, never actual merges."
+      }
+    },
+    "limitations": [
+      "Caller-supplied records/labels; identity truth and source rights are not verified by this model.",
+      "Unknown pairs are not false negatives or true negatives; label coverage is explicit.",
+      "No score fitting, incident replay, certification, reviewer decision or supplier merge is performed.",
+      "Existing GF-M09 incident-study inconclusive outcomes are separate and unchanged.",
+      "Current authorized source ingestion and durable case/review adoption remain service-owner requirements."
+    ]
+  }
+}
