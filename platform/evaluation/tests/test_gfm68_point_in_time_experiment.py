@@ -26,6 +26,13 @@ class MomentumPointInTimeTests(unittest.TestCase):
         self.assertEqual(len(self.data["periods"]), 6)
         self.assertEqual(len(self.data["collections"]["securities"]), 14)
 
+    def test_original_five_case_receipt_replays_without_revision(self):
+        sys.path.insert(0, str(study.ROOT/"platform/services/quant-engine/tests"))
+        from reference_study import replay
+        rows = replay("momentum-screener-2026-12-04")
+        self.assertEqual(len(rows), 5)
+        self.assertEqual(sum(len(r["checks"]) for r in rows), 24)
+
     def test_late_revision_reproduces_wrong_surprise_and_recovery(self):
         period = self.data["periods"][0]
         unguarded, _ = study.legacy_projection(self.data, period, self.protocol)
