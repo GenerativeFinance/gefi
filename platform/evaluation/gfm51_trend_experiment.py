@@ -244,7 +244,7 @@ def isolation(protocol, m):
 def run(protocol, stage):
     started, cpu0 = time.perf_counter(), time.process_time()
     seed = protocol["dgp"]["seeds"][stage]
-    parts = protocol["partitions"]
+    parts = {k: v for k, v in protocol["partitions"].items() if isinstance(v, dict)}  # skip holdoutRule text
     pops = {k: dgp.population(v["world"], v["prefix"], seed, v["markets"]) for k, v in parts.items()}
 
     grid = []
