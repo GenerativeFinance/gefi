@@ -21,6 +21,7 @@ import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { DemoLicence } from "./demo-licence";
 import { startLicence, type Licence } from "@/lib/m8/demo-licence";
+import { newListingUseRestriction, type Publication } from "@/lib/m8/listing-publication";
 
 /**
  * Marketplace discovery for a finance team choosing a model for one question (#106).
@@ -30,7 +31,7 @@ import { startLicence, type Licence } from "@/lib/m8/demo-licence";
  * detail destination restores the original filters. Licence, price and entitlement are
  * separate facts; none is a grant, a charge or a checkout.
  */
-export function MarketplaceDiscovery() {
+export function MarketplaceDiscovery({ publication }: { publication: Publication }) {
   const { moduleDrafts, keepModuleDraft } = useWorkspace();
   const [search, setSearch] = useState("");
   const [modelClass, setClass] = useState("");
@@ -64,6 +65,7 @@ export function MarketplaceDiscovery() {
   const [licences, setLicences] = useState<Record<string, Licence>>({});
   const licence = licences[model.id] ?? startLicence(model.id);
   const listing = marketListing(model.id);
+  const newUseRestriction = newListingUseRestriction(publication, model.id, model.version);
   const filters = { q: search, class: modelClass, ...facets };
   const results = filterMarket(filters);
   const active = activeFilterCount(filters);
@@ -97,6 +99,8 @@ export function MarketplaceDiscovery() {
     setFocusDetail(true);
   }
   function keepLicenceDraft(record: ModelRecord) {
+    const restriction = newListingUseRestriction(publication, record.id, record.version);
+    if (restriction) { setReceipt(restriction); return; }
     const candidate = {
       kind: "license" as const,
       scope: `${record.id}@${record.version}`,
@@ -238,6 +242,7 @@ export function MarketplaceDiscovery() {
           <DemoLicence
             name={`${model.name} v${model.version}`}
             licence={licence}
+            newUseRestriction={newUseRestriction}
             onChange={(next) => setLicences((current) => ({ ...current, [next.modelId]: next }))}
           />
           <p className="xs mu">
@@ -250,8 +255,9 @@ export function MarketplaceDiscovery() {
             ) : (
               <Link className="btn" href={`/models?source=demo&q=${encodeURIComponent(model.id)}`}>Read registry record</Link>
             )}
-            <button className="btn" type="button" onClick={() => keepLicenceDraft(model)}>Keep license-use draft</button>
+            <button className="btn" type="button" disabled={!!newUseRestriction} aria-describedby={newUseRestriction ? "market-withdrawal" : undefined} onClick={() => keepLicenceDraft(model)}>Keep license-use draft</button>
           </div>
+          {newUseRestriction && <p id="market-withdrawal" role="status" className="sm">{newUseRestriction}</p>}
           {licenceDrafts.length > 0 && (
             <p className="xs mu">
               Licence-use drafts in this session: {licenceDrafts.map((draft) => draft.scope).join(", ")}

@@ -30,7 +30,7 @@ function Can({ label, allowed, reason, testId }: { label: string; allowed: boole
  * Demo licence for the selected version (#106). Entitlement, execution and capital are shown as
  * three separate answers, so an entitlement in force never reads as "it runs" or "money moved".
  */
-export function DemoLicence({ name, licence, onChange }: { name: string; licence: Licence; onChange: (next: Licence) => void }) {
+export function DemoLicence({ name, licence, onChange, newUseRestriction }: { name: string; licence: Licence; onChange: (next: Licence) => void; newUseRestriction: string | null }) {
   const [message, setMessage] = useState<{ done: boolean; text: string } | null>(null);
   const [focusTick, setFocusTick] = useState(0);
   const result = useRef<HTMLParagraphElement>(null);
@@ -44,9 +44,14 @@ export function DemoLicence({ name, licence, onChange }: { name: string; licence
   const capital = capitalAllocation();
   // Offer only what can succeed; when a trial cannot start, say why in place of the button.
   const trialCheck = licence.state === "none" || licence.state === "expired" ? licenceAct(licence, "start_trial") : null;
-  const blocked = trialCheck && !trialCheck.done ? trialCheck.message.replace(/^Refused: /, "") : null;
+  const blocked = newUseRestriction || (trialCheck && !trialCheck.done ? trialCheck.message.replace(/^Refused: /, "") : null);
   const actions: LicenceAction[] = availableLicenceActions(licence).filter((a) => a !== "start_trial" || !blocked);
   const act = (action: LicenceAction) => {
+    if (action === "start_trial" && newUseRestriction) {
+      setMessage({ done: false, text: newUseRestriction });
+      setFocusTick((n) => n + 1);
+      return;
+    }
     const r = licenceAct(licence, action);
     onChange(r.licence);
     setMessage({ done: r.done, text: r.message });
