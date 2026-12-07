@@ -46,3 +46,8 @@
 8. Store reproducible artifacts, dataset/model/configuration digests and results through the shared evidence workflow.
 
 The model page and catalogue must continue to describe GF-M72 as research-stage and signals-only until these gates are met.
+
+
+## Existing reference receipt status
+
+The base revision contains archived `public_synthetic_numerical_reference` receipts: 6 signal cases / 13 methods and 7 outcome cases / 15 methods, each previously marked passed. Both receipts declare `experimentStatus: not_run`. They document earlier synthetic invariants; they are neither a rerun on this branch nor evidence of transformer classification or empirical alpha.
