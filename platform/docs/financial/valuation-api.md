@@ -55,3 +55,28 @@ Results are newest first. Use `limit` (1–50, default 25) and pass a non-null
 `next` as `after` to read the next page. A cursor must belong to this
 model, version and project. Follow the attempt's scoped evidence and receipt
 links to inspect the result and download any currently permitted bytes.
+
+## Compare reviewed scenario revisions
+
+For liquidation and real options, a request may select the existing
+workspace `scenarioId` together with the current workspace `modelVersion`.
+Propose and independently approve its assumption change through the existing
+tool review and apply routes before executing a new revision.
+
+| Producer | Reviewed scenario assumption | Bound producer input |
+| --- | --- | --- |
+| Liquidation | `opening_cash_minor` | `openingCashMinor` |
+| Real options | `asset_value_minor` | `assetValueMinor` |
+
+The assumption uses `currency` and a nonnegative safe integer in minor units.
+The producer input carries the equivalent minor-unit string. Other fields
+follow the existing producer input contract. The API binds the selected
+scenario, exact workspace snapshot, approved amount and source to the run
+manifest. Older workspace revisions and substituted scenario amounts return
+409. Requests without `scenarioId` retain the existing direct-input behavior.
+
+Add `scenarioId` to history to compare runs for that same scenario. Each row
+includes its scenario ID, when present, and the revision it used alongside the
+current workspace revision. A stale row remains available through the scoped
+attempt and receipt routes to authorized readers. Compare values from the two
+receipt artifacts and preserve each digest and its original revision.

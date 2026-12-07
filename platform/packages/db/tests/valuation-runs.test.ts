@@ -28,16 +28,20 @@ const org = "e4110000-0000-4000-8000-000000000001";
 const user = "e4110000-0000-4000-8000-000000000002";
 const reader = "e4110000-0000-4000-8000-000000000003";
 const model = "e4110000-0000-4000-8000-000000000004";
+const admin = "e4110000-0000-4000-8000-000000000006";
 const project = "valuation-fixture";
 const scope = { tenantId: org, projectId: project };
 const subject = "github|8011";
 const readerSubject = "github|8012";
+const adminSubject = "github|8013";
 const headers = { Authorization: "Bearer gho_valuationOwner", "Content-Type": "application/json" };
 const asReader = { ...headers, Authorization: "Bearer gho_valuationReader" };
+const asAdmin = { ...headers, Authorization: "Bearer gho_valuationAdmin" };
 const security: ApiSecurity = {
   mode: "authenticated", audience: "valuation-test",
   verifyIdentity: async request => ({ active: true, credential_type: "user",
-    claims: { iss: "https://github.com", sub: request.headers.get("authorization") === asReader.Authorization ? readerSubject : subject,
+    claims: { iss: "https://github.com", sub: request.headers.get("authorization") === asReader.Authorization ? readerSubject :
+        request.headers.get("authorization") === asAdmin.Authorization ? adminSubject : subject,
       aud: "valuation-test", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }),
 };
 const cases = [
@@ -94,12 +98,14 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
     await sql`insert into organizations(id,name,slug) values (${org},'Valuations','valuation-fixture')`;
     await sql`insert into users(id,email,display_name,identity_subject) values
-      (${user},'valuation-owner@example.test','Owner',${subject}), (${reader},'valuation-reader@example.test','Reader',${readerSubject})`;
-    await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner'), (${org},${reader},'viewer')`;
+      (${user},'valuation-owner@example.test','Owner',${subject}), (${reader},'valuation-reader@example.test','Reader',${readerSubject}),
+      (${admin},'valuation-admin@example.test','Admin',${adminSubject})`;
+    await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner'), (${org},${reader},'viewer'), (${org},${admin},'admin')`;
     await sql`insert into domain_projects(organization_id,id) values (${org},${project})`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
       (${org},${project},${user},ARRAY['models:read','models:write','models:activate','runs:read','runs:write','evidence:read','evidence:write']),
-      (${org},${project},${reader},ARRAY['models:read','runs:read'])`;
+      (${org},${project},${reader},ARRAY['models:read','runs:read']),
+      (${org},${project},${admin},ARRAY['models:read','models:write'])`;
     const content = '{"fixture":"valuation"}';
     const sha = digest(content);
     await repo.transaction(org, async state => {
@@ -147,7 +153,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const example = JSON.parse(readFileSync(join(root, "docs/financial/examples", item.example), "utf8"));
       const { input, output } = example.cases?.[0] ?? example;
       const request = { modelId: model, modelVersion: 1, input, proofRequired: false };
-      const run = (key: string, value = request, target = app, useHeaders = headers) => target.request(`${base}/runs`, {
+      const run = (key: string, value: typeof request & { scenarioId?: string } = request, target = app, useHeaders = headers) => target.request(`${base}/runs`, {
         method: "POST", headers: { ...useHeaders, "Idempotency-Key": key }, body: JSON.stringify(value),
       });
       const attemptsBefore = await sql`select count(*)::int as total from domain_run_attempts where organization_id=${org}`;
@@ -201,7 +207,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           manifestId: first.manifest.manifestId, status: "passed" }), expect.objectContaining({ status: "blocked" }),
           expect.objectContaining({ status: "failed" })]) });
       expect(full.runs.find((run: { runId: string }) => run.runId === bundle.result.wire.runId)).toBeUndefined();
-      expect(Object.keys(full.runs[0]).sort()).toEqual(["attemptId", "createdAt", "manifestId", "runId", "status"]);
+      expect(Object.keys(full.runs[0]).sort()).toEqual(["attemptId", "createdAt", "manifestId", "revision", "runId", "scenarioId", "status"]);
       const page = await (await app.request(listUrl + "&limit=1", { headers })).json();
       expect(page).toMatchObject({ runs: [full.runs[0]], next: full.runs[0].runId });
       const remainder = await (await second.request(listUrl + `&after=${page.next}`, { headers })).json();
@@ -213,6 +219,94 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect((await app.request(listUrl + "&limit=51", { headers })).status).toBe(400);
       expect((await app.request(`${base}/runs?modelId=${randomUUID()}`, { headers })).status).toBe(404);
       expect((await app.request(listUrl.replace(project, "ungranted-project"), { headers })).status).toBe(404);
+
+      if (item.experiment === "GF-M20") {
+        const createScenario = await app.request(`/v1/models/${model}/scenarios`, {
+          method: "POST", headers, body: JSON.stringify({ name: "Asset value sensitivity" }),
+        });
+        expect(createScenario.status).toBe(201);
+        const scenario = await createScenario.json();
+        const bound = { ...request, scenarioId: scenario.id };
+        const unavailable = await run("scenario-before-review", bound);
+        expect(unavailable.status).toBe(409);
+        expect(await unavailable.json()).toEqual({ error: "valuation_scenario_binding_unavailable" });
+        const confirm = async (assetValue: number, revision: number) => {
+          const proposal = await app.request("/v1/ai/tools/add_assumption", { method: "POST",
+            headers: { ...headers, "Idempotency-Key": `scenario-assumption-${revision}`, "X-GeFi-Tool-Source": `Approved asset value v${revision}` },
+            body: JSON.stringify({ modelId: model, scenarioId: scenario.id, key: "asset_value_minor", value: assetValue, unit: "currency" }),
+          });
+          expect(proposal.status).toBe(201);
+          const change = await proposal.json();
+          const review = await second.request(`/v1/ai/changes/${change.id}/review`, { method: "POST", headers: asAdmin,
+            body: JSON.stringify({ decision: "approve", reason: "Independent asset valuation review" }),
+          });
+          expect(review.status).toBe(200);
+          const applyUrl = `/v1/ai/changes/${change.id}/apply`;
+          const applications = await Promise.all([app.request(applyUrl, { method: "POST", headers, body: "{}" }),
+            second.request(applyUrl, { method: "POST", headers, body: "{}" })]);
+          expect(applications.map(response => response.status)).toEqual([200, 200]);
+          const replies = await Promise.all(applications.map(response => response.json()));
+          expect(replies[0]).toEqual(replies[1]);
+          expect(replies[0]).toMatchObject({ applied: true, modelId: model, version: revision });
+          return replies[0].artifact.sha256;
+        };
+        const originalValue = Number(input.assetValueMinor);
+        const sha2 = await confirm(originalValue, 2);
+        const original = await (await run("scenario-v2", { ...bound, modelVersion: 2 })).json();
+        expect(original).toMatchObject({ result: { wire: { status: "passed" } }, manifest: { body: { parameters: {
+          modelVersion: 2, modelSnapshotDigest: sha2, scenario: { scenarioId: scenario.id, inputField: "assetValueMinor",
+            amountMinor: input.assetValueMinor, source: "Approved asset value v2" },
+        } } } });
+        const firstBytes = await (await second.request(original.artifact.uri, { headers })).text();
+        expect(digest(firstBytes)).toBe(original.receipt.artifact.sha256);
+
+        const updatedValue = originalValue + 2500;
+        const sha3 = await confirm(updatedValue, 3);
+        const stale = await run("stale-scenario", { ...bound, modelVersion: 2 });
+        expect(stale.status).toBe(409);
+        expect(await stale.json()).toEqual({ error: "valuation_model_revision_changed" });
+        const substituted = await run("scenario-unapproved-value", { ...bound, modelVersion: 3 });
+        expect(substituted.status).toBe(409);
+        expect(await substituted.json()).toEqual({ error: "valuation_scenario_input_mismatch" });
+        expect((await run("foreign-scenario", { ...bound, modelVersion: 3, scenarioId: randomUUID() })).status).toBe(404);
+        const newer = await (await run("scenario-v3", { ...bound, modelVersion: 3,
+          input: { ...input, assetValueMinor: String(updatedValue) } })).json();
+        expect(newer).toMatchObject({ result: { wire: { status: "passed" } }, manifest: { body: { parameters: {
+          modelVersion: 3, modelSnapshotDigest: sha3, scenario: { scenarioId: scenario.id, amountMinor: String(updatedValue) },
+        } } } });
+        const secondBytes = await (await second.request(newer.artifact.uri, { headers })).text();
+        expect(digest(secondBytes)).toBe(newer.receipt.artifact.sha256);
+        expect(JSON.parse(firstBytes).output.underlyingStaticNpvMinor).toBe(originalValue);
+        expect(JSON.parse(secondBytes).output.underlyingStaticNpvMinor).toBe(updatedValue);
+        expect(await (await second.request(original.artifact.uri, { headers })).text()).toBe(firstBytes);
+        // PostgreSQL refuses the write. Inject a same-length read fault at the repository boundary
+        // to check that the actual scoped download also fails closed if storage returns changed bytes.
+        const damaged = "[" + firstBytes.slice(1);
+        await expect(sql`update artifacts set content=${damaged} where id=${original.receipt.artifact.id}`)
+          .rejects.toMatchObject({ code: "23514" });
+        const faultingReader: typeof reopenedRepo = {
+          ...reopenedRepo,
+          transaction: (tenant, work) => reopenedRepo.transaction(tenant, async state => {
+            const readView = structuredClone(state);
+            const artifact = readView.artifacts.find(row => row.id === original.receipt.artifact.id);
+            if (artifact) artifact.content = damaged;
+            return work(readView);
+          }),
+        };
+        const faultingApp = createApp(faultingReader, org, security);
+        const corrupted = await faultingApp.request(original.artifact.uri, { headers });
+        expect(corrupted.status).toBe(503);
+        expect(await corrupted.json()).toEqual({ error: "evidence_integrity_unavailable" });
+        expect(await (await second.request(original.artifact.uri, { headers })).text()).toBe(firstBytes);
+        const scenarioHistory = await (await second.request(listUrl + `&scenarioId=${scenario.id}`, { headers })).json();
+        expect(scenarioHistory.runs).toMatchObject([
+          { runId: newer.runId, scenarioId: scenario.id, revision: { status: "current", used: { modelVersion: 3, snapshotDigest: sha3 } } },
+          { runId: original.runId, scenarioId: scenario.id, revision: { status: "stale", used: { modelVersion: 2, snapshotDigest: sha2 },
+            current: { modelVersion: 3, snapshotDigest: sha3 } } },
+        ]);
+        expect((await sql`select count(*)::int as total from model_versions where model_id=${model}`)[0].total).toBe(3);
+        expect((await sql`select count(*)::int as total from organizations where id=${org}`)[0].total).toBe(1);
+      }
 
       const principal = { organizationId: org, subject };
       const services = { resolveGrants: resolveProjectGrants, checkBindings: () => true,
@@ -232,13 +326,16 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         execution: { status: "blocked", reason: "valuation_activation_unavailable" },
         activations: expect.arrayContaining([expect.objectContaining({ activationId: active.activationId, reason: "superseded_by_later_attempt" })]),
       });
-      expect((await run(`${item.experiment}-superseded`, request, second)).status).toBe(409);
+      const currentRequest = item.experiment === "GF-M20" ? { ...request, modelVersion: 3 } : request;
+      const supersededRun = await run(`${item.experiment}-superseded`, currentRequest, second);
+      expect(supersededRun.status).toBe(409);
+      expect(await supersededRun.json()).toEqual({ error: "valuation_activation_unavailable" });
       expect((await second.request(first.artifact.uri, { headers })).status).toBe(200);
       const revoked = await app.request(`${base}/activations/${active.activationId}/revocations`, {
         method: "POST", headers: { ...headers, "Idempotency-Key": item.experiment + "-revoke" }, body: '{"reason":"Fixture review expired"}',
       });
       expect(revoked.status).toBe(200);
-      expect((await run(item.experiment + "-revoked")).status).toBe(409);
+      expect((await run(item.experiment + "-revoked", currentRequest)).status).toBe(409);
       await sql`update domain_project_grants set permissions=ARRAY['runs:read'] where project_id=${project} and user_id=${reader}`;
       expect((await second.request(first.artifact.uri, { headers: asReader })).status).toBe(403);
       expect((await second.request(listUrl, { headers: asReader })).status).toBe(404);
@@ -249,7 +346,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     const rows = await sql`select o.receipt from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
       where m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'modelVersionId'`;
-    expect(rows).toHaveLength(3);
+    expect(rows).toHaveLength(5);
     for (const { receipt } of rows) {
       const response = await second.request(`/v1/projects/${project}/receipts/${receipt.id}/artifact`, { headers });
       expect(response.status).toBe(200);
@@ -262,14 +359,15 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     const prior = await sql`select o.receipt from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
       where o.organization_id=${org} and o.receipt->>'modelVersionId'='real-options-1_0_0'
-        and m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1'`;
+        and m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1'
+        and m.manifest->'body'->'parameters'->'scenario' is null`;
     expect(prior).toHaveLength(1);
     const receipt = OutputReceipt.parse(prior[0].receipt);
     const base = `/v1/projects/${project}`;
     const history = await unconfigured.request(`${base}/model-registry/real-options-1_0_0/runs?modelId=${model}`, { headers });
     expect(history.status).toBe(200);
     const list = await history.json();
-    expect(list.runs).toHaveLength(3);
+    expect(list.runs).toHaveLength(5);
     expect(list.runs).toEqual(expect.arrayContaining([expect.objectContaining({
       runId: receipt.runId, manifestId: receipt.manifestId, attemptId: receipt.attemptId, status: "passed",
     })]));
@@ -278,5 +376,24 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     const artifact = await unconfigured.request(`${base}/receipts/${receipt.id}/artifact`, { headers });
     expect(artifact.status).toBe(200);
     expect(digest(Buffer.from(await artifact.arrayBuffer()))).toBe(receipt.artifact.sha256);
+
+    const [scenario] = await sql`select id from scenarios where model_id=${model} and name='Asset value sensitivity'`;
+    const comparison = await (await unconfigured.request(
+      `${base}/model-registry/real-options-1_0_0/runs?modelId=${model}&scenarioId=${scenario.id}`, { headers })).json();
+    expect(comparison.runs).toMatchObject([
+      { scenarioId: scenario.id, revision: { status: "current", used: { modelVersion: 3 } } },
+      { scenarioId: scenario.id, revision: { status: "stale", used: { modelVersion: 2 } } },
+    ]);
+    const scenarioRuns: { attemptId: string; manifestId: string }[] = comparison.runs;
+    for (const [index, entry] of scenarioRuns.entries()) {
+      const savedAttempt = await (await unconfigured.request(`${base}/attempts/${entry.attemptId}`, { headers })).json();
+      const saved = OutputReceipt.parse(savedAttempt.receipts[0]);
+      expect(saved.manifestId).toBe(entry.manifestId);
+      const downloaded = await unconfigured.request(`${base}/receipts/${saved.id}/artifact`, { headers });
+      const bytes = Buffer.from(await downloaded.arrayBuffer());
+      expect(downloaded.status).toBe(200);
+      expect(digest(bytes)).toBe(saved.artifact.sha256);
+      expect(JSON.parse(bytes.toString()).output.underlyingStaticNpvMinor).toBe([12500, 10000][index]);
+    }
   });
 });

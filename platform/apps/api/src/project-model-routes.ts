@@ -113,7 +113,7 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
     if (!principal || repository.kind !== "postgres") return c.json({ error: "model_registry_unavailable" }, 503);
     c.header("Cache-Control", "private, no-store");
     const params = z.object({ projectId: Id, versionId: Id }).safeParse(c.req.param());
-    const query = z.strictObject({ modelId: z.uuid(), after: Digest.optional(),
+    const query = z.strictObject({ modelId: z.uuid(), scenarioId: z.uuid().optional(), after: Digest.optional(),
       limit: z.coerce.number().int().min(1).max(50).default(25) }).safeParse(c.req.query());
     if (!params.success || !query.success) return c.json({ error: "invalid_valuation_history_query" }, 400);
     const { projectId, versionId } = params.data;
@@ -147,7 +147,8 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
           return c.json({ error: "invalid_valuation_request" }, 400);
         }
         if (["idempotency_conflict", "valuation_activation_unavailable", "valuation_version_unsupported",
-          "valuation_version_binding_mismatch", "valuation_model_revision_changed"].includes(reason)) return c.json({ error: reason }, 409);
+          "valuation_version_binding_mismatch", "valuation_model_revision_changed", "valuation_scenario_binding_unavailable",
+          "valuation_scenario_input_mismatch"].includes(reason)) return c.json({ error: reason }, 409);
         if (reason === "valuation_runtime_unavailable") return c.json({ error: reason }, 503);
         return c.json({ error: "valuation_integrity_unavailable" }, 503);
       }

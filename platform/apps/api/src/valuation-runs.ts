@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import type { MemoryStore, Repository } from "@gefi/db";
 import { CONTRACT_VERSION } from "@gefi/schemas";
-import { authorize, bytesDigest, canonical, digest, type Scope } from "@gefi/schemas/domain/common";
+import { authorize, bytesDigest, canonical, Digest, digest, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { Attempt, OutputReceipt, RunManifest, buildManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { ModelVersion, type ModelDefinition } from "@gefi/schemas/domain/models";
 import { z } from "zod";
+import { snapshotAssumptions } from "./cash-explanations.js";
 import type { Principal } from "./authorization.js";
 import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
@@ -15,10 +16,32 @@ import { supportsValuationVersion, valuationArtifactBytes, type ValuationProduce
 export const valuationExecution = "catalogue_valuation_v1";
 export const ValuationRequest = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(),
-  input: z.record(z.string(), z.json()), proofRequired: z.boolean(),
+  input: z.record(z.string(), z.json()), proofRequired: z.boolean(), scenarioId: z.uuid().optional(),
 }).strict();
 const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
   computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) }).passthrough();
+
+const scenarioInputs = {
+  "liquidation-1_0_0": { key: "opening_cash_minor", field: "openingCashMinor" },
+  "real-options-1_0_0": { key: "asset_value_minor", field: "assetValueMinor" },
+} as const;
+
+function scenarioInput(versionId: string, snapshot: string, scenarioId: string, input: Record<string, unknown>) {
+  const expected = scenarioInputs[versionId as keyof typeof scenarioInputs];
+  if (!expected) throw new Error("valuation_scenario_binding_unavailable");
+  const assumption = snapshotAssumptions(snapshot, scenarioId)?.get(expected.key);
+  if (assumption?.unit !== "currency" || typeof assumption.value !== "number" ||
+      !Number.isSafeInteger(assumption.value) || assumption.value < 0) throw new Error("valuation_scenario_binding_unavailable");
+  const amountMinor = String(assumption.value);
+  if (input[expected.field] !== amountMinor) throw new Error("valuation_scenario_input_mismatch");
+  return { scenarioId, assumptionKey: expected.key, inputField: expected.field, amountMinor, source: assumption.source ?? null };
+}
+
+const historyBinding = z.object({
+  modelVersion: z.number().int().positive().safe(),
+  modelSnapshotDigest: Digest,
+  scenario: z.object({ scenarioId: z.uuid() }).optional(),
+});
 
 export function isValuationArtifact(state: MemoryStore, artifactId: string) {
   return state.runOutputs.some(row => {
@@ -47,15 +70,16 @@ export async function valuationAvailability(state: MemoryStore, scope: Scope, ve
 
 /** Reopen a page of retained runs for one workspace model and catalogue version. */
 export function valuationRunHistory(repository: Repository, principal: Principal, scope: Scope, versionId: string,
-  query: { modelId: string; limit: number; after?: string }) {
+  query: { modelId: string; scenarioId?: string; limit: number; after?: string }) {
   const transaction = createDomainAccess(repository, principal, resolveProjectGrants);
   return transaction(async (state, access) => {
     for (const permission of ["models:read", "runs:read"]) authorize(access, scope, permission);
-    const ownsModel = state.models.some(row => row.id === query.modelId && row.projectId === scope.projectId &&
+    const model = state.models.find(row => row.id === query.modelId && row.projectId === scope.projectId &&
       row.organizationId === scope.tenantId);
     const hasVersion = state.registryModelVersions.some(row => row.projectId === scope.projectId &&
       row.organizationId === scope.tenantId && row.id === scopedDomainId(scope.projectId, versionId));
-    if (!ownsModel || !hasVersion) throw new Error("not_found");
+    if (!model || !hasVersion || (query.scenarioId && !state.scenarios.some(
+      row => row.id === query.scenarioId && row.modelId === model.id))) throw new Error("not_found");
 
     const manifests = new Map<string, RunManifest>();
     for (const row of state.runManifests) {
@@ -63,7 +87,8 @@ export function valuationRunHistory(repository: Repository, principal: Principal
       const manifest = RunManifest.safeParse(row.manifest);
       if (manifest.success && manifest.data.body.modelVersionId === versionId &&
           manifest.data.body.parameters.execution === valuationExecution && manifest.data.body.parameters.modelId === query.modelId) {
-        manifests.set(row.id, manifest.data);
+        const binding = historyBinding.parse(manifest.data.body.parameters);
+        if (!query.scenarioId || binding.scenario?.scenarioId === query.scenarioId) manifests.set(row.id, manifest.data);
       }
     }
 
@@ -89,7 +114,15 @@ export function valuationRunHistory(repository: Repository, principal: Principal
         result.organizationId === scope.tenantId && result.projectId === scope.projectId &&
         result.attemptId === row.id && result.runId === row.runId && result.manifestId === row.manifestId);
       const status = storedResult ? ExperimentResult.parse(storedResult.result).wire.status : null;
-      return { runId: attempt.runId, manifestId: manifest.manifestId, attemptId: attempt.id, createdAt: attempt.createdAt, status };
+      const binding = historyBinding.parse(manifest.body.parameters);
+      const revision = {
+        status: model.contentHash === null ? "unavailable" : model.version === binding.modelVersion &&
+          model.contentHash === binding.modelSnapshotDigest ? "current" : "stale",
+        used: { modelVersion: binding.modelVersion, snapshotDigest: binding.modelSnapshotDigest },
+        current: { modelVersion: model.version, snapshotDigest: model.contentHash },
+      };
+      return { runId: attempt.runId, manifestId: manifest.manifestId, attemptId: attempt.id, createdAt: attempt.createdAt, status,
+        scenarioId: binding.scenario?.scenarioId ?? null, revision };
     }));
     const next = cursor + 1 + page.length < ordered.length ? page.at(-1)!.runId : null;
     return { modelId: query.modelId, modelVersionId: versionId, runs: results, next };
@@ -116,10 +149,14 @@ export async function executeValuation(repository: Repository, principal: Princi
         snapshot.sha256 !== model.contentHash || await bytesDigest(Buffer.from(snapshot.content)) !== snapshot.sha256) {
       throw new Error("valuation_model_revision_changed");
     }
+    if (request.scenarioId && !state.scenarios.some(row => row.id === request.scenarioId && row.modelId === model.id)) {
+      throw new Error("not_found");
+    }
+    const scenario = request.scenarioId ? scenarioInput(versionId, snapshot.content, request.scenarioId, request.input) : null;
     const version = ModelVersion.parse(registry.body);
     const availability = await valuationAvailability(state, scope, version, resolveDefinition(version.definitionId), producers);
     if (availability.status === "blocked") throw new Error(availability.reason);
-    return { availability, evidenceEnvironment: version.environment, snapshotDigest: modelVersion.contentHash };
+    return { availability, evidenceEnvironment: version.environment, snapshotDigest: modelVersion.contentHash, scenario };
   }
   async function previous(state: MemoryStore) {
     const prior = state.runAttempts.find(row => row.runId === runId && row.projectId === scope.projectId);
@@ -148,7 +185,8 @@ export async function executeValuation(repository: Repository, principal: Princi
     engine: producer.engine, datasets: [], transforms: [], numericalSemanticsId: versionId,
     parameters: { execution: valuationExecution, requestDigest, modelId: request.modelId, modelVersion: request.modelVersion,
       modelSnapshotDigest: binding.snapshotDigest, input: request.input, configuration: binding.availability.configuration,
-      activationId: binding.availability.activationId, admissionEnvironment: binding.evidenceEnvironment },
+      activationId: binding.availability.activationId, admissionEnvironment: binding.evidenceEnvironment,
+      ...(binding.scenario && { scenario: binding.scenario }) },
     policies: [binding.availability.activationDigest],
     ceilings: { cpuSeconds: 10, memoryBytes: 134_217_728, wallSeconds: 10, artifactBytes: valuationArtifactBytes, gpuCount: 0, spendingMicros: "0" },
     requestedAssurance: request.proofRequired ? "genuine_proof" : "none",
