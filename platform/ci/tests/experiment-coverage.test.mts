@@ -205,7 +205,7 @@ test("shows a registered study's recorded outcome beside the model it measures, 
     protocolFile: `${studyId}-v1.json`, protocolSha256: "c".repeat(64), studyId, experimentId, catalogueExperimentId,
     registeredAt: "2026-12-01", resultsFolder: studyId, admission: "not_admitted" as const,
     attempts: [{ file: "final-attempt-1.json", stage: "final" as const, ordinal: 1, sha256: "b".repeat(64), recordedStatus,
-      protocolBinding: "unrecorded" as const, contract: null }],
+      protocolBinding: "unrecorded" as const, protocolDigest: null, contract: null }],
     outcome: { attempt: "final-attempt-1.json", recordedStatus, kind: "final" as const },
   });
   const coverage = experimentCoverage({ ...input, studies: [study("gfm38-stress", "GF-M38-ST", "GF-M38", "failed"), study("eng28", "ENG-28", null, "passed")] });
