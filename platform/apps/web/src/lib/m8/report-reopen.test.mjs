@@ -42,7 +42,7 @@ test("an edited file is reopened but reported as not reproduced", () => {
   const r = reopenReport(JSON.stringify(data)).report;
   assert.equal(r.reproduced, false);
   assert.match(r.findings[0], /^Aug 2028: the file records/);
-  assert.match(r.findings[1], /Recorded closing cash USD 5; its inputs give −USD 927,715/);
+  assert.match(r.findings[1], /Recorded closing cash USD 5; its inputs give USD −927,715/);
   const tampered = JSON.parse(file(threePercent, baseline));
   tampered.comparison.closingDifference = 0;
   assert.equal(reopenReport(JSON.stringify(tampered)).report.comparison.holds, false);
