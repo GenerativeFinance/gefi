@@ -95,6 +95,9 @@ const { serve } = createRequire(join(root, "apps/api/package.json"))("@hono/node
 serve({ fetch: app.fetch, port: 4789, hostname: "127.0.0.1" });
 createServer(async (req, res) => {
   try {
+    if (req.headers.host !== "127.0.0.1:4891" || req.headers.origin && req.headers.origin !== "http://127.0.0.1:4891" || req.headers["sec-fetch-site"] === "cross-site") {
+      res.writeHead(403); res.end("Synthetic fixture is same-origin loopback only"); return;
+    }
     const body: Buffer[] = []; for await (const piece of req) body.push(Buffer.from(piece));
     const headers = new Headers();
     for (const [name, value] of Object.entries(req.headers)) if (value && !["host", "accept-encoding", "connection", "content-length"].includes(name)) headers.set(name, Array.isArray(value) ? value.join(",") : value);

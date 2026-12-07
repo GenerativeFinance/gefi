@@ -86,6 +86,7 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
       if (!artifact.ok) throw new Error("The run was recorded, but its bytes are unavailable. Retry the same request to recover its receipt.");
       const output = await checkFundBytes(new Uint8Array(await artifact.arrayBuffer()), record);
       if (current !== sequence.current) return;
+      pending.current = null; // A later deliberate run is new; only unconfirmed requests reuse a key.
       setResult({ run: record, output, submitted: text }); setMessage("Forecast recorded; artifact identity verified. This is a calculation, not approval of the fund plan.");
       requestAnimationFrame(() => heading.current?.focus());
     } catch (error) {
