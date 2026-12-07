@@ -22,6 +22,12 @@ class SyntheticCalibrationStudyTests(unittest.TestCase):
         self.assertEqual(self.protocol["registration"], "registered")
         self.assertEqual(self.data["protocolSha256"], study.digest(study.PROTOCOL.read_bytes()))
 
+    def test_changed_implementation_identity_is_rejected(self):
+        changed = copy.deepcopy(self.protocol)
+        changed["sourcePins"][next(iter(changed["sourcePins"]))] = "0"*64
+        with self.assertRaisesRegex(ValueError, "source pin mismatch"):
+            study.verify_pins(changed)
+
     def test_inputs_deterministic_counts_and_partition(self):
         self.assertEqual(study.encoded(self.data), study.encoded(study.generate(self.protocol)))
         p = self.protocol["partitions"]
@@ -106,6 +112,44 @@ class SyntheticCalibrationStudyTests(unittest.TestCase):
         metric = {"value": c["threshold"]*2, "unit": c["unit"], "interval": None, "id": c["metricId"]}
         self.assertEqual(study.criterion_outcome(c, metric), "failed")
         self.assertEqual(study.contract_status([c], [metric]), "failed")
+
+    def test_archived_artifacts_and_contract_bind_the_actual_inputs(self):
+        report = json.loads((study.RESULTS / "final-attempt-1.json").read_bytes())
+        self.assertEqual(report["artifacts"]["inputsSha256"], study.digest(study.INPUTS.read_bytes()))
+        self.assertEqual(report["protocolSha256"], study.digest(study.PROTOCOL.read_bytes()))
+        self.assertEqual(report["artifacts"]["runnerSha256"], study.digest(Path(study.__file__).read_bytes()))
+        self.assertEqual(report["contract"]["criteria"], self.protocol["criteria"])
+        self.assertEqual(report["contract"]["states"]["computation"],
+                         study.contract_status(report["contract"]["criteria"], report["contract"]["metrics"]))
+        self.assertEqual(len(report["contract"]["metrics"]), 14)
+        self.assertEqual(study.encoded(self.data), study.INPUTS.read_bytes())
+
+    def test_archived_stale_exclusion_fit_roles_and_signal_cost_recalculation(self):
+        report = json.loads((study.RESULTS / "final-attempt-1.json").read_bytes())
+        for profile in report["profiles"]:
+            self.assertEqual(len(profile["excluded"]), 6)
+            self.assertEqual(len(profile["holdouts"]), 15)
+            self.assertEqual({r["reason"] for r in profile["excluded"]}, {"stale_quote", "future_quote"})
+            for expiry in profile["fit"]["input"]["expiries"]:
+                self.assertEqual(len(expiry["quotes"]), 9)
+                self.assertTrue(all(r["role"] == "calibration" for r in expiry["quotes"]))
+            for row in profile["holdouts"]:
+                p = row["paper"]
+                self.assertAlmostEqual(p["netEdgePerUnit"], abs(row["priceError"])-p["roundTripSpread"]-p["roundTripFees"]-p["fundingReserve"])
+                self.assertEqual(p["admittedCandidate"], p["postCostCandidate"] and profile["diagnostics"]["fittedViolationCount"] == 0)
+                self.assertEqual(len(row["fixedContextHedgeScenariosPerContract"]), 2)
+                for shock in row["fixedContextHedgeScenariosPerContract"]:
+                    self.assertAlmostEqual(shock["hedgedNetPnl"], shock["positionOptionPnl"]+shock["fixedInitialPvDeltaHedgePnl"]-shock["transactionCost"])
+
+    def test_archived_optimizer_failure_and_surface_warnings_remain_visible(self):
+        report = json.loads((study.RESULTS / "final-attempt-1.json").read_bytes())
+        profiles = {p["id"]: p for p in report["profiles"]}
+        capped = [e for p in report["profiles"] for e in p["fit"]["expiries"] if not e["optimizer"]["converged"]]
+        self.assertEqual(len(capped), 1)
+        self.assertEqual(capped[0]["optimizer"]["iterations"], 2000)
+        self.assertEqual(sum(x["convexityViolations"] for x in profiles["dislocated-holdout"]["diagnostics"]["observedCalls"]), 3)
+        self.assertEqual(sum(x["violationCount"] for x in profiles["inconsistent-calendar"]["diagnostics"]["fittedCalendar"]), 201)
+        self.assertEqual(profiles["inconsistent-calendar"]["signals"]["admitted"], 0)
 
 
 if __name__ == "__main__":

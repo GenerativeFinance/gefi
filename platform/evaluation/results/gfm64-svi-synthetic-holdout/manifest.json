@@ -1,0 +1,36 @@
+{
+  "admission": "not_admitted",
+  "experimentId": "GF-M64",
+  "files": {
+    "platform/evaluation/gfm64_svi_calibration_experiment.py": {
+      "bytes": 25610,
+      "sha256": "03b32310789944d53f745f451185b0ea52d2702b3796f3ab65efb5944dc2b96a"
+    },
+    "platform/evaluation/protocols/gfm64-svi-synthetic-holdout-v1.json": {
+      "bytes": 12598,
+      "sha256": "3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0"
+    },
+    "platform/evaluation/results/gfm64-svi-synthetic-holdout/final-attempt-1.json": {
+      "bytes": 664365,
+      "sha256": "e12250ba7a9137a2225f8ba806c25b642f82e18cce2faf637186bff08073119f"
+    },
+    "platform/evaluation/results/gfm64-svi-synthetic-holdout/inputs.json": {
+      "bytes": 183623,
+      "sha256": "e542b4baeae1c4da6e439cf89a51c72c5ca12b89d657e5a14723d1eb679c8bee"
+    }
+  },
+  "inputsCommit": "e6fa6a6be159f5b47e4d86492a7d580eb87c1899",
+  "protocolCommit": "80ce495d9a5ff2f9475c8dce57e8c6515be7e7fa",
+  "replayCommand": "python platform/evaluation/gfm64_svi_calibration_experiment.py --replay platform/evaluation/results/gfm64-svi-synthetic-holdout/final-attempt-1.json",
+  "retainedWarnings": [
+    {
+      "expiry": "2027-06-09",
+      "iterations": 2000,
+      "profile": "noisy-a",
+      "warning": "optimizer_iteration_cap"
+    }
+  ],
+  "sourceRevision": "e6fa6a6be159f5b47e4d86492a7d580eb87c1899",
+  "status": "passed",
+  "studyId": "gfm64-svi-synthetic-holdout"
+}
