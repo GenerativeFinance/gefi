@@ -1,0 +1,34 @@
+{
+  "modelId": "e4110000-0000-4000-8000-000000000004",
+  "modelVersion": 1,
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-01-01",
+    "periodDays": 365,
+    "discountRatePpmPerPeriod": 100000,
+    "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+    "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+    "purchaseCostMinor": "100",
+    "purchaseResidualMinor": "22",
+    "leaseUpfrontMinor": "0",
+    "leaseDepositMinor": "0",
+    "leaseDepositRefundMinor": "0",
+    "terminationPeriodIndex": null,
+    "terminationFeeMinor": "0",
+    "periods": [
+      {
+        "date": "2027-01-01",
+        "leasePaymentMinor": "110",
+        "leaseMaintenanceMinor": "0",
+        "replacementServiceMinor": "0",
+        "buyMaintenanceMinor": "0"
+      }
+    ],
+    "residualScenariosMinor": [
+      "0",
+      "22"
+    ]
+  },
+  "proofRequired": false
+}

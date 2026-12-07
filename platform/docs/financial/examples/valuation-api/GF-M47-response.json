@@ -1,0 +1,173 @@
+{
+  "runId": "ae38c1fd11c89f3a53f81ced45fb427e05b41a50c3f230b38320800659b5cf06",
+  "manifest": {
+    "manifestId": "84ffa2d8f987234c4006b6fbe87eaf42036a2f732a850de21a0e0e3a5c033b1a",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "e4110000-0000-4000-8000-000000000001",
+        "projectId": "valuation-fixture"
+      },
+      "modelDefinitionId": "model-lease-vs-buy-analyzer",
+      "modelVersionId": "lease-buy-1_0_0",
+      "sourceRevision": "a9482fc09bc444782bba7d306d7196a834530dd2",
+      "sourceDigest": "d5d9eb7d3377a13b74787cf050197a401bc0550612a84afb2be7e6425fe73797",
+      "environmentDigest": "cf0a261c318b2133cfa7fedab6f676fb888e56ffdad34babb63771b6f01128c7",
+      "engine": {
+        "id": "gefi_quant-lease_buy",
+        "sha256": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+        "mediaType": "text/x-python",
+        "bytes": 6490
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "lease-buy-1_0_0",
+      "parameters": {
+        "execution": "catalogue_valuation_v1",
+        "requestDigest": "8a5889bf9aa14bede4c3a221af2fa90640235eaee07188b7e6d2531c8a1c0932",
+        "modelId": "e4110000-0000-4000-8000-000000000004",
+        "modelVersion": 1,
+        "modelSnapshotDigest": "0611a6531e763f3dd4dd68d7b565c066191553a1e4ddd7e2460fe2e54044d77a",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2026-01-01",
+          "periodDays": 365,
+          "discountRatePpmPerPeriod": 100000,
+          "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+          "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+          "purchaseCostMinor": "100",
+          "purchaseResidualMinor": "22",
+          "leaseUpfrontMinor": "0",
+          "leaseDepositMinor": "0",
+          "leaseDepositRefundMinor": "0",
+          "terminationPeriodIndex": null,
+          "terminationFeeMinor": "0",
+          "periods": [
+            {
+              "date": "2027-01-01",
+              "leasePaymentMinor": "110",
+              "leaseMaintenanceMinor": "0",
+              "replacementServiceMinor": "0",
+              "buyMaintenanceMinor": "0"
+            }
+          ],
+          "residualScenariosMinor": [
+            "0",
+            "22"
+          ]
+        },
+        "configuration": {
+          "id": "lease-buy-1_0_0-declaration",
+          "sha256": "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
+          "bytes": 12233,
+          "mediaType": "application/json"
+        },
+        "activationId": "ee8fcf3f-d778-4604-9f81-d64373a8241c",
+        "admissionEnvironment": {
+          "id": "valuation-admission-environment",
+          "sha256": "6cb9b721404ab007a843b5edd480a397aaa1ff2bfdd248129a12ae70e9615d2f",
+          "mediaType": "application/json",
+          "bytes": 0
+        }
+      },
+      "policies": [
+        "e4f0ad84e321c63dd951b632726311508ea3e1ffa6f738229a8610aaddea71c0"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "72f8ca77-d969-4483-8424-cd6c9cdac27d",
+    "runId": "ae38c1fd11c89f3a53f81ced45fb427e05b41a50c3f230b38320800659b5cf06",
+    "manifestId": "84ffa2d8f987234c4006b6fbe87eaf42036a2f732a850de21a0e0e3a5c033b1a",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-07T15:44:46.444Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "a52b3e17-0b86-409f-bc23-86c8d78ebe85",
+    "experimentId": "ae38c1fd11c89f3a53f81ced45fb427e05b41a50c3f230b38320800659b5cf06",
+    "experimentVersion": "valuation-v1",
+    "scope": {
+      "tenantId": "e4110000-0000-4000-8000-000000000001",
+      "projectId": "valuation-fixture"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "ae38c1fd11c89f3a53f81ced45fb427e05b41a50c3f230b38320800659b5cf06",
+      "status": "passed",
+      "sourceRevision": "a9482fc09bc444782bba7d306d7196a834530dd2",
+      "reason": "valuation_output_recorded"
+    },
+    "attemptId": "72f8ca77-d969-4483-8424-cd6c9cdac27d",
+    "parentAttemptId": null,
+    "manifestId": "84ffa2d8f987234c4006b6fbe87eaf42036a2f732a850de21a0e0e3a5c033b1a",
+    "environmentDigest": "cf0a261c318b2133cfa7fedab6f676fb888e56ffdad34babb63771b6f01128c7",
+    "dataVersions": [],
+    "configurationDigest": "8411635b7fcc6d1b0cc3d446250ebf14d3921c8423a1e34321bae92a6cae4c3e",
+    "criteriaDigest": "c317c56c637ec217c3a001ae63442a17a46d7a43e53a812bf19bd371b9b2c978",
+    "metrics": [
+      {
+        "id": "artifact_valid",
+        "value": 1,
+        "unit": "boolean",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "valuation_result",
+        "receiptId": "0076766f-9d67-4d52-9b38-673dd529aec5"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-07T15:44:46.444Z",
+    "completedAt": "2026-12-07T15:44:46.566Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
+      "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."
+    ]
+  },
+  "receipt": {
+    "id": "0076766f-9d67-4d52-9b38-673dd529aec5",
+    "scope": {
+      "tenantId": "e4110000-0000-4000-8000-000000000001",
+      "projectId": "valuation-fixture"
+    },
+    "runId": "ae38c1fd11c89f3a53f81ced45fb427e05b41a50c3f230b38320800659b5cf06",
+    "attemptId": "72f8ca77-d969-4483-8424-cd6c9cdac27d",
+    "manifestId": "84ffa2d8f987234c4006b6fbe87eaf42036a2f732a850de21a0e0e3a5c033b1a",
+    "modelVersionId": "lease-buy-1_0_0",
+    "artifact": {
+      "id": "339aea22-5b79-42a5-907a-fb3412ce3bf1",
+      "sha256": "51fd93a433b81d7a2417a632893f5d4d0e8ff4a40ea53130a024e659f091883c",
+      "mediaType": "application/json",
+      "bytes": 1486
+    },
+    "createdAt": "2026-12-07T15:44:46.566Z"
+  },
+  "artifact": {
+    "id": "339aea22-5b79-42a5-907a-fb3412ce3bf1",
+    "sha256": "51fd93a433b81d7a2417a632893f5d4d0e8ff4a40ea53130a024e659f091883c",
+    "mediaType": "application/json",
+    "bytes": 1486,
+    "uri": "/v1/projects/valuation-fixture/receipts/0076766f-9d67-4d52-9b38-673dd529aec5/artifact"
+  }
+}
