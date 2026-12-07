@@ -1,0 +1,65 @@
+{
+  "experimentId": "GF-M07",
+  "archiveRevision": "19b59f022c5660dc5833fed7d9d730d509faa04b",
+  "scope": "synthetic_30_day_cash_survival",
+  "protocolSha256": "b011422240584ef3eac0b5e751c6047e056da963d5567c982dcfccf22ea53346",
+  "artifacts": {
+    "protocol": "8a0a38e080c02e4fecc61314e57ad7815ca652acd7613acd2120ac7937aae882",
+    "runner": "d2761b1b0bd64fa044d7f514a8c9fb8dbd14e7b3d10cee89da5ac64f5c12695e",
+    "generator": "77cd25bd0d108ad54988a9d1615ec8dce2ce258b60d5835e3e42b6f72e721e53",
+    "producer": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208"
+  },
+  "attempts": [
+    {
+      "stage": "development",
+      "attempt": 1,
+      "outcome": "passed",
+      "seed": 7001,
+      "reportSha256": "1a4789628f0b9146a851804680ae1a6306fe9296cccafb57de3e39ccf6ce52c0",
+      "sourceRevision": "5a454f98131223227df2fb39da319401eca72b7c",
+      "sourceTreeSha256": "5a06bd1519c56606f5a96268d75cbd14dd8cbd774d098a09367293835e7f8918",
+      "datasetSha256": {
+        "holdout": "fb2b6cb08876cd800949a17c2c41c3633a48caef4e3e0af7402bfe339dfa0862",
+        "training": "e9c44c9570bb00d7045d055439306dd087a52bdafcc01672426b1e13bd1185fc"
+      },
+      "firms": 600,
+      "realisedFailures": 157,
+      "confidenceLevel": 0.95,
+      "balancedAccuracyDifference": 0.05296832540150387,
+      "confidenceInterval": [
+        0.015501052290755934,
+        0.09169407894736847
+      ],
+      "ladderScenario": "S3-elevated",
+      "baselineScenario": "S4-severe"
+    },
+    {
+      "stage": "final",
+      "attempt": 1,
+      "outcome": "inconclusive",
+      "seed": 7,
+      "reportSha256": "8bd311da06d89e9d1f9f8f02dbf45d9b4c9e79289fdb64a7e7b2a17746b23d81",
+      "sourceRevision": "18abab81dfea3c74621148d7870f890fb29030a1",
+      "sourceTreeSha256": "e352bfc8965f191f236d293b85dfd4ec97e33695078397beaa94296805415032",
+      "datasetSha256": {
+        "holdout": "f498b53a1d3e7d9818d29c005ff56e1b765209c1fe308c269950126ed1027274",
+        "training": "e323c8d1d267da7450268b6e9b664094a1b26e523b79993e027b6769e47ea3f5"
+      },
+      "firms": 600,
+      "realisedFailures": 152,
+      "confidenceLevel": 0.95,
+      "balancedAccuracyDifference": 0.012218045112781906,
+      "confidenceInterval": [
+        -0.01671087533156501,
+        0.04410035863628925
+      ],
+      "ladderScenario": "S4-severe",
+      "baselineScenario": "S4-severe"
+    }
+  ],
+  "regulatory": {
+    "LCR": null,
+    "NSFR": null,
+    "reason": "approved_jurisdiction_rule_pack_required"
+  }
+}
