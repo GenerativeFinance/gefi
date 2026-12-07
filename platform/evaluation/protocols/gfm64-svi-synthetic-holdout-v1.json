@@ -1,8 +1,8 @@
 {
   "archive": {
     "format": "existing #73 criteria/metrics/states projection, append-only final-attempt-N.json; canonical sorted JSON sha256 manifests and source/tool versions",
-    "path": "platform/evaluation/results/gfm64-svi-synthetic-holdout-v1",
-    "replay": "python platform/evaluation/gfm64_svi_calibration_experiment.py --replay platform/evaluation/results/gfm64-svi-synthetic-holdout-v1/final-attempt-1.json",
+    "path": "platform/evaluation/results/gfm64-svi-synthetic-holdout",
+    "replay": "python platform/evaluation/gfm64_svi_calibration_experiment.py --replay platform/evaluation/results/gfm64-svi-synthetic-holdout/final-attempt-1.json",
     "replayAbsoluteTolerance": 1e-08,
     "sequence": "commit protocol first; implement without scoring; generate and commit inputs; commit runner/tests; final scoring from clean committed tree. Never tune v1 after outcomes. Subsequent attempts retained."
   },
@@ -247,6 +247,7 @@
   "registeredAt": "2026-12-07T21:48:03Z",
   "registeredBy": "Session S04",
   "registration": "registered",
+  "registrationNote": "Before generation or scoring: archive directory normalized to existing evaluation discovery study-id convention (no -v1 suffix). Scientific protocol unchanged.",
   "scope": "synthetic European forward calls only; paper research; not empirical performance, predictive utility or investment approval",
   "solver": {
     "maxIterations": 128,
