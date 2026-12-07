@@ -1,17 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   workspaceAccess,
   type WorkspaceAccess,
 } from "@/lib/m8/workspace-access";
 
-type Selection = { organizationId: string; userId: string; projectId: string };
+import { currentWorkspaceSelection, workspaceProjectHint, workspaceProjectHref, type WorkspaceSelection as Selection } from "@/lib/m8/workspace-project-link";
 type AccessState =
   | { kind: "loading" | "signed_out" | "denied" | "unavailable" }
   | {
       kind: "ready";
+      query: string;
       access: WorkspaceAccess;
       selection: Selection | null;
       selectionLost: boolean;
@@ -27,12 +29,19 @@ const accessMessages = {
 };
 
 export function WorkspaceAccessPanel() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const currentQuery = useRef(query);
+  currentQuery.current = query;
   const [state, setState] = useState<AccessState>({ kind: "loading" });
   const pending = useRef<AbortController | null>(null);
   const requested = useRef<Selection | null>(null);
 
   const checkAccess = useCallback(
     async (selection: Selection | null = requested.current) => {
+      const search = currentQuery.current;
+      const hint = workspaceProjectHint(search);
       pending.current?.abort();
       const request = new AbortController();
       pending.current = request;
@@ -46,8 +55,6 @@ export function WorkspaceAccessPanel() {
         });
         if (!response.ok) {
           if (request.signal.aborted) return;
-          if (response.status === 401 || response.status === 403)
-            requested.current = null;
           setState({
             kind:
               response.status === 401
@@ -60,17 +67,15 @@ export function WorkspaceAccessPanel() {
         }
         const access = workspaceAccess.parse(await response.json());
         if (request.signal.aborted) return;
-        const selectionCurrent =
-          selection?.organizationId === access.organizationId &&
-          selection.userId === access.userId &&
-          access.projectIds.includes(selection.projectId);
-        const current = selectionCurrent ? selection : null;
-        requested.current = current;
+        const current = currentWorkspaceSelection(access, hint, selection);
+        // Retain the prior chooser on identity/grant loss until an explicit choice is made.
+        if (current) requested.current = current;
         setState({
           kind: "ready",
+          query: search,
           access,
           selection: current,
-          selectionLost: selection !== null && !selectionCurrent,
+          selectionLost: hint.kind === "project" && current === null,
         });
       } catch {
         if (!request.signal.aborted) setState({ kind: "unavailable" });
@@ -105,19 +110,22 @@ export function WorkspaceAccessPanel() {
       window.removeEventListener("pagehide", clearAccess);
       window.removeEventListener("pageshow", refreshOnRestore);
     };
-  }, [checkAccess]);
+  }, [checkAccess, query]);
 
-  const ready = state.kind === "ready" ? state : null;
+  const ready = state.kind === "ready" && state.query === query ? state : null;
+  const hint = workspaceProjectHint(query);
   const message =
-    state.kind !== "ready"
-      ? accessMessages[state.kind]
-      : state.selectionLost
-        ? "Your previous project is no longer available in this session."
-        : state.access.projectIds.length === 0
-          ? "This session has no authorized projects."
-          : state.selection
-            ? `Active project ${state.selection.projectId}. The server granted it in this check; the choice is kept in this tab only and is not saved.`
-            : "Choose an authorized project.";
+    !ready
+      ? accessMessages[state.kind === "ready" ? "loading" : state.kind]
+      : hint.kind === "invalid"
+        ? "The project link is invalid or ambiguous. Choose a returned project."
+        : ready.selectionLost
+          ? "Your previous project is no longer available in this session. Choose a returned project to continue."
+          : ready.access.projectIds.length === 0
+            ? "This session has no authorized projects."
+            : ready.selection
+              ? `Active project ${ready.selection.projectId}. This link preserves your choice; every reader checks current access again.`
+              : "Choose an authorized project.";
 
   return (
     <div className="space-y-4 rounded-lg border border-slate-700 p-4 sm:p-6">
@@ -151,7 +159,16 @@ export function WorkspaceAccessPanel() {
         </dl>
       )}
       {ready && <p className="text-sm">Identifiers are shown because this response supplies no approved display names. These workspace roles and project IDs do not specify a project role, permission list or authority to change access. No administrative operation is authorized by this reader.</p>}
-      {ready?.selection && <section className="space-y-2" aria-labelledby="permitted-next-step"><h3 id="permitted-next-step" className="font-semibold">Next supported action</h3><p className="text-sm">Inspect cash runs through the supported review interface. It rechecks authorization and asks you to choose the project again; this tab’s choice does not grant access or silently select a demo project.</p><Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href="/reviews/cash">Inspect authorized cash runs</Link></section>}
+      {ready?.selection && (
+        <section className="space-y-2" aria-labelledby="permitted-next-step">
+          <h3 id="permitted-next-step" className="font-semibold">Next supported actions</h3>
+          <p className="text-sm">Continue with this project. Each reader checks your current access before showing its model versions or cash runs.</p>
+          <div className="flex flex-wrap gap-3">
+            <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/workspace/models", ready.selection.projectId)}>Inspect project model versions</Link>
+            <Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href={workspaceProjectHref("/reviews/cash", ready.selection.projectId)}>Inspect authorized cash runs</Link>
+          </div>
+        </section>
+      )}
       <div className="grid gap-2">
         <label htmlFor="authorized-project" className="text-sm font-semibold">
           Project
@@ -159,7 +176,7 @@ export function WorkspaceAccessPanel() {
         <select
           id="authorized-project"
           className="w-full min-w-0 rounded-md border border-slate-500 bg-slate-950 px-3 py-2 text-slate-100 sm:max-w-md"
-          aria-disabled={!ready?.access.projectIds.length}
+          disabled={!ready?.access.projectIds.length}
           value={ready?.selection?.projectId ?? ""}
           onChange={(event) => {
             if (!ready) return;
@@ -167,9 +184,12 @@ export function WorkspaceAccessPanel() {
             if (projectId && !ready.access.projectIds.includes(projectId))
               return;
             const { organizationId, userId } = ready.access;
-            void checkAccess(
-              projectId ? { organizationId, userId, projectId } : null,
-            );
+            pending.current?.abort();
+            setState({ kind: "loading" });
+            requested.current = projectId ? { organizationId, userId, projectId } : null;
+            const href = projectId ? workspaceProjectHref("/workspace/access", projectId) : pathname;
+            if (projectId === (hint.kind === "project" ? hint.projectId : null)) void checkAccess();
+            else router.push(href, { scroll: false });
           }}
         >
           <option value="">Select a project</option>
