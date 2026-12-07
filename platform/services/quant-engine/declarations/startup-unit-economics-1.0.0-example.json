@@ -1,0 +1,400 @@
+{
+  "input": {
+    "requestedAssurance": "none",
+    "startup": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "startDate": "2026-01-01",
+      "openingCashMinor": "1000",
+      "thresholdMinor": "100",
+      "openingInvoices": [],
+      "openingCustomers": 10,
+      "monthlyPriceMinor": "100",
+      "churnPpm": 100000,
+      "grossMarginPpm": 750000,
+      "collectionDelayDays": 15,
+      "periods": [
+        {
+          "leads": 4,
+          "conversionPpm": 500000,
+          "operatingExpenseMinor": "100"
+        },
+        {
+          "leads": 4,
+          "conversionPpm": 500000,
+          "operatingExpenseMinor": "100"
+        }
+      ],
+      "hires": [
+        {
+          "id": "engineer",
+          "startDate": "2026-01-16",
+          "endExclusive": null,
+          "monthlyCostMinor": "310"
+        }
+      ],
+      "funding": [
+        {
+          "id": "round",
+          "date": "2026-01-15",
+          "amountMinor": "500"
+        }
+      ],
+      "scenarioId": "base",
+      "sourceObservedOn": "2026-01-01",
+      "maxAgeDays": 0,
+      "stalePolicy": "block",
+      "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+      "financingPolicy": "equity_only_no_debt"
+    },
+    "expenseBreakdown": [
+      {
+        "startDate": "2026-01-01",
+        "acquisitionSpendMinor": "50",
+        "otherVariableOperatingExpenseMinor": "25"
+      },
+      {
+        "startDate": "2026-02-01",
+        "acquisitionSpendMinor": "30",
+        "otherVariableOperatingExpenseMinor": "70"
+      }
+    ],
+    "lifetimeMonths": 3
+  },
+  "output": {
+    "model": "GF-M31",
+    "modelVersion": "startup-unit-economics-1.0.0",
+    "configurationSha256": "95bd635140b18dcbed0e31fa76f523063360ef2cee135abf56a0cb443180c621",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "currency": "USD",
+    "minorDigits": 2,
+    "basis": "constant_period_unit_contribution_and_churn_bounded_undiscounted",
+    "lifetimeMonths": 3,
+    "monthlyChurnPpm": 100000,
+    "expectedActiveCustomerMonths": {
+      "numerator": "271",
+      "denominator": "100"
+    },
+    "periods": [
+      {
+        "startDate": "2026-01-01",
+        "endExclusive": "2026-02-01",
+        "newCustomers": 2,
+        "activeCustomers": 12,
+        "grossProfitMinor": "900",
+        "grossMargin": {
+          "status": "computed",
+          "value": {
+            "numerator": "3",
+            "denominator": "4"
+          }
+        },
+        "contributionProfitMinor": {
+          "status": "computed",
+          "value": "875"
+        },
+        "contributionMargin": {
+          "status": "computed",
+          "value": {
+            "numerator": "35",
+            "denominator": "48"
+          }
+        },
+        "acquisitionCostPerNewCustomerMinor": {
+          "status": "computed",
+          "value": {
+            "numerator": "25",
+            "denominator": "1"
+          }
+        },
+        "lifetimeContributionPerCustomerMinor": {
+          "status": "computed",
+          "value": {
+            "numerator": "9485",
+            "denominator": "48"
+          }
+        },
+        "lifetimeContributionToAcquisitionCost": {
+          "status": "computed",
+          "value": {
+            "numerator": "1897",
+            "denominator": "240"
+          }
+        }
+      },
+      {
+        "startDate": "2026-02-01",
+        "endExclusive": "2026-03-01",
+        "newCustomers": 2,
+        "activeCustomers": 13,
+        "grossProfitMinor": "975",
+        "grossMargin": {
+          "status": "computed",
+          "value": {
+            "numerator": "3",
+            "denominator": "4"
+          }
+        },
+        "contributionProfitMinor": {
+          "status": "computed",
+          "value": "905"
+        },
+        "contributionMargin": {
+          "status": "computed",
+          "value": {
+            "numerator": "181",
+            "denominator": "260"
+          }
+        },
+        "acquisitionCostPerNewCustomerMinor": {
+          "status": "computed",
+          "value": {
+            "numerator": "15",
+            "denominator": "1"
+          }
+        },
+        "lifetimeContributionPerCustomerMinor": {
+          "status": "computed",
+          "value": {
+            "numerator": "49051",
+            "denominator": "260"
+          }
+        },
+        "lifetimeContributionToAcquisitionCost": {
+          "status": "computed",
+          "value": {
+            "numerator": "49051",
+            "denominator": "3900"
+          }
+        }
+      }
+    ],
+    "startup": {
+      "model": "GF-M31",
+      "modelVersion": "startup-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "scenarioId": "base",
+      "currency": "USD",
+      "minorDigits": 2,
+      "periods": [
+        {
+          "newCustomers": 2,
+          "activeCustomers": 12,
+          "cohorts": [
+            {
+              "cohort": "opening",
+              "customers": 10
+            },
+            {
+              "cohort": "0",
+              "customers": 2
+            }
+          ],
+          "bookingsMinor": "200",
+          "recognizedRevenueMinor": "1200",
+          "costOfRevenueMinor": "300",
+          "operatingExpenseMinor": "100",
+          "startDate": "2026-01-01",
+          "endExclusive": "2026-02-01",
+          "receiptsMinor": "0",
+          "hiringCostMinor": "160",
+          "netIncomeMinor": "640",
+          "equityFundingMinor": "500",
+          "openingReceivablesMinor": "0",
+          "closingReceivablesMinor": "1200",
+          "closingCashMinor": "940",
+          "closingEquityMinor": "2140",
+          "operatingNetBurnMinor": "560",
+          "receivableResidualMinor": "0",
+          "balanceSheetResidualMinor": "0",
+          "cashResidualMinor": "0"
+        },
+        {
+          "newCustomers": 2,
+          "activeCustomers": 13,
+          "cohorts": [
+            {
+              "cohort": "opening",
+              "customers": 9
+            },
+            {
+              "cohort": "0",
+              "customers": 2
+            },
+            {
+              "cohort": "1",
+              "customers": 2
+            }
+          ],
+          "bookingsMinor": "200",
+          "recognizedRevenueMinor": "1300",
+          "costOfRevenueMinor": "325",
+          "operatingExpenseMinor": "100",
+          "startDate": "2026-02-01",
+          "endExclusive": "2026-03-01",
+          "receiptsMinor": "1200",
+          "hiringCostMinor": "310",
+          "netIncomeMinor": "565",
+          "equityFundingMinor": "0",
+          "openingReceivablesMinor": "1200",
+          "closingReceivablesMinor": "1300",
+          "closingCashMinor": "1405",
+          "closingEquityMinor": "2705",
+          "operatingNetBurnMinor": "-465",
+          "receivableResidualMinor": "0",
+          "balanceSheetResidualMinor": "0",
+          "cashResidualMinor": "0"
+        }
+      ],
+      "projection": {
+        "numericsVersion": "cashflow-1.0.0",
+        "method": "deterministic_calendar_cash",
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2026-01-01",
+        "endExclusive": "2026-03-01",
+        "currentNetBurnMinor": "560",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "1000",
+          "denominator": "560",
+          "unit": "months"
+        },
+        "thresholdCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "zeroCashCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "points": [
+          {
+            "date": "2026-01-01",
+            "kind": "opening",
+            "openingMinor": "1000",
+            "inflowsMinor": "0",
+            "outflowsMinor": "0",
+            "closingMinor": "1000"
+          },
+          {
+            "date": "2026-01-15",
+            "kind": "posting",
+            "openingMinor": "1000",
+            "inflowsMinor": "500",
+            "outflowsMinor": "0",
+            "closingMinor": "1500"
+          },
+          {
+            "date": "2026-01-31",
+            "kind": "posting",
+            "openingMinor": "1500",
+            "inflowsMinor": "0",
+            "outflowsMinor": "560",
+            "closingMinor": "940"
+          },
+          {
+            "date": "2026-02-15",
+            "kind": "posting",
+            "openingMinor": "940",
+            "inflowsMinor": "1200",
+            "outflowsMinor": "0",
+            "closingMinor": "2140"
+          },
+          {
+            "date": "2026-02-28",
+            "kind": "posting",
+            "openingMinor": "2140",
+            "inflowsMinor": "0",
+            "outflowsMinor": "735",
+            "closingMinor": "1405"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2026-02-01",
+            "openingMinor": "1000",
+            "inflowsMinor": "500",
+            "outflowsMinor": "560",
+            "closingMinor": "940"
+          },
+          {
+            "startDate": "2026-02-01",
+            "endExclusive": "2026-03-01",
+            "openingMinor": "940",
+            "inflowsMinor": "1200",
+            "outflowsMinor": "735",
+            "closingMinor": "1405"
+          }
+        ],
+        "pendingReceiptsMinor": "0",
+        "reconciliationResidualMinor": "0"
+      },
+      "staticRunwayBasis": "first_projected_month_operating_cash_excludes_equity",
+      "additionalFundingToThresholdMinor": "0",
+      "openingInvoiceStates": {
+        "method": "explicit_delay_scenario",
+        "experimentStatus": "not_run",
+        "rows": [],
+        "amountByStatusMinor": {
+          "scheduled": "0",
+          "deferred": "0",
+          "overdue_unresolved": "0",
+          "missing_due_date": "0",
+          "settled": "0"
+        },
+        "openingReceivablesMinor": "0",
+        "ageingReconciliationResidualMinor": "0"
+      },
+      "generatedInvoiceStates": {
+        "method": "explicit_delay_scenario",
+        "experimentStatus": "not_run",
+        "rows": [
+          {
+            "id": "revenue_0",
+            "status": "scheduled",
+            "collectionDate": "2026-02-15",
+            "unpaidMinor": "1200",
+            "assumedCollectionDate": "2026-02-15",
+            "ageDaysPastDue": 0
+          },
+          {
+            "id": "revenue_1",
+            "status": "deferred",
+            "collectionDate": null,
+            "unpaidMinor": "1300",
+            "assumedCollectionDate": "2026-03-15",
+            "ageDaysPastDue": 0
+          }
+        ],
+        "amountByStatusMinor": {
+          "scheduled": "1200",
+          "deferred": "1300",
+          "overdue_unresolved": "0",
+          "missing_due_date": "0",
+          "settled": "0"
+        },
+        "openingReceivablesMinor": "2500",
+        "ageingReconciliationResidualMinor": "0"
+      },
+      "dataFreshness": {
+        "ageDays": 0,
+        "maxAgeDays": 0,
+        "sourceObservedOn": "2026-01-01",
+        "status": "fresh"
+      },
+      "warnings": [],
+      "forecastError": {
+        "status": "unavailable",
+        "reason": "no_actual_observations"
+      }
+    }
+  }
+}
