@@ -105,6 +105,12 @@ export const PENDING_FACTS = {
     meanwhile: "If the form says it isn’t connected, nothing was sent. Keep your text and try again later.",
     page: "/contact",
   },
+  "contact-response-time": {
+    item: "Response time after a contact request is accepted",
+    owner: "contact",
+    meanwhile: "Acceptance confirms delivery to the configured contact service, not human review or a reply deadline.",
+    page: "/contact",
+  },
 } as const satisfies Record<string, PendingFactEntry>;
 
 export type PendingFactId = keyof typeof PENDING_FACTS;
