@@ -138,6 +138,143 @@ The model should maintain a jurisdiction-aware checklist, not claim automatic le
 
 For US transactions, the workflow should be able to capture applicable SEC registration/disclosure and asset-level reporting requirements, risk-retention considerations, and relevant accounting and prudential treatment. These are separate legal, accounting, and capital workstreams; the cash-flow model should not infer compliance from a successful scenario run. For UK transactions, maintain a distinct rule set and source register rather than assuming EU rules continue to apply unchanged. Basel capital treatment, jurisdictional implementation, and investor eligibility rules should be surfaced as separate, versioned modules.
 
+## Current GeFi implementation: verified capability boundary
+
+This section distinguishes the specification above from what the repository has actually implemented and evaluated. It is intentionally conservative: numerical agreement on synthetic deals is not evidence of empirical credit prediction, legal-document interpretation, rating equivalence, privacy controls, or production deployment.
+
+### GF-M50 engine
+
+The repository's deterministic calculation component is **GF-M50, version `securitization-1.1.0`** in `platform/services/quant-engine/gefi_quant/securitization.py`. Its currently declared, registered entry is `stress_securitization` under `platform/services/quant-engine/declarations/securitization-stress-1.1.0.json`, with scope `deterministic_pool_stress_only`.
+
+The declared scope accepts a **constant-rate projected pool** and caller-supplied transaction terms, then compares caller-declared default, prepayment and recovery shocks. Its key boundaries are:
+
+- One declared currency per deal; money is represented as canonical signed-64-bit-range minor-unit strings. Rates and scenario multipliers use parts per million.
+- ACT/365 Fixed day count; deterministic fixed-period projection; maximum 480 periods, 12 tranches, 24 triggers and 50 scenarios.
+- Two waterfall versions: `sequential_pay_oc_ic_turbo_v1` and `pro_rata_until_trigger_v1`. Pro-rata principal is locked to sequential following the first failed test.
+- Three trigger kinds: overcollateralisation, interest coverage and cumulative net loss. Equality passes for coverage ratios; cumulative net loss fails only above its threshold.
+- Half-even accrual/rate rounding and largest-remainder minor-unit apportionment for pro-rata principal.
+- Explicitly returned pool/tranche shortfalls, write-downs, reserves, trigger states, first diversion and WAL. WAL is null where no principal is repaid or reimbursed.
+- Stress shocks are caller-declared. They are not inferred from history, market observations or a calibrated dependence model.
+
+The underlying numerical module also has an **explicit dated collection schedule** path and optional **investor pricing / realised dated IRR** calculation. However, those capabilities are not included in the current registered stress declaration. The standalone explicit-schedule study is registered separately as research; the repository's study note explicitly says that it has no product activation and that Session 05 (UI) and Session 01 (API/runtime) must agree a distinct declaration, input contract and runtime routing before product adoption. Do not expose this path as an enabled public runner simply because its Python function can be called.
+
+### Evidence actually recorded
+
+Two separate GF-M50 studies must remain separate; their populations and conclusions are not interchangeable.
+
+| Study | Population and result | What it supports | What it does not support |
+|---|---|---|---|
+| GF-M50-SC stress/conservation | 240 seeded synthetic deals; sequential/pro-rata versions; base and caller-declared severe shocks; 480 deal-scenario evaluations; 31,178 payment dates; 1,763,236 compared values; zero reference mismatches, cash-conservation violations, pool-identity violations, priority violations or stress-consistency mismatches; all 10 declared mutation canaries detected | Numerical and implementation correctness against the independent exact reference for the declared synthetic deal process and tests | Empirical default/recovery accuracy, calibrated correlation, any actual transaction, ratings, investment outcomes or complete-workload proof |
+| GF-M50-WF explicit schedule | Eight public synthetic schedules; six valid schedules computed, two invalid recovery schedules rejected; all 165 reference checks matched; zero cash/pool residual and zero reported priority, reserve, enhancement, WAL or replay violations | The explicit-schedule function's numerical behavior on the frozen fixtures and its independent reference | Product authorization, market calibration, live investor use, model proof or privacy execution |
+
+The stress study's severe scenario is specifically **default rate ×4, prepayment rate ×0.5 and recovery rate 25%**. It is an authored shock, not a historically estimated or probabilistic scenario. 227 of 240 deals (94.6%) tripped a test under that severe scenario, satisfying the protocol's minimum trigger-exercise criterion. This is an exercise-rate for the synthetic deal generator, not a prediction of breach frequency in a portfolio.
+
+The stress evaluation also records a design observation: on 67 payment dates the residual was paid while servicing or trustee fee arrears remained. The independent reference reproduces this because the documented current rules service fee arrears from interest funds/reserve, while principal-side residual distribution follows a separate priority. Whether fee arrears should rank ahead of residual is an owner/legal waterfall design decision; changing it requires a new waterfall version and tests. It must not be silently changed in an analytics-only UI.
+
+### Current product availability
+
+The public model catalogue is still a research specification, not a runnable product. The generic public model page labels non-enabled entries as a research specification and disables the run action. The existence of the numerical Python package or a passed synthetic study does not imply an authenticated product runtime, API authorization, durable run storage, user data ingestion, proof verification, privacy review, or permission to use the output for live deal decisions.
+
+The commercial frontmatter values (including the high-risk/Beta label, $499 monthly price, US/UK/EU jurisdictions and demo inputs) are catalogue/product metadata. They are not validation evidence, regulatory approval, observed market performance or proof that the demo scenario is executable. Avoid showing unqualified headline accuracy, rating, default probability, yield or expected-loss claims.
+
+## Market and regulatory research
+
+### What the tool must model versus what must be independently assessed
+
+Securitization analysis combines at least four separate questions:
+
+1. **Collateral performance:** what principal and interest collections, delinquencies, defaults, prepayments, recoveries, dilutions and servicing delays may occur?
+2. **Contractual allocation:** how do those cash flows move through transaction accounts and the legal priority of payments, including triggers and post-trigger rules?
+3. **Credit and liquidity protection:** how much protection is available to each tranche, when can it be used, and how does it change as losses and cash flows evolve?
+4. **Legal, operational and counterparty enforceability:** are the assets isolated, the obligations enforceable, the servicer/trustee/counterparties capable of performing, and the disclosures and investor protections appropriate?
+
+The deterministic waterfall can answer the second question conditional on inputs. It cannot, by itself, answer whether the pool assumptions are empirically credible or the transaction legally enforceable. Rating-agency methodologies are external analytical frameworks, not plug-compatible model specifications. S&P's SME securitization criteria, for example, separate base-case defaults, concentration, recoveries, cash-flow analysis under rating-level stress, and operational, counterparty, legal and regulatory risks. They explicitly use historical data, pool/originator characteristics and macroeconomic conditions in determining default and recovery assumptions. See [S&P Global Ratings — Methodology for Rating SME Securitizations, effective 5 November 2026](https://spratings.spglobal.com/ratings/en/regulatory/article/-/view/type/HTML/id/3654980).
+
+### Regulatory and reporting implications
+
+**EU.** Regulation (EU) 2017/2402 establishes obligations including institutional-investor due diligence, ongoing risk retention (normally at least 5% under Article 6, subject to the regulation's detailed methods and exceptions), and transparency under Article 7. The model should help organize source data and transaction analytics; it must not certify due diligence, retention compliance or STS status. ESMA's disclosure framework includes underlying-exposure templates by asset type and separate investor-report templates for non-ABCP and ABCP transactions, covering transaction structure, tests/triggers and cash flows. Map required fields to source schemas and template versions rather than hard-code one universal reporting file. Primary sources: [EUR-Lex — Regulation (EU) 2017/2402](https://eur-lex.europa.eu/legal-content/en/ALL/?uri=celex%3A32017R2402) and [ESMA — Securitisation disclosure requirements and templates](https://www.esma.europa.eu/esmas-activities/markets-and-infrastructure/securitisation).
+
+**UK.** The FCA's 25 November 2026 PS26/25 describes near-final reforms to the UK framework. The FCA says due-diligence changes are intended from 1 January 2027, while the majority of SECN changes are expected from 25 May 2027 after the relevant Treasury amendments; the retained templates on the policy page are not yet in force. As of this research date (8 December 2026), the product should keep the current rule version distinct from announced future requirements and date every rule/template mapping. The FCA's current page also links the separate PRA statement. Sources: [FCA — PS26/25](https://www.fca.org.uk/publications/policy-statements/ps26-25-rules-reforming-uk-securitisation-framework) and [FCA — Securitisation](https://www.fca.org.uk/markets/securitisation).
+
+**Basel.** Basel CRE 40.83–40.86 says payment priorities in all circumstances should be clear and enforceable; triggers and their consequences should be disclosed; following relevant performance/default/acceleration events repayment should follow sequential tranche seniority; and investors should have the liability cash-flow model or enough information to model the waterfall. CRE 40.84 also highlights revolving/replenishment-period early-amortisation or termination events. These provisions support a document-driven rule graph, explicit trigger headroom/breach state, and period-level investor cash-flow outputs, but they do not turn the application into a regulatory capital calculator. Source: [BIS — Basel Framework, Securitisation: general provisions](https://www.bis.org/committees/bcbs/basel-framework/standard/cre/40/inforce/2023-01-01/published/2020-11-26).
+
+**US.** Regulation AB's definitions for ABS informational and computational material explicitly include tranche seniority and payment priorities, class-level coupon, price, yield, weighted average life and credit enhancement, collateral-pool facts, and class cash-flow/sensitivity results under specified prepayment, interest-rate, loss and default assumptions. This is a useful output and disclosure checklist, not a statement that the model itself makes a securities-law filing or legal determination. Source: [17 CFR Part 229, Regulation AB, Item 1101](https://www.govinfo.gov/content/pkg/CFR-2025-title17-vol3/xhtml/CFR-2025-title17-vol3-part229.html).
+
+**Model governance.** The US banking agencies' revised SR 26-2 guidance (17 April 2026) supersedes SR 11-7 and emphasizes risk-based model-risk practices proportionate to a model's risk profile and use, with ongoing monitoring and outcome analysis where appropriate. The calculation component, empirical pool model, external data provider, rating-agency scenario and AI document-extraction assistant should therefore be governed as distinct model/tool components, each with its own purpose, limitations, validation and approval. Source: [Federal Reserve — SR 26-2](https://www.federalreserve.gov/supervisionreg/srletters/SR2602.htm).
+
+## Refined product requirements and acceptance gates
+
+The earlier broad workflow is a long-term target. For implementation, separate the deliverables into three explicit capability tiers.
+
+### Tier 1 — deterministic contractual cash-flow engine
+
+Required before any result is described as a calculated transaction waterfall:
+- Parse and validate a dated collateral schedule or declared projection without silently converting missing observations to zero.
+- Model the declared deal's exact payment frequency, conventions, account balances, fees, tranche priority and shortfall rules.
+- Encode only transaction-document-approved waterfall rules, including pre-trigger and post-trigger behavior, thresholds, cure periods and effective dates.
+- Keep pool cash, principal, interest, recoveries, reserve draw/release and external facility/hedge cash distinct.
+- Reconcile every account and the complete transaction at each payment date and across the life of the deal.
+- Export reproducible inputs, source manifest, model/declaration version, output identity and all period-level calculations.
+- Independently validate all supported rule variants with hand-worked and independently implemented reference cases.
+
+### Tier 2 — empirically supported collateral and scenario analysis
+
+Before describing default/recovery/prepayment outputs as forecasts or credit analysis:
+- Define asset-class-specific default, delinquency, prepayment, recovery and dilution definitions.
+- Demonstrate rights to use historical static-pool/vintage and servicing data; retain as-of timestamps, data lineage, cohort definitions, missingness and mapping rules.
+- Test representativeness, selection bias, survivorship, vintage effects, macroeconomic sensitivity and relevant concentration dimensions.
+- Estimate or otherwise justify assumptions on a separate validation sample; report error, bias, calibration, uncertainty and stability by segment/vintage.
+- Model correlated and concentrated risk when material; state where the model assumes independence or applies deterministic aggregate overlays.
+- Backtest realised collections and losses, compare forecast vs actual, and define monitoring and recalibration triggers.
+- Clearly separate a deterministic stress overlay from probability-weighted, historically calibrated or agency rating-level assumptions.
+
+### Tier 3 — legal, operational and regulatory decision support
+
+Before presenting a transaction as ready for issuance, investment or regulatory use:
+- Map executed transaction documents to an independently reviewed, version-controlled waterfall, accounts, trigger and cure schedule.
+- Maintain legal true-sale/bankruptcy-remoteness, perfection, tax, accounting, servicing, counterparty and risk-retention checks as distinct evidence artifacts with named professional owners.
+- Support jurisdiction-specific disclosure data mappings and effective dates; validate against official template releases and transaction reporting requirements.
+- Test operational continuity, commingling exposure, servicer advances/replacements, trustee and account-bank dependencies, hedges, liquidity facilities and counterparty replacement.
+- Use maker-checker approval for legal term extraction, assumption overrides, waterfall changes, report publication and any deployment.
+- Preserve complete audit trail and a human-readable explanation for each rule, data source, override and output.
+
+### Prioritized implementation sequence
+
+1. **Close the integration gate:** create a distinct registry/declaration contract for explicit-schedule execution and investor pricing, then wire S01 API/runtime routing and S05 user-facing availability. Keep stress-only declaration unchanged; do not silently broaden it.
+2. **Make the supported waterfall document-driven:** introduce a schema for separate interest/principal priorities, accounts, trigger conditions, cure/effective dates and post-enforcement rules. Add rule graph rendering from the same immutable configuration.
+3. **Resolve current owner design questions:** especially fee-arrears priority versus residual distribution, definitions of legal final maturity and timely/ultimate interest, and exact OC/IC/cumulative-loss denominator conventions.
+4. **Build asset-class adapters:** start with cash ABS/RMBS and explicit loan-tape/aggregate mappings; do not label a single constant-rate pool projection as general-purpose loan-level modelling.
+5. **Add data rights, credit calibration and surveillance:** only after historical dataset provenance and permitted uses are established, with independent holdout evaluation.
+6. **Add jurisdiction-aware reporting and operational risk modules:** version templates and rules by jurisdiction and effective date; never show regulatory approval as inferred from numeric outputs.
+
+### Acceptance matrix
+
+| Area | Minimum pass condition | Evidence artifact |
+|---|---|---|
+| Pool validation | Dates, units, missing data, balance identities and recovery timing validated | Versioned schema, rejection fixtures, data-quality report |
+| Waterfall | Independently reconciled every-period account and tranche cash | Hand-worked examples and independent exact reference |
+| Triggers | Equality, breach, cure, repeat breach and post-trigger transition tested | Boundary fixtures and trigger transition matrix |
+| Reserves and enhancement | Account roll-forward, availability, subordination and release reconciled | Period ledger and independent calculation |
+| WAL and yield | Principal-weighted WAL distinguished from price-dependent dated IRR | Hand-calculated dated cash-flow cases and explicit missing-state tests |
+| Stress | Shock provenance, variables, dependence assumptions and scope explicit | Frozen scenario protocol and run manifest |
+| Collateral prediction | Out-of-time realised performance and calibrated uncertainty reported | Holdout/backtest report, segment-level diagnostics |
+| Legal/regulatory | Rule/template mapping reviewed by jurisdiction experts | Dated legal source register, signed control evidence |
+| AI assistance | Extracted terms always source-cited, reviewable and non-executable until approved | Clause-to-rule audit log and approval tests |
+| Product use | API/runtime, data rights, privacy, proof/assurance and deployment gates passed separately | Registry declaration and service/UI integration evidence |
+
+### Sources and date discipline
+
+The primary references linked in the sections above were checked on 8 December 2026. Regulatory source pages and future effective dates should be rechecked when a deal is configured; a policy statement, consultation, near-final rule, or template preview is not equivalent to an effective binding requirement. Rating-agency criteria describe those agencies' own analytical approaches; they do not establish a GeFi rating methodology or imply endorsement.
+
+Additional implementation evidence in this repository:
+- [GF-M50 stress/conservation study](../platform/evaluation/GFM50-STRESS-CONSERVATION.md)
+- [Explicit-schedule waterfall evaluation](../platform/docs/financial/securitization-waterfall-evaluation.md)
+- [GF-M50 numerical handoff](../platform/services/quant-engine/SECURITIZATION-HANDOFF.md)
+- [Declared stress contract](../platform/services/quant-engine/declarations/securitization-stress-1.1.0.json)
+- [GF-M50-SC frozen protocol](../platform/evaluation/protocols/gfm50-stress-conservation-v1.json)
+- [GF-M50-WF frozen protocol](../platform/evaluation/protocols/gfm50-waterfall-v1.json)
+- [Quant-engine hand-calculated test fixtures](../platform/services/quant-engine/tests/securitization-fixtures.json)
+
 ## Recommended implementation architecture
 
 Keep the calculation engine deterministic and separate from the AI explanation layer:
