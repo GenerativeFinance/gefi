@@ -1,0 +1,231 @@
+- alert: Cash-flow & runway model
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - navigation "Main":
+    - link "Models":
+      - /url: /explore/models
+    - link "Use cases":
+      - /url: /use-cases/forecast-cash-runway
+    - link "Privacy":
+      - /url: /privacy
+    - link "Resources":
+      - /url: /resources
+    - link "Pricing":
+      - /url: /pricing
+  - link "Request access":
+    - /url: /contact?topic=access
+  - link "Try the runway example":
+    - /url: /explore/models/cash-flow-runway#try
+- main:
+  - navigation "Breadcrumb":
+    - link "Models":
+      - /url: /explore/models
+    - text: /
+    - link "Forecast cash":
+      - /url: /use-cases/forecast-cash-runway
+    - text: / Cash-flow & runway
+  - heading "Cash-flow & runway" [level=1]
+  - paragraph: How many months will our cash last, and which assumption moves that most?
+  - text: Available to run
+  - generic: Runs in your browser
+  - link "Consistency checks 6/6 · Atlas sample runs":
+    - /url: /explore/models/cash-flow-runway#checks
+  - generic: Open to anyone
+  - link "Try your own numbers":
+    - /url: "#try"
+  - link "Method":
+    - /url: "#method"
+  - region "Worked example · Atlas Runway Plan":
+    - heading "Worked example · Atlas Runway Plan" [level=2]
+    - generic: Fictional sample data · USD · monthly · Jan 2027 – Dec 2028
+    - paragraph: Runway · baseline (6%/mo)
+    - paragraph: 24+ mo
+    - paragraph: positive through Dec 2028
+    - paragraph: Runway · downside (2%/mo)
+    - paragraph: 19 mo
+    - paragraph: "first month below zero: Aug 2028"
+    - paragraph: Cash, Dec 2028 · baseline
+    - paragraph: $1,196,313
+    - paragraph: downside −$1,446,713
+    - paragraph: Difference, Dec 2028
+    - paragraph: −$2,643,026
+    - paragraph: downside minus baseline
+    - figure "Cash balance by month, three scenarios":
+      - paragraph: Cash balance by month, three scenarios
+      - img "Cash balance by month, Jan 2027 to Dec 2028, three demo scenarios.":
+        - generic: −$2M
+        - generic: $0M
+        - generic: $2M
+        - generic: $4M
+        - generic: $6M
+        - generic: Jan 2027
+        - generic: Dec 2027
+        - generic: Dec 2028
+        - generic: "Downside: cash below zero, Aug 2028"
+      - text: Baseline 6%
+      - text: Downside 2%
+      - text: Upside 8%
+      - generic: "In words: all three start at $5.4M. At 2% monthly growth, cash falls steadily and drops below zero in Aug 2028. At 6% it bottoms out near $1.2M. At 8% it turns up after May 2028. These are calculated results, not forecasts, so there is no uncertainty band."
+    - heading "What changed between scenarios" [level=3]
+    - paragraph: Monthly revenue growth
+    - paragraph: Downside is user-defined
+    - paragraph: 6.0% → 2.0%
+    - paragraph: Opening cash · Dec 31, 2026
+    - paragraph: $5,400,000 =
+    - paragraph: Revenue, Jan 2027
+    - paragraph: $180,000 =
+    - paragraph: Gross margin
+    - paragraph: 72.0% =
+    - paragraph: Opex, Jan 2027 · growth
+    - paragraph: $400,000 · 1.0% =
+    - generic: "Explanation, from the selected run: With revenue growth at 2.0% instead of 6.0%, cash falls below zero in Aug 2028 (−$258,662). Runway is 19 months. The baseline ends Dec 2028 at $1,196,313."
+    - generic "Show the 24 months as a table":
+      - text: Show the 24 months as a table
+  - region "Try your own numbers":
+    - heading "Try your own numbers" [level=2]
+    - paragraph: Change any input and select Calculate. Your result is compared with the sample baseline.
+    - generic: Opening cash (USD)
+    - textbox "Opening cash (USD)": "5400000"
+    - generic: "Sample: Dec 31, 2026"
+    - generic: Revenue, first month (USD)
+    - textbox "Revenue, first month (USD)": "180000"
+    - generic: "Sample: Jan 2027"
+    - generic: Monthly revenue growth (%)
+    - textbox "Monthly revenue growth (%)": "3"
+    - generic: Sample baseline 6, downside example 2
+    - generic: Gross margin (%)
+    - textbox "Gross margin (%)": "72"
+    - generic: Share of revenue kept after direct costs
+    - generic: Operating expenses, first month (USD)
+    - textbox "Operating expenses, first month (USD)": "400000"
+    - generic: "Sample: Jan 2027"
+    - generic: Opex growth (% per month)
+    - textbox "Opex growth (% per month)": "1"
+    - generic: "Sample: 1"
+    - button "Calculate" [active]
+    - button "Reset to sample"
+    - status: Calculated in this tab · not saved
+    - paragraph: Your result · calculated in this tab
+    - paragraph: 13 months
+    - paragraph: runway at 0% monthly growth
+    - generic: Cash, Dec 2028
+    - generic: −$4,179,837
+    - generic: vs sample baseline
+    - generic: −$5,376,149
+    - paragraph: With revenue growth at 0% a month, cash first falls below zero in Feb 2028 (−$185,462). Closing cash reconciles to opening cash plus every month’s net cash flow.
+    - button "Download result (JSON)":
+      - text: Download result (JSON)
+    - paragraph:
+      - text: Your data here
+    - term: Used
+    - definition: The six inputs on this page
+    - term: Processed
+    - definition: In this browser tab
+    - term: Who sees it
+    - definition: Only you, unless you share the download
+    - term: Training
+    - definition: Not sent, so not used
+    - term: Kept
+    - definition: Nothing after reload
+    - term: Download holds
+    - definition: Inputs, 24 monthly rows, summary, explanation
+    - link "Privacy overview":
+      - /url: /privacy
+  - region "Method and inputs":
+    - heading "Method and inputs" [level=2]
+    - paragraph: "A deterministic monthly calculation: the same inputs always give the same result."
+    - region "Table, scrolls sideways on small screens":
+      - table:
+        - rowgroup:
+          - row "Step Formula (month t)":
+            - columnheader "Step"
+            - columnheader "Formula (month t)"
+        - rowgroup:
+          - row "Revenue revenue₁ × (1 + growth)^(t−1)":
+            - cell "Revenue"
+            - cell "revenue₁ × (1 + growth)^(t−1)"
+          - row "Gross profit revenue × gross margin":
+            - cell "Gross profit"
+            - cell "revenue × gross margin"
+          - row "Operating expenses opex₁ × (1 + opex growth)^(t−1)":
+            - cell "Operating expenses"
+            - cell "opex₁ × (1 + opex growth)^(t−1)"
+          - row "Net cash flow gross profit − opex":
+            - cell "Net cash flow"
+            - cell "gross profit − opex"
+          - row "Cash previous cash + net cash flow":
+            - cell "Cash"
+            - cell "previous cash + net cash flow"
+          - row "Runway last month with cash ≥ 0 (“24+” if never negative)":
+            - cell "Runway"
+            - cell "last month with cash ≥ 0 (“24+” if never negative)"
+    - paragraph:
+      - text: "Not modelled: tax, financing, working-capital timing, seasonality."
+      - link "Read the full method":
+        - /url: /resources/methods/runway-calculation
+    - heading "Evaluation" [level=2]
+    - paragraph: A calculation is checked for internal consistency. There is no accuracy score because there is no history to test against.
+    - paragraph: 6/6 passed on the three Atlas sample runs. A run with your own numbers is reconciled and range-checked when you calculate it.
+    - list:
+      - text: All six inputs present, finite and in range
+      - generic: (passed)
+      - text: 24 consecutive months, Jan 2027 to Dec 2028
+      - generic: (passed)
+      - text: Each month’s net cash flow = gross profit − operating expenses
+      - generic: (passed)
+      - text: Each month’s cash = previous month’s cash + net cash flow
+      - generic: (passed)
+      - text: Closing cash = opening cash + the sum of all 24 net cash flows
+      - generic: (passed)
+      - text: Runway = the last month before cash first goes below zero
+      - generic: (passed)
+    - list:
+      - text: "Not checked: whether your assumptions are realistic. That is your judgement"
+    - generic "Advanced details"
+  - region "Want to keep your work or use your own data?":
+    - heading "Want to keep your work or use your own data?" [level=2]
+    - paragraph: Saving and connected data need an account. Access is by request while sign-in is being built.
+    - link "Request access":
+      - /url: /contact
+    - link "See the use case":
+      - /url: /use-cases/forecast-cash-runway
+- contentinfo:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - paragraph: Financial models with their assumptions, evidence and limits in view.
+  - heading "Product" [level=2]
+  - list:
+    - link "Models":
+      - /url: /explore/models
+    - link "Use cases":
+      - /url: /use-cases/forecast-cash-runway
+    - link "Pricing":
+      - /url: /pricing
+    - link "Runway example":
+      - /url: /explore/models/cash-flow-runway#try
+  - heading "Learn" [level=2]
+  - list:
+    - link "Resources":
+      - /url: /resources
+    - link "Methods":
+      - /url: /resources/methods/runway-calculation
+    - link "Privacy overview":
+      - /url: /privacy
+    - link "Support":
+      - /url: /legal#support
+  - heading "Company" [level=2]
+  - list:
+    - link "About & partnerships":
+      - /url: /about
+    - link "Contact":
+      - /url: /contact
+    - link "Legal":
+      - /url: /legal
+    - link "Demo workspace":
+      - /url: /home
+  - paragraph: © 2026 GeFi. Examples use fictional demo data. Nothing on this site is investment advice. Model outputs depend on the assumptions shown with them.
