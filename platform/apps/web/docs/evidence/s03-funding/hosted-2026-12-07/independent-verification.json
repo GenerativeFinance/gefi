@@ -1,0 +1,1252 @@
+{
+  "sourceRevision": "931fb3a238f6f0e11bf39c5079bcecf49ce230be",
+  "browserActions": 42,
+  "browserStates": 39,
+  "exactCommittedShare": "5/12",
+  "checks": 197,
+  "mismatches": 0,
+  "observations": [
+    {
+      "check": "derived target",
+      "expected": 3000000,
+      "observed": 3000000,
+      "matches": true
+    },
+    {
+      "check": "derived committed",
+      "expected": 1250000,
+      "observed": 1250000,
+      "matches": true
+    },
+    {
+      "check": "derived available",
+      "expected": 0,
+      "observed": 0,
+      "matches": true
+    },
+    {
+      "check": "derived paid",
+      "expected": 0,
+      "observed": 0,
+      "matches": true
+    },
+    {
+      "check": "rounded committed percentage",
+      "expected": 42,
+      "observed": 42,
+      "matches": true
+    },
+    {
+      "check": "unique pledge ids",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "committed within target",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "available + paid within committed",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "no available/paid while unavailable",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "duplicate identity check refuses",
+      "expected": false,
+      "observed": false,
+      "matches": true
+    },
+    {
+      "check": "bounty filter all",
+      "expected": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 5,
+        "shownPledgedCents": 1300000
+      },
+      "observed": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 5,
+        "shownPledgedCents": 1300000
+      },
+      "matches": true
+    },
+    {
+      "check": "bounty filter open",
+      "expected": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 1,
+        "shownPledgedCents": 200000
+      },
+      "observed": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 1,
+        "shownPledgedCents": 200000
+      },
+      "matches": true
+    },
+    {
+      "check": "bounty filter active",
+      "expected": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 2,
+        "shownPledgedCents": 700000
+      },
+      "observed": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 2,
+        "shownPledgedCents": 700000
+      },
+      "matches": true
+    },
+    {
+      "check": "bounty filter closed",
+      "expected": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 2,
+        "shownPledgedCents": 400000
+      },
+      "observed": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 2,
+        "shownPledgedCents": 400000
+      },
+      "matches": true
+    },
+    {
+      "check": "bounty filter disputed",
+      "expected": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 0,
+        "shownPledgedCents": 0
+      },
+      "observed": {
+        "platformCount": 5,
+        "liveCount": 3,
+        "livePledgedCents": 900000,
+        "shownCount": 0,
+        "shownPledgedCents": 0
+      },
+      "matches": true
+    },
+    {
+      "check": "required action count",
+      "expected": 42,
+      "observed": 42,
+      "matches": true
+    },
+    {
+      "check": "wrong-role-post-1440 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "wrong-role-post-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "post-1440 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "post-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "ineligible-claim-1440 outcome",
+      "expected": "ineligible",
+      "observed": "ineligible",
+      "matches": true
+    },
+    {
+      "check": "ineligible-claim-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "claim-1440 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "claim-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "unreachable-submission-1440 outcome",
+      "expected": "submission_failed",
+      "observed": "submission_failed",
+      "matches": true
+    },
+    {
+      "check": "unreachable-submission-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "submission-1440 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "submission-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "self-accept-refused-1440 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "self-accept-refused-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "request-changes-1440 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "request-changes-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "request-changes-1440 selected task",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "resubmit-1440 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "resubmit-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-1440 outcome",
+      "expected": "not_now",
+      "observed": "not_now",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-1440 submission retained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "review-reject-1440 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "review-reject-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "claimant-disputes-1440 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "claimant-disputes-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "same-reviewer-refused-1440 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "same-reviewer-refused-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "independent-reviewer-1440 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "independent-reviewer-1440 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "wrong-role-post-1024 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "wrong-role-post-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "post-1024 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "post-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "ineligible-claim-1024 outcome",
+      "expected": "ineligible",
+      "observed": "ineligible",
+      "matches": true
+    },
+    {
+      "check": "ineligible-claim-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "claim-1024 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "claim-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "unreachable-submission-1024 outcome",
+      "expected": "submission_failed",
+      "observed": "submission_failed",
+      "matches": true
+    },
+    {
+      "check": "unreachable-submission-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "submission-1024 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "submission-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "self-accept-refused-1024 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "self-accept-refused-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "request-changes-1024 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "request-changes-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "request-changes-1024 selected task",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "resubmit-1024 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "resubmit-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-1024 outcome",
+      "expected": "not_now",
+      "observed": "not_now",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-1024 submission retained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "review-reject-1024 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "review-reject-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "claimant-disputes-1024 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "claimant-disputes-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "same-reviewer-refused-1024 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "same-reviewer-refused-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "independent-reviewer-1024 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "independent-reviewer-1024 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "wrong-role-post-390 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "wrong-role-post-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "post-390 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "post-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "ineligible-claim-390 outcome",
+      "expected": "ineligible",
+      "observed": "ineligible",
+      "matches": true
+    },
+    {
+      "check": "ineligible-claim-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "claim-390 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "claim-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "unreachable-submission-390 outcome",
+      "expected": "submission_failed",
+      "observed": "submission_failed",
+      "matches": true
+    },
+    {
+      "check": "unreachable-submission-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "submission-390 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "submission-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "self-accept-refused-390 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "self-accept-refused-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "request-changes-390 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "request-changes-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "request-changes-390 selected task",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "resubmit-390 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "resubmit-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-390 outcome",
+      "expected": "not_now",
+      "observed": "not_now",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "repeat-request-refused-390 submission retained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "review-reject-390 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "review-reject-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "claimant-disputes-390 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "claimant-disputes-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "same-reviewer-refused-390 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "matches": true
+    },
+    {
+      "check": "same-reviewer-refused-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "independent-reviewer-390 outcome",
+      "expected": "done",
+      "observed": "done",
+      "matches": true
+    },
+    {
+      "check": "independent-reviewer-390 recovery focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "matches": true
+    },
+    {
+      "check": "1440 UI target",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 UI committed",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 UI available",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 UI paid",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 focus selector",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 visible keyboard focus",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 no investment action",
+      "expected": 0,
+      "observed": 0,
+      "matches": true
+    },
+    {
+      "check": "1440 hidden simulation controls excluded",
+      "expected": 0,
+      "observed": 0,
+      "matches": true
+    },
+    {
+      "check": "1440 instrument round trip keeps accepted",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 instrument round trip keeps full log",
+      "expected": 14,
+      "observed": 14,
+      "matches": true
+    },
+    {
+      "check": "1440 payment remains unavailable",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 UI target",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 UI committed",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 UI available",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 UI paid",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 focus selector",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 visible keyboard focus",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 no investment action",
+      "expected": 0,
+      "observed": 0,
+      "matches": true
+    },
+    {
+      "check": "1024 hidden simulation controls excluded",
+      "expected": 0,
+      "observed": 0,
+      "matches": true
+    },
+    {
+      "check": "1024 instrument round trip keeps accepted",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 instrument round trip keeps full log",
+      "expected": 14,
+      "observed": 14,
+      "matches": true
+    },
+    {
+      "check": "1024 payment remains unavailable",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 UI target",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 UI committed",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 UI available",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 UI paid",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 focus selector",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 visible keyboard focus",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 no investment action",
+      "expected": 0,
+      "observed": 0,
+      "matches": true
+    },
+    {
+      "check": "390 hidden simulation controls excluded",
+      "expected": 0,
+      "observed": 0,
+      "matches": true
+    },
+    {
+      "check": "390 instrument round trip keeps accepted",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 instrument round trip keeps full log",
+      "expected": 14,
+      "observed": 14,
+      "matches": true
+    },
+    {
+      "check": "390 payment remains unavailable",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 invalid fields named",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 error link focus",
+      "expected": "brief-rights",
+      "observed": "brief-rights",
+      "matches": true
+    },
+    {
+      "check": "1440 edit focus",
+      "expected": "brief-instrument",
+      "observed": "brief-instrument",
+      "matches": true
+    },
+    {
+      "check": "1440 exact reviewed amount",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 local visibility disclosed",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1440 same draft not duplicated",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 invalid fields named",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 error link focus",
+      "expected": "brief-rights",
+      "observed": "brief-rights",
+      "matches": true
+    },
+    {
+      "check": "1024 edit focus",
+      "expected": "brief-instrument",
+      "observed": "brief-instrument",
+      "matches": true
+    },
+    {
+      "check": "1024 exact reviewed amount",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 local visibility disclosed",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "1024 same draft not duplicated",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 invalid fields named",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 error link focus",
+      "expected": "brief-rights",
+      "observed": "brief-rights",
+      "matches": true
+    },
+    {
+      "check": "390 edit focus",
+      "expected": "brief-instrument",
+      "observed": "brief-instrument",
+      "matches": true
+    },
+    {
+      "check": "390 exact reviewed amount",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 local visibility disclosed",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "390 same draft not duplicated",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "final-entry-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "final-accepted-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "empty-filter-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "filter-recovery-focus-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "sponsorship-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "investment-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "licence-revenue-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "preserved-after-instrument-switch-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-invalid-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-error-link-focus-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-review-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-retained-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-duplicate-1440 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "final-entry-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "final-accepted-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "empty-filter-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "filter-recovery-focus-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "sponsorship-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "investment-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "licence-revenue-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "preserved-after-instrument-switch-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-invalid-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-error-link-focus-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-review-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-retained-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-duplicate-1024 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "final-entry-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "final-accepted-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "empty-filter-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "filter-recovery-focus-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "sponsorship-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "investment-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "licence-revenue-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "preserved-after-instrument-switch-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-invalid-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-error-link-focus-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-review-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-retained-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "brief-duplicate-390 contained",
+      "expected": true,
+      "observed": true,
+      "matches": true
+    },
+    {
+      "check": "browser console errors",
+      "expected": [],
+      "observed": [],
+      "matches": true
+    }
+  ]
+}

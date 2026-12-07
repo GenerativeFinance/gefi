@@ -1,0 +1,323 @@
+[
+  {
+    "label": "hosted-invalid-budget-rights-1440",
+    "controls": [
+      {
+        "id": "brief-instrument",
+        "name": "instrument",
+        "value": "task_bounty"
+      },
+      {
+        "id": "brief-amount",
+        "name": "amount",
+        "value": "invalid"
+      },
+      {
+        "id": "brief-deliverable",
+        "name": "deliverable",
+        "value": "Receivables-lag step for the cash-flow template, with unit tests"
+      },
+      {
+        "id": "brief-evidence",
+        "name": "evidence",
+        "value": "Re-running RUN-2291 inputs reproduces lag-adjusted closing cash within USD 1"
+      },
+      {
+        "id": "brief-milestone",
+        "name": "milestone",
+        "value": "Draft module by 15 Dec 2026"
+      },
+      {
+        "id": "brief-rights",
+        "name": "rights",
+        "value": ""
+      },
+      {
+        "id": "brief-reviewer",
+        "name": "reviewer",
+        "value": "Model owner for MDL-0007"
+      },
+      {
+        "id": "brief-dispute",
+        "name": "dispute",
+        "value": "One change request, then a second reviewer within 5 business days"
+      },
+      {
+        "id": "fp-filter",
+        "name": "",
+        "value": "all"
+      },
+      {
+        "id": "fp-actor",
+        "name": "",
+        "value": "tomas"
+      },
+      {
+        "id": "fp-artifact",
+        "name": "",
+        "value": "pr-reachable"
+      }
+    ],
+    "focus": {
+      "id": "",
+      "tag": "DIV",
+      "testId": null,
+      "text": "2 problems to fix before reviewRequested amount (USD): Enter an amount in US dollars above 0 and at most 1,000,000,000, for example 4000 or 4,000.50.O"
+    },
+    "height": 900,
+    "main": "Northwind Analytics\nFunding & bounties\nPrepare a funding brief\n\nWrite, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.\n\nPRJ-014 · Atlas Runway Plan · funding brief\n1\nEdit the brief\n2\nReview it\n3\nRetain the reviewed brief\n\nDescribe a task bounty or research sponsorship for this project before anyone is asked to fund it: what is requested, who reviews the result and which rights it covers.\n\nSubmitting, awarding and paying are unavailable. This demo has no funding service or authorization for them, so a requested amount is never committed, available or paid money.\nEdit the brief\n2 problems to fix before review\nRequested amount (USD): Enter an amount in US dollars above 0 and at most 1,000,000,000, for example 4000 or 4,000.50.\nOwnership and rights: Describe ownership and rights.\n\nEverything else you entered is kept.\n\nType of funding\n\nA bounty pays for a defined task; a sponsorship funds research milestones. Neither is an investment.\n\nTask bounty\nResearch sponsorship\nRequested amount (USD)\n\nWhole dollars or cents, for example 4000 or 4,000.50. This is a request, not committed or available money.\n\nEnter an amount in US dollars above 0 and at most 1,000,000,000, for example 4000 or 4,000.50.\n\nWhat will be delivered\n\nThe concrete output the reviewer will receive.\n\nEvidence of delivery\n\nWhat the reviewer checks to accept it, such as a passing test or a reproduced run.\n\nMilestone and deadline\n\nFor example: draft module by 15 Dec 2026.\n\nOwnership and rights\n\nWho owns the code, data and model results, and under which licence.\n\nDescribe ownership and rights.\n\nWho reviews the deliverable\n\nThe person or role that accepts or rejects the work.\n\nChanges and disputes\n\nHow change requests and disagreements are settled.\n\nReview the brief\nFill in the example brief\nRetained briefs for PRJ-014\n\nNone yet. A brief appears here once you review and retain it.\n\nFunding instruments\n\nEach instrument pays for something different. Choose one to see its terms, its amounts and what is not available yet. None of them is an investment.\n\nR&D sponsorship or grant\n· Demo fixtures\nTask bounty\n· Demo fixtures and a simulated journey\nLicence revenue\n· Planned\nInvestment product\n· Planned · undefined\nTask bounty\nWhat it pays for\nA fixed reward for one defined deliverable that passes review.\nWhat it is not\nNot employment or an investment. A completed task gets a review outcome before any reward state.\nStatus\nDemo fixtures and a simulated journey\nNot available here\nEscrowing the reward · Paying the contributor · Sending notifications\nBounties on Atlas Runway Plan\n\nPlatform: 5 bounties. 3 are open, claimed or in review, with USD 9,000.00 in demo pledges. None is escrowed.\n\nShow\nAll bounties\nOpen for claims\nClaimed or in review\nClosed\nDisputed\nShowing 5 of 5\nAll bounties · USD 13,000.00 in budgets shown\nBounty\tStatus\tBudget\tDeadline\tClaim\tNotes\nBNT-0004 FX revaluation step for DS-0102\tDeadline passed\tUSD 2,500.00\t1 Nov 2026\tExclusive\tClosed unclaimed on 1 Nov 2026.\nBNT-0005 Seasonality presets for the cash-flow template\tWithdrawn\tUSD 1,500.00\t20 Dec 2026\tExclusive\tSponsor withdrew it before any claim; reason recorded. No money was involved.\nBNT-0007 Receivables-lag step for the cash-flow template\tSubmission in review\tUSD 4,000.00\t15 Dec 2026\tExclusive · Mateo Silva (demo)\t—\nBNT-0008 Covenant test for the loan schedule\tClaimed\tUSD 3,000.00\t15 Dec 2026\tExclusive · Priya Nair (demo)\tExclusively claimed by another contributor. It reopens if the claim lapses on 15 Dec.\nBNT-0009 EUR account mapping for DS-0111\tOpen for claims\tUSD 2,000.00\t31 Jan 2027\tExclusive\t—\nSimulated journey · BNT-0009 EUR account mapping for DS-0111\nSimulation in this tab. “Act as” chooses which demo participant the simulation speaks for. It does not change your own access. Nothing is sent, escrowed or paid, and refreshing starts again.\nSponsor\nNorthwind Analytics (demo)\nBudget\nUSD 2,000.00 demo pledge · not escrowed\nDeliverables\nMapping table, migration note and a reconciliation test\nEligibility\nMembers of Northwind Analytics · exclusive claim\nEvaluation\nPrivate test set held by the sponsor\nAcceptance\nDS-0111 v2 maps every EUR account and C-01 passes on a reproduced run\nDeadline\n31 Jan 2027\nRights\nContributor licenses the code under Apache-2.0; Northwind keeps its data\nDisputes\nOne change request, then a second reviewer within 5 business days\n1\nSponsor posts\n2\nContributor claims\n3\nContributor submits\n4\nReviewer decides\n5\nOutcome\n\nStatus: Changes requested · claimant Mateo Silva (demo)\n\nAct as (demo participant)\nNorthwind Analytics (demo)\nMateo Silva (demo)\nLena Park (demo)\nTomás Weber (demo)\nSecond reviewer (demo)\n\nReviewer · model owner for MDL-0007\n\nArtifact to submit\nPR #214 in a private fork GeFi cannot read\nPR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296\nSubmit the deliverable\nRestart the simulation\nDone · Tomás Weber (demo): Changes requested: validate that days-sales-outstanding is not negative, then resubmit.\nSimulation log · 6 steps\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "url": "https://d70d893d.gefi-1ns.pages.dev/funding",
+    "width": 1440
+  },
+  {
+    "label": "hosted-rights-error-link-focus-1440",
+    "controls": [
+      {
+        "id": "brief-instrument",
+        "name": "instrument",
+        "value": "task_bounty"
+      },
+      {
+        "id": "brief-amount",
+        "name": "amount",
+        "value": "invalid"
+      },
+      {
+        "id": "brief-deliverable",
+        "name": "deliverable",
+        "value": "Receivables-lag step for the cash-flow template, with unit tests"
+      },
+      {
+        "id": "brief-evidence",
+        "name": "evidence",
+        "value": "Re-running RUN-2291 inputs reproduces lag-adjusted closing cash within USD 1"
+      },
+      {
+        "id": "brief-milestone",
+        "name": "milestone",
+        "value": "Draft module by 15 Dec 2026"
+      },
+      {
+        "id": "brief-rights",
+        "name": "rights",
+        "value": ""
+      },
+      {
+        "id": "brief-reviewer",
+        "name": "reviewer",
+        "value": "Model owner for MDL-0007"
+      },
+      {
+        "id": "brief-dispute",
+        "name": "dispute",
+        "value": "One change request, then a second reviewer within 5 business days"
+      },
+      {
+        "id": "fp-filter",
+        "name": "",
+        "value": "all"
+      },
+      {
+        "id": "fp-actor",
+        "name": "",
+        "value": "tomas"
+      },
+      {
+        "id": "fp-artifact",
+        "name": "",
+        "value": "pr-reachable"
+      }
+    ],
+    "focus": {
+      "id": "brief-rights",
+      "tag": "TEXTAREA",
+      "testId": null,
+      "text": ""
+    },
+    "height": 900,
+    "main": "Northwind Analytics\nFunding & bounties\nPrepare a funding brief\n\nWrite, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.\n\nPRJ-014 · Atlas Runway Plan · funding brief\n1\nEdit the brief\n2\nReview it\n3\nRetain the reviewed brief\n\nDescribe a task bounty or research sponsorship for this project before anyone is asked to fund it: what is requested, who reviews the result and which rights it covers.\n\nSubmitting, awarding and paying are unavailable. This demo has no funding service or authorization for them, so a requested amount is never committed, available or paid money.\nEdit the brief\n2 problems to fix before review\nRequested amount (USD): Enter an amount in US dollars above 0 and at most 1,000,000,000, for example 4000 or 4,000.50.\nOwnership and rights: Describe ownership and rights.\n\nEverything else you entered is kept.\n\nType of funding\n\nA bounty pays for a defined task; a sponsorship funds research milestones. Neither is an investment.\n\nTask bounty\nResearch sponsorship\nRequested amount (USD)\n\nWhole dollars or cents, for example 4000 or 4,000.50. This is a request, not committed or available money.\n\nEnter an amount in US dollars above 0 and at most 1,000,000,000, for example 4000 or 4,000.50.\n\nWhat will be delivered\n\nThe concrete output the reviewer will receive.\n\nEvidence of delivery\n\nWhat the reviewer checks to accept it, such as a passing test or a reproduced run.\n\nMilestone and deadline\n\nFor example: draft module by 15 Dec 2026.\n\nOwnership and rights\n\nWho owns the code, data and model results, and under which licence.\n\nDescribe ownership and rights.\n\nWho reviews the deliverable\n\nThe person or role that accepts or rejects the work.\n\nChanges and disputes\n\nHow change requests and disagreements are settled.\n\nReview the brief\nFill in the example brief\nRetained briefs for PRJ-014\n\nNone yet. A brief appears here once you review and retain it.\n\nFunding instruments\n\nEach instrument pays for something different. Choose one to see its terms, its amounts and what is not available yet. None of them is an investment.\n\nR&D sponsorship or grant\n· Demo fixtures\nTask bounty\n· Demo fixtures and a simulated journey\nLicence revenue\n· Planned\nInvestment product\n· Planned · undefined\nTask bounty\nWhat it pays for\nA fixed reward for one defined deliverable that passes review.\nWhat it is not\nNot employment or an investment. A completed task gets a review outcome before any reward state.\nStatus\nDemo fixtures and a simulated journey\nNot available here\nEscrowing the reward · Paying the contributor · Sending notifications\nBounties on Atlas Runway Plan\n\nPlatform: 5 bounties. 3 are open, claimed or in review, with USD 9,000.00 in demo pledges. None is escrowed.\n\nShow\nAll bounties\nOpen for claims\nClaimed or in review\nClosed\nDisputed\nShowing 5 of 5\nAll bounties · USD 13,000.00 in budgets shown\nBounty\tStatus\tBudget\tDeadline\tClaim\tNotes\nBNT-0004 FX revaluation step for DS-0102\tDeadline passed\tUSD 2,500.00\t1 Nov 2026\tExclusive\tClosed unclaimed on 1 Nov 2026.\nBNT-0005 Seasonality presets for the cash-flow template\tWithdrawn\tUSD 1,500.00\t20 Dec 2026\tExclusive\tSponsor withdrew it before any claim; reason recorded. No money was involved.\nBNT-0007 Receivables-lag step for the cash-flow template\tSubmission in review\tUSD 4,000.00\t15 Dec 2026\tExclusive · Mateo Silva (demo)\t—\nBNT-0008 Covenant test for the loan schedule\tClaimed\tUSD 3,000.00\t15 Dec 2026\tExclusive · Priya Nair (demo)\tExclusively claimed by another contributor. It reopens if the claim lapses on 15 Dec.\nBNT-0009 EUR account mapping for DS-0111\tOpen for claims\tUSD 2,000.00\t31 Jan 2027\tExclusive\t—\nSimulated journey · BNT-0009 EUR account mapping for DS-0111\nSimulation in this tab. “Act as” chooses which demo participant the simulation speaks for. It does not change your own access. Nothing is sent, escrowed or paid, and refreshing starts again.\nSponsor\nNorthwind Analytics (demo)\nBudget\nUSD 2,000.00 demo pledge · not escrowed\nDeliverables\nMapping table, migration note and a reconciliation test\nEligibility\nMembers of Northwind Analytics · exclusive claim\nEvaluation\nPrivate test set held by the sponsor\nAcceptance\nDS-0111 v2 maps every EUR account and C-01 passes on a reproduced run\nDeadline\n31 Jan 2027\nRights\nContributor licenses the code under Apache-2.0; Northwind keeps its data\nDisputes\nOne change request, then a second reviewer within 5 business days\n1\nSponsor posts\n2\nContributor claims\n3\nContributor submits\n4\nReviewer decides\n5\nOutcome\n\nStatus: Changes requested · claimant Mateo Silva (demo)\n\nAct as (demo participant)\nNorthwind Analytics (demo)\nMateo Silva (demo)\nLena Park (demo)\nTomás Weber (demo)\nSecond reviewer (demo)\n\nReviewer · model owner for MDL-0007\n\nArtifact to submit\nPR #214 in a private fork GeFi cannot read\nPR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296\nSubmit the deliverable\nRestart the simulation\nDone · Tomás Weber (demo): Changes requested: validate that days-sales-outstanding is not negative, then resubmit.\nSimulation log · 6 steps\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "url": "https://d70d893d.gefi-1ns.pages.dev/funding",
+    "width": 1440
+  },
+  {
+    "label": "hosted-review-4000-50-1440",
+    "controls": [
+      {
+        "id": "fp-filter",
+        "name": "",
+        "value": "all"
+      },
+      {
+        "id": "fp-actor",
+        "name": "",
+        "value": "tomas"
+      },
+      {
+        "id": "fp-artifact",
+        "name": "",
+        "value": "pr-reachable"
+      }
+    ],
+    "focus": {
+      "id": "brief-review",
+      "tag": "H3",
+      "testId": null,
+      "text": "Review the brief: PRJ-014 · Task bounty · USD 4,000.50"
+    },
+    "height": 900,
+    "main": "Northwind Analytics\nFunding & bounties\nPrepare a funding brief\n\nWrite, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.\n\nPRJ-014 · Atlas Runway Plan · funding brief\n1\nEdit the brief\n2\nReview it\n3\nRetain the reviewed brief\n\nDescribe a task bounty or research sponsorship for this project before anyone is asked to fund it: what is requested, who reviews the result and which rights it covers.\n\nSubmitting, awarding and paying are unavailable. This demo has no funding service or authorization for them, so a requested amount is never committed, available or paid money.\nReview the brief: PRJ-014 · Task bounty · USD 4,000.50\nType of funding\nTask bounty Change\nRequested amount (USD)\nUSD 4,000.50 Change\nWhat will be delivered\nReceivables-lag step for the cash-flow template, with unit tests Change\nEvidence of delivery\nRe-running RUN-2291 inputs reproduces lag-adjusted closing cash within USD 1 Change\nMilestone and deadline\nDraft module by 15 Dec 2026 Change\nOwnership and rights\nContributor licenses code under Apache-2.0; Northwind retains its source data. Change\nWho reviews the deliverable\nModel owner for MDL-0007 Change\nChanges and disputes\nOne change request, then a second reviewer within 5 business days Change\nWho can see this brief: only you, in this browser tab. It is kept in this tab's memory, is not sent to GeFi or shown to PRJ-014 members or the reviewer you named, and disappears when you refresh or close the tab.\nRetain this reviewed brief\nReturn to editing\nRetained briefs for PRJ-014\n\nNone yet. A brief appears here once you review and retain it.\n\nFunding instruments\n\nEach instrument pays for something different. Choose one to see its terms, its amounts and what is not available yet. None of them is an investment.\n\nR&D sponsorship or grant\n· Demo fixtures\nTask bounty\n· Demo fixtures and a simulated journey\nLicence revenue\n· Planned\nInvestment product\n· Planned · undefined\nTask bounty\nWhat it pays for\nA fixed reward for one defined deliverable that passes review.\nWhat it is not\nNot employment or an investment. A completed task gets a review outcome before any reward state.\nStatus\nDemo fixtures and a simulated journey\nNot available here\nEscrowing the reward · Paying the contributor · Sending notifications\nBounties on Atlas Runway Plan\n\nPlatform: 5 bounties. 3 are open, claimed or in review, with USD 9,000.00 in demo pledges. None is escrowed.\n\nShow\nAll bounties\nOpen for claims\nClaimed or in review\nClosed\nDisputed\nShowing 5 of 5\nAll bounties · USD 13,000.00 in budgets shown\nBounty\tStatus\tBudget\tDeadline\tClaim\tNotes\nBNT-0004 FX revaluation step for DS-0102\tDeadline passed\tUSD 2,500.00\t1 Nov 2026\tExclusive\tClosed unclaimed on 1 Nov 2026.\nBNT-0005 Seasonality presets for the cash-flow template\tWithdrawn\tUSD 1,500.00\t20 Dec 2026\tExclusive\tSponsor withdrew it before any claim; reason recorded. No money was involved.\nBNT-0007 Receivables-lag step for the cash-flow template\tSubmission in review\tUSD 4,000.00\t15 Dec 2026\tExclusive · Mateo Silva (demo)\t—\nBNT-0008 Covenant test for the loan schedule\tClaimed\tUSD 3,000.00\t15 Dec 2026\tExclusive · Priya Nair (demo)\tExclusively claimed by another contributor. It reopens if the claim lapses on 15 Dec.\nBNT-0009 EUR account mapping for DS-0111\tOpen for claims\tUSD 2,000.00\t31 Jan 2027\tExclusive\t—\nSimulated journey · BNT-0009 EUR account mapping for DS-0111\nSimulation in this tab. “Act as” chooses which demo participant the simulation speaks for. It does not change your own access. Nothing is sent, escrowed or paid, and refreshing starts again.\nSponsor\nNorthwind Analytics (demo)\nBudget\nUSD 2,000.00 demo pledge · not escrowed\nDeliverables\nMapping table, migration note and a reconciliation test\nEligibility\nMembers of Northwind Analytics · exclusive claim\nEvaluation\nPrivate test set held by the sponsor\nAcceptance\nDS-0111 v2 maps every EUR account and C-01 passes on a reproduced run\nDeadline\n31 Jan 2027\nRights\nContributor licenses the code under Apache-2.0; Northwind keeps its data\nDisputes\nOne change request, then a second reviewer within 5 business days\n1\nSponsor posts\n2\nContributor claims\n3\nContributor submits\n4\nReviewer decides\n5\nOutcome\n\nStatus: Changes requested · claimant Mateo Silva (demo)\n\nAct as (demo participant)\nNorthwind Analytics (demo)\nMateo Silva (demo)\nLena Park (demo)\nTomás Weber (demo)\nSecond reviewer (demo)\n\nReviewer · model owner for MDL-0007\n\nArtifact to submit\nPR #214 in a private fork GeFi cannot read\nPR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296\nSubmit the deliverable\nRestart the simulation\nDone · Tomás Weber (demo): Changes requested: validate that days-sales-outstanding is not negative, then resubmit.\nSimulation log · 6 steps\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "url": "https://d70d893d.gefi-1ns.pages.dev/funding",
+    "width": 1440
+  },
+  {
+    "label": "hosted-retained-brief-1440",
+    "controls": [
+      {
+        "id": "fp-filter",
+        "name": "",
+        "value": "all"
+      },
+      {
+        "id": "fp-actor",
+        "name": "",
+        "value": "tomas"
+      },
+      {
+        "id": "fp-artifact",
+        "name": "",
+        "value": "pr-reachable"
+      }
+    ],
+    "focus": {
+      "id": "",
+      "tag": "DIV",
+      "testId": null,
+      "text": "Retained as LOCAL-DRAFT-1PRJ-014 · Task bounty · USD 4,000.50, reviewed and kept in this tab. Nothing was submitted, awarded or paid.Who can see this "
+    },
+    "height": 900,
+    "main": "Northwind Analytics\nFunding & bounties\nPrepare a funding brief\n\nWrite, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.\n\nPRJ-014 · Atlas Runway Plan · funding brief\n1\nEdit the brief\n2\nReview it\n3\nRetain the reviewed brief\n\nDescribe a task bounty or research sponsorship for this project before anyone is asked to fund it: what is requested, who reviews the result and which rights it covers.\n\nSubmitting, awarding and paying are unavailable. This demo has no funding service or authorization for them, so a requested amount is never committed, available or paid money.\nRetained as LOCAL-DRAFT-1\n\nPRJ-014 · Task bounty · USD 4,000.50, reviewed and kept in this tab. Nothing was submitted, awarded or paid.\n\nWho can see this brief: only you, in this browser tab. It is kept in this tab's memory, is not sent to GeFi or shown to PRJ-014 members or the reviewer you named, and disappears when you refresh or close the tab.\nEdit this brief again\nStart a new brief\nRetained briefs for PRJ-014\n\n1 brief in this tab. Refreshing clears them.\n\nLOCAL-DRAFT-1 · PRJ-014 · Task bounty · USD 4,000.50\nFunding instruments\n\nEach instrument pays for something different. Choose one to see its terms, its amounts and what is not available yet. None of them is an investment.\n\nR&D sponsorship or grant\n· Demo fixtures\nTask bounty\n· Demo fixtures and a simulated journey\nLicence revenue\n· Planned\nInvestment product\n· Planned · undefined\nTask bounty\nWhat it pays for\nA fixed reward for one defined deliverable that passes review.\nWhat it is not\nNot employment or an investment. A completed task gets a review outcome before any reward state.\nStatus\nDemo fixtures and a simulated journey\nNot available here\nEscrowing the reward · Paying the contributor · Sending notifications\nBounties on Atlas Runway Plan\n\nPlatform: 5 bounties. 3 are open, claimed or in review, with USD 9,000.00 in demo pledges. None is escrowed.\n\nShow\nAll bounties\nOpen for claims\nClaimed or in review\nClosed\nDisputed\nShowing 5 of 5\nAll bounties · USD 13,000.00 in budgets shown\nBounty\tStatus\tBudget\tDeadline\tClaim\tNotes\nBNT-0004 FX revaluation step for DS-0102\tDeadline passed\tUSD 2,500.00\t1 Nov 2026\tExclusive\tClosed unclaimed on 1 Nov 2026.\nBNT-0005 Seasonality presets for the cash-flow template\tWithdrawn\tUSD 1,500.00\t20 Dec 2026\tExclusive\tSponsor withdrew it before any claim; reason recorded. No money was involved.\nBNT-0007 Receivables-lag step for the cash-flow template\tSubmission in review\tUSD 4,000.00\t15 Dec 2026\tExclusive · Mateo Silva (demo)\t—\nBNT-0008 Covenant test for the loan schedule\tClaimed\tUSD 3,000.00\t15 Dec 2026\tExclusive · Priya Nair (demo)\tExclusively claimed by another contributor. It reopens if the claim lapses on 15 Dec.\nBNT-0009 EUR account mapping for DS-0111\tOpen for claims\tUSD 2,000.00\t31 Jan 2027\tExclusive\t—\nSimulated journey · BNT-0009 EUR account mapping for DS-0111\nSimulation in this tab. “Act as” chooses which demo participant the simulation speaks for. It does not change your own access. Nothing is sent, escrowed or paid, and refreshing starts again.\nSponsor\nNorthwind Analytics (demo)\nBudget\nUSD 2,000.00 demo pledge · not escrowed\nDeliverables\nMapping table, migration note and a reconciliation test\nEligibility\nMembers of Northwind Analytics · exclusive claim\nEvaluation\nPrivate test set held by the sponsor\nAcceptance\nDS-0111 v2 maps every EUR account and C-01 passes on a reproduced run\nDeadline\n31 Jan 2027\nRights\nContributor licenses the code under Apache-2.0; Northwind keeps its data\nDisputes\nOne change request, then a second reviewer within 5 business days\n1\nSponsor posts\n2\nContributor claims\n3\nContributor submits\n4\nReviewer decides\n5\nOutcome\n\nStatus: Changes requested · claimant Mateo Silva (demo)\n\nAct as (demo participant)\nNorthwind Analytics (demo)\nMateo Silva (demo)\nLena Park (demo)\nTomás Weber (demo)\nSecond reviewer (demo)\n\nReviewer · model owner for MDL-0007\n\nArtifact to submit\nPR #214 in a private fork GeFi cannot read\nPR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296\nSubmit the deliverable\nRestart the simulation\nDone · Tomás Weber (demo): Changes requested: validate that days-sales-outstanding is not negative, then resubmit.\nSimulation log · 6 steps\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "url": "https://d70d893d.gefi-1ns.pages.dev/funding",
+    "width": 1440
+  },
+  {
+    "label": "hosted-edit-retained-focus-1440",
+    "controls": [
+      {
+        "id": "brief-instrument",
+        "name": "instrument",
+        "value": "task_bounty"
+      },
+      {
+        "id": "brief-amount",
+        "name": "amount",
+        "value": "4,000.50"
+      },
+      {
+        "id": "brief-deliverable",
+        "name": "deliverable",
+        "value": "Receivables-lag step for the cash-flow template, with unit tests"
+      },
+      {
+        "id": "brief-evidence",
+        "name": "evidence",
+        "value": "Re-running RUN-2291 inputs reproduces lag-adjusted closing cash within USD 1"
+      },
+      {
+        "id": "brief-milestone",
+        "name": "milestone",
+        "value": "Draft module by 15 Dec 2026"
+      },
+      {
+        "id": "brief-rights",
+        "name": "rights",
+        "value": "Contributor licenses code under Apache-2.0; Northwind retains its source data."
+      },
+      {
+        "id": "brief-reviewer",
+        "name": "reviewer",
+        "value": "Model owner for MDL-0007"
+      },
+      {
+        "id": "brief-dispute",
+        "name": "dispute",
+        "value": "One change request, then a second reviewer within 5 business days"
+      },
+      {
+        "id": "fp-filter",
+        "name": "",
+        "value": "all"
+      },
+      {
+        "id": "fp-actor",
+        "name": "",
+        "value": "tomas"
+      },
+      {
+        "id": "fp-artifact",
+        "name": "",
+        "value": "pr-reachable"
+      }
+    ],
+    "focus": {
+      "id": "brief-instrument",
+      "tag": "SELECT",
+      "testId": null,
+      "text": "Task bountyResearch sponsorship"
+    },
+    "height": 900,
+    "main": "Northwind Analytics\nFunding & bounties\nPrepare a funding brief\n\nWrite, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.\n\nPRJ-014 · Atlas Runway Plan · funding brief\n1\nEdit the brief\n2\nReview it\n3\nRetain the reviewed brief\n\nDescribe a task bounty or research sponsorship for this project before anyone is asked to fund it: what is requested, who reviews the result and which rights it covers.\n\nSubmitting, awarding and paying are unavailable. This demo has no funding service or authorization for them, so a requested amount is never committed, available or paid money.\nEdit the brief\nType of funding\n\nA bounty pays for a defined task; a sponsorship funds research milestones. Neither is an investment.\n\nTask bounty\nResearch sponsorship\nRequested amount (USD)\n\nWhole dollars or cents, for example 4000 or 4,000.50. This is a request, not committed or available money.\n\nWhat will be delivered\n\nThe concrete output the reviewer will receive.\n\nEvidence of delivery\n\nWhat the reviewer checks to accept it, such as a passing test or a reproduced run.\n\nMilestone and deadline\n\nFor example: draft module by 15 Dec 2026.\n\nOwnership and rights\n\nWho owns the code, data and model results, and under which licence.\n\nWho reviews the deliverable\n\nThe person or role that accepts or rejects the work.\n\nChanges and disputes\n\nHow change requests and disagreements are settled.\n\nReview the brief\nFill in the example brief\nRetained briefs for PRJ-014\n\n1 brief in this tab. Refreshing clears them.\n\nLOCAL-DRAFT-1 · PRJ-014 · Task bounty · USD 4,000.50\nFunding instruments\n\nEach instrument pays for something different. Choose one to see its terms, its amounts and what is not available yet. None of them is an investment.\n\nR&D sponsorship or grant\n· Demo fixtures\nTask bounty\n· Demo fixtures and a simulated journey\nLicence revenue\n· Planned\nInvestment product\n· Planned · undefined\nTask bounty\nWhat it pays for\nA fixed reward for one defined deliverable that passes review.\nWhat it is not\nNot employment or an investment. A completed task gets a review outcome before any reward state.\nStatus\nDemo fixtures and a simulated journey\nNot available here\nEscrowing the reward · Paying the contributor · Sending notifications\nBounties on Atlas Runway Plan\n\nPlatform: 5 bounties. 3 are open, claimed or in review, with USD 9,000.00 in demo pledges. None is escrowed.\n\nShow\nAll bounties\nOpen for claims\nClaimed or in review\nClosed\nDisputed\nShowing 5 of 5\nAll bounties · USD 13,000.00 in budgets shown\nBounty\tStatus\tBudget\tDeadline\tClaim\tNotes\nBNT-0004 FX revaluation step for DS-0102\tDeadline passed\tUSD 2,500.00\t1 Nov 2026\tExclusive\tClosed unclaimed on 1 Nov 2026.\nBNT-0005 Seasonality presets for the cash-flow template\tWithdrawn\tUSD 1,500.00\t20 Dec 2026\tExclusive\tSponsor withdrew it before any claim; reason recorded. No money was involved.\nBNT-0007 Receivables-lag step for the cash-flow template\tSubmission in review\tUSD 4,000.00\t15 Dec 2026\tExclusive · Mateo Silva (demo)\t—\nBNT-0008 Covenant test for the loan schedule\tClaimed\tUSD 3,000.00\t15 Dec 2026\tExclusive · Priya Nair (demo)\tExclusively claimed by another contributor. It reopens if the claim lapses on 15 Dec.\nBNT-0009 EUR account mapping for DS-0111\tOpen for claims\tUSD 2,000.00\t31 Jan 2027\tExclusive\t—\nSimulated journey · BNT-0009 EUR account mapping for DS-0111\nSimulation in this tab. “Act as” chooses which demo participant the simulation speaks for. It does not change your own access. Nothing is sent, escrowed or paid, and refreshing starts again.\nSponsor\nNorthwind Analytics (demo)\nBudget\nUSD 2,000.00 demo pledge · not escrowed\nDeliverables\nMapping table, migration note and a reconciliation test\nEligibility\nMembers of Northwind Analytics · exclusive claim\nEvaluation\nPrivate test set held by the sponsor\nAcceptance\nDS-0111 v2 maps every EUR account and C-01 passes on a reproduced run\nDeadline\n31 Jan 2027\nRights\nContributor licenses the code under Apache-2.0; Northwind keeps its data\nDisputes\nOne change request, then a second reviewer within 5 business days\n1\nSponsor posts\n2\nContributor claims\n3\nContributor submits\n4\nReviewer decides\n5\nOutcome\n\nStatus: Changes requested · claimant Mateo Silva (demo)\n\nAct as (demo participant)\nNorthwind Analytics (demo)\nMateo Silva (demo)\nLena Park (demo)\nTomás Weber (demo)\nSecond reviewer (demo)\n\nReviewer · model owner for MDL-0007\n\nArtifact to submit\nPR #214 in a private fork GeFi cannot read\nPR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296\nSubmit the deliverable\nRestart the simulation\nDone · Tomás Weber (demo): Changes requested: validate that days-sales-outstanding is not negative, then resubmit.\nSimulation log · 6 steps\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "url": "https://d70d893d.gefi-1ns.pages.dev/funding",
+    "width": 1440
+  },
+  {
+    "label": "hosted-duplicate-retention-1440",
+    "controls": [
+      {
+        "id": "fp-filter",
+        "name": "",
+        "value": "all"
+      },
+      {
+        "id": "fp-actor",
+        "name": "",
+        "value": "tomas"
+      },
+      {
+        "id": "fp-artifact",
+        "name": "",
+        "value": "pr-reachable"
+      }
+    ],
+    "focus": {
+      "id": "",
+      "tag": "DIV",
+      "testId": null,
+      "text": "Already retained as LOCAL-DRAFT-1PRJ-014 · Task bounty · USD 4,000.50: the same project, amount and content as LOCAL-DRAFT-1. No duplicate was added.W"
+    },
+    "height": 900,
+    "main": "Northwind Analytics\nFunding & bounties\nPrepare a funding brief\n\nWrite, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.\n\nPRJ-014 · Atlas Runway Plan · funding brief\n1\nEdit the brief\n2\nReview it\n3\nRetain the reviewed brief\n\nDescribe a task bounty or research sponsorship for this project before anyone is asked to fund it: what is requested, who reviews the result and which rights it covers.\n\nSubmitting, awarding and paying are unavailable. This demo has no funding service or authorization for them, so a requested amount is never committed, available or paid money.\nAlready retained as LOCAL-DRAFT-1\n\nPRJ-014 · Task bounty · USD 4,000.50: the same project, amount and content as LOCAL-DRAFT-1. No duplicate was added.\n\nWho can see this brief: only you, in this browser tab. It is kept in this tab's memory, is not sent to GeFi or shown to PRJ-014 members or the reviewer you named, and disappears when you refresh or close the tab.\nEdit this brief again\nStart a new brief\nRetained briefs for PRJ-014\n\n1 brief in this tab. Refreshing clears them.\n\nLOCAL-DRAFT-1 · PRJ-014 · Task bounty · USD 4,000.50\nFunding instruments\n\nEach instrument pays for something different. Choose one to see its terms, its amounts and what is not available yet. None of them is an investment.\n\nR&D sponsorship or grant\n· Demo fixtures\nTask bounty\n· Demo fixtures and a simulated journey\nLicence revenue\n· Planned\nInvestment product\n· Planned · undefined\nTask bounty\nWhat it pays for\nA fixed reward for one defined deliverable that passes review.\nWhat it is not\nNot employment or an investment. A completed task gets a review outcome before any reward state.\nStatus\nDemo fixtures and a simulated journey\nNot available here\nEscrowing the reward · Paying the contributor · Sending notifications\nBounties on Atlas Runway Plan\n\nPlatform: 5 bounties. 3 are open, claimed or in review, with USD 9,000.00 in demo pledges. None is escrowed.\n\nShow\nAll bounties\nOpen for claims\nClaimed or in review\nClosed\nDisputed\nShowing 5 of 5\nAll bounties · USD 13,000.00 in budgets shown\nBounty\tStatus\tBudget\tDeadline\tClaim\tNotes\nBNT-0004 FX revaluation step for DS-0102\tDeadline passed\tUSD 2,500.00\t1 Nov 2026\tExclusive\tClosed unclaimed on 1 Nov 2026.\nBNT-0005 Seasonality presets for the cash-flow template\tWithdrawn\tUSD 1,500.00\t20 Dec 2026\tExclusive\tSponsor withdrew it before any claim; reason recorded. No money was involved.\nBNT-0007 Receivables-lag step for the cash-flow template\tSubmission in review\tUSD 4,000.00\t15 Dec 2026\tExclusive · Mateo Silva (demo)\t—\nBNT-0008 Covenant test for the loan schedule\tClaimed\tUSD 3,000.00\t15 Dec 2026\tExclusive · Priya Nair (demo)\tExclusively claimed by another contributor. It reopens if the claim lapses on 15 Dec.\nBNT-0009 EUR account mapping for DS-0111\tOpen for claims\tUSD 2,000.00\t31 Jan 2027\tExclusive\t—\nSimulated journey · BNT-0009 EUR account mapping for DS-0111\nSimulation in this tab. “Act as” chooses which demo participant the simulation speaks for. It does not change your own access. Nothing is sent, escrowed or paid, and refreshing starts again.\nSponsor\nNorthwind Analytics (demo)\nBudget\nUSD 2,000.00 demo pledge · not escrowed\nDeliverables\nMapping table, migration note and a reconciliation test\nEligibility\nMembers of Northwind Analytics · exclusive claim\nEvaluation\nPrivate test set held by the sponsor\nAcceptance\nDS-0111 v2 maps every EUR account and C-01 passes on a reproduced run\nDeadline\n31 Jan 2027\nRights\nContributor licenses the code under Apache-2.0; Northwind keeps its data\nDisputes\nOne change request, then a second reviewer within 5 business days\n1\nSponsor posts\n2\nContributor claims\n3\nContributor submits\n4\nReviewer decides\n5\nOutcome\n\nStatus: Changes requested · claimant Mateo Silva (demo)\n\nAct as (demo participant)\nNorthwind Analytics (demo)\nMateo Silva (demo)\nLena Park (demo)\nTomás Weber (demo)\nSecond reviewer (demo)\n\nReviewer · model owner for MDL-0007\n\nArtifact to submit\nPR #214 in a private fork GeFi cannot read\nPR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296\nSubmit the deliverable\nRestart the simulation\nDone · Tomás Weber (demo): Changes requested: validate that days-sales-outstanding is not negative, then resubmit.\nSimulation log · 6 steps\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "url": "https://d70d893d.gefi-1ns.pages.dev/funding",
+    "width": 1440
+  },
+  {
+    "label": "hosted-sponsorship-amounts-1440",
+    "controls": [],
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "testId": null,
+      "text": "R&D sponsorship or grant · Demo fixtures"
+    },
+    "height": 900,
+    "main": "Northwind Analytics\nFunding & bounties\nPrepare a funding brief\n\nWrite, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.\n\nPRJ-014 · Atlas Runway Plan · funding brief\n1\nEdit the brief\n2\nReview it\n3\nRetain the reviewed brief\n\nDescribe a task bounty or research sponsorship for this project before anyone is asked to fund it: what is requested, who reviews the result and which rights it covers.\n\nSubmitting, awarding and paying are unavailable. This demo has no funding service or authorization for them, so a requested amount is never committed, available or paid money.\nAlready retained as LOCAL-DRAFT-1\n\nPRJ-014 · Task bounty · USD 4,000.50: the same project, amount and content as LOCAL-DRAFT-1. No duplicate was added.\n\nWho can see this brief: only you, in this browser tab. It is kept in this tab's memory, is not sent to GeFi or shown to PRJ-014 members or the reviewer you named, and disappears when you refresh or close the tab.\nEdit this brief again\nStart a new brief\nRetained briefs for PRJ-014\n\n1 brief in this tab. Refreshing clears them.\n\nLOCAL-DRAFT-1 · PRJ-014 · Task bounty · USD 4,000.50\nFunding instruments\n\nEach instrument pays for something different. Choose one to see its terms, its amounts and what is not available yet. None of them is an investment.\n\nR&D sponsorship or grant\n· Demo fixtures\nTask bounty\n· Demo fixtures and a simulated journey\nLicence revenue\n· Planned\nInvestment product\n· Planned · undefined\nR&D sponsorship or grant\nWhat it pays for\nA sponsor funds a project's research milestones, released per milestone after review.\nWhat it is not\nNot an investment: no equity, no interest and no expected return.\nStatus\nDemo fixtures\nNot available here\nCollecting pledges · Escrow · Milestone payouts · Refunds\nFND-0003 · Open runway templates\nOwner\nAna Ribeiro (demo)\nUse of funds\nThree template families: DCF, three-statement and loan schedule\nReporting\nOwner posts a milestone report with linked runs before each review\nRefunds and withdrawal\nNot defined yet\nExpected return\nNone. Sponsorship is not an investment.\nAmounts for FND-0003, derived from its milestones and pledges\nMeasure\tAmount\tDefinition\nTarget\tUSD 30,000.00\tSum of the 3 milestone budgets.\nCommitted\tUSD 12,500.00\t3 demo pledges with a draft agreement. Not collected.\nAvailable\tUSD 0.00\tCollected and not yet paid out. Collection is not implemented.\nPaid\tUSD 0.00\tPaid out against delivered milestones. Payouts are not implemented.\n\n42% of target committed (USD 12,500.00 of USD 30,000.00). Not counted: PLG-04, USD 7,500.00 from Atlas Ventures (demo), has no agreement.\n\nMilestones\nMilestone\tBudget\tDue\tState\nM1 DCF template\tUSD 10,000.00\t18 Nov 2026\tDelivered · payout unavailable\nM2 Three-statement template\tUSD 10,000.00\t20 Dec 2026\tIn progress\nM3 Loan schedule template\tUSD 10,000.00\t26 Feb 2027\tPlanned\nDemo pledges\nPledge\tSponsor\tAmount\tAgreement\nPLG-01\tNorthwind Analytics (demo)\tUSD 5,000.00\tDraft agreement · counted as committed\nPLG-02\tHarbor Credit Union (demo)\tUSD 5,000.00\tDraft agreement · counted as committed\nPLG-03\tIndividual sponsor (demo)\tUSD 2,500.00\tDraft agreement · counted as committed\nPLG-04\tAtlas Ventures (demo)\tUSD 7,500.00\tNone · not counted\nChecked\nHolds: Every pledge is counted once: committed plus pledges without an agreement equals all pledges\nHolds: Committed does not exceed target\nHolds: Available plus paid does not exceed committed\nHolds: Nothing is available or paid while collection and payouts are unavailable\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "url": "https://d70d893d.gefi-1ns.pages.dev/funding",
+    "width": 1440
+  }
+]

@@ -1,0 +1,300 @@
+{
+  "sourceRevision": "931fb3a238f6f0e11bf39c5079bcecf49ce230be",
+  "node": "v24.22.3",
+  "sourceSha256": "06bee1a5344cf2aa66937322238d557e4e7d445933c8befae09d0043eaf2cdd8",
+  "sponsorship": {
+    "id": "FND-0003",
+    "title": "Open runway templates",
+    "owner": "Ana Ribeiro (demo)",
+    "useOfFunds": "Three template families: DCF, three-statement and loan schedule",
+    "milestones": [
+      {
+        "id": "M1",
+        "title": "DCF template",
+        "budgetCents": 1000000,
+        "due": "2026-11-18",
+        "state": "delivered"
+      },
+      {
+        "id": "M2",
+        "title": "Three-statement template",
+        "budgetCents": 1000000,
+        "due": "2026-12-20",
+        "state": "in_progress"
+      },
+      {
+        "id": "M3",
+        "title": "Loan schedule template",
+        "budgetCents": 1000000,
+        "due": "2027-02-26",
+        "state": "planned"
+      }
+    ],
+    "pledges": [
+      {
+        "id": "PLG-01",
+        "sponsor": "Northwind Analytics (demo)",
+        "amountCents": 500000,
+        "agreement": "draft"
+      },
+      {
+        "id": "PLG-02",
+        "sponsor": "Harbor Credit Union (demo)",
+        "amountCents": 500000,
+        "agreement": "draft"
+      },
+      {
+        "id": "PLG-03",
+        "sponsor": "Individual sponsor (demo)",
+        "amountCents": 250000,
+        "agreement": "draft"
+      },
+      {
+        "id": "PLG-04",
+        "sponsor": "Atlas Ventures (demo)",
+        "amountCents": 750000,
+        "agreement": "none"
+      }
+    ],
+    "collectedCents": 0,
+    "paidCents": 0,
+    "reporting": "Owner posts a milestone report with linked runs before each review",
+    "refunds": "Not defined yet"
+  },
+  "bounties": [
+    {
+      "sponsor": "Northwind Analytics (demo)",
+      "claim": "exclusive",
+      "eligibility": "Members of Northwind Analytics",
+      "rights": "Contributor licenses the code under Apache-2.0; Northwind keeps its data",
+      "disputes": "One change request, then a second reviewer within 5 business days",
+      "id": "BNT-0004",
+      "title": "FX revaluation step for DS-0102",
+      "budgetCents": 250000,
+      "deadline": "2026-11-01",
+      "deliverables": "Revaluation node with a reconciliation test",
+      "evaluation": "Public test set",
+      "acceptance": "C-01 passes on a reproduced run",
+      "status": "deadline_passed",
+      "note": "Closed unclaimed on 1 Nov 2026."
+    },
+    {
+      "sponsor": "Northwind Analytics (demo)",
+      "claim": "exclusive",
+      "eligibility": "Members of Northwind Analytics",
+      "rights": "Contributor licenses the code under Apache-2.0; Northwind keeps its data",
+      "disputes": "One change request, then a second reviewer within 5 business days",
+      "id": "BNT-0005",
+      "title": "Seasonality presets for the cash-flow template",
+      "budgetCents": 150000,
+      "deadline": "2026-12-20",
+      "deliverables": "Three preset files with documentation",
+      "evaluation": "Public test set",
+      "acceptance": "Presets load and reproduce the published example",
+      "status": "withdrawn",
+      "note": "Sponsor withdrew it before any claim; reason recorded. No money was involved."
+    },
+    {
+      "sponsor": "Northwind Analytics (demo)",
+      "claim": "exclusive",
+      "eligibility": "Members of Northwind Analytics",
+      "rights": "Contributor licenses the code under Apache-2.0; Northwind keeps its data",
+      "disputes": "One change request, then a second reviewer within 5 business days",
+      "id": "BNT-0007",
+      "title": "Receivables-lag step for the cash-flow template",
+      "budgetCents": 400000,
+      "deadline": "2026-12-15",
+      "deliverables": "Pull request to gefi-models, formula spec and reconciliation test",
+      "evaluation": "Private test set held by the sponsor",
+      "acceptance": "Re-running RUN-2291 inputs reproduces lag-adjusted closing cash within USD 1; C-01 passes",
+      "status": "submitted",
+      "claimant": "Mateo Silva (demo)"
+    },
+    {
+      "sponsor": "Northwind Analytics (demo)",
+      "claim": "exclusive",
+      "eligibility": "Members of Northwind Analytics",
+      "rights": "Contributor licenses the code under Apache-2.0; Northwind keeps its data",
+      "disputes": "One change request, then a second reviewer within 5 business days",
+      "id": "BNT-0008",
+      "title": "Covenant test for the loan schedule",
+      "budgetCents": 300000,
+      "deadline": "2026-12-15",
+      "deliverables": "Covenant check with failing and passing examples",
+      "evaluation": "Public test set",
+      "acceptance": "All four covenant examples classify correctly",
+      "status": "claimed",
+      "claimant": "Priya Nair (demo)",
+      "note": "Exclusively claimed by another contributor. It reopens if the claim lapses on 15 Dec."
+    },
+    {
+      "sponsor": "Northwind Analytics (demo)",
+      "claim": "exclusive",
+      "eligibility": "Members of Northwind Analytics",
+      "rights": "Contributor licenses the code under Apache-2.0; Northwind keeps its data",
+      "disputes": "One change request, then a second reviewer within 5 business days",
+      "id": "BNT-0009",
+      "title": "EUR account mapping for DS-0111",
+      "budgetCents": 200000,
+      "deadline": "2027-01-31",
+      "deliverables": "Mapping table, migration note and a reconciliation test",
+      "evaluation": "Private test set held by the sponsor",
+      "acceptance": "DS-0111 v2 maps every EUR account and C-01 passes on a reproduced run",
+      "status": "open"
+    }
+  ],
+  "observed": {
+    "rows": [
+      {
+        "key": "target",
+        "label": "Target",
+        "cents": 3000000,
+        "definition": "Sum of the 3 milestone budgets."
+      },
+      {
+        "key": "committed",
+        "label": "Committed",
+        "cents": 1250000,
+        "definition": "3 demo pledges with a draft agreement. Not collected."
+      },
+      {
+        "key": "available",
+        "label": "Available",
+        "cents": 0,
+        "definition": "Collected and not yet paid out. Collection is not implemented."
+      },
+      {
+        "key": "paid",
+        "label": "Paid",
+        "cents": 0,
+        "definition": "Paid out against delivered milestones. Payouts are not implemented."
+      }
+    ],
+    "checks": [
+      {
+        "label": "Every pledge is counted once: committed plus pledges without an agreement equals all pledges",
+        "holds": true
+      },
+      {
+        "label": "Committed does not exceed target",
+        "holds": true
+      },
+      {
+        "label": "Available plus paid does not exceed committed",
+        "holds": true
+      },
+      {
+        "label": "Nothing is available or paid while collection and payouts are unavailable",
+        "holds": true
+      }
+    ],
+    "committedShare": 42,
+    "excluded": [
+      {
+        "id": "PLG-04",
+        "sponsor": "Atlas Ventures (demo)",
+        "cents": 750000
+      }
+    ]
+  },
+  "totals": {
+    "all": {
+      "platformCount": 5,
+      "liveCount": 3,
+      "livePledgedCents": 900000,
+      "shownCount": 5,
+      "shownPledgedCents": 1300000
+    },
+    "open": {
+      "platformCount": 5,
+      "liveCount": 3,
+      "livePledgedCents": 900000,
+      "shownCount": 1,
+      "shownPledgedCents": 200000
+    },
+    "active": {
+      "platformCount": 5,
+      "liveCount": 3,
+      "livePledgedCents": 900000,
+      "shownCount": 2,
+      "shownPledgedCents": 700000
+    },
+    "closed": {
+      "platformCount": 5,
+      "liveCount": 3,
+      "livePledgedCents": 900000,
+      "shownCount": 2,
+      "shownPledgedCents": 400000
+    },
+    "disputed": {
+      "platformCount": 5,
+      "liveCount": 3,
+      "livePledgedCents": 900000,
+      "shownCount": 0,
+      "shownPledgedCents": 0
+    }
+  },
+  "duplicate": {
+    "inputPledgeIds": [
+      "PLG-01",
+      "PLG-02",
+      "PLG-03",
+      "PLG-04",
+      "PLG-01"
+    ],
+    "observed": {
+      "rows": [
+        {
+          "key": "target",
+          "label": "Target",
+          "cents": 3000000,
+          "definition": "Sum of the 3 milestone budgets."
+        },
+        {
+          "key": "committed",
+          "label": "Committed",
+          "cents": 1750000,
+          "definition": "4 demo pledges with a draft agreement. Not collected."
+        },
+        {
+          "key": "available",
+          "label": "Available",
+          "cents": 0,
+          "definition": "Collected and not yet paid out. Collection is not implemented."
+        },
+        {
+          "key": "paid",
+          "label": "Paid",
+          "cents": 0,
+          "definition": "Paid out against delivered milestones. Payouts are not implemented."
+        }
+      ],
+      "checks": [
+        {
+          "label": "Every pledge is counted once: committed plus pledges without an agreement equals all pledges",
+          "holds": false
+        },
+        {
+          "label": "Committed does not exceed target",
+          "holds": true
+        },
+        {
+          "label": "Available plus paid does not exceed committed",
+          "holds": true
+        },
+        {
+          "label": "Nothing is available or paid while collection and payouts are unavailable",
+          "holds": true
+        }
+      ],
+      "committedShare": 58,
+      "excluded": [
+        {
+          "id": "PLG-04",
+          "sponsor": "Atlas Ventures (demo)",
+          "cents": 750000
+        }
+      ]
+    }
+  }
+}
