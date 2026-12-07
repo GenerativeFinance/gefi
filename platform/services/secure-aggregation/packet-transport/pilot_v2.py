@@ -315,6 +315,123 @@ def reject_nonstrict_chain(pilot):
             'rejectionBoundary': 'listener_bridge_strict_tls_handshake', 'cancel': cancelled}
 
 
+ROGUE = r"""
+import json, socket, ssl, sys
+spec = json.loads(sys.argv[1])
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+context.minimum_version = ssl.TLSVersion.TLSv1_3
+context.verify_mode = ssl.CERT_OPTIONAL
+context.load_verify_locations(spec['ca'])
+context.load_cert_chain(spec['cert'], spec['key'])
+listener = socket.socket()
+listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+listener.bind((spec['address'], spec['port'])); listener.listen(1); listener.settimeout(15)
+print('ready', flush=True)
+out = {'received': 0}
+try:
+    raw, _ = listener.accept()
+    try:
+        with context.wrap_socket(raw, server_side=True) as tls:
+            out['serverTLS'] = tls.version()
+            tls.settimeout(3)
+            try:
+                while True:
+                    data = tls.recv(4096)
+                    if not data: break
+                    out['received'] += len(data)
+            except (OSError, ssl.SSLError):
+                pass
+    except (OSError, ssl.SSLError) as error:
+        out['handshakeError'] = type(error).__name__
+except OSError as error:
+    out['acceptError'] = type(error).__name__
+print(json.dumps(out), flush=True)
+"""
+
+DIAL = r"""
+import json, socket, sys
+s = socket.socket(socket.AF_UNIX)
+s.connect(sys.argv[1]); s.sendall(b'strict-server-probe\n')
+s.settimeout(5)
+try:
+    data = s.recv(64)
+except OSError:
+    data = b''
+print(json.dumps({'reply': len(data)}))
+"""
+
+
+def reject_nonstrict_server(pilot):
+    """Replace recipient-1's listener bridge by a listener inside recipient-1's own user and namespace that presents a
+    server certificate the strict client bridge must refuse; drive client-1's real outbound bridge to dial it."""
+    legacy.full_roles(pilot)
+    target = 'recipient-1'
+    linux = isinstance(pilot, LinuxPilot)
+    tls = pilot.operator/'tls'
+    directory = pilot.dirs[target]/'strict-server-probe'; directory.mkdir(mode=0o700)
+    def run(*args): legacy.sh('openssl', *args, cwd=directory, timeout=20)
+    san = f'subjectAltName=DNS:{legacy.hostname(target)},IP:{legacy.address(target)}\n'
+    variants = {'missing-aki': 'extendedKeyUsage=serverAuth\nauthorityKeyIdentifier=none\n' + san,
+                'wrong-name': ('extendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n'
+                               f'subjectAltName=DNS:wrong.{legacy.DOMAIN}\n')}
+    for name, extra in variants.items():
+        (directory/f'{name}.ext').write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n' + extra)
+        run('x509', '-req', '-in', str(tls/f'{target}.csr'), '-CA', str(tls/'ca.pem'), '-CAkey', str(tls/'ca.key'),
+            '-CAserial', str(tls/'ca.srl'), '-out', f'{name}.pem', '-days', '1', '-sha256', '-extfile', f'{name}.ext')
+        shutil.copy2(tls/f'{target}.key', directory/f'{name}.key')
+    shutil.copy2(tls/f'{target}.pem', directory/'enrolled-control.pem')
+    shutil.copy2(tls/f'{target}.key', directory/'enrolled-control.key')
+    shutil.copy2(tls/'ca.pem', directory/'ca.pem')
+    for path in directory.glob('*.key'): os.chmod(path, 0o600)
+    if linux:
+        for path in (directory, *directory.rglob('*')): os.chown(path, *pilot.uids[target])
+    pilot.procs[f'bridge-{target}'].kill()
+    pilot.mark(f'killed bridge-{target} for strict server probe')
+    endpoint = {'address': legacy.address(target) if linux else '127.0.0.1',
+                'port': legacy.PORT if linux else pilot.ports[target]}
+    local = pilot.dirs['client-1']/'sockets'/f'{target}.sock'
+    results = {}
+    for name in ('missing-aki', 'wrong-name', 'enrolled-control'):
+        spec = {**endpoint, 'ca': str(directory/'ca.pem'), 'cert': str(directory/f'{name}.pem'),
+                'key': str(directory/f'{name}.key')}
+        rogue = subprocess.Popen(pilot.as_role(target, sys.executable, '-I', '-c', ROGUE, json.dumps(spec)),
+                                 stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        if rogue.stdout.readline().strip() != 'ready':
+            rogue.kill(); raise RuntimeError(f'rogue listener did not start: {rogue.stderr.read()[-300:]}')
+        seen = [r for r in pilot.observations() if r['direction'] == 'outbound' and r['edge'] == f'client-1->{target}']
+        dial = legacy.sh(*pilot.as_role('client-1', sys.executable, '-I', '-c', DIAL, str(local)), check=False)
+        try:
+            out, err = rogue.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            rogue.kill(); out, err = rogue.communicate()
+        end = time.monotonic()+5
+        while time.monotonic() < end:
+            fresh = [r for r in pilot.observations() if r['direction'] == 'outbound'
+                     and r['edge'] == f'client-1->{target}'][len(seen):]
+            if fresh: break
+            time.sleep(.02)
+        results[name] = {'listener': json.loads(out.strip().splitlines()[-1]) if out.strip() else {'error': err[-300:]},
+                         'dialer': json.loads(dial.stdout) if dial.returncode == 0 else {'error': dial.stderr[-300:]},
+                         'clientBridge': [{k: r.get(k) for k in ('edge', 'outcome', 'error', 'detail', 'tls', 'sentBytes')}
+                                          for r in fresh]}
+    cancelled = pilot.operator_request('cancel')
+    shutil.rmtree(directory)
+    def refused(name, reason):
+        bridge_records, listener = results[name]['clientBridge'], results[name]['listener']
+        return (len(bridge_records) == 1 and bridge_records[0]['outcome'] == 'dial-failed'
+                and reason in (bridge_records[0].get('detail') or '').lower()
+                and listener.get('received') == 0 and 'serverTLS' not in listener)
+    control = results['enrolled-control']
+    return {'passed': (refused('missing-aki', 'authority key identifier')
+                       and refused('wrong-name', 'hostname mismatch')
+                       and len(control['clientBridge']) == 1 and control['clientBridge'][0]['outcome'] == 'spliced'
+                       and control['clientBridge'][0]['tls'] == 'TLSv1.3'
+                       and control['listener'].get('received', 0) > 0
+                       and cancelled.get('phase') == 'aborted' and legacy.released(pilot) is None),
+            'probes': results, 'dialer': 'client-1 outbound bridge', 'listenerRole': target,
+            'rejectionBoundary': 'dialing_bridge_strict_tls_handshake', 'cancel': cancelled}
+
+
 def reject_revocation(pilot, name):
     if name == 'revoked-transport':
         return legacy.case_revoked_participant(pilot)
@@ -364,6 +481,7 @@ def exercise(pilot, name):
     if name == 'wrong-recipient-key': return reject_recipient_key(pilot)
     if name == 'transport-identity': return reject_transport_identity(pilot)
     if name == 'strict-chain-refusal': return reject_nonstrict_chain(pilot)
+    if name == 'strict-server-refusal': return reject_nonstrict_server(pilot)
     record = {}
     recipients = (1,) if name == 'insufficient-recipients' else (1, 2, 3)
     legacy.full_roles(pilot, recipients)
@@ -449,6 +567,7 @@ def exercise(pilot, name):
 CASES = ('release', 'recipient-dropout', 'insufficient-recipients', 'participant-dropout',
          'threshold-failure', 'duplicate-delivery', 'recipient-restart', 'authority-restart', 'coordinator-restart',
          'changed-context', 'changed-roster', 'wrong-recipient-key', 'transport-identity', 'strict-chain-refusal',
+         'strict-server-refusal',
          'postrelease-restart', 'revoked-transport',
          'revoked-before-admission', 'revoked-before-freeze')
 
