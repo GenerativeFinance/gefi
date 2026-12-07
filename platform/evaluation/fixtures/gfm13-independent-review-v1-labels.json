@@ -1,0 +1,472 @@
+{
+  "oracle": "Authored from the invented shipment requirements, physical page placements and hand arithmetic, before running the candidate.",
+  "cases": [
+    {
+      "id": "equivalent-units",
+      "reconciliation": {
+        "MATCH-VALUE": "consistent",
+        "MATCH-TRANSPORT-MASS": "consistent",
+        "MATCH-INSPECTION-MASS": "consistent",
+        "LOAD-BY": "consistent"
+      },
+      "locations": [
+        {
+          "document": "lantern-invoice",
+          "field": "quantity",
+          "page": "inv-mass",
+          "received": 2,
+          "manifest": 2,
+          "bbox": [
+            "0.16",
+            "0.47",
+            "0.63",
+            "0.52"
+          ]
+        },
+        {
+          "document": "lantern-bill",
+          "field": "quantity",
+          "page": "bl-mass",
+          "received": 2,
+          "manifest": 2,
+          "bbox": [
+            "0.39",
+            "0.67",
+            "0.78",
+            "0.73"
+          ]
+        },
+        {
+          "document": "lantern-credit",
+          "field": "amount",
+          "page": "lc-front",
+          "received": 1,
+          "manifest": 1,
+          "bbox": [
+            "0.17",
+            "0.11",
+            "0.72",
+            "0.16"
+          ]
+        }
+      ],
+      "pageFindings": [],
+      "crossDocumentSwaps": [],
+      "abstentions": [],
+      "documentStatus": "no_discrepancy_detected",
+      "quantityCanonicals": {
+        "MATCH-TRANSPORT-MASS": [
+          "2500",
+          "2500"
+        ]
+      },
+      "party": {
+        "status": "accepted",
+        "outcome": "match",
+        "transliterationCitations": []
+      }
+    },
+    {
+      "id": "swapped-bill-pages",
+      "reconciliation": {
+        "MATCH-VALUE": "consistent",
+        "MATCH-TRANSPORT-MASS": "review_required",
+        "MATCH-INSPECTION-MASS": "review_required",
+        "LOAD-BY": "review_required"
+      },
+      "locations": [
+        {
+          "document": "lantern-bill",
+          "field": "quantity",
+          "page": "bl-mass",
+          "received": 1,
+          "manifest": 2,
+          "bbox": [
+            "0.39",
+            "0.67",
+            "0.78",
+            "0.73"
+          ]
+        },
+        {
+          "document": "lantern-bill",
+          "field": "shipmentDate",
+          "page": "bl-dates",
+          "received": 2,
+          "manifest": 1,
+          "bbox": [
+            "0.35",
+            "0.22",
+            "0.89",
+            "0.27"
+          ]
+        }
+      ],
+      "pageFindings": [
+        {
+          "documentId": "lantern-bill",
+          "kind": "swapped_pages",
+          "manifestPages": [
+            1,
+            2
+          ],
+          "observedOrder": [
+            2,
+            1
+          ]
+        }
+      ],
+      "crossDocumentSwaps": [],
+      "abstentions": [
+        {
+          "document": "lantern-bill",
+          "field": "quantity",
+          "reasons": [
+            "document_page_integrity_requires_review"
+          ],
+          "mode": "review"
+        },
+        {
+          "document": "lantern-bill",
+          "field": "shipmentDate",
+          "reasons": [
+            "document_page_integrity_requires_review"
+          ],
+          "mode": "review"
+        },
+        {
+          "document": "lantern-bill",
+          "field": "shipper",
+          "reasons": [
+            "document_page_integrity_requires_review"
+          ],
+          "mode": "review"
+        }
+      ],
+      "documentStatus": "review_required"
+    },
+    {
+      "id": "transliterated-payee",
+      "reconciliation": {
+        "MATCH-VALUE": "consistent",
+        "MATCH-TRANSPORT-MASS": "consistent",
+        "MATCH-INSPECTION-MASS": "consistent",
+        "LOAD-BY": "consistent"
+      },
+      "locations": [
+        {
+          "document": "lantern-invoice",
+          "field": "beneficiary",
+          "page": "inv-front",
+          "received": 1,
+          "manifest": 1,
+          "bbox": [
+            "0.24",
+            "0.29",
+            "0.91",
+            "0.35"
+          ]
+        },
+        {
+          "document": "lantern-credit",
+          "field": "beneficiary",
+          "page": "lc-front",
+          "received": 1,
+          "manifest": 1,
+          "bbox": [
+            "0.16",
+            "0.47",
+            "0.63",
+            "0.52"
+          ]
+        }
+      ],
+      "pageFindings": [],
+      "crossDocumentSwaps": [],
+      "abstentions": [
+        {
+          "document": "lantern-invoice",
+          "field": "beneficiary",
+          "reasons": [
+            "unsupported_characters"
+          ],
+          "mode": "normalization-review"
+        }
+      ],
+      "documentStatus": "review_required",
+      "party": {
+        "status": "review_required",
+        "outcome": "transliteration_match",
+        "reasons": [
+          "transliteration_requires_review"
+        ],
+        "transliterationCitations": [
+          "fixture-merchant-aliases@1#serebra-test-payee"
+        ]
+      }
+    },
+    {
+      "id": "quantity-conflict",
+      "reconciliation": {
+        "MATCH-VALUE": "consistent",
+        "MATCH-TRANSPORT-MASS": "discrepancy",
+        "MATCH-INSPECTION-MASS": "discrepancy",
+        "LOAD-BY": "consistent"
+      },
+      "locations": [
+        {
+          "document": "lantern-invoice",
+          "field": "quantity",
+          "page": "inv-mass",
+          "received": 2,
+          "manifest": 2,
+          "bbox": [
+            "0.16",
+            "0.47",
+            "0.63",
+            "0.52"
+          ]
+        },
+        {
+          "document": "lantern-bill",
+          "field": "quantity",
+          "page": "bl-mass",
+          "received": 2,
+          "manifest": 2,
+          "bbox": [
+            "0.39",
+            "0.67",
+            "0.78",
+            "0.73"
+          ]
+        },
+        {
+          "document": "lantern-inspection",
+          "field": "quantity",
+          "page": "ins-mass",
+          "received": 1,
+          "manifest": 1,
+          "bbox": [
+            "0.27",
+            "0.18",
+            "0.64",
+            "0.23"
+          ]
+        }
+      ],
+      "pageFindings": [],
+      "crossDocumentSwaps": [],
+      "abstentions": [],
+      "documentStatus": "review_required",
+      "quantityCanonicals": {
+        "MATCH-TRANSPORT-MASS": [
+          "2500",
+          "2485"
+        ],
+        "MATCH-INSPECTION-MASS": [
+          "2500",
+          "2485"
+        ]
+      },
+      "findings": [
+        {
+          "rule": "MATCH-TRANSPORT-MASS",
+          "status": "discrepancy",
+          "reasons": [
+            "values_differ"
+          ],
+          "sources": [
+            [
+              "lantern-invoice",
+              "quantity"
+            ],
+            [
+              "lantern-bill",
+              "quantity"
+            ]
+          ]
+        },
+        {
+          "rule": "MATCH-INSPECTION-MASS",
+          "status": "discrepancy",
+          "reasons": [
+            "values_differ"
+          ],
+          "sources": [
+            [
+              "lantern-inspection",
+              "quantity"
+            ],
+            [
+              "lantern-bill",
+              "quantity"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "simulated-degraded-extraction",
+      "reconciliation": {
+        "MATCH-VALUE": "review_required",
+        "MATCH-TRANSPORT-MASS": "review_required",
+        "MATCH-INSPECTION-MASS": "review_required",
+        "LOAD-BY": "consistent"
+      },
+      "locations": [
+        {
+          "document": "lantern-invoice",
+          "field": "amount",
+          "page": "inv-front",
+          "received": 1,
+          "manifest": 1,
+          "bbox": [
+            "0.17",
+            "0.11",
+            "0.72",
+            "0.16"
+          ]
+        }
+      ],
+      "pageFindings": [],
+      "crossDocumentSwaps": [],
+      "abstentions": [
+        {
+          "document": "lantern-invoice",
+          "field": "amount",
+          "reasons": [
+            "confidence_below_threshold",
+            "extraction_confidence_below_threshold"
+          ],
+          "mode": "review"
+        },
+        {
+          "document": "lantern-bill",
+          "field": "quantity",
+          "mode": "unlocated",
+          "receivedPage": 2,
+          "reason": "value_box_unavailable"
+        }
+      ],
+      "documentStatus": "review_required",
+      "findings": [
+        {
+          "rule": "MATCH-VALUE",
+          "status": "review_required",
+          "reasons": [
+            "missing_field:commercial_invoice.amount"
+          ],
+          "sources": [
+            [
+              "lantern-credit",
+              "amount"
+            ]
+          ]
+        },
+        {
+          "rule": "MATCH-TRANSPORT-MASS",
+          "status": "review_required",
+          "reasons": [
+            "missing_field:bill_of_lading.quantity"
+          ],
+          "sources": [
+            [
+              "lantern-invoice",
+              "quantity"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "foreign-annex-exchange",
+      "reconciliation": {
+        "MATCH-VALUE": "review_required",
+        "MATCH-TRANSPORT-MASS": "review_required",
+        "MATCH-INSPECTION-MASS": "review_required",
+        "LOAD-BY": "consistent"
+      },
+      "locations": [
+        {
+          "document": "lantern-invoice",
+          "field": "amount",
+          "page": "inv-front",
+          "received": 1,
+          "manifest": 1,
+          "bbox": [
+            "0.17",
+            "0.11",
+            "0.72",
+            "0.16"
+          ]
+        },
+        {
+          "document": "lantern-inspection",
+          "field": "quantity",
+          "page": "ins-mass",
+          "received": 1,
+          "manifest": 1,
+          "bbox": [
+            "0.27",
+            "0.18",
+            "0.64",
+            "0.23"
+          ]
+        }
+      ],
+      "pageFindings": [
+        {
+          "documentId": "lantern-invoice",
+          "kind": "missing_page",
+          "manifestPage": 2
+        },
+        {
+          "documentId": "lantern-invoice",
+          "kind": "foreign_page",
+          "receivedPosition": 2,
+          "belongsTo": "lantern-inspection",
+          "manifestPage": 2
+        },
+        {
+          "documentId": "lantern-inspection",
+          "kind": "missing_page",
+          "manifestPage": 2
+        },
+        {
+          "documentId": "lantern-inspection",
+          "kind": "foreign_page",
+          "receivedPosition": 2,
+          "belongsTo": "lantern-invoice",
+          "manifestPage": 2
+        }
+      ],
+      "crossDocumentSwaps": [
+        {
+          "documentIds": [
+            "lantern-inspection",
+            "lantern-invoice"
+          ]
+        }
+      ],
+      "abstentions": [
+        {
+          "document": "lantern-invoice",
+          "field": "amount",
+          "reasons": [
+            "document_page_integrity_requires_review"
+          ],
+          "mode": "review"
+        },
+        {
+          "document": "lantern-inspection",
+          "field": "quantity",
+          "reasons": [
+            "document_page_integrity_requires_review"
+          ],
+          "mode": "review"
+        }
+      ],
+      "documentStatus": "review_required"
+    }
+  ]
+}
