@@ -1,0 +1,110 @@
+{
+  "verifierSha256": "591ffcb43ccd458785d605dc0cdfe1ffe5f2f2565904a7976a2fc7cb3a18951e",
+  "executed": [
+    {
+      "case": "authority-restart",
+      "exit": 0,
+      "receiptSha256": "849b9512cc95a9448f40374240ba7766443a1f28b95199c8c6942c4fb13af812",
+      "anchorsSha256": "6a7b221d39ede7109a24eaab15cd4f1bd8f14d0293f6067449d22d6f206b0779",
+      "result": {
+        "accepted": true,
+        "denominator": 4,
+        "model": 9,
+        "profile": "pilot-a1",
+        "release_id": "c3b25411fc6759ddb607e13ce918ff059335b1abcb1b7a462ffd0b986580c131",
+        "run_id": "523509842ce144c8fa3223260c8ff0706b59640273bb5e1fcebd086d6774ad75",
+        "weighted_sum": 36
+      }
+    },
+    {
+      "case": "coordinator-restart",
+      "exit": 0,
+      "receiptSha256": "c4f649b69ed3129cd8474e2a16643279f9319f21c045d59498cb2d2bd421d0a3",
+      "anchorsSha256": "810a2edc099cc5d3f3d147b99e16a017506a23dd7045cf221d5804d8e98ea7dc",
+      "result": {
+        "accepted": true,
+        "denominator": 4,
+        "model": 9,
+        "profile": "pilot-a1",
+        "release_id": "a9db0f8ba81204b79b4b6e8b130436a24e3889c0fa518d02315fc3bb868fddb3",
+        "run_id": "644bb99900df016347b58ed7c725a2a410ebc472529d8902cee451df82dfe3b1",
+        "weighted_sum": 36
+      }
+    },
+    {
+      "case": "duplicate-delivery",
+      "exit": 0,
+      "receiptSha256": "2aa307bcb3775b67688cf871d64a0f1ee4abeab3c22eb24909b0f51a32606ad2",
+      "anchorsSha256": "4841c040c8f8e1e3119e6184263ae7ca6846466631a3ed0a9a8ae61515f87c17",
+      "result": {
+        "accepted": true,
+        "denominator": 4,
+        "model": 9,
+        "profile": "pilot-a1",
+        "release_id": "72eb511fdbd80f8c3559036636063f1ff703821b63177d658f884a02352b9461",
+        "run_id": "da47f0972805d3abf554691885a7ed1fe9ef69f63f9fdf31710385cb6a60ed43",
+        "weighted_sum": 36
+      }
+    },
+    {
+      "case": "postrelease-restart",
+      "exit": 0,
+      "receiptSha256": "40cc8c3453af15d40648b972a8fd6ea49ffce93f8c11b549b66365d7e3430b0f",
+      "anchorsSha256": "825dba6b6bb17c5fb0f8ae1037fe8e0aa8aa7d900ece2979a62f4fa0890ac297",
+      "result": {
+        "accepted": true,
+        "denominator": 4,
+        "model": 9,
+        "profile": "pilot-a1",
+        "release_id": "5a2412ccd6fc91e01b5cbc9face37582c0b2e66b7bc5f7f4d3c62673d38067ca",
+        "run_id": "bf3cb522c6b515dc11d739537c965bd99cc095b08b4708494e821c2f9a96f8e5",
+        "weighted_sum": 36
+      }
+    },
+    {
+      "case": "recipient-dropout",
+      "exit": 0,
+      "receiptSha256": "d1f38435547625c009ba57ccc4670bed9053d07e158dc7b67bc4cfcf8274f079",
+      "anchorsSha256": "0c570e6f1dca21b44d1923aaeb5fa6ac9998510cb356114d9c26b1a7c4f31a7d",
+      "result": {
+        "accepted": true,
+        "denominator": 4,
+        "model": 9,
+        "profile": "pilot-a1",
+        "release_id": "9f02fb3f08466cdf45a1b97ca97ac22bc326e8163a7deb249b1a6ed8ddc25217",
+        "run_id": "1e307a1d55b22f9fcc18a970dc761f3342dbb19a95b5456ee0b74ec6ab3020af",
+        "weighted_sum": 36
+      }
+    },
+    {
+      "case": "recipient-restart",
+      "exit": 0,
+      "receiptSha256": "f9bdf5109fb5949bc883e159cc4a858fd16b4c9d1a29b5663e499c8ef2f99b06",
+      "anchorsSha256": "c4bd480eb347fb7c7684fd2cc8743e621f3c65de41706cd671fd706a716cb9d9",
+      "result": {
+        "accepted": true,
+        "denominator": 4,
+        "model": 9,
+        "profile": "pilot-a1",
+        "release_id": "c6fcaf98046ff98ca00a2776e709ecfce7ea2772e1cf13c28138093c5960ffb9",
+        "run_id": "ceb9ac129a7efb1c8fe0834b3c1694cfd886ed5ea326a010fa9993708f95f773",
+        "weighted_sum": 36
+      }
+    },
+    {
+      "case": "release",
+      "exit": 0,
+      "receiptSha256": "fa4aa84bff065a92c2aef8a9c9488504ff50d8786d63b0041d099ae426321b95",
+      "anchorsSha256": "47e2df8473ff6fc2c2e4d881070c4daf57207901611fad53a9378306c892c663",
+      "result": {
+        "accepted": true,
+        "denominator": 4,
+        "model": 9,
+        "profile": "pilot-a1",
+        "release_id": "fdefb21c23e7d5de5e7d86aa0f644e705675c4c36ff82a245602ff59fc2c263e",
+        "run_id": "c2df0ee2045a3fc5d1c2fc71a98dfe01374fafd8be749866e911a4e42740d0c2",
+        "weighted_sum": 36
+      }
+    }
+  ]
+}
