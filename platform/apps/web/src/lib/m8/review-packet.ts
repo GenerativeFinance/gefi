@@ -1,7 +1,7 @@
 // #98: findings for the local financial review packet and the rule that keeps a decision draft honest. Every finding
 // says where it came from; nothing here is a model-provider response, and nothing here records an approval.
 import { formatAssumptionValue, summarizeRun, type RunSnapshot } from "./model-workspace.ts";
-import { ASM_0007_V4 } from "./fixtures.ts";
+import { ASM_0007_V4, usd } from "./fixtures.ts";
 
 export type FindingOrigin = "Deterministic template" | "Recorded test" | "Model suggestion" | "Identified human";
 export type Finding = Readonly<{
@@ -21,7 +21,6 @@ export type Finding = Readonly<{
   uncertainty: string;
 }>;
 
-const usd = (value: number) => Math.round(value).toLocaleString("en-US");
 
 export function reviewFindings(run: RunSnapshot): Finding[] {
   const summary = summarizeRun(run);

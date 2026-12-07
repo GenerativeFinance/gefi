@@ -20,7 +20,7 @@ try {
     const outcome = page.getByTestId("comparison-outcome");
     await outcome.getByRole("heading", { name: "Outcome of each run · USD · Jan 2027–Dec 2028" }).waitFor();
     assert.match(await outcome.getByTestId("outcome-base").innerText(), /Base\s+RUN-2291 · Baseline\s+1,196,313\s+24\+\s+None through Dec 2028/);
-    assert.match(await outcome.getByTestId("outcome-comparison").innerText(), /Comparison\s+RUN-2292 · Downside \(user-defined\)\s+-1,446,713\s+19\s+Aug 2028/);
+    assert.match(await outcome.getByTestId("outcome-comparison").innerText(), /Comparison\s+RUN-2292 · Downside \(user-defined\)\s+−1,446,713\s+19\s+Aug 2028/);
     assert.equal(
       await page.getByTestId("comparison-shortfall").innerText(),
       "Cash first goes below zero in Aug 2028 under RUN-2292 (comparison) only; RUN-2291 stays at or above zero through Dec 2028. The only inputs that differ: A-03 Revenue growth.",
