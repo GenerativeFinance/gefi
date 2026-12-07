@@ -64,7 +64,7 @@
 .card.flat{background:transparent}
 .ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
 .ch h3{font-size:15px;font-weight:600}
-.sec{font:500 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu2)}
+:where(.app) .sec{font:500 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu2)}
 .g2,.g3,.g4,.g5{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 .g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
