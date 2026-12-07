@@ -30,12 +30,14 @@
     "test:comparison-report-browser": "node scripts/comparison-report-browser-check.mjs",
     "test:funding-brief-browser": "node scripts/funding-brief-browser-check.mjs",
     "test:funding-programme-browser": "node scripts/funding-programme-browser-check.mjs",
+    "test:cash-review-link-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-review-link-browser-check.mjs",
     "test:cash-replay-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-replay-browser-check.mjs",
     "test:admin-casework-browser": "node scripts/admin-casework-browser-check.mjs",
     "test:landing-result-browser": "node scripts/landing-result-browser-check.mjs",
     "test:design-system-metrics-browser": "node scripts/design-system-metrics-browser-check.mjs",
     "test:report-reopen-browser": "node scripts/report-reopen-browser-check.mjs",
     "test:listing-publication-browser": "node scripts/listing-publication-browser-check.mjs",
+    "test:demo-licence-browser": "node scripts/demo-licence-browser-check.mjs",
     "test:contrast-browser": "node scripts/contrast-browser-check.mjs"
   },
   "dependencies": {
