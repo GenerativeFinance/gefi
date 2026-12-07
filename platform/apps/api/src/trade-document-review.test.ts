@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
 import { beforeAll, expect, it } from "vitest";
 import { DatasetRepository } from "@gefi/schemas/domain/datasets";
 import { ManifestRepository, buildManifest } from "@gefi/schemas/domain/manifests";
@@ -66,6 +67,13 @@ it("runs the pinned real Python process from a permitted bound source and prepar
   expect(report.fieldEvidence).toHaveLength(13); expect(report.documentStatus).toBe("no_discrepancy_detected");
   expect(report.reviewState).toBe("draft"); expect(report.experimentStatus).toBe("not_run");
   expect(worker.sourceDigest).toMatch(/^[a-f0-9]{64}$/); expect(worker.environmentDigest).toMatch(/^[a-f0-9]{64}$/);
+  if (process.env.GEFI_TRADE_EVIDENCE_DIR) {
+    const dir = process.env.GEFI_TRADE_EVIDENCE_DIR;
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, "prepared-reference-draft.json"), result.bytes);
+    const { bytes: _bytes, ...identity } = result;
+    await writeFile(join(dir, "prepared-reference-identity.json"), canonical({ ...identity, scope: "Synthetic shared reference repositories and real pinned Python process; no PostgreSQL/HTTP admission." }) + "\n");
+  }
 });
 it("rejects foreign scope and missing current grants before artifact read or execution", async () => {
   for (const mutate of [(f: Awaited<ReturnType<typeof fixture>>) => ({ ...f.request, scope: { ...scope, tenantId: "foreign" } }),
