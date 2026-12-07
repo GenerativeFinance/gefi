@@ -31,13 +31,14 @@ export function parseReviewLink(search: string): ParsedLink {
   return { ok: true, link: { project, version, run } };
 }
 
-/** The query string for the current selection; parts after an empty one are dropped. */
-export function reviewLinkFor(link: ReviewLink): string {
+/** Keep the requested run addressable while its verified result is loading or unavailable. */
+export function reviewLinkFor(link: ReviewLink, requestedRun?: string): string {
   const params = new URLSearchParams();
   if (link.project) {
     params.set("project", link.project);
     if (link.version) params.set("version", link.version);
-    if (link.run) params.set("run", link.run);
+    const run = requestedRun || link.run;
+    if (run) params.set("run", run);
   }
   const query = params.toString();
   return query ? `?${query}` : "";

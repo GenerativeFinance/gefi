@@ -1,0 +1,158 @@
+[
+  {
+    "file": "cash-run-ce1f9391-1510-46df-9bd8-4605fdc00470-review-6654b66e-76fc-4bf9-93fd-b937ab5e832e (2).json",
+    "bytes": 3165,
+    "sha256": "6b972b5cb32d678a7c29de9a9bab1bbcb26c24095869828ac2f95eec91efb309",
+    "runId": "ce1f9391-1510-46df-9bd8-4605fdc00470",
+    "manifestId": "0c15b7f687885d1bd95c4d19ca61dad2b96e25c9d5deaead55cf2194e1ed2e16",
+    "sourceRevision": "a687d66323f07ba9e59d6438e4484e125f516ac2",
+    "input": {
+      "collectionDelayDays": 0,
+      "currency": "USD",
+      "events": [],
+      "growthPpm": 0,
+      "horizonMonths": 6,
+      "minorDigits": 2,
+      "monthlyPaymentsMinor": "300000",
+      "monthlyReceiptsMinor": "100000",
+      "openingCashMinor": "1000000",
+      "startDate": "2026-01-01",
+      "thresholdMinor": "400000"
+    },
+    "result": {
+      "currency": "USD",
+      "currentNetBurnMinor": "200000",
+      "endExclusive": "2026-07-01",
+      "method": "deterministic_calendar_cash",
+      "minorDigits": 2,
+      "numericsVersion": "cashflow-1.0.0",
+      "pendingReceiptsMinor": "0",
+      "periods": [
+        {
+          "closingMinor": "800000",
+          "endExclusive": "2026-02-01",
+          "inflowsMinor": "100000",
+          "openingMinor": "1000000",
+          "outflowsMinor": "300000",
+          "startDate": "2026-01-01"
+        },
+        {
+          "closingMinor": "600000",
+          "endExclusive": "2026-03-01",
+          "inflowsMinor": "100000",
+          "openingMinor": "800000",
+          "outflowsMinor": "300000",
+          "startDate": "2026-02-01"
+        },
+        {
+          "closingMinor": "400000",
+          "endExclusive": "2026-04-01",
+          "inflowsMinor": "100000",
+          "openingMinor": "600000",
+          "outflowsMinor": "300000",
+          "startDate": "2026-03-01"
+        },
+        {
+          "closingMinor": "200000",
+          "endExclusive": "2026-05-01",
+          "inflowsMinor": "100000",
+          "openingMinor": "400000",
+          "outflowsMinor": "300000",
+          "startDate": "2026-04-01"
+        },
+        {
+          "closingMinor": "0",
+          "endExclusive": "2026-06-01",
+          "inflowsMinor": "100000",
+          "openingMinor": "200000",
+          "outflowsMinor": "300000",
+          "startDate": "2026-05-01"
+        },
+        {
+          "closingMinor": "-200000",
+          "endExclusive": "2026-07-01",
+          "inflowsMinor": "100000",
+          "openingMinor": "0",
+          "outflowsMinor": "300000",
+          "startDate": "2026-06-01"
+        }
+      ],
+      "points": [
+        {
+          "closingMinor": "1000000",
+          "date": "2026-01-01",
+          "inflowsMinor": "0",
+          "kind": "opening",
+          "openingMinor": "1000000",
+          "outflowsMinor": "0"
+        },
+        {
+          "closingMinor": "800000",
+          "date": "2026-01-31",
+          "inflowsMinor": "100000",
+          "kind": "posting",
+          "openingMinor": "1000000",
+          "outflowsMinor": "300000"
+        },
+        {
+          "closingMinor": "600000",
+          "date": "2026-02-28",
+          "inflowsMinor": "100000",
+          "kind": "posting",
+          "openingMinor": "800000",
+          "outflowsMinor": "300000"
+        },
+        {
+          "closingMinor": "400000",
+          "date": "2026-03-31",
+          "inflowsMinor": "100000",
+          "kind": "posting",
+          "openingMinor": "600000",
+          "outflowsMinor": "300000"
+        },
+        {
+          "closingMinor": "200000",
+          "date": "2026-04-30",
+          "inflowsMinor": "100000",
+          "kind": "posting",
+          "openingMinor": "400000",
+          "outflowsMinor": "300000"
+        },
+        {
+          "closingMinor": "0",
+          "date": "2026-05-31",
+          "inflowsMinor": "100000",
+          "kind": "posting",
+          "openingMinor": "200000",
+          "outflowsMinor": "300000"
+        },
+        {
+          "closingMinor": "-200000",
+          "date": "2026-06-30",
+          "inflowsMinor": "100000",
+          "kind": "posting",
+          "openingMinor": "0",
+          "outflowsMinor": "300000"
+        }
+      ],
+      "reconciliationResidualMinor": "0",
+      "startDate": "2026-01-01",
+      "staticRunway": {
+        "denominator": "200000",
+        "numerator": "1000000",
+        "status": "finite",
+        "unit": "months"
+      },
+      "thresholdCrossing": {
+        "date": "2026-04-30",
+        "pointIndex": 4,
+        "status": "observed"
+      },
+      "zeroCashCrossing": {
+        "date": "2026-05-31",
+        "pointIndex": 5,
+        "status": "observed"
+      }
+    }
+  }
+]
