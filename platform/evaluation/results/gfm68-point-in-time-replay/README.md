@@ -149,6 +149,23 @@ used 0.0820342 seconds and 29,523,968 bytes, CPython 3.12.14/macOS 26.5.2 arm64.
 Parent timeout: 60 seconds. RSS is observed, not enforced; compute monetary cost
 is unavailable. These tiny fixtures provide no production load/capacity result.
 
+At source `7f19f322`, **27 focused tests passed, zero skipped or failed**:
+16 new timing/archive tests, six existing GF-M68 methods, and five shared
+registered-study discovery tests. The unchanged original five-case/24-check
+receipt matched complete observations without a version revision. Both new
+attempts replayed identically at the registered tolerance. [Exact commands,
+outputs and counts](checks.json).
+
+Portable checks from repository root (locked platform Node dependencies required
+for registered-study discovery):
+
+```sh
+python -m unittest discover -s platform/evaluation/tests -p test_gfm68_point_in_time_experiment.py -v
+PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest discover -s platform/services/quant-engine/tests -p 'test_m68*.py' -v
+cd platform
+pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../ci/tests/registered-studies.test.mts
+```
+
 Existing `platform/ci/run.py` collects the new tests in `python-evaluation-tests`
 and the unchanged original tests in `python-relative-value-model-tests`.
 The existing registered-study discovery verifies both embedded #73 projections
