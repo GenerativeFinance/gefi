@@ -17,7 +17,11 @@ Routes: POST `/v1/generative/attempts`, GET the same path with `projectId`, GET
 `/v1/generative/drafts/:id`, POST that draft's `/revisions`, `/reviews`, `/exports`.
 Requests have a streamed 16KiB cap. Scope pins canonical model, project, exact
 reporting period, explicit units and selected logical source IDs. The private
-loader resolves each current immutable source. SourceBundle contains the existing
+loader resolves each current immutable source. The model must belong to that
+project in the current tenant for new attempts, draft reads, review and export.
+Organization-level legacy models require a project binding before use here.
+History excludes old attempts whose model and project do not match, while
+retaining the underlying immutable audit records. SourceBundle contains the existing
 RunManifest/Attempt/OutputReceipt/ExperimentPlan/ExperimentResult plus actual
 permitted JSON artifact bytes. The reference validators are privately rehydrated;
 this creates no producer write endpoint. Bytes, size, scope, output lineage,
