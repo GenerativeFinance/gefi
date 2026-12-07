@@ -244,6 +244,25 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           else expect(actual).toMatchObject({ computationStatus: "undefined", impliedPreMoneyMinor: null,
             impliedPostMoneyMinor: null, requiredCurrentOwnership: null });
         }
+
+        const noEquity = { ...request, input: { ...input, exitNetDebtMinor: "10000" } };
+        const zero = await run("no-exit-equity", noEquity);
+        expect(zero.status).toBe(201);
+        const diagnostic = await zero.json();
+        expect(diagnostic.result).toMatchObject({ wire: { status: "inconclusive", reason: "no_exit_equity" }, processExitCode: 0,
+          artifacts: [{ role: "valuation_diagnostic", receiptId: diagnostic.receipt.id }] });
+        const retried = await run("no-exit-equity", noEquity, second);
+        expect(retried.status).toBe(200);
+        expect(await retried.json()).toMatchObject({ attempt: diagnostic.attempt, receipt: diagnostic.receipt });
+        const zeroArtifact = await second.request(diagnostic.artifact.uri, { headers: asReader });
+        expect(zeroArtifact.status).toBe(200);
+        const zeroBytes = await zeroArtifact.text();
+        expect(digest(zeroBytes)).toBe(diagnostic.receipt.artifact.sha256);
+        expect(JSON.parse(zeroBytes).output).toMatchObject({
+          computationStatus: "undefined", reason: "no_exit_equity", impliedPreMoneyMinor: null, impliedPostMoneyMinor: null,
+          requiredCurrentOwnership: null, exitEquityValueExactMinor: { numerator: "0", denominator: "1" },
+          retention: { numerator: "3", denominator: "5" },
+        });
       }
       const examples = process.env.TEST_VALUATION_EXAMPLES_DIR;
       if (examples) {
@@ -285,8 +304,8 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     const rows = await sql`select o.receipt from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
       where m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'modelVersionId'`;
-    expect(rows).toHaveLength(6);
-    expect(rows.filter(row => row.receipt.modelVersionId === "vc-valuation-1_0_0")).toHaveLength(3);
+    expect(rows).toHaveLength(7);
+    const ventureOutcomes: string[] = [];
     for (const { receipt } of rows) {
       const base = `/v1/projects/${project}`;
       if (receipt.modelVersionId === "vc-valuation-1_0_0") {
@@ -307,6 +326,11 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const bytes = Buffer.from(await response.arrayBuffer());
       expect(bytes.byteLength).toBe(receipt.artifact.bytes);
       expect(digest(bytes)).toBe(receipt.artifact.sha256);
+      if (receipt.modelVersionId === "vc-valuation-1_0_0") {
+        const { output } = JSON.parse(bytes.toString());
+        ventureOutcomes.push(output.computationStatus === "undefined" ? output.reason : output.feasibility);
+      }
     }
+    expect(ventureOutcomes.sort()).toEqual(["feasible", "full_future_dilution", "infeasible_ownership_above_one", "no_exit_equity"]);
   });
 });
