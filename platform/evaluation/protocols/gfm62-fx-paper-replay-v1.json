@@ -34,7 +34,7 @@
     "quoteFeasibility": "Separately report target-path opportunities lost to stale quotes, widened spreads, zero or clipped size, or an absent required pair. Do not count price/size refusals as arithmetic mismatches. Distinguish retained counterfactual stale arithmetic from any permitted paper wallet.",
     "partial": "Apply each frozen fraction to the immediately preceding net output. Count returned USD, unspent allocated USD and unmarked EUR/GBP separately. Report cash-only differences and incomplete execution; do not mark residuals or infer economic loss."
   },
-  "criteria": {"cases": 10, "cyclesAudited": 18, "arithmeticMismatches": 0, "currencyLedgerMismatches": 0, "consistentRoundTrip": 1, "staleOpportunityLost": 1, "spreadOpportunityLost": 1, "askCapacityClip": 1, "zeroCapacityOpportunityLost": 1, "unsupportedInverseRefused": 1, "partialBalancesRetained": 1},
+  "criteria": {"cases": 10, "cyclesAudited": 18, "arithmeticMismatches": 0, "currencyLedgerMismatches": 0, "quoteAssessmentMismatches": 0, "consistentRoundTrip": 1, "staleOpportunityLost": 1, "spreadOpportunityLost": 1, "askCapacityClip": 1, "zeroCapacityOpportunityLost": 1, "unsupportedInverseRefused": 1, "partialBalancesRetained": 1},
   "computeBounds": {"wallSeconds": 20, "cases": 10, "maxLegsPerCycle": 3, "network": "none"},
   "unmeasured": ["funding and settlement feasibility", "simultaneous liquidity and calibrated fills", "empirical profitability", "residual market value"],
   "cases": [
