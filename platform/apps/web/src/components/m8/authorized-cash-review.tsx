@@ -100,10 +100,10 @@ export function AuthorizedCashReview() {
 
   useEffect(() => { if (recovery) recoveryRegion.current?.focus(); }, [recovery]);
 
-  const fail = useCallback((status: number, error: string, clear = false) => {
-    const next = recoveryFor(status, error, projectId || undefined);
+  const fail = useCallback((status: number, error: string, clear = false, operation: "read" | "decision" = "read") => {
+    const next = recoveryFor(status, error, projectId || undefined, operation);
     // A refused read means the user is no longer authorized to see the values shown earlier.
-    if (clear || next.kind === "access_revoked" || next.kind === "sign_in") {
+    if (clear || next.kind === "access_revoked" || next.kind === "decision_not_authorized" || next.kind === "sign_in") {
       selection.current++; opening.current = ""; setLoadingRun(""); setBusy(false);
       setRun(null); setReview(null); setActivations(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setVersionId("");
     }
@@ -351,7 +351,7 @@ export function AuthorizedCashReview() {
     });
     if (selection.current !== epoch || opening.current !== run.runId) return;
     setBusy(false);
-    if (!decided.ok) return fail(decided.status, decided.error);
+    if (!decided.ok) return fail(decided.status, decided.error, false, "decision");
     if (decided.data.runId !== run.runId || decided.data.reviewId !== review.reviewId || decided.data.projectId !== projectId)
       return fail(502, "unexpected_response_shape", true);
     setReview(decided.data);
@@ -409,7 +409,7 @@ export function AuthorizedCashReview() {
       setRecovery(null);
       return readReview(run.runId, review.reviewId);
     }
-    if (recovery.kind === "access_revoked" || recovery.kind === "sign_in" || recovery.kind === "not_found" || recovery.kind === "unavailable") {
+    if (recovery.kind === "access_revoked" || recovery.kind === "decision_not_authorized" || recovery.kind === "sign_in" || recovery.kind === "not_found" || recovery.kind === "unavailable") {
       // Re-read current authority from the start; the project is reopened only if it is still granted.
       const result = await cashCall("/v1/financial/cash-projects", projectsResponse);
       if (!result.ok) return fail(result.status, result.error, true);

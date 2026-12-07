@@ -76,6 +76,14 @@ export default async function ModelEntryPage({ params }: Props) {
                 <p className="mu" style={{ marginTop: 8 }}>The summary for this specification hasn’t been written yet.</p>
               )}
               <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>
+              {e.sourceSlug === "accretion-dilution" && (
+                <p className="sm" style={{ marginTop: 14 }}>
+                  <Link href="/resources/methods/accretion-dilution">
+                    Read the GF-M22 research method and worked example
+                  </Link>
+                  {" "}— formulas, funding and accounting assumptions, evidence and limitations.
+                </p>
+              )}
             </div>
             {sample && (
               <div>

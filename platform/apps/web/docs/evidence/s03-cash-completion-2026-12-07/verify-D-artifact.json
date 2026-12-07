@@ -1,0 +1,147 @@
+{
+  "scope": "one synthetic v2 download; independent integer/calendar reference, no producer import",
+  "bytes": 3165,
+  "sha256": "4f3b4c889304081f3e9facd848b1cb3afd7723fcf2be068b3091a5a9d68dffcc",
+  "runId": "1ae3b1d0-e967-4792-baef-259496a1b841",
+  "recordedSourceRevision": "a687d66323f07ba9e59d6438e4484e125f516ac2",
+  "engineDigest": "4b2767aa5ff1026ee9fc4d9e14376b59972daf366e7ba07264a336f4ed39ef85",
+  "environmentDigest": "d839d1acef708749ee7c2a839979e98c517684629c7c9cca76aefcf0b724e433",
+  "toleranceMinor": 0,
+  "periods": [
+    {
+      "period": 1,
+      "expected": {
+        "startDate": "2026-01-01",
+        "endExclusive": "2026-02-01",
+        "openingMinor": "1000000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "300000",
+        "closingMinor": "800000"
+      },
+      "observed": {
+        "closingMinor": "800000",
+        "endExclusive": "2026-02-01",
+        "inflowsMinor": "100000",
+        "openingMinor": "1000000",
+        "outflowsMinor": "300000",
+        "startDate": "2026-01-01"
+      }
+    },
+    {
+      "period": 2,
+      "expected": {
+        "startDate": "2026-02-01",
+        "endExclusive": "2026-03-01",
+        "openingMinor": "800000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "300000",
+        "closingMinor": "600000"
+      },
+      "observed": {
+        "closingMinor": "600000",
+        "endExclusive": "2026-03-01",
+        "inflowsMinor": "100000",
+        "openingMinor": "800000",
+        "outflowsMinor": "300000",
+        "startDate": "2026-02-01"
+      }
+    },
+    {
+      "period": 3,
+      "expected": {
+        "startDate": "2026-03-01",
+        "endExclusive": "2026-04-01",
+        "openingMinor": "600000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "300000",
+        "closingMinor": "400000"
+      },
+      "observed": {
+        "closingMinor": "400000",
+        "endExclusive": "2026-04-01",
+        "inflowsMinor": "100000",
+        "openingMinor": "600000",
+        "outflowsMinor": "300000",
+        "startDate": "2026-03-01"
+      }
+    },
+    {
+      "period": 4,
+      "expected": {
+        "startDate": "2026-04-01",
+        "endExclusive": "2026-05-01",
+        "openingMinor": "400000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "300000",
+        "closingMinor": "200000"
+      },
+      "observed": {
+        "closingMinor": "200000",
+        "endExclusive": "2026-05-01",
+        "inflowsMinor": "100000",
+        "openingMinor": "400000",
+        "outflowsMinor": "300000",
+        "startDate": "2026-04-01"
+      }
+    },
+    {
+      "period": 5,
+      "expected": {
+        "startDate": "2026-05-01",
+        "endExclusive": "2026-06-01",
+        "openingMinor": "200000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "300000",
+        "closingMinor": "0"
+      },
+      "observed": {
+        "closingMinor": "0",
+        "endExclusive": "2026-06-01",
+        "inflowsMinor": "100000",
+        "openingMinor": "200000",
+        "outflowsMinor": "300000",
+        "startDate": "2026-05-01"
+      }
+    },
+    {
+      "period": 6,
+      "expected": {
+        "startDate": "2026-06-01",
+        "endExclusive": "2026-07-01",
+        "openingMinor": "0",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "300000",
+        "closingMinor": "-200000"
+      },
+      "observed": {
+        "closingMinor": "-200000",
+        "endExclusive": "2026-07-01",
+        "inflowsMinor": "100000",
+        "openingMinor": "0",
+        "outflowsMinor": "300000",
+        "startDate": "2026-06-01"
+      }
+    }
+  ],
+  "expectedThresholdCrossing": {
+    "status": "observed",
+    "date": "2026-04-30",
+    "pointIndex": 4
+  },
+  "observedThresholdCrossing": {
+    "date": "2026-04-30",
+    "pointIndex": 4,
+    "status": "observed"
+  },
+  "expectedZeroCashCrossing": {
+    "status": "observed",
+    "date": "2026-05-31",
+    "pointIndex": 5
+  },
+  "observedZeroCashCrossing": {
+    "date": "2026-05-31",
+    "pointIndex": 5,
+    "status": "observed"
+  },
+  "mismatches": 0
+}
