@@ -9,6 +9,7 @@ import {
   type ReviewRecord,
   type ReviewStatus,
 } from "@/lib/m8/governance-review";
+import { ActionNotice, GovernanceReviewActions, type ActionNoticeValue } from "./governance-review-actions";
 import { StatePanel } from "./state-panel";
 
 const statuses: Record<ReviewStatus, string> = {
@@ -114,10 +115,12 @@ function statusError(status: number) {
 
 export function GovernanceReviewReader() {
   const [view, setView] = useState<View>(null);
+  const [notice, setNotice] = useState<ActionNoticeValue | null>(null);
   const request = useRef<AbortController | null>(null);
   const outcome = useRef<HTMLDivElement>(null);
+  const focusNext = useRef(true);
   useEffect(() => {
-    if (view?.phase === "loaded" || view?.phase === "error") outcome.current?.focus();
+    if ((view?.phase === "loaded" || view?.phase === "error") && focusNext.current) outcome.current?.focus();
   }, [view]);
   useEffect(() => () => request.current?.abort(), []);
 
@@ -135,17 +138,26 @@ export function GovernanceReviewReader() {
       });
       return;
     }
+    setNotice(null);
+    setView({ phase: "loading" });
+    await load(id.data, true);
+  }
 
+  /** Read one record. After an action the reader re-reads quietly, so focus stays on the action outcome. */
+  async function load(id: string, announce: boolean) {
+    request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
-    setView({ phase: "loading" });
     const publish = (next: View) => {
-      if (!controller.signal.aborted && request.current === controller)
+      if (!controller.signal.aborted && request.current === controller) {
+        // A failed re-read after an action is announced; the action notice stays above it.
+        focusNext.current = announce || next?.phase === "error";
         setView(next);
+      }
     };
     try {
       const response = await fetch(
-        "/api/control/v1/governance/reviews/" + id.data,
+        "/api/control/v1/governance/reviews/" + id,
         {
           cache: "no-store",
           signal: controller.signal,
@@ -158,7 +170,7 @@ export function GovernanceReviewReader() {
       }
       const record = await readReviewRecord(
         await response.json(),
-        id.data,
+        id,
       ).catch(() => null);
       publish(
         record
@@ -197,6 +209,7 @@ export function GovernanceReviewReader() {
             maxLength={36}
             onChange={() => {
               request.current?.abort();
+              setNotice(null);
               setView(null);
             }}
           />
@@ -209,6 +222,7 @@ export function GovernanceReviewReader() {
         <p role="status">Reading the current review state…</p>
       )}
       <div ref={outcome} tabIndex={-1} aria-label="Review read outcome">
+      {view?.phase === "error" && notice && <ActionNotice notice={notice} />}
       {view?.phase === "error" && (
         <div role="alert">
           <StatePanel title="Review record unavailable" tone="error">
@@ -218,6 +232,15 @@ export function GovernanceReviewReader() {
       )}
       {view?.phase === "loaded" && <Packet record={view.record} />}
       </div>
+      {view?.phase === "loaded" && (
+        <GovernanceReviewActions
+          key={view.record.review.id}
+          record={view.record}
+          refresh={() => load(view.record.review.id, false)}
+          notice={notice}
+          onNotice={setNotice}
+        />
+      )}
     </div>
   );
 }

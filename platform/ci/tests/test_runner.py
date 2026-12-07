@@ -28,6 +28,32 @@ def contribution_report():
 
 
 class RunnerTests(unittest.TestCase):
+    def test_web_tests_run_the_web_packages_own_test_script(self):
+        command, files = run.web_test_command()
+        script = json.loads((run.ROOT / "apps/web/package.json").read_text())["scripts"]["test"]
+        # Every file the package script tests is counted in CI, through its own import hook.
+        expected = sorted(str(p.relative_to(run.ROOT / "apps/web")) for pattern in ("src/lib/m8/*.test.mjs", "src/lib/site/*.test.mjs")
+                          for p in (run.ROOT / "apps/web").glob(pattern))
+        self.assertIn("src/lib/m8/*.test.mjs", script)
+        self.assertEqual(sorted(files), expected)
+        self.assertIn("src/lib/m8/fixtures.test.mjs", files)
+        self.assertGreater(len(files), 1)
+        self.assertEqual(command[:command.index("--test") + 2], ["node", "--import", "./scripts/ts-extension-hook.mjs", "--test", "--test-reporter=tap"])
+        self.assertEqual(command[command.index("--test-reporter=tap") + 1:], files)
+
+    def test_web_test_command_fails_closed_on_an_unrecognised_script_or_empty_glob(self):
+        with tempfile.TemporaryDirectory() as directory:
+            web = Path(directory)
+            (web / "src").mkdir()
+            (web / "src/a.test.mjs").write_text("")
+            for script, error in (("vitest run", "web_test_script_unrecognised"), ("node --test src/a.test.mjs && rm -rf x", "web_test_script_unrecognised"),
+                                  ("node --test --watch src/a.test.mjs", "web_test_script_unrecognised"), ("node --test src/none/*.test.mjs", "web_test_glob_empty")):
+                (web / "package.json").write_text(json.dumps({"scripts": {"test": script}}))
+                with self.assertRaisesRegex(ValueError, error):
+                    run.web_test_command(web)
+            (web / "package.json").write_text(json.dumps({"scripts": {"test": "node --test src/*.test.mjs"}}))
+            self.assertEqual(run.web_test_command(web), (["node", "--test", "--test-reporter=tap", "src/a.test.mjs"], ["src/a.test.mjs"]))
+
     def test_research_contribution_artifact_must_match_the_counted_report(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "research-contribution.json"

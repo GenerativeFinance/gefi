@@ -1,0 +1,10 @@
+
+$WORKSPACE/gefi-s03-pages-entry-lint/platform/apps/web/pages-entry.mjs
+  4:1  warning  Assign object to a variable before exporting as module default  import/no-anonymous-default-export
+
+✖ 1 problem (0 errors, 1 warning)
+
+ESLint found too many warnings (maximum: 0).
+undefined
+$WORKSPACE/gefi-s03-pages-entry-lint/platform/apps/web:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: eslint pages-entry.mjs --max-warnings 0

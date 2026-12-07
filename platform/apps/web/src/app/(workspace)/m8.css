@@ -151,7 +151,7 @@
 @media(max-width:700px){:where(.app) .workspace-search{order:2;flex-basis:100%;max-width:none}:where(.app) .ctx{flex:1}.app .chip{max-width:100%;height:auto;min-height:22px;white-space:normal}:where(.app) .navigation-toggle{margin:12px 14px}:where(.app) .side.expanded{grid-template-columns:1fr 1fr}:where(.app) .mbar{flex-wrap:wrap;padding-bottom:max(10px,env(safe-area-inset-bottom))}:where(.app) .mbar .btn{white-space:normal;height:auto;min-height:38px}:where(.app) .axes .ax{height:auto;min-height:24px;white-space:normal}}
 /* Prototype controls retain layout without advertising a click action. */
 :where(.app) .seg span{padding:6px 12px;border-radius:7px;color:var(--mu);font-size:13px}
-:where(.app) .seg span.on{background:var(--pri);color:var(--tx);font-weight:600}
+:where(.app) .seg span.on{background:var(--pri);color:#fff;font-weight:600}
 :where(.app) .otabs span{padding:10px 14px;color:var(--mu);font-size:13.5px;border-bottom:2px solid transparent;white-space:nowrap}
 :where(.app) .otabs span.on{color:var(--tx);border-color:var(--prit);font-weight:600}
 .app [aria-disabled="true"]{cursor:default}
@@ -171,6 +171,11 @@
 .app textarea.btn{display:block;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;text-align:left}
 .app{--control-border:#7180AC}
 .app .btn:not(.p):not(:disabled),.app .ctx,.app .ib,.app .srch{border-color:var(--control-border)}
+/* #96 non-text contrast: a form control with no styling of its own still shows a 3:1 boundary. Zero specificity, so any explicit border wins. */
+:where(.app) :where(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=hidden],[type=color])){border:1px solid var(--control-border);border-radius:var(--rc);background-color:var(--bg)}
+:where(.app) .srch input{border:0;background:transparent}
+/* Typed text starts where it is read, not centred like a button label. */
+.app input.btn:not([type=file]){text-align:start}
 
 /* Keep long immutable identifiers readable at narrow widths and native zoom. */
 .app .main { overflow-wrap: anywhere; }

@@ -1,7 +1,7 @@
 import app from "./.open-next/worker.js";
 import { websiteHeaders } from "./pages-headers.mjs";
 
-export default {
+const pagesWorker = {
   async fetch(request, env, ctx) {
     const upstream = await app.fetch(request, env, ctx);
     const response = new Response(upstream.body, upstream);
@@ -11,3 +11,5 @@ export default {
     return response;
   },
 };
+
+export default pagesWorker;
