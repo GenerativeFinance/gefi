@@ -40,6 +40,7 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
   const [result, setResult] = useState<{ run: FundRun; output: FundOutput; submitted: string } | null>(null);
   const [busy, setBusy] = useState(false), [downloading, setDownloading] = useState(false), [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true), [loadAttempt, setLoadAttempt] = useState(0);
+  const [lpOpen, setLpOpen] = useState(false), [timingOpen, setTimingOpen] = useState(false);
   const sequence = useRef(0), downloadSequence = useRef(0);
   const pending = useRef<{ body: string; key: string } | null>(null);
   const currentRequest = useRef<AbortController | null>(null), currentDownload = useRef<AbortController | null>(null);
@@ -144,13 +145,31 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
       <FundPacing output={output} />
       <div role="region" aria-label="Fund cash-flow table; scroll horizontally for all columns" tabIndex={0} className="max-w-full overflow-x-auto focus:outline focus:outline-2 focus:outline-cyan-300">
         <table className="w-full text-left text-sm"><caption className="text-left">Period-close fund cash flows · {output.currency} · {output.minorDigits} minor digits</caption>
-          <thead><tr>{["Posting date", "Paid calls", "Investments", "Fees", "Expenses", "Portfolio receipts", "LP distributions", "Closing cash", "Required cash", "Funding gap", "Unfunded original"].map(s => <th className="whitespace-nowrap p-2" key={s}>{s}</th>)}</tr></thead>
+          <thead><tr>{["Posting date", "Portfolio net before fund costs", "LP net", "Paid calls", "Investments", "Fees", "Expenses", "Portfolio receipts", "LP distributions", "Closing cash", "Required cash", "Funding gap", "Unfunded original"].map(s => <th className="whitespace-nowrap p-2" key={s}>{s}</th>)}</tr></thead>
           <tbody>{output.cashFlowTable.map(r => <tr key={r.periodIndex}><th className="whitespace-nowrap p-2" scope="row">{r.postingDate}</th>{fundColumns.map(k => <td className="whitespace-nowrap p-2" key={k}>{money(r[k])}</td>)}</tr>)}</tbody>
         </table>
       </div>
+      <details onToggle={e => setLpOpen(e.currentTarget.open)} className="space-y-2">
+        <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect LP calls, distributions and commitments</summary>
+        <p className="text-sm">Original unfunded commitment includes unpaid ordinary calls. Unpaid calls below also include unpaid recalls, which are separate from the original commitment. These are forecasts; no LP notice is issued.</p>
+        {lpOpen && <div role="region" aria-label="LP allocation table; scroll for all investors and columns" tabIndex={0} className="max-h-96 max-w-full overflow-auto focus:outline focus:outline-2 focus:outline-cyan-300">
+          <table className="w-full text-left text-sm"><caption className="text-left">Per-LP allocation · {output.currency}</caption>
+            <thead><tr>{["Period start", "LP", "Ordinary call", "Recall", "Paid", "Distributed", "Unfunded original", "Uncalled original", "Unpaid ordinary and recall", "Recallable uncalled"].map(s => <th className="whitespace-nowrap p-2" key={s}>{s}</th>)}</tr></thead>
+            <tbody>{output.lpPlan.periods.flatMap(p => p.lps.map(lp => <tr key={`${p.startDate}:${lp.lpId}`}><th scope="row" className="whitespace-nowrap p-2">{p.startDate}</th><td className="p-2">{lp.lpId}</td>{(["ordinaryCallMinor", "recallCallMinor", "actualContributionMinor", "distributionMinor", "unfundedOriginalCommitmentMinor", "uncalledOriginalCommitmentMinor", "unpaidCallsMinor", "recallableUncalledMinor"] as const).map(k => <td className="whitespace-nowrap p-2" key={k}>{money(lp[k])}</td>)}</tr>))}</tbody>
+          </table>
+        </div>}
+      </details>
       <section className="space-y-2"><h5 className="font-semibold">Liquidity scenarios and uncertainty</h5>
         <p>Timing frequencies reflect caller-assumed delays, not calibrated probabilities. Forecast error is unavailable without permitted realized fund observations. Shifted exits have no bound terminal marks, so scenario IRRs are unavailable.</p>
         {!output.scenarios.length ? <p>No generated scenarios requested.</p> : <ul>{output.scenarios.map(s => <li key={s.scenarioIndex}>Scenario {s.scenarioIndex + 1}: {s.liquidity ? `maximum gap ${money(s.liquidity.maxFundingGapMinor)}, ending cash ${money(s.liquidity.endingCashMinor)}` : `infeasible — ${s.errorCode?.replaceAll("_", " ")}`}. Scenario returns unavailable.</li>)}</ul>}
+        {output.timing && <>
+          <p>{output.timing.scenarioCount} timing draws · {output.timing.feasibleScenarioCount} feasible · {output.timing.infeasibleScenarioCount} infeasible. Seed <code>{output.timing.generator.seed}</code>.</p>
+          <p>{output.timing.liquidityDispersion.status === "computed" ? `Maximum-gap range among feasible paths: ${money(output.timing.liquidityDispersion.maxFundingGapMinor.min)} to ${money(output.timing.liquidityDispersion.maxFundingGapMinor.max)}.` : "Liquidity dispersion unavailable: no feasible paths."}</p>
+          <details onToggle={e => setTimingOpen(e.currentTarget.open)} className="space-y-2"><summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect sampled call-date distributions</summary>
+            <p className="text-sm">Frequency uses all timing draws as its denominator, including infeasible paths. Feasible count is reported separately; beyond-term calls remain counted.</p>
+            {timingOpen && <div role="region" aria-label="Call-date frequency table" tabIndex={0} className="max-h-96 max-w-full overflow-auto focus:outline focus:outline-2 focus:outline-cyan-300"><table className="w-full text-left text-sm"><caption className="text-left">Assumed call timing, not estimated probabilities</caption><thead><tr>{["Planned call", "Sampled date", "Count", "Feasible count", "Frequency of all draws"].map(s => <th className="whitespace-nowrap p-2" key={s}>{s}</th>)}</tr></thead><tbody>{output.timing.callDateDistributions.flatMap((d, i) => d.outcomes.map(o => <tr key={`${i}:${o.callDate}`}><th scope="row" className="whitespace-nowrap p-2">{d.plannedCallDate}</th><td className="whitespace-nowrap p-2">{o.callDate === "beyond_term" ? "Beyond fund term" : o.callDate}</td><td className="p-2">{o.count}</td><td className="p-2">{o.feasibleCount}</td><td className="p-2">{o.frequency.numerator}/{o.frequency.denominator}</td></tr>))}</tbody></table></div>}
+          </details>
+        </>}
       </section>
       <p className="text-sm">No privacy protection, independent approval or predictive validation is established by this calculation.</p>
       <button className={button} disabled={busy || downloading} onClick={download}>{downloading ? "Rechecking access and bytes…" : "Download this result JSON"}</button>

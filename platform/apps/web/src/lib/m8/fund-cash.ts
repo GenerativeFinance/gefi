@@ -17,14 +17,21 @@ const performance = z.object({ basis: z.string(), paidInMinor: money, distribute
   irr: z.object({ status: z.string(), annualRate: z.number().finite().nullable(), reason: z.string().optional() }) });
 const liquidity = z.object({ planStatus: z.enum(["funded_plan", "unfunded_plan"]), maxFundingGapMinor: money,
   minClosingCashMinor: money, endingCashMinor: money, firstFundingGapDate: z.string().nullable(), measurement: z.string() });
-export const fundColumns = ["paidCallsMinor", "investmentsMinor", "feesMinor", "expensesMinor", "portfolioDistributionsMinor", "lpDistributionsMinor",
+export const fundColumns = ["grossPortfolioNetCashMinor", "lpNetCashMinor", "paidCallsMinor", "investmentsMinor", "feesMinor", "expensesMinor", "portfolioDistributionsMinor", "lpDistributionsMinor",
   "closingCashMinor", "requiredCashMinor", "fundingGapMinor", "unfundedOriginalCommitmentMinor"] as const;
 const columns = Object.fromEntries(fundColumns.map(k => [k, money])) as Record<typeof fundColumns[number], typeof money>;
 const row = z.object({ periodIndex: z.number().int(), startDate: z.string(), endExclusive: z.string(), postingDate: z.string(), ...columns });
 export const fundOutput = z.object({ model: z.literal("GF-M39"), modelVersion: z.literal("fund-cash-model-1.0.0"), configurationSha256: z.string(),
   currency: z.string(), minorDigits: z.number().int().min(0).max(6), cashFlowTable: z.array(row).min(1), liquidity,
   returns: z.object({ gross: performance, net: performance }),
+  lpPlan: z.object({ periods: z.array(z.object({ startDate: z.string(), lps: z.array(z.object({ lpId: z.string(),
+    ordinaryCallMinor: money, recallCallMinor: money, actualContributionMinor: money, distributionMinor: money,
+    unfundedOriginalCommitmentMinor: money, uncalledOriginalCommitmentMinor: money, unpaidCallsMinor: money, recallableUncalledMinor: money })) })) }),
   navBridge: z.object({ netAssetValueMinor: money, status: z.string() }),
+  timing: z.object({ generator: z.object({ seed: z.string() }), scenarioCount: z.number().int(), feasibleScenarioCount: z.number().int(), infeasibleScenarioCount: z.number().int(),
+    callDateDistributions: z.array(z.object({ plannedCallDate: z.string(), outcomes: z.array(z.object({ callDate: z.string(), count: z.number().int(), feasibleCount: z.number().int(), frequency: z.object({ numerator: z.string(), denominator: z.string() }) })) })),
+    liquidityDispersion: z.discriminatedUnion("status", [z.object({ status: z.literal("computed"), maxFundingGapMinor: z.object({ min: money, max: money }) }),
+      z.object({ status: z.literal("unavailable_no_feasible_scenarios") })]) }).nullable(),
   scenarios: z.array(z.object({ scenarioIndex: z.number().int(), status: z.string(), errorCode: z.string().nullable(),
     liquidity: liquidity.nullable(), returns: z.object({ status: z.string(), reason: z.string() }) })),
   forecastError: z.object({ status: z.string(), reason: z.string() }), limitations: z.array(z.string()) });

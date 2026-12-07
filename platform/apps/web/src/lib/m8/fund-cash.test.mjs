@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 import { canonical, bytesDigest } from "@gefi/schemas/domain/common";
-import { checkFundRun, checkFundBytes, fundMoney } from "./fund-cash.ts";
+import { checkFundRun, checkFundBytes, fundMoney, fundOutput } from "./fund-cash.ts";
 
 const root = new URL("../../../../../", import.meta.url);
 const json = path => JSON.parse(readFileSync(new URL(path, root), "utf8"));
@@ -21,6 +21,8 @@ test("actual PostgreSQL receipt binds the complete authored output and all five 
   assert.equal(output.liquidity.maxFundingGapMinor, "0");
   assert.equal(output.returns.gross.tvpi.numerator, "6");
   assert.equal(output.returns.net.tvpi.numerator, "23");
+  assert.equal(output.cashFlowTable[0].grossPortfolioNetCashMinor, "-10000");
+  assert.equal(output.cashFlowTable[0].lpNetCashMinor, "-10500");
 });
 test("wrong project, selected plan, input or manifest digest cannot attach a result", async () => {
   await assert.rejects(checkFundRun(response, "another-project", request.input, request.modelId, request.modelVersion));
@@ -50,4 +52,15 @@ test("currency presentation keeps signed64 minor units exact", () => {
   assert.equal(fundMoney("1", "KWD", 3), "KWD 0.001");
   assert.equal(fundMoney("0", "JPY", 0), "JPY 0");
   assert.equal(fundMoney("9223372036854775807", "USD", 6), "USD 9223372036854.775807");
+});
+test("LP allocation and sampled-call views preserve original commitments and lossless seed scope", () => {
+  const report = json("evaluation/results/gfm39-fund-lifecycle/attempt-1/report.json");
+  const output = fundOutput.parse(report.seeded.observed);
+  assert.equal(output.lpPlan.periods[0].lps[0].lpId, "LP-A");
+  assert.equal(output.lpPlan.periods[0].lps[0].unfundedOriginalCommitmentMinor, "89500");
+  assert.equal(output.timing.generator.seed, "9007199254740993");
+  assert.equal(output.timing.scenarioCount, 4);
+  assert.equal(output.timing.feasibleScenarioCount, 4);
+  assert.equal(output.timing.callDateDistributions[0].outcomes[0].frequency.numerator, "1");
+  assert.equal(output.timing.liquidityDispersion.maxFundingGapMinor.max, "500");
 });

@@ -254,9 +254,9 @@ export function ProjectModelRegistry() {
                 {definitionOf(detail.version.definitionId)?.experimentId ?? detail.version.definitionId} ·{" "}
                 {definitionOf(detail.version.definitionId)?.name ?? "definition not in catalogue"} · version {detail.version.version}
               </p>
-              <section aria-label="Valuation execution" className="space-y-2" data-testid="registry-execution">
-                <h3 className="font-semibold">{execution.title}</h3>
-                <p className="text-sm">{execution.detail}</p>
+              <section aria-label={detail.version.id === "fund-cash-model-1_0_0" ? "Fund forecast execution" : "Valuation execution"} className="space-y-2" data-testid="registry-execution">
+                <h3 className="font-semibold">{detail.version.id === "fund-cash-model-1_0_0" ? execution.title.replace("Valuation", "Fund forecast") : execution.title}</h3>
+                <p className="text-sm">{detail.version.id === "fund-cash-model-1_0_0" ? execution.detail.replaceAll("valuation", "fund forecast") : execution.detail}</p>
                 {detail.execution?.status === "blocked" && <p className="break-words text-sm">Service reason: <code>{detail.execution.reason}</code></p>}
                 {detail.version.id !== "fund-cash-model-1_0_0" && <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>}
                 {detail.execution?.status === "available" && <details className="text-sm">
