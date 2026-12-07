@@ -45,6 +45,57 @@ export async function valuationAvailability(state: MemoryStore, scope: Scope, ve
     configuration: producer.configuration, runtimeEnvironmentDigest: producer.environmentDigest } as const;
 }
 
+/** Reopen a page of retained runs for one workspace model and catalogue version. */
+export function valuationRunHistory(repository: Repository, principal: Principal, scope: Scope, versionId: string,
+  query: { modelId: string; limit: number; after?: string }) {
+  const transaction = createDomainAccess(repository, principal, resolveProjectGrants);
+  return transaction(async (state, access) => {
+    for (const permission of ["models:read", "runs:read"]) authorize(access, scope, permission);
+    const ownsModel = state.models.some(row => row.id === query.modelId && row.projectId === scope.projectId &&
+      row.organizationId === scope.tenantId);
+    const hasVersion = state.registryModelVersions.some(row => row.projectId === scope.projectId &&
+      row.organizationId === scope.tenantId && row.id === scopedDomainId(scope.projectId, versionId));
+    if (!ownsModel || !hasVersion) throw new Error("not_found");
+
+    const manifests = new Map<string, RunManifest>();
+    for (const row of state.runManifests) {
+      if (row.organizationId !== scope.tenantId || row.projectId !== scope.projectId) continue;
+      const manifest = RunManifest.safeParse(row.manifest);
+      if (manifest.success && manifest.data.body.modelVersionId === versionId &&
+          manifest.data.body.parameters.execution === valuationExecution && manifest.data.body.parameters.modelId === query.modelId) {
+        manifests.set(row.id, manifest.data);
+      }
+    }
+
+    const candidates = state.runAttempts.filter(row => row.organizationId === scope.tenantId &&
+      row.projectId === scope.projectId && manifests.has(row.manifestId))
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime() ||
+        a.runId.localeCompare(b.runId) || a.id.localeCompare(b.id));
+    const runs = new Map<string, (typeof candidates)[number]>();
+    for (const candidate of candidates) {
+      if (!runs.has(candidate.runId)) runs.set(candidate.runId, candidate);
+    }
+    const ordered = [...runs.values()];
+    const cursor = query.after === undefined ? -1 : ordered.findIndex(row => row.runId === query.after);
+    if (query.after !== undefined && cursor === -1) throw new Error("not_found");
+    const page = ordered.slice(cursor + 1, cursor + 1 + query.limit);
+    const results = await Promise.all(page.map(async row => {
+      const manifest = await verifyManifest(manifests.get(row.manifestId));
+      const attempt = Attempt.parse(row.attempt);
+      if (manifest.manifestId !== row.manifestId || canonical(manifest.body.scope) !== canonical(scope) ||
+          attempt.manifestId !== manifest.manifestId || attempt.runId !== row.runId ||
+          scopedDomainId(scope.projectId, attempt.id) !== row.id) throw new Error("valuation_history_binding_mismatch");
+      const storedResult = access.permissions.includes("evidence:read") && state.experimentResults.find(result =>
+        result.organizationId === scope.tenantId && result.projectId === scope.projectId &&
+        result.attemptId === row.id && result.runId === row.runId && result.manifestId === row.manifestId);
+      const status = storedResult ? ExperimentResult.parse(storedResult.result).wire.status : null;
+      return { runId: attempt.runId, manifestId: manifest.manifestId, attemptId: attempt.id, createdAt: attempt.createdAt, status };
+    }));
+    const next = cursor + 1 + page.length < ordered.length ? page.at(-1)!.runId : null;
+    return { modelId: query.modelId, modelVersionId: versionId, runs: results, next };
+  }, scope.projectId);
+}
+
 /** One receipt-bearing catalogue valuation over caller-supplied inputs. */
 export async function executeValuation(repository: Repository, principal: Principal, scope: Scope,
   versionId: string, key: string, body: unknown, producers: ValuationProducers | undefined,

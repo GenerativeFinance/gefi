@@ -1,6 +1,6 @@
 import type { Context, Hono } from "hono";
 import type { Repository } from "@gefi/db";
-import { authorize, Id } from "@gefi/schemas/domain/common";
+import { authorize, Digest, Id } from "@gefi/schemas/domain/common";
 import { validateRegistry } from "@gefi/schemas/domain/models";
 import catalogue from "../../../packages/schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { ActivationRejected, createModelActivations } from "./model-activations.
 import { adoptAdmissionBundle, BundleRejected, type AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import { bodyLimit } from "hono/body-limit";
 import { createDomainAccess } from "./domain-access.js";
-import { executeValuation, valuationAvailability } from "./valuation-runs.js";
+import { executeValuation, valuationAvailability, valuationRunHistory } from "./valuation-runs.js";
 import { supportsValuationVersion, type ValuationProducers } from "./valuation-producer.js";
 
 const catalogueDefinitions = validateRegistry(catalogue);
@@ -107,6 +107,24 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
     ({ service, scope, versionId, key, body }) => service.activate(scope, versionId, key, body), 201));
   app.post("/v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations", activationRoute(
     ({ service, scope, versionId, activationId, body }) => service.revoke(scope, versionId, activationId!, body), 200));
+
+  app.get("/v1/projects/:projectId/model-registry/:versionId/runs", async c => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "model_registry_unavailable" }, 503);
+    c.header("Cache-Control", "private, no-store");
+    const params = z.object({ projectId: Id, versionId: Id }).safeParse(c.req.param());
+    const query = z.strictObject({ modelId: z.uuid(), after: Digest.optional(),
+      limit: z.coerce.number().int().min(1).max(50).default(25) }).safeParse(c.req.query());
+    if (!params.success || !query.success) return c.json({ error: "invalid_valuation_history_query" }, 400);
+    const { projectId, versionId } = params.data;
+    const scope = { tenantId: principal.organizationId, projectId };
+    try {
+      return c.json(await valuationRunHistory(repository, principal, scope, versionId, query.data));
+    } catch (error) {
+      if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
+      return c.json({ error: "valuation_integrity_unavailable" }, 503);
+    }
+  });
 
   app.post("/v1/projects/:projectId/model-registry/:versionId/runs",
     bodyLimit({ maxSize: 512 * 1024, onError: c => c.json({ error: "valuation_request_too_large" }, 413) }), async c => {

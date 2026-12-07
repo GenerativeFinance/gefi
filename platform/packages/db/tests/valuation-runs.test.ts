@@ -191,6 +191,29 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         writeFileSync(join(examples, `${item.experiment}-response.json`), JSON.stringify({ runId: first.runId,
           manifest: first.manifest, attempt: first.attempt, result: first.result, receipt: first.receipt, artifact: first.artifact }, null, 2) + "\n");
       }
+      const listUrl = `${base}/runs?modelId=${model}`;
+      const history = await second.request(listUrl, { headers });
+      expect(history.status).toBe(200);
+      expect(history.headers.get("cache-control")).toBe("private, no-store");
+      const full = await history.json();
+      expect(full).toMatchObject({ modelId: model, modelVersionId: item.version, next: null,
+        runs: expect.arrayContaining([expect.objectContaining({ runId: first.runId, attemptId: first.attempt.id,
+          manifestId: first.manifest.manifestId, status: "passed" }), expect.objectContaining({ status: "blocked" }),
+          expect.objectContaining({ status: "failed" })]) });
+      expect(full.runs.find((run: { runId: string }) => run.runId === bundle.result.wire.runId)).toBeUndefined();
+      expect(Object.keys(full.runs[0]).sort()).toEqual(["attemptId", "createdAt", "manifestId", "runId", "status"]);
+      const page = await (await app.request(listUrl + "&limit=1", { headers })).json();
+      expect(page).toMatchObject({ runs: [full.runs[0]], next: full.runs[0].runId });
+      const remainder = await (await second.request(listUrl + `&after=${page.next}`, { headers })).json();
+      expect(remainder.runs).toEqual(full.runs.slice(1));
+      expect(await (await unconfigured.request(listUrl, { headers })).json()).toEqual(full);
+      const readerHistory = await (await second.request(listUrl, { headers: asReader })).json();
+      expect(readerHistory.runs).toEqual(full.runs.map((run: object) => ({ ...run, status: null })));
+      expect((await app.request(listUrl + `&after=${"0".repeat(64)}`, { headers })).status).toBe(404);
+      expect((await app.request(listUrl + "&limit=51", { headers })).status).toBe(400);
+      expect((await app.request(`${base}/runs?modelId=${randomUUID()}`, { headers })).status).toBe(404);
+      expect((await app.request(listUrl.replace(project, "ungranted-project"), { headers })).status).toBe(404);
+
       const principal = { organizationId: org, subject };
       const services = { resolveGrants: resolveProjectGrants, checkBindings: () => true,
         readPermittedArtifact: async () => { throw new Error("unexpected artifact fetch for a failed experiment"); } };
@@ -218,6 +241,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect((await run(item.experiment + "-revoked")).status).toBe(409);
       await sql`update domain_project_grants set permissions=ARRAY['runs:read'] where project_id=${project} and user_id=${reader}`;
       expect((await second.request(first.artifact.uri, { headers: asReader })).status).toBe(403);
+      expect((await second.request(listUrl, { headers: asReader })).status).toBe(404);
       await sql`update domain_project_grants set permissions=ARRAY['models:read','runs:read'] where project_id=${project} and user_id=${reader}`;
     }, 60_000);
   }
@@ -232,5 +256,22 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect(response.headers.get("x-content-sha256")).toBe(receipt.artifact.sha256);
       expect(digest(await response.text())).toBe(receipt.artifact.sha256);
     }
+  });
+
+  it.runIf(restored)("discovers saved valuations and reopens the same run, attempt, and receipt after restore", async () => {
+    const prior = await sql`select receipt from domain_run_outputs
+      where organization_id=${org} and receipt->>'modelVersionId'='real-options-1_0_0'`;
+    expect(prior).toHaveLength(1);
+    const receipt = OutputReceipt.parse(prior[0].receipt);
+    const base = `/v1/projects/${project}`;
+    const history = await unconfigured.request(`${base}/model-registry/real-options-1_0_0/runs?modelId=${model}`, { headers });
+    expect(history.status).toBe(200);
+    expect(await history.json()).toMatchObject({ runs: [expect.anything(), expect.anything(),
+      expect.objectContaining({ runId: receipt.runId, manifestId: receipt.manifestId, attemptId: receipt.attemptId, status: "passed" })] });
+    const attempt = await unconfigured.request(`${base}/attempts/${receipt.attemptId}`, { headers });
+    expect(await attempt.json()).toMatchObject({ receipts: [receipt] });
+    const artifact = await unconfigured.request(`${base}/receipts/${receipt.id}/artifact`, { headers });
+    expect(artifact.status).toBe(200);
+    expect(digest(Buffer.from(await artifact.arrayBuffer()))).toBe(receipt.artifact.sha256);
   });
 });
