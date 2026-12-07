@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import {
   workspaceAccess,
   type WorkspaceAccess,
@@ -29,6 +29,10 @@ const accessMessages = {
 };
 
 export function WorkspaceAccessPanel() {
+  return <Suspense fallback={<p role="status">Checking workspace access…</p>}><WorkspaceAccessReader /></Suspense>;
+}
+
+function WorkspaceAccessReader() {
   const router = useRouter();
   const pathname = usePathname();
   const query = useSearchParams().toString();
@@ -187,7 +191,7 @@ export function WorkspaceAccessPanel() {
             pending.current?.abort();
             setState({ kind: "loading" });
             requested.current = projectId ? { organizationId, userId, projectId } : null;
-            const href = projectId ? workspaceProjectHref("/workspace/access", projectId) : pathname;
+            const href = projectId ? `${pathname}?${new URLSearchParams({ project: projectId })}` : pathname;
             if (projectId === (hint.kind === "project" ? hint.projectId : null)) void checkAccess();
             else router.push(href, { scroll: false });
           }}
