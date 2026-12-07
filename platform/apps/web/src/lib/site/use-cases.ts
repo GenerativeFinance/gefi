@@ -360,6 +360,248 @@ export const USE_CASES: readonly UseCase[] = [
       "trade-finance-doc-ai",
       "regulatory-change-summariser"
     ]
+  },
+  {
+    "slug": "compare-deal-valuations",
+    "category": "Investing & private markets",
+    "title": "Compare transaction valuation approaches",
+    "question": "How sensitive is deal value to the chosen valuation method?",
+    "audience": "Corporate development, PE investors and valuation reviewers",
+    "summary": "Frame liquidation, real-option and leveraged-buyout views as distinct valuation lenses instead of treating their outputs as interchangeable.",
+    "inputs": [
+      "Target cash flows, assets, liabilities and possible liquidation proceeds",
+      "Transaction structure, capital costs, debt and exit assumptions",
+      "Investment alternatives, optionality and discount rates"
+    ],
+    "outcomes": [
+      "Method-by-method value ranges with explicit definitions",
+      "A sensitivity table for assumptions and discount rates",
+      "Reconciliation notes explaining why approaches disagree"
+    ],
+    "steps": [
+      "Determine whether the case is a going concern, contingent option or downside recovery.",
+      "Apply method-consistent cash flows, leverage and discount rates.",
+      "Explain differences, tail risks and model limits before an investment committee review."
+    ],
+    "limitations": [
+      "Liquidation values, real-option values and LBO-implied prices measure different economic questions.",
+      "All linked valuation models are research specifications and should not be treated as independent appraisals."
+    ],
+    "modelSlugs": [
+      "liquidation-valuation",
+      "real-options-valuation",
+      "lbo-model"
+    ]
+  },
+  {
+    "slug": "evaluate-merger-economics",
+    "category": "Investing & private markets",
+    "title": "Evaluate merger economics",
+    "question": "Will an acquisition add value beyond an EPS accretion headline?",
+    "audience": "M&A teams, CFOs and investment committees",
+    "summary": "Connect purchase price, financing, synergies, share consideration and integration costs to post-deal value and dilution.",
+    "inputs": [
+      "Standalone projections, purchase price and transaction terms",
+      "Stock versus debt consideration, interest costs, share counts and taxes",
+      "Synergy timing, integration cost and purchase-accounting assumptions"
+    ],
+    "outcomes": [
+      "Illustrative accretion/dilution and pro forma financial bridges",
+      "Synergy break-even and consideration sensitivity",
+      "Unresolved tax, accounting and execution risks for the deal memo"
+    ],
+    "steps": [
+      "Reconcile acquirer and target financials on consistent dates and bases.",
+      "Model financing, consideration, purchase accounting and integration effects.",
+      "Compare EPS effects against value creation and downside integration cases."
+    ],
+    "limitations": [
+      "EPS accretion is not proof of value creation or a substitute for full diligence.",
+      "Purchase price allocation and tax treatment require qualified accounting advice."
+    ],
+    "modelSlugs": [
+      "merger-model",
+      "accretion-dilution",
+      "purchase-price-allocation"
+    ]
+  },
+  {
+    "slug": "model-startup-dilution",
+    "category": "Investing & private markets",
+    "title": "Model startup ownership and dilution",
+    "question": "Who owns what after a financing and exit waterfall?",
+    "audience": "Founders, venture funds and company finance teams",
+    "summary": "Explore how rounds, SAFEs, notes, option pools and liquidation preferences can change fully diluted ownership and proceeds.",
+    "inputs": [
+      "Existing security classes, option pool and cap-table records",
+      "Financing terms, SAFE or convertible-note conversion conditions",
+      "Liquidation preferences, participation and exit-value scenarios"
+    ],
+    "outcomes": [
+      "Pre- and post-money ownership sensitivity",
+      "Conversion and option-pool impact by stakeholder class",
+      "Illustrative exit waterfall under explicit contract assumptions"
+    ],
+    "steps": [
+      "Reconcile securities and all outstanding rights against signed documents.",
+      "Apply conversion and issuance assumptions in the correct sequence.",
+      "Compare ownership and payout results under multiple exit values."
+    ],
+    "limitations": [
+      "Conversion and liquidation rights are contract-specific, not universally determined by a spreadsheet.",
+      "These models are research specifications, not a legal cap-table system of record."
+    ],
+    "modelSlugs": [
+      "cap-table-manager",
+      "safe-note-conversion",
+      "waterfall-distribution"
+    ]
+  },
+  {
+    "slug": "manage-portfolio-risk",
+    "category": "Investing & private markets",
+    "title": "Evaluate portfolio exposures and downside",
+    "question": "Which positions and risk factors dominate portfolio loss?",
+    "audience": "Asset allocators, risk managers and investment teams",
+    "summary": "Review portfolio factor exposures, allocation constraints and hypothetical tail scenarios without confusing simulated outcomes with forecasts.",
+    "inputs": [
+      "Holdings, factor mappings, price histories and currencies",
+      "Concentration, liquidity and rebalance constraints",
+      "Scenario shocks, correlations and estimation windows"
+    ],
+    "outcomes": [
+      "Concentration and factor-exposure summaries",
+      "Drawdown and tail-scenario sensitivity comparisons",
+      "A record of unstable inputs and unvalidated assumptions"
+    ],
+    "steps": [
+      "Reconcile positions, market data dates and denominator conventions.",
+      "Estimate exposures and generate defined historical or hypothetical shocks.",
+      "Compare portfolio allocations, constraints and scenario sensitivity."
+    ],
+    "limitations": [
+      "Backtests and simulations are hypothetical and do not imply attainable future returns.",
+      "Changing correlations, nonlinear exposures and liquidity gaps can invalidate simplified stress results."
+    ],
+    "modelSlugs": [
+      "risk-parity-allocator",
+      "monte-carlo-simulation-service",
+      "volatility-surface-service"
+    ],
+    "sources": [
+      {
+        "label": "SEC investor bulletin — How to evaluate performance claims",
+        "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-47"
+      }
+    ]
+  },
+  {
+    "slug": "screen-alternative-signals",
+    "category": "Investing & private markets",
+    "title": "Research alternative-data trading signals",
+    "question": "Does an apparent alpha signal survive realistic research controls?",
+    "audience": "Quantitative researchers, PMs and model validators",
+    "summary": "Scope a testable signal-research pipeline with point-in-time data controls, transaction costs and defensible out-of-sample evaluation.",
+    "inputs": [
+      "Licensed alternative-data fields with arrival and revision timestamps",
+      "Target returns, tradable universe and event calendars",
+      "Transaction costs, slippage estimates and holdout definitions"
+    ],
+    "outcomes": [
+      "A reproducible signal research protocol",
+      "Out-of-sample results after realistic costs and constraints, once evaluated",
+      "Leakage, rights and stability exceptions for independent review"
+    ],
+    "steps": [
+      "Verify data rights and what was knowable at each decision timestamp.",
+      "Pre-register baselines, splits and costs before evaluating new signals.",
+      "Assess stability over time and entities; document failure cases and uncertainty."
+    ],
+    "limitations": [
+      "Backtests can suffer look-ahead bias, survivorship bias and overfitting.",
+      "All linked signal models are research specifications; there is no measured alpha or live execution implied."
+    ],
+    "modelSlugs": [
+      "alt-data-alpha-scanner",
+      "breakout-signal-engine",
+      "transformer-sentiment-alpha"
+    ],
+    "sources": [
+      {
+        "label": "SEC investor bulletin — Limits of backtested performance",
+        "url": "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-47"
+      }
+    ]
+  },
+  {
+    "slug": "prepare-investor-reports",
+    "category": "Investing & private markets",
+    "title": "Prepare board and LP reporting packs",
+    "question": "Can every performance claim in a board or LP pack be traced?",
+    "audience": "Fund controllers, investor relations and company finance leads",
+    "summary": "Define a reviewable reporting process that ties financial narratives, fund performance figures and risk statements to their underlying sources.",
+    "inputs": [
+      "Reconciled accounting, portfolio and capital-account data",
+      "Reporting period, metric definitions and performance calculation policy",
+      "Board decisions, unresolved events and reviewer approvals"
+    ],
+    "outcomes": [
+      "A draft board or LP narrative with references to source figures",
+      "DPI, RVPI, TVPI and return definitions where applicable",
+      "Exceptions and a review checklist before investor distribution"
+    ],
+    "steps": [
+      "Freeze the reporting period and reconcile data and valuation versions.",
+      "Generate a draft narrative from traceable metrics, distinguishing realized and unrealized values.",
+      "Confirm calculation method and obtain authorized human review before release."
+    ],
+    "limitations": [
+      "A generated draft is not an approved report, audited statement or verified performance record.",
+      "Performance reporting rules and GIPS applicability require review; no compliance is claimed."
+    ],
+    "modelSlugs": [
+      "board-lp-report-generator",
+      "fund-performance-engine",
+      "scenario-narrative-engine"
+    ],
+    "sources": [
+      {
+        "label": "CFA Institute — Global Investment Performance Standards",
+        "url": "https://rpc.cfainstitute.org/gips-standards"
+      }
+    ]
+  },
+  {
+    "slug": "monitor-digital-asset-risk",
+    "category": "Investing & private markets",
+    "title": "Monitor digital-asset and stablecoin risks",
+    "question": "What could cause a stablecoin or DeFi exposure to lose value?",
+    "audience": "Digital-asset risk teams, treasury committees and allocators",
+    "summary": "Frame a monitored watchlist for peg deviations, collateral concentration, liquidity, smart-contract exposure and custody dependencies.",
+    "inputs": [
+      "Venue-specific prices, order-book depth and redemption mechanisms",
+      "Token reserves, collateral and on-chain exposure data with provenance",
+      "Custody, governance, bridge and protocol dependency inventory"
+    ],
+    "outcomes": [
+      "Peg and liquidity stress scenarios with explicit thresholds",
+      "Protocol dependency and counterparty concentration review",
+      "Escalation criteria and evidence gaps for a risk committee"
+    ],
+    "steps": [
+      "Map the asset, reserve claims, redemption terms and supported venues.",
+      "Measure historical deviations and construct severe-but-plausible liquidity shocks.",
+      "Escalate breaches and unsupported claims for verification before action."
+    ],
+    "limitations": [
+      "A price feed or wallet score cannot prove solvency, custodial safety or reserve backing.",
+      "All linked digital-asset models are research specifications; this page offers no monitoring service."
+    ],
+    "modelSlugs": [
+      "stablecoin-depeg-monitor",
+      "wallet-risk-scorer",
+      "defi-protocol-risk-scorer"
+    ]
   }
 ];
 export function findUseCase(slug: string) {
