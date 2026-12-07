@@ -33,6 +33,10 @@ In one database transaction, lock the protocol family by tenant, project and pro
 
 Exercise two workers concurrently against an undeclared single-use version and expect exactly one committed use. Race two claims for one preregistered ID and expect the same result. Two distinct preregistered IDs may both commit. Attempt IDs added after registration and altered snapshot/split bindings must be rejected before the read. A child version must record any overlapping ancestor use committed before its own claim, including when the immediate parent's window was disjoint.
 
+### GF-M04 yield-curve research
+
+The [GF-M04 evidence review and experiment design](GFM04-RESEARCH-AND-EXPERIMENT-PLAN.md) documents source rights and vintages (ECB, US Treasury/Fed and UK gilt), mathematical forecast targets, DNS/AFNS/macro/ML/generative candidates, baseline definitions and proposed held-out evaluation. It is **research guidance, not a registered or completed experiment**. Read alongside [GF-M04 point-in-time rules](GFM04-POINT-IN-TIME.md), [source qualification](GFM04-GFM05-SOURCE-QUALIFICATION.md) and [ECB input adapter](GFM04-ECB-CURVE-INPUTS.md).
+
 ## Portable floating-point fixture replay
 
 From a clean checkout in `platform/`, run
