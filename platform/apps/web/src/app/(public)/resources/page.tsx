@@ -37,6 +37,8 @@ export default function ResourcesPage() {
   <p className="mu" style={{marginTop: "8px"}}>{guide.description}</p>
   <p className="xs mu" style={{marginTop: "12px"}}>Applies to: {guide.appliesTo}</p>
 </Link>)}
+<Link className="card link" href="/resources/methods/credit-oracle" style={{padding: "24px"}}><span className="eyebrow">Research method · GF-M06</span><h3 className="h3" style={{marginTop: "8px"}}>Evaluating a 12-month credit default model</h3><p className="mu" style={{marginTop: "8px"}}>See the actual synthetic calibration results, scorecard methodology, test design and what has not been validated for lending.</p><p className="xs mu" style={{marginTop: "12px"}}>Applies to Credit Oracle · sample only</p></Link>
+<Link className="card link" href="/resources/methods/accretion-dilution" style={{padding: "24px"}}><span className="eyebrow">Published research method · GF-M22</span><h3 className="h3" style={{marginTop: "8px"}}>How mergers change earnings per share</h3><p className="mu" style={{marginTop: "8px"}}>Explore a worked accretion/dilution bridge, conditional break-even synergy, financing mix and closing-date effects, and the limits of synthetic tests.</p><p className="xs mu" style={{marginTop: "12px"}}>Accretion / Dilution · research specification · not runnable</p></Link>
 </div>
 <p className="sm mu" style={{marginTop: "20px"}}>Model availability is independent of the reading library: {counts.run} runnable, {counts.sample} sample, {counts.spec} research specifications. <Link href="/explore/models">Check the model catalogue</Link> before attempting to run anything.</p>
 </div>
@@ -46,11 +48,8 @@ export default function ResourcesPage() {
 <h2 id="in-preparation" className="h3" style={{marginBottom: "10px"}}>In preparation</h2>
 <p className="sm mu" style={{marginBottom: "12px"}}>These future methods are not yet published. Existing model specifications are linked for context; they are not runnable tutorials.</p>
 <div className="card" style={{padding: "8px 24px"}}>
-
-
 <div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Method</span><br /><span className="b">Evaluating a credit default model out of time</span><br /><span className="sm mu">The test design behind the sample credit evaluation. Until then, <Link href="/explore/models/credit-oracle">see the sample credit evaluation</Link>.</span></span><span className="xs mu">In preparation</span></div>
 <div className="arow"><span><span className="eyebrow" style={{fontSize: "12px"}}>Research note</span><br /><span className="b">Working-capital forecasting: specification notes</span><br /><span className="sm mu">Draft method for a model that isn’t runnable yet. Until then, <Link href="/explore/models/working-capital-forecaster">read the working-capital research specification</Link>.</span></span><span className="xs mu">In preparation</span></div>
-
 </div>
 <p className="xs mu" style={{marginTop: "12px"}}>Search all published guides and engineering references above. In-preparation topics are labelled separately; none is represented as completed or validated.</p>
 </div>

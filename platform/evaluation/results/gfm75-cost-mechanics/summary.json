@@ -1,0 +1,274 @@
+{
+  "development": {
+    "sourceRevision": "134ad16e85c64479ec75c526f5fc63ee62e1184f",
+    "status": "passed",
+    "population": {
+      "books": 12,
+      "modelExecutions": 108,
+      "plants": 72,
+      "oracleChoices": 20,
+      "inputSha256": "e1f1e5f58120d49198d0b5dbb301d401101b9fab513aa8414aae895b09a1ebb8",
+      "ids": [
+        "DEV-000",
+        "DEV-001",
+        "DEV-002",
+        "DEV-003",
+        "DEV-004",
+        "DEV-005",
+        "DEV-006",
+        "DEV-007",
+        "DEV-008",
+        "DEV-009",
+        "DEV-010",
+        "DEV-011"
+      ]
+    },
+    "criterionOutcomes": {
+      "accounting": "passed",
+      "restricted-oracle": "passed",
+      "refusals": "passed",
+      "release-cutoff": "passed",
+      "population": "passed"
+    },
+    "observed": {
+      "computedBooks": 10,
+      "comparableBooks": 10,
+      "rejectedBooks": 2,
+      "jointFeasibleRejectedBooks": 2,
+      "meanJointObjectiveRegret": 0.0,
+      "maximumJointObjectiveRegret": 0.0,
+      "meanTurnover": 0.1475,
+      "meanMaximumAbsoluteWeight": 0.217,
+      "meanSimulatedNetDifference": -0.002992068070255284
+    },
+    "pairedBookBootstrap": {
+      "interval": {
+        "lower": -0.03331828157167463,
+        "upper": 0.023398008590978223,
+        "level": 0.95
+      },
+      "books": 10,
+      "replications": 500,
+      "method": "paired-book-percentile-nearest-rank",
+      "descriptiveOnly": true
+    },
+    "regimes": {
+      "0": {
+        "allBooks": 3,
+        "comparableBooks": 3,
+        "meanSimulatedNetDifference": 0.029547193699669832
+      },
+      "1": {
+        "allBooks": 3,
+        "comparableBooks": 3,
+        "meanSimulatedNetDifference": -0.048217286833602824
+      },
+      "2": {
+        "allBooks": 3,
+        "comparableBooks": 3,
+        "meanSimulatedNetDifference": 0.009852762051478862
+      },
+      "3": {
+        "allBooks": 3,
+        "comparableBooks": 1,
+        "meanSimulatedNetDifference": -0.0034686874551904455
+      }
+    },
+    "comparisonReturns": {
+      "costAware": {
+        "books": 10,
+        "meanGrossReturn": 0.016672952361469255,
+        "meanNetReturn": 0.012322352361469256,
+        "alphaMAE": 0.01488454078642124,
+        "alphaRMSE": 0.01819164017103261,
+        "meanSimulatedCostMinor": 43.506,
+        "meanPredictedHorizonVariance": 0.0001345829365079365,
+        "meanSimulatedHorizonVariance": 0.00013909817085782126
+      },
+      "baseline": {
+        "books": 10,
+        "meanGrossReturn": 0.06654642043172454,
+        "meanNetReturn": 0.01531442043172454,
+        "alphaMAE": 0.051911289739756256,
+        "alphaRMSE": 0.06721174477517236,
+        "meanSimulatedCostMinor": 512.32,
+        "meanPredictedHorizonVariance": 0.002077693253968254,
+        "meanSimulatedHorizonVariance": 0.0026016530396847644
+      },
+      "noRebalance": {
+        "books": 10,
+        "meanGrossReturn": -0.0015682730188389218,
+        "meanNetReturn": -0.0015682730188389218,
+        "alphaMAE": 0.003974618606140377,
+        "alphaRMSE": 0.005212535855099176,
+        "meanSimulatedCostMinor": 0.0,
+        "meanPredictedHorizonVariance": 7.31468253968254e-06,
+        "meanSimulatedHorizonVariance": 8.718853911378549e-06
+      }
+    },
+    "resources": {
+      "wallSeconds": 1.7525971250142902,
+      "wallEnforcement": "SIGALRM",
+      "peakProcessRSS": 28377088,
+      "peakProcessRSSUnits": "bytes",
+      "memoryBudgetBytes": 1073741824,
+      "memoryEnforcement": "not_established_observed_RSS_only"
+    },
+    "registration": {
+      "commit": "757de88a07741121f368123c865aab008a4c13ed",
+      "committedAt": "2026-12-07T18:21:28+03:00",
+      "protocolSha256": "3e7c55ce2cbfe56bd1cecfee3b198c18714a6db1ad0222e08934e5eadf39c082"
+    },
+    "unavailableReasons": {
+      "predictiveIntervalCoverage": "Constructor emits no return prediction interval; never fabricate interval coverage or calibration.",
+      "marketPerformance": "No permitted historical market observations or measured executions.",
+      "applicationAcceptance": "No S06 authorized durable project execution or admitted result receipt in this experiment."
+    }
+  },
+  "final": {
+    "sourceRevision": "a9f16ad9eb4ab9d7346d6143ccfb7419bd0b07cd",
+    "status": "passed",
+    "population": {
+      "books": 32,
+      "modelExecutions": 288,
+      "plants": 192,
+      "oracleChoices": 48,
+      "inputSha256": "5f944a5296e9da60613e6afb494e565a65e28254d18f2c6e0af990b91f1af282",
+      "ids": [
+        "FIN-000",
+        "FIN-001",
+        "FIN-002",
+        "FIN-003",
+        "FIN-004",
+        "FIN-005",
+        "FIN-006",
+        "FIN-007",
+        "FIN-008",
+        "FIN-009",
+        "FIN-010",
+        "FIN-011",
+        "FIN-012",
+        "FIN-013",
+        "FIN-014",
+        "FIN-015",
+        "FIN-016",
+        "FIN-017",
+        "FIN-018",
+        "FIN-019",
+        "FIN-020",
+        "FIN-021",
+        "FIN-022",
+        "FIN-023",
+        "FIN-024",
+        "FIN-025",
+        "FIN-026",
+        "FIN-027",
+        "FIN-028",
+        "FIN-029",
+        "FIN-030",
+        "FIN-031"
+      ]
+    },
+    "criterionOutcomes": {
+      "accounting": "passed",
+      "restricted-oracle": "passed",
+      "refusals": "passed",
+      "release-cutoff": "passed",
+      "population": "passed"
+    },
+    "observed": {
+      "computedBooks": 24,
+      "comparableBooks": 24,
+      "rejectedBooks": 8,
+      "jointFeasibleRejectedBooks": 8,
+      "meanJointObjectiveRegret": 3.15e-05,
+      "maximumJointObjectiveRegret": 0.000756,
+      "meanTurnover": 0.13333333333333333,
+      "meanMaximumAbsoluteWeight": 0.19375,
+      "meanSimulatedNetDifference": 0.04128878001712547
+    },
+    "pairedBookBootstrap": {
+      "interval": {
+        "lower": 0.012280279133290224,
+        "upper": 0.07098039214465807,
+        "level": 0.95
+      },
+      "books": 24,
+      "replications": 500,
+      "method": "paired-book-percentile-nearest-rank",
+      "descriptiveOnly": true
+    },
+    "regimes": {
+      "0": {
+        "allBooks": 8,
+        "comparableBooks": 8,
+        "meanSimulatedNetDifference": -0.0009628496297683093
+      },
+      "1": {
+        "allBooks": 8,
+        "comparableBooks": 8,
+        "meanSimulatedNetDifference": 0.006436776972652853
+      },
+      "2": {
+        "allBooks": 8,
+        "comparableBooks": 8,
+        "meanSimulatedNetDifference": 0.11839241270849186
+      },
+      "3": {
+        "allBooks": 8,
+        "comparableBooks": 0,
+        "meanSimulatedNetDifference": null
+      }
+    },
+    "comparisonReturns": {
+      "costAware": {
+        "books": 24,
+        "meanGrossReturn": 0.013060646751522978,
+        "meanNetReturn": 0.007642605084856311,
+        "alphaMAE": 0.007254042509686198,
+        "alphaRMSE": 0.010319154023763663,
+        "meanSimulatedCostMinor": 54.180416666666666,
+        "meanPredictedHorizonVariance": 0.00013666253306878306,
+        "meanSimulatedHorizonVariance": 0.000135610813053963
+      },
+      "baseline": {
+        "books": 24,
+        "meanGrossReturn": 0.04352203340106418,
+        "meanNetReturn": -0.03364617493226916,
+        "alphaMAE": 0.024346014523738278,
+        "alphaRMSE": 0.029749704557249228,
+        "meanSimulatedCostMinor": 771.6820833333334,
+        "meanPredictedHorizonVariance": 0.0017620749007936508,
+        "meanSimulatedHorizonVariance": 0.0019544374173840902
+      },
+      "noRebalance": {
+        "books": 24,
+        "meanGrossReturn": -0.000994452314199704,
+        "meanNetReturn": -0.000994452314199704,
+        "alphaMAE": 0.0028712056812322437,
+        "alphaRMSE": 0.005212476985658122,
+        "meanSimulatedCostMinor": 0.0,
+        "meanPredictedHorizonVariance": 7.829034391534392e-06,
+        "meanSimulatedHorizonVariance": 1.2640376111496493e-05
+      }
+    },
+    "resources": {
+      "wallSeconds": 4.725674582994543,
+      "wallEnforcement": "SIGALRM",
+      "peakProcessRSS": 33898496,
+      "peakProcessRSSUnits": "bytes",
+      "memoryBudgetBytes": 1073741824,
+      "memoryEnforcement": "not_established_observed_RSS_only"
+    },
+    "registration": {
+      "commit": "757de88a07741121f368123c865aab008a4c13ed",
+      "committedAt": "2026-12-07T18:21:28+03:00",
+      "protocolSha256": "3e7c55ce2cbfe56bd1cecfee3b198c18714a6db1ad0222e08934e5eadf39c082"
+    },
+    "unavailableReasons": {
+      "predictiveIntervalCoverage": "Constructor emits no return prediction interval; never fabricate interval coverage or calibration.",
+      "marketPerformance": "No permitted historical market observations or measured executions.",
+      "applicationAcceptance": "No S06 authorized durable project execution or admitted result receipt in this experiment."
+    }
+  }
+}

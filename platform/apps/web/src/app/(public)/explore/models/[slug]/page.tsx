@@ -76,6 +76,14 @@ export default async function ModelEntryPage({ params }: Props) {
                 <p className="mu" style={{ marginTop: 8 }}>The summary for this specification hasn’t been written yet.</p>
               )}
               <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>
+              {e.sourceSlug === "accretion-dilution" && (
+                <p className="sm" style={{ marginTop: 14 }}>
+                  <Link href="/resources/methods/accretion-dilution">
+                    Read the GF-M22 research method and worked example
+                  </Link>
+                  {" "}— formulas, funding and accounting assumptions, evidence and limitations.
+                </p>
+              )}
             </div>
             {sample && (
               <div>
@@ -83,6 +91,21 @@ export default async function ModelEntryPage({ params }: Props) {
                 <p style={{ marginTop: 8 }}>
                   The demo workspace shows a sample evaluation for this model on fictional data, with its checks and limits.{" "}
                   <Link href="/evaluation">Open the sample evaluation</Link>
+                </p>
+              </div>
+            )}
+            {e.sourceSlug === "credit-oracle" && (
+              <div>
+                <h2 className="h3">Research and validation evidence</h2>
+                <p style={{ marginTop: 8 }}>
+                  A synthetic credit experiment found that default rates on later originations
+                  exceeded their predicted probabilities. Its registered final outcome is
+                  inconclusive; no real SME lender data or deployable scoring service has been validated.
+                </p>
+                <p className="sm" style={{ marginTop: 10 }}>
+                  <Link href="/resources/methods/credit-oracle">
+                    Read the 12-month PD methodology, study results and limitations
+                  </Link>
                 </p>
               </div>
             )}

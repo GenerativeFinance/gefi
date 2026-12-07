@@ -75,6 +75,24 @@ A trained or fitted experiment such as the #87 conditional cash-flow generator n
 - a protocol whose registration time is missing or unparseable, or an evaluation start that is not a timestamp before admission (`research_protocol_invalid`);
 - a protocol registered after the evaluation started (`research_registration_after_access`). A date-only registration counts from the end of that day.
 
+**Test cohorts (#633).** Some studies score several held-out populations, each answering its own question:
+- GF-M06 credit: later origination by the training lenders, held-out lenders in the training period, and held-out lenders later.
+- GF-M08 mortgage: later vintages, held-out servicers, and future months of training loans.
+
+A split with `holdout.kind: "cohorts"` declares `holdout.entities` and `holdout.cohorts`, a list of `{id, rule, records}`. The cohorts must partition the test set: each test record is in exactly one cohort, and a cohort that overlaps another or misses a test record fails with `research_split_invalid:cohort_partition`. Each cohort is held to its own rule:
+
+| Rule | Requirement | Use |
+|---|---|---|
+| `time` | Every event after the cutoff. Its entities may also fit. | Out-of-time, in-sample entities |
+| `entity` | No entity with a train or validation record. Events may fall in the fitting period. | New entities, in period |
+| `entity_and_time` | Both of the above. | New entities, out of time |
+
+The usual rejections still apply: `research_holdout_leak` and `research_entity_leak`.
+
+The admission returns each cohort with `sharesFittingEntities` and `inFittingPeriod`. Every cohort that shares entities or falls in the fitting period also gets a limitation saying what it does not measure. A cohort is never relabelled as a fresh entity or out-of-time holdout, and the populations are never merged into one test set.
+
+Rolling forecast origins (`context`, `origins`) are not combined with cohorts.
+
 Entity membership and record contents remain provider declarations; the admitted limitations say so. Tests: `ci/tests/gfm-research-admission.test.mts`, run as a financial helper suite.
 
 ## Results at the registering revision (local runs, 2026-12-04)

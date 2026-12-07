@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
 import {
   FAILURE_MESSAGES,
+  executionSummary,
   isId,
   readProjectModelVersion,
   readProjectRegistry,
@@ -158,6 +159,7 @@ export function ProjectModelRegistry() {
   const session = access.kind === "ok" ? access.data : null;
   const list = registry.kind === "ok" ? registry.data : null;
   const detail = version.kind === "ok" ? version.data : null;
+  const execution = executionSummary(detail?.execution);
   const definitionOf = (id: string) => list?.definitions.find((d) => d.id === id);
 
   return (
@@ -251,6 +253,22 @@ export function ProjectModelRegistry() {
                 {definitionOf(detail.version.definitionId)?.experimentId ?? detail.version.definitionId} ·{" "}
                 {definitionOf(detail.version.definitionId)?.name ?? "definition not in catalogue"} · version {detail.version.version}
               </p>
+              <section aria-label="Valuation execution" className="space-y-2" data-testid="registry-execution">
+                <h3 className="font-semibold">{execution.title}</h3>
+                <p className="text-sm">{execution.detail}</p>
+                {detail.execution?.status === "blocked" && <p className="break-words text-sm">Service reason: <code>{detail.execution.reason}</code></p>}
+                <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>
+                {detail.execution?.status === "available" && <details className="text-sm">
+                  <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect the execution binding</summary>
+                  <dl className="space-y-1 break-all pt-2">
+                    <dt>Current activation</dt><dd><code>{detail.execution.activationId}</code></dd>
+                    <dt>Activation digest</dt><dd><code>{detail.execution.activationDigest}</code></dd>
+                    <dt>Configuration declaration</dt><dd><code>{detail.execution.configuration.id}</code> · {detail.execution.configuration.bytes} bytes · SHA-256 <code>{detail.execution.configuration.sha256}</code></dd>
+                    <dt>Execution environment digest</dt><dd><code>{detail.execution.runtimeEnvironmentDigest}</code></dd>
+                  </dl>
+                </details>}
+                <button type="button" className={button} onClick={retry}>Recheck execution and access</button>
+              </section>
               <dl className="grid gap-2 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-4">
                 <dt className="font-semibold">Capabilities declared</dt><dd>{detail.version.capabilities.join(", ")}</dd>
                 <dt className="font-semibold">Engine</dt><dd className="break-all font-mono text-xs">{detail.version.engine.id} · sha256:{detail.version.engine.sha256}</dd>
