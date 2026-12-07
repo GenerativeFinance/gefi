@@ -120,7 +120,8 @@ export function sponsorshipAmounts(project: Sponsorship) {
   const checks = [
     {
       label: "Every pledge is counted once: committed plus pledges without an agreement equals all pledges",
-      holds: committed + unsigned.reduce((sum, p) => sum + p.amountCents, 0) === project.pledges.reduce((sum, p) => sum + p.amountCents, 0),
+      holds: new Set(project.pledges.map((pledge) => pledge.id)).size === project.pledges.length &&
+        committed + unsigned.reduce((sum, p) => sum + p.amountCents, 0) === project.pledges.reduce((sum, p) => sum + p.amountCents, 0),
     },
     { label: "Committed does not exceed target", holds: committed <= target },
     { label: "Available plus paid does not exceed committed", holds: available + project.paidCents <= committed },

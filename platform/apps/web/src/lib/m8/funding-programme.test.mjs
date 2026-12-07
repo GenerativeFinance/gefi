@@ -30,6 +30,16 @@ test("an identity fails when a fixture claims more paid than committed", () => {
   assert.ok(failing.some((l) => l.startsWith("Nothing is available or paid")));
 });
 
+test("a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles", () => {
+  for (const repeated of [SPONSORSHIP.pledges[0], { ...SPONSORSHIP.pledges[0], amountCents: 1 }]) {
+    const invalid = { ...SPONSORSHIP, pledges: [...SPONSORSHIP.pledges, repeated] };
+    const before = structuredClone(invalid);
+    assert.equal(sponsorshipAmounts(invalid).checks[0].holds, false);
+    assert.deepEqual(invalid, before);
+  }
+  assert.ok(sponsorshipAmounts(SPONSORSHIP).checks.every(check => check.holds));
+});
+
 test("platform totals ignore the filter; a filtered empty list still reports the platform count", () => {
   const all = bountyTotals(BOUNTIES, "all");
   assert.equal(all.platformCount, 5);
