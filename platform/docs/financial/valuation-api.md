@@ -1,11 +1,12 @@
 # Project valuation execution
 
-The canonical API executes the reviewed liquidation and real-options producers for one project. A project registry activation provides model approval and the execution status also checks the configured engine and declaration.
+The canonical API executes the reviewed liquidation, real-options and spin-off producers for one project. A project registry activation provides model approval and the execution status also checks the configured engine and declaration.
 
 | Model | Registry version | Configuration declaration |
 | --- | --- | --- |
 | GF-M19 Liquidation valuation | `liquidation-1_0_0` | `liquidation-1.0.0.json` |
 | GF-M20 Real options valuation | `real-options-1_0_0` | `real-options-1.0.0.json` |
+| GF-M25 Spin-off | `spin-off-1_0_0` | `spin-off-1.0.0.json` |
 
 ## Operator setup
 
@@ -15,20 +16,21 @@ For each version, adopt the tier bundle into the project, admit the registry ver
 
 ## Client interface
 
-Read `GET /v1/projects/:projectId/model-registry/:versionId`. For these two versions the `execution` object reports `available` with its activation ID and configuration, or `blocked` with a reason. The optional deterministic capability query returns the same execution status. Only submit when the current version and workspace model are authorized.
+Read `GET /v1/projects/:projectId/model-registry/:versionId`. For supported versions the `execution` object reports `available` with its activation ID and configuration, or `blocked` with a reason. The optional deterministic capability query returns the same execution status. Only submit when the current version and workspace model are authorized.
 
 Send the tested request body to `POST /v1/projects/:projectId/model-registry/:versionId/runs` with a verified user bearer, `Content-Type: application/json` and a unique `Idempotency-Key`. Use the existing browser-auth transport. The request takes the project-owned workspace `modelId`, its current integer revision `modelVersion`, the producer's declared `input` and explicit `proofRequired`. Inputs are supplied directly and this adapter loads no external dataset snapshots.
 
 - GF-M19 [request](examples/valuation-api/GF-M19-request.json) and [tested response](examples/valuation-api/GF-M19-response.json)
 - GF-M20 [request](examples/valuation-api/GF-M20-request.json) and [tested response](examples/valuation-api/GF-M20-response.json)
+- GF-M25 [request](examples/valuation-api/GF-M25-request.json), [tested response](examples/valuation-api/GF-M25-response.json) and [hand-reconciled output](examples/spin-off-worked-example.json)
 
-A new recorded attempt returns 201. An identical authorized idempotent request returns the original records with 200. Changed input under the same key returns 409. Read `result.wire.status` to distinguish a computed result, a producer failure and a blocked attempt. Proof-required attempts return `blocked` and `UNSUPPORTED_CAPABILITY`, with no artifact. An unresolved liquidation priority returns `blocked_unresolved_priorities` and a diagnostic receipt. Missing activation or changed configuration/revision returns 409. An unavailable runtime returns 503.
+A new recorded attempt returns 201. An identical authorized idempotent request returns the original records with 200. Changed input under the same key returns 409. Read `result.wire.status` to distinguish a computed result, a producer failure and a blocked attempt. Proof-required attempts return `blocked` and `UNSUPPORTED_CAPABILITY`, with no artifact. An unresolved liquidation priority returns `blocked_unresolved_priorities` and a diagnostic receipt. A spin-off funding deficit returns `blocked_funding` with a diagnostic receipt that preserves the deficit. Missing activation or changed configuration/revision returns 409. An unavailable runtime returns 503.
 
 Fetch `artifact.uri` under current project grants. Verify the bytes against `receipt.artifact.sha256` and `X-Content-SHA256`. Share that receipt URI only through the authenticated API. A revoked activation prevents new execution. Historical output remains available to readers who still hold the current project grants.
 
 ## Fixture evidence
 
-The captured examples use synthetic cases, a fixture bearer, and PostgreSQL 17.12 against API revision `93865df2dab7449cbb02caa02bafca338c57e48c`. The execution interpreter was CPython 3.11.14. The two separately verified admission bundles came from a local financial-tier run at `4d1323194543bc6242dc289cf9625fb0d6ef18fa`. The fixture verifies original declaration identity, activation, concurrent idempotency, authorization, proof blocking, producer errors, an unresolved-ranking diagnostic and matching artifact bytes after PostgreSQL restart and restore.
+The GF-M19 and GF-M20 examples use synthetic cases, a fixture bearer, and PostgreSQL 17.12 against API revision `93865df2dab7449cbb02caa02bafca338c57e48c`. The execution interpreter was CPython 3.11.14. Their two separately verified admission bundles came from a local financial-tier run at `4d1323194543bc6242dc289cf9625fb0d6ef18fa`. The fixture verifies original declaration identity, activation, concurrent idempotency, authorization, proof blocking, producer errors, an unresolved-ranking diagnostic and matching artifact bytes after restore.
 
 To repeat the API test from `platform/`, provision a disposable database and point the fixture at the tier's verified bundle directory.
 
