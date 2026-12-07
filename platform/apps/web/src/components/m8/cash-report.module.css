@@ -50,3 +50,30 @@
     white-space: normal;
   }
 }
+
+/* #108: the conclusion leads the document; the exact JSON is a disclosure. */
+.conclusion {
+  font-size: 1.05rem;
+  font-weight: 600;
+  max-width: 70ch;
+}
+
+@media print {
+  /* Repeat the column headings on every printed page. */
+  .table thead {
+    display: table-header-group;
+  }
+
+  .exact {
+    display: none;
+  }
+}
+
+.report h4 {
+  margin-top: 1rem;
+}
+
+.contents {
+  list-style: decimal;
+  padding-left: 1.5rem;
+}
