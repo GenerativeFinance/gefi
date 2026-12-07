@@ -17,10 +17,18 @@ export const ValuationRequest = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(),
   input: z.record(z.string(), z.json()), proofRequired: z.boolean(),
 }).strict();
-const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
+const resultContext = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number() });
+const outputIdentity = resultContext.extend({
   computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_funding",
     "blocked_unmapped_ledger", "computed_with_diligence_gaps"]) }).passthrough();
-const moneyContext = outputIdentity.pick({ currency: true, minorDigits: true });
+const moneyContext = resultContext.pick({ currency: true, minorDigits: true });
+const costMinor = z.string().regex(/^(?:0|-?[1-9][0-9]*)$/);
+const leaseCostOutput = resultContext.extend({
+  model: z.literal("GF-M47"),
+  leasePresentCostMinor: costMinor,
+  buyPresentCostMinor: costMinor,
+  lowerPresentCost: z.enum(["buy", "lease", "equal"]),
+});
 
 export function isValuationArtifact(state: MemoryStore, artifactId: string) {
   return state.runOutputs.some(row => {
@@ -119,7 +127,9 @@ export async function executeValuation(repository: Repository, principal: Princi
       exitCode = outcome.exitCode;
       if ("reason" in outcome) reason = outcome.reason;
       else {
-        const summary = outputIdentity.parse(outcome.output);
+        const summary = versionId === "lease-buy-1_0_0"
+          ? { ...leaseCostOutput.parse(outcome.output), computationStatus: "computed" }
+          : outputIdentity.parse(outcome.output);
         const money = moneyContext.parse(versionId === "carve-out-1_0_0" ? request.input.separation : request.input);
         if (summary.modelVersion !== producer.tag || summary.currency !== money.currency || summary.minorDigits !== money.minorDigits) {
           throw new Error("valuation_output_identity_mismatch");

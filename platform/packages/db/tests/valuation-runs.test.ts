@@ -45,6 +45,7 @@ const cases = [
   { experiment: "GF-M20", version: "real-options-1_0_0", example: "gfm20-worked-example.json" },
   { experiment: "GF-M25", version: "spin-off-1_0_0", example: "spin-off-worked-example.json" },
   { experiment: "GF-M26", version: "carve-out-1_0_0", example: "carve-out-worked-example.json" },
+  { experiment: "GF-M47", version: "lease-buy-1_0_0", example: "lease-buy-worked-example.json" },
 ] as const;
 
 // The ordinary counted lane has no PostgreSQL database or retained admission bundles.
@@ -179,7 +180,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const content = await artifact.text();
       expect(digest(content)).toBe(first.receipt.artifact.sha256);
       expect(JSON.parse(content)).toMatchObject({ runId: first.runId, output });
-      if (carveOut || item.experiment === "GF-M25") expect(JSON.parse(content).output).toEqual(output);
+      if (["GF-M25", "GF-M26", "GF-M47"].includes(item.experiment)) expect(JSON.parse(content).output).toEqual(output);
       expect((await second.request(`/v1/artifacts/${first.artifact.id}`, { headers: asReader })).status).toBe(404);
       expect((await run(item.experiment, { ...request, proofRequired: true })).status).toBe(409);
       expect((await run("unknown-model", { ...request, modelId: randomUUID() })).status).toBe(404);
@@ -229,6 +230,13 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           expect(digest(body)).toBe(recorded.receipt.artifact.sha256);
           expect(JSON.parse(body).output).toMatchObject({ ...diagnostic.expected, computationStatus: diagnostic.reason });
         }
+      }
+      if (item.experiment === "GF-M47") {
+        const invalid = await run("lease-refund-over-deposit", { ...request, input: { ...input, leaseDepositRefundMinor: "999" } });
+        expect(invalid.status).toBe(201);
+        expect(await invalid.json()).toMatchObject({ result: {
+          wire: { status: "failed", reason: "LEASE_DEPOSIT_OR_TERMINATION_TERMS" }, artifacts: [],
+        }, receipt: null });
       }
       const examples = process.env.TEST_VALUATION_EXAMPLES_DIR;
       if (examples) {
