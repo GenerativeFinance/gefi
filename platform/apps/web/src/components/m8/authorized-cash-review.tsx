@@ -1,4 +1,6 @@
 "use client";
+
+import { CashPolicyTerms } from "./cash-policy-terms";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
@@ -659,6 +661,8 @@ type Supporting =
 /** What an export of this exact result applies to, who can receive it, what it contains and what is not known. */
 function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: string; review: CashReview | null }) {
   const answers = privacyAnswers({ projectId, run: run.record, receiptSha: run.receiptSha, text: run.text, document: run.document, review });
+  const body = run.record.manifest.body;
+  const policyScope = body?.scope.tenantId && body.scope.projectId === projectId ? { tenantId: body.scope.tenantId, projectId } : null;
   const [supporting, setSupporting] = useState<Supporting>({ state: "idle" });
   const opener = useRef<HTMLButtonElement>(null);
   const result = useRef<HTMLElement>(null);
@@ -692,14 +696,19 @@ function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: str
       <ul className="col" style={{ listStyle: "none", padding: 0, margin: 0, gap: 10 }}>
         {answers.map((answer) => (
           <li key={answer.id} className="sm" data-testid={`privacy-${answer.id}`} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
-            <b>{answer.question}</b> <span className={`chip ${PRIVACY_STATE[answer.state].tone}`}>{PRIVACY_STATE[answer.state].label}</span>
+            <b>{answer.question}</b> {!(answer.id === "input-use" && policyScope && body?.datasets.length) &&
+              <span className={`chip ${PRIVACY_STATE[answer.state].tone}`}>{PRIVACY_STATE[answer.state].label}</span>}
             <br />
             {answer.summary}
-            {answer.details.length > 0 && (
+            {answer.details.length > 0 && !(answer.id === "input-use" && policyScope) && (
               <ul className="xs mu" style={{ margin: "4px 0 0", paddingLeft: 18 }}>
                 {answer.details.map((detail) => <li key={detail}>{detail}</li>)}
               </ul>
             )}
+            {answer.id === "input-use" && policyScope && body?.datasets.map(binding => <CashPolicyTerms
+                key={`${run.runId}:${run.record.manifest.manifestId}:${binding.datasetId}:${binding.snapshotId}:${binding.policyDigest}`}
+                expected={{ ...binding, scope: policyScope }}
+              />)}
           </li>
         ))}
       </ul>

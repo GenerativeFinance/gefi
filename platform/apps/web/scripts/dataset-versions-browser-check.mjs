@@ -40,7 +40,12 @@ try {
     // Wait for hydration: the next action depends on the browser date, set after mount.
     await page.getByRole("link", { name: "Check MDL-0012 v0.5 readiness with DS-0102 v3" }).waitFor();
     const version = await answer(page, "version");
-    assert.match(version, /DS-0102 v3 · snapshot DS-0102-v3 · as of 2026-11-18 · digest [0-9a-f]{8}…[0-9a-f]{4} · corrects DS-0102 v2/);
+    assert.match(version, /DS-0102 v3 · as of 2026-11-18 · corrects DS-0102 v2/);
+    await page.getByText("Inspect snapshot identity", { exact: true }).click();
+    const identity = page.locator('dd[data-question="version"] details');
+    assert.match(await identity.innerText(), /Snapshot ID\s+DS-0102-v3/);
+    assert.match(await identity.innerText(), /Snapshot SHA-256\s+[0-9a-f]{64}/);
+    await page.getByText("Inspect snapshot identity", { exact: true }).click();
     assert.match(await answer(page, "task"), /SME credit-risk classifier .*MDL-0012 v0\.5/);
     assert.match(await answer(page, "output"), /Summary metrics \(aggregate\) only.*LIC-D-0102 v1.*Raw records stay with the provider/);
     const evaluated = await answer(page, "evaluated");

@@ -37,6 +37,8 @@
 .nv:hover{background:var(--s2);color:var(--tx);text-decoration:none}
 .nv.on{background:var(--pris);color:var(--tx);font-weight:600}
 .nv em{margin-left:auto;font:500 11px var(--m);font-style:normal;color:var(--mu2)}
+.app .advanced-navigation{grid-column:1/-1;min-width:0;margin-top:12px}
+.app .advanced-navigation>summary{padding:8px 10px;min-height:36px;border:1px solid var(--ln);border-radius:var(--rc);color:var(--mu);font-size:13.5px;cursor:pointer}
 .main{flex:999 1 560px;min-width:0;padding:20px 28px 40px;display:flex;flex-direction:column;gap:20px;max-width:1240px}
 .crumbs{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;color:var(--mu)}.crumbs a{color:var(--mu)}.crumbs i{font-style:normal;color:var(--mu2)}
 .ph{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
@@ -219,6 +221,11 @@
 .app [data-testid^="capability-"] dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:6px 0 0}
 .app [data-testid^="capability-"] dd{margin:0;min-width:0}
 @media (max-width:560px){.app [data-testid^="capability-"] dl{grid-template-columns:1fr}.app [data-testid^="capability-"] dd{margin-bottom:6px}}
+/* #106 marketplace: orthogonal filters, one native select each. */
+.market-filters{border:0;margin:0;padding:0;gap:8px;min-width:0}.market-filters>legend{padding:0;margin-bottom:4px}
+.market-filter-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:8px 12px}
+.market-filter-grid select{width:100%;min-width:0}
+.market-filters>.btn{align-self:flex-start}
 
 /* Keep the current project and primary task ahead of expanded status on phones. */
 .app .scope-mobile{display:none}
