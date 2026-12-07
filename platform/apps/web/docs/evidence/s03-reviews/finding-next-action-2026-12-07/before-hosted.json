@@ -1,0 +1,17 @@
+{
+  "findings": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall.\nF-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt.\nF-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell.\nF-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated.",
+  "height": 900,
+  "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+  "summaryBounds": {
+    "bottom": 787.984375,
+    "height": 356.625,
+    "left": 14,
+    "right": 376,
+    "top": 431.359375,
+    "width": 362,
+    "x": 14,
+    "y": 431.359375
+  },
+  "url": "https://d70d893d.gefi-1ns.pages.dev/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+  "width": 390
+}

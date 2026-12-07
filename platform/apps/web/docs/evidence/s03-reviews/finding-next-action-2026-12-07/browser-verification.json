@@ -1,0 +1,607 @@
+{
+  "savedStates": 31,
+  "assertions": 97,
+  "failures": 0,
+  "checks": [
+    {
+      "check": "1440: requested viewport",
+      "expected": [
+        1440,
+        900
+      ],
+      "observed": [
+        1440,
+        900
+      ],
+      "passes": true
+    },
+    {
+      "check": "1440: initial summary within viewport",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: no page overflow",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: empty-rationale-blocked focus",
+      "expected": "decision-reason",
+      "observed": "decision-reason",
+      "passes": true
+    },
+    {
+      "check": "1440: empty-rationale-blocked focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: critical-condition-blocked focus",
+      "expected": "decision-reason",
+      "observed": "decision-reason",
+      "passes": true
+    },
+    {
+      "check": "1440: critical-condition-blocked focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: blocked-finding-keyboard-link focus",
+      "expected": "finding-F-1",
+      "observed": "finding-F-1",
+      "passes": true
+    },
+    {
+      "check": "1440: blocked-finding-keyboard-link focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: final-summary-keyboard-focus focus",
+      "expected": "findings",
+      "observed": "findings",
+      "passes": true
+    },
+    {
+      "check": "1440: final-summary-keyboard-focus focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: missing rationale error",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: critical condition blocked",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: typed rationale survives Back",
+      "expected": "Acceptable for board planning.",
+      "observed": "Acceptable for board planning.",
+      "passes": true
+    },
+    {
+      "check": "1440: scoped local draft retained",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: changed run needs new review",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: historical draft remains visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: return original draft",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: initial owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "1440: initial unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "1440: initial arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "1440: valid-local-draft owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "1440: valid-local-draft unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "1440: valid-local-draft arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "1440: return-to-original-kept-draft owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "1440: return-to-original-kept-draft unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "1440: return-to-original-kept-draft arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "1440: baseline assumption 6% per month",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: baseline assumption 72% of revenue",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: baseline assumption 1% per month",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: requested viewport",
+      "expected": [
+        1024,
+        900
+      ],
+      "observed": [
+        1024,
+        900
+      ],
+      "passes": true
+    },
+    {
+      "check": "1024: initial summary within viewport",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: no page overflow",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: empty-rationale-blocked focus",
+      "expected": "decision-reason",
+      "observed": "decision-reason",
+      "passes": true
+    },
+    {
+      "check": "1024: empty-rationale-blocked focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: critical-condition-blocked focus",
+      "expected": "decision-reason",
+      "observed": "decision-reason",
+      "passes": true
+    },
+    {
+      "check": "1024: critical-condition-blocked focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: blocked-finding-keyboard-link focus",
+      "expected": "finding-F-1",
+      "observed": "finding-F-1",
+      "passes": true
+    },
+    {
+      "check": "1024: blocked-finding-keyboard-link focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: final-summary-keyboard-focus focus",
+      "expected": "findings",
+      "observed": "findings",
+      "passes": true
+    },
+    {
+      "check": "1024: final-summary-keyboard-focus focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: missing rationale error",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: critical condition blocked",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: typed rationale survives Back",
+      "expected": "Acceptable for board planning.",
+      "observed": "Acceptable for board planning.",
+      "passes": true
+    },
+    {
+      "check": "1024: scoped local draft retained",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: changed run needs new review",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: historical draft remains visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: return original draft",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: initial owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "1024: initial unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "1024: initial arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "1024: valid-local-draft owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "1024: valid-local-draft unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "1024: valid-local-draft arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "1024: return-to-original-kept-draft owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "1024: return-to-original-kept-draft unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "1024: return-to-original-kept-draft arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "1024: baseline assumption 6% per month",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: baseline assumption 72% of revenue",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: baseline assumption 1% per month",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: requested viewport",
+      "expected": [
+        390,
+        900
+      ],
+      "observed": [
+        390,
+        900
+      ],
+      "passes": true
+    },
+    {
+      "check": "390: initial summary within viewport",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: no page overflow",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: empty-rationale-blocked focus",
+      "expected": "decision-reason",
+      "observed": "decision-reason",
+      "passes": true
+    },
+    {
+      "check": "390: empty-rationale-blocked focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: critical-condition-blocked focus",
+      "expected": "decision-reason",
+      "observed": "decision-reason",
+      "passes": true
+    },
+    {
+      "check": "390: critical-condition-blocked focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: blocked-finding-keyboard-link focus",
+      "expected": "finding-F-1",
+      "observed": "finding-F-1",
+      "passes": true
+    },
+    {
+      "check": "390: blocked-finding-keyboard-link focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: final-summary-keyboard-focus focus",
+      "expected": "findings",
+      "observed": "findings",
+      "passes": true
+    },
+    {
+      "check": "390: final-summary-keyboard-focus focus visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: missing rationale error",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: critical condition blocked",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: typed rationale survives Back",
+      "expected": "Acceptable for board planning.",
+      "observed": "Acceptable for board planning.",
+      "passes": true
+    },
+    {
+      "check": "390: scoped local draft retained",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: changed run needs new review",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: historical draft remains visible",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: return original draft",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: initial owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "390: initial unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "390: initial arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "390: valid-local-draft owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "390: valid-local-draft unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "390: valid-local-draft arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "390: return-to-original-kept-draft owner remains unassigned",
+      "expected": 4,
+      "observed": 4,
+      "passes": true
+    },
+    {
+      "check": "390: return-to-original-kept-draft unresolved findings remain open",
+      "expected": 3,
+      "observed": 3,
+      "passes": true
+    },
+    {
+      "check": "390: return-to-original-kept-draft arithmetic is browser-only",
+      "expected": 1,
+      "observed": 1,
+      "passes": true
+    },
+    {
+      "check": "390: baseline assumption 6% per month",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: baseline assumption 72% of revenue",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: baseline assumption 1% per month",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: selected draft outcome survives citation",
+      "expected": "approved_with_conditions",
+      "observed": "approved_with_conditions",
+      "passes": true
+    },
+    {
+      "check": "1440: exact typed draft survives citation",
+      "expected": "Keep my 1440px draft while I inspect A-03.",
+      "observed": "Keep my 1440px draft while I inspect A-03.",
+      "passes": true
+    },
+    {
+      "check": "1024: selected draft outcome survives citation",
+      "expected": "approved_with_conditions",
+      "observed": "approved_with_conditions",
+      "passes": true
+    },
+    {
+      "check": "1024: exact typed draft survives citation",
+      "expected": "Keep my 1024px draft while I inspect A-03.",
+      "observed": "Keep my 1024px draft while I inspect A-03.",
+      "passes": true
+    },
+    {
+      "check": "390: selected draft outcome survives citation",
+      "expected": "approved_with_conditions",
+      "observed": "approved_with_conditions",
+      "passes": true
+    },
+    {
+      "check": "390: exact typed draft survives citation",
+      "expected": "Keep my 390px draft while I inspect A-03.",
+      "observed": "Keep my 390px draft while I inspect A-03.",
+      "passes": true
+    },
+    {
+      "check": "captured console errors",
+      "expected": [],
+      "observed": [],
+      "passes": true
+    }
+  ]
+}

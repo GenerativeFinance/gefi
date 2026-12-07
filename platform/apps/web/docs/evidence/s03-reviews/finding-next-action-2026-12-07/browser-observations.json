@@ -1,0 +1,1378 @@
+[
+  {
+    "stage": "initial",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": 483.765625,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": 304.1484375,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": 304.1484375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292",
+    "width": 1440
+  },
+  {
+    "stage": "empty-rationale-blocked",
+    "active": {
+      "focusVisible": true,
+      "id": "decision-reason",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "TEXTAREA"
+    },
+    "alerts": [
+      "Add a reason and any remaining conditions."
+    ],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 2655.5,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -2171.734375,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": -2351.3515625,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": -2351.3515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292",
+    "width": 1440
+  },
+  {
+    "stage": "critical-condition-blocked",
+    "active": {
+      "focusVisible": true,
+      "id": "decision-reason",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "TEXTAREA"
+    },
+    "alerts": [
+      "Conditional approval blocked: F-1 is critical and open. Name the condition that resolves it in the reason, or request changes."
+    ],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 2655.5,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -2171.734375,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": -2351.3515625,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": -2351.3515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292",
+    "width": 1440
+  },
+  {
+    "stage": "blocked-finding-keyboard-link",
+    "active": {
+      "focusVisible": true,
+      "id": "finding-F-1",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "LI"
+    },
+    "alerts": [
+      "Conditional approval blocked: F-1 is critical and open. Name the condition that resolves it in the reason, or request changes."
+    ],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 1765,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1281.234375,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": -1460.8515625,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": -1460.8515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292",
+    "width": 1440
+  },
+  {
+    "stage": "citation-back-retained",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 2063.5,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1579.734375,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": -1759.3515625,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": -1759.3515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292",
+    "width": 1440
+  },
+  {
+    "stage": "valid-local-draft",
+    "active": {
+      "focusVisible": true,
+      "id": "",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "BUTTON"
+    },
+    "alerts": [],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 2706.5,
+    "status": [
+      "Decision draft attached to RUN-2292 in this session. No approval was recorded."
+    ],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -2222.734375,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": -2402.3515625,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": -2402.3515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292",
+    "width": 1440
+  },
+  {
+    "stage": "changed-run-new-review",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "earlier": "The decision draft on RUN-2292 (approved with conditions) stays with that run. RUN-2291 has different inputs and needs its own review.",
+    "findings": [
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2291/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2291 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2291\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD 1,196,313 · runway 24+ months\nFirst shortfall\nNone through Dec 2028\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n0 critical · 1 major · 1 note",
+    "summaryBounds": {
+      "bottom": 483.765625,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": 304.1484375,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": 304.1484375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292",
+    "width": 1440
+  },
+  {
+    "stage": "return-to-original-kept-draft",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": 483.765625,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": 304.1484375,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": 304.1484375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1440
+  },
+  {
+    "stage": "initial",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": 585.765625,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": 406.1484375,
+      "width": 984,
+      "x": 20,
+      "y": 406.1484375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "summary-findings-keyboard-link",
+    "active": {
+      "focusVisible": true,
+      "id": "findings",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "H3"
+    },
+    "alerts": [],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 1775,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1189.234375,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": -1368.8515625,
+      "width": 984,
+      "x": 20,
+      "y": -1368.8515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "empty-rationale-blocked",
+    "active": {
+      "focusVisible": true,
+      "id": "decision-reason",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "TEXTAREA"
+    },
+    "alerts": [
+      "Add a reason and any remaining conditions."
+    ],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 2746,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -2160.234375,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": -2339.8515625,
+      "width": 984,
+      "x": 20,
+      "y": -2339.8515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "critical-condition-blocked",
+    "active": {
+      "focusVisible": true,
+      "id": "decision-reason",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "TEXTAREA"
+    },
+    "alerts": [
+      "Conditional approval blocked: F-1 is critical and open. Name the condition that resolves it in the reason, or request changes."
+    ],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 2763.5,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -2177.734375,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": -2357.3515625,
+      "width": 984,
+      "x": 20,
+      "y": -2357.3515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "blocked-finding-keyboard-link",
+    "active": {
+      "focusVisible": true,
+      "id": "finding-F-1",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "LI"
+    },
+    "alerts": [
+      "Conditional approval blocked: F-1 is critical and open. Name the condition that resolves it in the reason, or request changes."
+    ],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 1936,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1350.234375,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": -1529.8515625,
+      "width": 984,
+      "x": 20,
+      "y": -1529.8515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "cited-assumption-destination",
+    "width": 1024,
+    "url": "http://127.0.0.1:4196/models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#draft-A-03"
+  },
+  {
+    "stage": "citation-back-retained",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 2180.5,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1594.734375,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": -1774.3515625,
+      "width": 984,
+      "x": 20,
+      "y": -1774.3515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "valid-local-draft",
+    "active": {
+      "focusVisible": true,
+      "id": "",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "BUTTON"
+    },
+    "alerts": [],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 2814,
+    "status": [
+      "Decision draft attached to RUN-2292 in this session. No approval was recorded."
+    ],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -2228.234375,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": -2407.8515625,
+      "width": 984,
+      "x": 20,
+      "y": -2407.8515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "changed-run-new-review",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "earlier": "The decision draft on RUN-2292 (approved with conditions) stays with that run. RUN-2291 has different inputs and needs its own review.",
+    "findings": [
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2291/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2291 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2291\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD 1,196,313 · runway 24+ months\nFirst shortfall\nNone through Dec 2028\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n0 critical · 1 major · 1 note",
+    "summaryBounds": {
+      "bottom": 585.765625,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": 406.1484375,
+      "width": 984,
+      "x": 20,
+      "y": 406.1484375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292",
+    "width": 1024
+  },
+  {
+    "stage": "return-to-original-kept-draft",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": 585.765625,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": 406.1484375,
+      "width": 984,
+      "x": 20,
+      "y": 406.1484375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "initial",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": 787.984375,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": 431.359375,
+      "width": 362,
+      "x": 14,
+      "y": 431.359375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  },
+  {
+    "stage": "summary-findings-keyboard-link",
+    "active": {
+      "focusVisible": true,
+      "id": "findings",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "H3"
+    },
+    "alerts": [],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 2687,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1899.015625,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": -2255.640625,
+      "width": 362,
+      "x": 14,
+      "y": -2255.640625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  },
+  {
+    "stage": "empty-rationale-blocked",
+    "active": {
+      "focusVisible": true,
+      "id": "decision-reason",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "TEXTAREA"
+    },
+    "alerts": [
+      "Add a reason and any remaining conditions."
+    ],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 5047.5,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -4259.515625,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": -4616.140625,
+      "width": 362,
+      "x": 14,
+      "y": -4616.140625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  },
+  {
+    "stage": "critical-condition-blocked",
+    "active": {
+      "focusVisible": true,
+      "id": "decision-reason",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "TEXTAREA"
+    },
+    "alerts": [
+      "Conditional approval blocked: F-1 is critical and open. Name the condition that resolves it in the reason, or request changes."
+    ],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 5085,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -4297.015625,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": -4653.640625,
+      "width": 362,
+      "x": 14,
+      "y": -4653.640625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  },
+  {
+    "stage": "blocked-finding-keyboard-link",
+    "active": {
+      "focusVisible": true,
+      "id": "finding-F-1",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "LI"
+    },
+    "alerts": [
+      "Conditional approval blocked: F-1 is critical and open. Name the condition that resolves it in the reason, or request changes."
+    ],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 2918,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -2130.015625,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": -2486.640625,
+      "width": 362,
+      "x": 14,
+      "y": -2486.640625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  },
+  {
+    "stage": "cited-assumption-destination",
+    "width": 390,
+    "url": "http://127.0.0.1:4196/models/builder?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291#draft-A-03"
+  },
+  {
+    "stage": "citation-back-retained",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Acceptable for board planning.",
+    "scrollY": 3975.5,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -3187.515625,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": -3544.140625,
+      "width": 362,
+      "x": 14,
+      "y": -3544.140625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  },
+  {
+    "stage": "valid-local-draft",
+    "active": {
+      "focusVisible": true,
+      "id": "",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "BUTTON"
+    },
+    "alerts": [],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 5154.5,
+    "status": [
+      "Decision draft attached to RUN-2292 in this session. No approval was recorded."
+    ],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -4366.515625,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": -4723.140625,
+      "width": 362,
+      "x": 14,
+      "y": -4723.140625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  },
+  {
+    "stage": "changed-run-new-review",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "earlier": "The decision draft on RUN-2292 (approved with conditions) stays with that run. RUN-2291 has different inputs and needs its own review.",
+    "findings": [
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2291/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2291 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2291\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD 1,196,313 · runway 24+ months\nFirst shortfall\nNone through Dec 2028\nDecision\nUnresolved · no decision draft and no recorded decision\nFindings\n0 critical · 1 major · 1 note",
+    "summaryBounds": {
+      "bottom": 787.984375,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": 431.359375,
+      "width": 362,
+      "x": 14,
+      "y": 431.359375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2291&compare=RUN-2292",
+    "width": 390
+  },
+  {
+    "stage": "return-to-original-kept-draft",
+    "active": {
+      "focusVisible": false,
+      "id": "",
+      "outline": "rgb(248, 250, 252) none 3px",
+      "tag": "BODY"
+    },
+    "alerts": [],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "",
+    "scrollY": 0,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": 787.984375,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": 431.359375,
+      "width": 362,
+      "x": 14,
+      "y": 431.359375
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  },
+  {
+    "stage": "final-summary-keyboard-focus",
+    "active": {
+      "focusVisible": true,
+      "id": "findings",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "H3"
+    },
+    "alerts": [],
+    "clientWidth": 1440,
+    "docWidth": 1440,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Keep my 1440px draft while I inspect A-03.",
+    "scrollY": 1618.5,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1134.734375,
+      "height": 179.6171875,
+      "left": 248.65625,
+      "right": 1412,
+      "top": -1314.3515625,
+      "width": 1163.34375,
+      "x": 248.65625,
+      "y": -1314.3515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1440
+  },
+  {
+    "stage": "final-summary-keyboard-focus",
+    "active": {
+      "focusVisible": true,
+      "id": "findings",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "H3"
+    },
+    "alerts": [],
+    "clientWidth": 1024,
+    "docWidth": 1024,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Keep my 1024px draft while I inspect A-03.",
+    "scrollY": 1775,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1189.234375,
+      "height": 179.6171875,
+      "left": 20,
+      "right": 1004,
+      "top": -1368.8515625,
+      "width": 984,
+      "x": 20,
+      "y": -1368.8515625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 1024
+  },
+  {
+    "stage": "final-summary-keyboard-focus",
+    "active": {
+      "focusVisible": true,
+      "id": "findings",
+      "outline": "rgb(179, 170, 255) solid 2px",
+      "tag": "H3"
+    },
+    "alerts": [],
+    "clientWidth": 390,
+    "docWidth": 390,
+    "findings": [
+      {
+        "id": "finding-F-1",
+        "text": "F-1 · Critical Liquidity\n\nClosing cash first goes below zero in Aug 2028 (USD -258,662).\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Model author\nFinancial implication\nRunway is 19 months; the plan needs funding or lower burn before Aug 2028.\nCited source\nRUN-2292/D-05/20\nStatement from\nDeterministic template\nRemediation\nAdd a dated financing or cost assumption and recalculate; a new run is reviewed separately.\nRemaining uncertainty\nSingle deterministic path from fixture inputs; no distribution or probability of the shortfall."
+      },
+      {
+        "id": "finding-F-2",
+        "text": "F-2 · Note Reconciliation\n\nEach month’s closing cash equals prior cash plus net cash flow for all 24 periods.\n\nStatus\nNo arithmetic action required · browser check only\nOwner\nUnassigned · suggested role: Calculation maintainer\nFinancial implication\nThe cash series is arithmetically consistent; this says nothing about whether the inputs are right.\nCited source\nRUN-2292/C-01\nStatement from\nDeterministic template\nRemediation\nNone required for arithmetic.\nRemaining uncertainty\nChecked in this browser on the frozen periods; no recorded test receipt."
+      },
+      {
+        "id": "finding-F-A-03",
+        "text": "F-A-03 · Major Source diligence\n\nA-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Assumption author\nFinancial implication\nThe result rests on an override whose basis is not documented in this packet.\nCited source\nRUN-2292/A-03\nStatement from\nDeterministic template\nRemediation\nAttach the source and owner rationale for A-03, or revert it and recalculate.\nRemaining uncertainty\nThe override may be reasonable; the packet cannot tell."
+      },
+      {
+        "id": "finding-F-3",
+        "text": "F-3 · Major Model scope\n\nNo financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.\n\nStatus\nOpen · needs human review\nOwner\nUnassigned · suggested role: Reviewer\nFinancial implication\nCash timing and anything after Dec 2028 are outside this result.\nCited source\nRUN-2292 · MDL-0007 v1.3\nStatement from\nDeterministic template\nRemediation\nState the intended use and confirm these omissions are acceptable for it.\nRemaining uncertainty\nEffect of the omitted items is not estimated."
+      }
+    ],
+    "height": 900,
+    "reason": "Keep my 390px draft while I inspect A-03.",
+    "scrollY": 2687,
+    "status": [],
+    "summary": "Review summary · RUN-2292\n\nLocal demo run · browser memory only · no reviewer identity or recorded approval\n\nOutcome\nCloses Dec 2028 at USD -1,446,713 · runway 19 months\nFirst shortfall\nAug 2028 (USD -258,662)\nDecision\nDraft kept in this session: approved with conditions · not recorded\nFindings\n1 critical · 2 major · 1 note",
+    "summaryBounds": {
+      "bottom": -1899.015625,
+      "height": 356.625,
+      "left": 14,
+      "right": 376,
+      "top": -2255.640625,
+      "width": 362,
+      "x": 14,
+      "y": -2255.640625
+    },
+    "url": "http://127.0.0.1:4196/reviews?model=MDL-0007&source=demo&run=RUN-2292&compare=RUN-2291",
+    "width": 390
+  }
+]
