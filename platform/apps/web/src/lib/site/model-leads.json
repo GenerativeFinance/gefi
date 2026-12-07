@@ -53,7 +53,7 @@
  "multifactor-ranking-engine": "A composite score blending value, momentum, quality, size and low-volatility factors, with per-factor contribution bars and live-adjustable weights. Signals only.",
  "options-vol-arb-engine": "Full implied-vol surface with model fits overlaid, a mispricing heatmap by strike and tenor, and Greeks shown alongside every flagged mispricing. Signals only.",
  "pairs-trading-engine": "Cointegration-tested pairs with a live spread z-score against entry/exit bands, and a signal when the spread crosses threshold. Signals only.",
- "portfolio-optimiser": "Mean-variance + Black-Litterman + risk-parity optimiser with federated views from anonymised institutional positioning data.",
+ "portfolio-optimiser": "Research-stage, bounded portfolio allocation solver for fully invested long-only minimum-variance or supplied-return mean-variance weights across 1–4 aligned assets, with exact covariance validation, asset/group bounds and optional turnover constraints. GF-M02 has a synthetic minimum-variance evaluation; no real-market performance or production execution is claimed.",
  "project-finance-modeler": "Full debt-service schedule with DSCR and LLCR against covenant minimums, separate lender and sponsor views, and a headroom traffic light.",
  "purchase-price-allocation": "Full allocation across tangibles, identifiable intangibles, deferred tax, and goodwill, with a reconciliation strip and per-intangible amortisation.",
  "re-acquisition-underwriter": "Cap rate, NOI, cash-on-cash and IRR at property and investor level, with a federated comps benchmark from the same submarket.",
