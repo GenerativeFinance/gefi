@@ -896,7 +896,9 @@ function ReviewFindings({
       <StatePanel title="AI review provider not connected" tone="warning">
         No model provider is configured, so there are no AI suggestions in this
         packet and none can approve anything. Each finding below is a
-        deterministic template over this run’s frozen values.
+        deterministic template over this run’s frozen values. Suggested roles
+        are next-action guidance, not assignments. Keeping a decision draft
+        does not resolve a finding or record an approval.
       </StatePanel>
       <ol className="col" data-testid="review-findings" style={{ listStyle: "none", padding: 0, gap: 12 }}>
         {findings.map((finding) => (
@@ -916,6 +918,12 @@ function ReviewFindings({
             </h4>
             <p className="sm">{finding.statement}</p>
             <dl className="kvs sm">
+              <dt>Status</dt>
+              <dd>{finding.status === "open"
+                ? "Open · needs human review"
+                : "No arithmetic action required · browser check only"}</dd>
+              <dt>Owner</dt>
+              <dd>Unassigned · suggested role: {finding.suggestedRole}</dd>
               <dt>Financial implication</dt>
               <dd>{finding.implication}</dd>
               <dt>Cited source</dt>
