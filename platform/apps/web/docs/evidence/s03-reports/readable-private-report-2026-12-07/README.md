@@ -1,3 +1,5 @@
+> Historical source only: superseded by the preserved #620 integration. See [current checks](../author-integration-2026-12-07/README.md). These results do not verify the reconciled renderer.
+
 # Private matched-file report readability — partial #108
 
 Base: `fe4580d2d0178429c4009f20e172ba860ce58712` (current main when this slice began).
