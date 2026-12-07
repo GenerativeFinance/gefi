@@ -17,7 +17,7 @@ For each version, adopt the tier bundle into the project, admit the registry ver
 
 Read `GET /v1/projects/:projectId/model-registry/:versionId`. For these two versions the `execution` object reports `available` with its activation ID and configuration, or `blocked` with a reason. The optional deterministic capability query returns the same execution status. Only submit when the current version and workspace model are authorized.
 
-Send the tested request body to `POST /v1/projects/:projectId/model-registry/:versionId/runs` with a verified user bearer, `Content-Type: application/json` and a unique `Idempotency-Key`. Use the existing browser-auth transport. The request takes the project-owned workspace `modelId`, its current integer revision `modelVersion`, the producer's declared `input` and explicit `proofRequired`. Inputs are supplied directly and this adapter loads no external dataset snapshots.
+Send the tested request body to `POST /v1/projects/:projectId/model-registry/:versionId/runs` with a verified user bearer, `Content-Type: application/json` and a unique `Idempotency-Key`. Use the existing browser-auth transport. The request takes the project-owned workspace `modelId`, its current integer revision `modelVersion`, the producer's declared `input` and explicit `proofRequired`. The request may also include the `datasetSnapshotId` described below.
 
 - GF-M19 [request](examples/valuation-api/GF-M19-request.json) and [tested response](examples/valuation-api/GF-M19-response.json)
 - GF-M20 [request](examples/valuation-api/GF-M20-request.json) and [tested response](examples/valuation-api/GF-M20-response.json)
@@ -25,6 +25,42 @@ Send the tested request body to `POST /v1/projects/:projectId/model-registry/:ve
 A new recorded attempt returns 201. An identical authorized idempotent request returns the original records with 200. Changed input under the same key returns 409. Read `result.wire.status` to distinguish a computed result, a producer failure and a blocked attempt. Proof-required attempts return `blocked` and `UNSUPPORTED_CAPABILITY`, with no artifact. An unresolved liquidation priority returns `blocked_unresolved_priorities` and a diagnostic receipt. Missing activation or changed configuration/revision returns 409. An unavailable runtime returns 503.
 
 Fetch `artifact.uri` under current project grants. Verify the bytes against `receipt.artifact.sha256` and `X-Content-SHA256`. Share that receipt URI only through the authenticated API. A revoked activation prevents new execution. Historical output remains available to readers who still hold the current project grants.
+
+## Execute against a selected dataset snapshot
+
+An optional `datasetSnapshotId` selects a provider-enrolled tenant snapshot
+in the same project. Use the existing [dataset metadata API](dataset-rights.md)
+to discover it and inspect current derived-artifact rights. The operator
+registers a single-record snapshot whose `contentDigest` is the SHA-256 of
+the complete producer input as UTF-8 [canonical JSON](../../packages/schemas/src/domain/common.ts).
+The snapshot must have passed quality checks and be available as of execution
+time. Participant-local records stay in their original environment.
+
+Send the complete authorized input in the existing `input` field together
+with its `datasetSnapshotId`. The API checks that the submitted input matches
+the commitment, then records its digest and the snapshot, schema and current
+policy identities in the manifest. The source object is omitted from a
+dataset-bound manifest. The result carries the exact snapshot ID in
+`dataVersions`. Calls without a snapshot continue to use caller-supplied
+assumptions under the existing contract.
+
+Execution and artifact download require current `datasets:read` as well as
+the existing model and run permissions. The API checks the policy before the
+worker starts and again in the commit transaction. A snapshot with different
+submitted bytes returns 409 `dataset_input_mismatch`. Unavailable rights
+return 403 `dataset_use_denied` on execution or 403 `artifact_use_denied` on
+download. Unknown or foreign snapshots remain 404. A policy change leaves the
+old attempt and receipt as historical evidence and withholds its artifact.
+A corrected snapshot and a fresh request key can create a new run under the
+current policy. The policy check does not perform deletion or authorize
+redistribution.
+
+To reopen the workflow, read `GET /v1/projects/:projectId/runs/:runId` for
+run identity, then the attempt and its scoped evidence and receipt routes.
+The live valuation test below selects a snapshot, executes the real liquidation
+worker, checks concurrent retry and an interrupted receipt write, revokes
+rights during execution, and verifies corrected output and evidence after
+PostgreSQL restart and restore.
 
 ## Fixture evidence
 
