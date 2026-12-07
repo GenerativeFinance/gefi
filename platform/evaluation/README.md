@@ -188,3 +188,21 @@ baseline under an image-cluster bootstrap and runs the leakage, size-limit, meta
 
 Attempts are retained under `results/gfm12-claim-image-reuse/`. Results, limitations and a reproducibility note on
 photo noise are in `GFM12-CLAIM-IMAGE-REUSE.md`. The PR-CI tests are `tests/test_gfm12_claim_image_experiment.py`.
+
+## GF-M14 payment-routing experiment (#127, Session 03)
+
+`gfm14_payment_routing_experiment.py` runs the registered protocol `protocols/gfm14-payment-routing-v1.json` on the
+synthetic corridor world of `synthetic_payment_corridor_dgp.py`. The world declares wires, hubs and fintechs, and plays
+routes out with frictions the router does not see: cut-off waits, failures, settlement noise, undisclosed deductions
+and requotes.
+
+The runner works in three steps:
+1. It chooses `maxHops` on training days.
+2. It asks `payment_router.recommend_route` (`min_cost`, unchanged) for every held-out payment, executes the
+   recommendation and the `cheapest_direct` baseline in the world, and compares realised landed amounts under a
+   payment-day bootstrap.
+3. It checks leg arithmetic, feasibility, planted expired and after-request quotes, `evaluate_routes` agreement,
+   `proof_required` and partition overlap.
+
+Attempts are retained under `results/gfm14-payment-routing/`. Results and limitations are in
+`GFM14-PAYMENT-ROUTING.md`. The PR-CI tests are `tests/test_gfm14_payment_routing_experiment.py`.
