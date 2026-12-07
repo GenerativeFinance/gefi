@@ -1,0 +1,363 @@
+- link "Skip to workspace content":
+  - /url: "#workspace-main"
+- banner:
+  - link "Demo workspace home":
+    - /url: /home
+    - text: GeFi
+  - 'link "Browse demo project context: Northwind Analytics, All demo projects"':
+    - /url: /models
+    - generic: Northwind Analytics (demo) / All demo projects
+  - searchbox "Find a workspace page"
+  - generic: Search navigation pages, not private model or run records.
+  - generic "Demo page perspective; it does not sign you in or grant access":
+    - text: "Demo perspective:"
+    - generic: Model builder
+  - link "Open demo attention items":
+    - /url: /home#h-attn
+  - generic "Ana Ribeiro": AR
+- generic "Session scope":
+  - generic: Data
+  - text: Public synthetic fixtures
+  - generic: Compute
+  - text: Recorded owner observations
+  - generic: Verification
+  - text: Financial reference checks
+  - generic: Environment
+  - text: Research
+  - generic: Session-only demo · changes are not saved
+- paragraph:
+  - text: Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected.
+  - link "Integration status":
+    - /url: /integration-review
+  - text: ·
+  - link "Leave the demo for the public site":
+    - /url: /
+- navigation "Workspace navigation":
+  - heading "Workspace" [level=4]
+  - link "Home":
+    - /url: /home
+    - text: Home
+  - link "Projects":
+    - /url: /workspace/access
+    - text: Projects
+  - heading "Data" [level=4]
+  - link "Datasets":
+    - /url: /data
+    - text: Datasets
+  - link "Connections":
+    - /url: /data#reg
+    - text: Connections
+  - heading "Models" [level=4]
+  - link "Registry":
+    - /url: /models
+    - text: Registry
+  - link "Model Builder":
+    - /url: /models/builder
+    - text: Model Builder
+  - link "Scenario Studio":
+    - /url: /scenarios
+    - text: Scenario Studio
+  - heading "Experiments" [level=4]
+  - link "Evaluation":
+    - /url: /evaluation
+    - text: Evaluation
+  - heading "Discover" [level=4]
+  - link "Marketplace":
+    - /url: /marketplace
+    - text: Marketplace
+  - heading "Governance" [level=4]
+  - link "Reviews":
+    - /url: /reviews
+    - text: Reviews
+  - link "Cases":
+    - /url: /governance
+    - text: Cases
+  - link "Evidence & privacy":
+    - /url: /evidence
+    - text: Evidence & privacy
+  - heading "More" [level=4]
+  - link "Portfolio (paper)":
+    - /url: /portfolio
+    - text: Portfolio (paper)
+  - link "Reports":
+    - /url: /reports
+    - text: Reports
+  - link "Collaboration":
+    - /url: /collaboration
+    - text: Collaboration
+  - link "Funding & bounties":
+    - /url: /funding
+    - text: Funding & bounties
+  - link "Learning & docs":
+    - /url: /learn
+    - text: Learning & docs
+  - link "Administration":
+    - /url: /admin
+    - text: Administration
+  - generic "Advanced operations"
+- main:
+  - navigation "Breadcrumb":
+    - list:
+      - listitem: Evaluation
+      - listitem: /Recorded financial validation
+  - heading "Recorded financial validation" [level=1]
+  - paragraph: Inspect published reference checks against frozen cash-flow and venture-portfolio examples.
+  - region "Results by evaluation method":
+    - heading "Results by evaluation method" [level=2]
+    - paragraph: These recorded studies use their own synthetic populations. They are separate from the numerical reference cases below and from any selected project result. No experiment runs when you open this page.
+    - region "Predictive evaluation · cash-gap forecast":
+      - heading "Predictive evaluation · cash-gap forecast" [level=3]
+      - paragraph:
+        - generic: failed
+        - text: GF-M49-FA · working-capital-1.0.0 · final attempt 1
+      - paragraph: "Cash-gap absolute-error difference: 247,058.009 USD minor units, across 2108 scored entity-origin forecasts. This count measures forecasts, not independent people or training cases. Positive means more error than the declared baseline."
+      - paragraph: "95% interval: 124,274.359 to 378,084.226 USD minor units. This registered criterion failed; other passing criteria do not erase it."
+      - paragraph: Results describe this synthetic invoice population and this producer configuration only. No real-world forecasting, benefit or working-capital claim.
+      - paragraph: "Forecast-interval coverage is unavailable: the producer supplies point dates only. This confidence interval measures uncertainty in the error comparison, not a forecast range."
+      - link "Inspect protocol, baseline, criteria and retained attempts":
+        - /url: /evaluation/evidence#gf-m49-fa-heading
+    - region "Scenario distribution · cash-flow generator":
+      - heading "Scenario distribution · cash-flow generator" [level=3]
+      - paragraph:
+        - generic: passed
+        - text: ENG-28 · cashflow-generator-1.3.0 · final attempt 1
+      - paragraph: "Scaled CRPS difference: -0.195 months of receipts. Negative favours the generator over the declared baseline."
+      - paragraph: "976 scored entity-origin units from 153 entities at 7 origins; these are not independent people or training examples. 95% entity-cluster interval: -0.22 to -0.172 months of receipts."
+      - paragraph: "Results describe this synthetic population and this generator configuration only. No real-world forecasting, benefit or profitability claim. Entity and time holdout: entities e080-e239 never appear in development, and every final label is after 2024-12."
+      - link "Inspect cutoffs, exclusions, intervals and earlier failures":
+        - /url: /evaluation/evidence#eng28-heading
+    - region "Historical strategy backtest":
+      - heading "Historical strategy backtest" [level=3]
+      - paragraph:
+        - generic: Unavailable on this page
+      - paragraph: No recorded strategy backtest is connected here with an immutable attempt, price data and windows, benchmark, capital, fees, slippage and execution constraints. Return, drawdown, turnover and Sharpe remain unavailable.
+      - paragraph: Cash reconciliation and synthetic forecast/distribution studies do not establish investment performance. Sample backtest layouts in the demo workspace are labelled examples.
+  - navigation "Reference studies":
+    - link "Exact cash flow":
+      - /url: /evaluation/owner-reference?profile=cash-owner-reference
+    - link "Venture portfolio":
+      - /url: /evaluation/owner-reference?profile=vc-portfolio-owner-reference
+  - region "What this result covers":
+    - heading "What this result covers" [level=2]
+    - paragraph: 15 of 15 recorded reference cases match the independent hand reference on every criterion that applies to them.
+    - paragraph: “15 of 15” counts frozen public synthetic cases in which the engine’s recorded output equals session03-independent-cash-hand-reference exactly. It is a numerical reference check, not a measured accuracy, return or forecast skill.
+    - list "Availability":
+      - generic: Published reference check
+      - generic: Passed
+      - generic: Recorded against public synthetic cases at a pinned source revision.
+      - generic: Full experiment
+      - generic: Pending · not run
+      - generic: A fitted, held-out evaluation with uncertainty has not been recorded for this study.
+      - generic: Project capability
+      - generic: Blocked
+      - generic: No authorized project evidence is connected to this page; a project result needs its own run, attempt and evidence read.
+    - heading "Covered" [level=3]
+    - list:
+      - listitem: 15 frozen public synthetic cases, all used as test cases (0 excluded).
+      - listitem: "4 criteria: Period closing balances (USD minor units); Cash crossing and runway states (UTC dates and state tags); Pending receipts (USD minor units); Complete serialized artifact (exact serialized values)."
+      - listitem: "Period basis: Owner-declared calendar month periods."
+      - listitem: "Inputs: Explicit forecast receipts, payments and dated events from owner inputs."
+    - heading "Not covered" [level=3]
+    - list:
+      - listitem: "No fitted or held-out experiment: 0 training and 0 validation cases. Frozen public reference cases with no fit or blind holdout."
+      - listitem: "No investment performance: no return, drawdown, risk or benchmark measure was recorded."
+      - listitem: "No uncertainty estimate: the check is exact match or mismatch."
+      - listitem: "No project data: the cases are public synthetic fixtures, so the result says nothing about a project’s own figures."
+      - listitem: Full model experiment not run; proof not run; privacy not run.
+  - region "Recorded study summary":
+    - heading "Exact cash flow" [level=2]
+    - term: Numerical reference study
+    - definition: passed
+    - term: Full model experiment
+    - definition: not run
+    - term: Proof
+    - definition: not run
+    - term: Privacy
+    - definition: not run
+    - term: Reference cases
+    - definition: 15 tested · 0 excluded
+    - term: Horizon
+    - definition: Owner-declared calendar month periods
+    - term: Baseline
+    - definition:
+      - code: session03-independent-cash-hand-reference
+    - term: Cost basis
+    - definition: Explicit forecast receipts, payments and dated events from owner inputs.
+    - term: Uncertainty
+    - definition: Unavailable for these reference checks
+    - term: Method
+    - definition: Frozen public reference cases with no fit or blind holdout.
+    - region "Reference check coverage":
+      - table "Matched observations and tested samples by criterion":
+        - caption: Matched observations and tested samples by criterion
+        - rowgroup:
+          - row "Criterion Units Matched Tested Scope":
+            - columnheader "Criterion"
+            - columnheader "Units"
+            - columnheader "Matched"
+            - columnheader "Tested"
+            - columnheader "Scope"
+        - rowgroup:
+          - row "Period closing balances USD minor units 15 15 Applies to every case.":
+            - rowheader "Period closing balances"
+            - cell "USD minor units"
+            - cell "15"
+            - cell "15"
+            - cell "Applies to every case."
+          - row "Cash crossing and runway states UTC dates and state tags 15 15 Applies to every case.":
+            - rowheader "Cash crossing and runway states"
+            - cell "UTC dates and state tags"
+            - cell "15"
+            - cell "15"
+            - cell "Applies to every case."
+          - row "Pending receipts USD minor units 15 15 Applies to every case.":
+            - rowheader "Pending receipts"
+            - cell "USD minor units"
+            - cell "15"
+            - cell "15"
+            - cell "Applies to every case."
+          - row "Complete serialized artifact exact serialized values 15 15 Applies to every case.":
+            - rowheader "Complete serialized artifact"
+            - cell "exact serialized values"
+            - cell "15"
+            - cell "15"
+            - cell "Applies to every case."
+  - region "Compare with another study":
+    - heading "Compare with another study" [level=2]
+    - text: Other study
+    - combobox "Other study":
+      - option "Select a study" [disabled] [selected]
+      - option "Exact cash flow"
+      - option "Venture portfolio"
+    - button "Check comparison"
+  - region "Recorded case evidence":
+    - text: Reference case
+    - combobox "Reference case":
+      - option "constant-burn" [selected]
+      - option "threshold-equality-not-breach"
+      - option "growth-differs-from-static"
+      - option "delayed-collection"
+      - option "cash-generating"
+      - option "zero-burn-zero-cash"
+      - option "half-even-upper"
+      - option "half-even-lower"
+      - option "minus-one-hundred-percent-growth"
+      - option "leap-year"
+      - option "funding-scenario"
+      - option "intra-month-breach-recovery"
+      - option "same-day-netting"
+      - option "large-exact-money"
+      - option "plus-one-hundred-percent-growth"
+    - button "Read case"
+    - heading "constant-burn" [level=2]
+    - paragraph:
+      - text: Information cutoff (UTC) ·
+      - time: 2026-01-01T00:00:00Z
+    - region "Case result by criterion":
+      - table "Result of each criterion for constant-burn":
+        - caption: Result of each criterion for constant-burn
+        - rowgroup:
+          - row "Criterion Result Units Recorded values":
+            - columnheader "Criterion"
+            - columnheader "Result"
+            - columnheader "Units"
+            - columnheader "Recorded values"
+        - rowgroup:
+          - row "Period closing balances Matched USD minor units Inspect expected and observed values below":
+            - rowheader "Period closing balances"
+            - cell "Matched"
+            - cell "USD minor units"
+            - cell "Inspect expected and observed values below"
+          - row "Cash crossing and runway states Matched UTC dates and state tags Inspect expected and observed values below":
+            - rowheader "Cash crossing and runway states"
+            - cell "Matched"
+            - cell "UTC dates and state tags"
+            - cell "Inspect expected and observed values below"
+          - row "Pending receipts Matched USD minor units Inspect expected and observed values below":
+            - rowheader "Pending receipts"
+            - cell "Matched"
+            - cell "USD minor units"
+            - cell "Inspect expected and observed values below"
+          - row "Complete serialized artifact Matched exact serialized values Not available on this page":
+            - rowheader "Complete serialized artifact"
+            - cell "Matched"
+            - cell "exact serialized values"
+            - cell "Not available on this page"
+    - region "Expected and observed · readable values":
+      - heading "Expected and observed · readable values" [level=3]
+      - paragraph: "Recorded values from this case. Monetary amounts retain exact integer minor units; no exchange rate is applied. Period numbers follow the extract’s order; period-end dates are not supplied here. Static runway uses current monthly net burn: zero or negative burn is tagged unbounded. Crossing dates cover the modeled horizon. Beyond-horizon receipts are scheduled at or after its exclusive end."
+      - region "Period closing balances":
+        - heading "Period closing balances" [level=4]
+        - region "Period closing balances expected and observed":
+          - table "Period closing balances · USD minor units · constant-burn":
+            - caption: Period closing balances · USD minor units · constant-burn
+            - rowgroup:
+              - row "Recorded field Expected Observed":
+                - columnheader "Recorded field"
+                - columnheader "Expected"
+                - columnheader "Observed"
+            - rowgroup:
+              - row "Recorded period 1 70.00 USD (7000 minor units) 70.00 USD (7000 minor units)":
+                - rowheader "Recorded period 1"
+                - cell "70.00 USD (7000 minor units)"
+                - cell "70.00 USD (7000 minor units)"
+              - row "Recorded period 2 40.00 USD (4000 minor units) 40.00 USD (4000 minor units)":
+                - rowheader "Recorded period 2"
+                - cell "40.00 USD (4000 minor units)"
+                - cell "40.00 USD (4000 minor units)"
+              - row "Recorded period 3 10.00 USD (1000 minor units) 10.00 USD (1000 minor units)":
+                - rowheader "Recorded period 3"
+                - cell "10.00 USD (1000 minor units)"
+                - cell "10.00 USD (1000 minor units)"
+              - row "Recorded period 4 −20.00 USD (-2000 minor units) −20.00 USD (-2000 minor units)":
+                - rowheader "Recorded period 4"
+                - cell "−20.00 USD (-2000 minor units)"
+                - cell "−20.00 USD (-2000 minor units)"
+      - region "Cash crossing and runway states":
+        - heading "Cash crossing and runway states" [level=4]
+        - region "Cash crossing and runway states expected and observed":
+          - table "Cash crossing and runway states · UTC dates and state tags · constant-burn":
+            - caption: Cash crossing and runway states · UTC dates and state tags · constant-burn
+            - rowgroup:
+              - row "Recorded field Expected Observed":
+                - columnheader "Recorded field"
+                - columnheader "Expected"
+                - columnheader "Observed"
+            - rowgroup:
+              - row "First date strictly below the configured threshold 2026-04-30 (UTC) 2026-04-30 (UTC)":
+                - rowheader "First date strictly below the configured threshold"
+                - cell "2026-04-30 (UTC)"
+                - cell "2026-04-30 (UTC)"
+              - row "First date at or below zero cash 2026-04-30 (UTC) 2026-04-30 (UTC)":
+                - rowheader "First date at or below zero cash"
+                - cell "2026-04-30 (UTC)"
+                - cell "2026-04-30 (UTC)"
+              - row "Static runway state Finite under the recorded static-burn definition Finite under the recorded static-burn definition":
+                - rowheader "Static runway state"
+                - cell "Finite under the recorded static-burn definition"
+                - cell "Finite under the recorded static-burn definition"
+      - region "Pending receipts":
+        - heading "Pending receipts" [level=4]
+        - region "Pending receipts expected and observed":
+          - table "Pending receipts · USD minor units · constant-burn":
+            - caption: Pending receipts · USD minor units · constant-burn
+            - rowgroup:
+              - row "Recorded field Expected Observed":
+                - columnheader "Recorded field"
+                - columnheader "Expected"
+                - columnheader "Observed"
+            - rowgroup:
+              - row "Receipts scheduled beyond the modeled horizon 0.00 USD (0 minor units) 0.00 USD (0 minor units)":
+                - rowheader "Receipts scheduled beyond the modeled horizon"
+                - cell "0.00 USD (0 minor units)"
+                - cell "0.00 USD (0 minor units)"
+      - paragraph: Match flags, full-experiment status and project availability remain the recorded states shown above. Fields without imported values remain unavailable; the complete raw extract is still inspectable below.
+    - heading "Values unavailable for Complete serialized artifact" [level=2]
+    - text: This page holds only the recorded match flag. The expected and observed bytes were not imported and cannot be read here; the original receipt is identified by digest
+    - code: 086555ea721cd6522a50050b61a1ec56f3b11929c676b555466d41894489056f
+    - text: in the source details below.
+    - generic "Expected and observed values (raw JSON)"
+  - generic "Source and method details"
+  - link "Back to Evaluation":
+    - /url: /evaluation
+- alert: Recorded financial validation — GeFi
