@@ -160,3 +160,15 @@ protocol.
 
 Attempts are retained under `results/gfm08-mortgage-competing-risk/`. Results and limitations are in
 `GFM08-MORTGAGE-COMPETING-RISK.md`. The PR-CI tests are `tests/test_mortgage_competing_risk_experiment.py`.
+
+## GF-M12 claim-photo reuse experiment (#125, Session 03)
+
+`gfm12_claim_image_experiment.py` runs the registered protocol `protocols/gfm12-claim-image-reuse-v1.json` on the
+synthetic claims of `synthetic_claim_image_dgp.py`, whose photos are rendered and transformed with Pillow. It computes
+the registered caller perceptual hash, chooses the near-duplicate threshold on training claimants, and screens the
+held-out claimants once with `gefi_quant.claim_anomaly` (unchanged). It compares pair F1 against the exact-hash
+baseline under an image-cluster bootstrap and runs the leakage, size-limit, metadata, point-in-time, reproduction and
+`proof_required` checks.
+
+Attempts are retained under `results/gfm12-claim-image-reuse/`. Results, limitations and a reproducibility note on
+photo noise are in `GFM12-CLAIM-IMAGE-REUSE.md`. The PR-CI tests are `tests/test_gfm12_claim_image_experiment.py`.

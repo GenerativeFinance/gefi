@@ -1,5 +1,6 @@
 # Deterministic CPU-only CI; no Flower/Torch training or paid model clients.
 numpy==2.2.6
+pillow==13.0.0  # GF-M12 synthetic claim photos (evaluation/synthetic_claim_image_dgp.py)
 fastapi==0.115.14
 pydantic==2.11.7
 httpx==0.28.1
