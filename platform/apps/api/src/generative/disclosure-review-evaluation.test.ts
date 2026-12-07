@@ -196,8 +196,10 @@ async function correctedFinancials(log: RecordCase) {
     current: example.expected.currentVersionId, comparative: example.expected.priorVersionId,
     ignored: example.expected.ignoredDraftVersionIds,
   };
-  record(log, "drafting", "corrected.approved_source_chain", ["fy2026-v1", "fy2025-v3", ["fy2025-v2"]],
-    [example.expected.currentVersionId, example.expected.priorVersionId, example.expected.ignoredDraftVersionIds]);
+  const declaredDraftIds = (example.input.financials as { status: string; versionId: string }[])
+    .filter((row) => row.status === "draft").map((row) => row.versionId).sort();
+  record(log, "drafting", "corrected.approved_source_chain", ["fy2026-v1", "fy2025-v3", declaredDraftIds],
+    [example.expected.currentVersionId, example.expected.priorVersionId, [...example.expected.ignoredDraftVersionIds].sort()]);
 }
 
 async function supersededRequirement(log: RecordCase) {
@@ -231,13 +233,17 @@ async function missingRiskSection(log: RecordCase) {
   scoreDraft(log, "risk_omitted", draft, originalClaims, originalClaims, inputs.priorResultsParagraph, "mdna-results", f.originalFinancials);
   const flags = draft.specific.approvalBlockedReasons as string[];
   const approval = await outcome(() => f.service.review(f.reviewer, draft.id, { decision: "approve", reason: "Synthetic risk completeness challenge" }));
-  const approvedExport = await outcome(() => f.service.export(f.author, draft.id, f.reviewer.subject));
+  let exported: { status: string; watermark: string; distribution: string } | undefined;
+  const approvedExport = await outcome(async () => {
+    const { status, watermark, distribution } = await f.service.export(f.author, draft.id, f.reviewer.subject);
+    exported = { status, watermark, distribution };
+  });
   log.evidence.omission = {
     availableRiskSource: draft.sources.some((source) => source.sourceId === "risk"),
     riskFacts: draft.draft.facts.filter((fact) => fact.citation.sourceId === "risk").length,
     riskReplacements: (draft.specific.redlines as Redline[]).flatMap((line) => line.replacement)
       .filter((fact) => fact.citation.sourceId === "risk").length,
-    flags, approval, approvedExport,
+    flags, approval, approvedExport, exported,
   };
   record(log, "drafting", "omitted_risk.available_source", true, draft.sources.some((source) => source.sourceId === "risk"));
   record(log, "drafting", "omitted_risk.visibility", true, flags.some((flag) => flag.includes("risk")));
