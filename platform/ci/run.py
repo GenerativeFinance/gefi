@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import platform
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -113,6 +114,28 @@ def test_status(code, value):
 def named_gate_passed(raw, suite):
     matches = [r for r in raw.get("testResults", []) if r.get("name", "").endswith("/" + suite)]
     return bool(matches) and all(r.get("assertionResults") and all(a.get("status") == "passed" for a in r["assertionResults"]) for r in matches)
+
+
+def web_test_command(web=None):
+    """The web package's own `test` script, run with a TAP reporter: the hosted count covers every file it tests.
+
+    Globs are expanded here, without a shell. A script of another shape, or a glob matching no file, fails closed.
+    """
+    web = web or ROOT / "apps/web"
+    script = json.loads((web / "package.json").read_text())["scripts"]["test"]
+    tokens = shlex.split(script)
+    if tokens[:1] != ["node"] or tokens.count("--test") != 1 or any(set(t) & set("|&;<>`$") for t in tokens):
+        raise ValueError(f"web_test_script_unrecognised:{script}")
+    at = tokens.index("--test")
+    files = []
+    for pattern in tokens[at + 1:]:
+        if pattern.startswith("-"):
+            raise ValueError(f"web_test_script_unrecognised:{script}")
+        matched = sorted(str(path.relative_to(web)) for path in web.glob(pattern))
+        if not matched:
+            raise ValueError(f"web_test_glob_empty:{pattern}")
+        files += matched
+    return [*tokens[:at + 1], "--test-reporter=tap", *files], files
 
 
 def node_test_counts(output, suite_path):
@@ -243,10 +266,11 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    code, output = execute(["node", "--test", "--test-reporter=tap", "src/lib/m8/fixtures.test.mjs"], ROOT / "apps/web")
-    value = node_test_counts(output, "fixtures.test.mjs")
-    checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
-                   "scope": "UI fixture consistency only; not financial model experiment evidence"})
+    command, files = web_test_command()
+    code, output = execute(command, ROOT / "apps/web")
+    value = node_test_counts(output, files[0])
+    checks.append({"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value, "files": len(files),
+                   "scope": "the web package's own test script (UI libraries and fixtures); not financial model experiment evidence"})
     checks.extend(postgres_checks())
     replay_suite = "financial-replay-consumer.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
