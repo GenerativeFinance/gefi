@@ -114,6 +114,12 @@ financial inputs/outputs and original study are unchanged. Current source hashes
 records and `*-current.log` results are retained separately; earlier bytes are
 never relabeled as a later execution. Freshly hashed wrapper identity substitutions
 are also refused, independently of outer receipt checks.
+The existing-wrapper source `ef1dd1c6eabfbd0f2612f92fc8cbb24eafdf2312` passes
+11/11 focused methods, 148 full API methods (the same existing optional service
+skip) and typecheck. All eight current wrapper readbacks, their full inner output,
+four wrapper identities and three validation-source hashes verify. See
+`validation-current.json` for exact commands and log digests. Unchanged Python
+producer/declaration/evaluation evidence is reused with its original source label.
 
 From repository root, run the existing independent/model checks:
 
