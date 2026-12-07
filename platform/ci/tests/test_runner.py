@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -250,11 +251,39 @@ class RunnerTests(unittest.TestCase):
             jobs[tier]["result"] = "cancelled"
             self.assertEqual(assess(receipt, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
 
+    def test_pinned_privacy_suites_run_under_their_own_interpreter_or_are_blocked(self):
+        pinned = {"python-privacy-accountant-tests": "CI_ACCOUNTANT_PYTHON",
+                  "python-privacy-mechanism-tests": "CI_MECHANISM_PYTHON"}
+        environment = {key: value for key, value in os.environ.items() if key not in pinned.values()}
+        for configured in (set(), {"CI_ACCOUNTANT_PYTHON"}, set(pinned.values())):
+            with (self.subTest(configured=sorted(configured)),
+                  patch.dict(os.environ, {**environment, **{name: sys.executable for name in configured}}, clear=True),
+                  patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))) as suite,
+                  patch.object(run, "write_report", return_value=0) as report):
+                run.python_tests()
+                checks = {check["name"]: check for check in report.call_args.args[1]}
+                interpreters = {call.kwargs.get("python") for call in suite.call_args_list}
+                for name, variable in pinned.items():
+                    if variable in configured:
+                        self.assertEqual(checks[name]["status"], "passed")
+                    else:
+                        self.assertEqual(checks[name]["status"], "blocked")
+                        self.assertEqual(checks[name]["counts"], run.counts(0, 0))
+                self.assertEqual(interpreters, {None} | ({sys.executable} if configured else set()))
+        # An interpreter path that does not exist is blocked as well.
+        with (patch.dict(os.environ, {**environment, "CI_ACCOUNTANT_PYTHON": "/nonexistent/python"}, clear=True),
+              patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))),
+              patch.object(run, "write_report", return_value=0) as report):
+            run.python_tests()
+            checks = {check["name"]: check for check in report.call_args.args[1]}
+            self.assertEqual(checks["python-privacy-accountant-tests"]["status"], "blocked")
+
     def test_required_python_lanes_reject_each_missing_or_empty_new_suite(self):
         jobs = {lane: {"result": "success"} for lane in PR_LANES}
         suite_names = ("python-quant-engine-tests", "python-fl-mechanism-tests",
                        "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests",
-                       "python-secure-aggregation-packet-tests")
+                       "python-secure-aggregation-packet-tests", "python-zk-verifier-conformance-tests",
+                       "python-privacy-accountant-tests", "python-privacy-mechanism-tests")
         for name in suite_names:
             for mode in ("missing", "empty", "skipped"):
                 with self.subTest(name=name, mode=mode):
