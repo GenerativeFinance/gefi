@@ -119,7 +119,7 @@ if (!database) {
       await sql`insert into domain_projects(organization_id,id) values (${org},${projectId}), (${org},${otherProject})`;
       await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
         (${org},${projectId},${user},${permissions}), (${org},${otherProject},${user},${permissions})`;
-      await repo.transaction(org, state => {
+      await repo.transaction(org, async state => {
         const content = '{"fixture":"runway"}';
         const sha = hash(content);
         const artifact = randomUUID();
