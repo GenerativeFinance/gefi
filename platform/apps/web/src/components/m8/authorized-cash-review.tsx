@@ -36,6 +36,7 @@ import {
   type Recovery,
 } from "@/lib/m8/authorized-cash";
 import { API_BASE } from "@/lib/utils";
+import { notListedRecovery, parseReviewLink, reviewLinkFor, type ReviewLink } from "@/lib/m8/cash-review-link";
 import { ModelActivationPanel } from "./model-activation-panel";
 import { StatePanel } from "./state-panel";
 import { AuthorizedCashEditor } from "./authorized-cash-editor";
@@ -92,6 +93,10 @@ export function AuthorizedCashReview() {
   /** The run the analyst most recently asked to open; a slower response for any other run is discarded. */
   const opening = useRef("");
   const selection = useRef(0);
+  /** A reload or shared link still being restored; cleared when it completes, fails or the analyst chooses. */
+  const pending = useRef<ReviewLink | null>(null);
+  const [loadedProject, setLoadedProject] = useState("");
+  const [loadedVersion, setLoadedVersion] = useState("");
 
   useEffect(() => { if (recovery) recoveryRegion.current?.focus(); }, [recovery]);
 
@@ -113,10 +118,55 @@ export function AuthorizedCashReview() {
   }, [fail]);
   useEffect(() => { void loadProjects(); }, [loadProjects]);
 
+  // Restore a reload or shared link one step at a time, each step re-read from the owner.
+  useEffect(() => {
+    const parsed = parseReviewLink(window.location.search);
+    if (!parsed.ok) return setRecovery(parsed.recovery);
+    if (parsed.link.project) pending.current = parsed.link;
+  }, []);
+  useEffect(() => { if (recovery) pending.current = null; }, [recovery]);
+  useEffect(() => {
+    const link = pending.current;
+    if (!projects || !link?.project || projectId) return;
+    if (!projects.includes(link.project)) return setRecovery(notListedRecovery("project", link.project));
+    void chooseProject(link.project);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the authorized project list arrives
+  }, [projects]);
+  useEffect(() => {
+    const link = pending.current;
+    if (!link || !loadedProject || link.project !== loadedProject) return;
+    if (link.version) {
+      if (!versions.some((version) => version.id === link.version))
+        return setRecovery(notListedRecovery("version", link.version, loadedProject));
+      void chooseVersion(link.version);
+      return;
+    }
+    restoreRun(link);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once the linked project's lists are loaded
+  }, [loadedProject]);
+  useEffect(() => {
+    const link = pending.current;
+    if (!link || !loadedVersion || link.version !== loadedVersion) return;
+    restoreRun(link);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once the linked version is loaded
+  }, [loadedVersion]);
+  function restoreRun(link: ReviewLink) {
+    pending.current = null;
+    if (!link.run) return;
+    if (!runs.some((candidate) => candidate.runId === link.run)) return setRecovery(notListedRecovery("run", link.run, projectId));
+    void openRun(link.run);
+  }
+  // Keep the address in step with what is selected, so a reload reopens the same objects.
+  useEffect(() => {
+    if (pending.current) return;
+    const query = reviewLinkFor({ project: projectId, version: versionId, run: run?.runId });
+    if (window.location.search !== query) window.history.replaceState(window.history.state, "", window.location.pathname + query);
+  }, [projectId, versionId, run?.runId]);
+
   async function chooseProject(id: string) {
     const epoch = ++selection.current;
     setLoadingRun(""); setBusy(false);
-    opening.current = ""; setProjectId(id); setVersionId(""); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
+    opening.current = ""; setLoadedProject(""); setLoadedVersion(""); setProjectId(id); setVersionId(""); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
     setVersions([]); setContexts([]);
     if (!id) return;
     const [registry, found, listed] = await Promise.all([
@@ -131,12 +181,13 @@ export function AuthorizedCashReview() {
     setVersions(registry.data.versions);
     setContexts(found.data.contexts);
     setRuns(listed.data.runs);
+    setLoadedProject(id);
   }
 
   async function chooseVersion(id: string) {
     const epoch = ++selection.current;
     setLoadingRun(""); setBusy(false);
-    opening.current = ""; setVersionId(id); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null);
+    opening.current = ""; setLoadedVersion(""); setVersionId(id); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null);
     if (!id) return;
     const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(id)}`, versionResponse);
     if (selection.current !== epoch) return;
@@ -144,6 +195,7 @@ export function AuthorizedCashReview() {
     if (detail.data.version.id !== id) return fail(502, "unexpected_response_shape", true);
     setExactCash(detail.data.exactCash);
     setActivations(detail.data.activations);
+    setLoadedVersion(id);
   }
 
   async function readReview(runId: string, reviewId: string, epoch = selection.current) {
@@ -402,7 +454,7 @@ export function AuthorizedCashReview() {
         {!!projects?.length && (
           <label className="col sm">
             Authorized project
-            <select ref={projectPicker} className="btn" value={projectId} onChange={(event) => void chooseProject(event.target.value)}>
+            <select ref={projectPicker} className="btn" value={projectId} onChange={(event) => { pending.current = null; void chooseProject(event.target.value); }}>
               <option value="">Choose a project</option>
               {projects.map((id) => <option key={id} value={id}>{id}</option>)}
             </select>
@@ -411,7 +463,7 @@ export function AuthorizedCashReview() {
         {projectId && (
           <label className="col sm">
             Returned model version
-            <select className="btn" value={versionId} onChange={(event) => void chooseVersion(event.target.value)}>
+            <select className="btn" value={versionId} onChange={(event) => { pending.current = null; void chooseVersion(event.target.value); }}>
               <option value="">Choose a version</option>
               {versions.map((version) => (
                 <option key={version.id} value={version.id}>{version.definitionId} · v{version.version} · {version.id}</option>
