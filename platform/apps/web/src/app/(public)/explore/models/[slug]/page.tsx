@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { SiteIcon } from "@/components/site/icon";
 import { WaterfallResearch } from "@/components/site/waterfall-research";
+import { WorkingCapitalResearch } from "@/components/site/working-capital-research";
 import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inventory";
 import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
 import leads from "@/lib/site/model-leads.json" with { type: "json" };
@@ -36,6 +37,7 @@ export default async function ModelEntryPage({ params }: Props) {
   const job = JOBS.find((j) => j.id === e.job);
   const sample = e.availability === "sample";
   const hasWaterfallResearch = e.slug === "waterfall-distribution";
+  const workingCapital = e.slug === "working-capital-forecaster";
 
   return (
     <>
@@ -53,7 +55,9 @@ export default async function ModelEntryPage({ params }: Props) {
           <div className="row" style={{ gap: 8, marginTop: 18 }}>
             <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
             <span className="st out">Not runnable</span>
-            {!hasWaterfallResearch && <span className="st out">{sample ? "Sample evaluation only" : "Not evaluated"}</span>}
+            {!hasWaterfallResearch && (
+              <span className="st out">{sample ? "Sample evaluation only" : workingCapital ? "Synthetic evidence only" : "Not evaluated"}</span>
+            )}
           </div>
           <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
             <SiteIcon name="info" size={16} />
@@ -62,6 +66,8 @@ export default async function ModelEntryPage({ params }: Props) {
                 <><b>This model has a sample evaluation, not a working model.</b> The sample uses fictional data and shows how results would be reported. You can’t run it on your own numbers.</>
               ) : hasWaterfallResearch ? (
                 <><b>Company exit allocation research.</b> Read the method and a worked example using fictional terms. <Link href="#research">Go to the research</Link></>
+              ) : workingCapital ? (
+                <><b>This research specification covers a proposed forecast.</b> GeFi has tested its accounting and scheduling components on fictional data. The forecast is unavailable to run here.</>
               ) : (
                 <><b>This is a research specification, not a working model.</b> There is no sample result yet, so none is shown, and no accuracy figure is claimed.</>
               )}
@@ -92,6 +98,7 @@ export default async function ModelEntryPage({ params }: Props) {
                 </p>
               )}
             </div>
+            {workingCapital && <WorkingCapitalResearch />}
             {sample && (
               <div>
                 <h2 className="h3">The sample</h2>
@@ -128,7 +135,13 @@ export default async function ModelEntryPage({ params }: Props) {
                 )}
                 <Link className="btn" href="/contact?topic=model">Tell us you need this</Link>
                 <button className="btn" type="button" disabled aria-describedby="run-why">Run · not available</button>
-                <p id="run-why" className="xs mu">{hasWaterfallResearch ? "The reference engine is available in the repository. This page has no public runner." : "Run is disabled because this model isn’t built yet."}</p>
+                <p id="run-why" className="xs mu">
+                  {hasWaterfallResearch
+                    ? "The reference engine is available in the repository. This page has no public runner."
+                    : workingCapital
+                      ? "Public runs are unavailable for this research specification."
+                      : "Run is disabled because this model isn’t built yet."}
+                </p>
               </div>
             </div>
             <div className="card">

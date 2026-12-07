@@ -1,0 +1,311 @@
+{
+  "profile": "project-finance-joint-stress-2026-12-07",
+  "kind": "invented conditional scenarios",
+  "sourceRevision": "f1d441b37e48ca7a219e3ef30ebf45cf7b558f3f",
+  "python": "3.12.14",
+  "sources": {
+    "platform/services/quant-engine/gefi_quant/project_finance_joint_stress.py": "687a89a69bdddc16ee45fae5be90a06cec55983533dd8f0ac8c74def7384b37f",
+    "platform/services/quant-engine/gefi_quant/project_finance_sensitivity.py": "92f97704888f9882b211b8abcc9fd946b781fb5e9c9bcddacae8485fe087e5d1",
+    "platform/services/quant-engine/gefi_quant/project_finance.py": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+    "platform/services/quant-engine/gefi_quant/debt.py": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+  },
+  "input": {
+    "base": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "openingCashMinor": "0",
+      "reserveCashMinor": "10",
+      "periodDays": 365,
+      "facilities": [
+        {
+          "id": "loan",
+          "kind": "term",
+          "priority": 0,
+          "commitmentMinor": "80",
+          "openingPrincipalMinor": "0",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0",
+          "drawPolicy": "up_to_commitment",
+          "prepayAllowed": false,
+          "maturityDate": "2028-12-31",
+          "referenceFloorPpm": 0,
+          "spreadPpm": 0,
+          "undrawnFeePpm": 0,
+          "dayCount": "ACT/360",
+          "ratePath": [
+            {
+              "effectiveDate": "2020-01-01",
+              "referenceRatePpm": 0
+            }
+          ],
+          "prepaymentFeePolicy": "none",
+          "interestCapitalization": "none",
+          "arrearsPolicy": "stop_on_missed_mandatory"
+        }
+      ],
+      "periods": [
+        {
+          "startDate": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "phase": "construction",
+          "revenueMinor": "0",
+          "cashOperatingCostMinor": "0",
+          "taxPaidMinor": "0",
+          "workingCapitalIncreaseMinor": "0",
+          "maintenanceCapexMinor": "0",
+          "constructionCapexMinor": "100",
+          "equityContributionMinor": "30",
+          "permittedDistributionMinorMax": "100",
+          "debtActions": [
+            {
+              "facilityId": "loan",
+              "drawMinor": "80",
+              "scheduledPrincipalMinor": "0",
+              "fixedFeeMinor": "0"
+            }
+          ]
+        },
+        {
+          "startDate": "2027-01-01",
+          "endExclusive": "2028-01-01",
+          "phase": "operation",
+          "revenueMinor": "60",
+          "cashOperatingCostMinor": "0",
+          "taxPaidMinor": "0",
+          "workingCapitalIncreaseMinor": "0",
+          "maintenanceCapexMinor": "0",
+          "constructionCapexMinor": "0",
+          "equityContributionMinor": "0",
+          "permittedDistributionMinorMax": "100",
+          "debtActions": [
+            {
+              "facilityId": "loan",
+              "drawMinor": "0",
+              "scheduledPrincipalMinor": "40",
+              "fixedFeeMinor": "0"
+            }
+          ]
+        },
+        {
+          "startDate": "2028-01-01",
+          "endExclusive": "2028-12-31",
+          "phase": "operation",
+          "revenueMinor": "60",
+          "cashOperatingCostMinor": "0",
+          "taxPaidMinor": "0",
+          "workingCapitalIncreaseMinor": "0",
+          "maintenanceCapexMinor": "0",
+          "constructionCapexMinor": "0",
+          "equityContributionMinor": "0",
+          "permittedDistributionMinorMax": "100",
+          "debtActions": [
+            {
+              "facilityId": "loan",
+              "drawMinor": "0",
+              "scheduledPrincipalMinor": "40",
+              "fixedFeeMinor": "0"
+            }
+          ]
+        }
+      ],
+      "cfadsDefinition": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+      "dscrDefinition": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+      "llcrDefinition": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+      "reservePolicy": "available_for_mandatory_service_refill_before_distributions",
+      "dscrMinimumPpm": 1200000,
+      "llcrMinimumPpm": 1200000,
+      "loanDiscountRatePpmPerPeriod": 0
+    },
+    "seed": 154,
+    "draws": 64,
+    "requestedAssurance": "none",
+    "scenarios": [
+      {
+        "id": "stress",
+        "weightPpm": 250000,
+        "constructionCapexMultiplierPpm": 1200000,
+        "operatingRevenueMultiplierPpm": 750000,
+        "operationDelayPeriods": 1
+      },
+      {
+        "id": "base",
+        "weightPpm": 750000,
+        "constructionCapexMultiplierPpm": 1000000,
+        "operatingRevenueMultiplierPpm": 1000000,
+        "operationDelayPeriods": 0
+      }
+    ]
+  },
+  "expected": {
+    "baseDistributionMinor": "40",
+    "stressShortfallMinor": "80",
+    "stressDebtTailMinor": "80",
+    "blockedWeightPpm": 250000,
+    "capexRevenueCovariancePpmSquared": {
+      "numerator": "-9375000000",
+      "denominator": "1"
+    }
+  },
+  "observed": {
+    "model": "GF-M42",
+    "modelVersion": "project-finance-joint-stress-1.0.0",
+    "configurationSha256": "1a096e4c4ed039b88b7b222fe24ef464c6bec653cd6934ef219a19a2dc000349",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "computationStatus": "computed_provisional",
+    "seed": 154,
+    "draws": 64,
+    "samplingMethod": "mt19937_uniform_ppm_by_sorted_scenario_id",
+    "base": {
+      "computationStatus": "computed",
+      "periodsComputed": 3,
+      "minimumOperationDscr": {
+        "numerator": "3",
+        "denominator": "2"
+      },
+      "breachDates": [],
+      "firstBreachDate": null,
+      "trappedPeriods": 1,
+      "totalFundingShortfallMinor": "0",
+      "maxReserveShortfallMinor": "0",
+      "debtTailMinor": "0",
+      "sponsorDistributionsMinor": "40",
+      "sponsorIrr": {
+        "status": "unique",
+        "annualRate": 0.1227064786702982,
+        "dayCount": "ACT/365F",
+        "lowerAnnualRate": "0.122706478669787646772828887152244384059547854577253128768493705181978",
+        "upperAnnualRate": "0.122706478670298194569827159704268069482266888241105678189170726415832",
+        "npvResidualMinor": "-5.36798305964586670697392203607102550337702166064792902274E-12",
+        "iterations": 47,
+        "rateAbsoluteTolerance": "1e-12",
+        "npvAbsoluteToleranceMinor": "1e-8",
+        "logOnePlusRateBounds": [
+          "-32",
+          "32"
+        ]
+      },
+      "cashResidualsZero": true
+    },
+    "scenarios": [
+      {
+        "id": "base",
+        "weightPpm": 750000,
+        "constructionCapexMultiplierPpm": 1000000,
+        "operatingRevenueMultiplierPpm": 1000000,
+        "operationDelayPeriods": 0,
+        "drawCount": 44,
+        "operatingDriversDroppedBeyondHorizon": 0,
+        "computationStatus": "computed",
+        "periodsComputed": 3,
+        "minimumOperationDscr": {
+          "numerator": "3",
+          "denominator": "2"
+        },
+        "breachDates": [],
+        "firstBreachDate": null,
+        "trappedPeriods": 1,
+        "totalFundingShortfallMinor": "0",
+        "maxReserveShortfallMinor": "0",
+        "debtTailMinor": "0",
+        "sponsorDistributionsMinor": "40",
+        "sponsorIrr": {
+          "status": "unique",
+          "annualRate": 0.1227064786702982,
+          "dayCount": "ACT/365F",
+          "lowerAnnualRate": "0.122706478669787646772828887152244384059547854577253128768493705181978",
+          "upperAnnualRate": "0.122706478670298194569827159704268069482266888241105678189170726415832",
+          "npvResidualMinor": "-5.36798305964586670697392203607102550337702166064792902274E-12",
+          "iterations": 47,
+          "rateAbsoluteTolerance": "1e-12",
+          "npvAbsoluteToleranceMinor": "1e-8",
+          "logOnePlusRateBounds": [
+            "-32",
+            "32"
+          ]
+        },
+        "cashResidualsZero": true
+      },
+      {
+        "id": "stress",
+        "weightPpm": 250000,
+        "constructionCapexMultiplierPpm": 1200000,
+        "operatingRevenueMultiplierPpm": 750000,
+        "operationDelayPeriods": 1,
+        "drawCount": 20,
+        "operatingDriversDroppedBeyondHorizon": 1,
+        "computationStatus": "blocked_default_terms_required",
+        "periodsComputed": 2,
+        "minimumOperationDscr": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "breachDates": [
+          "2028-01-01"
+        ],
+        "firstBreachDate": "2028-01-01",
+        "trappedPeriods": 2,
+        "totalFundingShortfallMinor": "80",
+        "maxReserveShortfallMinor": "10",
+        "debtTailMinor": "80",
+        "sponsorDistributionsMinor": "0",
+        "sponsorIrr": {
+          "status": "unavailable",
+          "reason": "incomplete_default_path"
+        },
+        "cashResidualsZero": true
+      }
+    ],
+    "incidence": {
+      "blockedPath": {
+        "exactConditionalWeightPpm": 250000,
+        "sampleCount": 20,
+        "sampleFraction": {
+          "numerator": "5",
+          "denominator": "16"
+        }
+      },
+      "observedFundingShortfall": {
+        "exactConditionalWeightPpm": 250000,
+        "sampleCount": 20,
+        "sampleFraction": {
+          "numerator": "5",
+          "denominator": "16"
+        }
+      },
+      "observedCovenantBreach": {
+        "exactConditionalWeightPpm": 250000,
+        "sampleCount": 20,
+        "sampleFraction": {
+          "numerator": "5",
+          "denominator": "16"
+        }
+      }
+    },
+    "weightedCovariance": {
+      "capexRevenuePpmSquared": {
+        "numerator": "-9375000000",
+        "denominator": "1"
+      },
+      "capexDelayPpmPeriods": {
+        "numerator": "37500",
+        "denominator": "1"
+      },
+      "revenueDelayPpmPeriods": {
+        "numerator": "-46875",
+        "denominator": "1"
+      }
+    },
+    "permittedUse": "caller_supplied_conditional_research_stress",
+    "limitations": [
+      "Probabilities are conditional on the supplied joint scenario weights; empirical calibration is unavailable.",
+      "Delays move the operating cash drivers; financing dates, repayment, capex timing and reserve rules are fixed.",
+      "Post-default outcomes beyond the computed project prefix are unavailable."
+    ]
+  }
+}
