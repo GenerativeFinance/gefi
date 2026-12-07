@@ -1,0 +1,61 @@
+{
+  "studyId": "GF-M73-PAPER-TRANSFER-V1",
+  "attemptId": "paper-transfer-fixed-policy-v1",
+  "dataClass": "public_synthetic_hand_constructed",
+  "split": "Six paired test paths only. Use the exported #755 worked greedy table without fitting, calibration, selection, or use of the five #720 outcomes. Market paths are distinct from #755 training, validation and test.",
+  "informationCutoff": "At the start of each 250 ms bucket, policies may use the fixed parent order, arrival, cap, frozen volume forecast, and own fills from earlier buckets. Current or future realized mids, volume, depth, fees, terminal marks and delayed fills are not policy inputs. Simulators receive the frozen path; linear impact has zero permanent term to avoid needing future total volume for execution decisions.",
+  "policy": {
+    "sourcePr": 755,
+    "sourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+    "workedPath": "platform/services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
+    "workedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+    "version": "execution-completion-policy-1.0.0",
+    "decision": "Use the exported greedy action in the only nonterminal state. At the final bucket request up to remaining shares and the forecast cap, with no retry after the horizon. Only fills acknowledged before decision time reduce remaining quantity."
+  },
+  "simulators": {
+    "linear-impact": {
+      "version": "execution-sim-1.0.0",
+      "sourceSha256": "fe5b812aab97930b31735801e2165bf4ca76067468bd9828a3899ab9d53537a1",
+      "rules": "Existing public schedule runner. Immediate fills, temporary impact per scenario, zero permanent impact and no fee."
+    },
+    "displayed-book": {
+      "version": "paper-book-execution-1.0.0",
+      "sourcePr": 753,
+      "sourceSha": "74c578075f23832bdd48cb6550e3c79425f7a920",
+      "sourcePath": "platform/services/quant-engine/gefi_quant/paper_book_execution.py",
+      "sourceSha256": "eb4dc8aa7348b379bb727bab89337ba1b5e873723639d27b9f8fa717c89e9be1",
+      "rules": "Existing book parser and IOC fill kernel with symmetric quotes, declared depth, delay and fees. Signed position is bounded by the parent order. The IOC kernel permits retry of an unfilled child in the remaining parent, unlike the public fixed-schedule wrapper."
+    }
+  },
+  "order": {"side": "buy", "quantity": 10, "arrivalPriceMinor": "100", "currency": "USD", "minorDigits": 2},
+  "forecastVolumes": [20, 10],
+  "participationCap": "0.5",
+  "completionPenaltyBps": "5000",
+  "terminalReference": "Last exogenous mid, shared by all policies and simulators within each pair.",
+  "baselines": {
+    "arrival": {"schedule": [10, 0], "basis": "Arrival-front-loaded using forecast capacity. Arrival price is also the common shortfall mark."},
+    "twap": {"schedule": [5, 5], "basis": "Equal integer share slices across the two bucket times."}
+  },
+  "metrics": {
+    "completion": "Filled and residual shares, exact completion ratio, complete order count, no-fill case count and chronological requested/filled trajectory.",
+    "cost": "Raw shortfall is signed fill cost against arrival including fees plus residual shares times the signed terminal move. Penalized cost adds residual shares times arrival mark times 5000/10000. Both basis-point measures use full parent arrival notional.",
+    "tail": "Mean and upper tail of penalized basis points across all six equally weighted paths per simulator and policy. Tail is the mean of the two largest costs (empirical worst third), and report maximum separately. No-fill cases enter costs and tails unchanged.",
+    "violations": "Per bucket count over-cap proposals when realized volume is known, keep unavailable liquidity and expired intent, and count any fills violating the simultaneous caps, horizon or parent quantity separately.",
+    "ranking": "Rank by all-case mean penalized bps from low to high with exact ties. Report changes in ordering and tail costs descriptively. No superiority threshold; uncertainty and empirical performance are unmeasured."
+  },
+  "criteria": {
+    "policyScenarioRows": 36,
+    "reconciliationMismatches": 0,
+    "executedConstraintViolations": 0,
+    "allMissingLiquidityScenarioRows": 6
+  },
+  "computeBounds": {"cases": 6, "simulators": 2, "policies": 3, "bucketsPerCase": 2, "simulationCallsMax": 48, "wallSeconds": 20, "network": "none"},
+  "scenarios": [
+    {"id": "deep-flat", "mids": [100, 100], "volumes": [28, 26], "temporaryImpact": "0.12", "book": {"halfSpread": [1, 1], "depth": [10, 10], "latency": 0, "feeBps": "4"}},
+    {"id": "shallow-rally", "mids": [100, 115], "volumes": [30, 24], "temporaryImpact": "0.02", "book": {"halfSpread": [1, 1], "depth": [2, 10], "latency": 0, "feeBps": "4"}},
+    {"id": "latency-selloff", "mids": [100, 82], "volumes": [18, 20], "temporaryImpact": "0.20", "book": {"halfSpread": [1, 2], "depth": [8, 10], "latency": 1, "feeBps": "10"}},
+    {"id": "no-liquidity", "mids": [100, 105], "volumes": [null, null], "temporaryImpact": "0.10", "book": {"halfSpread": [null, null], "depth": [0, 0], "latency": 0, "feeBps": "4"}},
+    {"id": "participation-squeeze", "mids": [100, 103], "volumes": [4, 16], "temporaryImpact": "0.09", "book": {"halfSpread": [2, 1], "depth": [2, 6], "latency": 0, "feeBps": "8"}},
+    {"id": "outage-recovery", "mids": [99, 96], "volumes": [null, 20], "temporaryImpact": "0.18", "book": {"halfSpread": [null, 3], "depth": [0, 7], "latency": 0, "feeBps": "12"}}
+  ]
+}
