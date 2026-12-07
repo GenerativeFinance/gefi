@@ -65,6 +65,20 @@ test("owner refusals map to actionable recovery states", () => {
   assert.equal(recoveryFor(503, "cash_artifact_integrity_failed").kind, "unavailable");
 });
 
+test("a refused decision asks for current authority without asserting that read access was revoked", () => {
+  const decision = recoveryFor(403, "cash_project_permission_required", "portfolio", "decision");
+  assert.equal(decision.kind, "decision_not_authorized");
+  assert.equal(decision.title, "Review decision was refused");
+  assert.match(decision.detail, /project portfolio/);
+  assert.match(decision.detail, /results:review/);
+  assert.match(decision.detail, /values were cleared/);
+  assert.equal(decision.action, "Recheck project access");
+  assert.equal(recoveryFor(403, "cash_project_permission_required", "portfolio", "read").kind, "access_revoked");
+  assert.equal(recoveryFor(401, "unauthorized", "portfolio", "decision").kind, "sign_in");
+  assert.equal(recoveryFor(403, "assigned_independent_reviewer_required", "portfolio", "decision").kind, "invalid");
+  assert.equal(recoveryFor(403, "cash_review_not_approved", "portfolio", "decision").kind, "pending_approval");
+});
+
 test("review projection rejects an unknown status", () => {
   const sha = "a".repeat(64);
   const base = { reviewId: crypto.randomUUID(), runId: crypto.randomUUID(), projectId: "p", bindingDigest: sha,

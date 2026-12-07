@@ -232,14 +232,14 @@ export async function cashCall<T>(path: string, parse: z.ZodType<T>, init?: Requ
 }
 
 export type Recovery = {
-  kind: "pending_approval" | "access_revoked" | "sign_in" | "stale_review" | "rejected" | "integrity" | "unavailable" | "not_found" | "invalid";
+  kind: "pending_approval" | "access_revoked" | "decision_not_authorized" | "sign_in" | "stale_review" | "rejected" | "integrity" | "unavailable" | "not_found" | "invalid";
   title: string;
   detail: string;
   action: string;
 };
 
 /** Maps an owner response to a state the user can act on. Nothing is downloaded in any of these states. */
-export function recoveryFor(status: number, error: string, projectId?: string): Recovery {
+export function recoveryFor(status: number, error: string, projectId?: string, operation: "read" | "decision" = "read"): Recovery {
   const project = projectId ? `project ${projectId}` : "this project";
   if (error === "cash_review_not_approved")
     return { kind: "pending_approval", title: "Approval pending · nothing was downloaded",
@@ -256,6 +256,10 @@ export function recoveryFor(status: number, error: string, projectId?: string): 
     return { kind: "invalid", title: "Choose independent reviewers",
       detail: "Reviewers must be current project members with results:review, distinct from each other and from the run's creator. No review was requested.",
       action: "Change the reviewers and retry" };
+  if (status === 403 && operation === "decision")
+    return { kind: "decision_not_authorized", title: "Review decision was refused",
+      detail: `The owner refused to record this decision for ${project} (${error}). Deciding requires a current assigned, independent reviewer with results:review. Displayed values were cleared until project access is checked again.`,
+      action: "Recheck project access" };
   if (status === 403)
     return { kind: "access_revoked", title: "Access to this result is no longer granted",
       detail: `The owner refused this request for ${project} (${error}). Your access may have been revoked or expired; previously displayed values were cleared. Ask a project owner to restore the runs:read, evidence:read and models:read permissions.`,
