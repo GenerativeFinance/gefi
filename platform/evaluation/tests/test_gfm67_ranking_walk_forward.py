@@ -1,10 +1,12 @@
 from copy import deepcopy
 from fractions import Fraction
+from hashlib import sha256
+import json
 import unittest
 
 from gfm67_ranking_walk_forward import (
-    audit_ranking, configurations, eligible_filings, independent_ranks, interval,
-    registered_inputs, verify_spread, windows,
+    PROTOCOL, audit_ranking, configurations, eligible_filings, independent_ranks, interval,
+    verify_spread, windows,
 )
 from gefi_quant.multifactor_ranking import multifactor_ranking
 from synthetic_multifactor_panel import panel
@@ -13,11 +15,15 @@ from synthetic_multifactor_panel import panel
 class MultifactorWalkForwardStudyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.protocol = registered_inputs()
+        # The counted CI checkout is shallow; the CLI additionally checks the original Git object.
+        cls.protocol_bytes = PROTOCOL.read_bytes()
+        cls.protocol = json.loads(cls.protocol_bytes)
         cls.data = panel(cls.protocol, "development")
         cls.development = list(configurations(cls.protocol, "development", cls.data, "globalWinsor"))
 
     def test_frozen_windows_are_disjoint_and_ordered(self):
+        self.assertEqual(sha256(self.protocol_bytes).hexdigest(),
+                         "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a")
         self.assertEqual(len(windows(self.protocol, "development")), 6)
         self.assertEqual(len(windows(self.protocol, "final")), 12)
         dev = self.protocol["partitions"]["development"]
