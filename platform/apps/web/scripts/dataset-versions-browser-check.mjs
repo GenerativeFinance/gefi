@@ -174,6 +174,8 @@ try {
   await page.waitForURL(/dataset=DS-0102%403&compare=DS-0102%402/);
   await page.goBack();
   await page.waitForURL(/dataset=DS-0102%402$/);
+  // The history URL can update before React commits the restored page.
+  await page.getByRole("heading", { level: 2, name: "DS-0102 v2 · SME repayment ledger" }).waitFor();
   assert.equal(await selectedOption(page), "DS-0102@2");
   observations.push({ width: 1440, check: "keyboard", detail: { selectorReachable: true, focusIndicatorOnNextAction: focusVisible,
     flow: "Tab to selector, ArrowUp to v2, Tab+Enter to open, Enter on next action, Back restored v2" } });
