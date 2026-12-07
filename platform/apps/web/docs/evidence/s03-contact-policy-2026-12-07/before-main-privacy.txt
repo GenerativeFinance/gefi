@@ -1,0 +1,273 @@
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - button "Menu":
+    - text: Menu
+- main:
+  - paragraph: Privacy overview
+  - heading "What happens to your data" [level=1]
+  - paragraph:
+    - text: It depends on what you do. Here is each thing you can do on GeFi today, the data it involves, and where that data goes. The full privacy policy isn’t published yet;
+    - link "see what’s still open":
+      - /url: /legal#open-items
+    - text: and who confirms it.
+  - complementary "The short version":
+    - heading "The short version" [level=2]
+    - list:
+      - generic: The runway example runs in your browser. We never receive those numbers.
+      - generic: If you contact us, we receive what you type in the form.
+      - generic: Uploads, saved work and connected data aren’t available yet.
+    - paragraph:
+      - text: Last reviewed Dec 3, 2026 ·
+      - link "Open items":
+        - /url: /legal#open-items
+  - region "Six questions, by activity":
+    - heading "Six questions, by activity" [level=2]
+    - paragraph: The same six questions appear in a short summary wherever you run, upload, share or export something.
+    - region "Runway example":
+      - heading "Runway example" [level=3]
+      - text: Available
+      - term: What data is used?
+      - definition: The six numbers you type, or the sample values
+      - term: Where is it processed?
+      - definition: In your browser tab
+      - term: Who can see it?
+      - definition: Only you
+      - term: Used for training?
+      - definition: No. It never reaches us
+      - term: What is kept? What does deletion remove?
+      - definition: Nothing after reload. Close the tab to delete
+      - term: What’s in a share or export?
+      - definition: The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it
+      - link "Try the runway example":
+        - /url: /explore/models/cash-flow-runway#try
+    - region "Contact or access request":
+      - heading "Contact or access request" [level=3]
+      - text: Available
+      - term: What data is used?
+      - definition: Name, work email, organisation, topic, message
+      - term: Where is it processed?
+      - definition:
+        - text: "By GeFi’s form service. Provider and region:"
+        - link "Not confirmed yet":
+          - /url: /legal#open-contact-processor
+        - generic: Privacy policy owner · as of 6 Dec 2026
+      - term: Who can see it?
+      - definition: The GeFi team handling requests
+      - term: Used for training?
+      - definition:
+        - text: "No. No GeFi model is trained on contact messages. Policy commitment:"
+        - link "Not confirmed yet":
+          - /url: /legal#open-contact-training
+        - generic: Privacy policy owner · as of 6 Dec 2026
+      - term: What is kept? What does deletion remove?
+      - definition:
+        - text: "Kept to answer you. Ask us to delete it at any time. Period:"
+        - link "Not confirmed yet":
+          - /url: /legal#open-contact-retention
+        - generic: Privacy policy owner · as of 6 Dec 2026
+      - term: What’s in a share or export?
+      - definition: Nothing is shared outside GeFi
+      - link "Request access or a call":
+        - /url: /contact?topic=access
+    - region "Demo workspace":
+      - heading "Demo workspace" [level=3]
+      - text: Demo data only
+      - term: What data is used?
+      - definition: Fictional sample records; any edits you make
+      - term: Where is it processed?
+      - definition: In your browser tab (session memory)
+      - term: Who can see it?
+      - definition: Only you
+      - term: Used for training?
+      - definition: No. It never reaches us
+      - term: What is kept? What does deletion remove?
+      - definition: Nothing after reload
+      - term: What’s in a share or export?
+      - definition: Downloads hold the selected run only
+      - link "Open the demo workspace":
+        - /url: /home
+    - region "Accounts, uploads, connections":
+      - heading "Accounts, uploads, connections" [level=3]
+      - text: Not available yet
+      - term: What data is used?
+      - definition: Not collected
+      - term: Where is it processed?
+      - definition: —
+      - term: Who can see it?
+      - definition: —
+      - term: Used for training?
+      - definition: Policy not yet decided; we’ll ask before any use
+      - term: What is kept? What does deletion remove?
+      - definition: —
+      - term: What’s in a share or export?
+      - definition: —
+      - paragraph: No action yet. Nothing can be uploaded or connected.
+    - region "Compare all activities side by side; scrolls sideways on small screens":
+      - table:
+        - rowgroup:
+          - row "Runway example Contact or access request Demo workspace (/home) Accounts, uploads, connections":
+            - columnheader
+            - columnheader "Runway example"
+            - columnheader "Contact or access request"
+            - columnheader "Demo workspace (/home)":
+              - text: Demo workspace (
+              - link "/home":
+                - /url: /home
+              - text: )
+            - columnheader "Accounts, uploads, connections"
+        - rowgroup:
+          - row "Status Available Available Demo data only Not available yet":
+            - rowheader "Status"
+            - cell "Available":
+              - text: Available
+            - cell "Available":
+              - text: Available
+            - cell "Demo data only":
+              - text: Demo data only
+            - cell "Not available yet":
+              - text: Not available yet
+          - row "What data is used? The six numbers you type, or the sample values Name, work email, organisation, topic, message Fictional sample records; any edits you make Not collected":
+            - rowheader "What data is used?"
+            - cell "The six numbers you type, or the sample values"
+            - cell "Name, work email, organisation, topic, message"
+            - cell "Fictional sample records; any edits you make"
+            - cell "Not collected"
+          - 'row "Where is it processed? In your browser tab By GeFi’s form service. Provider and region: Not confirmed yet Privacy policy owner · as of 6 Dec 2026 In your browser tab (session memory) —"':
+            - rowheader "Where is it processed?"
+            - cell "In your browser tab"
+            - 'cell "By GeFi’s form service. Provider and region: Not confirmed yet Privacy policy owner · as of 6 Dec 2026"':
+              - text: "By GeFi’s form service. Provider and region:"
+              - link "Not confirmed yet":
+                - /url: /legal#open-contact-processor
+              - generic: Privacy policy owner · as of 6 Dec 2026
+            - cell "In your browser tab (session memory)"
+            - cell "—"
+          - row "Who can see it? Only you The GeFi team handling requests Only you —":
+            - rowheader "Who can see it?"
+            - cell "Only you"
+            - cell "The GeFi team handling requests"
+            - cell "Only you"
+            - cell "—"
+          - 'row "Used for training? No. It never reaches us No. No GeFi model is trained on contact messages. Policy commitment: Not confirmed yet Privacy policy owner · as of 6 Dec 2026 No. It never reaches us Policy not yet decided; we’ll ask before any use"':
+            - rowheader "Used for training?"
+            - cell "No. It never reaches us"
+            - 'cell "No. No GeFi model is trained on contact messages. Policy commitment: Not confirmed yet Privacy policy owner · as of 6 Dec 2026"':
+              - text: "No. No GeFi model is trained on contact messages. Policy commitment:"
+              - link "Not confirmed yet":
+                - /url: /legal#open-contact-training
+              - generic: Privacy policy owner · as of 6 Dec 2026
+            - cell "No. It never reaches us"
+            - cell "Policy not yet decided; we’ll ask before any use"
+          - 'row "What is kept? What does deletion remove? Nothing after reload. Close the tab to delete Kept to answer you. Ask us to delete it at any time. Period: Not confirmed yet Privacy policy owner · as of 6 Dec 2026 Nothing after reload —"':
+            - rowheader "What is kept? What does deletion remove?"
+            - cell "Nothing after reload. Close the tab to delete"
+            - 'cell "Kept to answer you. Ask us to delete it at any time. Period: Not confirmed yet Privacy policy owner · as of 6 Dec 2026"':
+              - text: "Kept to answer you. Ask us to delete it at any time. Period:"
+              - link "Not confirmed yet":
+                - /url: /legal#open-contact-retention
+              - generic: Privacy policy owner · as of 6 Dec 2026
+            - cell "Nothing after reload"
+            - cell "—"
+          - row "What’s in a share or export? The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it Nothing is shared outside GeFi Downloads hold the selected run only —":
+            - rowheader "What’s in a share or export?"
+            - cell "The download holds your inputs, 24 monthly rows and the explanation. You choose who gets it"
+            - cell "Nothing is shared outside GeFi"
+            - cell "Downloads hold the selected run only"
+            - cell "—"
+    - paragraph:
+      - text: “Not confirmed yet” marks a fact its owner hasn’t confirmed. Each one is on the
+      - link "open items list":
+        - /url: /legal#open-items
+      - text: with what you can rely on meanwhile.
+  - region "Logs and history aren’t the same thing":
+    - heading "Logs and history aren’t the same thing" [level=2]
+    - paragraph: Your history is what you can see and reopen, such as past runs or reports. A log is our internal record that something happened, kept for security and audit.
+    - paragraph:
+      - text: Deleting history removes it from your view. Logs follow their own retention period and may outlive it (
+      - link "Not confirmed yet":
+        - /url: /legal#open-log-retention
+      - generic: Privacy policy owner · as of 6 Dec 2026
+      - text: ). Today there are no accounts, so neither exists for the runway example.
+    - paragraph:
+      - text: Example, once accounts exist
+      - generic: Proposed
+    - region "Table, scrolls sideways on small screens":
+      - table:
+        - rowgroup:
+          - row "Your history Our log":
+            - columnheader
+            - columnheader "Your history"
+            - columnheader "Our log"
+        - rowgroup:
+          - row "Contains Inputs, results, reports Who ran which model version, when":
+            - rowheader "Contains"
+            - cell "Inputs, results, reports"
+            - cell "Who ran which model version, when"
+          - row "Visible to you Yes On request":
+            - rowheader "Visible to you"
+            - cell "Yes"
+            - cell "On request"
+          - row "Delete Anytime After the log retention period":
+            - rowheader "Delete"
+            - cell "Anytime"
+            - cell "After the log retention period"
+  - region "Security and certification status":
+    - heading "Security and certification status" [level=2]
+    - paragraph: GeFi holds no security certification yet. The table shows what is in progress, from one shared status list.
+    - paragraph: SOC 2 Type II
+    - text: In progress
+    - paragraph: No report issued
+    - paragraph: ISO 27001
+    - text: In progress
+    - paragraph: Not certified
+    - paragraph: ISO 42001
+    - text: In progress
+    - paragraph: Not certified
+    - paragraph: GDPR · EU AI Act
+    - generic: Self-assessed alignment
+    - paragraph: Not an external certification
+    - link "See what’s not confirmed yet":
+      - /url: /legal#open-items
+    - link "Ask a privacy question":
+      - /url: /contact
+- contentinfo:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - paragraph: Financial models with their assumptions, evidence and limits in view.
+  - heading "Product" [level=2]
+  - list:
+    - link "Models":
+      - /url: /explore/models
+    - link "Use cases":
+      - /url: /use-cases/forecast-cash-runway
+    - link "Pricing":
+      - /url: /pricing
+    - link "Runway example":
+      - /url: /explore/models/cash-flow-runway#try
+  - heading "Learn" [level=2]
+  - list:
+    - link "Resources":
+      - /url: /resources
+    - link "Methods":
+      - /url: /resources/methods/runway-calculation
+    - link "Privacy overview":
+      - /url: /privacy
+    - link "Support":
+      - /url: /legal#support
+  - heading "Company" [level=2]
+  - list:
+    - link "About & partnerships":
+      - /url: /about
+    - link "Contact":
+      - /url: /contact
+    - link "Legal":
+      - /url: /legal
+    - link "Demo workspace":
+      - /url: /home
+  - paragraph: © 2026 GeFi. Examples use fictional demo data. Nothing on this site is investment advice. Model outputs depend on the assumptions shown with them.
+- alert

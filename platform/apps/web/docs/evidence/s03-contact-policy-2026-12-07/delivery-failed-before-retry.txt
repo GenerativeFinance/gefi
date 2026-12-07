@@ -1,0 +1,105 @@
+- link "Skip to content":
+  - /url: "#main"
+- banner:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - navigation "Main":
+    - link "Models":
+      - /url: /explore/models
+    - link "Use cases":
+      - /url: /use-cases/forecast-cash-runway
+    - link "Privacy":
+      - /url: /privacy
+    - link "Resources":
+      - /url: /resources
+    - link "Pricing":
+      - /url: /pricing
+  - link "Request access":
+    - /url: /contact?topic=access
+  - link "Try the runway example":
+    - /url: /explore/models/cash-flow-runway#try
+- main:
+  - paragraph: Contact
+  - heading "Request access or a call" [level=1]
+  - paragraph:
+    - text: "Use the form to request access or a call back. A demo request doesn’t book a time. Reply time:"
+    - link "Not confirmed yet":
+      - /url: /legal#open-contact-response-time
+    - generic: Contact operations · as of 6 Dec 2026
+  - group "What do you need?":
+    - generic: What do you need?
+    - radio "Access to save work and use my own data" [checked]
+    - text: Access to save work and use my own data
+    - radio "A call back to see a demo (nothing is booked until you confirm a time)"
+    - text: A call back to see a demo (nothing is booked until you confirm a time)
+    - radio "Suggest a model"
+    - text: Suggest a model
+    - radio "A privacy question"
+    - text: A privacy question
+  - generic: Name
+  - textbox "Name": S03 Synthetic Visitor
+  - generic: Work email
+  - textbox "Work email": <redacted>
+  - generic: Organisation (optional)
+  - textbox "Organisation (optional)"
+  - generic: What would you like to do with GeFi?
+  - textbox "What would you like to do with GeFi?": Synthetic local delivery and privacy-copy acceptance only.
+  - generic: A sentence is enough. Please don’t include confidential figures.
+  - paragraph:
+    - text: When delivery is available, these details are sent to the configured contact service.
+    - link "Review processing, recipient, training and retention information":
+      - /url: /privacy#your-data
+    - text: before sending sensitive details.
+  - button "Try again"
+  - status:
+    - generic: Your request wasn’t sent. Nothing was lost. Your text is still in the form. Try again in a moment.
+  - complementary:
+    - heading "What happens next" [level=2]
+    - list:
+      - listitem: The form confirms acceptance only after the configured contact service accepts the request.
+      - text: "Response time:"
+      - link "Not confirmed yet":
+        - /url: /legal#open-contact-response-time
+      - generic: Contact operations · as of 6 Dec 2026
+      - listitem: A demo request asks for a call back; this form does not book a meeting.
+    - heading "Don’t need to talk yet?" [level=2]
+    - link "Try the runway example":
+      - /url: /explore/models/cash-flow-runway#try
+- contentinfo:
+  - link "GeFi home":
+    - /url: /
+    - img "GeFi"
+  - paragraph: Financial models with their assumptions, evidence and limits in view.
+  - heading "Product" [level=2]
+  - list:
+    - link "Models":
+      - /url: /explore/models
+    - link "Use cases":
+      - /url: /use-cases/forecast-cash-runway
+    - link "Pricing":
+      - /url: /pricing
+    - link "Runway example":
+      - /url: /explore/models/cash-flow-runway#try
+  - heading "Learn" [level=2]
+  - list:
+    - link "Resources":
+      - /url: /resources
+    - link "Methods":
+      - /url: /resources/methods/runway-calculation
+    - link "Privacy overview":
+      - /url: /privacy
+    - link "Support":
+      - /url: /legal#support
+  - heading "Company" [level=2]
+  - list:
+    - link "About & partnerships":
+      - /url: /about
+    - link "Contact":
+      - /url: /contact
+    - link "Legal":
+      - /url: /legal
+    - link "Demo workspace":
+      - /url: /home
+  - paragraph: © 2026 GeFi. Examples use fictional demo data. Nothing on this site is investment advice. Model outputs depend on the assumptions shown with them.
+- alert

@@ -1,0 +1,26 @@
+[
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-contact-policy-scope/platform/apps/web/src/app/(public)/privacy/page.tsx",
+    "line": 108,
+    "snippet": "Undocumented color #FAFBFF is outside DESIGN.md colors",
+    "advisory": true,
+    "ignoreValue": "#FAFBFF"
+  },
+  {
+    "antipattern": "design-system-color",
+    "name": "Color outside DESIGN.md",
+    "description": "A literal color is outside the DESIGN.md palette and sidecar tonal ramps. This may be legitimate, but it should be an intentional design-system addition rather than drift.",
+    "severity": "advisory",
+    "category": "quality",
+    "file": "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-contact-policy-scope/platform/apps/web/src/components/site/contact-form.tsx",
+    "line": 120,
+    "snippet": "Undocumented color #E6F6EF is outside DESIGN.md colors",
+    "advisory": true,
+    "ignoreValue": "#E6F6EF"
+  }
+]

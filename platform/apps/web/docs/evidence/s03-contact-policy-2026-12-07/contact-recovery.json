@@ -1,0 +1,68 @@
+{
+  "revision": "13e67d80",
+  "cases": [
+    {
+      "width": 1440,
+      "invalid": {
+        "focusId": "c-email",
+        "invalid": "true"
+      },
+      "failed": {
+        "focusRole": "status",
+        "messagePreserved": true,
+        "scrollWidth": 1440,
+        "width": 1440
+      },
+      "success": {
+        "status": "Request accepted by the contact service. Reference S03-LOCAL-CONTACT-11. This does not book a meeting or confirm a reply time.",
+        "disabled": true,
+        "focusRole": "status",
+        "scrollWidth": 1440,
+        "width": 1440
+      },
+      "emailReadback": "Browser tool redacts email values; no email edit occurs between failure and retry, and the local receiver accepts only the declared synthetic address."
+    },
+    {
+      "width": 1024,
+      "invalid": {
+        "focusId": "c-email",
+        "invalid": "true"
+      },
+      "failed": {
+        "focusRole": "status",
+        "messagePreserved": true,
+        "scrollWidth": 1024,
+        "width": 1024
+      },
+      "success": {
+        "status": "Request accepted by the contact service. Reference S03-LOCAL-CONTACT-13. This does not book a meeting or confirm a reply time.",
+        "disabled": true,
+        "focusRole": "status",
+        "scrollWidth": 1024,
+        "width": 1024
+      },
+      "emailReadback": "Browser tool redacts email values; no email edit occurs between failure and retry, and the local receiver accepts only the declared synthetic address."
+    },
+    {
+      "width": 390,
+      "invalid": {
+        "focusId": "c-email",
+        "invalid": "true"
+      },
+      "failed": {
+        "focusRole": "status",
+        "messagePreserved": true,
+        "scrollWidth": 390,
+        "width": 390
+      },
+      "success": {
+        "status": "Request accepted by the contact service. Reference S03-LOCAL-CONTACT-15. This does not book a meeting or confirm a reply time.",
+        "disabled": true,
+        "focusRole": "status",
+        "scrollWidth": 390,
+        "width": 390
+      },
+      "emailReadback": "Browser tool redacts email values; no email edit occurs between failure and retry, and the local receiver accepts only the declared synthetic address."
+    }
+  ]
+}
