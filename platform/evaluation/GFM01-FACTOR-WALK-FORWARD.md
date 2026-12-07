@@ -83,6 +83,18 @@ and wrong-development-source checks exit 2 before final generation.
 Required integration failure retained: two secondary Node-driven workflow jobs
 collected the new quant tests with bare Python3.14 lacking NumPy. Their source
 is already dependency-declared; tests were not skipped or removed. S02 handoff:
-#67 comment 7488333012. The appropriate correction is the existing locked
-Python3.12 setup plus `GEFI_PYTHON` in both jobs. Canonical CI's own Python lane
-already installs the lock; its actual current run must still be read separately.
+#67 comments 7488333012 and 7488628956. The adopted correction moves all sixteen
+unchanged numerical methods to
+`evaluation/tests/test_gfm01_factor_bridge_numerics.py`, the existing locked
+canonical suite. Their class/method ASTs are identical; no assertions or skips
+changed. Direct invocation of the canonical collection/count helper reports
+16 collected/16 passed/0 failed/0 skipped. Shared workflows remain unchanged.
+
+The original proposal to add Python setup to both secondary jobs was not
+needed after respecting this existing suite boundary. Full local bare Python
+discovery (no NumPy installed) collects 1400 cases on both current-main source
+and candidate, with the same two archived floating-output equality failures
+(`fund-pme-2026-12-04`, `stat-arb-deterministic-2026-12-04`); no import error.
+Those outcomes remain failures, with baseline/candidate logs retained. They
+are not reported as a full local pass. Hosted Linux result is checked
+separately after the correction reaches the PR.

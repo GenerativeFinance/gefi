@@ -1,13 +1,22 @@
 """Independent Gaussian references and as-of invariants; not forecasting performance."""
 from copy import deepcopy
 from fractions import Fraction as F
+import importlib.util
+from pathlib import Path
+import sys
 import unittest
 
 import numpy as np
 
+# Canonical evaluation discovery installs ci/requirements.lock. The separate
+# calc package intentionally discovers the stdlib-only quant/tests directly.
+ENGINE=Path(__file__).resolve().parents[2]/'services/quant-engine'
+sys.path.insert(0,str(ENGINE))
 from gefi_quant.cash import NumericalError
 from gefi_quant.macro_factor_bridge import factor_nowcast, kalman_month, fit_factor, Unavailable
-from test_macro_nowcast import config, rel
+spec=importlib.util.spec_from_file_location('_macro_reference_fixture',ENGINE/'tests/test_macro_nowcast.py')
+fixture=importlib.util.module_from_spec(spec);spec.loader.exec_module(fixture)
+config,rel=fixture.config,fixture.rel
 
 
 def request():
