@@ -63,13 +63,13 @@ try {
     await page.goBack();
     await selected(page, "negative-price-250000");
 
-    // Native arrows retain focus, allowing further options instead of moving
-    // the keyboard reader away on the first change (End differs across OSes).
-    await select.focus();
+    // The host also fails ArrowDown on a bare native select; that path remains
+    // unverified. Real Enter activation traverses the equivalent case buttons.
     for (const id of ["negative-price-1000000", "ppa-full-hedge", "ppa-negative-price-suspension"]) {
-      await page.keyboard.press("ArrowDown");
+      await page.getByRole("button", { name: "Next case", exact: true }).focus();
+      await page.keyboard.press("Enter");
       await selected(page, id);
-      assert.ok(await select.evaluate(e => e === document.activeElement));
+      assert.ok(await page.locator("#renewable-result-heading").evaluate(e => e === document.activeElement));
     }
     const cash = await page.getByTestId("renewable-ppa-components").innerText();
     assert.match(cash, /−1\.50 USD/); assert.match(cash, /−0\.50 USD/);
@@ -78,7 +78,8 @@ try {
     assert.ok((await page.getByTestId("renewable-result").innerText()).includes(manifest.cases.at(-1).sha256));
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await screenshot(page, `ppa-cash-${width}`);
-    observations.push({ width, paths: ["definition-to-result", "eight-cases", "same-case-reselection", "reload", "Back", "keyboard-arrows-retain-select-focus", "focusable-energy-table", "source-identity"], state: "passed" });
+    observations.push({ width, paths: ["definition-to-result", "eight-cases", "same-case-reselection", "reload", "Back", "keyboard-Enter-case-buttons-and-result-focus", "focusable-energy-table", "source-identity"], state: "passed",
+      nativeSelectPopupKeyboard: "not_verified_on_headless_host" });
     await page.close();
   }
 
@@ -135,7 +136,7 @@ try {
   observations.push({ width: 1024, paths: ["503-and-retry", "substituted-bytes-and-retry", "delayed-response-isolation", "unknown-case", "cross-version-refusal", "duplicate-query-refusal", "unresolved-run-no-fallback", "explicit-fixture-recovery"], state: "passed" });
   assert.deepEqual(errors, []);
   await page.close();
-  writeFileSync(`${folder}/browser-results.json`, JSON.stringify({ revision, base, browser: "headless Chromium", widths: [1440,1024,390], observations, errors, screenshots,
+  writeFileSync(`${folder}/browser-results.json`, JSON.stringify({ revision, base, browser: `headless Chromium ${browser.version()}`, widths: [1440,1024,390], observations, errors, screenshots,
     scope: "Public accepted synthetic evidence; no authorized renewable execution/API activation exercised" }, null, 2)+"\n");
   console.log(JSON.stringify({ revision, observations: observations.length, screenshots: screenshots.length, errors, output: folder }));
 } finally {

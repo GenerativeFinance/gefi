@@ -37,12 +37,12 @@ export function RenewableResultView() {
       (loaded.kind === "ready" ? heading.current : problem.current)?.focus();
     }
   }, [loaded, key]);
-  function choose(id: string) {
+  function choose(id: string, focusResult = false) {
     const next = renewableManifest.cases.find(c => c.id === id);
     if (!next) return;
     // Keep focus on the native select so keyboard users can continue through
     // its options. Retry, whose button disappears, restores result/error focus.
-    controller.current?.abort(); sequence.current++; moveFocus.current = false;
+    controller.current?.abort(); sequence.current++; moveFocus.current = focusResult;
     setLoaded({ kind: "loading", key: `${next.id}:${next.version}` });
     // Selecting the same semantic identity can still change the URL (for example
     // the implicit default -> explicit case). Its stable key cannot retrigger the
@@ -52,6 +52,7 @@ export function RenewableResultView() {
   }
   const ready = choice && loaded.kind === "ready" && loaded.key === key ? loaded : null;
   const result = ready ? renewablePresentation(ready.record) : null;
+  const position = choice ? renewableManifest.cases.indexOf(choice) : -1;
   return <div className={"col "+styles.view}>
     <section className="card col" aria-labelledby="renewable-availability">
       <h2 id="renewable-availability">Recorded public fixtures · authorized execution unavailable</h2>
@@ -64,6 +65,11 @@ export function RenewableResultView() {
         </optgroup>)}
       </select>
       <p id="renewable-case-help" className="sm mu">Version, selected case and displayed source travel together in the URL. Quantities are MWh; cash is shown in its recorded currency. No dispatch or calibrated yield probability is inferred.</p>
+      {choice && <div className="acts" aria-label="Recorded case navigation">
+        <button type="button" className="btn" disabled={position === 0} onClick={() => choose(renewableManifest.cases[position-1].id, true)}>Previous case</button>
+        <span className="sm mu">Case {position+1} of {renewableManifest.cases.length}</span>
+        <button type="button" className="btn" disabled={position === renewableManifest.cases.length-1} onClick={() => choose(renewableManifest.cases[position+1].id, true)}>Next case</button>
+      </div>}
       <p className="xs mu" role="status" aria-live="polite">{ready ? `Loaded recorded case: ${choice?.label} · ${ready.record.version}.` : choice ? "Checking the selected recorded case…" : "No financial result selected."}</p>
       <div className="acts"><Link className="btn" href="/workspace/models">Check project model availability</Link><Link className="btn" href="/models/renewable-project-modeler">Model definition</Link></div>
     </section>
