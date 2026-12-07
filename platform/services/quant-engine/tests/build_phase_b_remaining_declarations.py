@@ -147,11 +147,13 @@ def market_making():
     quote={'id':qid,'side':{'enum':['bid','ask']},'price':VALUE,'size':integer(1,1000000),'unfilled':integer(0,1000000),
         'postedAt':VALUE,'reservationPrice':NUM,'optimalSpread':NUM,'endedAt':nullable(VALUE)}
     states=['filled','cancelled','unfilled_at_end','suppressed_inventory_limit','rejected_invalid_price','rejected_self_cross']
+    # At most2*N accepted quotes can finish; each trade can additionally end
+    # with one partial fill. Thus fill/markout rows <=3*N, not2*N.
     variant=obj({'id':ID,'cancelLatencySeconds':VALUE,'fillPolicy':{'enum':['touch','through']},'finalCash':VALUE,
         'finalInventory':integer(-10000000,10000000),'finalMid':VALUE,'cashConservationResidual':VALUE,'inventoryConservationResidual':integer(-20000000,20000000),
-        'pnl':obj({**{k:VALUE for k in ('total','spreadCapture','inventory','adverseSelectionCost')},'markoutsUnavailable':integer(0,40000)}),
+        'pnl':obj({**{k:VALUE for k in ('total','spreadCapture','inventory','adverseSelectionCost')},'markoutsUnavailable':integer(0,60000)}),
         'fillRate':nullable(VALUE),'tail':obj({'maxAbsInventory':integer(0,10000000),'maxMarkToMidDrawdown':VALUE}),
-        'fills':arr(obj({'quoteId':qid,'eventSeq':integer(0,2**53),'time':VALUE,'side':{'enum':['bid','ask']},'price':VALUE,'quantity':integer(1,10000000),'midAtFill':VALUE}),0,40000),
+        'fills':arr(obj({'quoteId':qid,'eventSeq':integer(0,2**53),'time':VALUE,'side':{'enum':['bid','ask']},'price':VALUE,'quantity':integer(1,10000000),'midAtFill':VALUE}),0,60000),
         'quotes':arr(obj(quote|{'state':{'enum':states}}),0,40000),'quoteStateCounts':obj({k:integer(0,40000) for k in states})})
     outputs={'artifactType':const('market_making_simulation'),'artifactVersion':const(1),'executionStatus':const('simulated_no_orders_transmitted'),
         'priceUnit':const('currency_per_unit'),'positionUnit':const('instrument_units'),'timeUnit':const('seconds'),
