@@ -5,6 +5,7 @@ import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_SCOPE } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { GFM_SCOPE } from "./gfm-experiment-admission.mts";
 import type { GfmReplay } from "./gfm-replay.mts";
+import type { DeclarationCheck } from "./model-declarations.mts";
 
 /**
  * Coverage view for #73/#81: model -> producer version -> protocol -> attempt -> result -> artifacts, built only from
@@ -30,6 +31,8 @@ export type CoverageInput = {
   protocols: Record<string, { registeredBy: string; registeredAt: string; issue: number }>;
   /** Replay of each experiment result's report in this run (#91), by result id. Absent means not replayed. */
   replays?: Record<string, GfmReplay>;
+  /** Model-version declarations checked in this run (model-declarations.mts). Absent means not checked. */
+  declarations?: readonly DeclarationCheck[];
 };
 
 type Status = ExperimentResult["wire"]["status"];
@@ -122,6 +125,10 @@ export function experimentCoverage(input: CoverageInput) {
     experiments.set(attempt.definitionId, [...(experiments.get(attempt.definitionId) ?? []), attempt]);
   }
 
+  // A declaration names a version; only one of the admitted version may cite the admitted experiment result.
+  for (const declaration of input.declarations ?? []) {
+    if (!byDefinition.has(declaration.modelDefinitionId)) throw new Error(`coverage_declaration_unknown_model:${declaration.file}`);
+  }
   const models = catalogue.map(model => {
     const attempts = experiments.get(model.id) ?? [];
     // The current attempt is the one no retry supersedes; earlier attempts stay listed with their own outcomes.
@@ -130,6 +137,15 @@ export function experimentCoverage(input: CoverageInput) {
     if (current.length > 1) throw new Error(`coverage_ambiguous_attempt:${model.experimentId}`);
     const latest = current[0];
     const studies = references.get(model.id) ?? [];
+    const declaredVersions = (input.declarations ?? []).filter(d => d.modelDefinitionId === model.id).map(d => {
+      if (d.relation !== "no_registered_experiment" && (d.experimentId !== model.experimentId || d.admittedModelVersionId !== (latest?.producer.modelVersionId ?? null))) {
+        throw new Error(`coverage_declaration_mismatch:${d.file}`);
+      }
+      return { file: d.file, sha256: d.sha256, version: d.version, modelVersionId: d.modelVersionId, relation: d.relation,
+        citesAdmittedResult: d.relation === "admitted_version", revision: d.revision, producerPin: d.producer.pin,
+        importClosure: d.closure === null ? "not_pinned" as const : d.closure.complete ? "complete" as const : "incomplete" as const,
+        missingImports: d.closure?.missing ?? [] };
+    });
     const evidenceState = latest ? `experiment_${latest.result.status}` as const
       : studies.length ? "reference_studies_only" as const : "no_admitted_evidence" as const;
     return {
@@ -137,6 +153,7 @@ export function experimentCoverage(input: CoverageInput) {
       evidenceState,
       producer: latest?.producer ?? null,
       referenceStudies: studies,
+      declaredVersions,
       experiment: latest ? {
         protocol: latest.protocol, measurement: latest.measurement, status: latest.result.status,
         current: { attempt: latest.attempt, result: latest.result, artifacts: latest.artifacts, environment: latest.environment, replay: latest.replay },
@@ -167,6 +184,8 @@ export function experimentCoverage(input: CoverageInput) {
       replayExact: models.filter(model => model.experiment?.current.replay.state === "exact_reproduction").length,
       replayExceptWallClock: models.filter(model => model.experiment?.current.replay.state === "reproduced_except_wall_clock").length,
       notReplayed: models.filter(model => model.experiment?.current.replay.state === "not_replayed").length,
+      declaredVersions: models.reduce((n, model) => n + model.declaredVersions.length, 0),
+      declaredCitingAdmittedResult: models.reduce((n, model) => n + model.declaredVersions.filter(d => d.citesAdmittedResult).length, 0),
     },
     models,
     sharedComponents,

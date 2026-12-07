@@ -73,6 +73,37 @@ Display rule: show `replay.state` as a reproducibility fact. `exact_reproduction
 
 The experiment runner's own digest is in the manifest parameters (`experimentRunner`), not in the engine.
 
+## Declared versions (#81)
+
+A model-version declaration (`services/quant-engine/declarations/*.json`) is the model owner's statement of one version. It names the producer module, the files that module runs and the evidence it cites. Every financial run checks every declaration (`ci/model-declarations.mts`) and writes `model-declarations.json`. The coverage view lists each one under `declaredVersions` on its model's row.
+
+The run fails when:
+
+- a cited file is missing, or its bytes differ from the pinned SHA-256. This covers `{path, sha256}` objects and a path with a sibling `<key>Sha256`;
+- `modelVersionId` is not the version with dots replaced;
+- the declaration names a different model definition from the registered GF-M protocol;
+- a declaration of the admitted version names other engine bytes or another id than the admitted manifest;
+- a later version of the admitted producer does not name the admitted version in its evidence (`evidence.*.version`);
+- an `-example.json` file has no declaration beside it.
+
+The `relation` field gives the declaration's relation to the GF-M result this run admitted:
+
+| `relation` | Meaning | `citesAdmittedResult` |
+|---|---|---|
+| `admitted_version` | Same producer module and version as the admitted manifest | yes |
+| `revision_of_admitted` | Same module, another version. The admitted result measured only the historical version, recorded in `revision.historicalVersion`, alongside the declared `revisedExperimentStatus` | no |
+| `separate_producer` | The experiment's admitted producer is another module | no |
+| `no_registered_experiment` | This run admits no GF-M experiment with this id | no |
+
+Only an `admitted_version` declaration may display or activate from the admitted result. For example, `mbo-1.1.0`, `recapitalization-1.1.0` and `renewable-1.1.0` run in the same module bytes as their admitted 1.0.0 results, which select the original policy path. The admitted results remain evidence for 1.0.0 only, and the 1.1.0 experiments are `not_run`.
+
+Two facts are reported without failing the run, because the declaration files belong to the producer owners:
+
+- **`importClosure`.** A declaration that pins its producer's bytes is compared with the files the producer imports, directly or transitively (`ci/import_closure.py`, which reads the source and executes nothing). `missingImports` lists imported files the declaration does not pin.
+- **`producerPin: "external"`.** A declaration that pins no producer bytes itself. For example, `liquidation-1.0.0` and `real-options-1.0.0` are pinned in `apps/api/src/valuation-producer.ts`.
+
+Neither field makes a version admitted or available.
+
 ## Coverage at the integration candidate
 
 `python ci/run.py financial` at `a50d0a1` (clean tree, local):
