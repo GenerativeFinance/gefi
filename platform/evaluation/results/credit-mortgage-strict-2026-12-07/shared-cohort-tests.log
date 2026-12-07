@@ -1,0 +1,17 @@
+✔ admits a declared entity-and-time holdout over one bound snapshot (18.595916ms)
+✔ rejects leakage across the time or entity holdout (2.648125ms)
+✔ requires the split to partition the bound snapshot's records (4.397375ms)
+✔ binds the manifest to the declared snapshot and re-evaluates rights now (3.230459ms)
+✔ requires every earlier evaluation of overlapping test records to be declared, across snapshot corrections (2.871416ms)
+✔ requires a valid registration made before the evaluation started (1.300125ms)
+✔ rejects a manifest binding with another schema digest and an entity map given as an array (0.608667ms)
+✔ admits separate test cohorts, each under its own rule, and reports what each shares with fitting (#633) (1.183958ms)
+✔ holds each cohort to its rule and requires the cohorts to partition the test set (1.729791ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.98025
