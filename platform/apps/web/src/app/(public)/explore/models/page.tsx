@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
@@ -7,10 +8,10 @@ import {
   type Availability, type InventoryEntry,
 } from "@/lib/site/inventory";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = publicPageMetadata("/explore/models", {
   title: "Models — find one by the question it answers",
   description: "Every GeFi model with its real availability: what runs today, what has a sample result and what is a research specification.",
-};
+});
 
 // Design source: canvas "GeFi public website — results & privacy" · Models
 // Filters are plain GET links and a GET search form, so the page works without script.

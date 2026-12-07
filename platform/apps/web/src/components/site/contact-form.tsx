@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sendContactRequest, type ContactResult } from "@/app/(public)/contact/actions";
 import { SiteIcon } from "./icon";
 import { PendingFact } from "./pending-fact";
@@ -30,6 +30,11 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [reference, setReference] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const deliveryStatus = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (phase === "delivered" || phase === "failed" || phase === "unavailable") deliveryStatus.current?.focus();
+  }, [phase]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -106,7 +111,7 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
         <span id="c-msg-h" className="hint">A sentence is enough. Please don’t include confidential figures.</span>
       </div>
       <p className="xs mu" style={{ marginTop: 14 }}>
-        We use these details only to answer you. <Link href="/privacy#your-data">What happens to them</Link>
+        When delivery is available, these details are sent to the configured contact service. <Link href="/privacy#your-data">Review processing, recipient, training and retention information</Link> before sending sensitive details.
       </p>
       {!delivered && (
         <div className="row" style={{ marginTop: 18 }}>
@@ -115,11 +120,11 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
           </button>
         </div>
       )}
-      <div role="status" aria-live="polite" style={{ marginTop: 16 }}>
+      <div ref={deliveryStatus} tabIndex={-1} role="status" aria-live="polite" style={{ marginTop: 16 }}>
         {delivered && (
           <div className="prov" style={{ background: "#E6F6EF" }}>
             <SiteIcon name="check" />
-            <span><b>Request received.</b>{reference ? ` Reference ${reference}.` : ""} We’ll reply to {email} within two working days.</span>
+            <span><b>Request accepted by the contact service.</b>{reference ? ` Reference ${reference}.` : ""} This does not book a meeting or confirm a reply time.</span>
           </div>
         )}
         {phase === "failed" && (

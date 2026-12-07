@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -22,7 +23,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = findEntry((await params).slug);
   if (!e) return { title: "Model not found" };
-  return { title: `${e.name} — ${AVAILABILITY_LABEL[e.availability]}`, description: e.question ?? (leads as Record<string, string>)[e.sourceSlug] };
+  return publicPageMetadata(`/explore/models/${e.slug}`, { title: `${e.name} — ${AVAILABILITY_LABEL[e.availability]}`, description: e.question ?? (leads as Record<string, string>)[e.sourceSlug] });
 }
 
 export default async function ModelEntryPage({ params }: Props) {

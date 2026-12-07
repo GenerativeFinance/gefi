@@ -34,15 +34,21 @@ export const PENDING_FACTS = {
     page: "/privacy",
   },
   "contact-training": {
-    item: "Written policy commitment that contact messages are never used to train models",
+    item: "Training-use terms for contact messages, including the delivery provider",
     owner: "privacy",
-    meanwhile: "No GeFi model is trained on contact messages today.",
+    meanwhile: "Training use is not confirmed. Do not include sensitive personal or financial details.",
+    page: "/privacy",
+  },
+  "contact-audience": {
+    item: "Who receives contact messages and any onward-sharing terms",
+    owner: "privacy",
+    meanwhile: "A delivered request reaches the configured contact service; its recipient and onward-sharing terms are not confirmed.",
     page: "/privacy",
   },
   "contact-retention": {
-    item: "How long contact requests are kept",
+    item: "How long contact requests are kept and what deletion removes",
     owner: "privacy",
-    meanwhile: "Ask for deletion at any time: choose “A privacy question” on the contact form.",
+    meanwhile: "Ask the Privacy policy owner for confirmed retention and deletion terms before sending sensitive details.",
     page: "/legal",
   },
   "account-retention": {
@@ -97,6 +103,12 @@ export const PENDING_FACTS = {
     item: "A direct contact address for when the contact form is not connected",
     owner: "contact",
     meanwhile: "If the form says it isn’t connected, nothing was sent. Keep your text and try again later.",
+    page: "/contact",
+  },
+  "contact-response-time": {
+    item: "Response time after a contact request is accepted",
+    owner: "contact",
+    meanwhile: "Acceptance confirms delivery to the configured contact service, not human review or a reply deadline.",
     page: "/contact",
   },
 } as const satisfies Record<string, PendingFactEntry>;
