@@ -35,7 +35,8 @@ GEFI_PACKET_PYTHON=python3.13 bash \
 ```
 
 The command runs all 32 Python methods, then the full native matrix (17 cases
-when first published; 18 since `strict-chain-refusal`, below). A missing, substituted or incorrectly identified backend fails the
+when first published; 18 with `strict-chain-refusal` and 19 with
+`strict-server-refusal`, both below). A missing, substituted or incorrectly identified backend fails the
 required pilot; no skip/fallback or partial case selection is supplied by the
 example. Unit collection alone does not execute the native pilot. The runner
 still requires explicit consent to use unreviewed upstream code. S02 owns
@@ -180,7 +181,43 @@ Results at `d20a3b8a`, with the same Linux preflight binaries:
 - The same command in the default `trusted-processes` topology: 18/18, 0 skips.
 - The 32 methods also pass separately under CPython 3.12.3 and 3.11.18.
 
-This covers only the client-certificate direction. A role bridge refusing a
-non-strict *server* certificate is still only the in-process
-`test_signed_server_missing_aki_refused_before_payload`; no rogue listener is
-started inside a role namespace. Evidence is in `evidence/strict-chain-netns`.
+This covers the client-certificate direction; the next section covers the
+server direction. Evidence is in `evidence/strict-chain-netns`.
+
+## Strict server-certificate refusal across namespaces
+
+The native case `strict-server-refusal` in `pilot_v2.py` starts every role and
+then stops recipient-1's listener bridge. In its place it starts a listener as
+recipient-1's own Unix user, in recipient-1's network namespace, on
+recipient-1's address and port. client-1's real outbound bridge then dials it
+through its local `recipient-1.sock`, three times:
+
+| Listener certificate | client-1 bridge (Linux run) | Bytes at the listener |
+| --- | --- | --- |
+| recipient-1's own key, name and `serverAuth`, signed by the real CA, **without** an Authority Key Identifier | `dial-failed`: "Missing Authority Key Identifier" | 0, no TLS session |
+| Same key and CA, issued for `wrong.packet.gefi.test` | `dial-failed`: "Hostname mismatch" | 0, no TLS session |
+| recipient-1's enrolled certificate (control) | `spliced` over TLS 1.3 | the 20 probe bytes |
+
+The case passes only if both negatives fail in the dialing bridge's TLS
+verification, with no application byte reaching the listener, and the control
+splices. The round is then cancelled without a release.
+
+Only the missing-AKI listener depends on strict validation. With
+`VERIFY_X509_STRICT` removed from the client context (a throwaway local commit,
+`21028706`, not published), the bridge completes TLS 1.3 with that listener.
+Fingerprint pinning then refuses it (`peer-fingerprint-mismatch`) before any
+byte is sent, so the case fails on the refusal reason. The wrong-name refusal
+holds without the flag; it controls for hostname verification.
+
+Results at `484eaef1`, with the same Linux preflight binaries:
+
+- `qualify_v2.sh … --topology linux-users-netns`: 32/32 methods, then 19/19
+  native cases, 0 skips, exit 0. The seven released cases match `36 / 4 = 9`,
+  and each receipt re-verifies.
+- The same command in the default `trusted-processes` topology: 19/19, 0 skips.
+- The 32 methods also pass separately under CPython 3.12.3 and 3.11.18.
+
+Both strict directions are now exercised between separate Unix users and
+namespaces. The listener is a stand-in that presents a chosen certificate; it is
+not a compromised recipient process. All roles still share one trusted host,
+and its operator holds every key. Evidence is in `evidence/strict-server-netns`.
