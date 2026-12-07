@@ -70,6 +70,7 @@ export function isJobObservationRoute(method: string, path: string) {
 
 export function isProjectEvidenceRoute(method: string, path: string) {
   return method === "GET" && (/^\/v1\/projects\/[^/]+\/(model-registry|datasets)(?:\/[^/]+)?$/.test(path) ||
+    /^\/v1\/projects\/[^/]+\/model-registry\/[^/]+\/runs$/.test(path) ||
     /^\/v1\/projects\/[^/]+\/(runs|attempts|receipts|experiments|evidence)\/[^/]+(?:\/(artifact|publication))?$/.test(path));
 }
 

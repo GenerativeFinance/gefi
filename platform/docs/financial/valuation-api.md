@@ -80,3 +80,63 @@ pnpm --filter @gefi/db exec vitest run tests/valuation-runs.test.ts
 ```
 
 Dump and restore the database into a second disposable database and rerun against that URL with `TEST_VALUATION_RESTORED=1`. Use a writable `TEST_VALUATION_EXAMPLES_DIR` to capture new examples. The passed run status refers to execution and artifact validation. The separate financial-tier experiments carry the numerical conformance evidence.
+
+## Reopen saved runs
+
+`GET /v1/projects/:projectId/model-registry/:versionId/runs?modelId=:modelId`
+lists persisted runs for one authorized workspace model and the selected
+catalogue version. The response contains `modelId`, `modelVersionId`,
+`runs` and `next`. Each row contains the run, manifest and latest attempt
+IDs and its creation time. The observed status requires `evidence:read`;
+other authorized readers see null. The history works even when the
+producer runtime or its execution activation is currently unavailable.
+
+Results are newest first. Use `limit` (1–50, default 25) and pass a non-null
+`next` as `after` to read the next page. A cursor must belong to this
+model, version and project. Follow the attempt's scoped evidence and receipt
+links to inspect the result and download any currently permitted bytes.
+
+## Compare reviewed scenario revisions
+
+For liquidation and real options, a request may select the existing
+workspace `scenarioId` together with the current workspace `modelVersion`.
+Propose and independently approve its assumption change through the existing
+tool review and apply routes before executing a new revision.
+
+| Producer | Reviewed scenario assumption | Bound producer input |
+| --- | --- | --- |
+| Liquidation | `opening_cash_minor` | `openingCashMinor` |
+| Real options | `asset_value_minor` | `assetValueMinor` |
+
+The assumption uses `currency` and a nonnegative safe integer in minor units.
+The producer input carries the equivalent minor-unit string. Other fields
+follow the existing producer input contract. The API binds the selected
+scenario, exact workspace snapshot, approved amount and source to the run
+manifest. Older workspace revisions and substituted scenario amounts return
+409. Requests without `scenarioId` retain the existing direct-input behavior.
+
+For a dataset-backed scenario, send both `scenarioId` and `datasetSnapshotId`
+in the same run request. The input must satisfy the reviewed workspace
+assumption and match the exact snapshot commitment. Changing the reviewed
+amount requires a snapshot with matching inputs and a fresh idempotency key.
+The run's evidence carries the selected snapshot ID, and the scoped receipt
+returns the original result bytes while access and dataset rights permit it.
+
+Add `scenarioId` to history to compare runs for that same scenario. Each row
+includes its scenario ID, when present, and the revision it used alongside the
+current workspace revision. A stale row remains available through the scoped
+attempt and receipt routes to authorized readers. Compare values from the two
+receipt artifacts and preserve each digest and its original revision.
+
+## Interrupted requests
+
+If the request signal is canceled before final persistence, the API stops
+the direct Python subprocess and records a failed attempt with
+`valuation_request_cancelled` and no output receipt. The same idempotency
+key reopens that attempt. Use a new key for a new execution. A worker that
+exits unexpectedly also records a failed attempt with no receipt.
+
+An interruption observed after the result has committed leaves the committed
+receipt available under its existing grants. These controls apply to the
+request-owned subprocess. Recovery if the API process itself dies before
+recording an attempt remains outside this synchronous execution path.
