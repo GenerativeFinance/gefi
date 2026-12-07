@@ -34,6 +34,7 @@ import {
 import type { ApiEnv, Region } from "@gefi/shared-types";
 import { requireAuth, sameSecret } from "../../middleware/auth.js";
 import type { Handler, RouteContext } from "../../router.js";
+import { legacyScoreEvidence } from "./score-evidence.js";
 
 function adminOnly(claims: { roles: string[] }): Response | null {
   if (!claims.roles.includes("admin")) {
@@ -353,13 +354,14 @@ export const aggregateRoundHandler: Handler = async (rc) => {
   // re-derive it from `contribution_scores` and prove the chain
   // commitment matches the ledger row.
   //
-  // For plaintext rounds we run TMC-Shapley with each participant's
-  // submitted vector as the model and a synthetic validation target
-  // derived from the FedAvg aggregate (the participants' weighted mean
-  // acts as the held-out target). For secure-aggregation rounds we
-  // cannot see individual vectors at the orchestrator (by design), so
-  // we fall back to sample-count proportional scoring — identical to
-  // FedAvg's contribution weighting.
+  // Two legacy paths, labelled per row by score-evidence.ts (#90):
+  // - Plaintext rounds: TMC-Shapley with each participant's vector as the
+  //   model, scored against a target computed from those same vectors and
+  //   their FedAvg aggregate. This measures agreement with the round
+  //   consensus; it is NOT a held-out evaluation.
+  // - Private rounds or rounds without plaintext vectors: share of the
+  //   participants' self-reported, unverified sample counts (permutations=0).
+  // Neither establishes model or economic value or authorizes payout.
   let scoreRows: Array<{ tenantId: string; score: number; permutations: number }>;
   if (round.secureAggregation || plaintext.length === 0) {
     const totalSamples = updates.reduce((s, u) => s + u.sampleCount, 0) || 1;
@@ -369,11 +371,10 @@ export const aggregateRoundHandler: Handler = async (rc) => {
       permutations: 0,
     }));
   } else {
-    // Build a small synthetic validation set: rows = participant vectors,
-    // target = inner-product with the FedAvg aggregate. This rewards
-    // participants whose updates align with the consensus model and
-    // penalises adversarial / drifted updates. Cap evaluation rows at 32
-    // for bounded CPU cost on the Worker.
+    // Evaluation rows = participant vectors, target = inner product with the
+    // FedAvg aggregate. High scores mean alignment with the consensus; that
+    // is not evidence of honesty or value (colluding updates shift the
+    // consensus itself). Rows are capped at 32 for bounded Worker CPU.
     const X = plaintext.slice(0, 32).map((p) => p.vector);
     const y = new Float64Array(X.length);
     for (let i = 0; i < X.length; i++) {
@@ -456,6 +457,7 @@ export const aggregateRoundHandler: Handler = async (rc) => {
     chain_commit: chainCommit,
     participants: updates.length,
     contributions_persisted: scoreRows.length,
+    contribution_score_evidence: legacyScoreEvidence(scoreRows[0]?.permutations ?? 0),
     assurance:REFERENCE_ASSURANCE,
     artifact_mode:"public_synthetic_only",
   });

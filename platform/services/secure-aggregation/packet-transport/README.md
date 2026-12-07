@@ -1,5 +1,10 @@
 # Private packet transport between isolated roles — #79 (partial)
 
+The [strict Packet TLS correction](STRICT-TLS.md) covers this pilot's separate
+certificate generator and both native bridge contexts. Its executable handoff
+requires actual native work after the 32-method component gate; #591's older
+public-component certificate fix alone does not qualify this boundary.
+
 The historical Linux profile below pins301d56cb. The new explicit
 [HPKE candidate](V2-CANDIDATE.md) pins90c4bc94 and adds actual encrypted frames,
 typed recipient keys, cached retry and successful coordinator recovery. Its

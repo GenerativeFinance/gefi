@@ -1,0 +1,356 @@
+
+> @gefi/web@0.1.0 test /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web
+> node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs
+
+✔ retained result context survives loss of current execution availability and uses recorded units (1.203875ms)
+✔ historical run selection rejects crossed project/model/scenario/version bindings (0.266708ms)
+✔ exact minor units keep sign, grouping and currency without floating point (0.085708ms)
+✔ browser digest matches node and every recorded identity must agree (6.180916ms)
+✔ owner refusals map to actionable recovery states (0.351542ms)
+✔ review projection rejects an unknown status (2.111708ms)
+✔ RFC 6901 pointers resolve escapes, arrays and misses (1.251125ms)
+✔ first-shortfall citations are checked against the verified bytes, field by field (3.275416ms)
+✔ not-reached explanations and current revisions parse; recorded values are shown as stored (2.318834ms)
+✔ currency entry converts decimal text exactly within the recorded-assumption contract (0.259292ms)
+✔ recalculation uses current scenario bindings and preserves the verified historical input (1.128792ms)
+✔ zero and signed periodic bindings remain distinct and respect the current cash ranges (0.461042ms)
+✔ privacy answers: recorded facts, browser checks and explicit unknowns (1.353292ms)
+✔ privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields (0.235666ms)
+✔ supporting evidence is checked against the verified bytes, run, manifest and dataset snapshots (0.722042ms)
+(node:44747) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/authorized-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every capability points at a real route and a real evidence script (1.439833ms)
+✔ observations are tied to a known capability, a commit and a command (0.463833ms)
+✔ a capability without an observation reports none rather than a default pass (0.280375ms)
+(node:44748) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (0.79925ms)
+✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.115458ms)
+✔ a run from another project is not accepted as the source (0.05075ms)
+✔ invitation errors are per field and in on-screen order (44.943417ms)
+✔ expiry converts the chosen timezone to an exact UTC instant (2.118125ms)
+✔ revoked, expired, no access and offline each block, naming the project (0.264917ms)
+✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (0.892375ms)
+✔ editor state parsing tolerates missing or corrupt storage (0.2845ms)
+(node:44749) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a shortfall in one run names its first negative month and the inputs that differ (2.041167ms)
+✔ swapping the runs keeps the same facts with the roles exchanged (1.590416ms)
+✔ comparing a run with itself is stated, not shown as a zero difference (0.298959ms)
+(node:44750) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ financial navigation preserves both exact identities without carrying unrelated query data (1.245667ms)
+✔ nonfinancial routes and absent run identity never acquire a financial context (0.095042ms)
+✔ unknown object identities survive for explicit recovery rather than becoming another run (0.070084ms)
+(node:44751) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ metadata compatibility never establishes execution or an actual grant (1.044208ms)
+✔ metadata registration validates temporal availability, schema and required lineage (1.529125ms)
+✔ valid metadata is a separate immutable pending record, never an approved dataset (3.68175ms)
+✔ malformed, oversized and mismatched evidence stays distinct (0.1475ms)
+✔ forged verified fields cannot become a successful verification result (0.340666ms)
+(node:44752) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44753) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/dataset-versions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every catalogue record satisfies the shared contracts and its digests reproduce (21.395541ms)
+✔ DS-0102 v3 answers the five questions from recorded terms and never claims current authorization (2.211042ms)
+✔ journey: a corrected version replaces an earlier one (0.578917ms)
+✔ journey: permission expires after a completed run (0.378416ms)
+✔ journey: a schema mismatch prevents a new calculation (0.373125ms)
+✔ journey: a predecessor is inaccessible to the current project (0.502709ms)
+✔ metadata drafts state what is retained and that no raw records are read (2.370709ms)
+✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (2.197333ms)
+✔ reason validation preserves bounds and rejects unknown state/operation (0.147792ms)
+✔ pause simulation binds exact context and never acknowledges a service action (0.161125ms)
+✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.143583ms)
+✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (0.099042ms)
+✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (6.83925ms)
+✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (0.367875ms)
+(node:44754) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the committed extract equals what the recorded evidence files produce (2.0475ms)
+✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.318ms)
+✔ a check whose recorded value differs, or is absent, does not match (1.749792ms)
+✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (0.234958ms)
+✔ recorded results parse with their units and refuse an unrecognised line (0.290167ms)
+✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.28825ms)
+✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.255458ms)
+(node:44755) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (1.434625ms)
+✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (0.704584ms)
+✔ each fixed story has a unique identity, bounded round count and four independent lanes (0.15325ms)
+✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (0.216167ms)
+✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.089833ms)
+✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.105625ms)
+✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (0.075792ms)
+✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.056916ms)
+(node:44756) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (1.100583ms)
+✔ each participant keeps its exact version, first failing condition, recovery and owner (0.16625ms)
+✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (0.191ms)
+✔ requiring proof adds a separate unsupported-verification blocker (0.74975ms)
+✔ the policy separates participant-local inputs from what the coordinator receives (0.304875ms)
+(node:44757) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (0.372292ms)
+✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.060208ms)
+✔ C-01 reconciliation holds for both runs (0.089209ms)
+✔ PF-01 totals are derived from holdings (0.0715ms)
+✔ EVAL-0440 default count matches its rate (1.216334ms)
+(node:44758) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the example brief is valid and reviews with formatted USD and plain labels (12.124583ms)
+✔ an empty rights field and an invalid budget each get a field-specific message, in form order (0.181042ms)
+✔ amounts parse exactly into cents and respect the demo limit (0.221916ms)
+✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (0.616375ms)
+(node:44759) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sponsorship amounts are derived from milestones and pledges, and the identities hold (0.890209ms)
+✔ an identity fails when a fixture claims more paid than committed (0.184708ms)
+✔ platform totals ignore the filter; a filtered empty list still reports the platform count (0.275292ms)
+✔ sponsor → contributor → reviewer with a change request ends accepted, never paid (10.680875ms)
+✔ refusals keep the status and say why: wrong role, ineligible, already claimed, deadline, unreachable artifact (0.159709ms)
+✔ a dispute needs a different reviewer, and only the claimant may submit or dispute (0.084375ms)
+✔ withdrawn and deadline-passed fixtures expose no actions (0.053625ms)
+✔ change requests name the selected bounty's actual acceptance, not another task (0.173ms)
+✔ the declared one-request limit refuses another request without losing submissions or preventing dispute recovery (0.223459ms)
+(node:44760) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/funding-programme.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ missing permission to independently authorized research; policy change retains original decision (0.884875ms)
+✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.09875ms)
+✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.101417ms)
+(node:44761) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (0.715167ms)
+✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.080583ms)
+(node:44762) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44763) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/governance-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ current evidence and release state remain separate from submitted scope and retained decisions (26.455542ms)
+✔ reader rejects cross-review releases, contradictory current grants and independent-authority violations (7.104917ms)
+✔ scope tampering, version mismatch, foreign event and self-review cannot be presented as bound evidence (1.192417ms)
+✔ older responses retain unknown current evidence and unknown release authorization (1.390917ms)
+✔ bytes, seconds and cost are readable and null stays 'Not measured' (1.088041ms)
+✔ the next step and actor follow each recorded example (0.26075ms)
+✔ an overrun hidden by rounding is still reported exactly (0.084292ms)
+(node:44764) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ documentation search matches all terms across real reading content and recovers from empty results (1.348292ms)
+✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (0.554417ms)
+✔ displaying user zones preserves the instant across day rollover and DST (15.279375ms)
+(node:44765) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an origin round-trips through help, example and return links with the same identity (0.963291ms)
+✔ without an origin the example link carries no return context (0.081959ms)
+✔ malformed or unknown origin fields are ignored, not guessed (0.070667ms)
+✔ an expired session run is reported as lost; a lost comparison is reported separately (0.058625ms)
+(node:44766) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every demo descriptor has exactly one listing with a question (0.816833ms)
+✔ only connected capabilities describe an output without marking it planned (0.195666ms)
+✔ an expired entitlement is a dated demo record, separate from price (0.074292ms)
+✔ filters and selection round-trip through the URL (0.13225ms)
+✔ unknown URL values fall back to defaults (0.069666ms)
+(node:44767) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an active activation is the only available state (1.591166ms)
+✔ revoked and superseded activations explain why they grant nothing (0.311542ms)
+✔ the redacted view without evidence:read still parses and shows no evidence (0.055167ms)
+✔ recorded GF-M38 owner responses parse, including revoked and superseded activations (3.646ms)
+✔ metrics keep unit and population (0.105ms)
+✔ activation evidence cannot attach to another version, definition or capability (1.919375ms)
+✔ recorded null and zero metrics remain distinct; invalid intervals are withheld (1.018083ms)
+(node:44768) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/model-activation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ persisted and unknown sources cannot fall back to fixtures (8.519833ms)
+✔ registry filters are jointly scoped, searchable and deterministically sorted (0.462ms)
+✔ blank, non-finite, unsupported rates and margin cannot create a run (0.447667ms)
+✔ zero and negative-growth supported inputs remain valid without NaN (4.454208ms)
+✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (0.747333ms)
+✔ explanation and downloadable report reference the same actual run values and scope (5.2735ms)
+✔ extreme finite inputs cannot publish imprecise monetary outputs (0.122084ms)
+✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (0.339958ms)
+✔ empty, zero, invalid and fractional percentages (0.230959ms)
+✔ review, comparison and export read rates the same way (0.236666ms)
+✔ an unsubmitted review draft is exported only by explicit choice (0.693791ms)
+✔ swapping base and comparison runs reverses the signed closing difference (0.232625ms)
+(node:44769) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (0.713ms)
+✔ draft deduplication is independent of field order and preserves exact source scope (9.577834ms)
+✔ guide search matches title or task and an empty query keeps every guide (1.072667ms)
+✔ a selection excluded by the filter is outside the results, never a result (16.359792ms)
+(node:44770) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ local page search supports case, whitespace, multiple terms and recovery (0.891167ms)
+✔ every shared destination resolves to an existing route and anchor (5.469208ms)
+✔ known breadcrumb parents resolve to pages without fabricated hierarchy (0.265583ms)
+(node:44771) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ period deltas require identical units, numerics, and UTC period boundaries (0.919958ms)
+(node:44772) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every selected deployment state round-trips to review and evidence without invented run or artifact (1.94025ms)
+✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (0.315958ms)
+✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (0.145458ms)
+(node:44773) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the count states what it covers and what it does not (0.602792ms)
+✔ a case with a mismatch is not counted as fully matched (0.088583ms)
+✔ a criterion that applies to fewer cases says so (0.070375ms)
+✔ availability labels are independent (0.385958ms)
+✔ studies with different units or period basis are incompatible (0.145958ms)
+✔ a match flag without values is an evidence-blocked metadata record (0.722542ms)
+(node:44775) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (1.938959ms)
+✔ invalid or unaffordable sizes produce no sample receipt (0.154167ms)
+(node:44776) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (6.068291ms)
+✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (0.606125ms)
+✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.437625ms)
+✔ insufficient cash blocks with the cash figures instead of trimming orders (0.217833ms)
+✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.24625ms)
+✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (0.680875ms)
+✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (0.235167ms)
+(node:44777) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo fixtures alone offer no local run (1.233875ms)
+✔ the most recent local run is offered, not the first (0.360834ms)
+✔ the 3% growth case summarizes to USD −927,715 and links to its own report (10.17575ms)
+✔ positive amounts carry no sign (0.10825ms)
+(node:44778) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the downside run carries a critical liquidity finding citing its first negative month (22.319708ms)
+✔ the baseline has no shortfall finding and its percentages read as percentages (0.15925ms)
+✔ a conditional approval is blocked until each critical finding is named (0.215125ms)
+✔ a decision on another run of the model is kept and reported, not reused (0.112709ms)
+(node:44779) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:44780) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ supplied worked bytes and both full input digests verify, preserving not_run scope (11.569167ms)
+✔ complete comparison validation never mutates either input or paths (2.909208ms)
+✔ matching input/history/seed and producer identity cannot be silently reassigned (9.026292ms)
+✔ incomplete, missing, negative and invalid int64 cash records are refused (8.980292ms)
+✔ independent exact cash, nearest-rank and crossing recomputation catch corrupt outputs (7.070583ms)
+✔ calendar cutoffs, reporting boundaries and each input/output condition are bound (9.486666ms)
+✔ rank convention includes zero and negative observations without Number conversion (0.184834ms)
+✔ altered, truncated or reformatted wire bytes fail before publishing any result (1.448542ms)
+✔ the browser artifact preserves the exact int64 seed and every source value with checked digests (11.198542ms)
+✔ 18 exact monetary identities and three nearest-rank quantiles reconcile independently from flows (9.543625ms)
+✔ incomplete, malformed, mismatched, stale-cutoff and non-reconciling records are unavailable (3.339416ms)
+✔ chart geometry refuses unsafe integer conversion while exact money display remains available (0.132583ms)
+✔ request configuration refuses invalid counts, seeds, data/task and assurance without mutation (0.288333ms)
+✔ registered model/baseline comparison keeps unit, method, population and signed minor-unit delta (0.281459ms)
+(node:44781) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/m8/scenario-reference.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ workspace table wrappers are named, focusable regions (24.526042ms)
+✔ deferred entries still exist, so the list cannot silently go stale (0.157709ms)
+✔ public inventory keeps all 92 definitions with one availability each (1.615125ms)
+✔ the only runnable entry is the cash-flow & runway calculation (0.22125ms)
+✔ facet counts are derived from the same filtered list (9.049375ms)
+(node:44783) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every registry entry has an owner, a dated status and a meanwhile step (1.5145ms)
+✔ pages reference only registered facts, and every registered fact is shown somewhere (1.216041ms)
+✔ no raw placeholders or internal review notes on public pages (0.882042ms)
+✔ the legal page lists every open item and never presents an unpublished policy as a version (0.182792ms)
+(node:44784) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pages link to internal routes (0.994458ms)
+✔ every internal public link opens a defined page (1.793666ms)
+✔ the landing page and workspace shell link to each other (0.245708ms)
+✔ the three sample runs give the published results (0.394292ms)
+✔ each check is evaluated and fails on a broken run (0.619375ms)
+✔ the monthly table has one row per month and a column per scenario (0.101959ms)
+✔ no page hard-codes the check count or the hero results (0.510292ms)
+(node:44786) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/src/lib/site/runway-example.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-funding-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 196
+ℹ suites 0
+ℹ pass 196
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 937.444625

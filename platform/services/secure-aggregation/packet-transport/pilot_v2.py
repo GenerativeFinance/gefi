@@ -225,6 +225,96 @@ def reject_transport_identity(pilot):
 
 
 
+PROBE = r"""
+import json, socket, ssl, sys
+spec = json.loads(sys.argv[1])
+context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+context.minimum_version = ssl.TLSVersion.TLSv1_3
+context.verify_flags |= ssl.VERIFY_X509_STRICT
+context.load_verify_locations(spec['ca'])
+context.load_cert_chain(spec['cert'], spec['key'])
+out = {}
+try:
+    with socket.create_connection((spec['address'], spec['port']), timeout=5) as raw:
+        with context.wrap_socket(raw, server_hostname=spec['hostname']) as tls:
+            out['clientTLS'] = tls.version()
+            tls.settimeout(5)
+            tls.sendall(len(b'{}').to_bytes(4, 'big') + b'{}')
+            out['reply'] = len(tls.recv(64))
+except (OSError, ssl.SSLError) as error:
+    out['clientError'] = type(error).__name__
+print(json.dumps(out))
+"""
+
+
+def issue_probe_certificates(pilot, directory):
+    """Client certificates signed by the real CA (or a foreign one) that differ from client-1's only as named."""
+    tls = pilot.operator/'tls'
+    def run(*args): legacy.sh('openssl', *args, cwd=directory, timeout=20)
+    base = ('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature\n'
+            f'subjectAltName=DNS:{legacy.hostname("client-1")},IP:{legacy.address("client-1")}\n')
+    variants = {'missing-aki': 'extendedKeyUsage=clientAuth\nauthorityKeyIdentifier=none\n',
+                'wrong-purpose': 'extendedKeyUsage=serverAuth\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid:always\n'}
+    for name, extra in variants.items():
+        (directory/f'{name}.ext').write_text(base+extra)
+        run('x509', '-req', '-in', str(tls/'client-1.csr'), '-CA', str(tls/'ca.pem'), '-CAkey', str(tls/'ca.key'),
+            '-CAserial', str(tls/'ca.srl'), '-out', f'{name}.pem', '-days', '1', '-sha256', '-extfile', f'{name}.ext')
+        shutil.copy2(tls/'client-1.key', directory/f'{name}.key')
+    foreign = directory/'foreign'
+    legacy.certificates(foreign)
+    for suffix in ('pem', 'key'):
+        shutil.copy2(foreign/f'client-1.{suffix}', directory/f'foreign-ca.{suffix}')
+    shutil.rmtree(foreign)
+    shutil.copy2(tls/'ca.pem', directory/'ca.pem')
+    for path in directory.glob('*.key'): os.chmod(path, 0o600)
+
+
+def reject_nonstrict_chain(pilot):
+    """From client-1's own user and namespace, dial recipient-1's listener with certificates the strict bridge must
+    refuse during the handshake, then with client-1's enrolled certificate as the control."""
+    legacy.full_roles(pilot)
+    directory = pilot.dirs['client-1']/'strict-probe'; directory.mkdir(mode=0o700)
+    issue_probe_certificates(pilot, directory)
+    if isinstance(pilot, LinuxPilot):
+        for path in (directory, *directory.rglob('*')): os.chown(path, *pilot.uids['client-1'])
+    target = 'recipient-1'
+    linux = isinstance(pilot, LinuxPilot)
+    endpoint = {'address': legacy.address(target) if linux else '127.0.0.1',
+                'port': legacy.PORT if linux else pilot.ports[target], 'hostname': legacy.hostname(target)}
+    own = pilot.dirs['client-1']/'tls'
+    probes = {'missing-aki': directory, 'wrong-purpose': directory, 'foreign-ca': directory, 'enrolled-control': None}
+    results = {}
+    for name, folder in probes.items():
+        cert = (folder/f'{name}.pem', folder/f'{name}.key') if folder else (own/'client-1.pem', own/'client-1.key')
+        spec = {**endpoint, 'ca': str(own/'ca.pem'), 'cert': str(cert[0]), 'key': str(cert[1])}
+        seen = [r for r in pilot.observations() if r['direction'] == 'inbound' and r['role'] == target]
+        run = legacy.sh(*pilot.as_role('client-1', sys.executable, '-I', '-c', PROBE, json.dumps(spec)), check=False)
+        end = time.monotonic()+5
+        while time.monotonic() < end:
+            fresh = [r for r in pilot.observations() if r['direction'] == 'inbound' and r['role'] == target][len(seen):]
+            if fresh: break
+            time.sleep(.02)
+        results[name] = {'client': json.loads(run.stdout) if run.returncode == 0 else {'error': run.stderr[-300:]},
+                         'listener': [{k: r.get(k) for k in ('edge', 'outcome', 'error', 'detail', 'from', 'tls',
+                                                             'sentBytes', 'receivedBytes')} for r in fresh]}
+    cancelled = pilot.operator_request('cancel')
+    shutil.rmtree(directory)
+    def refused(name):
+        listener = results[name]['listener']
+        return (len(listener) == 1 and listener[0]['outcome'] == 'tls-refused'
+                and not listener[0].get('sentBytes') and not listener[0].get('receivedBytes'))
+    control = results['enrolled-control']['listener']
+    expected_from = legacy.address('client-1') if linux else '127.0.0.1'
+    return {'passed': (all(refused(n) for n in ('missing-aki', 'wrong-purpose', 'foreign-ca'))
+                       and 'authority key identifier' in (results['missing-aki']['listener'][0].get('detail') or '').lower()
+                       and len(control) == 1 and control[0]['edge'] == 'client-1->'+target
+                       and control[0]['tls'] == 'TLSv1.3' and control[0]['outcome'] not in ('tls-refused', 'spliced')
+                       and all(r['from'] == expected_from for v in results.values() for r in v['listener'])
+                       and cancelled.get('phase') == 'aborted' and legacy.released(pilot) is None),
+            'probes': results, 'dialedFrom': 'client-1', 'target': target,
+            'rejectionBoundary': 'listener_bridge_strict_tls_handshake', 'cancel': cancelled}
+
+
 def reject_revocation(pilot, name):
     if name == 'revoked-transport':
         return legacy.case_revoked_participant(pilot)
@@ -273,6 +363,7 @@ def exercise(pilot, name):
     if name in ('changed-context', 'changed-roster'): return reject_changed_setup(pilot, name)
     if name == 'wrong-recipient-key': return reject_recipient_key(pilot)
     if name == 'transport-identity': return reject_transport_identity(pilot)
+    if name == 'strict-chain-refusal': return reject_nonstrict_chain(pilot)
     record = {}
     recipients = (1,) if name == 'insufficient-recipients' else (1, 2, 3)
     legacy.full_roles(pilot, recipients)
@@ -357,7 +448,8 @@ def exercise(pilot, name):
 
 CASES = ('release', 'recipient-dropout', 'insufficient-recipients', 'participant-dropout',
          'threshold-failure', 'duplicate-delivery', 'recipient-restart', 'authority-restart', 'coordinator-restart',
-         'changed-context', 'changed-roster', 'wrong-recipient-key', 'transport-identity', 'postrelease-restart', 'revoked-transport',
+         'changed-context', 'changed-roster', 'wrong-recipient-key', 'transport-identity', 'strict-chain-refusal',
+         'postrelease-restart', 'revoked-transport',
          'revoked-before-admission', 'revoked-before-freeze')
 
 

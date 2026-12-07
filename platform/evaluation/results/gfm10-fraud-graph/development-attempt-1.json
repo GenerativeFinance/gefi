@@ -1,0 +1,1951 @@
+{
+ "attempt": 1,
+ "averagePrecision": {
+  "amount": {
+   "tieLowerBound": 0.39621768857030104,
+   "tieUpperBound": 0.3962345587562151,
+   "value": 0.3962298205773583
+  },
+  "graph": {
+   "tieLowerBound": 0.05115161365237987,
+   "tieUpperBound": 0.1301796143951115,
+   "value": 0.0686090157255622
+  },
+  "prevalenceReference": 0.02530674846625767
+ },
+ "bootstrap": {
+  "clusters": 1207,
+  "level": 0.95,
+  "method": "Resample clusters with replacement; each replication recomputes both average-precision bounds on the resampled payments (copies of a payment tie with each other) and their difference. The interval is the 2.5% and 97.5% percentiles (nearest rank on the sorted replications).",
+  "minimumClusters": 20,
+  "replicationMean": -0.3453807829613552,
+  "replications": 1000,
+  "replicationsUsed": 1000,
+  "seed": 123001,
+  "unit": "identity cluster"
+ },
+ "checks": {
+  "disconnectedHoldout": {
+   "status": "disconnected_holdout_verified",
+   "violatingHoldoutEntities": 0
+  },
+  "isolation": [
+   {
+    "behaved": true,
+    "check": "proof_required:build_graph_features"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:evaluate_time_split"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:evaluate_alert_curves"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:measure_scoring_latency"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:check_disconnected_holdout"
+   },
+   {
+    "behaved": true,
+    "check": "cross_tenant:foreign_edge"
+   },
+   {
+    "behaved": true,
+    "check": "cross_tenant:foreign_label"
+   }
+  ],
+  "leakageSample": {
+   "mismatches": [],
+   "size": 200
+  },
+  "reproductionMismatches": []
+ },
+ "compute": {
+  "bounds": {
+   "cpuSeconds": 1800,
+   "gpuCount": 0,
+   "memoryBytes": 4294967296,
+   "network": "none",
+   "wallSeconds": 1800
+  },
+  "cpuSeconds": 156.513529586,
+  "maxRssBytes": 169541632,
+  "wallSeconds": 157.44987822599995
+ },
+ "contract": {
+  "criteria": [
+   {
+    "description": "Primary. Passed if the bootstrap interval's lower end is above 0 (threshold is the smallest positive double, so #73 gte passes exactly when lower > 0); failed if its upper end is 0 or below; otherwise inconclusive.",
+    "id": "ap-difference",
+    "metricId": "ap-difference",
+    "operator": "gte",
+    "threshold": 5e-324,
+    "unit": "average-precision"
+   },
+   {
+    "description": "leakageSample: rescoring each sampled payment from edges strictly before it reproduces its rank-list score.",
+    "id": "future-edge-leakage-mismatch-count",
+    "metricId": "future-edge-leakage-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "transactions"
+   },
+   {
+    "description": "Leaking components reported by evaluate_time_split componentLeakage plus violating holdout entities reported by check_disconnected_holdout (admissionCutoff = evaluationEnd).",
+    "id": "holdout-connection-count",
+    "metricId": "holdout-connection-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "The runner's independent average precision (value and both tie bounds) and, at every budget, true positives, false-positive review volume and fraud-value capture, recomputed from the producer's ranking, agree exactly with the producer's averagePrecision and precisionRecallCurve.",
+    "id": "ranking-reproduction-mismatch-count",
+    "metricId": "ranking-reproduction-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "Five proof_required requests (build_graph_features, evaluate_time_split, evaluate_alert_curves, measure_scoring_latency, check_disconnected_holdout) each return blocked with code UNSUPPORTED_CAPABILITY, and the primary holdout request with one injected foreign-tenant edge, and separately one foreign-tenant label, raises CROSS_TENANT_ACCESS. Counts the checks that do not behave so.",
+    "id": "isolation-failure-count",
+    "metricId": "isolation-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   }
+  ],
+  "criterionOutcomes": {
+   "ap-difference": "failed",
+   "future-edge-leakage-mismatch-count": "passed",
+   "holdout-connection-count": "passed",
+   "isolation-failure-count": "passed",
+   "ranking-reproduction-mismatch-count": "passed"
+  },
+  "limitations": [
+   "Synthetic population only: no claim about real payment fraud, real fraud prevalence or real label delays.",
+   "The rule baseline gives uncalibrated points; no risk estimate or escalation decision is evaluated.",
+   "The holdout population starts with no history, because it must be disjoint from training; every holdout payer is new at its first payment.",
+   "Unlabelled (late-labelled) payments are left out of average precision and precision, as the producer defines them.",
+   "One tabular baseline (amount) is compared; a richer tabular model could do better than it."
+  ],
+  "metrics": [
+   {
+    "denominator": 13040,
+    "id": "ap-difference",
+    "interval": [
+     -0.41104264559879305,
+     -0.28410893678243193
+    ],
+    "unit": "average-precision",
+    "value": -0.34508294510383525
+   },
+   {
+    "denominator": 200,
+    "id": "future-edge-leakage-mismatch-count",
+    "interval": null,
+    "unit": "transactions",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "holdout-connection-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 7,
+    "id": "isolation-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": 24,
+    "id": "ranking-reproduction-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   }
+  ],
+  "note": "proof stays not_run: complete-workload proof is unsupported (proof_required returns blocked / UNSUPPORTED_CAPABILITY, criterion isolation-failure-count)",
+  "states": {
+   "computation": "failed",
+   "privacy": "not_run",
+   "proof": "not_run",
+   "review": "unreviewed"
+  }
+ },
+ "curves": {
+  "amount": [
+   {
+    "alertedUnlabelled": 0,
+    "budget": 25,
+    "effectiveAlerts": 25,
+    "falsePositiveReviewVolume": 10,
+    "fraudValueCapture": 0.16141289232685674,
+    "precision": 0.6,
+    "recall": 0.045454545454545456,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.045454545454545456,
+      "truePositives": 15
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.046511627906976744,
+      "truePositives": 2
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.13725490196078433,
+      "truePositives": 7
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.017241379310344827,
+      "truePositives": 2
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.03333333333333333,
+      "truePositives": 4
+     }
+    },
+    "truePositives": 15
+   },
+   {
+    "alertedUnlabelled": 0,
+    "budget": 50,
+    "effectiveAlerts": 50,
+    "falsePositiveReviewVolume": 16,
+    "fraudValueCapture": 0.3018061548943156,
+    "precision": 0.68,
+    "recall": 0.10303030303030303,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.10303030303030303,
+      "truePositives": 34
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.11627906976744186,
+      "truePositives": 5
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.23529411764705882,
+      "truePositives": 12
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.06896551724137931,
+      "truePositives": 8
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.075,
+      "truePositives": 9
+     }
+    },
+    "truePositives": 34
+   },
+   {
+    "alertedUnlabelled": 0,
+    "budget": 100,
+    "effectiveAlerts": 100,
+    "falsePositiveReviewVolume": 40,
+    "fraudValueCapture": 0.44576411734265775,
+    "precision": 0.6,
+    "recall": 0.18181818181818182,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.18181818181818182,
+      "truePositives": 60
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.18604651162790697,
+      "truePositives": 8
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.3333333333333333,
+      "truePositives": 17
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.13793103448275862,
+      "truePositives": 16
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.15833333333333333,
+      "truePositives": 19
+     }
+    },
+    "truePositives": 60
+   },
+   {
+    "alertedUnlabelled": 0,
+    "budget": 200,
+    "effectiveAlerts": 200,
+    "falsePositiveReviewVolume": 97,
+    "fraudValueCapture": 0.6116976518620085,
+    "precision": 0.515,
+    "recall": 0.31212121212121213,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.31212121212121213,
+      "truePositives": 103
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.3488372093023256,
+      "truePositives": 15
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.5294117647058824,
+      "truePositives": 27
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.2413793103448276,
+      "truePositives": 28
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.275,
+      "truePositives": 33
+     }
+    },
+    "truePositives": 103
+   },
+   {
+    "alertedUnlabelled": 0,
+    "budget": 400,
+    "effectiveAlerts": 400,
+    "falsePositiveReviewVolume": 236,
+    "fraudValueCapture": 0.7851038661898845,
+    "precision": 0.41,
+    "recall": 0.49696969696969695,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.49696969696969695,
+      "truePositives": 164
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.5581395348837209,
+      "truePositives": 24
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.803921568627451,
+      "truePositives": 41
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.41379310344827586,
+      "truePositives": 48
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.425,
+      "truePositives": 51
+     }
+    },
+    "truePositives": 164
+   },
+   {
+    "alertedUnlabelled": 0,
+    "budget": 800,
+    "effectiveAlerts": 800,
+    "falsePositiveReviewVolume": 578,
+    "fraudValueCapture": 0.8951169103061656,
+    "precision": 0.2775,
+    "recall": 0.6727272727272727,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.6727272727272727,
+      "truePositives": 222
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.7674418604651163,
+      "truePositives": 33
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.9215686274509803,
+      "truePositives": 47
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.5862068965517241,
+      "truePositives": 68
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.6166666666666667,
+      "truePositives": 74
+     }
+    },
+    "truePositives": 222
+   },
+   {
+    "alertedUnlabelled": 1,
+    "budget": 1600,
+    "effectiveAlerts": 1600,
+    "falsePositiveReviewVolume": 1321,
+    "fraudValueCapture": 0.9653464507562606,
+    "precision": 0.17385866166353972,
+    "recall": 0.8424242424242424,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.8424242424242424,
+      "truePositives": 278
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.9534883720930233,
+      "truePositives": 41
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 1.0,
+      "truePositives": 51
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.7758620689655172,
+      "truePositives": 90
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.8,
+      "truePositives": 96
+     }
+    },
+    "truePositives": 278
+   }
+  ],
+  "graph": [
+   {
+    "alertedUnlabelled": 0,
+    "budget": 25,
+    "effectiveAlerts": 25,
+    "falsePositiveReviewVolume": 22,
+    "fraudValueCapture": 0.006242822878662656,
+    "precision": 0.12,
+    "recall": 0.00909090909090909,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.00909090909090909,
+      "truePositives": 3
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.02586206896551724,
+      "truePositives": 3
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.0,
+      "truePositives": 0
+     }
+    },
+    "truePositives": 3
+   },
+   {
+    "alertedUnlabelled": 0,
+    "budget": 50,
+    "effectiveAlerts": 50,
+    "falsePositiveReviewVolume": 42,
+    "fraudValueCapture": 0.018531933255218402,
+    "precision": 0.16,
+    "recall": 0.024242424242424242,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.024242424242424242,
+      "truePositives": 8
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.0603448275862069,
+      "truePositives": 7
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.008333333333333333,
+      "truePositives": 1
+     }
+    },
+    "truePositives": 8
+   },
+   {
+    "alertedUnlabelled": 0,
+    "budget": 100,
+    "effectiveAlerts": 100,
+    "falsePositiveReviewVolume": 81,
+    "fraudValueCapture": 0.06278747076437681,
+    "precision": 0.19,
+    "recall": 0.05757575757575758,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.05757575757575758,
+      "truePositives": 19
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.13793103448275862,
+      "truePositives": 16
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.025,
+      "truePositives": 3
+     }
+    },
+    "truePositives": 19
+   },
+   {
+    "alertedUnlabelled": 1,
+    "budget": 200,
+    "effectiveAlerts": 200,
+    "falsePositiveReviewVolume": 167,
+    "fraudValueCapture": 0.08229492104493237,
+    "precision": 0.16080402010050251,
+    "recall": 0.09696969696969697,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.09696969696969697,
+      "truePositives": 32
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.2413793103448276,
+      "truePositives": 28
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.03333333333333333,
+      "truePositives": 4
+     }
+    },
+    "truePositives": 32
+   },
+   {
+    "alertedUnlabelled": 1,
+    "budget": 400,
+    "effectiveAlerts": 400,
+    "falsePositiveReviewVolume": 359,
+    "fraudValueCapture": 0.10018437015599733,
+    "precision": 0.10025062656641603,
+    "recall": 0.12121212121212122,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.12121212121212122,
+      "truePositives": 40
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.06976744186046512,
+      "truePositives": 3
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.2672413793103448,
+      "truePositives": 31
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.05,
+      "truePositives": 6
+     }
+    },
+    "truePositives": 40
+   },
+   {
+    "alertedUnlabelled": 1,
+    "budget": 800,
+    "effectiveAlerts": 800,
+    "falsePositiveReviewVolume": 742,
+    "fraudValueCapture": 0.1463945544985648,
+    "precision": 0.07133917396745933,
+    "recall": 0.17272727272727273,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.17272727272727273,
+      "truePositives": 57
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.13953488372093023,
+      "truePositives": 6
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.3706896551724138,
+      "truePositives": 43
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.06666666666666667,
+      "truePositives": 8
+     }
+    },
+    "truePositives": 57
+   },
+   {
+    "alertedUnlabelled": 1,
+    "budget": 1600,
+    "effectiveAlerts": 1600,
+    "falsePositiveReviewVolume": 1490,
+    "fraudValueCapture": 0.2704299250866509,
+    "precision": 0.06816760475297061,
+    "recall": 0.3303030303030303,
+    "recallByPayerHistory": {
+     "established": {
+      "fraud": 330,
+      "recall": 0.3303030303030303,
+      "truePositives": 109
+     },
+     "new": {
+      "fraud": 0,
+      "recall": null,
+      "truePositives": 0
+     }
+    },
+    "recallByTypology": {
+     "account_takeover": {
+      "fraud": 43,
+      "recall": 0.4186046511627907,
+      "truePositives": 18
+     },
+     "bust_out": {
+      "fraud": 51,
+      "recall": 0.0,
+      "truePositives": 0
+     },
+     "mule_forwarding": {
+      "fraud": 116,
+      "recall": 0.6379310344827587,
+      "truePositives": 74
+     },
+     "scam_victim_payment": {
+      "fraud": 120,
+      "recall": 0.14166666666666666,
+      "truePositives": 17
+     }
+    },
+    "truePositives": 109
+   }
+  ]
+ },
+ "datasetSha256": {
+  "holdout": "f020a4b7b0f8e1d83688b7ce4593abb0f96d2c7482790dd7fdec8f56a4f3152e",
+  "training": "9c8fed918eae4cae499f94582f4212c89818fa6140af023eda80f35e97080f28"
+ },
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "evidenceTop": [
+  {
+   "rank": 1,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 135,
+   "transactionId": "ho-e007488",
+   "typology": "legit"
+  },
+  {
+   "rank": 2,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 123,
+   "transactionId": "ho-e007593",
+   "typology": "legit"
+  },
+  {
+   "rank": 3,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 870,
+   "transactionId": "ho-e008881",
+   "typology": "legit"
+  },
+  {
+   "rank": 4,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 187,
+   "transactionId": "ho-e008947",
+   "typology": "legit"
+  },
+  {
+   "rank": 5,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 560,
+   "transactionId": "ho-e009268",
+   "typology": "legit"
+  },
+  {
+   "rank": 6,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 562,
+   "transactionId": "ho-e009495",
+   "typology": "mule_forwarding"
+  },
+  {
+   "rank": 7,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 593,
+   "transactionId": "ho-e009509",
+   "typology": "mule_forwarding"
+  },
+  {
+   "rank": 8,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 165,
+   "transactionId": "ho-e009556",
+   "typology": "legit"
+  },
+  {
+   "rank": 9,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 205,
+   "transactionId": "ho-e009559",
+   "typology": "legit"
+  },
+  {
+   "rank": 10,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 200,
+   "transactionId": "ho-e010133",
+   "typology": "legit"
+  },
+  {
+   "rank": 11,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 169,
+   "transactionId": "ho-e010231",
+   "typology": "legit"
+  },
+  {
+   "rank": 12,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 246,
+   "transactionId": "ho-e010289",
+   "typology": "legit"
+  },
+  {
+   "rank": 13,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 425,
+   "transactionId": "ho-e010781",
+   "typology": "legit"
+  },
+  {
+   "rank": 14,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 449,
+   "transactionId": "ho-e010819",
+   "typology": "legit"
+  },
+  {
+   "rank": 15,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 639,
+   "transactionId": "ho-e010841",
+   "typology": "legit"
+  },
+  {
+   "rank": 16,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 578,
+   "transactionId": "ho-e011390",
+   "typology": "legit"
+  },
+  {
+   "rank": 17,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 958,
+   "transactionId": "ho-e011553",
+   "typology": "legit"
+  },
+  {
+   "rank": 18,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 208,
+   "transactionId": "ho-e011668",
+   "typology": "legit"
+  },
+  {
+   "rank": 19,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 746,
+   "transactionId": "ho-e011914",
+   "typology": "legit"
+  },
+  {
+   "rank": 20,
+   "reasonCodes": [
+    "rule:sharedDevice",
+    "rule:sharedAccount",
+    "rule:fanOut",
+    "rule:fanIn"
+   ],
+   "ruleScore": 8,
+   "subgraphEdges": 752,
+   "transactionId": "ho-e011984",
+   "typology": "legit"
+  }
+ ],
+ "experimentId": "GF-M10",
+ "generatorParamsSha256": "39a7e02e69a60af9270025f753ead69169937b326baba783d8bd2badb861c324",
+ "generatorVersion": "synthetic-fraud-graph-dgp-1.0.0",
+ "holdout": {
+  "componentLeakage": "components_disjoint",
+  "disconnectedHoldout": "disconnected_holdout_verified",
+  "fraudPaymentsByTruth": 331,
+  "identityClusters": 1207,
+  "labelled": 13040,
+  "labelledFraud": 330,
+  "labelledLegit": 12710,
+  "prevalence": 0.02530674846625767,
+  "testTransactions": 13041,
+  "unlabelled": 1,
+  "unlabelledFraudByTruth": 1,
+  "withheld": {
+   "edgesAtOrAfterEvaluationEnd": 0,
+   "labelsAtOrAfterEvaluationEnd": 1
+  }
+ },
+ "latency": {
+  "environment": {
+   "cpuCount": 4,
+   "implementation": "CPython",
+   "machine": "x86_64",
+   "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+   "python": "3.13.18"
+  },
+  "primaryCallSeconds": 1.1968789130000346,
+  "probe": [
+   {
+    "declaredSize": {
+     "accountLinks": 200,
+     "accounts": 1000,
+     "devices": 400,
+     "merchants": 100,
+     "payments": 8000
+    },
+    "edges": 9200,
+    "outputSha256": "059e00a975f6b089df1e589f2179b29a910dea1f98d298f2e9ac4dd5a0326126",
+    "probe": {
+     "claim": "single-environment measurement; not a service-level objective or a cross-machine comparison",
+     "computeBoundNs": 30000000000,
+     "environment": {
+      "cpuCount": 4,
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+      "python": "3.13.18"
+     },
+     "inputsPerRepetition": 1,
+     "maxNs": 249606221,
+     "measurementKind": "environment_dependent_wall_clock",
+     "minNs": 179405875,
+     "p50Ns": 189381667,
+     "p95Ns": 249606221,
+     "p99Ns": 249606221,
+     "probeVersion": "latency-probe-1.0.0",
+     "repetitionsRequested": 5,
+     "samples": 5,
+     "truncatedAtComputeBound": false,
+     "units": {
+      "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+      "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample"
+     },
+     "warmupPasses": 1
+    },
+    "sizeId": "small",
+    "testTransactions": 4600
+   },
+   {
+    "declaredSize": {
+     "accountLinks": 300,
+     "accounts": 3000,
+     "devices": 1200,
+     "merchants": 400,
+     "payments": 26000
+    },
+    "edges": 29300,
+    "outputSha256": "cfcdf803dfc2102c31a365a2f71fa05436edb2e09f167850fb21f718a771b401",
+    "probe": {
+     "claim": "single-environment measurement; not a service-level objective or a cross-machine comparison",
+     "computeBoundNs": 30000000000,
+     "environment": {
+      "cpuCount": 4,
+      "implementation": "CPython",
+      "machine": "x86_64",
+      "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+      "python": "3.13.18"
+     },
+     "inputsPerRepetition": 1,
+     "maxNs": 706999785,
+     "measurementKind": "environment_dependent_wall_clock",
+     "minNs": 606928470,
+     "p50Ns": 687976418,
+     "p95Ns": 706999785,
+     "p99Ns": 706999785,
+     "probeVersion": "latency-probe-1.0.0",
+     "repetitionsRequested": 5,
+     "samples": 5,
+     "truncatedAtComputeBound": false,
+     "units": {
+      "latency": "integer nanoseconds of wall-clock time (time.perf_counter_ns)",
+      "percentile": "nearest-rank: the ceil(p/100 * n)-th smallest sample"
+     },
+     "warmupPasses": 1
+    },
+    "sizeId": "experiment-scale",
+    "testTransactions": 14650
+   }
+  ],
+  "status": "descriptive_environment_dependent"
+ },
+ "metrics": {
+  "ap-difference": {
+   "denominator": 13040,
+   "exact": "-181899840322202034485236454794949626548318110908181341051884147488403393834267503244908636761400910290909105239648776837925291046074087900339315631951563692778928733994447211078802568279013201333384255543349088610997176425032709179362604243630976439377302391024103001559212865399382583309613818459551558187318658399677478231326195938237074456284168025692556961874921404660916818769931743875395640166013883446223673778045219004926796130378728958904428081941116566557184122673211578364644561067562854999109662600694454183892242178271100351879421656786942472257592435727391181435083501232974916577346509/527119183671822708532926503092803206399535558625632908193818074321714115412956975472296731688228910848139510240396057815842927236410219772842059786939431173913557349635139168224563627606762714513861634323408429418323715233156669888698072345135404791388804581393732866477048620438591933454318442303305956397681919208684883919896051120299311040313320456141447126625092690420269680153617915709715121127163335181899785643937366512609842711104041967654143071447556187065972524961561885315031278289469492921126608410671454388804889963083538212971723550303855443133068550149351527754471579652718319364800000",
+   "interval": {
+    "lower": -0.41104264559879305,
+    "upper": -0.28410893678243193
+   },
+   "unit": "average-precision",
+   "value": -0.34508294510383525
+  },
+  "future-edge-leakage-mismatch-count": {
+   "denominator": 200,
+   "interval": null,
+   "unit": "transactions",
+   "value": 0
+  },
+  "holdout-connection-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "isolation-failure-count": {
+   "denominator": 7,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "ranking-reproduction-mismatch-count": {
+   "denominator": 24,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  }
+ },
+ "population": {
+  "holdout": {
+   "edges": 15025,
+   "entities": 3240,
+   "fraudPayments": 331,
+   "payments": 13041
+  },
+  "training": {
+   "edges": 15212,
+   "entities": 3244,
+   "fraudPayments": 346,
+   "payments": 13214
+  }
+ },
+ "producerSha256": {
+  "gefi_quant.fraud_graph": "0ab2cb204b2b735fbd343d497af39d0faeb6833387d642047c275c3b3dbc05a4",
+  "gefi_quant.fraud_graph_eval": "3d6085b41435fb27bfaba1ae0261577f026f8b21b1675eedec3abf9739a1a971",
+  "gefi_quant.fraud_graph_latency": "0b7388cb16cf38c1d2c0e79c510538500eeacaef0cf38f3149fe1950251ff27b"
+ },
+ "producerVersions": {
+  "gefi_quant.fraud_graph": "fraud-graph-1.0.0",
+  "gefi_quant.fraud_graph_eval": "fraud-graph-eval-1.0.0",
+  "gefi_quant.fraud_graph_latency": "fraud-graph-latency-1.0.0"
+ },
+ "protocolCommit": "97657fd8ee1279376e5d0507aa58df7e18b23b5b",
+ "protocolId": "gfm10-fraud-graph",
+ "protocolSha256": "20de418bbd687aaa8fac964029e7650cc289addabe890e4267bcdd0d8e425a24",
+ "protocolVersion": "v1",
+ "rankingSha256": {
+  "amount": "2013ef168f87a17047eb94ce84292312b03005b14c83d2e334570edea1c11c44",
+  "graph": "52bc1ab4ee9e06296e1023108fb58f65670528dc83c9bd5d49e1d43d9dcac8bf"
+ },
+ "seed": 12301,
+ "selection": {
+  "chosen": "device-and-links",
+  "grid": [
+   {
+    "id": "device-and-links",
+    "labelledFraud": 342,
+    "labelledTransactions": 13210,
+    "tieLowerBound": 0.06894881671042756,
+    "tieUpperBound": 0.16945944766383927,
+    "value": 0.08664516735037517
+   },
+   {
+    "id": "device-heavy",
+    "labelledFraud": 342,
+    "labelledTransactions": 13210,
+    "tieLowerBound": 0.06314921283043698,
+    "tieUpperBound": 0.15844446976570556,
+    "value": 0.0859570282861364
+   },
+   {
+    "id": "flow-heavy",
+    "labelledFraud": 342,
+    "labelledTransactions": 13210,
+    "tieLowerBound": 0.04281011432306519,
+    "tieUpperBound": 0.20269041106075467,
+    "value": 0.0635136615082109
+   },
+   {
+    "id": "uniform",
+    "labelledFraud": 342,
+    "labelledTransactions": 13210,
+    "tieLowerBound": 0.04284391935538665,
+    "tieUpperBound": 0.18135226767140145,
+    "value": 0.06690057427617929
+   }
+  ],
+  "rule": "Run evaluate_alert_curves on the training population alone (splitAt = training activeStart, evaluationEnd = training labelsBefore) with primarySettings for each ruleGrid entry. Choose the entry with the highest averagePrecision.tieLowerBound; an exact tie keeps the earlier entry. Nothing else is selected, and nothing is selected on the holdout."
+ },
+ "sourceRevision": "97657fd8ee1279376e5d0507aa58df7e18b23b5b",
+ "sourceTreeSha256": "6c9f33aaf2e339d6ab4f603ee721003a9fcff1db42a2f9de824e592c07e624c3",
+ "stage": "development",
+ "treeDirty": false,
+ "variants": {
+  "deviceAccountCap5": {
+   "admission": {
+    "deviceCapExcludedEdges": 166,
+    "linksBelowConfidence": {
+     "account_link": 0,
+     "uses_device": 0
+    }
+   },
+   "averagePrecision": {
+    "tieLowerBound": 0.048650077941171294,
+    "tieUpperBound": 0.12525547367519851,
+    "value": 0.06578116633503749
+   },
+   "curve": [
+    {
+     "alertedUnlabelled": 0,
+     "budget": 25,
+     "effectiveAlerts": 25,
+     "falsePositiveReviewVolume": 22,
+     "fraudValueCapture": 0.006242822878662656,
+     "precision": 0.12,
+     "recall": 0.00909090909090909,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.00909090909090909,
+       "truePositives": 3
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.02586206896551724,
+       "truePositives": 3
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.0,
+       "truePositives": 0
+      }
+     },
+     "truePositives": 3
+    },
+    {
+     "alertedUnlabelled": 0,
+     "budget": 50,
+     "effectiveAlerts": 50,
+     "falsePositiveReviewVolume": 42,
+     "fraudValueCapture": 0.018531933255218402,
+     "precision": 0.16,
+     "recall": 0.024242424242424242,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.024242424242424242,
+       "truePositives": 8
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.0603448275862069,
+       "truePositives": 7
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.008333333333333333,
+       "truePositives": 1
+      }
+     },
+     "truePositives": 8
+    },
+    {
+     "alertedUnlabelled": 0,
+     "budget": 100,
+     "effectiveAlerts": 100,
+     "falsePositiveReviewVolume": 80,
+     "fraudValueCapture": 0.06359752234046313,
+     "precision": 0.2,
+     "recall": 0.06060606060606061,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.06060606060606061,
+       "truePositives": 20
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.14655172413793102,
+       "truePositives": 17
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.025,
+       "truePositives": 3
+      }
+     },
+     "truePositives": 20
+    },
+    {
+     "alertedUnlabelled": 1,
+     "budget": 200,
+     "effectiveAlerts": 200,
+     "falsePositiveReviewVolume": 168,
+     "fraudValueCapture": 0.08132347661104164,
+     "precision": 0.15577889447236182,
+     "recall": 0.09393939393939393,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.09393939393939393,
+       "truePositives": 31
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.23275862068965517,
+       "truePositives": 27
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.03333333333333333,
+       "truePositives": 4
+      }
+     },
+     "truePositives": 31
+    },
+    {
+     "alertedUnlabelled": 1,
+     "budget": 400,
+     "effectiveAlerts": 400,
+     "falsePositiveReviewVolume": 361,
+     "fraudValueCapture": 0.0981811806600252,
+     "precision": 0.09523809523809523,
+     "recall": 0.11515151515151516,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.11515151515151516,
+       "truePositives": 38
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.06976744186046512,
+       "truePositives": 3
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.25862068965517243,
+       "truePositives": 30
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.041666666666666664,
+       "truePositives": 5
+      }
+     },
+     "truePositives": 38
+    },
+    {
+     "alertedUnlabelled": 1,
+     "budget": 800,
+     "effectiveAlerts": 800,
+     "falsePositiveReviewVolume": 748,
+     "fraudValueCapture": 0.13455789589431547,
+     "precision": 0.06382978723404255,
+     "recall": 0.15454545454545454,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.15454545454545454,
+       "truePositives": 51
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.06976744186046512,
+       "truePositives": 3
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.35344827586206895,
+       "truePositives": 41
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.058333333333333334,
+       "truePositives": 7
+      }
+     },
+     "truePositives": 51
+    },
+    {
+     "alertedUnlabelled": 1,
+     "budget": 1600,
+     "effectiveAlerts": 1600,
+     "falsePositiveReviewVolume": 1482,
+     "fraudValueCapture": 0.31478024887737704,
+     "precision": 0.07317073170731707,
+     "recall": 0.35454545454545455,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.35454545454545455,
+       "truePositives": 117
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.4186046511627907,
+       "truePositives": 18
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.7327586206896551,
+       "truePositives": 85
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.11666666666666667,
+       "truePositives": 14
+      }
+     },
+     "truePositives": 117
+    }
+   ]
+  },
+  "minLinkConfidence0.8": {
+   "admission": {
+    "deviceCapExcludedEdges": 0,
+    "linksBelowConfidence": {
+     "account_link": 35,
+     "uses_device": 205
+    }
+   },
+   "averagePrecision": {
+    "tieLowerBound": 0.028647140961243007,
+    "tieUpperBound": 0.06635657664217305,
+    "value": 0.03757549903385618
+   },
+   "curve": [
+    {
+     "alertedUnlabelled": 0,
+     "budget": 25,
+     "effectiveAlerts": 25,
+     "falsePositiveReviewVolume": 25,
+     "fraudValueCapture": 0.0,
+     "precision": 0.0,
+     "recall": 0.0,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.0,
+       "truePositives": 0
+      }
+     },
+     "truePositives": 0
+    },
+    {
+     "alertedUnlabelled": 0,
+     "budget": 50,
+     "effectiveAlerts": 50,
+     "falsePositiveReviewVolume": 47,
+     "fraudValueCapture": 0.0071256556051141765,
+     "precision": 0.06,
+     "recall": 0.00909090909090909,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.00909090909090909,
+       "truePositives": 3
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.008620689655172414,
+       "truePositives": 1
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.016666666666666666,
+       "truePositives": 2
+      }
+     },
+     "truePositives": 3
+    },
+    {
+     "alertedUnlabelled": 0,
+     "budget": 100,
+     "effectiveAlerts": 100,
+     "falsePositiveReviewVolume": 92,
+     "fraudValueCapture": 0.016513570071760374,
+     "precision": 0.08,
+     "recall": 0.024242424242424242,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.024242424242424242,
+       "truePositives": 8
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.04310344827586207,
+       "truePositives": 5
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.025,
+       "truePositives": 3
+      }
+     },
+     "truePositives": 8
+    },
+    {
+     "alertedUnlabelled": 0,
+     "budget": 200,
+     "effectiveAlerts": 200,
+     "falsePositiveReviewVolume": 189,
+     "fraudValueCapture": 0.024553653830515297,
+     "precision": 0.055,
+     "recall": 0.03333333333333333,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.03333333333333333,
+       "truePositives": 11
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.023255813953488372,
+       "truePositives": 1
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.04310344827586207,
+       "truePositives": 5
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.041666666666666664,
+       "truePositives": 5
+      }
+     },
+     "truePositives": 11
+    },
+    {
+     "alertedUnlabelled": 0,
+     "budget": 400,
+     "effectiveAlerts": 400,
+     "falsePositiveReviewVolume": 385,
+     "fraudValueCapture": 0.031596018371854134,
+     "precision": 0.0375,
+     "recall": 0.045454545454545456,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.045454545454545456,
+       "truePositives": 15
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.023255813953488372,
+       "truePositives": 1
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.07758620689655173,
+       "truePositives": 9
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.041666666666666664,
+       "truePositives": 5
+      }
+     },
+     "truePositives": 15
+    },
+    {
+     "alertedUnlabelled": 0,
+     "budget": 800,
+     "effectiveAlerts": 800,
+     "falsePositiveReviewVolume": 776,
+     "fraudValueCapture": 0.05519064260369442,
+     "precision": 0.03,
+     "recall": 0.07272727272727272,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.07272727272727272,
+       "truePositives": 24
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.09302325581395349,
+       "truePositives": 4
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.11206896551724138,
+       "truePositives": 13
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.058333333333333334,
+       "truePositives": 7
+      }
+     },
+     "truePositives": 24
+    },
+    {
+     "alertedUnlabelled": 0,
+     "budget": 1600,
+     "effectiveAlerts": 1600,
+     "falsePositiveReviewVolume": 1515,
+     "fraudValueCapture": 0.21309388072115348,
+     "precision": 0.053125,
+     "recall": 0.25757575757575757,
+     "recallByPayerHistory": {
+      "established": {
+       "fraud": 330,
+       "recall": 0.25757575757575757,
+       "truePositives": 85
+      },
+      "new": {
+       "fraud": 0,
+       "recall": null,
+       "truePositives": 0
+      }
+     },
+     "recallByTypology": {
+      "account_takeover": {
+       "fraud": 43,
+       "recall": 0.46511627906976744,
+       "truePositives": 20
+      },
+      "bust_out": {
+       "fraud": 51,
+       "recall": 0.0,
+       "truePositives": 0
+      },
+      "mule_forwarding": {
+       "fraud": 116,
+       "recall": 0.39655172413793105,
+       "truePositives": 46
+      },
+      "scam_victim_payment": {
+       "fraud": 120,
+       "recall": 0.15833333333333333,
+       "truePositives": 19
+      }
+     },
+     "truePositives": 85
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,14 @@
+/* #110: instrument picker and journey controls wrap rather than overflow; tables stack below 640 px with each
+   value carrying its column name. Same stacking pattern as dataset-versions.module.css. */
+.picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.picker > button { white-space: normal; text-align: left; }
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.controls select { width: 100%; min-width: 0; white-space: normal; }
+
+@media (max-width: 640px) {
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .stack, .stack tbody, .stack caption, .stack tr, .stack th, .stack td { display: block; width: auto; min-width: 0 !important; }
+  .stack tr { border-bottom: 1px solid var(--ln); padding: 8px 0; }
+  .stack td, .stack th { border: 0 !important; padding: 4px 12px !important; white-space: normal !important; }
+  .stack td::before { content: attr(data-label); display: block; font-size: 11.5px; color: var(--mu); }
+}
