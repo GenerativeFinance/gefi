@@ -1,0 +1,20 @@
+{
+  "id": "expired-transition",
+  "sourceCase": "reference-ledger",
+  "sourceStudySha256": "3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea",
+  "population": "One public synthetic worked case derived from the frozen reference ledger. No fitted model or holdout.",
+  "baseline": "The frozen reference-ledger output, with a 20 USD minor-unit transition fee and 115 USD minor-unit standalone operating cash.",
+  "change": {
+    "transitionEndExclusive": "2026-01-01"
+  },
+  "expected": {
+    "transitionFeeMinor": "0",
+    "operatingCashMinor": "135",
+    "closingCashMinor": "135",
+    "parentStrandedCostMinor": "10",
+    "directContributionMinor": "200",
+    "allocatedContributionMinor": "160",
+    "unresolvedDependencyIds": ["erp"]
+  },
+  "comparison": "Exact signed minor-unit amounts and dependency identities, with no tolerance. The inclusive start equals the exclusive end, so no transition days are billable."
+}
