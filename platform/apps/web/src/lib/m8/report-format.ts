@@ -104,14 +104,15 @@ export function reportConclusion(result: ReportResult, thresholdMinor?: string):
 }
 
 /**
- * What the printed report and the JSON file contain, in document order. Both audiences
- * receive the same fields in this local draft: nothing is withheld or added per audience.
+ * Field categories disclosed for the local report. Both audience labels use the same
+ * local content; neither implies a recipient or sharing authorization. The JSON retains
+ * exact machine values; the print preview presents summaries, not identical serialization.
  */
 export const REPORT_CONTENTS = [
   "Purpose, intended audience, review and sharing state, source classification",
   "Financial conclusion with closing cash, static runway, threshold and zero-cash crossings",
   "Reporting period in UTC",
-  "Assumptions exactly as supplied in the matched source",
+  "Readable assumption summary; complete supplied assumptions in the JSON download",
   "Cash by period: opening, inflows, outflows and closing for every month",
   "Method and limitations",
   "Provenance: run, receipt, model version, scenario, manifest, artifact digest and source revision",

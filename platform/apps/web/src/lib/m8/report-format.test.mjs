@@ -52,3 +52,15 @@ test("the report states what it contains, ending with provenance", () => {
   assert.match(REPORT_CONTENTS[0], /^Purpose/);
   assert.match(REPORT_CONTENTS.at(-1), /^Provenance/);
 });
+
+// Recorded zero crossings include equality; an unreached strict threshold includes equality too.
+test("zero and threshold equality never become strict inequalities in report prose", () => {
+  const result = structuredClone(artifact.result);
+  result.periods.at(-1).closingMinor = "0";
+  result.zeroCashCrossing = { status: "observed", date: "2028-12-31", pointIndex: 24 };
+  result.thresholdCrossing = { status: "not_reached", date: null, pointIndex: null };
+  const text = reportConclusion(result, "0");
+  assert.match(text, /reaches zero or below on 2028-12-31/);
+  assert.match(text, /stays at or above the USD 0\.00 threshold/);
+  assert.doesNotMatch(text, /falls below zero/);
+});

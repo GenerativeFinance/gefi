@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   cashReportSettings,
   prepareCashReport,
@@ -30,6 +30,10 @@ export function CashReportBuilder({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const generation = useRef(0);
+  const previewHeading = useRef<HTMLHeadingElement>(null);
+  const errorMessage = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (report) previewHeading.current?.focus(); }, [report]);
+  useEffect(() => { if (error) errorMessage.current?.focus(); }, [error]);
 
   function clear() {
     generation.current++;
@@ -158,7 +162,7 @@ export function CashReportBuilder({
         </p>
       )}
       {error && (
-        <p role="alert" className="call wa">
+        <p role="alert" className="call wa" ref={errorMessage} tabIndex={-1}>
           {error}
         </p>
       )}
@@ -172,7 +176,7 @@ export function CashReportBuilder({
                 identity closes the document. Amounts are formatted from the declared minor
                 digits with BigInt, so nothing is rounded; the JSON keeps the exact strings. */}
             <header className="col">
-              <h3>Cash report · {report.purpose}</h3>
+              <h3 ref={previewHeading} tabIndex={-1}>Cash report · {report.purpose}</h3>
               <dl className="kvs">
                 <dt>Intended audience</dt>
                 <dd>{report.audience}</dd>
@@ -339,9 +343,10 @@ export function CashReportBuilder({
             <section className="col" aria-labelledby="cr-contents">
               <h4 id="cr-contents">What this report contains</h4>
               <p className="sm">
-                The printout and the JSON file hold the same fields, in this
-                order. {report.audience} receives exactly these; nothing is
-                added or withheld per audience in this local draft.
+                No report has been shared. Both audience labels use the same
+                local content; no recipient list or permission filter is applied.
+                The print preview shows readable summaries. The JSON retains the
+                exact underlying values and complete source assumptions.
               </p>
               <ol className={"sm " + styles.contents} data-testid="report-contents">
                 {REPORT_CONTENTS.map((item) => <li key={item}>{item}</li>)}
