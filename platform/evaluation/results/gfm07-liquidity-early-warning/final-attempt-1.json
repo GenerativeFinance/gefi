@@ -1,0 +1,495 @@
+{
+ "attempt": 1,
+ "bootstrap": {
+  "clusters": 600,
+  "level": 0.95,
+  "method": "Resample held-out firms with replacement and recompute both balanced accuracies (a draw with one class only counts as 0.5). Percentile interval, nearest rank.",
+  "minimumClusters": 20,
+  "replications": 1000,
+  "seed": 7001,
+  "unit": "firm"
+ },
+ "checks": {
+  "isolation": [
+   {
+    "behaved": true,
+    "check": "proof_required:liquidity_stress"
+   }
+  ],
+  "laddersChecked": 3000,
+  "plants": 200
+ },
+ "compute": {
+  "bounds": {
+   "cpuSeconds": 1800,
+   "gpuCount": 0,
+   "memoryBytes": 4294967296,
+   "network": "none",
+   "wallSeconds": 1800
+  },
+  "cpuSeconds": 9.864710585000001,
+  "maxRssBytes": 105275392,
+  "wallSeconds": 9.942132313999991
+ },
+ "contract": {
+  "criteria": [
+   {
+    "description": "Primary. Passed if the bootstrap interval's lower end is above 0 (threshold is the smallest positive double, so #73 gte passes exactly when lower > 0); failed if its upper end is 0 or below; otherwise inconclusive.",
+    "id": "balanced-accuracy-difference",
+    "metricId": "balanced-accuracy-difference",
+    "operator": "gte",
+    "threshold": 5e-324,
+    "unit": "balanced_accuracy"
+   },
+   {
+    "description": "For every held-out ladder at every scenario: per day and pool, opening equals the previous closing (the declared opening cash first) and opening + inflows - paid outflows = closing; the last closings equal closingFreeMinor and closingRestrictedMinor.",
+    "id": "reconciliation-mismatch-count",
+    "metricId": "reconciliation-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "For every held-out ladder at every scenario, an independent replay of the declared rules (half-even stressed contract amounts, floored collateral proceeds, inflow delay, event priority, stop before the first unfunded obligation): daysCovered, the first unmet obligation (id, date, gap) and the closing balances. Three items per ladder.",
+    "id": "replay-mismatch-count",
+    "metricId": "replay-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "For every held-out ladder: a collateral id settled more than once, pledged or uninstructed collateral settled, or settled collateral not reported monetized_once.",
+    "id": "collateral-duplication-count",
+    "metricId": "collateral-duplication-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "Held-out ladders whose returned scenario differs from the supplied scenario.",
+    "id": "scenario-lineage-mismatch-count",
+    "metricId": "scenario-lineage-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "ladders"
+   },
+   {
+    "description": "Per held-out firm, consecutive scenarios S1..S5 (each at least as severe as the previous in every coefficient) where daysCovered increases.",
+    "id": "severity-monotonicity-violation-count",
+    "metricId": "severity-monotonicity-violation-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "pairs"
+   },
+   {
+    "description": "Plants (see plants) that do not raise the declared code.",
+    "id": "planted-refusal-failure-count",
+    "metricId": "planted-refusal-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "plants"
+   },
+   {
+    "description": "Producer calls on held-out firms and plants that raise anything other than NumericalError.",
+    "id": "unexpected-exception-count",
+    "metricId": "unexpected-exception-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "calls"
+   },
+   {
+    "description": "proof_required on liquidity_stress must return computationStatus blocked with code UNSUPPORTED_CAPABILITY.",
+    "id": "isolation-failure-count",
+    "metricId": "isolation-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   },
+   {
+    "description": "Firm ids and flow source ids shared between the training and holdout partitions.",
+    "id": "partition-overlap-count",
+    "metricId": "partition-overlap-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   }
+  ],
+  "criterionOutcomes": {
+   "balanced-accuracy-difference": "inconclusive",
+   "collateral-duplication-count": "passed",
+   "isolation-failure-count": "passed",
+   "partition-overlap-count": "passed",
+   "planted-refusal-failure-count": "passed",
+   "reconciliation-mismatch-count": "passed",
+   "replay-mismatch-count": "passed",
+   "scenario-lineage-mismatch-count": "passed",
+   "severity-monotonicity-violation-count": "passed",
+   "unexpected-exception-count": "passed"
+  },
+  "limitations": [
+   "Synthetic treasuries only: the flow calendar, collateral book and stress frictions are declared parameters; no claim about real firms, banks or markets.",
+   "The realised world's frictions decide how well any declared scenario can anticipate them; another severity mix could change the result.",
+   "Cash survival only: LCR and NSFR need an approved jurisdiction rule pack and are not computed.",
+   "Daily granularity, one currency, no intraday liquidity, no new borrowing or management action after the stress event.",
+   "The warning horizon (30 days) is a registered choice; other horizons are not evaluated."
+  ],
+  "metrics": [
+   {
+    "denominator": 600,
+    "id": "balanced-accuracy-difference",
+    "interval": [
+     -0.01671087533156501,
+     0.04410035863628925
+    ],
+    "unit": "balanced_accuracy",
+    "value": 0.012218045112781906
+   },
+   {
+    "denominator": 3000,
+    "id": "collateral-duplication-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 1,
+    "id": "isolation-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "partition-overlap-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 200,
+    "id": "planted-refusal-failure-count",
+    "interval": null,
+    "unit": "plants",
+    "value": 0
+   },
+   {
+    "denominator": 3000,
+    "id": "reconciliation-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 9000,
+    "id": "replay-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 3000,
+    "id": "scenario-lineage-mismatch-count",
+    "interval": null,
+    "unit": "ladders",
+    "value": 0
+   },
+   {
+    "denominator": 2400,
+    "id": "severity-monotonicity-violation-count",
+    "interval": null,
+    "unit": "pairs",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "unexpected-exception-count",
+    "interval": null,
+    "unit": "calls",
+    "value": 0
+   }
+  ],
+  "note": "proof stays not_run: complete-workload proof is unsupported (proof_required returns blocked / UNSUPPORTED_CAPABILITY, criterion isolation-failure-count)",
+  "states": {
+   "computation": "inconclusive",
+   "privacy": "not_run",
+   "proof": "not_run",
+   "review": "unreviewed"
+  }
+ },
+ "datasetSha256": {
+  "holdout": "f498b53a1d3e7d9818d29c005ff56e1b765209c1fe308c269950126ed1027274",
+  "training": "e323c8d1d267da7450268b6e9b664094a1b26e523b79993e027b6769e47ea3f5"
+ },
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M07",
+ "generatorParamsSha256": "08bbdc3fb5efe80ea16330d2622229682584f2cae35dc295747a673e467848ae",
+ "generatorVersion": "synthetic-liquidity-firms-dgp-1.0.0",
+ "holdout": {
+  "baseline": {
+   "balancedAccuracy": 0.6867363721804511,
+   "falseNegative": 63,
+   "falsePositive": 95,
+   "trueNegative": 353,
+   "truePositive": 89
+  },
+  "bySeverity": {
+   "mild": {
+    "baselineFlagged": 97,
+    "firms": 307,
+    "ladderFlagged": 138,
+    "realisedFailures": 18
+   },
+   "moderate": {
+    "baselineFlagged": 62,
+    "firms": 202,
+    "ladderFlagged": 79,
+    "realisedFailures": 60
+   },
+   "severe": {
+    "baselineFlagged": 25,
+    "firms": 91,
+    "ladderFlagged": 35,
+    "realisedFailures": 74
+   }
+  },
+  "firms": 600,
+  "ladder": {
+   "balancedAccuracy": 0.698954417293233,
+   "falseNegative": 43,
+   "falsePositive": 143,
+   "trueNegative": 305,
+   "truePositive": 109
+  },
+  "medianProjectedMinusRealisedDaysOnFailures": 6.0,
+  "minimumContractualCoverage": {
+   "below1": 600,
+   "ladders": 600
+  },
+  "numericalErrors": {},
+  "plantOutcomes": {
+   "flow_names_collateral:DUPLICATE_COLLATERAL_CAPACITY": 50,
+   "inflow_reuses_collateral_source:DUPLICATE_COLLATERAL_CAPACITY": 50,
+   "scenario_effective_after_as_of:FUTURE_POLICY": 50,
+   "two_collateral_one_source:DUPLICATE_COLLATERAL_CAPACITY": 50
+  },
+  "projectedAfterRealised": 125,
+  "realisedEvents": {
+   "collateralSold": 747,
+   "defaults": 2695,
+   "draws": 4990,
+   "late": 7647,
+   "releaseSlips": 85
+  },
+  "realisedFailures": 152,
+  "realisedFailuresProjectedToSurviveHorizon": 43,
+  "sensitivityByScenario": {
+   "S1-mild": {
+    "flaggedWithinHorizon": 25,
+    "ladders": 600,
+    "meanDaysCovered": 83.955,
+    "survivedFullHorizon": 529
+   },
+   "S2-moderate": {
+    "flaggedWithinHorizon": 68,
+    "ladders": 600,
+    "meanDaysCovered": 75.90666666666667,
+    "survivedFullHorizon": 415
+   },
+   "S3-elevated": {
+    "flaggedWithinHorizon": 154,
+    "ladders": 600,
+    "meanDaysCovered": 56.821666666666665,
+    "survivedFullHorizon": 146
+   },
+   "S4-severe": {
+    "flaggedWithinHorizon": 252,
+    "ladders": 600,
+    "meanDaysCovered": 35.876666666666665,
+    "survivedFullHorizon": 0
+   },
+   "S5-extreme": {
+    "flaggedWithinHorizon": 400,
+    "ladders": 600,
+    "meanDaysCovered": 24.658333333333335,
+    "survivedFullHorizon": 0
+   }
+  },
+  "unexpected": []
+ },
+ "metrics": {
+  "balanced-accuracy-difference": {
+   "denominator": 600,
+   "interval": {
+    "lower": -0.01671087533156501,
+    "upper": 0.04410035863628925
+   },
+   "unit": "balanced_accuracy",
+   "value": 0.012218045112781906
+  },
+  "collateral-duplication-count": {
+   "denominator": 3000,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "isolation-failure-count": {
+   "denominator": 1,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "partition-overlap-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "planted-refusal-failure-count": {
+   "denominator": 200,
+   "interval": null,
+   "unit": "plants",
+   "value": 0
+  },
+  "reconciliation-mismatch-count": {
+   "denominator": 3000,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "replay-mismatch-count": {
+   "denominator": 9000,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "scenario-lineage-mismatch-count": {
+   "denominator": 3000,
+   "interval": null,
+   "unit": "ladders",
+   "value": 0
+  },
+  "severity-monotonicity-violation-count": {
+   "denominator": 2400,
+   "interval": null,
+   "unit": "pairs",
+   "value": 0
+  },
+  "unexpected-exception-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "calls",
+   "value": 0
+  }
+ },
+ "notComputed": {
+  "LCR/NSFR": "regulatory ratios need an approved jurisdiction rule pack; the producer returns null",
+  "intradayLiquidity": "daily granularity only"
+ },
+ "population": {
+  "holdout": {
+   "collateral": 1287,
+   "firms": 600,
+   "flows": 63937,
+   "realisedFailWithin90Days": 286,
+   "realisedFailWithinHorizon": 152,
+   "severity": {
+    "mild": 307,
+    "moderate": 202,
+    "severe": 91
+   }
+  },
+  "training": {
+   "collateral": 572,
+   "firms": 300,
+   "flows": 31843,
+   "realisedFailWithin90Days": 124,
+   "realisedFailWithinHorizon": 65,
+   "severity": {
+    "mild": 174,
+    "moderate": 86,
+    "severe": 40
+   }
+  }
+ },
+ "producerSha256": {
+  "gefi_quant.liquidity_stress": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208"
+ },
+ "producerVersions": {
+  "gefi_quant.liquidity_stress": "liquidity-stress-1.0.0"
+ },
+ "protocolCommit": "5a454f98131223227df2fb39da319401eca72b7c",
+ "protocolId": "gfm07-liquidity-early-warning",
+ "protocolSha256": "b011422240584ef3eac0b5e751c6047e056da963d5567c982dcfccf22ea53346",
+ "protocolVersion": "v1",
+ "seed": 7,
+ "selection": {
+  "baselineLevel": 3,
+  "baselineScenario": "S4-severe",
+  "grid": [
+   {
+    "baselineBalancedAccuracy": 0.5,
+    "baselineFlagged": 0,
+    "firms": 300,
+    "ladderBalancedAccuracy": 0.6,
+    "ladderFlagged": 13,
+    "level": 0,
+    "realisedFailures": 65,
+    "scenarioId": "S1-mild"
+   },
+   {
+    "baselineBalancedAccuracy": 0.5265139116202946,
+    "baselineFlagged": 6,
+    "firms": 300,
+    "ladderBalancedAccuracy": 0.6214402618657937,
+    "ladderFlagged": 26,
+    "level": 1,
+    "realisedFailures": 65,
+    "scenarioId": "S2-moderate"
+   },
+   {
+    "baselineBalancedAccuracy": 0.6500818330605564,
+    "baselineFlagged": 31,
+    "firms": 300,
+    "ladderBalancedAccuracy": 0.6631751227495908,
+    "ladderFlagged": 71,
+    "level": 2,
+    "realisedFailures": 65,
+    "scenarioId": "S3-elevated"
+   },
+   {
+    "baselineBalancedAccuracy": 0.6739770867430441,
+    "baselineFlagged": 89,
+    "firms": 300,
+    "ladderBalancedAccuracy": 0.6806873977086743,
+    "ladderFlagged": 132,
+    "level": 3,
+    "realisedFailures": 65,
+    "scenarioId": "S4-severe"
+   },
+   {
+    "baselineBalancedAccuracy": 0.6720130932896891,
+    "baselineFlagged": 173,
+    "firms": 300,
+    "ladderBalancedAccuracy": 0.6047463175122749,
+    "ladderFlagged": 200,
+    "level": 4,
+    "realisedFailures": 65,
+    "scenarioId": "S5-extreme"
+   }
+  ],
+  "ladderLevel": 3,
+  "ladderScenario": "S4-severe",
+  "rule": "On training firms compute each method's balanced accuracy at every scenario. Each method takes its own best scenario; ties keep the milder scenario. Nothing is chosen on the holdout.",
+  "trainingErrors": {
+   "numerical": {},
+   "unexpected": 0
+  }
+ },
+ "sourceRevision": "18abab81dfea3c74621148d7870f890fb29030a1",
+ "sourceTreeSha256": "e352bfc8965f191f236d293b85dfd4ec97e33695078397beaa94296805415032",
+ "stage": "final",
+ "treeDirty": false
+}
