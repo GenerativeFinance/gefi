@@ -1,0 +1,14 @@
+import {execFileSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+import {readFileSync} from 'node:fs';
+const root=process.argv[2];
+const {checkModelDeclarations}=await import(pathToFileURL(join(process.argv[3]??root,'ci/model-declarations.mts')).href);
+const {Capability}=await import(pathToFileURL(join(process.argv[3]??root,'packages/schemas/src/domain/models.ts')).href);
+const body=JSON.parse(readFileSync(join(root,'services/quant-engine/declarations/tm-explainer-claim-review-1.0.0.json'),'utf8'));
+const capability=Capability.parse(body.capability);
+const producerRoot=join(root,'services/quant-engine');
+const result=checkModelDeclarations({root,producerRoot,declarations:join(producerRoot,'declarations'),protocols:{},admitted:[],closure:(paths:string[])=>JSON.parse(execFileSync(process.env.GEFI_PYTHON??'python3',[join(root,'ci/import_closure.py'),producerRoot,...paths],{encoding:'utf8'}))});
+const declaration=result.declarations.find((x:any)=>x.version==='tm-explainer-claim-review-1.0.0');
+if(!declaration?.closure?.complete)throw Error('Claim-review declaration import closure incomplete');
+console.log(JSON.stringify({scope:'shared_declaration_pin_and_import_probe_not_admission',declaration,capability,totals:result.totals},null,2));
