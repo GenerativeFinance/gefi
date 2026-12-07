@@ -24,6 +24,11 @@ export default function AuthorizedCashReviewPage() {
         </div>
       </div>
       <p className="sm mu">
+        Models, runs, artifacts and review decisions on this route are stored by the owner service. Reloading
+        rereads them under current access; displayed values reflect the last authorized read. Download rechecks
+        the review, current access and policy. An earlier approval grants no continuing access.
+      </p>
+      <p className="sm mu">
         An approved review attests the exact recorded result bytes only. It is not a proof, a model evaluation or a
         deployment promotion. <Link href="/reviews">Return to the demo review packet</Link>
       </p>
