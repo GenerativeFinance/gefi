@@ -12,6 +12,7 @@ const platform = fileURLToPath(new URL("../..", import.meta.url));
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const PROTOCOL = JSON.stringify({ experimentId: "GF-M42-XY", registeredAt: "2026-12-01" }) + "\n";
 const CRITERIA = [{ id: "error", metricId: "error", unit: "ratio", operator: "lte", threshold: 0.1, description: "Error bound" }];
+const NONE = { exact: [], inexact: [], unmapped: [] };
 const metrics = (value: number) => [{ id: "error", unit: "ratio", value, denominator: 10, interval: null }];
 
 /** A temporary evaluation/ with the given protocols and results files; returns discovery's result or throws. */
@@ -58,7 +59,8 @@ test("reports a study's final outcome beside its development attempts, and never
   assert.deepEqual([probe.experimentId, probe.outcome], ["GF-M13", { attempt: "attempt-1.json", recordedStatus: "inconclusive", kind: "single" }]);
   assert.equal(study.admission, "not_admitted");
   assert.deepEqual(result.totals, { studies: 2, withAttempts: 2, finalPassed: 0, finalFailed: 1, finalInconclusive: 1, outcomeOther: 0,
-    noAttempt: 0, attemptsUnboundToProtocol: 2, contractsVerified: 1, admitted: 0 });
+    noAttempt: 0, attemptsUnboundToProtocol: 2, contractsVerified: 1,
+    strictProjectionsExact: 0, strictProjectionsInexact: 0, strictCriteriaUnmapped: 0, admitted: 0 });
   // A registered study with no attempts yet is listed with no outcome; a results folder at a word-boundary prefix is found.
   const pending = discover({ "gfm42-xy-v1.json": PROTOCOL, "eng99-generator-v1.json": '{"experimentId":"ENG-99"}' },
     { "eng99/final-attempt-2.json": { status: "passed" }, "eng99/final-attempt-1.json": { status: "failed" } });
@@ -102,8 +104,8 @@ test("accepts a protocol bound by its canonical JSON and verifies a contract emb
   const [study] = result.studies;
   // The status is the embedded contract's computation state, and the rule gives the same overall and per criterion.
   assert.deepEqual(study.attempts.map(a => [a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract]), [
-    ["passed", "bound", "canonical_json", { file: "development-attempt-1.json#contract", registeredStatus: "passed", recomputedStatus: "passed" }],
-    ["failed", "bound", "canonical_json", { file: "final-attempt-1.json#contract", registeredStatus: "failed", recomputedStatus: "failed" }],
+    ["passed", "bound", "canonical_json", { file: "development-attempt-1.json#contract", registeredStatus: "passed", recomputedStatus: "passed", strictCriteria: NONE }],
+    ["failed", "bound", "canonical_json", { file: "final-attempt-1.json#contract", registeredStatus: "failed", recomputedStatus: "failed", strictCriteria: NONE }],
   ]);
   assert.deepEqual(study.outcome, { attempt: "final-attempt-1.json", recordedStatus: "failed", kind: "final" });
   assert.equal(result.totals.contractsVerified, 2);
@@ -121,11 +123,34 @@ test("accepts a protocol bound by its canonical JSON and verifies a contract emb
   assert.equal(one(embedded("failed", 0.3, undefined))().totals.contractsVerified, 1);
 });
 
+test("checks each projection of a registered strict rule, and refuses one that disagrees at the boundary (#633)", () => {
+  const protocol = JSON.stringify({ experimentId: "GF-M42-XY", criteria: [
+    { id: "error-below", metricId: "error-change", unit: "ratio", operator: "interval_below_zero", threshold: 0 },
+    { id: "gain-above", metricId: "gain", unit: "ratio", operator: "interval_above_zero", threshold: 0 }] }) + "\n";
+  const criterion = (id: string, metricId: string, operator: string) => ({ id, metricId, unit: "ratio", operator, threshold: 0, description: id });
+  const run = (below: string, above: string | null, interval: [number, number], status: string) => discover({ "gfm42-xy-v1.json": protocol }, {
+    "gfm42-xy/final-attempt-1.json": { experimentId: "GF-M42-XY", protocolSha256: sha(protocol), status },
+    "gfm42-xy/final-attempt-1.contract.json": { registeredStatus: status, sourceProtocolSha256: sha(protocol),
+      criteria: [criterion("error-below", "error-change", below), ...(above ? [criterion("gain-above", "gain", above)] : [])],
+      metrics: [{ id: "error-change", unit: "ratio", value: interval[0], denominator: null, interval }, { id: "gain", unit: "ratio", value: 0.2, denominator: null, interval: [0.1, 0.3] }] },
+  }).studies[0].attempts[0].contract!.strictCriteria;
+  // The shared strict operators state the registered rule exactly.
+  assert.deepEqual(run("lt", "gt", [-0.2, 0], "inconclusive"), { exact: ["error-below", "gain-above"], inexact: [], unmapped: [] });
+  // An inclusive projection is reported, and accepted while it agrees with the registered rule on the observation.
+  assert.deepEqual(run("lte", "gte", [-0.2, -0.1], "passed"), { exact: [], inexact: ["error-below", "gain-above"], unmapped: [] });
+  assert.deepEqual(run("lt", null, [-0.2, -0.1], "passed"), { exact: ["error-below"], inexact: [], unmapped: ["gain-above"] });
+  // On [-0.2, 0] the inclusive lte 0 passes while the registered strict rule is inconclusive: refused.
+  assert.throws(() => run("lte", "gt", [-0.2, 0], "passed"),
+    /study_projection_boundary:gfm42-xy-v1\.json:final-attempt-1\.contract\.json:error-below:lte 0 gives passed, registered interval_below_zero gives inconclusive/);
+});
+
 test("discovers the repository's registered studies with every retained contract verified", () => {
   const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
   assert.ok(result.totals.studies >= 9, JSON.stringify(result.totals));
   assert.equal(result.totals.studies, result.totals.withAttempts + result.totals.noAttempt);
   assert.ok(result.totals.contractsVerified >= 3);
+  // Every historical inexact projection of a strict rule agrees with it on its recorded observation (else discovery throws).
+  assert.ok(result.totals.strictProjectionsInexact >= 14);
   assert.equal(result.totals.admitted, 0);
   for (const study of result.studies) {
     assert.equal(study.admission, "not_admitted");
