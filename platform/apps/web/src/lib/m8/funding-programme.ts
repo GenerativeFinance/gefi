@@ -120,7 +120,8 @@ export function sponsorshipAmounts(project: Sponsorship) {
   const checks = [
     {
       label: "Every pledge is counted once: committed plus pledges without an agreement equals all pledges",
-      holds: committed + unsigned.reduce((sum, p) => sum + p.amountCents, 0) === project.pledges.reduce((sum, p) => sum + p.amountCents, 0),
+      holds: new Set(project.pledges.map((pledge) => pledge.id)).size === project.pledges.length &&
+        committed + unsigned.reduce((sum, p) => sum + p.amountCents, 0) === project.pledges.reduce((sum, p) => sum + p.amountCents, 0),
     },
     { label: "Committed does not exceed target", holds: committed <= target },
     { label: "Available plus paid does not exceed committed", holds: available + project.paidCents <= committed },
@@ -172,6 +173,8 @@ export type Bounty = Readonly<{
 }>;
 
 const NORTHWIND = "Northwind Analytics (demo)";
+// Fixed simulation policy from the shared fixture terms below, not a service authorization.
+const MAX_CHANGE_REQUESTS = 1;
 const SHARED = {
   sponsor: NORTHWIND,
   claim: "exclusive" as const,
@@ -407,7 +410,9 @@ export function act(journey: Journey, actorId: string, action: Action, today = D
       );
     }
     case "request_changes":
-      return done({ status: "changes_requested", reviewer: actor.name }, "Changes requested: validate that days-sales-outstanding is not negative, then resubmit.");
+      if (journey.log.filter((entry) => entry.action === "request_changes" && entry.outcome === "done").length >= MAX_CHANGE_REQUESTS)
+        return refuse("not_now", "The one change request allowed by these demo terms has been used. Accept or reject this submission; a rejection can be disputed before a different reviewer.");
+      return done({ status: "changes_requested", reviewer: actor.name }, `Changes requested for ${journey.bounty.id}: address the acceptance criteria — ${journey.bounty.acceptance}. Then resubmit.`);
     case "accept":
       return done({ status: "accepted", reviewer: actor.name }, `Accepted in review round ${journey.submissions.length}.`);
     case "reject":

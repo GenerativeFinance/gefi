@@ -30,6 +30,16 @@ test("an identity fails when a fixture claims more paid than committed", () => {
   assert.ok(failing.some((l) => l.startsWith("Nothing is available or paid")));
 });
 
+test("a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles", () => {
+  for (const repeated of [SPONSORSHIP.pledges[0], { ...SPONSORSHIP.pledges[0], amountCents: 1 }]) {
+    const invalid = { ...SPONSORSHIP, pledges: [...SPONSORSHIP.pledges, repeated] };
+    const before = structuredClone(invalid);
+    assert.equal(sponsorshipAmounts(invalid).checks[0].holds, false);
+    assert.deepEqual(invalid, before);
+  }
+  assert.ok(sponsorshipAmounts(SPONSORSHIP).checks.every(check => check.holds));
+});
+
 test("platform totals ignore the filter; a filtered empty list still reports the platform count", () => {
   const all = bountyTotals(BOUNTIES, "all");
   assert.equal(all.platformCount, 5);
@@ -104,4 +114,46 @@ test("a dispute needs a different reviewer, and only the claimant may submit or 
 test("withdrawn and deadline-passed fixtures expose no actions", () => {
   assert.deepEqual(availableActions(startJourney(bounty("BNT-0005"))), []);
   assert.deepEqual(availableActions(startJourney(bounty("BNT-0004"))), []);
+});
+
+test("change requests name the selected bounty's actual acceptance, not another task", () => {
+  for (const id of ["BNT-0007", "BNT-0009"]) {
+    const selected = bounty(id);
+    const before = startJourney(selected, "submitted");
+    const retained = structuredClone(before);
+    const changed = act(before, "tomas", { type: "request_changes" });
+    assert.equal(changed.status, "changes_requested");
+    assert.ok(changed.log.at(-1).message.includes(id));
+    assert.ok(changed.log.at(-1).message.includes(selected.acceptance));
+    assert.doesNotMatch(changed.log.at(-1).message, /days-sales-outstanding/);
+    assert.deepEqual(before, retained);
+  }
+});
+
+test("the declared one-request limit refuses another request without losing submissions or preventing dispute recovery", () => {
+  let j = startJourney(bounty("BNT-0009"), "open");
+  j = act(j, "mateo", { type: "claim" });
+  j = act(j, "mateo", { type: "submit", artifact: "pr-reachable" });
+  j = act(j, "mateo", { type: "request_changes" }); // A role refusal consumes no allowance.
+  assert.equal(j.log.at(-1).outcome, "no_permission");
+  j = act(j, "tomas", { type: "request_changes" });
+  assert.equal(j.log.at(-1).outcome, "done");
+  j = act(j, "mateo", { type: "submit", artifact: "pr-reachable" });
+  const retained = structuredClone(j);
+  const refused = act(j, "tomas", { type: "request_changes" });
+  assert.equal(refused.status, "submitted");
+  assert.equal(refused.log.at(-1).outcome, "not_now");
+  assert.match(refused.log.at(-1).message, /one change request.*used/);
+  assert.deepEqual(refused.submissions, retained.submissions);
+  assert.equal(refused.claimant, retained.claimant);
+  assert.deepEqual(j, retained);
+  assert.equal(rewardState(refused), null);
+  j = act(refused, "tomas", { type: "reject" });
+  j = act(j, "mateo", { type: "dispute" });
+  const sameReviewer = act(j, "tomas", { type: "uphold" });
+  assert.equal(sameReviewer.status, "disputed");
+  assert.equal(sameReviewer.log.at(-1).outcome, "no_permission");
+  j = act(sameReviewer, "second", { type: "uphold" });
+  assert.equal(j.status, "accepted");
+  assert.match(rewardState(j), /payment integration unavailable/);
 });

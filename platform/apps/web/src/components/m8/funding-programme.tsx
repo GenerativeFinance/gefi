@@ -64,12 +64,10 @@ export function FundingProgramme() {
           <dt>Not available here</dt><dd data-testid="instrument-unavailable">{view.unavailable.join(" · ")}</dd>
         </dl>
         {key === "rd_sponsorship" && <SponsorshipView />}
-        {key === "task_bounty" && (
-          <>
-            <BountyList />
-            <BountyJourney />
-          </>
-        )}
+        <div hidden={key !== "task_bounty"} className="col" style={{ display: key === "task_bounty" ? undefined : "none", gap: 14 }}>
+          <BountyList />
+          <BountyJourney />
+        </div>
         {key === "licence_revenue" && (
           <p className="sm">
             Licence terms and provider usage are on <Link href="/data">Data</Link>. Revenue statements and payouts
@@ -171,6 +169,7 @@ function SponsorshipView() {
 
 function BountyList() {
   const [filter, setFilter] = useState<BountyFilter>("all");
+  const filterControl = useRef<HTMLSelectElement>(null);
   const t = bountyTotals(BOUNTIES, filter);
   return (
     <section className="col" aria-labelledby="fp-bl" style={{ gap: 10 }}>
@@ -181,7 +180,7 @@ function BountyList() {
       </p>
       <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
         <label className="sm b" htmlFor="fp-filter">Show</label>
-        <select id="fp-filter" className="btn" value={filter} onChange={(e) => setFilter(e.target.value as BountyFilter)}>
+        <select ref={filterControl} id="fp-filter" className="btn" value={filter} onChange={(e) => setFilter(e.target.value as BountyFilter)}>
           {Object.entries(BOUNTY_FILTERS).map(([value, f]) => <option key={value} value={value}>{f.label}</option>)}
         </select>
         <span className="sm mu" role="status" data-testid="bounty-shown">
@@ -194,7 +193,7 @@ function BountyList() {
           <p className="sm mu">
             {t.hiddenCount} bounties exist outside this filter. This is an empty filter, not an empty platform.
           </p>
-          <button className="btn s" type="button" onClick={() => setFilter("all")}>Show all bounties</button>
+          <button className="btn s" type="button" onClick={() => { setFilter("all"); filterControl.current?.focus(); }}>Show all bounties</button>
         </div>
       ) : (
         <div className="tw" role="region" tabIndex={0} aria-labelledby="cap-bl">
