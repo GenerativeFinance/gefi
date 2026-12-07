@@ -1,0 +1,103 @@
+{
+  "modelId": "e4110000-0000-4000-8000-000000000004",
+  "modelVersion": 1,
+  "input": {
+    "separation": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "historicalPeriodStart": "2025-01-01",
+      "historicalPeriodEndExclusive": "2026-01-01",
+      "history": {
+        "parentRevenueMinor": "600",
+        "spinRevenueMinor": "400",
+        "parentDirectCostMinor": "300",
+        "spinDirectCostMinor": "200",
+        "reportedRevenueMinor": "1000",
+        "reportedCostMinor": "600"
+      },
+      "pools": [
+        {
+          "id": "it",
+          "costMinor": "100",
+          "basis": "revenue",
+          "parentDriver": "600",
+          "spinDriver": "400"
+        }
+      ],
+      "parentOpeningCashMinor": "0",
+      "spinOpeningCashMinor": "0",
+      "transitionStartDate": "2026-01-01",
+      "transitionEndExclusive": "2027-01-01",
+      "periods": [
+        {
+          "startDate": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "parentRevenueMinor": "600",
+          "spinRevenueMinor": "400",
+          "parentDirectCostMinor": "300",
+          "spinDirectCostMinor": "200",
+          "poolOutcomes": [
+            {
+              "poolId": "it",
+              "unseparatedCostMinor": "100",
+              "parentCostMinor": "70",
+              "spinCostMinor": "20",
+              "eliminatedMinor": "10",
+              "parentStrandedSubsetMinor": "10"
+            }
+          ],
+          "spinNewCostMinor": "30",
+          "parentOneTimeCostMinor": "5",
+          "spinOneTimeCostMinor": "15",
+          "fullPeriodTransitionFeeMinor": "20"
+        }
+      ]
+    },
+    "ledgerLines": [
+      {
+        "id": "pr",
+        "kind": "revenue",
+        "perimeter": "parent",
+        "poolId": null,
+        "amountMinor": "600"
+      },
+      {
+        "id": "sr",
+        "kind": "revenue",
+        "perimeter": "spin",
+        "poolId": null,
+        "amountMinor": "400"
+      },
+      {
+        "id": "pc",
+        "kind": "cost",
+        "perimeter": "parent",
+        "poolId": null,
+        "amountMinor": "300"
+      },
+      {
+        "id": "sc",
+        "kind": "cost",
+        "perimeter": "spin",
+        "poolId": null,
+        "amountMinor": "200"
+      },
+      {
+        "id": "it",
+        "kind": "cost",
+        "perimeter": "shared",
+        "poolId": "it",
+        "amountMinor": "100"
+      }
+    ],
+    "dependencies": [
+      {
+        "id": "erp",
+        "kind": "system",
+        "status": "resolved"
+      }
+    ],
+    "unmappedPolicy": "block_reconstruction"
+  },
+  "proofRequired": false
+}

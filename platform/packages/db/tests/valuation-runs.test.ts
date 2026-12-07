@@ -44,6 +44,7 @@ const cases = [
   { experiment: "GF-M19", version: "liquidation-1_0_0", example: "gfm19-worked-example.json" },
   { experiment: "GF-M20", version: "real-options-1_0_0", example: "gfm20-worked-example.json" },
   { experiment: "GF-M25", version: "spin-off-1_0_0", example: "spin-off-worked-example.json" },
+  { experiment: "GF-M26", version: "carve-out-1_0_0", example: "carve-out-worked-example.json" },
 ] as const;
 
 // The ordinary counted lane has no PostgreSQL database or retained admission bundles.
@@ -147,8 +148,14 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
 
       const example = JSON.parse(readFileSync(join(root, "docs/financial/examples", item.example), "utf8"));
       const worked = example.cases?.[0] ?? example;
-      const { input } = worked;
-      const output = worked.output ?? worked.expected;
+      const carveOut = item.experiment === "GF-M26";
+      const input = carveOut
+        ? { ...worked.input, dependencies: worked.input.dependencies.map((dependency: { status: string }) =>
+            ({ ...dependency, status: "resolved" })) }
+        : worked.input;
+      const output = carveOut
+        ? { ...worked.expected, computationStatus: "computed", unresolvedDependencyIds: [], unresolvedDiligenceCount: 0 }
+        : worked.output ?? worked.expected;
       const request = { modelId: model, modelVersion: 1, input, proofRequired: false };
       const run = (key: string, value = request, target = app, useHeaders = headers) => target.request(`${base}/runs`, {
         method: "POST", headers: { ...useHeaders, "Idempotency-Key": key }, body: JSON.stringify(value),
@@ -172,7 +179,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const content = await artifact.text();
       expect(digest(content)).toBe(first.receipt.artifact.sha256);
       expect(JSON.parse(content)).toMatchObject({ runId: first.runId, output });
-      if (item.experiment === "GF-M25") expect(JSON.parse(content).output).toEqual(output);
+      if (carveOut || item.experiment === "GF-M25") expect(JSON.parse(content).output).toEqual(output);
       expect((await second.request(`/v1/artifacts/${first.artifact.id}`, { headers: asReader })).status).toBe(404);
       expect((await run(item.experiment, { ...request, proofRequired: true })).status).toBe(409);
       expect((await run("unknown-model", { ...request, modelId: randomUUID() })).status).toBe(404);
@@ -202,6 +209,26 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         const body = await diagnostic.text();
         expect(digest(body)).toBe(underfunded.receipt.artifact.sha256);
         expect(JSON.parse(body).output.periods[0]).toMatchObject({ spinFundingGapMinor: "370", combinedResidualMinor: "0" });
+      }
+      if (carveOut) {
+        const unmapped = { id: "unmapped-1", kind: "cost", perimeter: "unmapped", poolId: null, amountMinor: "1" };
+        const diagnostics = [
+          { reason: "computed_with_diligence_gaps", input: worked.input, expected: worked.expected },
+          { reason: "blocked_unmapped_ledger", input: { ...input, ledgerLines: [...input.ledgerLines, unmapped] },
+            expected: { columns: null, separation: null, unmappedLedgerIds: [unmapped.id], unresolvedDiligenceCount: 1 } },
+        ];
+        for (const diagnostic of diagnostics) {
+          const response = await run(diagnostic.reason, { ...request, input: diagnostic.input });
+          expect(response.status).toBe(201);
+          const recorded = await response.json();
+          expect(recorded.result).toMatchObject({ wire: { status: "blocked", reason: diagnostic.reason },
+            artifacts: [{ role: "valuation_diagnostic", receiptId: recorded.receipt.id }] });
+          const readback = await second.request(recorded.artifact.uri, { headers: asReader });
+          expect(readback.status).toBe(200);
+          const body = await readback.text();
+          expect(digest(body)).toBe(recorded.receipt.artifact.sha256);
+          expect(JSON.parse(body).output).toMatchObject({ ...diagnostic.expected, computationStatus: diagnostic.reason });
+        }
       }
       const examples = process.env.TEST_VALUATION_EXAMPLES_DIR;
       if (examples) {
@@ -243,7 +270,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     const rows = await sql`select o.receipt from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
       where m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'modelVersionId'`;
-    expect(rows).toHaveLength(cases.length + 2);
+    expect(rows).toHaveLength(cases.length + 4);
     for (const { receipt } of rows) {
       const response = await second.request(`/v1/projects/${project}/receipts/${receipt.id}/artifact`, { headers });
       expect(response.status).toBe(200);

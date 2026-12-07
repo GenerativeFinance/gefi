@@ -27,6 +27,12 @@ const catalogue = {
     declarationDigest: "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
     dependencies: ["cap_table", "waterfall", "discounting"],
   },
+  "carve-out-1_0_0": {
+    definitionId: "model-carve-out-model", module: "carve_out", tag: "carve-out-1.0.0",
+    sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
+    declarationDigest: "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
+    dependencies: ["spin_off", "cap_table", "waterfall", "discounting"],
+  },
 } as const;
 const moduleHashes = {
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
@@ -38,6 +44,7 @@ const moduleHashes = {
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
   spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
+  carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
 } as const;
 const run = `
 import importlib, json, sys

@@ -18,7 +18,9 @@ export const ValuationRequest = z.object({
   input: z.record(z.string(), z.json()), proofRequired: z.boolean(),
 }).strict();
 const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
-  computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_funding"]) }).passthrough();
+  computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_funding",
+    "blocked_unmapped_ledger", "computed_with_diligence_gaps"]) }).passthrough();
+const moneyContext = outputIdentity.pick({ currency: true, minorDigits: true });
 
 export function isValuationArtifact(state: MemoryStore, artifactId: string) {
   return state.runOutputs.some(row => {
@@ -118,7 +120,8 @@ export async function executeValuation(repository: Repository, principal: Princi
       if ("reason" in outcome) reason = outcome.reason;
       else {
         const summary = outputIdentity.parse(outcome.output);
-        if (summary.modelVersion !== producer.tag || summary.currency !== request.input.currency || summary.minorDigits !== request.input.minorDigits) {
+        const money = moneyContext.parse(versionId === "carve-out-1_0_0" ? request.input.separation : request.input);
+        if (summary.modelVersion !== producer.tag || summary.currency !== money.currency || summary.minorDigits !== money.minorDigits) {
           throw new Error("valuation_output_identity_mismatch");
         }
         content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });
