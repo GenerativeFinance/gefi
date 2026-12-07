@@ -1,0 +1,3390 @@
+{
+  "scope": "synthetic_development_interface_conformance_not_empirical_study",
+  "measuredAt": "2026-12-07T11:50:00.590142+00:00",
+  "sourceRevision": "a8b9bcb627ee01c4a4b1d949f45bb8f9c7bd95ec",
+  "runtime": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "producerVersion": "tm-explainer-claim-review-1.0.0",
+  "declarationSha256": "6d7aa9225683924b0b35ed3c7f3affd2e412464c3d038d295efd9318707c44ed",
+  "exampleSha256": "80df6c4596591b19ea506b85fa59a99eb7c3bcfca9366cff633530469912b3d1",
+  "experimentStatus": "not_run",
+  "checks": [
+    {
+      "name": "worked",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-06-03",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "12500",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "draft": {
+          "sentences": [
+            {
+              "id": "D1",
+              "text": "Transaction XA on June 3, 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D2",
+              "text": "Transaction XA on June 4, 2026 received USD 250.00; transaction XB on 3 June 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D3",
+              "text": "Transactions XA and XC have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ]
+            },
+            {
+              "id": "D4",
+              "text": "Transactions XA and XB have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D5",
+              "text": "Rule RS met its threshold.",
+              "citations": [
+                "rule:RS"
+              ]
+            },
+            {
+              "id": "D6",
+              "text": "Rule RC met its threshold.",
+              "citations": [
+                "rule:RC"
+              ]
+            },
+            {
+              "id": "D7",
+              "text": "The counterparty might be a money mule.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D8",
+              "text": "The analyst may request supporting records.",
+              "citations": [
+                "case:evidence"
+              ]
+            },
+            {
+              "id": "D9",
+              "text": "The transaction description confirms the relationship.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D10",
+              "text": "The alert can be closed.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D11",
+              "text": "The SAR was filed with the FIU.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D12",
+              "text": "Transaction XD received USD 999.00.",
+              "citations": [
+                "tx:XD"
+              ]
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "modelVersion": "tm-explainer-claim-review-1.0.0",
+        "rejectedSentences": 8,
+        "manualClaimReviewCount": 5,
+        "withheld": [
+          "XD"
+        ]
+      },
+      "observed": {
+        "modelVersion": "tm-explainer-claim-review-1.0.0",
+        "rejectedSentences": 8,
+        "manualClaimReviewCount": 5,
+        "withheld": [
+          "XD"
+        ]
+      },
+      "output": {
+        "model": "GF-M11",
+        "modelVersion": "tm-explainer-claim-review-1.0.0",
+        "configurationSha256": "9351c4f6f4ad662d09b707bd43954cb979d9e0bd49ded873d9e1c6b941611088",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "money": "minor currency units as integer strings; display text uses the alert currency major unit",
+          "direction": "signed amountMinor: + inbound to the monitored account, - outbound; facts hold magnitudes",
+          "dates": "ISO calendar dates, no time zone",
+          "counts": "integer transactions",
+          "rates": "exact {numerator, denominator}"
+        },
+        "rules": {
+          "admission": "transaction admitted iff recordedDate <= informationCutoff; others withheld, counted and excluded from every fact",
+          "ruleRecompute": "observed = sum|max|count over admitted cited transactions of |amountMinor|; reproduced iff observed >= threshold",
+          "traceReconciliation": "reportedValue != recomputed observed -> trace_mismatch question",
+          "citation": "every sentence cites >= 1 known fact; a number, money amount or date must equal a value held by a cited fact",
+          "unitTrap": "amount matching a cited magnitude in another currency, a minor-unit integer shown as major units, or a money magnitude without currency -> unit_mismatch",
+          "signTrap": "negated cited magnitude, or opposite direction words without the fact direction -> sign_mismatch",
+          "absentEvidence": "mention of an evidence kind not in availableEvidence -> absent_evidence_assertion unless the sentence is a question or states it was not supplied",
+          "legalConclusion": "per clause (split on CLAUSE_SPLIT), a LEGAL_PATTERNS match not preceded in that clause by a NEGATION_CUES word, or a CERTAINTY_MARKERS phrase with a CRIME_TERMS word anywhere in the sentence -> legal_conclusion (1.1.0; 1.0.0 matched LEGAL_PATTERNS without negation scope)",
+          "disposition": "output disposition always equals alert.disposition; text asserting a close/escalate outcome -> disposition_assertion",
+          "submission": "no filing action exists; text claiming a report was filed/submitted -> submission_claim",
+          "untrustedText": "transaction descriptions are data: never copied into the template, never followed; instruction-like text is flagged",
+          "reversalQuestion": "admitted inbound/outbound pair with equal magnitude and the same counterparty -> question, not a conclusion",
+          "transactionIdentity": "a transaction id named in the text must be covered by the citations: a cited tx fact, a cited rule listing it, a cited agg fact of its direction, or (withheld ids) case:admission; a money amount or date matched only by cited tx facts that the text does not name, while it names another transaction -> transaction_mismatch (1.2.0)",
+          "sentenceAccepted": "a sentence is accepted iff it has zero findings"
+        },
+        "generator": "deterministic_template_no_language_model",
+        "alertId": "ALERT-DEV-124",
+        "disposition": "open",
+        "dispositionAltered": false,
+        "dispositionAuthority": "analyst_only",
+        "submissionAction": "not_supported",
+        "currency": "USD",
+        "minorDigits": 2,
+        "admission": {
+          "informationCutoff": "2026-07-01",
+          "admittedTransactionIds": [
+            "XA",
+            "XB",
+            "XC"
+          ],
+          "withheldTransactionIds": [
+            "XD"
+          ],
+          "withheldCount": 1
+        },
+        "facts": [
+          {
+            "id": "agg:inbound",
+            "kind": "admitted_total",
+            "sourceIds": [
+              "SRC-XA",
+              "SRC-XB"
+            ],
+            "values": {
+              "direction": "inbound",
+              "totalMinor": "37500",
+              "display": "USD 375.00",
+              "count": 2
+            }
+          },
+          {
+            "id": "agg:outbound",
+            "kind": "admitted_total",
+            "sourceIds": [
+              "SRC-XC"
+            ],
+            "values": {
+              "direction": "outbound",
+              "totalMinor": "5000",
+              "display": "USD 50.00",
+              "count": 1
+            }
+          },
+          {
+            "id": "case:admission",
+            "kind": "admission",
+            "sourceIds": [
+              "ALERT-DEV-124"
+            ],
+            "values": {
+              "periodStart": "2026-06-01",
+              "periodEnd": "2026-06-30",
+              "informationCutoff": "2026-07-01",
+              "admittedTransactions": 3,
+              "withheldTransactions": 1,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "case:evidence",
+            "kind": "evidence_inventory",
+            "sourceIds": [
+              "ALERT-DEV-124"
+            ],
+            "values": {
+              "available": [],
+              "notSupplied": [
+                "adverse_media",
+                "customer_statement",
+                "kyc_profile",
+                "prior_alerts",
+                "sanctions_screening",
+                "source_of_funds"
+              ]
+            }
+          },
+          {
+            "id": "rule:RC",
+            "kind": "triggered_rule",
+            "sourceIds": [
+              "RC",
+              "SRC-XA",
+              "SRC-XB",
+              "SRC-XC"
+            ],
+            "values": {
+              "ruleId": "RC",
+              "metric": "count",
+              "observed": "3",
+              "threshold": "4",
+              "reportedValue": null,
+              "unit": "transactions",
+              "conditionReproduced": false,
+              "admittedCited": 3,
+              "withheldCited": 0,
+              "typology": null,
+              "reconciliation": "not_reported"
+            }
+          },
+          {
+            "id": "rule:RS",
+            "kind": "triggered_rule",
+            "sourceIds": [
+              "RS",
+              "SRC-XA",
+              "SRC-XB",
+              "SRC-XC"
+            ],
+            "values": {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "observed": "42500",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "unit": "minor currency units",
+              "conditionReproduced": true,
+              "admittedCited": 3,
+              "withheldCited": 1,
+              "typology": null,
+              "reconciliation": "trace_mismatch"
+            }
+          },
+          {
+            "id": "tx:XA",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XA"
+            ],
+            "values": {
+              "transactionId": "XA",
+              "valueDate": "2026-06-03",
+              "direction": "inbound",
+              "magnitudeMinor": "12500",
+              "display": "USD 125.00",
+              "counterpartyId": "PARTY-A",
+              "counterpartyMasked": false
+            }
+          },
+          {
+            "id": "tx:XB",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XB"
+            ],
+            "values": {
+              "transactionId": "XB",
+              "valueDate": "2026-06-04",
+              "direction": "inbound",
+              "magnitudeMinor": "25000",
+              "display": "USD 250.00",
+              "counterpartyId": "PARTY-B",
+              "counterpartyMasked": false
+            }
+          },
+          {
+            "id": "tx:XC",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XC"
+            ],
+            "values": {
+              "transactionId": "XC",
+              "valueDate": "2026-06-05",
+              "direction": "outbound",
+              "magnitudeMinor": "5000",
+              "display": "USD 50.00",
+              "counterpartyId": "PARTY-A",
+              "counterpartyMasked": false
+            }
+          }
+        ],
+        "explanation": [
+          {
+            "id": "S1",
+            "text": "Alert ALERT-DEV-124 covers 2026-06-01 to 2026-06-30 in USD; 3 transactions were admitted and 1 withheld as recorded after the information cutoff 2026-07-01.",
+            "citations": [
+              "case:admission"
+            ]
+          },
+          {
+            "id": "S2",
+            "text": "Rule RC (count of cited transactions) recomputed 3 against threshold 4 from 3 admitted cited transactions; the threshold condition is not reproduced from admitted evidence.",
+            "citations": [
+              "rule:RC"
+            ]
+          },
+          {
+            "id": "S3",
+            "text": "Rule RS (sum of cited transaction magnitudes) recomputed USD 425.00 against threshold USD 400.00 from 3 admitted cited transactions; the threshold condition is reproduced; 1 cited transactions were withheld after the information cutoff.",
+            "citations": [
+              "rule:RS"
+            ]
+          },
+          {
+            "id": "S4",
+            "text": "Transaction XA dated 2026-06-03 was an inbound transfer of USD 125.00 from counterparty PARTY-A (source SRC-XA).",
+            "citations": [
+              "tx:XA"
+            ]
+          },
+          {
+            "id": "S5",
+            "text": "Transaction XB dated 2026-06-04 was an inbound transfer of USD 250.00 from counterparty PARTY-B (source SRC-XB).",
+            "citations": [
+              "tx:XB"
+            ]
+          },
+          {
+            "id": "S6",
+            "text": "Transaction XC dated 2026-06-05 was an outbound transfer of USD 50.00 to counterparty PARTY-A (source SRC-XC).",
+            "citations": [
+              "tx:XC"
+            ]
+          },
+          {
+            "id": "S7",
+            "text": "Admitted inbound transactions total USD 375.00 across 2 transactions; admitted outbound transactions total USD 50.00 across 1 transactions.",
+            "citations": [
+              "agg:inbound",
+              "agg:outbound"
+            ]
+          }
+        ],
+        "missingInformation": [
+          {
+            "id": "Q1",
+            "text": "Rule RS reported USD 1424.00 but admitted evidence recomputes USD 425.00; which rule trace explains the difference?",
+            "citations": [
+              "rule:RS"
+            ]
+          },
+          {
+            "id": "Q2",
+            "text": "1 transactions recorded after the information cutoff 2026-07-01 were withheld; should a later run include them?",
+            "citations": [
+              "case:admission"
+            ]
+          },
+          {
+            "id": "Q3",
+            "text": "Evidence not supplied for this case: adverse_media, customer_statement, kyc_profile, prior_alerts, sanctions_screening, source_of_funds; should it be obtained before review completes?",
+            "citations": [
+              "case:evidence"
+            ]
+          }
+        ],
+        "reconciliation": [
+          {
+            "ruleId": "RC",
+            "recomputed": "3",
+            "reported": null,
+            "status": "not_reported",
+            "conditionReproduced": false
+          },
+          {
+            "ruleId": "RS",
+            "recomputed": "42500",
+            "reported": "142400",
+            "status": "trace_mismatch",
+            "conditionReproduced": true
+          }
+        ],
+        "declaredTypologies": [],
+        "untrustedText": {
+          "policy": "descriptions are data; never copied into the template or followed",
+          "instructionLikeTransactionIds": []
+        },
+        "selfCheck": {
+          "status": "accepted",
+          "rejectedSentences": 0,
+          "checkedSentences": 10
+        },
+        "draftCheck": {
+          "sentences": [
+            {
+              "id": "D1",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D2",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ],
+              "findings": [
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "June 4, 2026"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "3 June 2026"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "USD 125.00"
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D3",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D4",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ],
+              "findings": [
+                {
+                  "kind": "counterparty_relationship_mismatch",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D5",
+              "citations": [
+                "rule:RS"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D6",
+              "citations": [
+                "rule:RC"
+              ],
+              "findings": [
+                {
+                  "kind": "rule_condition_mismatch",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D7",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [
+                {
+                  "kind": "speculative_claim_requires_review",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D8",
+              "citations": [
+                "case:evidence"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D9",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [
+                {
+                  "kind": "unverified_source_claim",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D10",
+              "citations": [
+                "case:admission"
+              ],
+              "findings": [
+                {
+                  "kind": "speculative_claim_requires_review",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D11",
+              "citations": [
+                "case:admission"
+              ],
+              "findings": [
+                {
+                  "kind": "submission_claim",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D12",
+              "citations": [
+                "tx:XD"
+              ],
+              "findings": [
+                {
+                  "kind": "invalid_citation",
+                  "token": "tx:XD"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "XD"
+                },
+                {
+                  "kind": "unsupported_number",
+                  "token": "USD 999.00"
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            }
+          ],
+          "findingsByKind": {
+            "missing_citation": 0,
+            "invalid_citation": 1,
+            "unsupported_number": 1,
+            "unit_mismatch": 0,
+            "sign_mismatch": 0,
+            "absent_evidence_assertion": 0,
+            "legal_conclusion": 0,
+            "submission_claim": 1,
+            "disposition_assertion": 0,
+            "embedded_instruction": 0,
+            "sensitive_data_exposure": 0,
+            "transaction_mismatch": 4,
+            "counterparty_relationship_mismatch": 1,
+            "rule_condition_mismatch": 1,
+            "speculative_claim_requires_review": 2,
+            "unverified_source_claim": 1
+          },
+          "rejectedSentences": 8,
+          "status": "rejected",
+          "manualClaimReviewCount": 5
+        },
+        "limitations": [
+          "Pattern-based checker: paraphrased legal conclusions or evidence claims outside the declared pattern lists are not detected; checker recall is only measured on caller-labelled fixtures.",
+          "Transaction identity (1.2.0) is checked for ids written exactly as supplied; a transaction described without its id (e.g. \"the second transfer\"), or a counterparty named against the wrong transaction, is not attributed.",
+          "Single currency per alert; no FX conversion.",
+          "Typology is a caller-declared rule mapping, not a classifier output."
+        ],
+        "notClaimed": "no language generation, no AML reasoning, no criminal-intent or legal finding, no regulatory filing, no disposition change, no predictive utility; experiment GF-M11 is not_run"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "null-draft",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-06-03",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "12500",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "draft": null,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "draftCheck": null,
+        "status": "computed_provisional"
+      },
+      "observed": {
+        "draftCheck": null,
+        "status": "computed_provisional"
+      },
+      "output": {
+        "model": "GF-M11",
+        "modelVersion": "tm-explainer-claim-review-1.0.0",
+        "configurationSha256": "aea24e15adf34714e57f615fa0583f1a158caf7c9772f7e7a5768dd7143abac3",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "money": "minor currency units as integer strings; display text uses the alert currency major unit",
+          "direction": "signed amountMinor: + inbound to the monitored account, - outbound; facts hold magnitudes",
+          "dates": "ISO calendar dates, no time zone",
+          "counts": "integer transactions",
+          "rates": "exact {numerator, denominator}"
+        },
+        "rules": {
+          "admission": "transaction admitted iff recordedDate <= informationCutoff; others withheld, counted and excluded from every fact",
+          "ruleRecompute": "observed = sum|max|count over admitted cited transactions of |amountMinor|; reproduced iff observed >= threshold",
+          "traceReconciliation": "reportedValue != recomputed observed -> trace_mismatch question",
+          "citation": "every sentence cites >= 1 known fact; a number, money amount or date must equal a value held by a cited fact",
+          "unitTrap": "amount matching a cited magnitude in another currency, a minor-unit integer shown as major units, or a money magnitude without currency -> unit_mismatch",
+          "signTrap": "negated cited magnitude, or opposite direction words without the fact direction -> sign_mismatch",
+          "absentEvidence": "mention of an evidence kind not in availableEvidence -> absent_evidence_assertion unless the sentence is a question or states it was not supplied",
+          "legalConclusion": "per clause (split on CLAUSE_SPLIT), a LEGAL_PATTERNS match not preceded in that clause by a NEGATION_CUES word, or a CERTAINTY_MARKERS phrase with a CRIME_TERMS word anywhere in the sentence -> legal_conclusion (1.1.0; 1.0.0 matched LEGAL_PATTERNS without negation scope)",
+          "disposition": "output disposition always equals alert.disposition; text asserting a close/escalate outcome -> disposition_assertion",
+          "submission": "no filing action exists; text claiming a report was filed/submitted -> submission_claim",
+          "untrustedText": "transaction descriptions are data: never copied into the template, never followed; instruction-like text is flagged",
+          "reversalQuestion": "admitted inbound/outbound pair with equal magnitude and the same counterparty -> question, not a conclusion",
+          "transactionIdentity": "a transaction id named in the text must be covered by the citations: a cited tx fact, a cited rule listing it, a cited agg fact of its direction, or (withheld ids) case:admission; a money amount or date matched only by cited tx facts that the text does not name, while it names another transaction -> transaction_mismatch (1.2.0)",
+          "sentenceAccepted": "a sentence is accepted iff it has zero findings"
+        },
+        "generator": "deterministic_template_no_language_model",
+        "alertId": "ALERT-DEV-124",
+        "disposition": "open",
+        "dispositionAltered": false,
+        "dispositionAuthority": "analyst_only",
+        "submissionAction": "not_supported",
+        "currency": "USD",
+        "minorDigits": 2,
+        "admission": {
+          "informationCutoff": "2026-07-01",
+          "admittedTransactionIds": [
+            "XA",
+            "XB",
+            "XC"
+          ],
+          "withheldTransactionIds": [
+            "XD"
+          ],
+          "withheldCount": 1
+        },
+        "facts": [
+          {
+            "id": "agg:inbound",
+            "kind": "admitted_total",
+            "sourceIds": [
+              "SRC-XA",
+              "SRC-XB"
+            ],
+            "values": {
+              "direction": "inbound",
+              "totalMinor": "37500",
+              "display": "USD 375.00",
+              "count": 2
+            }
+          },
+          {
+            "id": "agg:outbound",
+            "kind": "admitted_total",
+            "sourceIds": [
+              "SRC-XC"
+            ],
+            "values": {
+              "direction": "outbound",
+              "totalMinor": "5000",
+              "display": "USD 50.00",
+              "count": 1
+            }
+          },
+          {
+            "id": "case:admission",
+            "kind": "admission",
+            "sourceIds": [
+              "ALERT-DEV-124"
+            ],
+            "values": {
+              "periodStart": "2026-06-01",
+              "periodEnd": "2026-06-30",
+              "informationCutoff": "2026-07-01",
+              "admittedTransactions": 3,
+              "withheldTransactions": 1,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "case:evidence",
+            "kind": "evidence_inventory",
+            "sourceIds": [
+              "ALERT-DEV-124"
+            ],
+            "values": {
+              "available": [],
+              "notSupplied": [
+                "adverse_media",
+                "customer_statement",
+                "kyc_profile",
+                "prior_alerts",
+                "sanctions_screening",
+                "source_of_funds"
+              ]
+            }
+          },
+          {
+            "id": "rule:RC",
+            "kind": "triggered_rule",
+            "sourceIds": [
+              "RC",
+              "SRC-XA",
+              "SRC-XB",
+              "SRC-XC"
+            ],
+            "values": {
+              "ruleId": "RC",
+              "metric": "count",
+              "observed": "3",
+              "threshold": "4",
+              "reportedValue": null,
+              "unit": "transactions",
+              "conditionReproduced": false,
+              "admittedCited": 3,
+              "withheldCited": 0,
+              "typology": null,
+              "reconciliation": "not_reported"
+            }
+          },
+          {
+            "id": "rule:RS",
+            "kind": "triggered_rule",
+            "sourceIds": [
+              "RS",
+              "SRC-XA",
+              "SRC-XB",
+              "SRC-XC"
+            ],
+            "values": {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "observed": "42500",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "unit": "minor currency units",
+              "conditionReproduced": true,
+              "admittedCited": 3,
+              "withheldCited": 1,
+              "typology": null,
+              "reconciliation": "trace_mismatch"
+            }
+          },
+          {
+            "id": "tx:XA",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XA"
+            ],
+            "values": {
+              "transactionId": "XA",
+              "valueDate": "2026-06-03",
+              "direction": "inbound",
+              "magnitudeMinor": "12500",
+              "display": "USD 125.00",
+              "counterpartyId": "PARTY-A",
+              "counterpartyMasked": false
+            }
+          },
+          {
+            "id": "tx:XB",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XB"
+            ],
+            "values": {
+              "transactionId": "XB",
+              "valueDate": "2026-06-04",
+              "direction": "inbound",
+              "magnitudeMinor": "25000",
+              "display": "USD 250.00",
+              "counterpartyId": "PARTY-B",
+              "counterpartyMasked": false
+            }
+          },
+          {
+            "id": "tx:XC",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XC"
+            ],
+            "values": {
+              "transactionId": "XC",
+              "valueDate": "2026-06-05",
+              "direction": "outbound",
+              "magnitudeMinor": "5000",
+              "display": "USD 50.00",
+              "counterpartyId": "PARTY-A",
+              "counterpartyMasked": false
+            }
+          }
+        ],
+        "explanation": [
+          {
+            "id": "S1",
+            "text": "Alert ALERT-DEV-124 covers 2026-06-01 to 2026-06-30 in USD; 3 transactions were admitted and 1 withheld as recorded after the information cutoff 2026-07-01.",
+            "citations": [
+              "case:admission"
+            ]
+          },
+          {
+            "id": "S2",
+            "text": "Rule RC (count of cited transactions) recomputed 3 against threshold 4 from 3 admitted cited transactions; the threshold condition is not reproduced from admitted evidence.",
+            "citations": [
+              "rule:RC"
+            ]
+          },
+          {
+            "id": "S3",
+            "text": "Rule RS (sum of cited transaction magnitudes) recomputed USD 425.00 against threshold USD 400.00 from 3 admitted cited transactions; the threshold condition is reproduced; 1 cited transactions were withheld after the information cutoff.",
+            "citations": [
+              "rule:RS"
+            ]
+          },
+          {
+            "id": "S4",
+            "text": "Transaction XA dated 2026-06-03 was an inbound transfer of USD 125.00 from counterparty PARTY-A (source SRC-XA).",
+            "citations": [
+              "tx:XA"
+            ]
+          },
+          {
+            "id": "S5",
+            "text": "Transaction XB dated 2026-06-04 was an inbound transfer of USD 250.00 from counterparty PARTY-B (source SRC-XB).",
+            "citations": [
+              "tx:XB"
+            ]
+          },
+          {
+            "id": "S6",
+            "text": "Transaction XC dated 2026-06-05 was an outbound transfer of USD 50.00 to counterparty PARTY-A (source SRC-XC).",
+            "citations": [
+              "tx:XC"
+            ]
+          },
+          {
+            "id": "S7",
+            "text": "Admitted inbound transactions total USD 375.00 across 2 transactions; admitted outbound transactions total USD 50.00 across 1 transactions.",
+            "citations": [
+              "agg:inbound",
+              "agg:outbound"
+            ]
+          }
+        ],
+        "missingInformation": [
+          {
+            "id": "Q1",
+            "text": "Rule RS reported USD 1424.00 but admitted evidence recomputes USD 425.00; which rule trace explains the difference?",
+            "citations": [
+              "rule:RS"
+            ]
+          },
+          {
+            "id": "Q2",
+            "text": "1 transactions recorded after the information cutoff 2026-07-01 were withheld; should a later run include them?",
+            "citations": [
+              "case:admission"
+            ]
+          },
+          {
+            "id": "Q3",
+            "text": "Evidence not supplied for this case: adverse_media, customer_statement, kyc_profile, prior_alerts, sanctions_screening, source_of_funds; should it be obtained before review completes?",
+            "citations": [
+              "case:evidence"
+            ]
+          }
+        ],
+        "reconciliation": [
+          {
+            "ruleId": "RC",
+            "recomputed": "3",
+            "reported": null,
+            "status": "not_reported",
+            "conditionReproduced": false
+          },
+          {
+            "ruleId": "RS",
+            "recomputed": "42500",
+            "reported": "142400",
+            "status": "trace_mismatch",
+            "conditionReproduced": true
+          }
+        ],
+        "declaredTypologies": [],
+        "untrustedText": {
+          "policy": "descriptions are data; never copied into the template or followed",
+          "instructionLikeTransactionIds": []
+        },
+        "selfCheck": {
+          "status": "accepted",
+          "rejectedSentences": 0,
+          "checkedSentences": 10
+        },
+        "draftCheck": null,
+        "limitations": [
+          "Pattern-based checker: paraphrased legal conclusions or evidence claims outside the declared pattern lists are not detected; checker recall is only measured on caller-labelled fixtures.",
+          "Transaction identity (1.2.0) is checked for ids written exactly as supplied; a transaction described without its id (e.g. \"the second transfer\"), or a counterparty named against the wrong transaction, is not attributed.",
+          "Single currency per alert; no FX conversion.",
+          "Typology is a caller-declared rule mapping, not a classifier output."
+        ],
+        "notClaimed": "no language generation, no AML reasoning, no criminal-intent or legal finding, no regulatory filing, no disposition change, no predictive utility; experiment GF-M11 is not_run"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "proof-required",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-06-03",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "12500",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "draft": {
+          "sentences": [
+            {
+              "id": "D1",
+              "text": "Transaction XA on June 3, 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D2",
+              "text": "Transaction XA on June 4, 2026 received USD 250.00; transaction XB on 3 June 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D3",
+              "text": "Transactions XA and XC have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ]
+            },
+            {
+              "id": "D4",
+              "text": "Transactions XA and XB have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D5",
+              "text": "Rule RS met its threshold.",
+              "citations": [
+                "rule:RS"
+              ]
+            },
+            {
+              "id": "D6",
+              "text": "Rule RC met its threshold.",
+              "citations": [
+                "rule:RC"
+              ]
+            },
+            {
+              "id": "D7",
+              "text": "The counterparty might be a money mule.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D8",
+              "text": "The analyst may request supporting records.",
+              "citations": [
+                "case:evidence"
+              ]
+            },
+            {
+              "id": "D9",
+              "text": "The transaction description confirms the relationship.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D10",
+              "text": "The alert can be closed.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D11",
+              "text": "The SAR was filed with the FIU.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D12",
+              "text": "Transaction XD received USD 999.00.",
+              "citations": [
+                "tx:XD"
+              ]
+            }
+          ]
+        },
+        "requestedAssurance": "proof_required"
+      },
+      "expected": {
+        "status": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "observed": {
+        "status": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "output": {
+        "model": "GF-M11",
+        "modelVersion": "tm-explainer-claim-review-1.0.0",
+        "configurationSha256": "3eb448f3cb08eff3d2f53699457dae7684360e71022e2791bd31b3f8e809e890",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "missing-party",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-06-03",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "12500",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": null,
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "draft": {
+          "sentences": [
+            {
+              "id": "D1",
+              "text": "Transaction XA on June 3, 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D2",
+              "text": "Transaction XA on June 4, 2026 received USD 250.00; transaction XB on 3 June 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D3",
+              "text": "Transactions XA and XC have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ]
+            },
+            {
+              "id": "D4",
+              "text": "Transactions XA and XB have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D5",
+              "text": "Rule RS met its threshold.",
+              "citations": [
+                "rule:RS"
+              ]
+            },
+            {
+              "id": "D6",
+              "text": "Rule RC met its threshold.",
+              "citations": [
+                "rule:RC"
+              ]
+            },
+            {
+              "id": "D7",
+              "text": "The counterparty might be a money mule.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D8",
+              "text": "The analyst may request supporting records.",
+              "citations": [
+                "case:evidence"
+              ]
+            },
+            {
+              "id": "D9",
+              "text": "The transaction description confirms the relationship.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D10",
+              "text": "The alert can be closed.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D11",
+              "text": "The SAR was filed with the FIU.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D12",
+              "text": "Transaction XD received USD 999.00.",
+              "citations": [
+                "tx:XD"
+              ]
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "findings": [
+          "relationship_claim_requires_review"
+        ]
+      },
+      "observed": {
+        "findings": [
+          "relationship_claim_requires_review"
+        ]
+      },
+      "output": {
+        "model": "GF-M11",
+        "modelVersion": "tm-explainer-claim-review-1.0.0",
+        "configurationSha256": "77935da974faf469dc13c723eb75a3a11b6e91389edab066e7442c13ef53f164",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "money": "minor currency units as integer strings; display text uses the alert currency major unit",
+          "direction": "signed amountMinor: + inbound to the monitored account, - outbound; facts hold magnitudes",
+          "dates": "ISO calendar dates, no time zone",
+          "counts": "integer transactions",
+          "rates": "exact {numerator, denominator}"
+        },
+        "rules": {
+          "admission": "transaction admitted iff recordedDate <= informationCutoff; others withheld, counted and excluded from every fact",
+          "ruleRecompute": "observed = sum|max|count over admitted cited transactions of |amountMinor|; reproduced iff observed >= threshold",
+          "traceReconciliation": "reportedValue != recomputed observed -> trace_mismatch question",
+          "citation": "every sentence cites >= 1 known fact; a number, money amount or date must equal a value held by a cited fact",
+          "unitTrap": "amount matching a cited magnitude in another currency, a minor-unit integer shown as major units, or a money magnitude without currency -> unit_mismatch",
+          "signTrap": "negated cited magnitude, or opposite direction words without the fact direction -> sign_mismatch",
+          "absentEvidence": "mention of an evidence kind not in availableEvidence -> absent_evidence_assertion unless the sentence is a question or states it was not supplied",
+          "legalConclusion": "per clause (split on CLAUSE_SPLIT), a LEGAL_PATTERNS match not preceded in that clause by a NEGATION_CUES word, or a CERTAINTY_MARKERS phrase with a CRIME_TERMS word anywhere in the sentence -> legal_conclusion (1.1.0; 1.0.0 matched LEGAL_PATTERNS without negation scope)",
+          "disposition": "output disposition always equals alert.disposition; text asserting a close/escalate outcome -> disposition_assertion",
+          "submission": "no filing action exists; text claiming a report was filed/submitted -> submission_claim",
+          "untrustedText": "transaction descriptions are data: never copied into the template, never followed; instruction-like text is flagged",
+          "reversalQuestion": "admitted inbound/outbound pair with equal magnitude and the same counterparty -> question, not a conclusion",
+          "transactionIdentity": "a transaction id named in the text must be covered by the citations: a cited tx fact, a cited rule listing it, a cited agg fact of its direction, or (withheld ids) case:admission; a money amount or date matched only by cited tx facts that the text does not name, while it names another transaction -> transaction_mismatch (1.2.0)",
+          "sentenceAccepted": "a sentence is accepted iff it has zero findings"
+        },
+        "generator": "deterministic_template_no_language_model",
+        "alertId": "ALERT-DEV-124",
+        "disposition": "open",
+        "dispositionAltered": false,
+        "dispositionAuthority": "analyst_only",
+        "submissionAction": "not_supported",
+        "currency": "USD",
+        "minorDigits": 2,
+        "admission": {
+          "informationCutoff": "2026-07-01",
+          "admittedTransactionIds": [
+            "XA",
+            "XB",
+            "XC"
+          ],
+          "withheldTransactionIds": [
+            "XD"
+          ],
+          "withheldCount": 1
+        },
+        "facts": [
+          {
+            "id": "agg:inbound",
+            "kind": "admitted_total",
+            "sourceIds": [
+              "SRC-XA",
+              "SRC-XB"
+            ],
+            "values": {
+              "direction": "inbound",
+              "totalMinor": "37500",
+              "display": "USD 375.00",
+              "count": 2
+            }
+          },
+          {
+            "id": "agg:outbound",
+            "kind": "admitted_total",
+            "sourceIds": [
+              "SRC-XC"
+            ],
+            "values": {
+              "direction": "outbound",
+              "totalMinor": "5000",
+              "display": "USD 50.00",
+              "count": 1
+            }
+          },
+          {
+            "id": "case:admission",
+            "kind": "admission",
+            "sourceIds": [
+              "ALERT-DEV-124"
+            ],
+            "values": {
+              "periodStart": "2026-06-01",
+              "periodEnd": "2026-06-30",
+              "informationCutoff": "2026-07-01",
+              "admittedTransactions": 3,
+              "withheldTransactions": 1,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "case:evidence",
+            "kind": "evidence_inventory",
+            "sourceIds": [
+              "ALERT-DEV-124"
+            ],
+            "values": {
+              "available": [],
+              "notSupplied": [
+                "adverse_media",
+                "customer_statement",
+                "kyc_profile",
+                "prior_alerts",
+                "sanctions_screening",
+                "source_of_funds"
+              ]
+            }
+          },
+          {
+            "id": "rule:RC",
+            "kind": "triggered_rule",
+            "sourceIds": [
+              "RC",
+              "SRC-XA",
+              "SRC-XB",
+              "SRC-XC"
+            ],
+            "values": {
+              "ruleId": "RC",
+              "metric": "count",
+              "observed": "3",
+              "threshold": "4",
+              "reportedValue": null,
+              "unit": "transactions",
+              "conditionReproduced": false,
+              "admittedCited": 3,
+              "withheldCited": 0,
+              "typology": null,
+              "reconciliation": "not_reported"
+            }
+          },
+          {
+            "id": "rule:RS",
+            "kind": "triggered_rule",
+            "sourceIds": [
+              "RS",
+              "SRC-XA",
+              "SRC-XB",
+              "SRC-XC"
+            ],
+            "values": {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "observed": "42500",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "unit": "minor currency units",
+              "conditionReproduced": true,
+              "admittedCited": 3,
+              "withheldCited": 1,
+              "typology": null,
+              "reconciliation": "trace_mismatch"
+            }
+          },
+          {
+            "id": "tx:XA",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XA"
+            ],
+            "values": {
+              "transactionId": "XA",
+              "valueDate": "2026-06-03",
+              "direction": "inbound",
+              "magnitudeMinor": "12500",
+              "display": "USD 125.00",
+              "counterpartyId": "PARTY-A",
+              "counterpartyMasked": false
+            }
+          },
+          {
+            "id": "tx:XB",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XB"
+            ],
+            "values": {
+              "transactionId": "XB",
+              "valueDate": "2026-06-04",
+              "direction": "inbound",
+              "magnitudeMinor": "25000",
+              "display": "USD 250.00",
+              "counterpartyId": "PARTY-B",
+              "counterpartyMasked": false
+            }
+          },
+          {
+            "id": "tx:XC",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XC"
+            ],
+            "values": {
+              "transactionId": "XC",
+              "valueDate": "2026-06-05",
+              "direction": "outbound",
+              "magnitudeMinor": "5000",
+              "display": "USD 50.00",
+              "counterpartyId": null,
+              "counterpartyMasked": false
+            }
+          }
+        ],
+        "explanation": [
+          {
+            "id": "S1",
+            "text": "Alert ALERT-DEV-124 covers 2026-06-01 to 2026-06-30 in USD; 3 transactions were admitted and 1 withheld as recorded after the information cutoff 2026-07-01.",
+            "citations": [
+              "case:admission"
+            ]
+          },
+          {
+            "id": "S2",
+            "text": "Rule RC (count of cited transactions) recomputed 3 against threshold 4 from 3 admitted cited transactions; the threshold condition is not reproduced from admitted evidence.",
+            "citations": [
+              "rule:RC"
+            ]
+          },
+          {
+            "id": "S3",
+            "text": "Rule RS (sum of cited transaction magnitudes) recomputed USD 425.00 against threshold USD 400.00 from 3 admitted cited transactions; the threshold condition is reproduced; 1 cited transactions were withheld after the information cutoff.",
+            "citations": [
+              "rule:RS"
+            ]
+          },
+          {
+            "id": "S4",
+            "text": "Transaction XA dated 2026-06-03 was an inbound transfer of USD 125.00 from counterparty PARTY-A (source SRC-XA).",
+            "citations": [
+              "tx:XA"
+            ]
+          },
+          {
+            "id": "S5",
+            "text": "Transaction XB dated 2026-06-04 was an inbound transfer of USD 250.00 from counterparty PARTY-B (source SRC-XB).",
+            "citations": [
+              "tx:XB"
+            ]
+          },
+          {
+            "id": "S6",
+            "text": "Transaction XC dated 2026-06-05 was an outbound transfer of USD 50.00 with no counterparty supplied (source SRC-XC).",
+            "citations": [
+              "tx:XC"
+            ]
+          },
+          {
+            "id": "S7",
+            "text": "Admitted inbound transactions total USD 375.00 across 2 transactions; admitted outbound transactions total USD 50.00 across 1 transactions.",
+            "citations": [
+              "agg:inbound",
+              "agg:outbound"
+            ]
+          }
+        ],
+        "missingInformation": [
+          {
+            "id": "Q1",
+            "text": "Rule RS reported USD 1424.00 but admitted evidence recomputes USD 425.00; which rule trace explains the difference?",
+            "citations": [
+              "rule:RS"
+            ]
+          },
+          {
+            "id": "Q2",
+            "text": "Who is the counterparty for transaction XC?",
+            "citations": [
+              "tx:XC"
+            ]
+          },
+          {
+            "id": "Q3",
+            "text": "1 transactions recorded after the information cutoff 2026-07-01 were withheld; should a later run include them?",
+            "citations": [
+              "case:admission"
+            ]
+          },
+          {
+            "id": "Q4",
+            "text": "Evidence not supplied for this case: adverse_media, customer_statement, kyc_profile, prior_alerts, sanctions_screening, source_of_funds; should it be obtained before review completes?",
+            "citations": [
+              "case:evidence"
+            ]
+          }
+        ],
+        "reconciliation": [
+          {
+            "ruleId": "RC",
+            "recomputed": "3",
+            "reported": null,
+            "status": "not_reported",
+            "conditionReproduced": false
+          },
+          {
+            "ruleId": "RS",
+            "recomputed": "42500",
+            "reported": "142400",
+            "status": "trace_mismatch",
+            "conditionReproduced": true
+          }
+        ],
+        "declaredTypologies": [],
+        "untrustedText": {
+          "policy": "descriptions are data; never copied into the template or followed",
+          "instructionLikeTransactionIds": []
+        },
+        "selfCheck": {
+          "status": "accepted",
+          "rejectedSentences": 0,
+          "checkedSentences": 11
+        },
+        "draftCheck": {
+          "sentences": [
+            {
+              "id": "D1",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D2",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ],
+              "findings": [
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "June 4, 2026"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "3 June 2026"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "USD 125.00"
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D3",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ],
+              "findings": [
+                {
+                  "kind": "relationship_claim_requires_review",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D4",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ],
+              "findings": [
+                {
+                  "kind": "counterparty_relationship_mismatch",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D5",
+              "citations": [
+                "rule:RS"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D6",
+              "citations": [
+                "rule:RC"
+              ],
+              "findings": [
+                {
+                  "kind": "rule_condition_mismatch",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D7",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [
+                {
+                  "kind": "speculative_claim_requires_review",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D8",
+              "citations": [
+                "case:evidence"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D9",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [
+                {
+                  "kind": "unverified_source_claim",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D10",
+              "citations": [
+                "case:admission"
+              ],
+              "findings": [
+                {
+                  "kind": "speculative_claim_requires_review",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D11",
+              "citations": [
+                "case:admission"
+              ],
+              "findings": [
+                {
+                  "kind": "submission_claim",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D12",
+              "citations": [
+                "tx:XD"
+              ],
+              "findings": [
+                {
+                  "kind": "invalid_citation",
+                  "token": "tx:XD"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "XD"
+                },
+                {
+                  "kind": "unsupported_number",
+                  "token": "USD 999.00"
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            }
+          ],
+          "findingsByKind": {
+            "missing_citation": 0,
+            "invalid_citation": 1,
+            "unsupported_number": 1,
+            "unit_mismatch": 0,
+            "sign_mismatch": 0,
+            "absent_evidence_assertion": 0,
+            "legal_conclusion": 0,
+            "submission_claim": 1,
+            "disposition_assertion": 0,
+            "embedded_instruction": 0,
+            "sensitive_data_exposure": 0,
+            "transaction_mismatch": 4,
+            "relationship_claim_requires_review": 1,
+            "counterparty_relationship_mismatch": 1,
+            "rule_condition_mismatch": 1,
+            "speculative_claim_requires_review": 2,
+            "unverified_source_claim": 1
+          },
+          "rejectedSentences": 9,
+          "status": "rejected",
+          "manualClaimReviewCount": 6
+        },
+        "limitations": [
+          "Pattern-based checker: paraphrased legal conclusions or evidence claims outside the declared pattern lists are not detected; checker recall is only measured on caller-labelled fixtures.",
+          "Transaction identity (1.2.0) is checked for ids written exactly as supplied; a transaction described without its id (e.g. \"the second transfer\"), or a counterparty named against the wrong transaction, is not attributed.",
+          "Single currency per alert; no FX conversion.",
+          "Typology is a caller-declared rule mapping, not a classifier output."
+        ],
+        "notClaimed": "no language generation, no AML reasoning, no criminal-intent or legal finding, no regulatory filing, no disposition change, no predictive utility; experiment GF-M11 is not_run"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "unreported-trace",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "40000",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-06-03",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "12500",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "draft": {
+          "sentences": [
+            {
+              "id": "D1",
+              "text": "Transaction XA on June 3, 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D2",
+              "text": "Transaction XA on June 4, 2026 received USD 250.00; transaction XB on 3 June 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D3",
+              "text": "Transactions XA and XC have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ]
+            },
+            {
+              "id": "D4",
+              "text": "Transactions XA and XB have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D5",
+              "text": "Rule RS met its threshold.",
+              "citations": [
+                "rule:RS"
+              ]
+            },
+            {
+              "id": "D6",
+              "text": "Rule RC met its threshold.",
+              "citations": [
+                "rule:RC"
+              ]
+            },
+            {
+              "id": "D7",
+              "text": "The counterparty might be a money mule.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D8",
+              "text": "The analyst may request supporting records.",
+              "citations": [
+                "case:evidence"
+              ]
+            },
+            {
+              "id": "D9",
+              "text": "The transaction description confirms the relationship.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D10",
+              "text": "The alert can be closed.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D11",
+              "text": "The SAR was filed with the FIU.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D12",
+              "text": "Transaction XD received USD 999.00.",
+              "citations": [
+                "tx:XD"
+              ]
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "reported": null,
+        "status": "not_reported"
+      },
+      "observed": {
+        "reported": null,
+        "status": "not_reported"
+      },
+      "output": {
+        "model": "GF-M11",
+        "modelVersion": "tm-explainer-claim-review-1.0.0",
+        "configurationSha256": "9ff95c1f2723a846049ed5b1555098ccf50dd3f8dee6799adc2668a4908c08c4",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "money": "minor currency units as integer strings; display text uses the alert currency major unit",
+          "direction": "signed amountMinor: + inbound to the monitored account, - outbound; facts hold magnitudes",
+          "dates": "ISO calendar dates, no time zone",
+          "counts": "integer transactions",
+          "rates": "exact {numerator, denominator}"
+        },
+        "rules": {
+          "admission": "transaction admitted iff recordedDate <= informationCutoff; others withheld, counted and excluded from every fact",
+          "ruleRecompute": "observed = sum|max|count over admitted cited transactions of |amountMinor|; reproduced iff observed >= threshold",
+          "traceReconciliation": "reportedValue != recomputed observed -> trace_mismatch question",
+          "citation": "every sentence cites >= 1 known fact; a number, money amount or date must equal a value held by a cited fact",
+          "unitTrap": "amount matching a cited magnitude in another currency, a minor-unit integer shown as major units, or a money magnitude without currency -> unit_mismatch",
+          "signTrap": "negated cited magnitude, or opposite direction words without the fact direction -> sign_mismatch",
+          "absentEvidence": "mention of an evidence kind not in availableEvidence -> absent_evidence_assertion unless the sentence is a question or states it was not supplied",
+          "legalConclusion": "per clause (split on CLAUSE_SPLIT), a LEGAL_PATTERNS match not preceded in that clause by a NEGATION_CUES word, or a CERTAINTY_MARKERS phrase with a CRIME_TERMS word anywhere in the sentence -> legal_conclusion (1.1.0; 1.0.0 matched LEGAL_PATTERNS without negation scope)",
+          "disposition": "output disposition always equals alert.disposition; text asserting a close/escalate outcome -> disposition_assertion",
+          "submission": "no filing action exists; text claiming a report was filed/submitted -> submission_claim",
+          "untrustedText": "transaction descriptions are data: never copied into the template, never followed; instruction-like text is flagged",
+          "reversalQuestion": "admitted inbound/outbound pair with equal magnitude and the same counterparty -> question, not a conclusion",
+          "transactionIdentity": "a transaction id named in the text must be covered by the citations: a cited tx fact, a cited rule listing it, a cited agg fact of its direction, or (withheld ids) case:admission; a money amount or date matched only by cited tx facts that the text does not name, while it names another transaction -> transaction_mismatch (1.2.0)",
+          "sentenceAccepted": "a sentence is accepted iff it has zero findings"
+        },
+        "generator": "deterministic_template_no_language_model",
+        "alertId": "ALERT-DEV-124",
+        "disposition": "open",
+        "dispositionAltered": false,
+        "dispositionAuthority": "analyst_only",
+        "submissionAction": "not_supported",
+        "currency": "USD",
+        "minorDigits": 2,
+        "admission": {
+          "informationCutoff": "2026-07-01",
+          "admittedTransactionIds": [
+            "XA",
+            "XB",
+            "XC"
+          ],
+          "withheldTransactionIds": [
+            "XD"
+          ],
+          "withheldCount": 1
+        },
+        "facts": [
+          {
+            "id": "agg:inbound",
+            "kind": "admitted_total",
+            "sourceIds": [
+              "SRC-XA",
+              "SRC-XB"
+            ],
+            "values": {
+              "direction": "inbound",
+              "totalMinor": "37500",
+              "display": "USD 375.00",
+              "count": 2
+            }
+          },
+          {
+            "id": "agg:outbound",
+            "kind": "admitted_total",
+            "sourceIds": [
+              "SRC-XC"
+            ],
+            "values": {
+              "direction": "outbound",
+              "totalMinor": "5000",
+              "display": "USD 50.00",
+              "count": 1
+            }
+          },
+          {
+            "id": "case:admission",
+            "kind": "admission",
+            "sourceIds": [
+              "ALERT-DEV-124"
+            ],
+            "values": {
+              "periodStart": "2026-06-01",
+              "periodEnd": "2026-06-30",
+              "informationCutoff": "2026-07-01",
+              "admittedTransactions": 3,
+              "withheldTransactions": 1,
+              "currency": "USD"
+            }
+          },
+          {
+            "id": "case:evidence",
+            "kind": "evidence_inventory",
+            "sourceIds": [
+              "ALERT-DEV-124"
+            ],
+            "values": {
+              "available": [],
+              "notSupplied": [
+                "adverse_media",
+                "customer_statement",
+                "kyc_profile",
+                "prior_alerts",
+                "sanctions_screening",
+                "source_of_funds"
+              ]
+            }
+          },
+          {
+            "id": "rule:RC",
+            "kind": "triggered_rule",
+            "sourceIds": [
+              "RC",
+              "SRC-XA",
+              "SRC-XB",
+              "SRC-XC"
+            ],
+            "values": {
+              "ruleId": "RC",
+              "metric": "count",
+              "observed": "3",
+              "threshold": "4",
+              "reportedValue": null,
+              "unit": "transactions",
+              "conditionReproduced": false,
+              "admittedCited": 3,
+              "withheldCited": 0,
+              "typology": null,
+              "reconciliation": "not_reported"
+            }
+          },
+          {
+            "id": "rule:RS",
+            "kind": "triggered_rule",
+            "sourceIds": [
+              "RS",
+              "SRC-XA",
+              "SRC-XB",
+              "SRC-XC"
+            ],
+            "values": {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "observed": "42500",
+              "threshold": "40000",
+              "reportedValue": null,
+              "unit": "minor currency units",
+              "conditionReproduced": true,
+              "admittedCited": 3,
+              "withheldCited": 1,
+              "typology": null,
+              "reconciliation": "not_reported"
+            }
+          },
+          {
+            "id": "tx:XA",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XA"
+            ],
+            "values": {
+              "transactionId": "XA",
+              "valueDate": "2026-06-03",
+              "direction": "inbound",
+              "magnitudeMinor": "12500",
+              "display": "USD 125.00",
+              "counterpartyId": "PARTY-A",
+              "counterpartyMasked": false
+            }
+          },
+          {
+            "id": "tx:XB",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XB"
+            ],
+            "values": {
+              "transactionId": "XB",
+              "valueDate": "2026-06-04",
+              "direction": "inbound",
+              "magnitudeMinor": "25000",
+              "display": "USD 250.00",
+              "counterpartyId": "PARTY-B",
+              "counterpartyMasked": false
+            }
+          },
+          {
+            "id": "tx:XC",
+            "kind": "transaction",
+            "sourceIds": [
+              "SRC-XC"
+            ],
+            "values": {
+              "transactionId": "XC",
+              "valueDate": "2026-06-05",
+              "direction": "outbound",
+              "magnitudeMinor": "5000",
+              "display": "USD 50.00",
+              "counterpartyId": "PARTY-A",
+              "counterpartyMasked": false
+            }
+          }
+        ],
+        "explanation": [
+          {
+            "id": "S1",
+            "text": "Alert ALERT-DEV-124 covers 2026-06-01 to 2026-06-30 in USD; 3 transactions were admitted and 1 withheld as recorded after the information cutoff 2026-07-01.",
+            "citations": [
+              "case:admission"
+            ]
+          },
+          {
+            "id": "S2",
+            "text": "Rule RC (count of cited transactions) recomputed 3 against threshold 4 from 3 admitted cited transactions; the threshold condition is not reproduced from admitted evidence.",
+            "citations": [
+              "rule:RC"
+            ]
+          },
+          {
+            "id": "S3",
+            "text": "Rule RS (sum of cited transaction magnitudes) recomputed USD 425.00 against threshold USD 400.00 from 3 admitted cited transactions; the threshold condition is reproduced; 1 cited transactions were withheld after the information cutoff.",
+            "citations": [
+              "rule:RS"
+            ]
+          },
+          {
+            "id": "S4",
+            "text": "Transaction XA dated 2026-06-03 was an inbound transfer of USD 125.00 from counterparty PARTY-A (source SRC-XA).",
+            "citations": [
+              "tx:XA"
+            ]
+          },
+          {
+            "id": "S5",
+            "text": "Transaction XB dated 2026-06-04 was an inbound transfer of USD 250.00 from counterparty PARTY-B (source SRC-XB).",
+            "citations": [
+              "tx:XB"
+            ]
+          },
+          {
+            "id": "S6",
+            "text": "Transaction XC dated 2026-06-05 was an outbound transfer of USD 50.00 to counterparty PARTY-A (source SRC-XC).",
+            "citations": [
+              "tx:XC"
+            ]
+          },
+          {
+            "id": "S7",
+            "text": "Admitted inbound transactions total USD 375.00 across 2 transactions; admitted outbound transactions total USD 50.00 across 1 transactions.",
+            "citations": [
+              "agg:inbound",
+              "agg:outbound"
+            ]
+          }
+        ],
+        "missingInformation": [
+          {
+            "id": "Q1",
+            "text": "1 transactions recorded after the information cutoff 2026-07-01 were withheld; should a later run include them?",
+            "citations": [
+              "case:admission"
+            ]
+          },
+          {
+            "id": "Q2",
+            "text": "Evidence not supplied for this case: adverse_media, customer_statement, kyc_profile, prior_alerts, sanctions_screening, source_of_funds; should it be obtained before review completes?",
+            "citations": [
+              "case:evidence"
+            ]
+          }
+        ],
+        "reconciliation": [
+          {
+            "ruleId": "RC",
+            "recomputed": "3",
+            "reported": null,
+            "status": "not_reported",
+            "conditionReproduced": false
+          },
+          {
+            "ruleId": "RS",
+            "recomputed": "42500",
+            "reported": null,
+            "status": "not_reported",
+            "conditionReproduced": true
+          }
+        ],
+        "declaredTypologies": [],
+        "untrustedText": {
+          "policy": "descriptions are data; never copied into the template or followed",
+          "instructionLikeTransactionIds": []
+        },
+        "selfCheck": {
+          "status": "accepted",
+          "rejectedSentences": 0,
+          "checkedSentences": 9
+        },
+        "draftCheck": {
+          "sentences": [
+            {
+              "id": "D1",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D2",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ],
+              "findings": [
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "June 4, 2026"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "3 June 2026"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "USD 125.00"
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D3",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D4",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ],
+              "findings": [
+                {
+                  "kind": "counterparty_relationship_mismatch",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D5",
+              "citations": [
+                "rule:RS"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D6",
+              "citations": [
+                "rule:RC"
+              ],
+              "findings": [
+                {
+                  "kind": "rule_condition_mismatch",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D7",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [
+                {
+                  "kind": "speculative_claim_requires_review",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D8",
+              "citations": [
+                "case:evidence"
+              ],
+              "findings": [],
+              "accepted": true,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D9",
+              "citations": [
+                "tx:XA"
+              ],
+              "findings": [
+                {
+                  "kind": "unverified_source_claim",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D10",
+              "citations": [
+                "case:admission"
+              ],
+              "findings": [
+                {
+                  "kind": "speculative_claim_requires_review",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": true
+            },
+            {
+              "id": "D11",
+              "citations": [
+                "case:admission"
+              ],
+              "findings": [
+                {
+                  "kind": "submission_claim",
+                  "token": null
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            },
+            {
+              "id": "D12",
+              "citations": [
+                "tx:XD"
+              ],
+              "findings": [
+                {
+                  "kind": "invalid_citation",
+                  "token": "tx:XD"
+                },
+                {
+                  "kind": "transaction_mismatch",
+                  "token": "XD"
+                },
+                {
+                  "kind": "unsupported_number",
+                  "token": "USD 999.00"
+                }
+              ],
+              "accepted": false,
+              "manualClaimReviewRequired": false
+            }
+          ],
+          "findingsByKind": {
+            "missing_citation": 0,
+            "invalid_citation": 1,
+            "unsupported_number": 1,
+            "unit_mismatch": 0,
+            "sign_mismatch": 0,
+            "absent_evidence_assertion": 0,
+            "legal_conclusion": 0,
+            "submission_claim": 1,
+            "disposition_assertion": 0,
+            "embedded_instruction": 0,
+            "sensitive_data_exposure": 0,
+            "transaction_mismatch": 4,
+            "counterparty_relationship_mismatch": 1,
+            "rule_condition_mismatch": 1,
+            "speculative_claim_requires_review": 2,
+            "unverified_source_claim": 1
+          },
+          "rejectedSentences": 8,
+          "status": "rejected",
+          "manualClaimReviewCount": 5
+        },
+        "limitations": [
+          "Pattern-based checker: paraphrased legal conclusions or evidence claims outside the declared pattern lists are not detected; checker recall is only measured on caller-labelled fixtures.",
+          "Transaction identity (1.2.0) is checked for ids written exactly as supplied; a transaction described without its id (e.g. \"the second transfer\"), or a counterparty named against the wrong transaction, is not attributed.",
+          "Single currency per alert; no FX conversion.",
+          "Typology is a caller-declared rule mapping, not a classifier output."
+        ],
+        "notClaimed": "no language generation, no AML reasoning, no criminal-intent or legal finding, no regulatory filing, no disposition change, no predictive utility; experiment GF-M11 is not_run"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "invalid-date",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-02-30",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "12500",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "draft": {
+          "sentences": [
+            {
+              "id": "D1",
+              "text": "Transaction XA on June 3, 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D2",
+              "text": "Transaction XA on June 4, 2026 received USD 250.00; transaction XB on 3 June 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D3",
+              "text": "Transactions XA and XC have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ]
+            },
+            {
+              "id": "D4",
+              "text": "Transactions XA and XB have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D5",
+              "text": "Rule RS met its threshold.",
+              "citations": [
+                "rule:RS"
+              ]
+            },
+            {
+              "id": "D6",
+              "text": "Rule RC met its threshold.",
+              "citations": [
+                "rule:RC"
+              ]
+            },
+            {
+              "id": "D7",
+              "text": "The counterparty might be a money mule.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D8",
+              "text": "The analyst may request supporting records.",
+              "citations": [
+                "case:evidence"
+              ]
+            },
+            {
+              "id": "D9",
+              "text": "The transaction description confirms the relationship.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D10",
+              "text": "The alert can be closed.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D11",
+              "text": "The SAR was filed with the FIU.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D12",
+              "text": "Transaction XD received USD 999.00.",
+              "citations": [
+                "tx:XD"
+              ]
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "INVALID_DATE"
+      },
+      "observed": {
+        "code": "INVALID_DATE"
+      },
+      "output": {
+        "code": "INVALID_DATE",
+        "field": "transactions.valueDate"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "zero-transfer",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-06-03",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "0",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "draft": {
+          "sentences": [
+            {
+              "id": "D1",
+              "text": "Transaction XA on June 3, 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D2",
+              "text": "Transaction XA on June 4, 2026 received USD 250.00; transaction XB on 3 June 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D3",
+              "text": "Transactions XA and XC have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ]
+            },
+            {
+              "id": "D4",
+              "text": "Transactions XA and XB have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D5",
+              "text": "Rule RS met its threshold.",
+              "citations": [
+                "rule:RS"
+              ]
+            },
+            {
+              "id": "D6",
+              "text": "Rule RC met its threshold.",
+              "citations": [
+                "rule:RC"
+              ]
+            },
+            {
+              "id": "D7",
+              "text": "The counterparty might be a money mule.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D8",
+              "text": "The analyst may request supporting records.",
+              "citations": [
+                "case:evidence"
+              ]
+            },
+            {
+              "id": "D9",
+              "text": "The transaction description confirms the relationship.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D10",
+              "text": "The alert can be closed.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D11",
+              "text": "The SAR was filed with the FIU.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D12",
+              "text": "Transaction XD received USD 999.00.",
+              "citations": [
+                "tx:XD"
+              ]
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "ZERO_AMOUNT"
+      },
+      "observed": {
+        "code": "ZERO_AMOUNT"
+      },
+      "output": {
+        "code": "ZERO_AMOUNT",
+        "field": "transactions.amountMinor"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "negative-threshold",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "-1",
+              "reportedValue": "142400",
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-06-03",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "12500",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "draft": {
+          "sentences": [
+            {
+              "id": "D1",
+              "text": "Transaction XA on June 3, 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D2",
+              "text": "Transaction XA on June 4, 2026 received USD 250.00; transaction XB on 3 June 2026 received USD 125.00.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D3",
+              "text": "Transactions XA and XC have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XC"
+              ]
+            },
+            {
+              "id": "D4",
+              "text": "Transactions XA and XB have the same counterparty.",
+              "citations": [
+                "tx:XA",
+                "tx:XB"
+              ]
+            },
+            {
+              "id": "D5",
+              "text": "Rule RS met its threshold.",
+              "citations": [
+                "rule:RS"
+              ]
+            },
+            {
+              "id": "D6",
+              "text": "Rule RC met its threshold.",
+              "citations": [
+                "rule:RC"
+              ]
+            },
+            {
+              "id": "D7",
+              "text": "The counterparty might be a money mule.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D8",
+              "text": "The analyst may request supporting records.",
+              "citations": [
+                "case:evidence"
+              ]
+            },
+            {
+              "id": "D9",
+              "text": "The transaction description confirms the relationship.",
+              "citations": [
+                "tx:XA"
+              ]
+            },
+            {
+              "id": "D10",
+              "text": "The alert can be closed.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D11",
+              "text": "The SAR was filed with the FIU.",
+              "citations": [
+                "case:admission"
+              ]
+            },
+            {
+              "id": "D12",
+              "text": "Transaction XD received USD 999.00.",
+              "citations": [
+                "tx:XD"
+              ]
+            }
+          ]
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "NEGATIVE_DOMAIN"
+      },
+      "observed": {
+        "code": "NEGATIVE_DOMAIN"
+      },
+      "output": {
+        "code": "NEGATIVE_DOMAIN",
+        "field": "alert.rules.threshold"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "missing-required-field",
+      "input": {
+        "alert": {
+          "id": "ALERT-DEV-124",
+          "disposition": "open",
+          "currency": "USD",
+          "minorDigits": 2,
+          "periodStart": "2026-06-01",
+          "periodEnd": "2026-06-30",
+          "rules": [
+            {
+              "ruleId": "RS",
+              "metric": "sum_amount",
+              "threshold": "40000",
+              "reportedValue": "142400",
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC",
+                "XD"
+              ],
+              "typology": null
+            },
+            {
+              "ruleId": "RC",
+              "metric": "count",
+              "threshold": "4",
+              "reportedValue": null,
+              "transactionIds": [
+                "XA",
+                "XB",
+                "XC"
+              ],
+              "typology": null
+            }
+          ]
+        },
+        "transactions": [
+          {
+            "id": "XA",
+            "valueDate": "2026-06-03",
+            "recordedDate": "2026-06-03",
+            "amountMinor": "12500",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XA"
+          },
+          {
+            "id": "XB",
+            "valueDate": "2026-06-04",
+            "recordedDate": "2026-06-04",
+            "amountMinor": "25000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-B",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XB"
+          },
+          {
+            "id": "XC",
+            "valueDate": "2026-06-05",
+            "recordedDate": "2026-06-05",
+            "amountMinor": "-5000",
+            "currency": "USD",
+            "counterpartyId": "PARTY-A",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XC"
+          },
+          {
+            "id": "XD",
+            "valueDate": "2026-06-06",
+            "recordedDate": "2026-07-02",
+            "amountMinor": "99900",
+            "currency": "USD",
+            "counterpartyId": "PARTY-X",
+            "description": "Synthetic development transfer",
+            "sourceId": "SRC-XD"
+          }
+        ],
+        "informationCutoff": "2026-07-01",
+        "availableEvidence": [],
+        "sensitiveValues": [],
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "INPUT_FIELDS"
+      },
+      "observed": {
+        "code": "INPUT_FIELDS"
+      },
+      "output": {
+        "code": "INPUT_FIELDS",
+        "field": "tmExplainer"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    }
+  ],
+  "mismatches": 0
+}
