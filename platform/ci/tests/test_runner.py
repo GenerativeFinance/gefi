@@ -253,7 +253,8 @@ class RunnerTests(unittest.TestCase):
     def test_required_python_lanes_reject_each_missing_or_empty_new_suite(self):
         jobs = {lane: {"result": "success"} for lane in PR_LANES}
         suite_names = ("python-quant-engine-tests", "python-fl-mechanism-tests",
-                       "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests")
+                       "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests",
+                       "python-secure-aggregation-packet-tests")
         for name in suite_names:
             for mode in ("missing", "empty", "skipped"):
                 with self.subTest(name=name, mode=mode):

@@ -17,7 +17,7 @@ MEASURED = {
                    "web-tests", "postgres-financial-replay-consumer", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
                "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
-                "python-secure-aggregation-transport-tests",
+                "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
                 "python-valuation-model-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},

@@ -332,6 +332,10 @@ def python_tests():
          (ROOT / "services/fl-coordinator/contribution-evaluation",)),
         ("python-secure-aggregation-transport-tests", ROOT / "services/secure-aggregation/isolated-transport/tests", "test_*.py",
          (ROOT / "services/secure-aggregation/isolated-transport",)),
+        # Packet bridge validation, strict mTLS handshakes (#596) and the v2 candidate gate's refusals. Standard library
+        # and the openssl CLI only; the native candidate itself is not built here, and its absence is a tested refusal.
+        ("python-secure-aggregation-packet-tests", ROOT / "services/secure-aggregation/packet-transport/tests", "test_*.py",
+         (ROOT / "services/secure-aggregation/packet-transport",)),
         # GF-M61..M68 numerical invariants (relative-value and trading-research
         # producers). Arithmetic checks only; not predictive or investment evidence.
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),

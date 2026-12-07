@@ -8,7 +8,8 @@ workflows retain their own triggers and checks.
 
 - Platform / TypeScript: counted schemas, DB, API, calc, tools, web fixtures and
   real PostgreSQL checks, plus typecheck, lint and build.
-- Platform / Python: counted CI-runner, wire-contract, simulation-boundary and
+- Platform / Python: counted CI-runner, wire-contract, simulation-boundary,
+  secure-aggregation transport (isolated and Packet strict mTLS) and
   evaluation suites.
 - Platform / Rust: locked SecAgg, verifier and service-contract tests plus clippy.
 - Platform / Live contracts: builds/starts the real Rust verifier on an ephemeral
