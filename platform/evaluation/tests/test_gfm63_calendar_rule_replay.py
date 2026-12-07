@@ -123,6 +123,23 @@ class FixedCalendarReplayTests(unittest.TestCase):
                 quote.update(bid="-100", ask="200", bidSize=0, askSize=0)
         self.assertEqual(study.entry_signature(row), original)
 
+    def test_closed_contract_later_marks_do_not_enter_rolled_pnl(self):
+        row = self.source("dev-smooth")
+        original = study.episode(row, study.Recorder())
+        row["marks"][3]["quotes"][0].update(bid="5000.99", ask="5001.01")
+        changed = study.episode(row, study.Recorder())
+        self.assertEqual(changed["strategy"]["summary"], original["strategy"]["summary"])
+        self.assertNotEqual(changed["baseline"]["summary"], original["baseline"]["summary"])
+
+    def test_unavailable_exit_retains_the_rolled_position_and_known_costs(self):
+        row = self.source("dev-smooth")
+        row["marks"][3]["quotes"][2]["askSize"] = 0
+        observed = study.episode(row, study.Recorder())
+        self.assertEqual(observed["status"], "blocked_exit_liquidity")
+        self.assertIsNone(observed["strategy"])
+        self.assertEqual(observed["openContracts"], {"NEXT": -1, "FAR": 1})
+        self.assertEqual(study.fraction(observed["knownCostsThroughBlockMajor"]), 74)
+
     def test_availability_floor_and_missing_adv_are_not_assumed_fills(self):
         row = self.source("dev-smooth")
         row["marks"][0]["quotes"][0]["availableAt"] = "2026-01-04T16:00:01Z"
@@ -167,12 +184,12 @@ class FixedCalendarReplayTests(unittest.TestCase):
 
     def test_recorded_final_attempt_replays_without_rewriting_any_receipt(self):
         path = study.HERE / "results/gfm63-fixed-calendar-replay/final-attempt-1.json"
-        if path.exists():
-            report = json.loads(path.read_bytes())
-            self.assertEqual(report["evaluation"], self.result)
-            self.assertEqual(report["protocolSha256"], sha256(study.PROTOCOL.read_bytes()).hexdigest())
-            for source, expected in report["sourceSha256"].items():
-                self.assertEqual(sha256((study.PLATFORM / source).read_bytes()).hexdigest(), expected)
+        self.assertTrue(path.is_file(), "retained registered attempt required")
+        report = json.loads(path.read_bytes())
+        self.assertEqual(report["evaluation"], self.result)
+        self.assertEqual(report["protocolSha256"], sha256(study.PROTOCOL.read_bytes()).hexdigest())
+        for source, expected in report["sourceSha256"].items():
+            self.assertEqual(sha256((study.PLATFORM / source).read_bytes()).hexdigest(), expected)
         for source, expected in self.protocol["previousReceiptsSha256"].items():
             self.assertEqual(sha256((study.PLATFORM / source).read_bytes()).hexdigest(), expected)
 
