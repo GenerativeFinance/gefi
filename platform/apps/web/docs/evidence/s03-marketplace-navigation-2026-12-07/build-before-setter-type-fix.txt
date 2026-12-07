@@ -1,0 +1,28 @@
+
+> @gefi/web@0.1.0 build /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-navigation/platform/apps/web
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 8.1s
+   Linting and checking validity of types ...
+Failed to compile.
+
+./src/components/m8/marketplace-journey.tsx:12:51
+Type error: Type '(publication: Readonly<{ draft: Readonly<{ version: VersionId; claims: readonly string[]; disclosed: boolean; }>; status: Status; submitted?: Readonly<{ version: VersionId; evaluation: string | null; claims: readonly string[]; disclosure: readonly string[]; }> | undefined; published?: Readonly<...> | undefined; with...' is not assignable to type 'Dispatch<SetStateAction<Readonly<{ draft: Readonly<{ version: VersionId; claims: readonly string[]; disclosed: boolean; }>; status: Status; submitted?: Readonly<{ version: VersionId; evaluation: string | null; claims: readonly string[]; disclosure: readonly string[]; }> | undefined; published?: Readonly<...> | undef...'.
+  Types of parameters 'publication' and 'value' are incompatible.
+    Type 'SetStateAction<Readonly<{ draft: Readonly<{ version: VersionId; claims: readonly string[]; disclosed: boolean; }>; status: Status; submitted?: Readonly<{ version: VersionId; evaluation: string | null; claims: readonly string[]; disclosure: readonly string[]; }> | undefined; published?: Readonly<...> | undefined; wit...' is not assignable to type 'Readonly<{ draft: Readonly<{ version: VersionId; claims: readonly string[]; disclosed: boolean; }>; status: Status; submitted?: Readonly<{ version: VersionId; evaluation: string | null; claims: readonly string[]; disclosure: readonly string[]; }> | undefined; published?: Readonly<...> | undefined; withdrawnVersions:...'.
+      Type '(prevState: Readonly<{ draft: Readonly<{ version: VersionId; claims: readonly string[]; disclosed: boolean; }>; status: Status; submitted?: Readonly<{ version: VersionId; evaluation: string | null; claims: readonly string[]; disclosure: readonly string[]; }> | undefined; published?: Readonly<...> | undefined; withdr...' is not assignable to type 'Readonly<{ draft: Readonly<{ version: VersionId; claims: readonly string[]; disclosed: boolean; }>; status: Status; submitted?: Readonly<{ version: VersionId; evaluation: string | null; claims: readonly string[]; disclosure: readonly string[]; }> | undefined; published?: Readonly<...> | undefined; withdrawnVersions:...'.
+
+[0m [90m 10 |[39m   [36mreturn[39m [33m<[39m[33m>[39m
+ [90m 11 |[39m     [33m<[39m[33mMarketplaceDiscovery[39m publication[33m=[39m{publication} [33m/[39m[33m>[39m
+[31m[1m>[22m[39m[90m 12 |[39m     [33m<[39m[33mListingPublication[39m publication[33m=[39m{publication} onChange[33m=[39m{setPublication} [33m/[39m[33m>[39m
+ [90m    |[39m                                                   [31m[1m^[22m[39m
+ [90m 13 |[39m   [33m<[39m[33m/[39m[33m>[39m[33m;[39m
+ [90m 14 |[39m }
+ [90m 15 |[39m[0m
+Next.js build worker exited with code: 1 and signal: null
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-navigation/platform/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/web@0.1.0 build: `next build`
+Exit status 1
