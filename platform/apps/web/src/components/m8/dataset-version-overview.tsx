@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import styles from "./dataset-versions.module.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   OUTPUT_LABEL,
   PROJECT_LABEL,
@@ -50,6 +50,10 @@ function statusChip(v: CatalogueVersion) {
 
 export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKey: string; compareKey?: string }) {
   const today = useToday();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, [selectedKey]);
   const v = versionByKey(selectedKey)!;
   const known = RESULTS.find((r) => r.binding.snapshotId === v.snapshot.body.id);
   const others = versionsOf(v.dataset.id).filter((o) => o.key !== v.key && readable(o));
@@ -68,7 +72,7 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
     <section className="col" aria-labelledby="h-selected-version">
       <section className="card col" aria-describedby="selected-version-note">
         <div className="row">
-          <h2 id="h-selected-version" className="b">
+          <h2 ref={heading} id="h-selected-version" className="b" tabIndex={-1}>
             {versionLabel(v.key)}
             {accessible ? ` · ${v.dataset.name}` : ""}
           </h2>
