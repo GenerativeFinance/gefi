@@ -33,21 +33,25 @@ in the same project. Use the existing [dataset metadata API](dataset-rights.md)
 to discover it and inspect current derived-artifact rights. The operator
 registers a single-record snapshot whose `contentDigest` is the SHA-256 of
 the complete producer input as UTF-8 [canonical JSON](../../packages/schemas/src/domain/common.ts).
-The snapshot must have passed quality checks and be available as of execution
-time. Participant-local records stay in their original environment.
+The snapshot must have passed quality checks, be available as of execution
+time and have a cutoff on or before the input's UTC calendar `valuationDate`.
+This accepts an input available during the valuation day and refuses a later
+snapshot even when its current policy permits use. Participant-local records
+stay in their original environment.
 
 Send the complete authorized input in the existing `input` field together
 with its `datasetSnapshotId`. The API checks that the submitted input matches
 the commitment, then records its digest and the snapshot, schema and current
-policy identities in the manifest. The source object is omitted from a
-dataset-bound manifest. The result carries the exact snapshot ID in
+policy identities in the manifest, together with the valuation date used
+for the cutoff. The source object is omitted from a dataset-bound manifest. The result carries the exact snapshot ID in
 `dataVersions`. Calls without a snapshot continue to use caller-supplied
 assumptions under the existing contract.
 
 Execution and artifact download require current `datasets:read` as well as
 the existing model and run permissions. The API checks the policy before the
 worker starts and again in the commit transaction. A snapshot with different
-submitted bytes returns 409 `dataset_input_mismatch`. Unavailable rights
+submitted bytes returns 409 `dataset_input_mismatch`. A later snapshot
+returns 409 `dataset_after_valuation_date`. Unavailable rights
 return 403 `dataset_use_denied` on execution or 403 `artifact_use_denied` on
 download. Unknown or foreign snapshots remain 404. A policy change leaves the
 old attempt and receipt as historical evidence and withholds its artifact.

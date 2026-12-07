@@ -33,6 +33,7 @@ const user = "e4110000-0000-4000-8000-000000000002";
 const reader = "e4110000-0000-4000-8000-000000000003";
 const model = "e4110000-0000-4000-8000-000000000004";
 const project = "valuation-fixture";
+const secondProject = "valuation-secondary";
 const scope = { tenantId: org, projectId: project };
 const subject = "github|8011";
 const readerSubject = "github|8012";
@@ -100,12 +101,14 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     await sql`insert into users(id,email,display_name,identity_subject) values
       (${user},'valuation-owner@example.test','Owner',${subject}), (${reader},'valuation-reader@example.test','Reader',${readerSubject})`;
     await sql`insert into memberships(organization_id,user_id,role) values (${org},${user},'owner'), (${org},${reader},'viewer'), (${foreignOrg},${user},'owner')`;
-    await sql`insert into domain_projects(organization_id,id) values (${org},${project}), (${foreignOrg},${project})`;
+    await sql`insert into domain_projects(organization_id,id) values (${org},${project}), (${org},${secondProject}), (${foreignOrg},${project})`;
     await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values
       (${org},${project},${user},ARRAY['models:read','models:write','models:activate','runs:read','runs:write','evidence:read','evidence:write','datasets:read','datasets:write']),
-      (${org},${project},${reader},ARRAY['models:read','runs:read'])`;
+      (${org},${project},${reader},ARRAY['models:read','runs:read']),
+      (${org},${secondProject},${user},ARRAY['models:read','runs:read','runs:write','datasets:read','datasets:write']),
+      (${foreignOrg},${project},${user},ARRAY['models:read','runs:read','runs:write','datasets:read'])`;
     await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
-      values (${org},${project},${user},'valuation-provider')`;
+      values (${org},${project},${user},'valuation-provider'), (${org},${secondProject},${user},'valuation-provider')`;
     const content = '{"fixture":"valuation"}';
     const sha = digest(content);
     await repo.transaction(org, async state => {
@@ -204,7 +207,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         const initialPolicy = await datasets.policy(policy);
         const original = { schemaVersion: "gefi.domain.v1", id: "liquidation-input-v1", datasetId: dataset.id, scope,
           providerId: dataset.providerId, policyDigest: initialPolicy, schemaDigest: await domainDigest("data-schema", dataset.fields),
-          contentDigest: digest(canonical(input)), asOf: "2024-02-04T00:00:00Z",
+          contentDigest: digest(canonical(input)), asOf: "2026-01-01T00:00:00Z",
           interval: { start: "2024-02-01T00:00:00Z", end: "2024-02-03T00:00:00Z" },
           records: [{ id: "private-source-id", eventTime: "2024-02-02T00:00:00Z", availableAt: "2024-02-03T00:00:00Z", vintageId: "v1" }],
           parentSnapshotId: null, correctionReason: null,
@@ -227,6 +230,30 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect(substitution.status).toBe(409);
         expect(await substitution.json()).toEqual({ error: "dataset_input_mismatch" });
         expect((await run("missing-snapshot", { ...committed, datasetSnapshotId: "unknown-snapshot" })).status).toBe(404);
+
+        // The same provider and local IDs in another authorized project are independent.
+        const secondScope = { ...scope, projectId: secondProject };
+        await datasets.register({ ...dataset, scope: secondScope });
+        const secondPolicy = await datasets.policy({ ...policy, scope: secondScope });
+        const otherBytes = digest(canonical({ ...input, openingCashMinor: "1" }));
+        const otherSnapshot = await datasets.snapshot({ ...original, scope: secondScope, policyDigest: secondPolicy, contentDigest: otherBytes });
+        expect(otherSnapshot.snapshotDigest).not.toBe(snapshot.snapshotDigest);
+        await datasets.snapshot({ ...otherSnapshot.body, id: "secondary-only" });
+        const otherMetadata = await second.request(`/v1/projects/${secondProject}/datasets/${dataset.id}?snapshotId=${original.id}&use=derived_artifact&output=derived_artifact`,
+          { headers });
+        expect(otherMetadata.status).toBe(200);
+        expect(await otherMetadata.json()).toMatchObject({
+          snapshot: { snapshotDigest: otherSnapshot.snapshotDigest },
+          decision: { status: "permitted", binding: { policyDigest: secondPolicy } },
+        });
+        expect((await run("other-project-source", { ...committed, datasetSnapshotId: "secondary-only" })).status).toBe(404);
+
+        const later = await datasets.snapshot({ ...original, id: "after-valuation-day", asOf: "2026-01-02T00:00:00Z" });
+        const lateRun = await run("late-source-cutoff", { ...committed, datasetSnapshotId: later.body.id });
+        expect(lateRun.status).toBe(409);
+        expect(await lateRun.json()).toEqual({ error: "dataset_after_valuation_date" });
+        const malformedDate = await run("invalid-bound-date", { ...committed, input: { ...input, valuationDate: "2026-02-30" } });
+        expect(malformedDate.status).toBe(400);
         const participant = { ...dataset, id: "participant-input", storageBoundary: "participant_local" };
         await datasets.register(participant);
         const participantPolicy = await datasets.policy({ ...policy, id: "participant-policy", datasetId: participant.id });
@@ -243,7 +270,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           manifests: before.manifests + 1, attempts: before.attempts + 1, receipts: before.receipts + 1,
         });
         expect(retained.manifest.body.datasets).toEqual([selected.decision.binding]);
-        expect(retained.manifest.body.parameters.inputSha256).toBe(original.contentDigest);
+        expect(retained.manifest.body.parameters).toMatchObject({ inputSha256: original.contentDigest, datasetValuationDate: "2026-01-01" });
         expect(retained.manifest.body.parameters).not.toHaveProperty("input");
         expect(retained.result.dataVersions).toEqual([original.id]);
         const readBack = await second.request(retained.artifact.uri, { headers });
@@ -252,6 +279,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect(digest(retainedBytes)).toBe(retained.receipt.artifact.sha256);
         expect(JSON.parse(retainedBytes.toString())).toMatchObject({ output });
         expect((await second.request(retained.artifact.uri, { headers: asReader })).status).toBe(403);
+        expect((await second.request(retained.artifact.uri.replace(`/projects/${project}/`, `/projects/${secondProject}/`), { headers })).status).toBe(404);
         const foreign = createApp(reopenedRepo, foreignOrg, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, producers);
         expect((await run("foreign-project", committed, foreign)).status).toBe(404);
         expect((await foreign.request(retained.artifact.uri, { headers })).status).toBe(404);
@@ -297,7 +325,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         // Re-enrollment and correction create new provenance rather than rewriting the old receipt.
         const policyDigest = await datasets.policy({ ...policy, version: 3 });
         const correctedInput = { ...input, openingCashMinor: "1" };
-        const corrected = await datasets.snapshot({ ...original, id: "liquidation-input-v2", asOf: "2024-02-05T00:00:00Z",
+        const corrected = await datasets.snapshot({ ...original, id: "liquidation-input-v2", asOf: "2026-01-01T23:59:59Z",
           parentSnapshotId: original.id, correctionReason: "Corrected opening estate cash", policyDigest,
           contentDigest: digest(canonical(correctedInput)) });
         expect(corrected.snapshotDigest).not.toBe(snapshot.snapshotDigest);

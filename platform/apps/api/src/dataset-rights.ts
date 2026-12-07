@@ -86,12 +86,16 @@ function useSnapshot(state: MemoryStore, scope: Scope, snapshot: Snapshot, use: 
 }
 
 /** A provider-enrolled, single-record tenant snapshot may commit one complete financial input. */
-export function bindFinancialSnapshotInput(state: MemoryStore, scope: Scope, snapshotId: string, inputSha256: string, now: Date) {
+export function bindFinancialSnapshotInput(
+  state: MemoryStore, scope: Scope, snapshotId: string, inputSha256: string, valuationDate: string, now: Date,
+) {
   const snapshot = snapshotFor(state, scope, snapshotId);
   const decision = useSnapshot(state, scope, snapshot, "derived_artifact", "derived_artifact", now);
   if (decision.status !== "permitted" || decision.boundary !== "tenant" || Date.parse(snapshot.body.asOf) > now.getTime()) {
     throw new Error("dataset_use_denied");
   }
+  const firstInstantAfterValuation = Date.parse(valuationDate + "T00:00:00Z") + 86_400_000;
+  if (Date.parse(snapshot.body.asOf) >= firstInstantAfterValuation) throw new Error("dataset_after_valuation_date");
   if (snapshot.body.records.length !== 1 || snapshot.body.contentDigest !== inputSha256) {
     throw new Error("dataset_input_mismatch");
   }

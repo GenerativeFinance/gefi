@@ -129,7 +129,7 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
           return c.json({ error: "invalid_valuation_request" }, 400);
         }
         if (reason === "dataset_use_denied") return c.json({ error: reason }, 403);
-        if (["idempotency_conflict", "dataset_input_mismatch", "valuation_activation_unavailable", "valuation_version_unsupported",
+        if (["idempotency_conflict", "dataset_input_mismatch", "dataset_after_valuation_date", "valuation_activation_unavailable", "valuation_version_unsupported",
           "valuation_version_binding_mismatch", "valuation_model_revision_changed"].includes(reason)) return c.json({ error: reason }, 409);
         if (reason === "valuation_runtime_unavailable") return c.json({ error: reason }, 503);
         return c.json({ error: "valuation_integrity_unavailable" }, 503);

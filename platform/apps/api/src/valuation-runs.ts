@@ -15,8 +15,9 @@ import { supportsValuationVersion, valuationArtifactBytes, type ValuationProduce
 
 export const valuationExecution = "catalogue_valuation_v1";
 export const ValuationRequest = z.object({
+  datasetSnapshotId: Id.optional(),
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(),
-  input: z.record(z.string(), z.json()), proofRequired: z.boolean(), datasetSnapshotId: Id.optional(),
+  input: z.record(z.string(), z.json()), proofRequired: z.boolean(),
 }).strict();
 const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
   computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) }).passthrough();
@@ -53,10 +54,11 @@ export async function executeValuation(repository: Repository, principal: Princi
   if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
   const request = ValuationRequest.parse(body);
   const requestDigest = await digest("valuation-request-v1", { versionId, request });
+  const valuationDate = request.datasetSnapshotId ? z.iso.date().parse(request.input.valuationDate) : null;
   const inputSha256 = request.datasetSnapshotId ? await bytesDigest(Buffer.from(canonical(request.input))) : null;
   const runId = await digest("valuation-idempotency-v1", { scope, subject: principal.userId, key });
   const tx = createDomainAccess(repository, principal, resolveProjectGrants);
-  async function context(state: MemoryStore, access: Parameters<typeof authorize>[0]) {
+  async function context(state: MemoryStore) {
     const model = state.models.find(row => row.id === request.modelId && row.projectId === scope.projectId && row.organizationId === scope.tenantId);
     const registry = state.registryModelVersions.find(row => row.projectId === scope.projectId && row.id === scopedDomainId(scope.projectId, versionId));
     if (!model || !registry) throw new Error("not_found");
@@ -70,14 +72,18 @@ export async function executeValuation(repository: Repository, principal: Princi
     const version = ModelVersion.parse(registry.body);
     const availability = await valuationAvailability(state, scope, version, resolveDefinition(version.definitionId), producers);
     if (availability.status === "blocked") throw new Error(availability.reason);
-    const datasets = [];
-    if (request.datasetSnapshotId && inputSha256) {
-      authorize(access, scope, "datasets:read");
-      datasets.push(bindFinancialSnapshotInput(state, scope, request.datasetSnapshotId, inputSha256, new Date()));
-    }
-    return { availability, evidenceEnvironment: version.environment, snapshotDigest: modelVersion.contentHash, datasets };
+    return { availability, evidenceEnvironment: version.environment, snapshotDigest: modelVersion.contentHash };
   }
-  async function previous(state: MemoryStore, datasets: Awaited<ReturnType<typeof context>>["datasets"]) {
+  async function admittedContext(state: MemoryStore, access: Parameters<typeof authorize>[0]) {
+    const modelBinding = await context(state);
+    const datasets = [];
+    if (request.datasetSnapshotId && inputSha256 && valuationDate) {
+      authorize(access, scope, "datasets:read");
+      datasets.push(bindFinancialSnapshotInput(state, scope, request.datasetSnapshotId, inputSha256, valuationDate, new Date()));
+    }
+    return { ...modelBinding, datasets };
+  }
+  async function previous(state: MemoryStore, datasets: Awaited<ReturnType<typeof admittedContext>>["datasets"]) {
     const prior = state.runAttempts.find(row => row.runId === runId && row.projectId === scope.projectId);
     if (!prior) return;
     const manifest = await verifyManifest(state.runManifests.find(row => row.id === prior.manifestId)?.manifest);
@@ -93,7 +99,7 @@ export async function executeValuation(repository: Repository, principal: Princi
   }
   const admitted = await tx(async (state, access) => {
     check(access);
-    const binding = await context(state, access);
+    const binding = await admittedContext(state, access);
     return { binding, existing: await previous(state, binding.datasets) };
   }, scope.projectId);
   if (admitted.existing) return { ...admitted.existing, replayed: true };
@@ -104,7 +110,7 @@ export async function executeValuation(repository: Repository, principal: Princi
     sourceRevision: producer.sourceRevision, sourceDigest: producer.sourceDigest, environmentDigest: producer.environmentDigest,
     engine: producer.engine, datasets: binding.datasets, transforms: [], numericalSemanticsId: versionId,
     parameters: { execution: valuationExecution, requestDigest, modelId: request.modelId, modelVersion: request.modelVersion,
-      modelSnapshotDigest: binding.snapshotDigest, ...(inputSha256 ? { inputSha256 } : { input: request.input }),
+      modelSnapshotDigest: binding.snapshotDigest, ...(inputSha256 ? { inputSha256, datasetValuationDate: valuationDate } : { input: request.input }),
       configuration: binding.availability.configuration,
       activationId: binding.availability.activationId, admissionEnvironment: binding.evidenceEnvironment },
     policies: [binding.availability.activationDigest],
@@ -167,7 +173,7 @@ export async function executeValuation(repository: Repository, principal: Princi
   });
   return tx(async (state, access, actor) => {
     check(access);
-    const current = await context(state, access);
+    const current = await admittedContext(state, access);
     if (canonical(current.datasets) !== canonical(binding.datasets)) throw new Error("dataset_use_denied");
     if (canonical(current) !== canonical(binding)) throw new Error("valuation_model_revision_changed");
     const existing = await previous(state, current.datasets);
