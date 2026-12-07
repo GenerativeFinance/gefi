@@ -46,7 +46,7 @@ try {
       const count = await page.locator("#oi-count").innerText();
       const rows = await page.locator(".open-items > li").count();
       assert.equal(count, `${rows} open items as of 6 Dec 2026`);
-      assert.equal(rows, 12);
+      assert.equal(rows, 14); // #637 added contact-audience and contact-response-time
       // Privacy → the chip opens its open item on /legal.
       await page.goto(base + "/privacy");
       // The panels (below 960 px) and the comparison table (above) each hold one copy.
@@ -69,13 +69,13 @@ try {
   const message = page.locator("#c-msg");
   await message.fill("Fictional test message; please ignore.");
   await page.getByRole("button", { name: /send request|try again/i }).click();
-  const status = page.locator('[role="status"]').filter({ hasText: /sent|connected/ });
+  const status = page.locator('[role="status"]').filter({ hasText: /accepted|connected/ });
   if (mode === "failing") {
-    await status.getByText("Your request wasn’t sent.").waitFor();
+    await status.getByText("Your request wasn’t accepted.").waitFor();
     assert.equal(await page.getByRole("button", { name: "Try again" }).count(), 1);
     assert.ok(webhookHits >= 1, "the failing endpoint was called");
   } else {
-    await status.getByText("The contact form isn’t connected yet, so nothing was sent.").waitFor();
+    await status.getByText("The contact form isn’t connected yet, so your request wasn’t forwarded.").waitFor();
     assert.equal(await status.locator('[data-pending="direct-contact"]').count(), 1);
   }
   assert.equal(await message.inputValue(), "Fictional test message; please ignore.");
