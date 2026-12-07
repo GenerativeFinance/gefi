@@ -1,6 +1,6 @@
 type NavItem = { key: string; icon: string; label: string; href: string; };
 
-export const NAV: { group: string; items: NavItem[] }[] = [
+export const NAV: { group: string; secondary?: boolean; items: NavItem[] }[] = [
   { group: "Workspace", items: [
     { key: "home", icon: "home", label: "Home", href: "/home" },
     { key: "projects", icon: "folder", label: "Projects", href: "/workspace/access" },
@@ -16,11 +16,6 @@ export const NAV: { group: string; items: NavItem[] }[] = [
   ] },
   { group: "Experiments", items: [
     { key: "eval", icon: "flask", label: "Evaluation", href: "/evaluation" },
-    { key: "fed", icon: "net", label: "Federations", href: "/federations" },
-  ] },
-  { group: "Operations", items: [
-    { key: "deploy", icon: "rocket", label: "Deployments", href: "/deployments" },
-    { key: "monitor", icon: "pulse", label: "Monitoring", href: "/deployments#h-slo" },
   ] },
   { group: "Discover", items: [
     { key: "market", icon: "store", label: "Marketplace", href: "/marketplace" },
@@ -37,6 +32,11 @@ export const NAV: { group: string; items: NavItem[] }[] = [
     { key: "funding", icon: "coin", label: "Funding & bounties", href: "/funding" },
     { key: "learn", icon: "book", label: "Learning & docs", href: "/learn" },
     { key: "admin", icon: "gear", label: "Administration", href: "/admin" },
+  ] },
+  { group: "Advanced operations", secondary: true, items: [
+    { key: "fed", icon: "net", label: "Federations", href: "/federations" },
+    { key: "deploy", icon: "rocket", label: "Deployments", href: "/deployments" },
+    { key: "monitor", icon: "pulse", label: "Monitoring", href: "/deployments#h-slo" },
   ] },
 ];
 

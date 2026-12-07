@@ -110,7 +110,7 @@ missing-backend gates continue to fail rather than skip.
 The same trusted-process topology and observer/collusion assumptions as the
 original HPKE candidate apply. Separate role processes share one UID, host,
 kernel and bootstrap operator; they are not a hostile-code isolation boundary.
-Linux user/netns mode is supplied separately and was not executed here. Recipient
+Linux user/netns mode was not executed here; its first execution is in [LINUX-NETNS.md](LINUX-NETNS.md). Recipient
 collusion, clean-sum disclosure and operator access remain explicit. Upstream
 observer rows are not S01's expenditure ledger, and no privacy sampler runs.
 `blocked_sampler_unavailable` stays unchanged.

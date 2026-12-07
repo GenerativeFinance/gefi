@@ -6,6 +6,7 @@ import { canonical } from './contributions';
 import { currentPrincipal, authorizeRoute, type Principal } from './authorization';
 import { verifyAggregationProof } from './zk-verify-client';
 import { canSpend, spendEpsilon } from './privacy-budget';
+import { financialProjectAllowed, financialProjectOf } from './project-admission';
 const hash = (value: unknown) => createHash('sha256').update(canonical(value)).digest('hex');
 const sha = z.string().regex(/^[0-9a-f]{64}$/), uri = z.string().min(1).max(2048);
 const contextSchema = z.object({ approved: z.boolean(), policyId: z.string().min(1).max(128), backend: z.string().min(1).max(128), keyId: z.string().min(1).max(128), expectedStatementHash: sha, accountantVersion: z.string().min(1).max(128), privacyMode: z.enum(['simulation', 'approved', 'unavailable']) }).strict();
@@ -177,6 +178,9 @@ export function acceptanceCoordinator(repository: Repository, tenantId: string |
                 const admitted = await tx(async (state) => {
                     const round = state.trainingRounds.find(r => r.id === roundId);
                     if (!round)
+                        throw new Rejected(404, 'not_found');
+                    // The round's model project, current at admission; also guards replay of a stored result (#63).
+                    if (!demo && !financialProjectAllowed(state, currentPrincipal(state, principal!.subject, tenantId!), financialProjectOf(state, { modelId: round.modelId }), 'models:write'))
                         throw new Rejected(404, 'not_found');
                     const previous = state.roundOperations.find(o => o.roundId === roundId);
                     if (previous) {

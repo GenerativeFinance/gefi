@@ -55,6 +55,12 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
   const others = versionsOf(v.dataset.id).filter((o) => o.key !== v.key && readable(o));
   const compare = versionByKey(compareKey) ?? others.at(-1);
   const accessible = readable(v);
+  const binding = accessible ? {
+    snapshotId: v.snapshot.body.id,
+    snapshotDigest: v.snapshot.snapshotDigest,
+    schemaDigest: v.snapshot.body.schemaDigest,
+    policyDigest: v.snapshot.body.policyDigest,
+  } : known?.binding;
   const auth = currentAuthorization(v);
   const action = today ? nextAction(v, today) : null;
   const status = today ? inputStatus(v, today) : null;
@@ -80,8 +86,7 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
           <dd data-question="version">
             {accessible ? (
               <>
-                <b className="mono">{versionLabel(v.key)}</b> · snapshot <span className="mono">{v.snapshot.body.id}</span> · as of{" "}
-                {day(v.snapshot.body.asOf)} · digest <span className="mono">{short(v.snapshot.snapshotDigest)}</span>
+                <b className="mono">{versionLabel(v.key)}</b> · as of {day(v.snapshot.body.asOf)}
                 {v.supersededBy && <> · superseded by {versionLabel(v.supersededBy)}</>}
                 {v.snapshot.body.correctionReason && (
                   <> · corrects {versionLabel(VERSIONS.find((o) => o.snapshot.body.id === v.snapshot.body.parentSnapshotId)?.key ?? v.snapshot.body.parentSnapshotId ?? "")}: {v.snapshot.body.correctionReason}</>
@@ -90,11 +95,20 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
               </>
             ) : (
               <>
-                <b className="mono">{versionLabel(v.key)}</b> · snapshot <span className="mono">{v.snapshot.body.id}</span>
-                {known && <> · digest <span className="mono">{short(known.binding.snapshotDigest)}</span>, as recorded by {known.id}</>}.
+                <b className="mono">{versionLabel(v.key)}</b>{known && <> · binding recorded by {known.id}</>}.
                 Its metadata and terms are not shown because {PROJECT_LABEL} cannot read this snapshot.
               </>
             )}
+            {binding && <details style={{ marginTop: 8 }}>
+              <summary className="xs">Inspect snapshot identity</summary>
+              <p className="xs mu">{accessible ? "Exact binding of this recorded snapshot, not a current-use authorization or proof." : `Only the binding already recorded by ${known!.id} is shown. Foreign metadata and policy terms remain unavailable.`}</p>
+              <dl className="kvs xs" style={{ overflowWrap: "anywhere" }}>
+                <dt>Snapshot ID</dt><dd className="mono">{binding.snapshotId}</dd>
+                <dt>Snapshot SHA-256</dt><dd className="mono">{binding.snapshotDigest}</dd>
+                <dt>Schema SHA-256</dt><dd className="mono">{binding.schemaDigest}</dd>
+                <dt>Recorded policy SHA-256</dt><dd className="mono">{binding.policyDigest}</dd>
+              </dl>
+            </details>}
           </dd>
           <dt>What financial task does it support?</dt>
           <dd data-question="task">

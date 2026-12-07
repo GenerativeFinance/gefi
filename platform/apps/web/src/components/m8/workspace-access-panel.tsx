@@ -137,15 +137,20 @@ export function WorkspaceAccessPanel() {
       {ready && (
         <dl className="grid gap-2 text-sm">
           <div>
+            <dt className="font-semibold">Current user ID</dt>
+            <dd className="break-all">{ready.access.userId}</dd>
+          </div>
+          <div>
             <dt className="font-semibold">Organization ID</dt>
             <dd className="break-all">{ready.access.organizationId}</dd>
           </div>
           <div>
-            <dt className="font-semibold">Workspace role</dt>
+            <dt className="font-semibold">Returned workspace roles</dt>
             <dd className="break-words">{ready.access.roles.join(", ")}</dd>
           </div>
         </dl>
       )}
+      {ready && <p className="text-sm">Identifiers are shown because this response supplies no approved display names. These workspace roles and project IDs do not specify a project role, permission list or authority to change access. No administrative operation is authorized by this reader.</p>}
       {ready?.selection && <section className="space-y-2" aria-labelledby="permitted-next-step"><h3 id="permitted-next-step" className="font-semibold">Next supported action</h3><p className="text-sm">Inspect cash runs through the supported review interface. It rechecks authorization and asks you to choose the project again; this tab’s choice does not grant access or silently select a demo project.</p><Link className="inline-block rounded-md border border-slate-500 px-3 py-2 text-sm text-cyan-300" href="/reviews/cash">Inspect authorized cash runs</Link></section>}
       <div className="grid gap-2">
         <label htmlFor="authorized-project" className="text-sm font-semibold">

@@ -12,6 +12,23 @@ describe("gefi-api", () => {
     expect(body.privacyClaim).toContain("enforced differential privacy");
   });
 
+  it("scopes the ordinary per-model epsilon as a legacy counter, not differential privacy (#64)", async () => {
+    const app = createApp(createMemoryStore());
+    const post = (path: string, body: unknown) => app.request(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const org = await (await post("/v1/organizations", { name: "Scope", slug: "scope" })).json();
+    const model = await (await post("/v1/models", { organizationId: org.id, name: "Counter" })).json();
+    const roundRes = await post("/v1/federation/rounds", { modelId: model.id, modelVersionHash: "a".repeat(64), minCohortSize: 3 });
+    expect(roundRes.status).toBe(201);
+    const round = await roundRes.json();
+    const budget = await (await app.request(`/v1/models/${model.id}/privacy-budget`)).json();
+    const read = await (await app.request(`/v1/federation/rounds/${round.id}`)).json();
+    expect(budget.epsilonReserved).toBe(0.5);
+    for (const body of [round, budget, read]) {
+      expect(body.accounting).toMatchObject({ status: "legacy_reservation_counter", differentialPrivacy: "not_established" });
+      expect(body.privacyClaim).toContain("enforced differential privacy");
+    }
+  });
+
   it("runs a runway calculation", async () => {
     const store = createMemoryStore();
     const app = createApp(store);

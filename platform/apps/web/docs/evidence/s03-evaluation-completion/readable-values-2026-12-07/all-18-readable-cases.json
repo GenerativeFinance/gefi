@@ -1,0 +1,971 @@
+[
+  {
+    "caseId": "constant-burn",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "70.00 USD (7000 minor units)",
+            "70.00 USD (7000 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "40.00 USD (4000 minor units)",
+            "40.00 USD (4000 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "10.00 USD (1000 minor units)",
+            "10.00 USD (1000 minor units)"
+          ],
+          [
+            "Recorded period 4",
+            "−20.00 USD (-2000 minor units)",
+            "−20.00 USD (-2000 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "2026-04-30 (UTC)",
+            "2026-04-30 (UTC)"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-04-30 (UTC)",
+            "2026-04-30 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Finite under the recorded static-burn definition",
+            "Finite under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "threshold-equality-not-breach",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "70.00 USD (7000 minor units)",
+            "70.00 USD (7000 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "40.00 USD (4000 minor units)",
+            "40.00 USD (4000 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "10.00 USD (1000 minor units)",
+            "10.00 USD (1000 minor units)"
+          ],
+          [
+            "Recorded period 4",
+            "−20.00 USD (-2000 minor units)",
+            "−20.00 USD (-2000 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "2026-03-31 (UTC)",
+            "2026-03-31 (UTC)"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-04-30 (UTC)",
+            "2026-04-30 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Finite under the recorded static-burn definition",
+            "Finite under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "growth-differs-from-static",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "30.00 USD (3000 minor units)",
+            "30.00 USD (3000 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "20.00 USD (2000 minor units)",
+            "20.00 USD (2000 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "25.00 USD (2500 minor units)",
+            "25.00 USD (2500 minor units)"
+          ],
+          [
+            "Recorded period 4",
+            "52.50 USD (5250 minor units)",
+            "52.50 USD (5250 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "Static runway state",
+            "Finite under the recorded static-burn definition",
+            "Finite under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "delayed-collection",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "20.00 USD (2000 minor units)",
+            "20.00 USD (2000 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "30.00 USD (3000 minor units)",
+            "30.00 USD (3000 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "40.00 USD (4000 minor units)",
+            "40.00 USD (4000 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "2026-01-31 (UTC)",
+            "2026-01-31 (UTC)"
+          ],
+          [
+            "First date at or below zero cash",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "Static runway state",
+            "Unbounded under the recorded static-burn definition",
+            "Unbounded under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "50.00 USD (5000 minor units)",
+            "50.00 USD (5000 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "cash-generating",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "6.00 USD (600 minor units)",
+            "6.00 USD (600 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "7.00 USD (700 minor units)",
+            "7.00 USD (700 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "8.00 USD (800 minor units)",
+            "8.00 USD (800 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "Static runway state",
+            "Unbounded under the recorded static-burn definition",
+            "Unbounded under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "zero-burn-zero-cash",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-01-01 (UTC)",
+            "2026-01-01 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Unbounded under the recorded static-burn definition",
+            "Unbounded under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "half-even-upper",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "0.01 USD (1 minor units)",
+            "0.01 USD (1 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "0.03 USD (3 minor units)",
+            "0.03 USD (3 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "0.06 USD (6 minor units)",
+            "0.06 USD (6 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-01-01 (UTC)",
+            "2026-01-01 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Unbounded under the recorded static-burn definition",
+            "Unbounded under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "half-even-lower",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "0.02 USD (2 minor units)",
+            "0.02 USD (2 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "0.04 USD (4 minor units)",
+            "0.04 USD (4 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "0.06 USD (6 minor units)",
+            "0.06 USD (6 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-01-01 (UTC)",
+            "2026-01-01 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Unbounded under the recorded static-burn definition",
+            "Unbounded under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "minus-one-hundred-percent-growth",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "4.00 USD (400 minor units)",
+            "4.00 USD (400 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "2.00 USD (200 minor units)",
+            "2.00 USD (200 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-03-31 (UTC)",
+            "2026-03-31 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Finite under the recorded static-burn definition",
+            "Finite under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "leap-year",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "2.00 USD (200 minor units)",
+            "2.00 USD (200 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "1.00 USD (100 minor units)",
+            "1.00 USD (100 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "Static runway state",
+            "Finite under the recorded static-burn definition",
+            "Finite under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "funding-scenario",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "30.00 USD (3000 minor units)",
+            "30.00 USD (3000 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-02-28 (UTC)",
+            "2026-02-28 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Finite under the recorded static-burn definition",
+            "Finite under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "intra-month-breach-recovery",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "20.00 USD (2000 minor units)",
+            "20.00 USD (2000 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "2026-01-10 (UTC)",
+            "2026-01-10 (UTC)"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-01-10 (UTC)",
+            "2026-01-10 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Unbounded under the recorded static-burn definition",
+            "Unbounded under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "same-day-netting",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "20.00 USD (2000 minor units)",
+            "20.00 USD (2000 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "Static runway state",
+            "Unbounded under the recorded static-burn definition",
+            "Unbounded under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "large-exact-money",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "90,071,992,547,409.92 USD (9007199254740992 minor units)",
+            "90,071,992,547,409.92 USD (9007199254740992 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "90,071,992,547,409.91 USD (9007199254740991 minor units)",
+            "90,071,992,547,409.91 USD (9007199254740991 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "Static runway state",
+            "Finite under the recorded static-burn definition",
+            "Finite under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "plus-one-hundred-percent-growth",
+    "focusId": "case-result",
+    "profile": "cash-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "period-balances",
+        "rows": [
+          [
+            "Recorded period 1",
+            "0.01 USD (1 minor units)",
+            "0.01 USD (1 minor units)"
+          ],
+          [
+            "Recorded period 2",
+            "0.03 USD (3 minor units)",
+            "0.03 USD (3 minor units)"
+          ],
+          [
+            "Recorded period 3",
+            "0.07 USD (7 minor units)",
+            "0.07 USD (7 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "cash-crossing-and-runway-tags",
+        "rows": [
+          [
+            "First date strictly below the configured threshold",
+            "Not reached within the modeled horizon",
+            "Not reached within the modeled horizon"
+          ],
+          [
+            "First date at or below zero cash",
+            "2026-01-01 (UTC)",
+            "2026-01-01 (UTC)"
+          ],
+          [
+            "Static runway state",
+            "Unbounded under the recorded static-burn definition",
+            "Unbounded under the recorded static-burn definition"
+          ]
+        ]
+      },
+      {
+        "criterion": "pending-receipt-balance",
+        "rows": [
+          [
+            "Receipts scheduled beyond the modeled horizon",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "follow-on-partial-exit-and-fund-cash",
+    "focusId": "case-result",
+    "profile": "vc-portfolio-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "exact-cash-and-nav",
+        "rows": [
+          [
+            "Fund cash",
+            "7.70 USD (770 minor units)",
+            "7.70 USD (770 minor units)"
+          ],
+          [
+            "Holding net asset value",
+            "4.80 USD (480 minor units)",
+            "4.80 USD (480 minor units)"
+          ],
+          [
+            "Fund net asset value",
+            "12.50 USD (1250 minor units)",
+            "12.50 USD (1250 minor units)"
+          ]
+        ]
+      },
+      {
+        "criterion": "position-units-and-rational-multiples",
+        "rows": [
+          [
+            "Recorded position 1 · units",
+            "120 units",
+            "120 units"
+          ],
+          [
+            "Recorded position 1 · DPI",
+            "12/35 exact multiple",
+            "12/35 exact multiple"
+          ],
+          [
+            "Recorded position 1 · TVPI",
+            "12/7 exact multiple",
+            "12/7 exact multiple"
+          ],
+          [
+            "Fund TVPI",
+            "5/4 exact multiple",
+            "5/4 exact multiple"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "explicit-dated-fx",
+    "focusId": "case-result",
+    "profile": "vc-portfolio-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "exact-cash-and-nav",
+        "rows": [
+          [
+            "Fund cash",
+            "5.40 USD (540 minor units)",
+            "5.40 USD (540 minor units)"
+          ],
+          [
+            "Holding net asset value",
+            "9.60 USD (960 minor units)",
+            "9.60 USD (960 minor units)"
+          ],
+          [
+            "Fund net asset value",
+            "15.00 USD (1500 minor units)",
+            "15.00 USD (1500 minor units)"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "caseId": "writeoff-is-not-cash",
+    "focusId": "case-result",
+    "profile": "vc-portfolio-owner-reference",
+    "rawClosed": true,
+    "sections": [
+      {
+        "criterion": "exact-cash-and-nav",
+        "rows": [
+          [
+            "Fund cash",
+            "7.70 USD (770 minor units)",
+            "7.70 USD (770 minor units)"
+          ],
+          [
+            "Holding net asset value",
+            "0.00 USD (0 minor units)",
+            "0.00 USD (0 minor units)"
+          ],
+          [
+            "Fund net asset value",
+            "Not recorded",
+            "Not recorded"
+          ]
+        ]
+      },
+      {
+        "criterion": "position-units-and-rational-multiples",
+        "rows": [
+          [
+            "Recorded position 1 · units",
+            "0 units",
+            "0 units"
+          ],
+          [
+            "Recorded position 1 · distributions",
+            "120 minor units · currency not declared by this criterion",
+            "120 minor units · currency not declared by this criterion"
+          ]
+        ]
+      }
+    ]
+  }
+]

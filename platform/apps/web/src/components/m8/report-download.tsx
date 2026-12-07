@@ -1,9 +1,9 @@
 "use client";
 import { useId, useRef, useState } from "react";
 import { usd } from "@/lib/m8/fixtures";
+import { comparisonReport, comparisonReportExport } from "@/lib/m8/report-comparison";
 import {
   comparisonSummary,
-  reportExport,
   signedUsd,
   summarizeRun,
   type DecisionDraft,
@@ -28,11 +28,12 @@ export function ReportDownload({
   const filename = run.id + "-demo-report.json";
   const summary = summarizeRun(run);
   const draftIncluded = Boolean(decision) && includeDraft;
+  const comparison = compare ? comparisonReport(run, compare) : null;
 
   function download() {
     let url: string | undefined;
     try {
-      const report = reportExport(run, decision, includeDraft, compare);
+      const report = comparisonReportExport(run, decision, includeDraft, compare);
       const blob = new Blob([JSON.stringify(report, null, 2)], {
         type: "application/json",
       });
@@ -95,10 +96,38 @@ export function ReportDownload({
           <dd data-testid="export-closing">{usd(summary.closing)} USD</dd>
           <dt>Comparison</dt>
           <dd data-testid="export-comparison">
-            {compare
-              ? `${run.id} minus ${compare.id} closing cash = USD ${signedUsd(comparisonSummary(run, compare).closingDifference)}`
-              : "No comparison run is included."}
+            {!compare || !comparison
+              ? "No comparison run is included."
+              : comparison.state === "comparable"
+                ? `${run.id} minus ${compare.id} closing cash = USD ${signedUsd(comparisonSummary(run, compare).closingDifference)}`
+                : comparison.message}
           </dd>
+          {comparison && comparison.state !== "same_run" && (
+            <>
+              <dt>Compared runs</dt>
+              <dd data-testid="export-compared-runs">
+                {comparison.runs.map((r) => `${r.role} ${r.runId} (${r.scenario}, ${r.assumptionVersion})`).join(" · ")}
+              </dd>
+              {comparison.state === "comparable" && (
+                <>
+                  <dt>Direction</dt>
+                  <dd data-testid="export-direction">{comparison.headline}</dd>
+                  <dt>Inputs that differ</dt>
+                  <dd data-testid="export-changed-inputs">
+                    {comparison.changedInputs.length
+                      ? comparison.changedInputs.map((c) => `${c.id} ${c.name}: ${c.base} → ${c.comparison}`).join("; ")
+                      : "None"}
+                  </dd>
+                </>
+              )}
+              <dt>Compatibility</dt>
+              <dd data-testid="export-compatibility">
+                {comparison.checks
+                  .map((c) => `${c.label}: ${c.same ? "matches" : c.required ? "differs, blocks comparison" : "differs, recorded"}`)
+                  .join("; ")}
+              </dd>
+            </>
+          )}
           <dt>Runway</dt>
           <dd>{summary.runway} full non-negative months</dd>
           <dt>Review</dt>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -214,6 +214,59 @@ test("binds every experiment manifest to its producer module bytes and the admit
   await assert.rejects(producerIdentity({ ...protocol, modelDefinitionId: "model-merger" } as never, plans, producerRoot), /gfm_producer_unbound:GF-M38/);
   await assert.rejects(producerIdentity({ ...protocol, engine: "gefi_quant.debt" } as never, plans, producerRoot), /gfm_producer_unbound:GF-M38/);
   assert.throws(() => producerVersionId("runway 1.0"), /gfm_producer_version_invalid/);
+});
+
+test("admits evidence only under the version, engine and dependencies its pinned declaration states", async () => {
+  // A copy of the producer tree: declarations, engines and the protocols they pin, each mutated in turn.
+  const copy = () => {
+    const platform = mkdtempSync(join(tmpdir(), "gfm-declared-"));
+    cpSync(producerRoot, join(platform, "services/quant-engine"), { recursive: true,
+      filter: source => !source.includes("__pycache__") && !source.includes("/tests/") });
+    cpSync(folder, join(platform, "evaluation/gfm_protocols"), { recursive: true });
+    return { platform, root: join(platform, "services/quant-engine") };
+  };
+  const protocolOf = (id: string) => protocols.find(p => p.protocol.experimentId === id)!.protocol as never;
+  const declaration = (root: string, name: string) => JSON.parse(readFileSync(join(root, "declarations", name), "utf8"));
+  const write = (root: string, name: string, value: unknown) => writeFileSync(join(root, "declarations", name), JSON.stringify(value));
+  const append = (path: string) => writeFileSync(path, `${readFileSync(path, "utf8")}\n# changed\n`);
+
+  // Today every declaration agrees: GF-M78 under its registered version, and GF-M24/27/44 under the historical
+  // 1.0.0 their 1.1.0 declarations name for the original protocol, with the shared module carrying both versions.
+  for (const id of ["GF-M78", "GF-M79", "GF-M80", "GF-M24", "GF-M27", "GF-M44"]) {
+    const { root } = copy();
+    assert.ok((await producerIdentity(protocolOf(id), plans, root)).modelVersionId, id);
+  }
+  // The engine changes after the declaration: the declared version no longer names these bytes.
+  let { platform, root } = copy();
+  append(join(root, "gefi_quant/lp_report_facts.py"));
+  await assert.rejects(producerIdentity(protocolOf("GF-M78"), plans, root), /gfm_declaration_engine:GF-M78:lp-report-facts-1\.0\.0\.json/);
+  // A module the declared version imports changes.
+  ({ platform, root } = copy());
+  append(join(root, "gefi_quant/grounding.py"));
+  await assert.rejects(producerIdentity(protocolOf("GF-M79"), plans, root), /gfm_declaration_dependency:GF-M79/);
+  // The pinned protocol is edited after the declaration.
+  ({ platform, root } = copy());
+  const edited = JSON.parse(readFileSync(join(platform, "evaluation/gfm_protocols/GF-M78.json"), "utf8"));
+  writeFileSync(join(platform, "evaluation/gfm_protocols/GF-M78.json"), JSON.stringify({ ...edited, informationCutoff: "later" }));
+  await assert.rejects(producerIdentity(protocolOf("GF-M78"), plans, root), /gfm_declaration_protocol:GF-M78/);
+  // Old evidence under a new version: the 1.0.0 protocol re-labelled 1.1.0, or a 1.1.0 mapping that omits it.
+  ({ root } = copy());
+  const relabel = plans.map(p => p.id === "mbo-2026-12-04" ? { ...p, unitBinding: { ...p.unitBinding, algorithmVersion: "mbo-1.1.0" } } : p);
+  await assert.rejects(producerIdentity(protocolOf("GF-M24"), relabel, root), /gfm_declaration_version:GF-M24:mbo-1\.1\.0\.json/);
+  const disclosure = declaration(root, "disclosure-facts-1.1.0.json");
+  disclosure.evidence.originalRegistered.replayVersionMapping = ["disclosure-facts-1.0.0"];
+  write(root, "disclosure-facts-1.1.0.json", disclosure);
+  await assert.rejects(producerIdentity(protocolOf("GF-M80"), plans, root), /gfm_declaration_version:GF-M80/);
+  // A 1.1.0 engine for the scenario comparison while GF-M79 still admits 1.0.0: the 1.0.0 declaration refuses the new
+  // bytes, so the 1.0.0 receipts cannot be re-recorded against them. Declaring 1.0.0 historical is the owner's decision.
+  ({ root } = copy());
+  append(join(root, "gefi_quant/scenario_comparison.py"));
+  await assert.rejects(producerIdentity(protocolOf("GF-M79"), plans, root), /gfm_declaration_engine:GF-M79:scenario-comparison-1\.0\.0\.json/);
+  // A declaration for another experiment or model cannot claim this protocol.
+  ({ root } = copy());
+  const claimed = declaration(root, "lp-report-facts-1.0.0.json");
+  write(root, "lp-report-facts-1.0.0.json", { ...claimed, experimentId: "GF-M77" });
+  await assert.rejects(producerIdentity(protocolOf("GF-M78"), plans, root), /gfm_declaration_identity:GF-M78/);
 });
 
 test("binds a second producer the measure executes, and only through its own admitted plan", async () => {

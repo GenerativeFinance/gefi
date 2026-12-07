@@ -156,8 +156,73 @@ export async function producerIdentity(protocol: Protocol, plans: ReferencePlan[
     additional.push({ study: extra.study, referencePlanId: extraPlan.id, module, path: `services/quant-engine/${extraPath}`,
       version: extraPlan.unitBinding.algorithmVersion, entry: extraPlan.producer, sha256: await bytesDigest(extraBytes), bytes: extraBytes.length });
   }
+  await checkDeclarations(protocol, version, `services/quant-engine/${path}`, engine.sha256, producerRoot);
   return { engine, modelVersionId: producerVersionId(version), referencePlanId: plan.id,
     producer: { module: protocol.engine, path: `services/quant-engine/${path}`, version, entry: plan.producer, additional } };
+}
+
+const MODEL_VERSION = /^[a-z0-9-]+-\d+\.\d+\.\d+$/;
+type Pin = string | { path?: string; sha256?: string };
+type Declaration = {
+  declaration?: string; modelDefinitionId?: string; experimentId?: string;
+  producer?: { version?: string; module?: string; path?: string; sha256?: string; dependencies?: { path: string; sha256: string }[] };
+  evidence?: Record<string, unknown>;
+};
+
+/**
+ * A pinned model-version declaration (services/quant-engine/declarations) is the owner's statement of which producer
+ * version a registered protocol's evidence belongs to, and of the exact engine and import-closure bytes of that version.
+ * Admission refuses evidence the declaration contradicts, so a receipt is never recorded under another version:
+ * - a role pinning this protocol (`registered`, `primary`, or the flat form) admits the declaration's own version;
+ *   `historical` admits only the older version it names; `originalRegistered` admits only its `replayVersionMapping`.
+ *   The pinned protocol file must still have its pinned digest and be the protocol being admitted.
+ * - a declaration for the admitted version pins the engine and every dependency it lists; each must match today's bytes.
+ * Modules without a declaration are unchanged. Throws `gfm_declaration_<reason>:<experimentId>:<declaration file>`.
+ */
+export async function checkDeclarations(protocol: Protocol, version: string, enginePath: string, engineSha256: string, producerRoot: string) {
+  const platformRoot = join(producerRoot, "..", "..");
+  const folder = join(producerRoot, "declarations");
+  let files: string[];
+  try { files = readdirSync(folder).filter(f => f.endsWith(".json")).sort(); } catch { return; }
+  const protocolPath = `evaluation/gfm_protocols/${protocol.experimentId}.json`;
+  const sha = async (relative: string) => bytesDigest(readFileSync(join(platformRoot, relative)));
+  for (const file of files) {
+    const declared = JSON.parse(readFileSync(join(folder, file), "utf8")) as Declaration;
+    const producer = declared.producer;
+    if (declared.declaration !== "model-version-declaration" || !producer || producer.path !== enginePath) continue;
+    const fail = (reason: string) => { throw new Error(`gfm_declaration_${reason}:${protocol.experimentId}:${file}`); };
+    const evidence = declared.evidence ?? {};
+    const roles: { role: string; pin: Pin; sha256?: unknown; versions: string[] }[] = [];
+    if (evidence.protocol !== undefined) {
+      roles.push({ role: "declared", pin: evidence.protocol as Pin, sha256: evidence.protocolSha256, versions: [producer.version ?? ""] });
+    }
+    for (const [role, value] of Object.entries(evidence)) {
+      const entry = value as { protocol?: Pin; protocolSha256?: unknown; version?: unknown; replayVersionMapping?: unknown };
+      if (entry === null || typeof entry !== "object" || entry.protocol === undefined) continue;
+      const versions = Array.isArray(entry.replayVersionMapping) ? entry.replayVersionMapping.map(String)
+        : typeof entry.version === "string" && MODEL_VERSION.test(entry.version) ? [entry.version] : [producer.version ?? ""];
+      roles.push({ role, pin: entry.protocol, sha256: entry.protocolSha256, versions });
+    }
+    for (const { pin, sha256, versions } of roles) {
+      const path = typeof pin === "string" ? pin : pin.path;
+      if (path !== protocolPath) continue;
+      if (declared.experimentId !== protocol.experimentId || declared.modelDefinitionId !== protocol.modelDefinitionId) fail("identity");
+      const pinned = typeof pin === "string" ? sha256 : pin.sha256;
+      if (pinned !== undefined) {
+        let bytes: Buffer;
+        try { bytes = readFileSync(join(platformRoot, path)); } catch { return fail("protocol"); }
+        if (await bytesDigest(bytes) !== pinned || canonical(JSON.parse(bytes.toString("utf8"))) !== canonical(protocol)) fail("protocol");
+      }
+      if (!versions.includes(version)) fail("version");
+    }
+    if (producer.version !== version) continue;
+    if (producer.sha256 !== undefined && producer.sha256 !== engineSha256) fail("engine");
+    for (const dependency of producer.dependencies ?? []) {
+      let actual: string;
+      try { actual = await sha(dependency.path); } catch { return fail("dependency"); }
+      if (actual !== dependency.sha256) fail("dependency");
+    }
+  }
 }
 
 /** `gefi_quant.runway` -> `gefi_quant-runway`. */
