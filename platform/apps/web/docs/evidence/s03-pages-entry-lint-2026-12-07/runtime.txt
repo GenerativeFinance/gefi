@@ -1,0 +1,20 @@
+
+> @gefi/web@0.1.0 test:runtime $WORKSPACE/gefi-s03-pages-entry-lint/platform/apps/web
+> node --test scripts/runtime-config.test.mjs
+
+(node:32800) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-pages-entry-lint/platform/apps/web/src/lib/control-proxy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-pages-entry-lint/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ web config cannot silently embed localhost in production (0.830417ms)
+✔ same-origin proxy uses runtime address, retains validation errors, and fails closed on outage (27.254542ms)
+✔ cash artifact responses preserve exact bytes and digest across the proxy (10.831333ms)
+✔ aborting a control read closes the upstream request and allows a new read (3.873959ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.785833
