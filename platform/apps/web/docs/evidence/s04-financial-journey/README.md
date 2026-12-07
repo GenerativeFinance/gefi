@@ -1,6 +1,6 @@
 # Financial form → comparison → review draft → downloaded artifact
 
-Refs #94, #96, #98, #99, #103, #108. This is acceptance evidence of existing implementation, not a new model, backend operation or full issue closure. No product source, shared style or proof-related interface/dependency changed.
+Refs #94, #96, #98, #99, #103, #108. This retains acceptance evidence of the existing journey and a small accessible-form correction, not a new model, backend operation or full issue closure. Shared styles and proof-related interfaces/dependencies are untouched.
 
 Tested main: `92d0b39a649c5454e9eff0caf3895acf1e5e36d3`. Next 15.5.29 production build `vBCiR8AXVnDLditQlqCgL`; Node 24.22.3 / pnpm 10.33.3. CUA controlled actual Chrome on 7 December 2026. The build ran from isolated checkout `gefi-s04-96-financial-journey-20261207`, branch `codex/s04/96-financial-journey-evidence-20261207`.
 
@@ -11,7 +11,7 @@ Tested main: `92d0b39a649c5454e9eff0caf3895acf1e5e36d3`. Next 15.5.29 production
 ## Executed journey
 
 1. `/models/builder?source=demo&model=MDL-0007` begins at RUN-2291, USD 1,196,313 closing cash. Assumptions show 6% / 72% / 1%, with exact fractional readings 0.06 / 0.72 / 0.01.
-2. Invalid `abc` growth → alert, focus `draft-A-03`, `aria-invalid=true`, a useful associated numeric-entry error. No new result is fabricated. This was observed at measured390 and1440 CSS pixels. Accessibility-tree/DOM checks are not a listening screen-reader pass. Existing `aria-describedby` also names absent `read-A-03` in the invalid state; the valid error description remains available through `help-A-03` (small cleanup remains).
+2. Invalid `abc` growth → alert, focus `draft-A-03`, `aria-invalid=true`, a useful associated numeric-entry error. No new result is fabricated. This was observed at measured390 and1440 CSS pixels. Accessibility-tree/DOM checks are not a listening screen-reader pass. Existing `aria-describedby` also names absent `read-A-03` in the invalid state; the valid error description remains available through `help-A-03` The finishing correction includes the reading ID only when that reading exists; the error/source help remains associated in every state.
 3. Replace with `3` → “Read as 3% per month · calculated as 0.03”. Enter computes `LOCAL-RUN-53c98865-d62a-4814-87c7-657eb4aee174`, ASM-0007 session revision1. An identical retry reopens that existing run.
 4. Set Compare with RUN-2291, navigate to `/scenarios`: same run identities, USD −927,715 closing, 20 full nonnegative months, first shortfall Sep2028. Difference is explicitly base minus comparison, USD −2,124,028. Swap shows USD +2,124,028; swap back restores the pair. The period24 table shows the same closing figures. This is deterministic changed-assumption comparison, not generated uncertainty.
 5. Navigate through `/evaluation` to `/reviews`; the selected run and comparator remain bound in links. Empty decision reason → alert, focus `decision-reason`, `aria-invalid=true`. A conditional draft naming F-1 is kept locally; status explicitly states **No approval was recorded**. Review summary still names one critical finding, first shortfall, run identity and local draft status.
@@ -35,3 +35,9 @@ Scenario and review were measured at1440×1000,1024×1000 and390×844. Document 
 - Deployed browser identity/credential delivery, current dataset-use authorization, generative execution/history and hosted authorized review/export remain owner-contract and deployment acceptance work. S01's candidate #734 adds optional snapshot binding to financial runs; it is not a merged, provisioned browser credential or Scenario Studio generation interface. S02 retains tokens/contrast/reflow ownership; S05 governance release actions are untouched.
 
 Production build passed. No issue is closed from this evidence; no output is presented as live financial performance or a real approval.
+
+## Finishing form correction
+
+The field description previously always referenced `read-A-01` / `read-A-02` / `read-A-05` although money inputs render no reading, and `read-A-03` remained referenced after invalid percentage input removed that paragraph. The source correction uses the same percentage/finite-number condition as the rendered reading. Currency fields and invalid rates now name only existing help; valid rates retain both help and the exact fractional interpretation. Numerical calculation, source metadata and errors are unchanged. The full browser journey above was executed at the original main revision; post-correction browser acceptance remains pending after the recorded browser-control interruption. Local build/type/lint/tests are recorded separately; do not relabel the earlier screenshots as the corrected revision.
+
+Correction checks:306 web tests passed,0 failed/skipped; scoped ESLint and production build (including type validation) passed. `correction-build.txt` and `web-tests.txt` retain the actual output. The independent downloaded-artifact verification and five rejection cases also passed. The earlier #749 branch has310 tests because its separate project-navigation helper contributes four additional cases; this independent current-main branch does not contain that helper.
