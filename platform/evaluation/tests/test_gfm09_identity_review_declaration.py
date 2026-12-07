@@ -26,4 +26,6 @@ class VendorIdentityDeclaration(unittest.TestCase):
                         for name in x.names:walk(name.name)
         walk('vendor_identity_review');walk('__init__');self.assertEqual(set(pins),visited)
         self.assertEqual(d['evidence']['productAvailability'],'planned')
+        old=d['evidence']['historicalIncidentStudy']
+        self.assertEqual(hashlib.sha256((ROOT/old['path']).read_bytes()).hexdigest(),old['sha256'])
         self.assertEqual(r['mergesApplied'],0)
