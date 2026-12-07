@@ -62,6 +62,28 @@ def recovered_notice(name, version, checksum, base, manifest=RECOVERED):
     return entry, data
 
 
+FIRST_PARTY_LICENSE = 'Apache-2.0'
+FIRST_PARTY_TEXTS = ('LICENSE', 'NOTICE')
+
+
+def first_party_texts(base, root):
+    """A GeFi crate's own LICENSE and NOTICE at its root, as committed.
+
+    Only these two names are read: a recursive search would adopt files such as
+    distribution/evidence/*/license-evidence.json, or build output under target/.
+    """
+    texts = []
+    for name in FIRST_PARTY_TEXTS:
+        f = base/name
+        if not f.is_file() or f.is_symlink():
+            continue
+        relative = str(f.relative_to(root))
+        if command(['git', 'status', '--porcelain', '--', relative], root) or not command(['git', 'ls-files', '--', relative], root):
+            raise ValueError('first_party_notice_not_committed')
+        texts.append((name, f.read_bytes(), 'gefi_source'))
+    return texts
+
+
 def tar_bytes(files):
     output = io.BytesIO()
     with tarfile.open(fileobj=output, mode='w', format=tarfile.USTAR_FORMAT) as bundle:
@@ -140,11 +162,11 @@ def main():
           'limitations':['Declared software metadata and preserved texts are not a trusted redistribution decision.']}
         owners['bin/gefi-zk-verifier'].append(identity); shipped=[]
         for relative,data,origin in texts:
-            name='notices/'+identity+'/'+relative
-            if len(name)>100: name='notices/'+identity+'/'+sha(relative.encode())[:12]+'-'+Path(relative).name[-40:]
-            if name in files and files[name]!=data:raise ValueError('notice_path_collision')
-            files[name]=data; owners.setdefault(name,[]).append(identity)
-            component['requiredTexts'].append({'path':name,'sha256':sha(data),'role':'license' if 'licen' in relative.lower() or 'copying' in relative.lower() else 'notice'})
+            path='notices/'+identity+'/'+relative
+            if len(path)>100: path='notices/'+identity+'/'+sha(relative.encode())[:12]+'-'+Path(relative).name[-40:]
+            if path in files and files[path]!=data:raise ValueError('notice_path_collision')
+            files[path]=data; owners.setdefault(path,[]).append(identity)
+            component['requiredTexts'].append({'path':path,'sha256':sha(data),'role':'license' if 'licen' in relative.lower() or 'copying' in relative.lower() else 'notice'})
             shipped.append({**component['requiredTexts'][-1],'origin':origin})
         unresolved=[]
         if not license:unresolved.append('software_license_metadata_unavailable')
@@ -155,8 +177,9 @@ def main():
                          'shippedEvidence':shipped,'unresolvedInterpretation':unresolved})
         components.append(component)
 
-    add_component('normal-service','GeFi verifier and resident worker','native_package','0.1.0',None,
-                  'https://github.com/GenerativeFinance/gefi',source,sha(binary),'platform/services/zk-verifier',[])
+    add_component('normal-service','GeFi verifier and resident worker','native_package','0.1.0',FIRST_PARTY_LICENSE,
+                  'https://github.com/GenerativeFinance/gefi',source,sha(binary),'platform/services/zk-verifier',
+                  first_party_texts(HERE.parent,root))
     provenance=[]
     for package in sorted(metadata['packages'],key=lambda x:x['id']):
         identity='crate-'+sha(package['id'].encode())[:16]; base=Path(package['manifest_path']).parent
@@ -174,6 +197,8 @@ def main():
                 data=(upstream/notice['path']).read_bytes()
                 if sha(data)!=notice['sha256']:raise ValueError('upstream_notice_hash_mismatch')
                 texts.append((notice['path'],data,'pinned_upstream_notice_inventory'))
+        elif local:
+            texts=first_party_texts(base,root)
         else:
             for f in sorted(base.rglob('*')):
                 if f.is_file() and not f.is_symlink() and any(k in f.name.lower() for k in ['license','notice','copying','copyright']) and f.stat().st_size<=2**21:

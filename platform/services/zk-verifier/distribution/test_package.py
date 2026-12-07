@@ -9,8 +9,10 @@ import subprocess
 import sys
 import tarfile
 import unittest
-from package import RECOVERED, recovered_notice, scanner, tar_bytes, verify, sha
+from package import FIRST_PARTY_LICENSE, HERE, RECOVERED, first_party_texts, recovered_notice, scanner, tar_bytes, verify, sha
 import tempfile
+
+APACHE_2_0_SHA256 = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'  # apache.org LICENSE-2.0.txt
 
 
 class ExactPackageTests(unittest.TestCase):
@@ -79,14 +81,34 @@ class ExactPackageTests(unittest.TestCase):
             self.assertEqual(record['unresolvedInterpretation'],[])
             self.assertTrue(record['shippedEvidence'][0]['origin'].startswith('recovered_upstream_vcs:https://github.com/Nugine/simd@d74c030'))
 
-    def test_first_party_components_do_not_adopt_recovered_third_party_text(self):
-        evidence=json.loads((self.out/'license-evidence.json').read_text())
-        for record in evidence:
-            if record['name'] in ('gefi-zk-verifier','gefi-service-contracts','GeFi verifier and resident worker'):
-                self.assertEqual(record['shippedEvidence'],[],record['name'])
-                self.assertIsNone(record['declaredLicense'])
-                self.assertIn('required_notice_unavailable',record['unresolvedInterpretation'])
+    def test_first_party_components_ship_only_their_own_committed_apache_texts(self):
+        # #92 owner decision: GeFi's own crates are Apache-2.0. Each ships exactly its root LICENSE and
+        # NOTICE from GeFi source: no recovered third-party text and no other file matched by name.
+        evidence={e['name']:e for e in json.loads((self.out/'license-evidence.json').read_text())}
+        roots={'GeFi verifier and resident worker':HERE.parent,'gefi-zk-verifier':HERE.parent,
+               'gefi-service-contracts':HERE.parents[2]/'packages/service-contracts'}
+        for name,root in roots.items():
+            record=evidence[name]
+            self.assertEqual(record['declaredLicense'],FIRST_PARTY_LICENSE,name)
+            self.assertEqual(record['unresolvedInterpretation'],[],name)
+            shipped=record['shippedEvidence']
+            self.assertEqual([(Path(t['path']).name,t['role'],t['origin']) for t in shipped],
+                             [('LICENSE','license','gefi_source'),('NOTICE','notice','gefi_source')],name)
+            for text in shipped:
+                self.assertEqual(text['sha256'],sha((root/Path(text['path']).name).read_bytes()),name)
+                self.assertEqual(sha(self.files[text['path']]),text['sha256'],name)
+            self.assertEqual(shipped[0]['sha256'],APACHE_2_0_SHA256,name)
         self.assertFalse(RECOVERED.resolve().is_relative_to(Path(__file__).resolve().parents[1]))
+
+    def test_first_party_texts_ignore_other_files_and_refuse_uncommitted_text(self):
+        root=Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=HERE,text=True).strip())
+        self.assertEqual([n for n,_,_ in first_party_texts(HERE.parent,root)],['LICENSE','NOTICE'])
+        self.assertEqual(first_party_texts(HERE,root),[])  # distribution/evidence/*/license-evidence.json is not a notice
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp);subprocess.run(['git','init','-q',tmp],check=True)
+            (repo/'LICENSE').write_text('uncommitted')
+            with self.assertRaisesRegex(ValueError,'first_party_notice_not_committed'):
+                first_party_texts(repo,repo)
 
     def test_missing_recovered_notice_in_archive_and_inventory(self):
         # The package and its own file list agree, but vsimd's declared MIT text is absent.

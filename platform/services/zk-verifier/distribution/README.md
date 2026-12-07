@@ -23,13 +23,19 @@ is outside the package and must not be accepted from a package submitter.
 
 ## Actual status
 
-At service e6c9593, GeFi's verifier and service-contract crates have no software
-license/license-file metadata. There is no repository LICENSE assigning terms
-to those crates. Their rights cannot be inferred from FZKML's Apache-2.0 license
-or a different package's license. Toolchain notice selection and any missing
-crate notices also remain explicit review findings. All exact-candidate trusted
-rights decisions are unavailable; the accepted owner assessment therefore
-blocks redistribution. No software license or permission is invented here.
+The repository owner chose Apache-2.0 for GeFi's own components (#92). The
+`gefi-zk-verifier` and `gefi-service-contracts` crates declare `license =
+"Apache-2.0"` and carry the apache.org `LICENSE` text and a `NOTICE` at their
+roots; the normal-service package component declares the same and ships the
+verifier crate's two files. No legal entity is registered, so the notices name
+"The GeFi contributors". `first_party_texts` reads only those two committed
+files: a recursive name search used to adopt
+`distribution/evidence/*/license-evidence.json` as the verifier's license text.
+
+The software license is a declaration, not a release decision. Toolchain notice
+selection remains an explicit review finding, and every exact-candidate trusted
+rights decision is still unavailable, so the accepted owner assessment still
+blocks redistribution.
 
 Crate archives that omit their declared license text get that text recovered from the crate's own VCS
 commit, pinned in `platform/compliance/recovered-crate-notices.json` (locked crate checksum, commit, path
