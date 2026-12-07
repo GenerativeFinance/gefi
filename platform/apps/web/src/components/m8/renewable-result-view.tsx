@@ -42,6 +42,10 @@ export function RenewableResultView() {
     if (!next) return;
     controller.current?.abort(); sequence.current++; moveFocus.current = true;
     setLoaded({ kind: "loading", key: `${next.id}:${next.version}` });
+    // Selecting the same semantic identity can still change the URL (for example
+    // the implicit default -> explicit case). Its stable key cannot retrigger the
+    // read effect by itself. Retry only that identity, never an old case in flight.
+    if (choice?.id === next.id && choice.version === next.version) setRetry(n => n+1);
     router.push(`${pathname}?${new URLSearchParams({ case: id, version: next.version })}`, { scroll: false });
   }
   const ready = choice && loaded.kind === "ready" && loaded.key === key ? loaded : null;
