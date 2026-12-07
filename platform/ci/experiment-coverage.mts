@@ -6,6 +6,7 @@ import { NUMERICAL_CONFORMANCE_SCOPE } from "../packages/schemas/src/domain/nume
 import { GFM_SCOPE } from "./gfm-experiment-admission.mts";
 import type { GfmReplay } from "./gfm-replay.mts";
 import type { DeclarationCheck } from "./model-declarations.mts";
+import type { RegisteredStudy } from "./registered-studies.mts";
 
 /**
  * Coverage view for #73/#81: model -> producer version -> protocol -> attempt -> result -> artifacts, built only from
@@ -33,6 +34,8 @@ export type CoverageInput = {
   replays?: Record<string, GfmReplay>;
   /** Model-version declarations checked in this run (model-declarations.mts). Absent means not checked. */
   declarations?: readonly DeclarationCheck[];
+  /** Registered research studies discovered in this run (registered-studies.mts). Absent means not discovered. */
+  studies?: readonly RegisteredStudy[];
 };
 
 type Status = ExperimentResult["wire"]["status"];
@@ -146,6 +149,13 @@ export function experimentCoverage(input: CoverageInput) {
         importClosure: d.closure === null ? "not_pinned" as const : d.closure.complete ? "complete" as const : "incomplete" as const,
         missingImports: d.closure?.missing ?? [] };
     });
+    // A registered study's recorded outcome is shown beside the admitted experiment, never merged into it.
+    const registeredStudies = (input.studies ?? []).filter(study => study.catalogueExperimentId === model.experimentId).map(study => ({
+      studyId: study.studyId, experimentId: study.experimentId, protocolSha256: study.protocolSha256, registeredAt: study.registeredAt,
+      outcome: study.outcome, attempts: study.attempts.map(a => ({ file: a.file, stage: a.stage, recordedStatus: a.recordedStatus,
+        sha256: a.sha256, protocolBinding: a.protocolBinding, contractVerified: a.contract !== null })),
+      admission: study.admission,
+    }));
     const evidenceState = latest ? `experiment_${latest.result.status}` as const
       : studies.length ? "reference_studies_only" as const : "no_admitted_evidence" as const;
     return {
@@ -154,6 +164,7 @@ export function experimentCoverage(input: CoverageInput) {
       producer: latest?.producer ?? null,
       referenceStudies: studies,
       declaredVersions,
+      registeredStudies,
       experiment: latest ? {
         protocol: latest.protocol, measurement: latest.measurement, status: latest.result.status,
         current: { attempt: latest.attempt, result: latest.result, artifacts: latest.artifacts, environment: latest.environment, replay: latest.replay },
@@ -186,8 +197,16 @@ export function experimentCoverage(input: CoverageInput) {
       notReplayed: models.filter(model => model.experiment?.current.replay.state === "not_replayed").length,
       declaredVersions: models.reduce((n, model) => n + model.declaredVersions.length, 0),
       declaredCitingAdmittedResult: models.reduce((n, model) => n + model.declaredVersions.filter(d => d.citesAdmittedResult).length, 0),
+      registeredStudies: (input.studies ?? []).length,
+      /** Models whose admitted experiment passed while a registered study of the same model recorded another final outcome. */
+      studyOutcomeDiffersFromExperiment: models.filter(model => model.experiment?.status === "passed"
+        && model.registeredStudies.some(study => study.outcome !== null && study.outcome.recordedStatus !== "passed")).length,
     },
     models,
     sharedComponents,
+    /** Registered studies of no catalogue model (for example ENG-28), listed apart like shared components. */
+    studiesOutsideCatalogue: (input.studies ?? []).filter(study => study.catalogueExperimentId === null
+      || !catalogue.some(model => model.experimentId === study.catalogueExperimentId)).map(study => ({
+      studyId: study.studyId, experimentId: study.experimentId, protocolSha256: study.protocolSha256, outcome: study.outcome, admission: study.admission })),
   });
 }

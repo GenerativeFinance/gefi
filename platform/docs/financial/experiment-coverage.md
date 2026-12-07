@@ -128,3 +128,22 @@ Start with GF-M38 (#113):
 - Protocol `GF-M38` `v1`, registered by Session 03, measured by `gfm_s03_venture.py`.
 - Attempt `GF-M38-attempt-1` and result `GF-M38-result-1`: `passed`.
 - Availability `planned`/`unavailable` until Session 01 activates a version.
+
+## Registered studies
+
+The `financial` tier also discovers the registered research studies (`ci/registered-studies.mts`). These are the protocols in `evaluation/protocols/` and the attempts each one retains in `evaluation/results/<study>/`. A study's recorded outcome is shown in `registeredStudies` beside the model it measures. Studies of no catalogue model, for example ENG-28, are shown in `studiesOutsideCatalogue`. The run also writes `registered-studies.json`.
+
+A study's `outcome` is the status recorded by its latest final attempt. If the study has no staged attempts, it is the status recorded by its latest single attempt. Development attempts are listed but never stand in for the outcome.
+
+The outcome is shown beside the admitted experiment and never merged into it. For example, a model can show a `passed` deterministic experiment next to a study that recorded `failed`; `studyOutcomeDiffersFromExperiment` counts those models. Every study has `admission: "not_admitted"`. Admitting one as an `ExperimentResult` is the research route (`gfm-research-study.mts`), which needs a dataset snapshot and a research split.
+
+The run fails when:
+
+- a protocol has no derivable experiment id, or two protocols claim one results folder;
+- a results folder holds attempts with no registered protocol;
+- an attempt records another protocol digest or another experiment id than its protocol;
+- a #73 contract mapping (`<attempt>.contract.json`) names another protocol or report digest;
+- a contract mapping's `registeredStatus` differs from the status its attempt recorded;
+- a contract mapping's `registeredStatus` is not what the shared criteria rule (`evaluate`) gives on its metrics.
+
+An attempt that records no protocol digest is reported as `protocolBinding: "unrecorded"`, without failing the run. The study files belong to their producers.

@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import test from "node:test";
+import { fileURLToPath } from "node:url";
+import { discoverRegisteredStudies } from "../registered-studies.mts";
+
+const platform = fileURLToPath(new URL("../..", import.meta.url));
+const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+const PROTOCOL = JSON.stringify({ experimentId: "GF-M42-XY", registeredAt: "2026-12-01" }) + "\n";
+const CRITERIA = [{ id: "error", metricId: "error", unit: "ratio", operator: "lte", threshold: 0.1, description: "Error bound" }];
+const metrics = (value: number) => [{ id: "error", unit: "ratio", value, denominator: 10, interval: null }];
+
+/** A temporary evaluation/ with the given protocols and results files; returns discovery's result or throws. */
+function discover(protocols: Record<string, string>, results: Record<string, unknown>) {
+  const root = mkdtempSync(join(tmpdir(), "gefi-studies-"));
+  try {
+    mkdirSync(join(root, "protocols"));
+    mkdirSync(join(root, "results"));
+    for (const [name, text] of Object.entries(protocols)) writeFileSync(join(root, "protocols", name), text);
+    for (const [path, body] of Object.entries(results)) {
+      mkdirSync(join(root, "results", path.split("/")[0]), { recursive: true });
+      writeFileSync(join(root, "results", path), typeof body === "string" ? body : JSON.stringify(body));
+    }
+    return discoverRegisteredStudies({ protocols: join(root, "protocols"), results: join(root, "results") });
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+const final = (status: string, extra: Record<string, unknown> = {}) => ({ experimentId: "GF-M42-XY", protocolSha256: sha(PROTOCOL), status, ...extra });
+const contract = (registeredStatus: string, value: number, extra: Record<string, unknown> = {}) =>
+  ({ registeredStatus, criteria: CRITERIA, metrics: metrics(value), sourceProtocolSha256: sha(PROTOCOL), ...extra });
+
+test("reports a study's final outcome beside its development attempts, and never admits it", () => {
+  const result = discover({ "gfm42-xy-v1.json": PROTOCOL, "gfm13-probe-v1.json": "{}" }, {
+    "gfm42-xy/development-attempt-1.json": final("passed"),
+    "gfm42-xy/development-attempt-2.json": { decision: { status: "failed" } },
+    "gfm42-xy/final-attempt-1.json": final("failed"),
+    "gfm42-xy/final-attempt-1.contract.json": contract("failed", 0.3),
+    "gfm42-xy/notes.json": {},
+    "gfm13-probe/attempt-1.json": { decision: { status: "inconclusive" } },
+  });
+  const [probe, study] = result.studies;
+  assert.deepEqual([study.studyId, study.experimentId, study.catalogueExperimentId, study.protocolSha256, study.registeredAt],
+    ["gfm42-xy", "GF-M42-XY", "GF-M42", sha(PROTOCOL), "2026-12-01"]);
+  // Development attempts stay in the record but never stand in for the outcome.
+  assert.deepEqual(study.attempts.map(a => [a.file, a.stage, a.recordedStatus, a.protocolBinding, a.contract?.recomputedStatus ?? null]), [
+    ["development-attempt-1.json", "development", "passed", "bound", null],
+    ["development-attempt-2.json", "development", "failed", "unrecorded", null],
+    ["final-attempt-1.json", "final", "failed", "bound", "failed"],
+  ]);
+  assert.deepEqual(study.outcome, { attempt: "final-attempt-1.json", recordedStatus: "failed", kind: "final" });
+  // A protocol named for its catalogue experiment needs no declared id; a lone attempt is the outcome.
+  assert.deepEqual([probe.experimentId, probe.outcome], ["GF-M13", { attempt: "attempt-1.json", recordedStatus: "inconclusive", kind: "single" }]);
+  assert.equal(study.admission, "not_admitted");
+  assert.deepEqual(result.totals, { studies: 2, withAttempts: 2, finalPassed: 0, finalFailed: 1, finalInconclusive: 1, outcomeOther: 0,
+    noAttempt: 0, attemptsUnboundToProtocol: 2, contractsVerified: 1, admitted: 0 });
+  // A registered study with no attempts yet is listed with no outcome; a results folder at a word-boundary prefix is found.
+  const pending = discover({ "gfm42-xy-v1.json": PROTOCOL, "eng99-generator-v1.json": '{"experimentId":"ENG-99"}' },
+    { "eng99/final-attempt-2.json": { status: "passed" }, "eng99/final-attempt-1.json": { status: "failed" } });
+  assert.deepEqual(pending.studies.map(s => [s.experimentId, s.resultsFolder, s.catalogueExperimentId, s.outcome?.attempt ?? null]),
+    [["ENG-99", "eng99", null, "final-attempt-2.json"], ["GF-M42-XY", null, "GF-M42", null]]);
+  assert.equal(pending.totals.noAttempt, 1);
+});
+
+test("fails an attempt or contract that contradicts its registered protocol, its own status or the criteria", () => {
+  const study = (results: Record<string, unknown>, protocols: Record<string, string> = { "gfm42-xy-v1.json": PROTOCOL }) =>
+    () => discover(protocols, Object.fromEntries(Object.entries(results).map(([k, v]) => [`gfm42-xy/${k}`, v])));
+  const cases: [RegExp, () => unknown][] = [
+    [/study_protocol_invalid:gfm42-xy-v1\.json$/, () => discover({ "gfm42-xy-v1.json": "{" }, {})],
+    [/study_protocol_invalid:study-v1\.json:experimentId/, () => discover({ "study-v1.json": "{}" }, {})],
+    [/study_attempt_invalid:gfm42-xy-v1\.json:final-attempt-1\.json/, study({ "final-attempt-1.json": "{" })],
+    [/study_protocol_changed/, study({ "final-attempt-1.json": final("passed", { protocolSha256: "0".repeat(64) }) })],
+    [/study_identity_mismatch/, study({ "final-attempt-1.json": final("passed", { experimentId: "GF-M42-ZZ" }) })],
+    [/study_contract_orphaned:.*final-attempt-2\.contract\.json/, study({ "final-attempt-1.json": final("failed"), "final-attempt-2.contract.json": contract("failed", 0.3) })],
+    [/study_contract_mismatch:.*:protocol/, study({ "final-attempt-1.json": final("failed"), "final-attempt-1.contract.json": contract("failed", 0.3, { sourceProtocolSha256: "1".repeat(64) }) })],
+    [/study_contract_mismatch:.*:report/, study({ "final-attempt-1.json": final("failed"), "final-attempt-1.contract.json": contract("failed", 0.3, { sourceReportSha256: "2".repeat(64) }) })],
+    [/study_contract_invalid/, study({ "final-attempt-1.json": final("failed"), "final-attempt-1.contract.json": contract("failed", 0.3, { criteria: [] }) })],
+    [/study_status_contradiction:.*failed!=passed/, study({ "final-attempt-1.json": final("failed"), "final-attempt-1.contract.json": contract("passed", 0.05) })],
+    [/study_outcome_contradiction:.*failed!=passed/, study({ "final-attempt-1.json": final("failed"), "final-attempt-1.contract.json": contract("failed", 0.05) })],
+    [/study_results_ambiguous/, () => discover({ "gfm42-xy-v1.json": PROTOCOL, "gfm42-xy-copy-v1.json": PROTOCOL },
+      { "gfm42-xy/final-attempt-1.json": final("passed") })],
+    [/study_protocol_missing:gfm77-orphan/, () => discover({ "gfm42-xy-v1.json": PROTOCOL }, { "gfm77-orphan/final-attempt-1.json": { status: "passed" } })],
+  ];
+  for (const [pattern, run] of cases) assert.throws(run, pattern, String(pattern));
+});
+
+test("discovers the repository's registered studies with every retained contract verified", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  assert.ok(result.totals.studies >= 9, JSON.stringify(result.totals));
+  assert.equal(result.totals.studies, result.totals.withAttempts + result.totals.noAttempt);
+  assert.ok(result.totals.contractsVerified >= 3);
+  assert.equal(result.totals.admitted, 0);
+  for (const study of result.studies) {
+    assert.equal(study.admission, "not_admitted");
+    for (const attempt of study.attempts) if (attempt.contract) assert.equal(attempt.contract.registeredStatus, attempt.recordedStatus);
+  }
+});
