@@ -136,6 +136,7 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
       <h4 id="fund-result-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold focus:outline focus:outline-2 focus:outline-cyan-300">{output.liquidity.planStatus === "funded_plan" ? "No period-close funding gap under these assumptions" : "Funding shortfall in the forecast"}</h4>
       {result.submitted !== text && <p role="status">Historical result: assumptions changed. Recalculate to obtain a result for the current inputs. Downloads still identify the displayed historical run.</p>}
       <p>Maximum funding gap {money(output.liquidity.maxFundingGapMinor)} · ending cash {money(output.liquidity.endingCashMinor)} · net residual value {money(output.navBridge.netAssetValueMinor)}.</p>
+      {output.liquidity.firstFundingGapDate && <p>First period-end funding gap {output.liquidity.firstFundingGapDate} (exclusive period end).</p>}
       <div className="grid gap-4 sm:grid-cols-2">{(["gross", "net"] as const).map(basis => { const p = output.returns[basis]; return <section key={basis} className="space-y-1 rounded border border-slate-700 p-3">
         <h5 className="font-semibold">{basis === "gross" ? "Gross portfolio · before fund costs" : "LP net · after supplied costs"}</h5>
         <p>IRR: {p.irr.annualRate === null ? `${p.irr.status}: ${p.irr.reason?.replaceAll("_", " ")}` : `${(p.irr.annualRate * 100).toFixed(6)}% annual, ACT/365F`}</p>
@@ -145,10 +146,22 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
       <FundPacing output={output} />
       <div role="region" aria-label="Fund cash-flow table; scroll horizontally for all columns" tabIndex={0} className="max-w-full overflow-x-auto focus:outline focus:outline-2 focus:outline-cyan-300">
         <table className="w-full text-left text-sm"><caption className="text-left">Period-close fund cash flows · {output.currency} · {output.minorDigits} minor digits</caption>
-          <thead><tr>{["Posting date", "Portfolio net before fund costs", "LP net", "Paid calls", "Investments", "Fees", "Expenses", "Portfolio receipts", "LP distributions", "Closing cash", "Required cash", "Funding gap", "Unfunded original"].map(s => <th className="whitespace-nowrap p-2" key={s}>{s}</th>)}</tr></thead>
-          <tbody>{output.cashFlowTable.map(r => <tr key={r.periodIndex}><th className="whitespace-nowrap p-2" scope="row">{r.postingDate}</th>{fundColumns.map(k => <td className="whitespace-nowrap p-2" key={k}>{money(r[k])}</td>)}</tr>)}</tbody>
+          <thead><tr>{["Posting date", "Period end (exclusive)", "Portfolio net before fund costs", "LP net", "Paid calls", "Investments", "Fees", "Expenses", "Portfolio receipts", "LP distributions", "Closing cash", "Recycled investment", "Recycling reserve", "Required cash", "Funding gap", "Unfunded original"].map(s => <th className="whitespace-nowrap p-2" key={s}>{s}</th>)}</tr></thead>
+          <tbody>{output.cashFlowTable.map(r => <tr key={r.periodIndex}><th className="whitespace-nowrap p-2" scope="row">{r.postingDate}</th><td className="whitespace-nowrap p-2">{r.endExclusive}</td>{fundColumns.map(k => <td className="whitespace-nowrap p-2" key={k}>{money(r[k])}</td>)}</tr>)}</tbody>
         </table>
       </div>
+      <details className="space-y-2">
+        <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">NAV bridge</summary>
+        <p>Valuation date {output.navBridge.date}</p>
+        <dl className="grid gap-2 sm:grid-cols-2">
+          <div><dt>Portfolio NAV</dt><dd>{money(output.navBridge.portfolioNavMinor)}</dd></div>
+          <div><dt>Closing fund cash</dt><dd>{money(output.navBridge.closingFundCashMinor)}</dd></div>
+          <div><dt>Other assets</dt><dd>{money(output.navBridge.otherAssetsMinor)}</dd></div>
+          <div><dt>Less accrued liabilities</dt><dd>{money(output.navBridge.accruedLiabilitiesMinor)}</dd></div>
+          <div><dt>Less accrued carry</dt><dd>{money(output.navBridge.accruedCarryMinor)}</dd></div>
+          <div><dt>Net residual value</dt><dd>{money(output.navBridge.netAssetValueMinor)}</dd></div>
+        </dl>
+      </details>
       <details onToggle={e => setLpOpen(e.currentTarget.open)} className="space-y-2">
         <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect LP calls, distributions and commitments</summary>
         <p className="text-sm">Original unfunded commitment includes unpaid ordinary calls. Unpaid calls below also include unpaid recalls, which are separate from the original commitment. These are forecasts; no LP notice is issued.</p>
@@ -161,7 +174,7 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
       </details>
       <section className="space-y-2"><h5 className="font-semibold">Liquidity scenarios and uncertainty</h5>
         <p>Timing frequencies reflect caller-assumed delays, not calibrated probabilities. Forecast error is unavailable without permitted realized fund observations. Shifted exits have no bound terminal marks, so scenario IRRs are unavailable.</p>
-        {!output.scenarios.length ? <p>No generated scenarios requested.</p> : <ul>{output.scenarios.map(s => <li key={s.scenarioIndex}>Scenario {s.scenarioIndex + 1}: {s.liquidity ? `maximum gap ${money(s.liquidity.maxFundingGapMinor)}, ending cash ${money(s.liquidity.endingCashMinor)}` : `infeasible — ${s.errorCode?.replaceAll("_", " ")}`}. Scenario returns unavailable.</li>)}</ul>}
+        {!output.scenarios.length ? <p>No generated scenarios requested.</p> : <ul>{output.scenarios.map(s => <li key={s.scenarioIndex}>Scenario {s.scenarioIndex + 1}: {s.liquidity ? `maximum gap ${money(s.liquidity.maxFundingGapMinor)}, ending cash ${money(s.liquidity.endingCashMinor)}` : `infeasible — ${s.errorCode?.replaceAll("_", " ")}`}. {s.liquidity?.firstFundingGapDate && <>First period-end funding gap {s.liquidity.firstFundingGapDate} (exclusive period end). </>}Scenario returns unavailable.</li>)}</ul>}
         {output.timing && <>
           <p>{output.timing.scenarioCount} timing draws · {output.timing.feasibleScenarioCount} feasible · {output.timing.infeasibleScenarioCount} infeasible. Seed <code>{output.timing.generator.seed}</code>.</p>
           <p>{output.timing.liquidityDispersion.status === "computed" ? `Maximum-gap range among feasible paths: ${money(output.timing.liquidityDispersion.maxFundingGapMinor.min)} to ${money(output.timing.liquidityDispersion.maxFundingGapMinor.max)}.` : "Liquidity dispersion unavailable: no feasible paths."}</p>
@@ -174,7 +187,7 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
       <p className="text-sm">No privacy protection, independent approval or predictive validation is established by this calculation.</p>
       <button className={button} disabled={busy || downloading} onClick={download}>{downloading ? "Rechecking access and bytes…" : "Download this result JSON"}</button>
       <details className="min-w-0 text-sm"><summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect run identity, assumptions and limitations</summary>
-        <dl className="space-y-1 break-all"><dt>Model version</dt><dd>{output.modelVersion}</dd><dt>Run</dt><dd>{result.run.runId}</dd><dt>Attempt</dt><dd>{result.run.attempt.id}</dd><dt>Manifest</dt><dd>{result.run.manifest.manifestId}</dd><dt>Source revision</dt><dd>{result.run.manifest.body.sourceRevision}</dd><dt>Environment digest</dt><dd>{result.run.manifest.body.environmentDigest}</dd><dt>Artifact SHA-256</dt><dd>{result.run.receipt?.artifact.sha256}</dd><dt>Dataset bindings</dt><dd>None: inline assumptions only. No dataset permissions are inferred.</dd></dl>
+        <dl className="space-y-1 break-all"><dt>Model version</dt><dd>{output.modelVersion}</dd><dt>Run</dt><dd>{result.run.runId}</dd><dt>Attempt</dt><dd>{result.run.attempt.id}</dd><dt>Manifest</dt><dd>{result.run.manifest.manifestId}</dd><dt>Source revision</dt><dd>{result.run.manifest.body.sourceRevision}</dd><dt>Environment digest</dt><dd>{result.run.manifest.body.environmentDigest}</dd><dt>Receipt</dt><dd>{result.run.receipt?.id}</dd><dt>Artifact SHA-256</dt><dd>{result.run.receipt?.artifact.sha256}</dd><dt>Dataset bindings</dt><dd>None: inline assumptions only. No dataset permissions are inferred.</dd></dl>
         <ul className="list-disc space-y-1 pl-5">{output.limitations.map(s => <li key={s}>{s}</li>)}</ul>
         <pre className="max-h-96 max-w-full overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(result.run.manifest.body.parameters.input, null, 2)}</pre>
       </details>

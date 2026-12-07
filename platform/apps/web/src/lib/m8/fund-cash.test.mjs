@@ -64,3 +64,19 @@ test("LP allocation and sampled-call views preserve original commitments and los
   assert.equal(output.timing.callDateDistributions[0].outcomes[0].frequency.numerator, "1");
   assert.equal(output.timing.liquidityDispersion.maxFundingGapMinor.max, "500");
 });
+
+test("fund result projection retains the recycling and NAV components and period-end gap dates", () => {
+  const report = json("evaluation/results/gfm39-fund-lifecycle/attempt-1/report.json");
+  const output = fundOutput.parse(report.seeded.observed);
+  const bridge = output.navBridge;
+  assert.equal(bridge.date, "2027-01-01");
+  assert.equal(
+    BigInt(bridge.portfolioNavMinor) + BigInt(bridge.closingFundCashMinor) + BigInt(bridge.otherAssetsMinor)
+      - BigInt(bridge.accruedLiabilitiesMinor) - BigInt(bridge.accruedCarryMinor),
+    BigInt(bridge.netAssetValueMinor),
+  );
+  assert.equal(output.liquidity.firstFundingGapDate, null);
+  assert.deepEqual(output.cashFlowTable.map(row => row.recyclingReserveMinor), ["0", "0"]);
+  assert.deepEqual(output.cashFlowTable.map(row => row.recycledInvestmentMinor), ["0", "0"]);
+  assert.deepEqual(output.scenarios.map(scenario => scenario.liquidity.firstFundingGapDate), Array(4).fill("2027-01-01"));
+});
