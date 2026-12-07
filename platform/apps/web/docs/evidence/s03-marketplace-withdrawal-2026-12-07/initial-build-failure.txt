@@ -1,0 +1,25 @@
+
+> @gefi/web@0.1.0 build $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 13.6s
+   Linting and checking validity of types ...
+Failed to compile.
+
+./src/components/m8/listing-publication.tsx:188:71
+Type error: Cannot find name 'startPublication'.
+
+[0m [90m 186 |[39m           [33m<[39m[33mbutton[39m key[33m=[39m{type} type[33m=[39m[32m"button"[39m className[33m=[39m{[32m`btn${type === "submit" || type === "approve" ? " p" : ""}`[39m} onClick[33m=[39m{() [33m=>[39m run(type)}[33m>[39m{[33mACTION_LABEL[39m[type]}[33m<[39m[33m/[39m[33mbutton[39m[33m>[39m
+ [90m 187 |[39m         ))}
+[31m[1m>[22m[39m[90m 188 |[39m         [33m<[39m[33mbutton[39m type[33m=[39m[32m"button"[39m className[33m=[39m[32m"btn"[39m onClick[33m=[39m{() [33m=>[39m { setPub(startPublication())[33m;[39m setActor([32m"priya"[39m)[33m;[39m setReason([32m""[39m)[33m;[39m setFocusTick((n) [33m=>[39m n [33m+[39m [35m1[39m)[33m;[39m }}[33m>[39m
+ [90m     |[39m                                                                       [31m[1m^[22m[39m
+ [90m 189 |[39m           [33mRestart[39m the simulation
+ [90m 190 |[39m         [33m<[39m[33m/[39m[33mbutton[39m[33m>[39m
+ [90m 191 |[39m       [33m<[39m[33m/[39m[33mdiv[39m[33m>[39m[0m
+Next.js build worker exited with code: 1 and signal: null
+$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/web@0.1.0 build: `next build`
+Exit status 1
