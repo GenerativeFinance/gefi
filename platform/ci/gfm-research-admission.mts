@@ -24,6 +24,15 @@ import type { RunManifest } from "../packages/schemas/src/domain/manifests.ts";
  * must have been available by that origin (`availableAt` carries the reporting lag) and every target must fall after it.
  * Context and test entities never contribute train or validation records, so held-out entities never enter fitting or
  * selection.
+ *
+ * Test cohorts (#633). A study can score several held-out populations, each answering its own question, as the GF-M06
+ * credit study (later origination by training lenders; held-out lenders in the training period; held-out lenders
+ * later) and the GF-M08 mortgage study (later vintages; held-out servicers; future months of training loans) do. With
+ * `holdout.kind: "cohorts"` every test record belongs to exactly one declared cohort, and each cohort is held to its
+ * own rule: `time` (every event after the cutoff; may share entities with fitting), `entity` (no entity with a train or
+ * validation record; may fall in the training period) or `entity_and_time` (both). The admission reports each cohort
+ * with what it shares with fitting, so an out-of-time cohort of training entities is never presented as new entities
+ * and an in-period cohort of new entities is never presented as out-of-time.
  */
 export type ResearchOrigin = {
   unitId: string; entity: string; stage: "development" | "final";
@@ -31,14 +40,17 @@ export type ResearchOrigin = {
   originAt: string;
   history: string[]; targets: string[];
 };
+export type ResearchCohort = { id: string; rule: "time" | "entity" | "entity_and_time"; records: string[] };
 export type ResearchSplit = {
   datasetId: string; snapshotId: string; snapshotDigest: string;
   holdout: {
-    kind: "time" | "entity_and_time";
+    kind: "time" | "entity_and_time" | "cohorts";
     /** Train and validation records must be available by the cutoff; test events must fall after it. */
     cutoff: string;
-    /** Required for `entity_and_time`: entity -> its record ids, declared before execution. */
+    /** Required for `entity_and_time` and `cohorts`: entity -> its record ids, declared before execution. */
     entities?: Record<string, string[]>;
+    /** Required for `cohorts`: the test cohorts, which partition `test`. */
+    cohorts?: ResearchCohort[];
   };
   train: string[]; validation: string[]; test: string[];
   /** Holdout history read only as conditioning by final origins; never fitted, selected on or scored. */
@@ -60,6 +72,13 @@ const isOrigin = (value: unknown) => {
     && (o.stage === "development" || o.stage === "final") && Timestamp.safeParse(o.originAt).success
     && ids(o.history) && ids(o.targets) && (o.targets as unknown[]).length > 0;
 };
+const COHORT_RULES = ["time", "entity", "entity_and_time"];
+const isCohort = (value: unknown) => {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const c = value as Record<string, unknown>;
+  return keys(c, ["id", "rule", "records"]) && isId(c.id) && COHORT_RULES.includes(c.rule as string)
+    && ids(c.records) && (c.records as unknown[]).length > 0;
+};
 /** Strict shape check: unknown fields are rejected, as in the domain schemas. */
 export function parseResearchSplit(value: unknown): ResearchSplit | null {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
@@ -71,7 +90,10 @@ export function parseResearchSplit(value: unknown): ResearchSplit | null {
     "priorTestEvaluations"])
     && (s.context === undefined || ids(s.context)) && (s.origins === undefined || (Array.isArray(s.origins) && s.origins.every(isOrigin)))
     && isId(s.datasetId) && isId(s.snapshotId) && typeof s.snapshotDigest === "string" && Digest.safeParse(s.snapshotDigest).success
-    && typeof h === "object" && h !== null && keys(h, ["kind", "cutoff", "entities"]) && (h.kind === "time" || h.kind === "entity_and_time")
+    && typeof h === "object" && h !== null && keys(h, ["kind", "cutoff", "entities", "cohorts"])
+    && (h.kind === "time" || h.kind === "entity_and_time" || h.kind === "cohorts")
+    && (h.kind === "cohorts" ? Array.isArray(h.cohorts) && h.cohorts.length > 0 && h.cohorts.every(isCohort)
+      && new Set((h.cohorts as { id: string }[]).map(c => c.id)).size === h.cohorts.length : h.cohorts === undefined)
     && Timestamp.safeParse(h.cutoff).success
     && (entities === undefined || (typeof entities === "object" && entities !== null && !Array.isArray(entities)
       && Object.entries(entities).every(([entity, members]) => isId(entity) && ids(members) && (members as unknown[]).length > 0)))
@@ -148,13 +170,17 @@ export async function admitResearchSplit(context: Admission, input: {
   for (const id of [...split.train, ...split.validation]) {
     if (Date.parse(records.get(id)!.availableAt) > cutoff) throw fail("research_holdout_leak", id);
   }
-  for (const id of split.test) {
+  // With cohorts, only `time` and `entity_and_time` cohorts must fall after the cutoff; an `entity` cohort may not.
+  const timed = split.holdout.kind === "cohorts"
+    ? split.holdout.cohorts!.filter(c => c.rule !== "entity").flatMap(c => c.records) : split.test;
+  for (const id of timed) {
     if (Date.parse(records.get(id)!.eventTime) <= cutoff) throw fail("research_holdout_leak", id);
   }
 
   // Entity holdout: declared entities partition the used records, and none appears on both sides.
   const limitations: string[] = [];
-  if (split.holdout.kind === "entity_and_time") {
+  let cohorts: { id: string; rule: ResearchCohort["rule"]; records: number; sharesFittingEntities: boolean; inFittingPeriod: boolean }[] | undefined;
+  if (split.holdout.kind === "entity_and_time" || split.holdout.kind === "cohorts") {
     const entities = split.holdout.entities;
     if (!entities) throw fail("research_split_invalid", "entities");
     const used = new Set([...split.train, ...split.validation, ...split.test, ...contextIds]);
@@ -166,12 +192,31 @@ export async function admitResearchSplit(context: Admission, input: {
       }
     }
     if (owner.size !== used.size) throw fail("research_split_invalid", "entity_cover");
+    if (split.holdout.kind === "cohorts") {
+      if (split.origins || contextIds.length) throw fail("research_split_invalid", "cohorts_with_origins");
+      // The cohorts partition the test set: each test record is scored in exactly one population.
+      const members = split.holdout.cohorts!.flatMap(c => c.records);
+      const test = new Set(split.test);
+      if (new Set(members).size !== members.length || members.length !== test.size || members.some(id => !test.has(id))) {
+        throw fail("research_split_invalid", "cohort_partition");
+      }
+    }
     // A held-out entity (any test or context record) never contributes a record to fitting or selection.
     const fitting = new Set([...split.train, ...split.validation].map(id => owner.get(id)));
-    const leaked = [...new Set([...split.test, ...contextIds].map(id => owner.get(id)!))].filter(entity => fitting.has(entity)).sort();
+    const entityHeld = split.holdout.kind === "cohorts"
+      ? [...contextIds, ...split.holdout.cohorts!.filter(c => c.rule !== "time").flatMap(c => c.records)] : [...split.test, ...contextIds];
+    const leaked = [...new Set(entityHeld.map(id => owner.get(id)!))].filter(entity => fitting.has(entity)).sort();
     if (leaked.length) throw fail("research_entity_leak", leaked.join(","));
     limitations.push("Entity membership is declared by the protocol; snapshot metadata does not prove it.");
-    if (split.origins) checkOrigins(split, records, owner, fail);
+    if (split.holdout.kind === "cohorts") {
+      cohorts = split.holdout.cohorts!.map(c => {
+        const sharesFittingEntities = c.records.some(id => fitting.has(owner.get(id)));
+        const inFittingPeriod = c.records.some(id => Date.parse(records.get(id)!.eventTime) <= cutoff);
+        if (sharesFittingEntities) limitations.push(`Cohort ${c.id} shares entities with fitting: it measures later periods of in-sample entities, not new entities.`);
+        if (inFittingPeriod) limitations.push(`Cohort ${c.id} falls in the fitting period: it measures new entities, not out-of-time performance.`);
+        return { id: c.id, rule: c.rule, records: c.records.length, sharesFittingEntities, inFittingPeriod };
+      });
+    } else if (split.origins) checkOrigins(split, records, owner, fail);
   } else if (split.holdout.entities || split.origins) {
     throw fail("research_split_invalid", "entities");
   }
@@ -192,6 +237,7 @@ export async function admitResearchSplit(context: Admission, input: {
     dataVersions: [split.snapshotId],
     splitDigest: await digest("gfm-research-split", split),
     testSetDigest,
+    ...(cohorts ? { cohorts } : {}),
     counts: { train: split.train.length, validation: split.validation.length, test: split.test.length,
       ...(split.context ? { context: contextIds.length } : {}), excluded: split.excluded.length,
       ...(split.origins ? { origins: originCounts(split.origins) } : {}) },
