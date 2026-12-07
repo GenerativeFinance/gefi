@@ -41,9 +41,10 @@ const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 /** Use the actual shared admission/readback validators, not an output-shaped mock.
  * This is a new consumer-test attempt, NOT GF-M81 v1's historical experiment.
  */
-async function admitted(sample: Sample, mutate?: (sample: Sample) => void, manifestPatch: Record<string, unknown> = {}) {
+async function admitted(sample: Sample, mutate?: (sample: Sample) => void, manifestPatch: Record<string, unknown> = {}, envelopePatch: Record<string, unknown> = {}) {
   const row = clone(sample); mutate?.(row);
-  const parameters = { scope: "synthetic_ecl_serialization_control", input: row.input, declarationSha256: await bytesDigest(declarationBytes) };
+  const configuration = { id: "ecl-1_0_0-declaration", sha256: await bytesDigest(declarationBytes), bytes: declarationBytes.length, mediaType: "application/json" };
+  const parameters = { scope: "synthetic_ecl_serialization_control", input: row.input, configuration };
   const runtime = { python: exported.python, platform: exported.platform };
   const producer = readFileSync(new URL("gefi_quant/ecl.py", quant));
   const manifest = await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
@@ -60,7 +61,8 @@ async function admitted(sample: Sample, mutate?: (sample: Sample) => void, manif
   const attempt = { id: `readback-attempt-${row.id}`, runId: `readback-run-${row.id}`, manifestId: manifest.manifestId,
     parentAttemptId: null, createdAt: exported.startedAt };
   runs.attempt(context, clone(attempt));
-  const bytes = new TextEncoder().encode(canonical(row.output));
+  const bytes = new TextEncoder().encode(canonical({ runId: attempt.runId, attemptId: attempt.id,
+    manifestId: manifest.manifestId, modelVersionId: manifest.body.modelVersionId, output: row.output, ...envelopePatch }));
   const receipt: OutputReceipt = { id: `readback-receipt-${row.id}`, scope, runId: attempt.runId, attemptId: attempt.id,
     manifestId: manifest.manifestId, modelVersionId: manifest.body.modelVersionId,
     artifact: { id: `readback-artifact-${row.id}`, sha256: await bytesDigest(bytes), bytes: bytes.length, mediaType: "application/json" },
@@ -199,9 +201,13 @@ it("rejects byte, receipt, input and engine substitutions through the actual sha
     const substituted = await admitted(exported.cases[0], undefined, patch);
     await expect(readEclResult(substituted.ports, substituted.selection)).rejects.toThrow("ecl_model_identity");
   }
-  for (const parameters of [{ input: exported.cases[0].input }, { declarationSha256: await bytesDigest(declarationBytes) }]) {
+  for (const parameters of [{ input: exported.cases[0].input }, { configuration: f.manifest.body.parameters.configuration }]) {
     const missing = await admitted(exported.cases[0], undefined, { parameters });
     await expect(readEclResult(missing.ports, missing.selection)).rejects.toThrow();
+  }
+  for (const envelopePatch of [{ runId: "other" }, { attemptId: "other" }, { manifestId: "f".repeat(64) }, { modelVersionId: "ecl-2_0_0" }]) {
+    const changed = await admitted(exported.cases[0], undefined, {}, envelopePatch);
+    await expect(readEclResult(changed.ports, changed.selection)).rejects.toThrow("ecl_artifact_binding");
   }
   await expect(admitted(exported.cases[0], undefined, { environmentDigest: undefined })).rejects.toThrow();
   await expect(f.runs.recordOutput(context, { ...f.receipt, id: "bad-bytes" }, new Uint8Array([0]))).rejects.toThrow("artifact_digest_or_size_mismatch");

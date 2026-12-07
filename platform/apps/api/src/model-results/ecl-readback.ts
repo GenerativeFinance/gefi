@@ -3,11 +3,15 @@ import { z } from "zod";
 import { bytesDigest, canonical, digest, immutable, Scope, type Scope as ProjectScope } from "@gefi/schemas/domain/common";
 import { ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { Attempt, OutputReceipt, verifyManifest, type RunManifest } from "@gefi/schemas/domain/manifests";
+import { ArtifactIdentity } from "@gefi/schemas/domain/models";
 
 const quant = new URL("../../../../services/quant-engine/", import.meta.url);
 const declarationBytes = readFileSync(new URL("declarations/ecl-1.0.0.json", quant));
 const declaration = JSON.parse(declarationBytes.toString("utf8"));
-export const ECL_ARTIFACT_ROLE = "ecl-output";
+// Existing executeValuation artifact role and envelope, not another wire format.
+export const ECL_ARTIFACT_ROLE = "valuation_result";
+const artifactEnvelope = z.object({ runId: z.string(), attemptId: z.string(), manifestId: z.string(),
+  modelVersionId: z.string(), output: z.unknown() }).strict();
 
 // Zod 4's importer treats schemas containing only `properties` as unconstrained.
 // These three partial object constraints already apply to the parent's required
@@ -69,8 +73,10 @@ export async function readEclResult(ports: EclReadPorts, rawSelection: EclSelect
     || body.engine.sha256 !== declaration.producer.sha256 || body.engine.mediaType !== "text/x-python") fail("model_identity");
   if (result.environmentDigest !== body.environmentDigest || result.wire.sourceRevision !== body.sourceRevision
     || result.configurationDigest !== await digest("configuration", body.parameters)
-    || !same(result.dataVersions, body.datasets.map(d => d.snapshotId))
-    || body.parameters.declarationSha256 !== await bytesDigest(declarationBytes)) fail("provenance");
+    || !same(result.dataVersions, body.datasets.map(d => d.snapshotId))) fail("provenance");
+  const configuration = ArtifactIdentity.parse(body.parameters.configuration);
+  if (configuration.sha256 !== await bytesDigest(declarationBytes) || configuration.bytes !== declarationBytes.length
+    || configuration.mediaType !== "application/json") fail("declaration_identity");
   const input = inputProjection.parse(body.parameters.input);
   if (input.framework !== selected.framework) fail("framework_mismatch");
   const { receipt: rawReceipt, bytes } = await ports.retrieveArtifact(selected.scope, result.id, ECL_ARTIFACT_ROLE);
@@ -82,7 +88,10 @@ export async function readEclResult(ports: EclReadPorts, rawSelection: EclSelect
   if (bytes.byteLength > Math.min(body.ceilings.artifactBytes, 4 * 1024 * 1024)
     || receipt.artifact.bytes !== bytes.byteLength || receipt.artifact.sha256 !== await bytesDigest(bytes)
     || receipt.artifact.mediaType !== "application/json") fail("artifact_identity");
-  const payload: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  const envelope = artifactEnvelope.parse(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)));
+  if (envelope.runId !== receipt.runId || envelope.attemptId !== receipt.attemptId || envelope.manifestId !== manifest.manifestId
+    || envelope.modelVersionId !== selected.modelVersionId) fail("artifact_binding");
+  const payload = envelope.output;
   // Validate without replacing the raw payload with an importer's projection.
   outputSchema.parse(payload);
   const output = outputProjection.parse(payload);

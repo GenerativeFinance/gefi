@@ -21,12 +21,13 @@ The caller selects `ecl-1_0_0` and explicitly `cecl` or `ifrs9`. The reader:
 
 - Checks the shared envelope, run/attempt/receipt identities, selected project,
   exact model definition/version and accepted producer engine digest.
-- Requires the existing declaration's SHA and exact producer input in the
-  manifest parameters (`declarationSha256`, `input`). The shared configuration
+- Requires the existing declaration artifact identity and exact producer input in the
+  manifest parameters (`configuration`, `input`), as current valuation runs do. The shared configuration
   digest binds all parameters; the producer's configuration SHA binds the input.
   Source/environment identities and dataset snapshot IDs must agree with the
   manifest. These are retained bindings, not a new assertion of registry review.
-- Verifies actual JSON bytes/size/hash before interpreting the financial fields;
+- Verifies actual JSON bytes/size/hash and the existing valuation artifact wrapper
+  (`runId`, `attemptId`, `manifestId`, `modelVersionId`, `output`) before interpreting the financial fields;
   validates the **existing** output schema without dropping fields. A narrow
   private copy adds the parent-implied `type: object` to the declaration's three
   partial IFRS stage `oneOf` branches, which Zod 4 otherwise imports as
@@ -90,13 +91,13 @@ node_modules/.bin/tsc --noEmit
 Optional `TEST_ECL_EVIDENCE_DIR=/absolute/new/directory` retains the actual inputs,
 outputs, source/environment hashes and eight shared readback records. The
 directory must not exist: evidence is never overwritten. The parent must exist.
-The retained run is under
+The retained runs are under
 `platform/evaluation/results/ecl-retained-result-validation/`; raw command logs
 and the precise source revision are recorded there. The frozen source/declaration
 and fixture digests are checked again rather than relabeling historical results
 as a fresh execution.
 
-Actual local execution at `9a76f1264bb2259d9e548ee344c8cb23c1143fad`:
+Initial local execution at `9a76f1264bb2259d9e548ee344c8cb23c1143fad`:
 11/11 focused TypeScript methods, 22/22 existing Python declaration/producer/
 banking-evaluation methods, API typecheck, and 148 API tests pass. One existing
 optional service integration test is skipped because its service URL is not
@@ -104,6 +105,15 @@ configured. All eight positive readbacks are retained. The original synthetic
 protocol replay remains passed with all five framework/timing/weighting/stage/
 allowance criteria and reexecution mismatches at zero; the 25 reference checks
 agree. No predictive or accounting-policy acceptance follows from those results.
+
+That initial evidence under `readbacks/` preserves the first raw-output consumer
+format. It is superseded for integration by `current-readbacks/`: the reader now
+uses the existing `valuation_result` role, complete valuation wrapper and manifest
+`configuration` artifact rather than requiring new production fields. The eight
+financial inputs/outputs and original study are unchanged. Current source hashes,
+records and `*-current.log` results are retained separately; earlier bytes are
+never relabeled as a later execution. Freshly hashed wrapper identity substitutions
+are also refused, independently of outer receipt checks.
 
 From repository root, run the existing independent/model checks:
 
@@ -131,8 +141,9 @@ readEclResult({
 }, selection);
 ```
 
-Use artifact role `ecl-output` for the computed versioned JSON, and preserve the
-exact input and declaration digest in the existing manifest. That composition
+Use the existing `valuation_result` role and five-field valuation wrapper for the
+computed versioned JSON, preserving `input` and the declaration artifact's
+`configuration` identity in the existing manifest. That composition
 must preserve S01's verified principal/current project permissions, dataset rights,
 atomic attempt handling and byte-read authorization. The original registered
 experiment report remains a different artifact, not a raw portfolio allowance.
