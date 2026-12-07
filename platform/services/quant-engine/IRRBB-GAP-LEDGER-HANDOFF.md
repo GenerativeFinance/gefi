@@ -162,3 +162,7 @@ registry activation or deployment is performed here. Existing EVE/NII and NMD
 behavioural assumptions retain their own producer/version and acceptance scope.
 Remaining institution-specific calibration, actual banking data and original
 #194 product criteria keep the issue open. Refs #194 and #81.
+
+## Hosted CI launch correction
+
+Initial run47887556036 at7f26e8ff failed two new CLI subprocess tests: CI supplies parent imports through sys.path, while the child launched from platform/ without an importable package. Every child now explicitly uses the absolute quant-engine working directory. All14 focused methods passed from platform/ with PYTHONPATH removed. The exact CI quant group locally collected1326, passed1321, and retained the same5 archived macOS float failures; both new worker tests passed. Hosted merge-ref counts were1338; concurrent main changes explain the different collection size. Worker bytes, source pins, numerical outputs, reference expectations and historical evidence remain unchanged. Hosted success is a separate subsequent check.

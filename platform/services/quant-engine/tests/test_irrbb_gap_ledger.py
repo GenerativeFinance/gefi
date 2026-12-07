@@ -13,6 +13,8 @@ import unittest
 from gefi_quant.cash import NumericalError
 from gefi_quant.irrbb_gap_ledger import irrbb_gap_ledger, METHODS
 
+QUANT_ROOT = Path(__file__).resolve().parents[1]
+
 
 def instrument(id="a", side="asset", n="1", t=2, kind="fixed", amort="linear", profile=None):
     return {"id":id,"sourceId":"synthetic-"+id,"side":side,"kind":kind,"notionalMinor":n,
@@ -200,13 +202,13 @@ class IrrbbGapLedgerTests(unittest.TestCase):
     def test_bounded_json_worker_success_exact_bytes_and_no_artifact_overwrite(self):
         c=config();expected=(json.dumps(irrbb_gap_ledger(c),indent=2,sort_keys=True)+'\n').encode()
         command=[sys.executable,'-m','gefi_quant.irrbb_gap_ledger']
-        result=subprocess.run(command,input=json.dumps(c).encode(),capture_output=True,check=True)
+        result=subprocess.run(command,input=json.dumps(c).encode(),capture_output=True,check=True,cwd=QUANT_ROOT)
         self.assertEqual(result.stdout,expected);self.assertEqual(result.stderr,b'')
         with tempfile.TemporaryDirectory() as directory:
             artifact=Path(directory)/'result.json'
-            first=subprocess.run([*command,'--output',str(artifact)],input=json.dumps(c).encode(),capture_output=True,check=True)
+            first=subprocess.run([*command,'--output',str(artifact)],input=json.dumps(c).encode(),capture_output=True,check=True,cwd=QUANT_ROOT)
             self.assertEqual(first.stdout,b'');self.assertEqual(artifact.read_bytes(),expected)
-            second=subprocess.run([*command,'--output',str(artifact)],input=json.dumps(c).encode(),capture_output=True)
+            second=subprocess.run([*command,'--output',str(artifact)],input=json.dumps(c).encode(),capture_output=True,cwd=QUANT_ROOT)
             self.assertEqual(second.returncode,2);self.assertEqual(second.stdout,b'')
             self.assertEqual(json.loads(second.stderr)['code'],'OUTPUT_EXISTS');self.assertEqual(artifact.read_bytes(),expected)
 
@@ -214,7 +216,7 @@ class IrrbbGapLedgerTests(unittest.TestCase):
         for raw,code in [(b'{"currency":"USD","currency":"JPY"}','DUPLICATE_JSON_KEY'),
             (b'{"x":NaN}','NONFINITE_JSON'),(b'['*2000001,'INPUT_BYTES_LIMIT'),(b'not JSON','INVALID_JSON'),
             (b'[]','INPUT_FIELDS')]:
-            result=subprocess.run([sys.executable,'-m','gefi_quant.irrbb_gap_ledger'],input=raw,capture_output=True)
+            result=subprocess.run([sys.executable,'-m','gefi_quant.irrbb_gap_ledger'],input=raw,capture_output=True,cwd=QUANT_ROOT)
             self.assertEqual(result.returncode,2);self.assertEqual(result.stdout,b'')
             self.assertEqual(json.loads(result.stderr)['code'],code)
         # Inject a small output bound only in this isolated test process; a
@@ -222,7 +224,7 @@ class IrrbbGapLedgerTests(unittest.TestCase):
         script='from gefi_quant import irrbb_gap_ledger as m; m.MAX_OUTPUT_BYTES=1; raise SystemExit(m.main())'
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'must-not-exist.json'
-            r=subprocess.run([sys.executable,'-c',script,'--output',str(path)],input=json.dumps(config()).encode(),capture_output=True)
+            r=subprocess.run([sys.executable,'-c',script,'--output',str(path)],input=json.dumps(config()).encode(),capture_output=True,cwd=QUANT_ROOT)
             self.assertEqual(r.returncode,2);self.assertEqual(r.stdout,b'');self.assertFalse(path.exists())
             self.assertEqual(json.loads(r.stderr)['code'],'OUTPUT_BYTES_LIMIT')
 
