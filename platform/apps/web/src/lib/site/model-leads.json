@@ -77,7 +77,7 @@
  "statistical-arbitrage-engine": "Cointegration-tested basket trades with a market-neutral beta confirmation, and a federated crowding score — stat-arb edges decay fast once crowded. Signals only.",
  "strategy-construction-engine": "The pipeline the other trading models sit on — plug in any alpha signal, configure risk, cost and construction models, and get final position sizes. Signals only.",
  "tax-residency-classifier": "Determines tax residency from days present, ties, and applicable treaty, showing the tie-breaker trace and CRS/FATCA reportability.",
- "trade-finance-doc-ai": "Reads bills of lading, letters of credit, and inspection certificates. Flags discrepancies, sanctions risk, and dual-use goods.",
+ "trade-finance-doc-ai": "Deterministic, provenance-preserving reconciliation of caller-extracted fields across commercial invoices, bills of lading and letters of credit. OCR, sanctions screening, goods classification and UCP/ISBP compliance decisions are not performed.",
  "transaction-monitoring-explainer": "Turns AML alerts into plain-language rationales with a typology tag and a one-click SAR draft, and feeds analyst dispositions back into retraining.",
  "transformer-sentiment-alpha": "News wires, earnings calls and analyst commentary into a tradeable position signal — with per-source attribution for every day's signal. Signals only.",
  "trend-following-engine": "Moving-average crossover and breakout trend signals with a live equity curve and per-instrument signal strength. Signals only — GeFi does not place or route orders.",
