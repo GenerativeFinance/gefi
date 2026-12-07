@@ -26,6 +26,11 @@ export default async function DefinitionPage({ params }: Props) {
       </dl>
       <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
     </section>
+    {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">
+      <h2 id="renewable-recorded-results">Recorded renewable results</h2>
+      <p>Inspect accepted synthetic generation, negative-price cash and construction financing cases. Recorded evidence is available; an authorized project run is not supplied by this view.</p>
+      <Link className="btn" href="/models/renewable-project-modeler/results">Inspect recorded renewable results</Link>
+    </section>}
     {definition && <section className="card col" aria-labelledby="accepted-definition">
       <h2 id="accepted-definition">Registry requirements</h2>
       <p>{definition.purpose}</p>
