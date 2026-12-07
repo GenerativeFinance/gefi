@@ -222,15 +222,25 @@ Earlier observations/downloads are retained separately, never relabeled as this
 later UI execution. Repeated deliberate runs have distinct run/attempt IDs;
 unconfirmed same-input requests alone reuse their idempotency key.
 
-The additional **live browser** grant-loss case is pending, not passed. Automatic
-approval review rejected removing `models:read` from owner
-`e1510000-0000-4000-8000-000000000002`, project`fund151-fixture`, organization
-`e1510000-0000-4000-8000-000000000001`, in disposable
-`gefi_s03_fund151_browser` on localhost:4689 without exact-scope user approval.
-The permission question is pending. No mutation occurred and no workaround was
-used. This is separate from the already passed real PostgreSQL reader-revocation
-test in its own disposable database. Production browser sign-in is also a distinct
-S01 integration gate; the loopback identity gateway does not establish that result.
+The additional **live browser** grant-loss case passed after the user explicitly
+approved the exact disposable fixture scope. Removing only `models:read` from
+owner`e1510000-0000-4000-8000-000000000002`, project`fund151-fixture`, organization
+`e1510000-0000-4000-8000-000000000001`, database`gefi_s03_fund151_browser` on
+localhost:4689 produced actual403`artifact_use_denied`. The UI removed both the
+financial result and download button and focused the access alert. The permission
+was restored, preserving all other grants; Check access again and a new normal-UI
+run succeeded, with focus on`fund-result-heading`. Recovered run
+`ce1389bdf8d56c0f836c249dd4ba3034193970768280de5bf388fb50ede04142` is a distinct
+retained attempt. Complete observations and screenshots are in `access-loss*` and
+`access-restored*`. The initial automatic-review refusal preceded the explicit
+user approval; no workaround or production permission change occurred. The fixture
+now has its original seven permissions. Production browser sign-in remains a
+separate S01 integration gate; the loopback identity gateway does not establish it.
+
+The editor also explicitly distinguishes the selected **workspace model revision**
+from the run's inline assumptions. It neither loads assumptions from nor saves
+edits into that revision. Both the context snapshot and the exact submitted
+assumptions remain bound in the run manifest.
 
 Historical hosted revision`b21a853c` passed all five non-skipped GitHub workflows,
 including Required in [run47920201005](https://github.com/GenerativeFinance/gefi/actions/runs/47920201005).

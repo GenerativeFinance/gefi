@@ -116,13 +116,13 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
   return <section aria-labelledby="fund-run-heading" className="space-y-4" data-testid="fund-cash-runner">
     <h3 id="fund-run-heading" className="text-xl font-semibold">Fund cash-flow forecast</h3>
     <p className="text-sm">Real owner-API calculation over your supplied assumptions. Runs and artifact bytes are retained by the configured service; access is checked again when requesting or downloading a result. The starting example is synthetic, not your fund&apos;s data.</p>
-    <label htmlFor="fund-plan" className="block font-semibold">Saved plan revision</label>
+    <label htmlFor="fund-plan" className="block font-semibold">Workspace model revision</label>
     <select id="fund-plan" className={inputClass} value={selected} disabled={loading || busy || downloading} onChange={e => { invalidate(); setSelected(e.target.value); }}>
-      {!models.length && <option value="">{loading ? "Loading authorized plans…" : "No saved plan in this project"}</option>}
+      {!models.length && <option value="">{loading ? "Loading authorized models…" : "No saved model in this project"}</option>}
       {models.map(m => <option key={m.id} value={m.id}>{m.name} · revision {m.version}</option>)}
     </select>
     {!models.length && !loading && <button className={button} onClick={() => setLoadAttempt(n => n + 1)}>Retry saved plans</button>}
-    <p id="fund-assumptions-help" className="text-sm">Enter monetary amounts as strings in one currency&apos;s minor units. Fees are explicit or original-commitment ACT/365F. Posting dates net each period&apos;s cash on that date; liquidity is checked only at period close. Other assets, accrued liabilities and accrued carry are additional terminal balances, not amounts already included in closing cash. No LPA waterfall or borrowing terms are inferred.</p>
+    <p id="fund-assumptions-help" className="text-sm">The selected model revision supplies workspace context. Assumptions below are submitted and retained with this run; this editor neither loads them from nor saves changes to that model revision. Enter monetary amounts as strings in one currency&apos;s minor units. Fees are explicit or original-commitment ACT/365F. Posting dates net each period&apos;s cash on that date; liquidity is checked only at period close. Other assets, accrued liabilities and accrued carry are additional terminal balances, not amounts already included in closing cash. No LPA waterfall or borrowing terms are inferred.</p>
     <label htmlFor="fund-assumptions" className="block font-semibold">Fund assumptions (JSON)</label>
     <textarea id="fund-assumptions" aria-describedby="fund-assumptions-help" rows={14} spellCheck={false} className={`${inputClass} font-mono text-xs`} value={text} disabled={busy || downloading} onChange={e => setText(e.target.value)} />
     <div className="flex flex-wrap gap-2">
