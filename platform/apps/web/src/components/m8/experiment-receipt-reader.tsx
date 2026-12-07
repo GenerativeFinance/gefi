@@ -135,7 +135,7 @@ function ReceiptSummary({
           {plan.criteria.map((criterion) => (
             <li key={criterion.id}>
               {criterion.description} · {criterion.metricId}{" "}
-              {{ gte: "≥", lte: "≤", eq: "=" }[criterion.operator]}{" "}
+              {{ gte: "≥", lte: "≤", eq: "=", lt: "<", gt: ">" }[criterion.operator]}{" "}
               {criterion.threshold} {criterion.unit}
             </li>
           ))}

@@ -151,3 +151,24 @@ The run fails when:
 An attempt binds its protocol by the SHA-256 of the protocol's bytes or of its canonical JSON (the platform's `canonical`, as used by GF-M09 and GF-M10). `protocolDigest` records which. An attempt's recorded status is its top-level `status`, else `decision.status`, else its embedded contract's `states.computation`.
 
 An attempt that records no protocol digest is reported as `protocolBinding: "unrecorded"`, without failing the run. The study files belong to their producers.
+
+### Strict criteria (#633)
+
+The shared criteria rule (`evaluate` in `packages/schemas/src/domain/evidence.ts`) has two strict operators, `lt` and `gt`. Take `lt t` as the example; `gt t` is its mirror:
+- it passes when the whole interval is below `t`;
+- it fails when the whole interval is above `t`;
+- it is inconclusive when the interval reaches `t`.
+
+These are the registered `interval_below_zero` and `interval_above_zero` rules at `t = 0`, stated exactly. No epsilon or adjacent-double threshold is used. The inclusive operators `gte`, `lte` and `eq` are unchanged, and so are the digests of existing criteria.
+
+The inclusive projection differs only at the boundary. For the interval `[-0.2, 0]`, `lte 0` passes, while the registered strict rule and `lt 0` are both inconclusive.
+
+Discovery classifies each contract criterion that projects a registered strict rule. The classification is recorded in `strictCriteria`, with totals `strictProjectionsExact` and `strictProjectionsInexact`:
+
+| Projection | Example | Effect |
+|---|---|---|
+| Exact | `lt 0`, `gt 0` | Recorded. |
+| Inexact, agreeing with the registered rule on the recorded observation | `lte 0` on GF-M06, GF-M08 and ENG-28 | Reported, not failed. These are historical contracts and are not rewritten. |
+| Inexact, disagreeing on the recorded observation | `lte 0` on an interval ending at 0 | Fails the run with `study_projection_boundary`. |
+
+New contracts should project a strict rule with `lt` or `gt`. Those written before this change used `gte` with the smallest positive double (`5e-324`), as in GF-M09, GF-M10 and GF-M12. Their registered rule (fail when the upper end is 0 or below) is a different rule that `gte 5e-324` states exactly, so they need no change.
