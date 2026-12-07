@@ -4,19 +4,19 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import { BASELINE, usd } from "@/lib/m8/fixtures";
 import {
-  calculateSessionRun,
   reportBundle,
   sourceBoundExplanation,
   summarizeRun,
   type RunSnapshot,
 } from "@/lib/m8/model-workspace";
+import { calculateRunwayForm } from "@/lib/site/runway-inputs";
 import { SiteIcon } from "./icon";
 
 /**
  * Public "Try your own numbers" form for the cash-flow & runway model.
  * Reuses the workspace's bounded local calculator (calculateSessionRun): the
  * calculation runs in this tab, nothing is sent or stored, reload clears it.
- * Percent inputs are converted to the engine's fractions (6 → 0.06).
+ * Percentage-point text reaches the shared parser unchanged (6 → 0.06 once).
  */
 type Field = { id: string; label: string; unit: "usd" | "pct"; hint: string; initial: string };
 
@@ -57,21 +57,13 @@ export function RunwayTry() {
 
   function calculate(e: React.FormEvent) {
     e.preventDefault();
-    const raw: Record<string, string> = {};
-    const local: Record<string, string> = {};
-    for (const f of FIELDS) {
-      const text = values[f.id].replace(/[,\s]/g, "");
-      const n = Number(text);
-      if (text === "" || !Number.isFinite(n)) local[f.id] = MESSAGE[f.id];
-      raw[f.id] = f.unit === "pct" && text !== "" ? String(n / 100) : text;
-    }
-    const result = Object.keys(local).length ? null : calculateSessionRun(raw, ++seq.current);
-    const fieldErrors = result && !result.ok
+    const result = calculateRunwayForm(values, ++seq.current);
+    const fieldErrors = !result.ok
       ? Object.fromEntries(Object.keys(result.errors).filter((k) => k !== "_form").map((k) => [k, MESSAGE[k] ?? result.errors[k]]))
-      : local;
-    if (!result || !result.ok) {
+      : {};
+    if (!result.ok) {
       setErrors(fieldErrors);
-      const formError = result && !result.ok ? result.errors._form : undefined;
+      const formError = result.errors._form;
       const n = Object.keys(fieldErrors).length;
       setStatus(formError ?? `${n} ${n === 1 ? "input needs" : "inputs need"} attention. Nothing was calculated.`);
       const first = FIELDS.find((f) => fieldErrors[f.id]);
