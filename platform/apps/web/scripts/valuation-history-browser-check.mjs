@@ -73,6 +73,10 @@ try {
   const loaded = await call(`${projectApi}/attempts/${earlier.attemptId}`);
   assert.equal(loaded.status, 200);
   const { receipts: [receipt] } = await loaded.json();
+  const latest = await call(`${projectApi}/attempts/${later.attemptId}`);
+  assert.equal(latest.status, 200);
+  const { receipts: [latestReceipt] } = await latest.json();
+  assert.notEqual(latestReceipt.id, receipt.id);
   const artifact = await call(`${projectApi}/receipts/${receipt.id}/artifact`);
   assert.equal(artifact.status, 200);
   const expectedBytes = Buffer.from(await artifact.arrayBuffer());
@@ -128,6 +132,17 @@ try {
       await saved.getByRole("link", { name: `Open run ${later.runId}` }).waitFor();
       assert.equal(await saved.getByRole("link").count(), 2);
       assert.equal(new URL(page.url()).searchParams.get("scenario"), earlier.scenarioId);
+      await saved.getByRole("link", { name: `Open run ${later.runId}` }).click();
+      await opened.getByText(latestReceipt.id, { exact: true }).waitFor();
+      for (const identity of [later.scenarioId, later.attemptId, later.manifestId, later.revision.used.snapshotDigest])
+        await opened.getByText(identity, { exact: true }).waitFor();
+      assert.equal(await opened.getByText(receipt.id, { exact: true }).count(), 0);
+      assert.equal(await opened.getByText(earlier.revision.used.snapshotDigest, { exact: true }).count(), 0);
+      assert.equal(await opened.getByText("Current workspace revision", { exact: true }).count(), 0);
+      await page.goBack();
+      await page.waitForURL(url => url.searchParams.get("scenario") === earlier.scenarioId && !url.searchParams.has("run"));
+      await saved.getByRole("link", { name: `Open run ${earlier.runId}` }).waitFor();
+      assert.equal(await opened.count(), 0);
       await page.goto(link);
       await opened.getByText(receipt.id, { exact: true }).waitFor();
       const requestCount = calls.length;
@@ -158,6 +173,13 @@ try {
 
       await page.goto(`${webUrl}${versionUrl}&model=${model}&scenario=${emptyScenario}`);
       await page.getByText("No saved valuations for this selection.").waitFor();
+      const beforeWrongScenario = calls.length;
+      await page.goto(`${link}&scenario=${emptyScenario}`);
+      await page.getByRole("alert").filter({ hasText: "unavailable in the selected history" }).waitFor();
+      assert.equal(await opened.count(), 0);
+      const deniedPaths = calls.slice(beforeWrongScenario).map(call => call.url);
+      assert.ok(deniedPaths.some(url => url.pathname.endsWith("/runs") && url.searchParams.get("scenarioId") === emptyScenario));
+      assert.ok(deniedPaths.every(url => !url.pathname.includes(`/runs/${earlier.runId}`) && !url.pathname.includes(`/attempts/${earlier.attemptId}`)));
       await page.goto(`${webUrl}${versionUrl}&model=${model}&run=${"f".repeat(64)}`);
       await page.getByRole("alert").filter({ hasText: "unavailable in the selected history" }).waitFor();
       assert.equal(await opened.count(), 0);
@@ -170,9 +192,10 @@ try {
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       assert.deepEqual(errors, []);
       report.push({ width, link: new URL(link).search, scenario: earlier.scenarioId, attempt: earlier.attemptId, manifest: earlier.manifestId,
-        receipt: receipt.id, bytes: file.byteLength, sha256: digest(file), producer: "valuation_runtime_unavailable",
-        checks: ["keyboard open and focus", "used and current revisions", "scenario history", "direct link and reload", "actual exact download",
-          "artifact permission revoked", "history permission revoked and retried", "empty history", "missing and malformed run", "no horizontal overflow"] });
+        receipt: receipt.id, newerReceipt: latestReceipt.id, bytes: file.byteLength, sha256: digest(file), producer: "valuation_runtime_unavailable",
+        checks: ["keyboard open and focus", "used and current revisions", "scenario history", "newer run and Back to scenario list",
+          "direct link and reload", "actual exact download", "artifact permission revoked", "history permission revoked and retried",
+          "empty history", "known run with wrong scenario withheld", "missing and malformed run", "no horizontal overflow"] });
     } finally { await context.close(); }
   }
   assert.ok(calls.every(call => call.method === "GET"));
