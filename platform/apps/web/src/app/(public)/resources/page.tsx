@@ -30,6 +30,23 @@ export default function ResourcesPage() {
 <div className="card" style={{padding: "28px"}}><span className="eyebrow">Guide · in preparation</span><h2 className="h3" style={{marginTop: "8px"}}>Calculated, forecast or generated?</h2><p className="mu" style={{marginTop: "8px"}}>Why a deterministic result has no confidence band, a forecast does, and a generated scenario is an illustration.</p><p className="xs mu" style={{marginTop: "12px"}}>Applies to all models · in preparation</p></div>
 </div>
 <div className="wrap" style={{marginTop: "20px"}}>
+<Link
+  className="card link"
+  href="/resources/methods/accretion-dilution"
+  style={{padding: "24px", display: "block"}}
+>
+  <span className="eyebrow">Published research method · GF-M22</span>
+  <h2 className="h3" style={{marginTop: "8px"}}>How mergers change earnings per share</h2>
+  <p className="mu" style={{marginTop: "8px"}}>
+    Explore a worked accretion/dilution bridge, conditional break-even synergy,
+    financing mix and closing-date effects, and the limits of synthetic tests.
+  </p>
+  <p className="xs mu" style={{marginTop: "12px"}}>
+    Accretion / Dilution · research specification · not runnable
+  </p>
+</Link>
+</div>
+<div className="wrap" style={{marginTop: "20px"}}>
 <h2 id="in-preparation" className="h3" style={{marginBottom: "10px"}}>In preparation</h2>
 <p className="sm mu" style={{marginBottom: "12px"}}>These are not published yet, so they have no reading time. Where something related already exists, it is linked.</p>
 <div className="card" style={{padding: "8px 24px"}}>
