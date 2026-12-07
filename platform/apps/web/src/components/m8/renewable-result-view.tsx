@@ -40,7 +40,9 @@ export function RenewableResultView() {
   function choose(id: string) {
     const next = renewableManifest.cases.find(c => c.id === id);
     if (!next) return;
-    controller.current?.abort(); sequence.current++; moveFocus.current = true;
+    // Keep focus on the native select so keyboard users can continue through
+    // its options. Retry, whose button disappears, restores result/error focus.
+    controller.current?.abort(); sequence.current++; moveFocus.current = false;
     setLoaded({ kind: "loading", key: `${next.id}:${next.version}` });
     // Selecting the same semantic identity can still change the URL (for example
     // the implicit default -> explicit case). Its stable key cannot retrigger the
@@ -62,11 +64,12 @@ export function RenewableResultView() {
         </optgroup>)}
       </select>
       <p id="renewable-case-help" className="sm mu">Version, selected case and displayed source travel together in the URL. Quantities are MWh; cash is shown in its recorded currency. No dispatch or calibrated yield probability is inferred.</p>
+      <p className="xs mu" role="status" aria-live="polite">{ready ? `Loaded recorded case: ${choice?.label} · ${ready.record.version}.` : choice ? "Checking the selected recorded case…" : "No financial result selected."}</p>
       <div className="acts"><Link className="btn" href="/workspace/models">Check project model availability</Link><Link className="btn" href="/models/renewable-project-modeler">Model definition</Link></div>
     </section>
     {selection.kind === "run_unavailable" && <div className="card col" role="alert"><h2>Authorized renewable result unavailable</h2><p>This view cannot resolve or authorize that run. No fixture is substituted for it. Choose recorded public evidence explicitly, or check your project’s model availability.</p><Link className="btn" href={pathname}>Open recorded public evidence instead</Link></div>}
     {(selection.kind === "invalid" || duplicate) && <div className="card col" role="alert"><h2>Selected evidence unavailable</h2><p>The case/version selection is unknown, duplicated or inconsistent. No financial values are displayed. Choose a listed case to recover.</p></div>}
-    {choice && (!ready && (loaded.kind !== "error" || loaded.key !== key)) && <div className="card" role="status" aria-live="polite">Loading and checking the selected public evidence…</div>}
+    {choice && (!ready && (loaded.kind !== "error" || loaded.key !== key)) && <div className="card">Loading and checking the selected public evidence…</div>}
     {choice && loaded.kind === "error" && loaded.key === key && <div ref={problem} tabIndex={-1} className="card col" role="alert"><h2>Recorded result unavailable</h2><p>{loaded.message}</p><button className="btn" type="button" onClick={() => { moveFocus.current = true; setRetry(n => n+1); }}>Retry recorded evidence</button></div>}
     {ready && result && choice && <section className="col" aria-labelledby="renewable-result-heading" data-testid="renewable-result" data-case={choice.id} data-version={result.version}>
       <section className="card col">
