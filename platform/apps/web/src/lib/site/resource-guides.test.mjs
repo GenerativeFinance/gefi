@@ -26,7 +26,7 @@ test("published guides have unique canonical slugs and substantive sourced artic
 
 test("guide search is case-insensitive and searches article content", () => {
   assert.equal(searchResourceGuides("").length, 5);
-  assert.deepEqual(searchResourceGuides("out of time").map((g) => g.slug), ["out-of-time-validation"]);
+  assert.deepEqual(searchResourceGuides("censoring").map((g) => g.slug), ["out-of-time-validation"]);
   assert.ok(searchResourceGuides("proof").some((g) => g.slug === "result-evidence-checklist"));
   assert.deepEqual(searchResourceGuides("no-such-financial-guide"), []);
 });
