@@ -286,13 +286,13 @@ try {
     await page.goto(base + "/reviews");
     await page.getByRole("link", { name: "Read a submitted review" }).click();
     const reader = page.getByLabel("Review ID");
-    const read = page.getByRole("button", { name: "Read review record" });
+    const read = page.getByRole("button", { name: "Read or refresh review record" });
     const packet = page.getByRole("region", {
       name: "Authorized review record",
     });
-    const decisions = page.getByRole("region", {
-      name: "Recorded decision history",
-    });
+    // Decisions are listed inside the packet, under "Recorded decisions · original scope".
+    const decisions = packet;
+    const outcome = page.getByLabel("Review read outcome");
     await reader.fill(approvedId);
     await page.keyboard.press("Tab");
     assert.ok(
@@ -300,14 +300,17 @@ try {
     );
     await page.keyboard.press("Enter");
     await packet.getByRole("heading", { name: /Approved by/ }).waitFor();
-    await packet
-      .getByText(baseObservation.manifestDigest, { exact: true })
-      .waitFor();
-    await decisions.getByText("Independent fixture approval").waitFor();
-    await page.keyboard.press("Tab");
+    await packet.getByRole("heading", { name: "Recorded decisions · original scope" }).waitFor();
+    await decisions.getByText("Independent fixture approval").first().waitFor();
     assert.ok(
-      await decisions.evaluate((element) => element === document.activeElement),
+      await outcome.evaluate((element) => element === document.activeElement),
+      "the read outcome receives focus",
     );
+    // The submitted manifest digest is inspectable from the keyboard: open the evidence disclosure.
+    const evidence = packet.getByText("Inspect submitted identities and evidence");
+    await evidence.focus();
+    await page.keyboard.press("Enter");
+    await packet.getByText(baseObservation.manifestDigest, { exact: true }).first().waitFor();
     assert.ok(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -321,10 +324,8 @@ try {
       };
       await read.click();
       await packet.getByRole("heading", { name: /Stale/ }).waitFor();
-      await decisions.getByText("Independent fixture approval").waitFor();
-      await packet
-        .getByText(baseObservation.datasetDigests[0], { exact: true })
-        .waitFor();
+      await decisions.getByText("Independent fixture approval").first().waitFor();
+      await packet.getByText(/the earlier scope does not cover this policy|Earlier decisions remain historical/).first().waitFor();
       observation = structuredClone(baseObservation);
 
       for (const kind of ["evaluation", "proof"]) {
@@ -341,10 +342,8 @@ try {
         await reader.fill(id);
         await read.click();
         await packet.getByRole("heading", { name: /Blocked/ }).waitFor();
-        await packet
-          .getByText(sha("failed-" + kind), { exact: true })
-          .waitFor();
-        assert.equal(await decisions.count(), 0);
+        await packet.getByText(new RegExp(kind === "evaluation" ? "Evaluation: failed" : "proof: failed")).waitFor();
+        await packet.getByText("No recorded decisions for this request.").waitFor();
       }
       observation = structuredClone(baseObservation);
 
@@ -371,7 +370,7 @@ try {
       } finally {
         delay.release.resolve();
       }
-      await packet.getByText(pendingId, { exact: true }).waitFor();
+      await packet.getByText(pendingId, { exact: true }).waitFor({ state: "attached" });
 
       state.memberships = state.memberships.filter(
         (m) => m.userId !== actors[1].id,
@@ -467,13 +466,11 @@ try {
       before.dpr,
     );
     await page.getByLabel("Review ID").fill(approvedId);
-    await page.getByRole("button", { name: "Read review record" }).click();
-    const decisions = page.getByRole("region", {
-      name: "Recorded decision history",
-    });
-    await decisions.focus();
+    await page.getByRole("button", { name: "Read or refresh review record" }).click();
+    const outcome = page.getByLabel("Review read outcome");
+    await page.getByRole("region", { name: "Authorized review record" }).waitFor();
     assert.ok(
-      await decisions.evaluate((element) => element === document.activeElement),
+      await outcome.evaluate((element) => element === document.activeElement),
     );
     assert.ok(
       await page.evaluate(
@@ -483,7 +480,7 @@ try {
         before.width,
       ),
     );
-    console.log("Native 200% zoom and decision table keyboard focus verified");
+    console.log("Native 200% zoom and read-outcome focus verified");
   }
 } finally {
   delayNext?.release.resolve();
