@@ -52,6 +52,15 @@ joint-grid alternatives. Those 32 final books and their outcomes remain
 unchanged. No empirical score quality or benchmark superiority follows
 from the worked fixture.
 
+A separate numerical bridge exercised the exact #732 candidate at
+`cf8ecb2b`. On its invented long-only grid, complete composition produced
+A +50 and B +10 with a 240-minor-unit charge and 3,760 post-cost cash.
+With B's source observations removed and B already holding 10 shares,
+composition returned partial. The joint constructor froze B at 10,
+charged 200 only on A's trade, and retained 3,800 post-cost cash.
+Both proposals had zero budget residual. This was a worked-interface
+readback, separate from the original registered final books.
+
 ## Acceptance on this branch
 
 | Original criterion | Evidence and remaining requirement |
@@ -63,4 +72,5 @@ from the worked fixture.
 | CI and statistical experiment | Existing collection covers numerical and declaration checks. Any new empirical strategy evaluation needs permitted, point-in-time data and a fresh preregistered population and criteria. |
 | Product availability | Activation, genuine availability/failure states, supported configuration and exact receipt retrieval still need the existing API/worker and UI owners. |
 
-No financial-use or production activation is asserted. GF-M75 remains open.
+GF-M75's empirical experiment remains `not_run`. Financial-use and
+production activation require the separate platform acceptance above.
