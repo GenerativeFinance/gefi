@@ -50,3 +50,39 @@ It is not official-data performance, full likelihood EM, GDP temporal
 aggregation, financial approval, privacy execution, complete-workload proof,
 an admitted shared experiment, or #114 completion. Final results must be
 preserved even if failed; never tune the producer to a final score.
+
+## Actual retained outcomes
+
+Development at `540bc98b` passed all three point non-inferiority criteria on
+48/48 origins. Its report was committed/published as `8c5cf6bb` before accessing
+final. Final at `8c5cf6bb` **failed** the registered accuracy criterion on 96/96
+origins; no source, thresholds or population were changed after development.
+Every target has 32 scored final origins, no unavailable factor output, and
+zero integrity/canary failures over 192 genuine producer calls.
+
+| Target (own declared units) | Factor MAE | Last-release MAE | MAE ratio | Factor RMSE | 80% interval coverage |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| GDP qoq percent | 0.419555623432 | 0.3075 | 1.364408531488 | 0.501919404670 | 13/32 = 40.625% |
+| Inflation yoy percent | 0.173743035769 | 0.150625 | 1.153480735398 | 0.194912413225 | 17/32 = 53.125% |
+| Unemployment percent of labour force | 0.179857434072 | 0.193125 | 0.931300629502 | 0.230676849696 | 22/32 = 68.75% |
+
+All three stress-regime MAE ratios exceed 1 (GDP 1.674, inflation 1.217,
+unemployment 1.144). Final change-direction accuracy is 50%, 46.667% and 80%,
+with denominators 32, 30 and 30; actual zero changes are excluded and counted.
+The unchanged OLS bridge is available on only 42/96 final origins (14/target);
+its common-origin metrics and all 54 unavailable states are retained. These
+denominators cannot be conflated with the complete factor sample.
+
+Development took 2.106 seconds, peak process RSS 36,585,472 bytes; final took
+4.056 seconds, RSS 39,518,208 bytes on macOS arm64/Python3.12.14/NumPy2.2.6.
+Raw attempts retain source, input, executable, NumPy build and lock hashes.
+Seven new development-only harness tests pass, including an intentionally
+leaky wrapper that correctly makes every canary fail. Actual CLI existing-file
+and wrong-development-source checks exit 2 before final generation.
+
+Required integration failure retained: two secondary Node-driven workflow jobs
+collected the new quant tests with bare Python3.14 lacking NumPy. Their source
+is already dependency-declared; tests were not skipped or removed. S02 handoff:
+#67 comment 7488333012. The appropriate correction is the existing locked
+Python3.12 setup plus `GEFI_PYTHON` in both jobs. Canonical CI's own Python lane
+already installs the lock; its actual current run must still be read separately.
