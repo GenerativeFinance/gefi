@@ -326,6 +326,8 @@ def git(*args):
 
 
 def registration_info():
+    if git('rev-parse','--is-shallow-repository')=='true':
+        raise ValueError('full registration history required; fetch branch history before a study attempt')
     path=str(PROTOCOL.relative_to(REPO));implementation=str(Path(__file__).resolve().relative_to(REPO))
     registration=git('log','--diff-filter=A','--format=%H','--',path).splitlines()[-1]
     introduced=git('log','--diff-filter=A','--format=%H','--',implementation).splitlines()

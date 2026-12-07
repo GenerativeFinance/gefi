@@ -110,7 +110,9 @@ class StrategyMechanics(unittest.TestCase):
         self.assertEqual(out['netReturn'],out['grossReturn'])
 
     def test_registered_plants_have_declared_count_and_detected_states(self):
-        c=request();cases=plants(c,date(2030,1,2))
+        c=request()
+        c['convexCostModel']['tiers']=deepcopy(protocol()['population']['tiers'])
+        cases=plants(c,date(2030,1,2))
         self.assertEqual([name for name,_,_ in cases],protocol()['plantsPerBook'])
         for name,plant,expected in cases:
             from gefi_quant.cash import NumericalError
