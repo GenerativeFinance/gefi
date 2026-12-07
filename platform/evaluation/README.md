@@ -161,6 +161,22 @@ protocol.
 Attempts are retained under `results/gfm08-mortgage-competing-risk/`. Results and limitations are in
 `GFM08-MORTGAGE-COMPETING-RISK.md`. The PR-CI tests are `tests/test_mortgage_competing_risk_experiment.py`.
 
+## GF-M15 KYB entity-resolution experiment (#128, Session 03)
+
+`gfm15_kyb_experiment.py` runs the registered protocol `protocols/gfm15-kyb-entity-resolution-v1.json` on the synthetic
+KYB cases of `synthetic_kyb_graph_dgp.py`. Each case is one subject company with nested holdings, cycles, partial and
+missing owners, conflicting and stale reports, name variants, decoys and late filings.
+
+The runner works in three steps:
+1. It chooses `kyb_graph`'s merge threshold on training cases.
+2. It scores held-out cases once with `evaluate_entity_matching` and `analyse_kyb_graph` (unchanged), and compares
+   pair F1 with the exact-name baseline under a case bootstrap.
+3. It checks false `complete` coverage, exact ownership on correctly resolved cases, termination, point-in-time
+   withholding, entry-point agreement, `proof_required` and partition overlap.
+
+Attempts are retained under `results/gfm15-kyb-entity-resolution/`. Results and limitations are in
+`GFM15-KYB-ENTITY-RESOLUTION.md`. The PR-CI tests are `tests/test_gfm15_kyb_experiment.py`.
+
 ## GF-M12 claim-photo reuse experiment (#125, Session 03)
 
 `gfm12_claim_image_experiment.py` runs the registered protocol `protocols/gfm12-claim-image-reuse-v1.json` on the

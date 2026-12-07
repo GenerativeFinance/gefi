@@ -1,0 +1,476 @@
+{
+ "attempt": 1,
+ "bootstrap": {
+  "clusters": 160,
+  "level": 0.95,
+  "method": "Resample holdout cases with replacement; each replication sums TP, FP and FN per method and recomputes the F1 difference. Percentile interval, nearest rank.",
+  "minimumClusters": 20,
+  "replications": 1000,
+  "seed": 128001,
+  "unit": "case"
+ },
+ "checks": {
+  "entryPointCasesChecked": 160,
+  "isolation": [
+   {
+    "behaved": true,
+    "check": "proof_required:analyse_kyb_graph"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:evaluate_entity_matching"
+   }
+  ],
+  "pointInTimeCasesChecked": 73
+ },
+ "compute": {
+  "bounds": {
+   "cpuSeconds": 1800,
+   "gpuCount": 0,
+   "memoryBytes": 4294967296,
+   "network": "none",
+   "wallSeconds": 1800
+  },
+  "cpuSeconds": 0.7339167990000001,
+  "maxRssBytes": 29298688,
+  "wallSeconds": 0.7405667579999999
+ },
+ "contract": {
+  "criteria": [
+   {
+    "description": "Primary. Passed if the bootstrap interval's lower end is above 0 (threshold is the smallest positive double, so #73 gte passes exactly when lower > 0); failed if its upper end is 0 or below; otherwise inconclusive.",
+    "id": "f1-difference",
+    "metricId": "f1-difference",
+    "operator": "gte",
+    "threshold": 5e-324,
+    "unit": "f1"
+   },
+   {
+    "description": "Holdout cases where analyse_kyb_graph reports coverageStatus complete while the case is not truly complete (true ownership partial, missing or cyclic). Unknown evidence must not become a clean result.",
+    "id": "false-complete-count",
+    "metricId": "false-complete-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "cases"
+   },
+   {
+    "description": "On eligible holdout cases (no conflicting or stale report, and every producer entity holding a record of an entity that owns into the subject in truth-at-cutoff is pure and complete): computed person effective ownership that differs from truth-at-cutoff, computed ownership where truth-at-cutoff is cyclic for that owner, and a non-null unresolvedExposureShare that differs from truth-at-cutoff.",
+    "id": "ownership-arithmetic-mismatch-count",
+    "metricId": "ownership-arithmetic-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "Producer calls on holdout cases that raise anything other than NumericalError (declared refusals such as PATH_LIMIT are counted descriptively, not here). Every call must terminate.",
+    "id": "unexpected-exception-count",
+    "metricId": "unexpected-exception-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "calls"
+   },
+   {
+    "description": "Holdout cases with withheld items where analyse_kyb_graph on the full input differs, apart from withheld and configurationSha256, from analyse_kyb_graph on the input with the late records and reports (and reports referencing late records) removed.",
+    "id": "point-in-time-mismatch-count",
+    "metricId": "point-in-time-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "cases"
+   },
+   {
+    "description": "Per holdout case, TP, FP and FN recomputed by the runner from analyse_kyb_graph's entities, and from the runner's own exact-name grouping with normalise_name, that differ from evaluate_entity_matching's model and baseline counts (six items per case).",
+    "id": "entry-point-mismatch-count",
+    "metricId": "entry-point-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "proof_required on analyse_kyb_graph and evaluate_entity_matching must return computationStatus blocked with code UNSUPPORTED_CAPABILITY.",
+    "id": "isolation-failure-count",
+    "metricId": "isolation-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   },
+   {
+    "description": "Record ids, entity labels and normalised registry identifiers shared between the training and holdout partitions.",
+    "id": "partition-overlap-count",
+    "metricId": "partition-overlap-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   }
+  ],
+  "criterionOutcomes": {
+   "entry-point-mismatch-count": "passed",
+   "f1-difference": "passed",
+   "false-complete-count": "passed",
+   "isolation-failure-count": "passed",
+   "ownership-arithmetic-mismatch-count": "passed",
+   "partition-overlap-count": "passed",
+   "point-in-time-mismatch-count": "passed",
+   "unexpected-exception-count": "passed"
+  },
+  "limitations": [
+   "Synthetic population only: names come from a syllable generator and declared variant rules, and ownership trees are small; no claim about real registries, real companies or real beneficial owners.",
+   "Matching quality depends on the declared variant mix; another mix of typos, transliterations and decoys could change the result.",
+   "Persons carry no identifiers, so two different persons with the same name in one jurisdiction cannot be separated by either method.",
+   "Reviewer disagreement and calibrated match probabilities are not evaluated; match scores are declared token rules.",
+   "The producer caps one call at 300 records and 1000 edges, which bounds case size."
+  ],
+  "metrics": [
+   {
+    "denominator": 960,
+    "id": "entry-point-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 1093,
+    "id": "f1-difference",
+    "interval": [
+     0.19108972169504845,
+     0.2495646313967902
+    ],
+    "unit": "f1",
+    "value": 0.22130880987661988
+   },
+   {
+    "denominator": 160,
+    "id": "false-complete-count",
+    "interval": null,
+    "unit": "cases",
+    "value": 0
+   },
+   {
+    "denominator": 2,
+    "id": "isolation-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": 24,
+    "id": "ownership-arithmetic-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "partition-overlap-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 73,
+    "id": "point-in-time-mismatch-count",
+    "interval": null,
+    "unit": "cases",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "unexpected-exception-count",
+    "interval": null,
+    "unit": "calls",
+    "value": 0
+   }
+  ],
+  "note": "proof stays not_run: complete-workload proof is unsupported (proof_required returns blocked / UNSUPPORTED_CAPABILITY, criterion isolation-failure-count)",
+  "states": {
+   "computation": "passed",
+   "privacy": "not_run",
+   "proof": "not_run",
+   "review": "unreviewed"
+  }
+ },
+ "datasetSha256": {
+  "holdout": "134c044508a8f6c6ae8a0a898f3e2fa7e56ceff853a42c5c626e94c5c64b2a48",
+  "training": "10bb74f43af08fdfdcc6fb033af8853b106bdde3ce2c2e11d8729e163354ca01"
+ },
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M15",
+ "generatorParamsSha256": "895a18a30d77dafd560560e90c73432bd0095fef71bf7b10f9e7a91c67d7f075",
+ "generatorVersion": "synthetic-kyb-graph-dgp-1.0.0",
+ "holdout": {
+  "analysedCases": 160,
+  "arithmeticMismatchCases": [],
+  "beneficialOwnerOutcomes": {
+   "identified": 59,
+   "identified_coverage_incomplete": 49,
+   "none_at_threshold_coverage_complete": 1,
+   "undetermined": 51
+  },
+  "cases": 160,
+  "coverageVsTruth": {
+   "complete|trulyComplete=True": 60,
+   "conflicting_evidence|trulyComplete=False": 4,
+   "conflicting_evidence|trulyComplete=True": 11,
+   "cycle_detected|trulyComplete=False": 7,
+   "incomplete_unattributed|trulyComplete=False": 47,
+   "incomplete_unattributed|trulyComplete=True": 14,
+   "unsupported_ownership_total|trulyComplete=False": 6,
+   "unsupported_ownership_total|trulyComplete=True": 11
+  },
+  "eligibleCases": 24,
+  "evaluatedCases": 160,
+  "exactNameBaseline": {
+   "f1": 0.49127080795777506,
+   "falseNegatives": 488,
+   "falsePositives": 765,
+   "precision": 0.4416058394160584,
+   "recall": 0.5535224153705398,
+   "truePositives": 605
+  },
+  "falseCompleteCases": [],
+  "falsePositivesByKind": {
+   "baseline": {
+    "same_name_other_jurisdiction": 303,
+    "same_name_person": 121,
+    "same_name_same_registry_other_id": 341
+   },
+   "model": {
+    "graph_entities": 2,
+    "same_name_other_jurisdiction": 2,
+    "same_name_person": 230,
+    "same_name_same_registry_other_id": 277,
+    "similar_name": 13
+   }
+  },
+  "mergeThreshold": "0.5",
+  "model": {
+   "f1": 0.7125796178343949,
+   "falseNegatives": 198,
+   "falsePositives": 524,
+   "precision": 0.6307258632840028,
+   "recall": 0.818847209515096,
+   "truePositives": 895
+  },
+  "numericalErrors": {},
+  "pathCompleteness": {
+   "all": [
+    143,
+    382
+   ],
+   "eligible": [
+    38,
+    38
+   ]
+  },
+  "recallByIdentifier": {
+   "baseline": {
+    "noSharedId": [
+     518,
+     958
+    ],
+    "sharedId": [
+     87,
+     135
+    ]
+   },
+   "model": {
+    "noSharedId": [
+     760,
+     958
+    ],
+    "sharedId": [
+     135,
+     135
+    ]
+   }
+  },
+  "sourceNewestAgeDays": {
+   "max": 361,
+   "median": 45,
+   "sources": 480
+  },
+  "trulyCyclicCases": 7,
+  "unexpected": [],
+  "unresolvedExposure": {
+   "computed": 121,
+   "median": 0.0179,
+   "zero": 60
+  }
+ },
+ "metrics": {
+  "entry-point-mismatch-count": {
+   "denominator": 960,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "f1-difference": {
+   "denominator": 1093,
+   "interval": {
+    "lower": 0.19108972169504845,
+    "upper": 0.2495646313967902
+   },
+   "unit": "f1",
+   "value": 0.22130880987661988
+  },
+  "false-complete-count": {
+   "denominator": 160,
+   "interval": null,
+   "unit": "cases",
+   "value": 0
+  },
+  "isolation-failure-count": {
+   "denominator": 2,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "ownership-arithmetic-mismatch-count": {
+   "denominator": 24,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "partition-overlap-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "point-in-time-mismatch-count": {
+   "denominator": 73,
+   "interval": null,
+   "unit": "cases",
+   "value": 0
+  },
+  "unexpected-exception-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "calls",
+   "value": 0
+  }
+ },
+ "notComputed": {
+  "calibration": "match scores are declared token rules, not probabilities",
+  "reviewerDisagreement": "no reviewers in the synthetic population"
+ },
+ "population": {
+  "holdout": {
+   "artefacts": {
+    "conflicting_share": 19,
+    "control_indicator": 24,
+    "stale_former_holder": 11
+   },
+   "cases": 160,
+   "decoys": {
+    "same_name_other_jurisdiction": 88,
+    "same_name_person": 91,
+    "same_name_same_registry_other_id": 118,
+    "similar_name": 93
+   },
+   "records": 2067,
+   "reports": 855
+  },
+  "training": {
+   "artefacts": {
+    "conflicting_share": 6,
+    "control_indicator": 15
+   },
+   "cases": 80,
+   "decoys": {
+    "same_name_other_jurisdiction": 47,
+    "same_name_person": 50,
+    "same_name_same_registry_other_id": 51,
+    "similar_name": 46
+   },
+   "records": 1019,
+   "reports": 453
+  }
+ },
+ "producerSha256": {
+  "gefi_quant.kyb_graph": "3c2e9c1b21f2c31a85140c9fe69f1dbc5d1b1a99d5718cdee7e9914cbf60f359"
+ },
+ "producerVersions": {
+  "gefi_quant.kyb_graph": "kyb-graph-1.0.0"
+ },
+ "protocolCommit": "be74f71fbd44f25910e474c54e79997a4a39010b",
+ "protocolId": "gfm15-kyb-entity-resolution",
+ "protocolSha256": "293a0de51cf69573814846234b4894efcc06fdc4b543bfdb005efdf2b11c3a78",
+ "protocolVersion": "v1",
+ "seed": 12801,
+ "selection": {
+  "chosenMergeThreshold": "0.5",
+  "grid": [
+   {
+    "errors": {},
+    "f1": 0.7334963325183375,
+    "falseNegatives": 82,
+    "falsePositives": 245,
+    "mergeThreshold": "0.5",
+    "truePositives": 450,
+    "unexpected": 0
+   },
+   {
+    "errors": {},
+    "f1": 0.7073791348600509,
+    "falseNegatives": 115,
+    "falsePositives": 230,
+    "mergeThreshold": "0.6",
+    "truePositives": 417,
+    "unexpected": 0
+   },
+   {
+    "errors": {},
+    "f1": 0.6525735294117647,
+    "falseNegatives": 177,
+    "falsePositives": 201,
+    "mergeThreshold": "0.67",
+    "truePositives": 355,
+    "unexpected": 0
+   },
+   {
+    "errors": {},
+    "f1": 0.6525735294117647,
+    "falseNegatives": 177,
+    "falsePositives": 201,
+    "mergeThreshold": "0.75",
+    "truePositives": 355,
+    "unexpected": 0
+   },
+   {
+    "errors": {},
+    "f1": 0.6525735294117647,
+    "falseNegatives": 177,
+    "falsePositives": 201,
+    "mergeThreshold": "0.8",
+    "truePositives": 355,
+    "unexpected": 0
+   },
+   {
+    "errors": {},
+    "f1": 0.6525735294117647,
+    "falseNegatives": 177,
+    "falsePositives": 201,
+    "mergeThreshold": "0.9",
+    "truePositives": 355,
+    "unexpected": 0
+   },
+   {
+    "errors": {},
+    "f1": 0.6525735294117647,
+    "falseNegatives": 177,
+    "falsePositives": 201,
+    "mergeThreshold": "1",
+    "truePositives": 355,
+    "unexpected": 0
+   }
+  ],
+  "rule": "Run evaluate_entity_matching on every training case at each grid merge threshold (reviewThreshold fixed at 0.5), sum TP, FP and FN over cases, and choose the threshold with the highest pair F1; an exact tie keeps the larger threshold. Nothing is chosen on the holdout."
+ },
+ "sourceRevision": "be74f71fbd44f25910e474c54e79997a4a39010b",
+ "sourceTreeSha256": "cb3eef837afbdd96808acb53004b77005735bb42030f2e0eb540a4b44ab7fb7b",
+ "stage": "development",
+ "treeDirty": false
+}
