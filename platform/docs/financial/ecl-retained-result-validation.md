@@ -96,6 +96,15 @@ and the precise source revision are recorded there. The frozen source/declaratio
 and fixture digests are checked again rather than relabeling historical results
 as a fresh execution.
 
+Actual local execution at `9a76f1264bb2259d9e548ee344c8cb23c1143fad`:
+11/11 focused TypeScript methods, 22/22 existing Python declaration/producer/
+banking-evaluation methods, API typecheck, and 148 API tests pass. One existing
+optional service integration test is skipped because its service URL is not
+configured. All eight positive readbacks are retained. The original synthetic
+protocol replay remains passed with all five framework/timing/weighting/stage/
+allowance criteria and reexecution mismatches at zero; the 25 reference checks
+agree. No predictive or accounting-policy acceptance follows from those results.
+
 From repository root, run the existing independent/model checks:
 
 ```sh
