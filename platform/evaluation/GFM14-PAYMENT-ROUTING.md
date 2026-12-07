@@ -154,6 +154,11 @@ Each stage takes about 25 seconds. A rerun appends a new attempt file and never 
 final stage refuses to run on a dirty tree, an unregistered or uncommitted protocol, or versions that differ from the
 registered ones.
 
+**Erratum.** The protocol's `registeredAt` field reads `2026-12-07T15:40:00Z`, which is a typing error. The
+authoritative registration time is the commit time of aebc3faf, `2026-12-07T13:07:22Z`. The development and final
+attempts were committed at 13:07:51Z and 13:08:18Z. The field is left unchanged: editing it would change the
+registered protocol and its sha256, which the stored attempts record.
+
 Files:
 - protocol: `protocols/gfm14-payment-routing-v1.json`, registered in commit aebc3faf;
 - attempts: `results/gfm14-payment-routing/`;
