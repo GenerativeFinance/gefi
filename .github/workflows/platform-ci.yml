@@ -326,7 +326,9 @@ jobs:
 
   financial:
     name: Platform / Financial fixture conformance
-    if: github.event_name == 'workflow_dispatch' && inputs.tier == 'financial'
+    # Runs on every pull request and push to main as well as the financial dispatch, and Required counts it
+    # there (aggregate.TIER_LANES), so a change that breaks financial conformance cannot merge green.
+    if: github.event_name == 'pull_request' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && (inputs.tier == 'pr' || inputs.tier == 'financial'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
