@@ -259,15 +259,20 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
   });
 
   it.runIf(restored)("discovers saved valuations and reopens the same run, attempt, and receipt after restore", async () => {
-    const prior = await sql`select receipt from domain_run_outputs
-      where organization_id=${org} and receipt->>'modelVersionId'='real-options-1_0_0'`;
+    const prior = await sql`select o.receipt from domain_run_outputs o join domain_run_manifests m
+      on m.id=o.manifest_id and m.organization_id=o.organization_id
+      where o.organization_id=${org} and o.receipt->>'modelVersionId'='real-options-1_0_0'
+        and m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1'`;
     expect(prior).toHaveLength(1);
     const receipt = OutputReceipt.parse(prior[0].receipt);
     const base = `/v1/projects/${project}`;
     const history = await unconfigured.request(`${base}/model-registry/real-options-1_0_0/runs?modelId=${model}`, { headers });
     expect(history.status).toBe(200);
-    expect(await history.json()).toMatchObject({ runs: [expect.anything(), expect.anything(),
-      expect.objectContaining({ runId: receipt.runId, manifestId: receipt.manifestId, attemptId: receipt.attemptId, status: "passed" })] });
+    const list = await history.json();
+    expect(list.runs).toHaveLength(3);
+    expect(list.runs).toEqual(expect.arrayContaining([expect.objectContaining({
+      runId: receipt.runId, manifestId: receipt.manifestId, attemptId: receipt.attemptId, status: "passed",
+    })]));
     const attempt = await unconfigured.request(`${base}/attempts/${receipt.attemptId}`, { headers });
     expect(await attempt.json()).toMatchObject({ receipts: [receipt] });
     const artifact = await unconfigured.request(`${base}/receipts/${receipt.id}/artifact`, { headers });

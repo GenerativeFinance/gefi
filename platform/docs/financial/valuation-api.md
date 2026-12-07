@@ -26,21 +26,6 @@ A new recorded attempt returns 201. An identical authorized idempotent request r
 
 Fetch `artifact.uri` under current project grants. Verify the bytes against `receipt.artifact.sha256` and `X-Content-SHA256`. Share that receipt URI only through the authenticated API. A revoked activation prevents new execution. Historical output remains available to readers who still hold the current project grants.
 
-## Reopen saved runs
-
-`GET /v1/projects/:projectId/model-registry/:versionId/runs?modelId=:modelId`
-lists persisted runs for one authorized workspace model and the selected
-catalogue version. The response contains `modelId`, `modelVersionId`,
-`runs` and `next`. Each row contains the run, manifest and latest attempt
-IDs and its creation time. The observed status requires `evidence:read`;
-other authorized readers see null. The history works even when the
-producer runtime or its execution activation is currently unavailable.
-
-Results are newest first. Use `limit` (1–50, default 25) and pass a non-null
-`next` as `after` to read the next page. A cursor must belong to this
-model, version and project. Follow the attempt's scoped evidence and receipt
-links to inspect the result and download any currently permitted bytes.
-
 ## Fixture evidence
 
 The captured examples use synthetic cases, a fixture bearer, and PostgreSQL 17.12 against API revision `93865df2dab7449cbb02caa02bafca338c57e48c`. The execution interpreter was CPython 3.11.14. The two separately verified admission bundles came from a local financial-tier run at `4d1323194543bc6242dc289cf9625fb0d6ef18fa`. The fixture verifies original declaration identity, activation, concurrent idempotency, authorization, proof blocking, producer errors, an unresolved-ranking diagnostic and matching artifact bytes after PostgreSQL restart and restore.
@@ -55,3 +40,18 @@ pnpm --filter @gefi/db exec vitest run tests/valuation-runs.test.ts
 ```
 
 Dump and restore the database into a second disposable database and rerun against that URL with `TEST_VALUATION_RESTORED=1`. Use a writable `TEST_VALUATION_EXAMPLES_DIR` to capture new examples. The passed run status refers to execution and artifact validation. The separate financial-tier experiments carry the numerical conformance evidence.
+
+## Reopen saved runs
+
+`GET /v1/projects/:projectId/model-registry/:versionId/runs?modelId=:modelId`
+lists persisted runs for one authorized workspace model and the selected
+catalogue version. The response contains `modelId`, `modelVersionId`,
+`runs` and `next`. Each row contains the run, manifest and latest attempt
+IDs and its creation time. The observed status requires `evidence:read`;
+other authorized readers see null. The history works even when the
+producer runtime or its execution activation is currently unavailable.
+
+Results are newest first. Use `limit` (1–50, default 25) and pass a non-null
+`next` as `after` to read the next page. A cursor must belong to this
+model, version and project. Follow the attempt's scoped evidence and receipt
+links to inspect the result and download any currently permitted bytes.
