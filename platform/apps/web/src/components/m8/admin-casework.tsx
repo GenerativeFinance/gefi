@@ -1,0 +1,211 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import {
+  ACTION_RULES,
+  ACTORS,
+  HIDE_REASONS,
+  OUTCOME_LABEL,
+  PERMISSION_LABEL,
+  QUEUE_INFO,
+  STATUS_LABEL,
+  act,
+  availableActions,
+  casesIn,
+  lastFor,
+  startCasework,
+  type ActionType,
+  type AdminCase,
+  type CaseworkState,
+  type Queue,
+} from "@/lib/m8/admin-casework";
+import { Icon } from "./icon";
+import styles from "./admin-casework.module.css";
+
+const QUEUES: Queue[] = ["moderation", "security", "support"];
+
+/** #112: separate moderation, security and support queues with scoped, permission-checked prototype actions. */
+export function AdminCasework() {
+  const [state, setState] = useState<CaseworkState>(startCasework);
+  const [actor, setActor] = useState("kenji");
+  const [reason, setReason] = useState("");
+  // Counter, not a boolean: focus must move after every action even when two land in one render.
+  const [focus, setFocus] = useState<{ caseId: string; tick: number }>({ caseId: "", tick: 0 });
+  const results = useRef<Record<string, HTMLDivElement | null>>({});
+  useEffect(() => {
+    if (focus.tick) results.current[focus.caseId]?.focus();
+  }, [focus]);
+
+  function run(caseId: string, type: ActionType) {
+    setState((s) => act(s, actor, caseId, { type, reason: type === "hide" ? reason : undefined }));
+    setFocus((f) => ({ caseId, tick: f.tick + 1 }));
+  }
+  const current = ACTORS.find((a) => a.id === actor)!;
+
+  return (
+    <section className="card col" aria-labelledby="ac-title" data-testid="admin-casework" style={{ gap: 14 }}>
+      <h2 className="b" id="ac-title">Casework prototype · moderation, security and support</h2>
+      <div className="call sim">
+        <Icon name="info" size={14} />
+        <span className="sm">
+          <b>Simulation in this tab.</b> “Act as” chooses a demo perspective for these sample cases. It is not your
+          access: your effective grants are only in the read-only panel above. No account, grant, post, notice or
+          deletion is written, and refreshing starts again.
+        </span>
+      </div>
+      <div className={styles.controls}>
+        <div className="col">
+          <label className="sm b" htmlFor="ac-actor">Act as (demo perspective)</label>
+          <select id="ac-actor" className="btn" value={actor} aria-describedby="ac-actor-hint" onChange={(e) => setActor(e.target.value)}>
+            {ACTORS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+          <p className="xs mu" id="ac-actor-hint" data-testid="actor-permissions">
+            {current.detail} Permissions:{" "}
+            {current.permissions.length ? current.permissions.map((p) => PERMISSION_LABEL[p]).join(", ") : "none"}.
+          </p>
+        </div>
+        <div className="col">
+          <span className="sm b" id="ac-dir">Account directory (simulated)</span>
+          <label className="sm row" style={{ gap: 6 }}>
+            <input
+              type="checkbox"
+              checked={!state.directoryAvailable}
+              aria-describedby="ac-dir"
+              onChange={(e) => setState((s) => ({ ...s, directoryAvailable: !e.target.checked }))}
+            />
+            Simulate the directory being unavailable
+          </label>
+          <p className="xs mu">Actions that read account state fail and offer a retry while this is on.</p>
+        </div>
+      </div>
+      {QUEUES.map((q) => (
+        <section key={q} className="col" aria-labelledby={`ac-q-${q}`} data-testid={`queue-${q}`} style={{ gap: 10 }}>
+          <h3 className="b" id={`ac-q-${q}`}>{QUEUE_INFO[q].title}</h3>
+          <p className="sm mu">
+            {QUEUE_INFO[q].summary}
+            {q === "moderation" && (
+              <> Open <Link href="/governance">Governance</Link> for those reviews.</>
+            )}
+          </p>
+          <div className={styles.cases}>
+            {casesIn(state, q).map((c) => (
+              <CaseCard
+                key={c.id}
+                c={c}
+                state={state}
+                reason={reason}
+                setReason={setReason}
+                run={run}
+                resultRef={(el) => { results.current[c.id] = el; }}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+      <button type="button" className="btn" style={{ alignSelf: "flex-start" }} onClick={() => { setState(startCasework()); setReason(""); }}>
+        Restart all sample cases
+      </button>
+      {state.log.length > 0 && (
+        <details>
+          <summary className="sm">Simulation log · {state.log.length} {state.log.length === 1 ? "step" : "steps"}</summary>
+          <ol className="sm" data-testid="casework-log" style={{ paddingLeft: 18 }}>
+            {state.log.map((e) => (
+              <li key={e.seq}>{e.caseId} · {e.actor} · {ACTION_RULES[e.action].label} · {OUTCOME_LABEL[e.outcome]}</li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </section>
+  );
+}
+
+function CaseCard({
+  c,
+  state,
+  reason,
+  setReason,
+  run,
+  resultRef,
+}: {
+  c: AdminCase;
+  state: CaseworkState;
+  reason: string;
+  setReason: (r: string) => void;
+  run: (caseId: string, type: ActionType) => void;
+  resultRef: (el: HTMLDivElement | null) => void;
+}) {
+  const actions = availableActions(c);
+  const last = lastFor(state, c.id);
+  const head = `ac-${c.id}`;
+  return (
+    <article className={`card col ${styles.case}`} aria-labelledby={head} data-testid={`case-${c.id}`} style={{ gap: 8 }}>
+      <div className="ch">
+        <h4 className="b" id={head}>{c.id} · {c.title}</h4>
+        <span className={`chip${c.priority === "High" ? " or" : ""}`}>{c.priority}</span>
+      </div>
+      <p className="sm" data-testid={`status-${c.id}`}><b>Status:</b> {STATUS_LABEL[c.status]}</p>
+      <dl className="kvs sm">
+        <dt>Resources</dt>
+        <dd>
+          <ul className={styles.plain}>
+            {c.resources.map((r) => (
+              <li key={r.id}>
+                <span className="mono">{r.id}</span> · {r.href ? <Link href={r.href}>{r.label}</Link> : r.label}
+              </li>
+            ))}
+          </ul>
+        </dd>
+        <dt>Evidence</dt><dd>{c.evidence.join(" · ")}</dd>
+        <dt>Scope</dt><dd>{c.scope}</dd>
+        {actions.length > 0 && (
+          <>
+            <dt>Needs</dt>
+            <dd>
+              {actions
+                .map((a) => `${ACTION_RULES[a].label}: ${ACTION_RULES[a].needs === "author" ? "the post author" : PERMISSION_LABEL[ACTION_RULES[a].needs as keyof typeof PERMISSION_LABEL]}${ACTION_RULES[a].planned ? " (planned, unavailable)" : ""}`)
+                .join(" · ")}
+            </dd>
+          </>
+        )}
+      </dl>
+      <details>
+        <summary className="sm">Timeline · {c.timeline.length} {c.timeline.length === 1 ? "entry" : "entries"}</summary>
+        <ol className="sm" style={{ paddingLeft: 18 }} data-testid={`timeline-${c.id}`}>
+          {c.timeline.map((t, i) => <li key={i}><span className="mu">{t.at}</span> · {t.text}</li>)}
+        </ol>
+      </details>
+      {actions.includes("hide") && (
+        <div className="col">
+          <label className="sm b" htmlFor={`ac-reason-${c.id}`}>Reason shown to the author</label>
+          <select id={`ac-reason-${c.id}`} className="btn" value={reason} onChange={(e) => setReason(e.target.value)}>
+            {HIDE_REASONS.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
+          </select>
+        </div>
+      )}
+      {actions.length > 0 ? (
+        <div className="acts" role="group" aria-label={`Actions for ${c.id}`}>
+          {actions.map((a) => (
+            <button key={a} type="button" className="btn s" onClick={() => run(c.id, a)}>{ACTION_RULES[a].label}</button>
+          ))}
+        </div>
+      ) : (
+        <p className="sm mu">No further action applies to this case.</p>
+      )}
+      <div
+        ref={resultRef}
+        tabIndex={-1}
+        role="status"
+        className={`call ${last && last.outcome !== "done" ? "bad" : "inf"}`}
+        data-testid={`result-${c.id}`}
+        data-outcome={last?.outcome ?? "none"}
+      >
+        <span className="sm">{last ? `${OUTCOME_LABEL[last.outcome]} · ${last.actor}: ${last.message}` : "No action yet."}</span>
+      </div>
+      {last?.outcome === "service_unavailable" && (
+        <button type="button" className="btn s" style={{ alignSelf: "flex-start" }} onClick={() => run(c.id, last.action)}>
+          Retry: {ACTION_RULES[last.action].label}
+        </button>
+      )}
+    </article>
+  );
+}
