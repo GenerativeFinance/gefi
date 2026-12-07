@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ValuationHistory } from "./valuation-history";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
 import {
   FAILURE_MESSAGES,
@@ -47,6 +48,7 @@ export function ProjectModelRegistry() {
   const [registry, setRegistry] = useState<Load<ProjectRegistry>>({ kind: "idle" });
   const [version, setVersion] = useState<Load<ProjectModelVersion>>({ kind: "idle" });
   const [attempt, setAttempt] = useState(0);
+  const [loadedProject, setLoadedProject] = useState<string | null>(null);
   const sequence = useRef(0);
   const focusAfterRead = useRef(false);
   const accessStatus = useRef<HTMLParagraphElement>(null);
@@ -118,6 +120,7 @@ export function ProjectModelRegistry() {
           : Promise.resolve(null),
       ]).catch(() => [null, null] as const);
       if (!live() || !list) return;
+      setLoadedProject(projectId);
       setRegistry(list.kind === "ok" ? list : { kind: list.kind });
       if (detail) setVersion(detail.kind === "ok" ? detail : { kind: detail.kind });
       // An expired session on either read means none of this project's data may stay on screen.
@@ -157,9 +160,12 @@ export function ProjectModelRegistry() {
 
   const retry = () => setAttempt((n) => n + 1);
   const session = access.kind === "ok" ? access.data : null;
-  const list = registry.kind === "ok" ? registry.data : null;
-  const detail = version.kind === "ok" ? version.data : null;
+  const list = registry.kind === "ok" && loadedProject === projectId ? registry.data : null;
+  const detail = list && version.kind === "ok" && version.data.version.id === versionId ? version.data : null;
   const execution = executionSummary(detail?.execution);
+  const historyRequested = params.get("history") === "1" || ["model", "scenario", "run", "after"].some(key => params.has(key));
+  const valuationVersion = detail?.execution &&
+    (detail.execution.status === "available" || detail.execution.reason !== "valuation_version_unsupported");
   const definitionOf = (id: string) => list?.definitions.find((d) => d.id === id);
 
   return (
@@ -257,7 +263,6 @@ export function ProjectModelRegistry() {
                 <h3 className="font-semibold">{execution.title}</h3>
                 <p className="text-sm">{execution.detail}</p>
                 {detail.execution?.status === "blocked" && <p className="break-words text-sm">Service reason: <code>{detail.execution.reason}</code></p>}
-                <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>
                 {detail.execution?.status === "available" && <details className="text-sm">
                   <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect the execution binding</summary>
                   <dl className="space-y-1 break-all pt-2">
@@ -298,6 +303,13 @@ export function ProjectModelRegistry() {
                   ))}
                 </ul>
               )}
+              {session && (historyRequested || valuationVersion ?
+                <ValuationHistory key={`${session.userId}:${projectId}:${versionId}:${attempt}`} projectId={projectId}
+                  tenantId={session.organizationId} versionId={versionId} definitionId={detail.version.definitionId} /> :
+                <Link className="text-sm text-cyan-300 underline" scroll={false}
+                  href={`${pathname}?${new URLSearchParams({ project: projectId, version: versionId, history: "1" })}`}>
+                  Browse saved valuations
+                </Link>)}
               <p className="text-xs text-slate-400">Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page.</p>
             </>
           )}
