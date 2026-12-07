@@ -131,7 +131,7 @@ export default function ReversalDetectorResearchPage() {
             <p className="sm" style={{ marginTop: 12 }}>
               Key studies: <a href="https://doi.org/10.1016/j.eswa.2021.114645">directional-change ML in FX</a>;
               {" "}<a href="https://doi.org/10.1002/sam.11411">online peak/trough detection</a>;
-              {" "}<a href="https://doi.org/10.3905/jfds.2022.1.085">slow momentum with fast reversion</a>;
+              {" "}<a href="https://doi.org/10.3905/jfds.2021.1.081">slow momentum with fast reversion</a>;
               {" "}<a href="https://doi.org/10.1016/j.chaos.2019.109559">LSTM reversal-point features</a>;
               {" "}<a href="https://doi.org/10.1007/s10479-026-07075-3">2026 stock-return changepoints</a>.
             </p>
@@ -185,7 +185,7 @@ export default function ReversalDetectorResearchPage() {
             <ul style={{ marginTop: 12, paddingLeft: 22, display: "flex", flexDirection: "column", gap: 8 }}>
               <li><a href="https://doi.org/10.1016/j.eswa.2021.114645">Adegboye &amp; Kampouridis (2021), directional-change ML</a></li>
               <li><a href="https://doi.org/10.1002/sam.11411">Bramante et al. (2019), online peaks and troughs</a></li>
-              <li><a href="https://doi.org/10.3905/jfds.2022.1.085">Wood et al. (2022), momentum and change-point detection</a></li>
+              <li><a href="https://doi.org/10.3905/jfds.2021.1.081">Wood et al. (2022), momentum and change-point detection</a></li>
               <li><a href="https://doi.org/10.1016/j.chaos.2019.109559">U et al. (2020), LSTM reversal-point features</a></li>
               <li><a href="https://doi.org/10.1007/s10479-026-07075-3">Lleo et al. (2026), stock-return changepoints</a></li>
               <li><a href="https://doi.org/10.21314/jcf.2016.322">Bailey et al. (2017), probability of backtest overfitting</a></li>
