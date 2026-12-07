@@ -112,6 +112,21 @@ PYTHONPATH=evaluation:services/quant-engine python -m unittest discover -s evalu
 Both modules use existing required canonical discovery; core numerical tests
 also run with bare stdlib Python. No shared workflow edit, skip or archive rewrite.
 
+Actual local qualification at06c730b1/8d2d520b on macOS arm64/Python3.12.14:
+50/50 strategy methods,6/6 declaration methods and4/4 existing shared checker
+methods pass. Shared probe verifies10source/evidence references and the complete
+eight-file import closure; relation remains `no_registered_experiment`.
+Full bare-Python quant discovery: baseline1404, candidate1417, with the SAME two
+legacy exact-archive failures (fund-pme and stat-arb); no new failure/import error.
+Both full logs remain retained; this is not called a full local suite pass.
+
+The separate maximum-domain numerical observation at8d2d520b executes20000points
+in0.463792seconds wall,0.449789user CPU and0.010481system CPU, with93,945,856bytes
+peak whole-process RSS. These are observed macOS values, not Linux limits,
+incremental per-job memory, an enforced memory/CPU cap or a deployment claim.
+Reproduce on a new output path with
+`python evaluation/observe_strategy_joint_lots.py /tmp/new-joint-observation.json`.
+
 ## Owner handoff and original issue gates
 
 S06 must approve the declaration, source closure, exact entry function and worker
