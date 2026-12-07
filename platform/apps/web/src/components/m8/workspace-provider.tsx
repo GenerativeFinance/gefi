@@ -5,6 +5,8 @@ import {
   useEffect,
   useState,
   type ReactNode,
+  type Dispatch,
+  type SetStateAction,
 } from "react";
 import { ASM_0007_V4 } from "@/lib/m8/fixtures";
 import {
@@ -15,8 +17,15 @@ import {
 } from "@/lib/m8/model-workspace";
 import { metadataIdentity, type DatasetVersion } from "@/lib/m8/data-workspace";
 import { draftSignature, type LocalDraft } from "@/lib/m8/module-workflows";
+import type { Licence } from "@/lib/m8/demo-licence";
+import { startPublication, type Publication } from "@/lib/m8/listing-publication";
 type Decision = { choice: string; reason: string };
 const WorkspaceContext = createContext<{
+  /** Demo records survive workspace route changes; a full reload starts a new session. */
+  marketplaceLicences: Readonly<Record<string, Licence>>;
+  keepMarketplaceLicence: (licence: Licence) => void;
+  marketplacePublication: Publication;
+  setMarketplacePublication: Dispatch<SetStateAction<Publication>>;
   moduleDrafts: LocalDraft[];
   keepModuleDraft: (draft: Omit<LocalDraft, "id">) => void;
   datasets: DatasetVersion[];
@@ -32,6 +41,8 @@ const WorkspaceContext = createContext<{
   setReviewDraft: (runId: string, draft: Decision) => void;
 } | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [marketplaceLicences, setMarketplaceLicences] = useState<Record<string, Licence>>({});
+  const [marketplacePublication, setMarketplacePublication] = useState(startPublication);
   const [moduleDrafts, setModuleDrafts] = useState<LocalDraft[]>([]);
   const [datasets, setDatasets] = useState<DatasetVersion[]>([]);
   const [runs, setRuns] = useState(initialRuns);
@@ -56,6 +67,10 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   return (
     <WorkspaceContext.Provider
       value={{
+        marketplaceLicences,
+        keepMarketplaceLicence: (licence) => setMarketplaceLicences((current) => ({ ...current, [licence.modelId]: licence })),
+        marketplacePublication,
+        setMarketplacePublication,
         moduleDrafts,
         keepModuleDraft: (draft) =>
           setModuleDrafts((current) =>

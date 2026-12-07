@@ -86,9 +86,9 @@
  "vc-method-valuation": "Implied pre- and post-money from exit assumptions and a target return, with sensitivity heatmaps over multiple, growth, timing, and required return.",
  "vc-portfolio-tracker": "Portfolio marks rolled up to fund-level MOIC, IRR, DPI and TVPI, with concentration views and a federated peer-median benchmark.",
  "vendor-risk-aiops": "Composite vendor risk across financial, cyber, and concentration dimensions, with continuous monitoring and contract-clause flags.",
- "volatility-surface-service": "Fitted implied-volatility surfaces with SABR, Heston, and GARCH-family toggles, term-structure and skew slices, and per-model fit quality.",
+ "volatility-surface-service": "Research-stage option implied-volatility surfaces: Black-76 and flat-strike variance have synthetic reference tests; full SSVI/SABR/Heston calibration and separate GARCH forecasts are not runnable or market-validated.",
  "wallet-risk-scorer": "Address risk with reason codes — mixer exposure, sanctioned-cluster proximity, darknet lineage — plus an entity-cluster graph and travel-rule readiness.",
  "waterfall-distribution": "Distribution by stakeholder across the preference stack, redrawing live against exit value so the breakpoints are visible.",
- "working-capital-forecaster": "DSO, DIO, DPO and the cash-conversion cycle, with a seasonality-aware forecast and a flag when the forecast implies a funding gap.",
+ "working-capital-forecaster": "Project how receivables, inventory and payables affect cash, and identify weeks when available cash could fall below the operating minimum.",
  "yield-curve-forecaster": "Ensemble forecast of the US, UK, and EU government yield curves, shown against the forward-implied curve with per-tenor error history."
 }

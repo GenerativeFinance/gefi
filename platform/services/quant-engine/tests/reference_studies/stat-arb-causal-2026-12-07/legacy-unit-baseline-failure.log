@@ -1,0 +1,24 @@
+test_delisting_forced_exit_and_costs (test_stat_arb.StatArbTests.test_delisting_forced_exit_and_costs) ... ok
+test_independent_versioned_reference_outputs (test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs) ... FAIL
+test_invalid_inputs_proof_and_immutability (test_stat_arb.StatArbTests.test_invalid_inputs_proof_and_immutability) ... ok
+test_mean_reverting_names_survive_controls_more_often (test_stat_arb.StatArbTests.test_mean_reverting_names_survive_controls_more_often) ... ok
+test_multiple_testing_hand_references (test_stat_arb.StatArbTests.test_multiple_testing_hand_references) ... ok
+test_walk_forward_separation_and_nested_selection (test_stat_arb.StatArbTests.test_walk_forward_separation_and_nested_selection) ... ok
+test_weight_identities_hand_reference (test_stat_arb.StatArbTests.test_weight_identities_hand_reference) ... ok
+
+======================================================================
+FAIL: test_independent_versioned_reference_outputs (test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-phase-b-statarb/platform/services/quant-engine/tests/test_stat_arb.py", line 144, in test_independent_versioned_reference_outputs
+    self.assertEqual(len(replay('stat-arb-deterministic-2026-12-04')), len(spec['cases']))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-phase-b-statarb/platform/services/quant-engine/tests/reference_study.py", line 74, in replay
+    assert rows == archived, 'changed complete observations'
+           ^^^^^^^^^^^^^^^^
+AssertionError: changed complete observations
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.084s
+
+FAILED (failures=1)

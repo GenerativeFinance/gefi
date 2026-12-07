@@ -1,0 +1,147 @@
+{
+  "causalTrainingComparisons": {
+    "candidateScores": true,
+    "fits": true,
+    "innerFits": true,
+    "innerFormationNames": true,
+    "outerFormationNames": true,
+    "selectedThreshold": true
+  },
+  "commands": [
+    [
+      "/private/tmp/s03-phaseb-python/bin/python",
+      "-m",
+      "unittest",
+      "test_stat_arb_causal",
+      "test_stat_arb_causal_declaration",
+      "-v"
+    ],
+    [
+      "/private/tmp/s03-phaseb-python/bin/python",
+      "platform/services/quant-engine/tests/record_stat_arb_causal.py"
+    ]
+  ],
+  "files": {
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/causal-replay.json": "edd3233eb0b86b105073fbd5bfe5a96bac5f94fe0ee44777c31f10b737cd4882",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/current-main-full-quant.log": "ed3a42df612c51e458bbcfabd018d59e57e700f2ec6bb76272b7b9a3b853294d",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/inputs.json": "82104c8e4b3d70f1498a686ec0a5ddc2f7d3041e6113cb0d6008488ca58ffbc4",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/legacy-before.json": "d24186ef53c646f9a18b1c34630c456717f8334eb6804909512fc9c331255076",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/legacy-owner-replay.json": "59a3b0fe26e69e63cb01b426aadbd09a15d5e320a69c19fca17e9fe32cdd8576",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/legacy-portable-replay.json": "42a99ddbb6c8c341e35dccd03cd3cac9ef6c79fc65d9f10df4144e4bc58d7e44",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/legacy-portable-test-failure.log": "80b1c6da06b75e07a67116c2e06e955e4977846e8076a434efd55914bb693c5c",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/legacy-reexecution.json": "01a5c7e9b3739e0f082ee2e58128f92d5a9600fac9e1dd80881ce421929b81da",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/legacy-unit-baseline-failure.log": "edb6535f9b7d02786d771c9ee6d04fce15c922d7bc09696658d1cfb01124855b",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/new-source-full-quant.log": "a74d3f8254c118820c2889f1c3b4413205c239f6894f377d68a0a051fcf20f13",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/rational-ledger.json": "e03873a7ade04e0bf75808ef005b5ac8ce532186790aeadf59ceab96463fa2c8",
+    "platform/services/quant-engine/tests/reference_studies/stat-arb-causal-2026-12-07/tests.log": "072d869570669e4fbd6b32e72e9b4eebce9c407e623ae67e83117804fb016cae"
+  },
+  "legacyOwnerProfiles": [
+    {
+      "observations": 0,
+      "profile": "reversal-detector-2026-12-04",
+      "status": "failed"
+    },
+    {
+      "observations": 3,
+      "profile": "macro-signal-2026-12-04",
+      "status": "passed"
+    },
+    {
+      "observations": 4,
+      "profile": "carry-trade-2026-12-04",
+      "status": "passed"
+    },
+    {
+      "observations": 4,
+      "profile": "stat-arb-deterministic-2026-12-04",
+      "status": "passed"
+    },
+    {
+      "observations": 0,
+      "profile": "pairs-trading-2026-12-04",
+      "status": "failed"
+    },
+    {
+      "observations": 4,
+      "profile": "convertible-arb-2026-12-04",
+      "status": "passed"
+    },
+    {
+      "observations": 4,
+      "profile": "fixed-income-arb-2026-12-04",
+      "status": "passed"
+    }
+  ],
+  "legacyPortableReplayStatus": "failed",
+  "legacyReproductionBaseCommit": "353347822e65c34f2ae53a3539e332fa2fc37aa0",
+  "maxAbsoluteRationalDifference": 2.7755575615628914e-17,
+  "packages": {
+    "annotated-types": "0.8.0",
+    "attrs": "26.1.0",
+    "jsonschema": "4.26.0",
+    "jsonschema-specifications": "2025.9.1",
+    "numpy": "2.4.1",
+    "pip": "24.0",
+    "pydantic": "2.12.5",
+    "pydantic_core": "2.41.5",
+    "referencing": "0.37.0",
+    "rpds-py": "2026.9.1",
+    "setuptools": "79.0.1",
+    "typing-inspection": "0.4.5",
+    "typing_extensions": "4.16.0"
+  },
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]",
+  "pythonBinarySha256": "ca2aa0df94c15d303d5fc924ec4c5630d56691ed0bad79553ecc108b0cf17cdb",
+  "rationalComparisons": 42,
+  "recordedAtUTC": "2026-12-07T15:27:37.103335+00:00",
+  "scope": "Numerical causality and rational accounting conformance only. GF-M57 empirical experiment not_run.",
+  "sourceCommit": "21edd2acf7badf3a5dbb40338fbe8bd74a38fe91",
+  "sourcePins": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/stat_arb.py",
+        "sha256": "0eaaf02e42082d89998cf80d22c10d345487b8e36455912c96b137013ab2f8cf"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_common.py",
+        "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+      }
+    ],
+    "entry": "gefi_quant.stat_arb_causal.stat_arb_causal",
+    "modelVersionId": "stat-arb-causal-1_0_0",
+    "module": "gefi_quant.stat_arb_causal",
+    "path": "services/quant-engine/gefi_quant/stat_arb_causal.py",
+    "sha256": "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
+    "version": "stat-arb-causal-1.0.0"
+  },
+  "unitCommandExit": 0,
+  "wholeQuantComparison": {
+    "candidateCollected": 1410,
+    "candidateCommit": "26ebc97c63bb8abdc588b1101432969e875efdea",
+    "candidateFailed": 5,
+    "mainCollected": 1400,
+    "mainCommit": "ffc4aedbb0e67ff8c500956afaf959a8466b9d9e",
+    "mainFailed": 5,
+    "note": "No errors or skips. Four declaration tests run separately in evaluation lane.",
+    "sameFailures": [
+      "fixed_income_arb archive",
+      "pairs_trading archive",
+      "reversal_detector archive",
+      "session04 fund-pme archive",
+      "stat_arb archive"
+    ]
+  }
+}
