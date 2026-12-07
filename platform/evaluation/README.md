@@ -210,3 +210,19 @@ The runner works in three steps:
 
 Attempts are retained under `results/gfm14-payment-routing/`. Results and limitations are in
 `GFM14-PAYMENT-ROUTING.md`. The PR-CI tests are `tests/test_gfm14_payment_routing_experiment.py`.
+
+## GF-M02 minimum-variance experiment (#115, Session 03)
+
+`gfm02_portfolio_experiment.py` runs the registered protocol `protocols/gfm02-min-variance-v1.json` on the synthetic
+four-asset universes of `synthetic_asset_returns_dgp.py`, which have regime-switching correlation, drifting volatility
+and fat tails.
+
+The runner works in three steps:
+1. It chooses the covariance window and ridge on training months.
+2. On held-out months it rebalances every six months with `portfolio_optimiser`'s long-only minimum-variance weights
+   (unchanged), and compares realised variance with equal weight under a universe bootstrap.
+3. It verifies every solution exactly (budget, bounds, KKT, variance identity) and checks the declared refusals, a
+   turnover-cap plant, `proof_required` and partition overlap.
+
+Attempts are retained under `results/gfm02-min-variance/`. Results and limitations are in `GFM02-MIN-VARIANCE.md`. The
+PR-CI tests are `tests/test_gfm02_portfolio_experiment.py`.
