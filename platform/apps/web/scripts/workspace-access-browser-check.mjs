@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
+import { registry } from "./fixtures/project-model-registry.mjs";
 
 const organizationA = "10000000-0000-4000-8000-000000000001";
 const organizationB = "10000000-0000-4000-8000-000000000002";
@@ -49,7 +50,7 @@ const upstream = createServer(async (request, response) => {
   });
   if (token === "Bearer expired")
     return json(response, 401, { error: "unauthorized" });
-  if (token === "Bearer revoked")
+  if (token === "Bearer revoked" || token === "Bearer missing-profile")
     return json(response, 403, { error: "membership_required" });
   const identity =
     token === "Bearer first"
@@ -60,6 +61,8 @@ const upstream = createServer(async (request, response) => {
   if (!identity) return json(response, 401, { error: "unauthorized" });
   if (request.url === "/v1/auth/me")
     return json(response, 200, { ...identity, email: "private@example.test" });
+  if (request.url === "/v1/projects/beta/model-registry" && projects.includes("beta"))
+    return json(response, 200, registry([]));
   if (request.url !== "/v1/projects")
     return json(response, 500, { error: "unexpected_path" });
   if (projectMode === "missing")
@@ -176,7 +179,7 @@ try {
     ],
   });
   let token = null;
-  await context.route(endpoint, (route) =>
+  await context.route((url) => url.href === endpoint || (url.origin === base && url.pathname.startsWith("/api/control/")), (route) =>
     route.continue({
       headers: {
         ...route.request().headers(),
@@ -197,6 +200,76 @@ try {
   assert.deepEqual(calls, []);
   assert.deepEqual(await options(), ["Select a project"]);
 
+  const catalogue = page.getByRole("link", { name: "Browse the public model catalogue" });
+  async function retryTo(pattern) {
+    await refresh.focus();
+    const response = page.waitForResponse((result) => result.url() === endpoint);
+    await page.keyboard.press("Enter");
+    await response;
+    await shown(pattern);
+  }
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const entry = `${base}/workspace/access`;
+    const start = calls.length;
+    for (const identity of ["missing-profile", "revoked"]) {
+      token = identity;
+      await page.goto(entry);
+      await shown(/confirm your GeFi profile and workspace membership/);
+      await page.reload();
+      await retryTo(/confirm your GeFi profile and workspace membership/);
+      assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
+      assert.equal(await select.isDisabled(), true);
+      await page.keyboard.press("Tab");
+      assert.equal(await catalogue.evaluate((node) => node === document.activeElement), true);
+      await page.keyboard.press("Enter");
+      await page.waitForURL("**/explore/models");
+      await page.getByRole("heading", { name: "Find a model by the question it answers" }).waitFor();
+    }
+
+    token = "first";
+    projects = [];
+    await page.goto(entry);
+    await shown(/no authorized projects.*Ask the project owner to grant you access/);
+    await page.reload();
+    await retryTo(/no authorized projects.*Ask the project owner to grant you access/);
+    assert.equal(await select.isDisabled(), true);
+    assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
+    await page.keyboard.press("Tab");
+    assert.equal(await catalogue.evaluate((node) => node === document.activeElement), true);
+    await page.keyboard.press("Enter");
+    await page.waitForURL("**/explore/models");
+
+    await page.goto(`${entry}?project=alpha`);
+    await shown(/previous project is no longer available.*no authorized projects/);
+    assert.equal(await select.isDisabled(), true);
+    projects = ["beta"];
+    await page.reload();
+    await shown(/previous project is no longer available.*Choose an authorized project below/);
+    assert.equal(await page.getByRole("link", { name: "Inspect project model versions" }).count(), 0);
+    assert.deepEqual(await options(), ["Select a project", "beta"]);
+    await retryTo(/previous project is no longer available/);
+    const focusedPicker = page.locator("#authorized-project:focus-visible");
+    await focusedPicker.waitFor();
+    await select.press("b");
+    await shown(/Active project beta/);
+    await focusedPicker.waitFor();
+    const target = page.getByRole("link", { name: "Inspect project model versions" });
+    assert.equal(await target.getAttribute("href"), "/workspace/models?project=beta");
+    assert.equal(await page.getByRole("link", { name: "Inspect authorized cash runs" }).getAttribute("href"), "/reviews/cash?project=beta");
+    await page.reload();
+    await shown(/Active project beta/);
+    assert.equal(await select.inputValue(), "beta");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.ok(calls.slice(start).every((call) => ["/v1/auth/me", "/v1/projects"].includes(call.path)));
+    await target.press("Enter");
+    await page.waitForURL("**/workspace/models?project=beta");
+    await page.getByRole("heading", { name: "Model versions · beta" }).waitFor();
+    await page.getByTestId("registry-empty").waitFor();
+  }
+
+  projects = firstProjects;
+  await page.goto(`${base}/workspace/access`);
   token = "first";
   for (const width of [1440, 768, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -252,6 +325,8 @@ try {
   await shown(/no authorized projects/);
   projects = firstProjects;
   await refresh.click();
+  await shown(/Active project project-/);
+  await select.selectOption("");
   await shown(/Choose an authorized project/);
 
   for (const [authenticator, message] of [
@@ -266,6 +341,8 @@ try {
     assert.deepEqual(await options(), ["Select a project"]);
     token = "first";
     await refresh.click();
+    await shown(/Active project alpha/);
+    await select.selectOption("");
     await shown(/Choose an authorized project/);
   }
 
@@ -295,8 +372,8 @@ try {
   await select.selectOption("beta");
   await shown(/Active project beta/);
   await page.reload();
-  await shown(/Choose an authorized project/);
-  assert.equal(await select.inputValue(), "");
+  await shown(/Active project beta/);
+  assert.equal(await select.inputValue(), "beta");
   token = "revoked";
   // Exercise the restoration handler even when Chromium declines to use its cache.
   await page.evaluate(() =>
@@ -308,54 +385,58 @@ try {
   assert.equal(await page.getByText(organizationB).count(), 0);
   token = "second";
 
-  const zoomPage = await context.newPage();
-  await zoomPage.goto(`${base}/workspace/access`);
-  await zoomPage.getByText(organizationB).waitFor();
-  const worker =
-    context.serviceWorkers()[0] ??
-    (await context.waitForEvent("serviceworker"));
-  const before = await zoomPage.evaluate(() => ({
-    width: innerWidth,
-    dpr: devicePixelRatio,
-  }));
-  assert.ok(before.width >= 1000);
-  assert.equal(
-    await worker.evaluate(async () => {
-      const [tab] = await chrome.tabs.query({
-        active: true,
-        lastFocusedWindow: true,
-      });
-      await chrome.tabs.setZoom(tab.id, 2);
-      return chrome.tabs.getZoom(tab.id);
-    }),
-    2,
-  );
-  await zoomPage.waitForFunction(
-    (dpr) => devicePixelRatio === dpr * 2,
-    before.dpr,
-  );
-  const zoomSelect = zoomPage.getByRole("combobox", { name: "Project" });
-  await zoomSelect.focus();
-  await zoomSelect.press("a");
-  await zoomPage
-    .getByRole("status")
-    .filter({ hasText: "Active project alpha" })
-    .waitFor();
-  assert.equal(
-    await zoomSelect.evaluate((element) => element === document.activeElement),
-    true,
-  );
-  assert.ok(
-    await zoomPage.evaluate(
-      (width) =>
-        Math.abs(innerWidth - width / 2) <= 1 &&
-        document.documentElement.scrollWidth <= innerWidth,
-      before.width,
-    ),
-  );
-  console.log(
-    "Workspace access verified through the production web proxy with a synthetic upstream at 1440px, 768px, 390px and native 200% zoom.",
-  );
+  async function checkNativeZoom() {
+    const zoomPage = await context.newPage();
+    await zoomPage.goto(`${base}/workspace/access`);
+    await zoomPage.getByText(organizationB).waitFor();
+    const worker =
+      context.serviceWorkers()[0] ??
+      (await context.waitForEvent("serviceworker"));
+    const before = await zoomPage.evaluate(() => ({
+      width: innerWidth,
+      dpr: devicePixelRatio,
+    }));
+    assert.ok(before.width >= 1000);
+    assert.equal(
+      await worker.evaluate(async () => {
+        const [tab] = await chrome.tabs.query({
+          active: true,
+          lastFocusedWindow: true,
+        });
+        await chrome.tabs.setZoom(tab.id, 2);
+        return chrome.tabs.getZoom(tab.id);
+      }),
+      2,
+    );
+    await zoomPage.waitForFunction(
+      (dpr) => devicePixelRatio === dpr * 2,
+      before.dpr,
+    );
+    const zoomSelect = zoomPage.getByRole("combobox", { name: "Project" });
+    await zoomSelect.focus();
+    await zoomSelect.press("a");
+    await zoomPage
+      .getByRole("status")
+      .filter({ hasText: "Active project alpha" })
+      .waitFor();
+    assert.equal(
+      await zoomSelect.evaluate((element) => element === document.activeElement),
+      true,
+    );
+    assert.ok(
+      await zoomPage.evaluate(
+        (width) =>
+          Math.abs(innerWidth - width / 2) <= 1 &&
+          document.documentElement.scrollWidth <= innerWidth,
+        before.width,
+      ),
+    );
+  }
+
+  const skipNativeZoom = process.argv.includes("--skip-native-zoom");
+  if (!skipNativeZoom) await checkNativeZoom();
+  console.log("Workspace access verified through the production web proxy with a synthetic upstream: entry recovery at 1440px, 1024px and 390px; grant and navigation at 1440px, 768px and 390px.");
+  console.log(skipNativeZoom ? "Native 200% zoom skipped by --skip-native-zoom." : "Native 200% zoom passed.");
 } finally {
   release.resolve();
   await context?.close();

@@ -41,6 +41,9 @@ function WorkspaceAccessReader() {
   const [state, setState] = useState<AccessState>({ kind: "loading" });
   const pending = useRef<AbortController | null>(null);
   const requested = useRef<Selection | null>(null);
+  const retryButton = useRef<HTMLButtonElement>(null);
+  const projectPicker = useRef<HTMLSelectElement>(null);
+  const focusAfterCheck = useRef<"retry" | "picker" | null>(null);
 
   const checkAccess = useCallback(
     async (selection: Selection | null = requested.current) => {
@@ -118,33 +121,56 @@ function WorkspaceAccessReader() {
 
   const ready = state.kind === "ready" && state.query === query ? state : null;
   const hint = workspaceProjectHint(query);
-  const message =
-    !ready
-      ? accessMessages[state.kind === "ready" ? "loading" : state.kind]
-      : hint.kind === "invalid"
-        ? "The project link is invalid or ambiguous. Choose a returned project."
-        : ready.selectionLost
-          ? "Your previous project is no longer available in this session. Choose a returned project to continue."
-          : ready.access.projectIds.length === 0
-            ? "This session has no authorized projects."
-            : ready.selection
-              ? `Active project ${ready.selection.projectId}. This link preserves your choice; every reader checks current access again.`
-              : "Choose an authorized project.";
+  const hasProjects = Boolean(ready?.access.projectIds.length);
+
+  useEffect(() => {
+    if (state.kind === "loading" || (state.kind === "ready" && !ready)) return;
+    const action = focusAfterCheck.current;
+    focusAfterCheck.current = null;
+    const focused = document.activeElement;
+    if (action === "retry" && ready?.selectionLost && hasProjects && focused === retryButton.current) {
+      projectPicker.current?.focus();
+    } else if (action === "picker" && focused === document.body) {
+      (hasProjects ? projectPicker.current : retryButton.current)?.focus();
+    }
+  }, [state.kind, ready, hasProjects]);
+
+  let message: string;
+  if (!ready) message = accessMessages[state.kind === "ready" ? "loading" : state.kind];
+  else if (hint.kind === "invalid") message = "The project link is invalid or ambiguous.";
+  else if (ready.selectionLost) {
+    message = "Your previous project is no longer available in this session.";
+    if (!hasProjects) message += " This session has no authorized projects.";
+  }
+  else if (ready.selection) message = `Active project ${ready.selection.projectId}. This link preserves your choice; every reader checks current access again.`;
+  else message = hasProjects ? "Choose an authorized project." : "This session has no authorized projects.";
+
+  const recovery = state.kind === "denied"
+    ? "Ask your organization administrator to confirm your GeFi profile and workspace membership, then check access again."
+    : ready && !hasProjects
+      ? "Ask the project owner to grant you access, then check access again."
+      : ready && (hint.kind === "invalid" || ready.selectionLost)
+        ? "Choose an authorized project below. If you still need the previous project, ask its owner to confirm your access."
+        : null;
 
   return (
     <div className="space-y-4 rounded-lg border border-slate-700 p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Project access</h2>
         <button
+          ref={retryButton}
           type="button"
           className="rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300"
-          onClick={() => void checkAccess()}
+          onClick={() => {
+            focusAfterCheck.current = "retry";
+            void checkAccess();
+          }}
         >
           Check access again
         </button>
       </div>
       <p role="status" className="break-words">
-        {message}
+        {message}{recovery && ` ${recovery}`}
       </p>
       {ready && (
         <dl className="grid gap-2 text-sm">
@@ -178,6 +204,7 @@ function WorkspaceAccessReader() {
           Project
         </label>
         <select
+          ref={projectPicker}
           id="authorized-project"
           className="w-full min-w-0 rounded-md border border-slate-500 bg-slate-950 px-3 py-2 text-slate-100 sm:max-w-md"
           disabled={!ready?.access.projectIds.length}
@@ -188,6 +215,7 @@ function WorkspaceAccessReader() {
             if (projectId && !ready.access.projectIds.includes(projectId))
               return;
             const { organizationId, userId } = ready.access;
+            if (document.activeElement === event.currentTarget) focusAfterCheck.current = "picker";
             pending.current?.abort();
             setState({ kind: "loading" });
             requested.current = projectId ? { organizationId, userId, projectId } : null;
