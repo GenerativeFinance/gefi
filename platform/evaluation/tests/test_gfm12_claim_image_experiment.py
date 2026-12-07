@@ -105,12 +105,14 @@ class Bootstrap(unittest.TestCase):
 
 
 GEN = """
-import sys; from datetime import datetime, timezone
+import hashlib, json, sys; from datetime import datetime, timezone
 sys.path.insert(0, sys.argv[1])
 import synthetic_claim_image_dgp as dgp
-from cashflow_generator_experiment import canonical, sha256
 pop = dgp.population("t", int(sys.argv[2]), 120, datetime(2027, 1, 1, tzinfo=timezone.utc))
-print(sha256(canonical({"images": pop["images"], "payloads": {i: b.hex() for i, b in pop["payloads"].items()}})))
+h = hashlib.sha256(json.dumps(pop["images"], sort_keys=True).encode())
+for i in sorted(pop["payloads"]):
+    h.update(i.encode() + pop["payloads"][i])
+print(h.hexdigest())
 """
 
 
@@ -132,7 +134,7 @@ class Population(unittest.TestCase):
         here = str(Path(x.__file__).resolve().parent)
         seed = str(PROTOCOL["dgp"]["seeds"]["development"])
         runs = {subprocess.run([sys.executable, "-c", GEN, here, seed], capture_output=True, text=True,
-                               check=True).stdout for _ in range(2)}
+                               check=True, env={}).stdout for _ in range(2)}
         self.assertEqual(len(runs), 1)
 
 
