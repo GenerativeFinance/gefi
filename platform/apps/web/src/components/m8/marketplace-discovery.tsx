@@ -20,7 +20,7 @@ import {
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { DemoLicence } from "./demo-licence";
-import { startLicence, type Licence } from "@/lib/m8/demo-licence";
+import { startLicence } from "@/lib/m8/demo-licence";
 import { newListingUseRestriction, type Publication } from "@/lib/m8/listing-publication";
 
 /**
@@ -32,7 +32,7 @@ import { newListingUseRestriction, type Publication } from "@/lib/m8/listing-pub
  * separate facts; none is a grant, a charge or a checkout.
  */
 export function MarketplaceDiscovery({ publication }: { publication: Publication }) {
-  const { moduleDrafts, keepModuleDraft } = useWorkspace();
+  const { moduleDrafts, keepModuleDraft, marketplaceLicences: licences, keepMarketplaceLicence } = useWorkspace();
   const [search, setSearch] = useState("");
   const [modelClass, setClass] = useState("");
   const [facets, setFacets] = useState<FacetFilters>(NO_FACETS);
@@ -61,8 +61,7 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
   }, [restored, search, modelClass, facets, modelId]);
 
   const model = MODELS.find((record) => record.id === modelId) ?? MODELS[0];
-  // Demo licences live in this tab, one per version, and survive moving between results.
-  const [licences, setLicences] = useState<Record<string, Licence>>({});
+  // The workspace provider keeps the demo record across selection, research navigation and Back.
   const licence = licences[model.id] ?? startLicence(model.id);
   const listing = marketListing(model.id);
   const newUseRestriction = newListingUseRestriction(publication, model.id, model.version);
@@ -243,7 +242,7 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
             name={`${model.name} v${model.version}`}
             licence={licence}
             newUseRestriction={newUseRestriction}
-            onChange={(next) => setLicences((current) => ({ ...current, [next.modelId]: next }))}
+            onChange={keepMarketplaceLicence}
           />
           <p className="xs mu">
             Proposed use for a draft: internal research only. Rights and commercial terms are unreviewed; a draft grants no

@@ -1,0 +1,360 @@
+{
+ "attempt": 1,
+ "bootstrap": {
+  "clusters": 40,
+  "level": 0.95,
+  "method": "Resample universes with replacement and take the mean per-universe reduction. Percentile interval, nearest rank.",
+  "minimumClusters": 20,
+  "replications": 1000,
+  "seed": 2001,
+  "unit": "universe"
+ },
+ "checks": {
+  "isolation": [
+   {
+    "behaved": true,
+    "check": "proof_required:portfolio_optimiser"
+   }
+  ],
+  "lookaheadRebalances": 0,
+  "plants": 200
+ },
+ "compute": {
+  "bounds": {
+   "cpuSeconds": 1800,
+   "gpuCount": 0,
+   "memoryBytes": 4294967296,
+   "network": "none",
+   "wallSeconds": 1800
+  },
+  "cpuSeconds": 453.389077938,
+  "maxRssBytes": 27246592,
+  "wallSeconds": 456.63877355600005
+ },
+ "contract": {
+  "criteria": [
+   {
+    "description": "Primary. Passed if the bootstrap interval's lower end is above 0 (threshold is the smallest positive double, so #73 gte passes exactly when lower > 0); failed if its upper end is 0 or below; otherwise inconclusive.",
+    "id": "variance-reduction",
+    "metricId": "variance-reduction",
+    "operator": "gte",
+    "threshold": 5e-324,
+    "unit": "fraction"
+   },
+   {
+    "description": "For every held-out model and capped call, in exact rationals: weights sum to 1 and lie within bounds; KKT optimality for min w'(Q+ridge I)w under the budget and box constraints (max gradient over w>0 <= min gradient over w<upper); reported variance and effectiveVariance equal w'Qw and w'(Q+ridge I)w.",
+    "id": "optimality-violation-count",
+    "metricId": "optimality-violation-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "Asymmetric, non-PSD, look-ahead and infeasible plants (see plants) that do not return the declared code or status.",
+    "id": "planted-refusal-failure-count",
+    "metricId": "planted-refusal-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "plants"
+   },
+   {
+    "description": "Turnover plants (see plants) that are not optimal or exceed the cap.",
+    "id": "turnover-cap-violation-count",
+    "metricId": "turnover-cap-violation-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "plants"
+   },
+   {
+    "description": "Universes where any held-out model or capped call raised or did not return optimal (the box is always feasible, so every call must solve).",
+    "id": "failed-solve-count",
+    "metricId": "failed-solve-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "universes"
+   },
+   {
+    "description": "Producer calls on held-out data and plants that raise anything other than NumericalError.",
+    "id": "unexpected-exception-count",
+    "metricId": "unexpected-exception-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "calls"
+   },
+   {
+    "description": "proof_required on portfolio_optimiser must return computationStatus blocked with code UNSUPPORTED_CAPABILITY.",
+    "id": "isolation-failure-count",
+    "metricId": "isolation-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   },
+   {
+    "description": "Holding months shared by training and holdout, plus rebalances whose window or holding period falls outside the data.",
+    "id": "partition-overlap-count",
+    "metricId": "partition-overlap-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "months"
+   }
+  ],
+  "criterionOutcomes": {
+   "failed-solve-count": "passed",
+   "isolation-failure-count": "passed",
+   "optimality-violation-count": "passed",
+   "partition-overlap-count": "passed",
+   "planted-refusal-failure-count": "passed",
+   "turnover-cap-violation-count": "passed",
+   "unexpected-exception-count": "passed",
+   "variance-reduction": "passed"
+  },
+  "limitations": [
+   "Synthetic universes only: four assets, one currency, a declared factor structure with regime and volatility dynamics; no claim about real markets.",
+   "Only the minimum-variance objective is tested; mean-variance needs expected-return forecasts, which are not evaluated.",
+   "The producer handles at most four assets, so the result says nothing about larger universes, where estimation error grows.",
+   "Constant-mix holding, no transaction costs, no taxes; turnover is reported but not charged.",
+   "Variance reduction is a risk outcome, not a return or utility claim."
+  ],
+  "metrics": [
+   {
+    "denominator": 40,
+    "id": "failed-solve-count",
+    "interval": null,
+    "unit": "universes",
+    "value": 0
+   },
+   {
+    "denominator": 1,
+    "id": "isolation-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": 1600,
+    "id": "optimality-violation-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "partition-overlap-count",
+    "interval": null,
+    "unit": "months",
+    "value": 0
+   },
+   {
+    "denominator": 160,
+    "id": "planted-refusal-failure-count",
+    "interval": null,
+    "unit": "plants",
+    "value": 0
+   },
+   {
+    "denominator": 40,
+    "id": "turnover-cap-violation-count",
+    "interval": null,
+    "unit": "plants",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "unexpected-exception-count",
+    "interval": null,
+    "unit": "calls",
+    "value": 0
+   },
+   {
+    "denominator": 40,
+    "id": "variance-reduction",
+    "interval": [
+     0.1117152919886117,
+     0.27652687179169816
+    ],
+    "unit": "fraction",
+    "value": 0.19226019153827426
+   }
+  ],
+  "note": "proof stays not_run: complete-workload proof is unsupported (proof_required returns blocked / UNSUPPORTED_CAPABILITY, criterion isolation-failure-count)",
+  "states": {
+   "computation": "passed",
+   "privacy": "not_run",
+   "proof": "not_run",
+   "review": "unreviewed"
+  }
+ },
+ "datasetSha256": "992fd517ea06c5c0394aebcc21c783e806608e78b953d31b3d0c73596178dbf2",
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M02",
+ "generatorParamsSha256": "112f4caf5c1c332dbca314247abb22ab4e90ee63cdc4ece32a7a4fefcd590f46",
+ "generatorVersion": "synthetic-asset-returns-dgp-1.0.0",
+ "holdout": {
+  "meanMaxWeight": 0.6221819504704472,
+  "meanOneWayTurnover": 0.07196918538814125,
+  "meanRealisedAnnualisedVol": {
+   "capped": 0.17959431911816406,
+   "equal": 0.1941069757645573,
+   "inverseVariance": 0.1744247760825996,
+   "model": 0.17090518474142402
+  },
+  "meanReduction": 0.19226019153827426,
+  "meanReductionCappedVsEqual": 0.14072744017379799,
+  "meanReductionInverseVarianceVsEqual": 0.1818799809685302,
+  "meanReductionModelVsInverseVariance": 0.036818888564024314,
+  "modelVsInverseVarianceInterval": {
+   "lower": -0.012301641373053526,
+   "upper": 0.08432722653604495
+  },
+  "numericalErrors": {},
+  "optimalityViolations": [],
+  "plantOutcomes": {
+   "asymmetric_covariance:COVARIANCE_ASYMMETRIC": 40,
+   "covariance_after_as_of:FUTURE_COVARIANCE": 40,
+   "infeasible_lower_bounds:infeasible": 40,
+   "non_psd_covariance:COVARIANCE_NOT_PSD": 40,
+   "turnover_cap:optimal": 40
+  },
+  "predictedOverRealisedVariance": {
+   "max": 1.2715665520352488,
+   "median": 0.9003304555322504,
+   "min": 0.5915252959982745
+  },
+  "rebalancesPerUniverse": 20,
+  "ridgeMultiple": "0",
+  "solved": 40,
+  "stressMonths": {
+   "meanReduction": 0.2189758109633685,
+   "universes": 40
+  },
+  "unexpected": [],
+  "universes": 40,
+  "universesModelBetter": 27,
+  "universesModelBetterThanInverseVariance": 21,
+  "windowMonths": 60,
+  "zeroWeightShare": 0.2528125
+ },
+ "metrics": {
+  "failed-solve-count": {
+   "denominator": 40,
+   "interval": null,
+   "unit": "universes",
+   "value": 0
+  },
+  "isolation-failure-count": {
+   "denominator": 1,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "optimality-violation-count": {
+   "denominator": 1600,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "partition-overlap-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "months",
+   "value": 0
+  },
+  "planted-refusal-failure-count": {
+   "denominator": 160,
+   "interval": null,
+   "unit": "plants",
+   "value": 0
+  },
+  "turnover-cap-violation-count": {
+   "denominator": 40,
+   "interval": null,
+   "unit": "plants",
+   "value": 0
+  },
+  "unexpected-exception-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "calls",
+   "value": 0
+  },
+  "variance-reduction": {
+   "denominator": 40,
+   "interval": {
+    "lower": 0.1117152919886117,
+    "upper": 0.27652687179169816
+   },
+   "unit": "fraction",
+   "value": 0.19226019153827426
+  }
+ },
+ "notComputed": {
+  "meanVariance": "expected returns are not estimated; only the minimum-variance objective is evaluated",
+  "transactionCosts": "turnover is reported; no cost is charged"
+ },
+ "population": {
+  "annualisedVolRange": [
+   0.1099341327031185,
+   0.4464713650459815
+  ],
+  "months": 300,
+  "stressMonthShare": 0.18308333333333335,
+  "universes": 40
+ },
+ "producerSha256": {
+  "gefi_quant.portfolio_optimiser": "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3"
+ },
+ "producerVersions": {
+  "gefi_quant.portfolio_optimiser": "portfolio-optimiser-1.0.0"
+ },
+ "protocolCommit": "7f20cf63d7bec00c7db5953ed8ae6b903b1ac99b",
+ "protocolId": "gfm02-min-variance",
+ "protocolSha256": "e9c41f797d8fc97f1a6f796a2c87f3012452718df9eba04ed11374bbe61bc87d",
+ "protocolVersion": "v1",
+ "seed": 2001,
+ "selection": {
+  "chosenRidgeMultiple": "0",
+  "chosenWindowMonths": 60,
+  "grid": [
+   {
+    "errors": {},
+    "meanReduction": 0.15871828705181798,
+    "ridgeMultiple": "0",
+    "unexpected": 0,
+    "universes": 40,
+    "windowMonths": 24
+   },
+   {
+    "errors": {},
+    "meanReduction": 0.17114470861656253,
+    "ridgeMultiple": "0.5",
+    "unexpected": 0,
+    "universes": 40,
+    "windowMonths": 24
+   },
+   {
+    "errors": {},
+    "meanReduction": 0.2033973458920446,
+    "ridgeMultiple": "0",
+    "unexpected": 0,
+    "universes": 40,
+    "windowMonths": 60
+   },
+   {
+    "errors": {},
+    "meanReduction": 0.1896944644402475,
+    "ridgeMultiple": "0.5",
+    "unexpected": 0,
+    "universes": 40,
+    "windowMonths": 60
+   }
+  ],
+  "rule": "For each (window, ridgeMultiple) in the grid, run the training rebalances of every universe and compute each universe's variance reduction; choose the highest mean over universes. Ties keep the shorter window, then the smaller ridge. Nothing is chosen on the holdout."
+ },
+ "sourceRevision": "7f20cf63d7bec00c7db5953ed8ae6b903b1ac99b",
+ "sourceTreeSha256": "d6998937d4604b5cd6fd6ddf8621bdceb2cc77c29780c1a83810d6801c5f7c7d",
+ "stage": "development",
+ "treeDirty": false
+}

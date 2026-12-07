@@ -1,0 +1,73 @@
+{
+  "source": "49f292ee53c95600023946ce40a45b1e7b154e7f",
+  "scope": "Existing local demo; no source changes or real licence/payment authority",
+  "notes": [
+    "Initial guessed Pause demo licence locator failed; final actual labels Pause/Resume.",
+    "An initial immediate post-reload select batch was reset during hydration; excluded. Final checks use the settled page, retaining one demo trial across width changes."
+  ],
+  "cases": [
+    {
+      "width": 1440,
+      "filtered": {
+        "overflow": 0,
+        "status": "1 of 6 demo descriptors · 6 filters applied; no subscription or performance claims.",
+        "url": "https://9474918e.gefi-1ns.pages.dev/marketplace?class=deterministic&task=Cash+forecasting&domain=Company+finance&family=Cash-flow+model&runtime=Local+fixture+calculator&licence=No+entitlement&model=MDL-0007",
+        "width": 1440
+      },
+      "recovered": {
+        "focus": "<input class=\"btn\" type=\"search\" value=\"\">",
+        "overflow": 0
+      },
+      "trial": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nDemo trial ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026\nDemo date\nDec 7, 2026\nPause\nCancel at period end\nSimulate reaching the end date\n\nDone: Demo trial ENT-DEMO-0007-T1 started for v1.3. It ends Dec 21, 2026. Nothing was charged.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nYes, until Dec 21, 2026\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: Yes. Runs the sample calculation in the research workspace (Model Builder).\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\nOpen in research workspace\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "paused": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nPaused ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026 · no use while paused\nDemo date\nDec 7, 2026\nResume\nSimulate reaching the end date\n\nDone: Paused. Research use stops until you resume; the end date stays Dec 21, 2026.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nNot while paused\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: No. The entitlement is paused.\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "resumed": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nDemo trial ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026\nDemo date\nDec 7, 2026\nPause\nCancel at period end\nSimulate reaching the end date\n\nDone: Resumed. Research use continues until Dec 21, 2026.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nYes, until Dec 21, 2026\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: Yes. Runs the sample calculation in the research workspace (Model Builder).\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\nOpen in research workspace\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "focus": {
+        "name": "licence-result",
+        "outline": "2px",
+        "overflow": 0
+      }
+    },
+    {
+      "width": 1024,
+      "filtered": {
+        "overflow": 0,
+        "status": "1 of 6 demo descriptors · 6 filters applied; no subscription or performance claims.",
+        "url": "https://9474918e.gefi-1ns.pages.dev/marketplace?class=deterministic&task=Cash+forecasting&domain=Company+finance&family=Cash-flow+model&runtime=Local+fixture+calculator&licence=No+entitlement&model=MDL-0007",
+        "width": 1024
+      },
+      "recovered": {
+        "focus": "<input class=\"btn\" type=\"search\" value=\"\">",
+        "overflow": 0
+      },
+      "trial": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nDemo trial ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026\nDemo date\nDec 7, 2026\nPause\nCancel at period end\nSimulate reaching the end date\n\nNo licence action yet. A demo trial charges nothing and grants research use only.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nYes, until Dec 21, 2026\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: Yes. Runs the sample calculation in the research workspace (Model Builder).\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\nOpen in research workspace\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "paused": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nPaused ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026 · no use while paused\nDemo date\nDec 7, 2026\nResume\nSimulate reaching the end date\n\nDone: Paused. Research use stops until you resume; the end date stays Dec 21, 2026.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nNot while paused\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: No. The entitlement is paused.\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "resumed": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nDemo trial ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026\nDemo date\nDec 7, 2026\nPause\nCancel at period end\nSimulate reaching the end date\n\nDone: Resumed. Research use continues until Dec 21, 2026.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nYes, until Dec 21, 2026\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: Yes. Runs the sample calculation in the research workspace (Model Builder).\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\nOpen in research workspace\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "focus": {
+        "name": "licence-result",
+        "outline": "2px",
+        "overflow": 0
+      }
+    },
+    {
+      "width": 390,
+      "filtered": {
+        "overflow": 0,
+        "status": "1 of 6 demo descriptors · 6 filters applied; no subscription or performance claims.",
+        "url": "https://9474918e.gefi-1ns.pages.dev/marketplace?class=deterministic&task=Cash+forecasting&domain=Company+finance&family=Cash-flow+model&runtime=Local+fixture+calculator&licence=No+entitlement&model=MDL-0007",
+        "width": 390
+      },
+      "recovered": {
+        "focus": "<input class=\"btn\" type=\"search\" value=\"\">",
+        "overflow": 0
+      },
+      "trial": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nDemo trial ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026\nDemo date\nDec 7, 2026\nPause\nCancel at period end\nSimulate reaching the end date\n\nNo licence action yet. A demo trial charges nothing and grants research use only.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nYes, until Dec 21, 2026\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: Yes. Runs the sample calculation in the research workspace (Model Builder).\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\nOpen in research workspace\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "paused": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nPaused ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026 · no use while paused\nDemo date\nDec 7, 2026\nResume\nSimulate reaching the end date\n\nDone: Paused. Research use stops until you resume; the end date stays Dec 21, 2026.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nNot while paused\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: No. The entitlement is paused.\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "resumed": "Licence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nDemo trial ENT-DEMO-0007-T1 · Dec 7, 2026 to Dec 21, 2026\nDemo date\nDec 7, 2026\nPause\nCancel at period end\nSimulate reaching the end date\n\nDone: Resumed. Research use continues until Dec 21, 2026.\n\n1 · ENTITLEMENT\n\nMay this workspace use v1.3?\n\nYes, until Dec 21, 2026\n\nA demo record. No payment, invoice or refund exists.\n\n2 · EXECUTION\n\nWhere can it run? Bounded local fixture calculator in this browser.\n\nResearch workspace: Yes. Runs the sample calculation in the research workspace (Model Builder).\nPaper portfolio: No. This is a cash-flow model; it produces no orders for a paper portfolio.\nLive trading: No. Live execution is not implemented. A licence never routes to live trading.\nOpen in research workspace\n3 · CAPITAL\n\nHow much money does it put to work?\n\nUSD 0 allocated\n\nNone. A licence grants use of a model version; it does not move or reserve money. The paper account PF-01 keeps its fixture cash of USD 12,750.00; funding it is a separate step.\n\nWhat each entitlement state means",
+      "focus": {
+        "name": "licence-result",
+        "outline": "2px",
+        "overflow": 0
+      }
+    }
+  ]
+}
