@@ -86,7 +86,7 @@ const sources = [
   {
     region: "United States",
     title: "17 CFR Part 229 — Regulation AB",
-    url: "https://www.law.cornell.edu/cfr/text/17/part-229/subpart-229.1100",
+    url: "https://www.govinfo.gov/content/pkg/CFR-2025-title17-vol3/pdf/CFR-2025-title17-vol3-part229.pdf",
     note: "The ABS disclosure framework includes pool assets, transaction structure, credit enhancement, distribution and pool-performance information, and Schedule AL asset-level information for covered assets.",
   },
   {
@@ -116,7 +116,6 @@ export default function SecuritizationModelerPage() {
         <div className="wrap">
           <nav aria-label="Breadcrumb" className="sm">
             <Link href="/explore/models">Models</Link> <span className="mu">/</span>{" "}
-            <Link href="/explore/models?job=other">Structured finance</Link> <span className="mu">/</span>{" "}
             <span aria-current="page">Securitization Modeler</span>
           </nav>
           <div className="split" style={{ marginTop: 18, gap: 32 }}>
