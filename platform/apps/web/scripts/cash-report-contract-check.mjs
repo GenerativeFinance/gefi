@@ -38,4 +38,3 @@ test("report refuses changed assumptions even when the previously matched receip
   changed.manifest.body.parameters.input.growthPpm = 9;
   await assert.rejects(prepareCashReport(new File([JSON.stringify(changed)], "changed.json"), receipt, settings));
 });
-
