@@ -1,0 +1,1238 @@
+{
+  "states": 37,
+  "nativeEnterActions": 42,
+  "assertions": 205,
+  "failures": 0,
+  "checks": [
+    {
+      "check": "1440: complete journey",
+      "expected": 14,
+      "observed": 14,
+      "passes": true
+    },
+    {
+      "check": "1440: action1 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "1440: action1 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action1 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action2 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1440: action2 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action2 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action3 outcome",
+      "expected": "ineligible",
+      "observed": "ineligible",
+      "passes": true
+    },
+    {
+      "check": "1440: action3 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action3 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action4 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1440: action4 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action4 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action5 outcome",
+      "expected": "submission_failed",
+      "observed": "submission_failed",
+      "passes": true
+    },
+    {
+      "check": "1440: action5 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action5 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action6 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1440: action6 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action6 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action7 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "1440: action7 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action7 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action8 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1440: action8 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action8 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action9 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1440: action9 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action9 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action10 outcome",
+      "expected": "not_now",
+      "observed": "not_now",
+      "passes": true
+    },
+    {
+      "check": "1440: action10 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action10 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action11 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1440: action11 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action11 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action12 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1440: action12 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action12 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action13 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "1440: action13 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action13 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: action14 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1440: action14 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1440: action14 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: selected task acceptance",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: second change refused",
+      "expected": "not_now",
+      "observed": "not_now",
+      "passes": true
+    },
+    {
+      "check": "1440: accepted retains claimant",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: accepted retains log",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: accepted no money receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: instrument-return-retained retains claimant",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: instrument-return-retained retains log",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: instrument-return-retained no money receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: investment hides actors",
+      "expected": 0,
+      "observed": 0,
+      "passes": true
+    },
+    {
+      "check": "1440: investment undefined",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: licence planned",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: sponsorship USD 30,000.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: sponsorship USD 12,500.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: sponsorship USD 0.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: sponsorship USD 7,500.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: no disputed bounties",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: platform counts survive filter",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: recovery focus",
+      "expected": "fp-filter",
+      "observed": "fp-filter",
+      "passes": true
+    },
+    {
+      "check": "1440: recovery visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: no overflow",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: requested viewport",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: brief validation scope",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: private brief receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: private visibility",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: complete journey",
+      "expected": 14,
+      "observed": 14,
+      "passes": true
+    },
+    {
+      "check": "1024: action1 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "1024: action1 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action1 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action2 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1024: action2 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action2 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action3 outcome",
+      "expected": "ineligible",
+      "observed": "ineligible",
+      "passes": true
+    },
+    {
+      "check": "1024: action3 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action3 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action4 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1024: action4 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action4 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action5 outcome",
+      "expected": "submission_failed",
+      "observed": "submission_failed",
+      "passes": true
+    },
+    {
+      "check": "1024: action5 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action5 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action6 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1024: action6 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action6 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action7 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "1024: action7 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action7 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action8 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1024: action8 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action8 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action9 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1024: action9 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action9 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action10 outcome",
+      "expected": "not_now",
+      "observed": "not_now",
+      "passes": true
+    },
+    {
+      "check": "1024: action10 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action10 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action11 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1024: action11 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action11 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action12 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1024: action12 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action12 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action13 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "1024: action13 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action13 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: action14 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "1024: action14 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "1024: action14 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: selected task acceptance",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: second change refused",
+      "expected": "not_now",
+      "observed": "not_now",
+      "passes": true
+    },
+    {
+      "check": "1024: accepted retains claimant",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: accepted retains log",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: accepted no money receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: instrument-return-retained retains claimant",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: instrument-return-retained retains log",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: instrument-return-retained no money receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: investment hides actors",
+      "expected": 0,
+      "observed": 0,
+      "passes": true
+    },
+    {
+      "check": "1024: investment undefined",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: licence planned",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: sponsorship USD 30,000.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: sponsorship USD 12,500.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: sponsorship USD 0.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: sponsorship USD 7,500.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: no disputed bounties",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: platform counts survive filter",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: recovery focus",
+      "expected": "fp-filter",
+      "observed": "fp-filter",
+      "passes": true
+    },
+    {
+      "check": "1024: recovery visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: no overflow",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: requested viewport",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: brief validation scope",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: private brief receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: private visibility",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: complete journey",
+      "expected": 14,
+      "observed": 14,
+      "passes": true
+    },
+    {
+      "check": "390: action1 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "390: action1 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action1 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action2 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "390: action2 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action2 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action3 outcome",
+      "expected": "ineligible",
+      "observed": "ineligible",
+      "passes": true
+    },
+    {
+      "check": "390: action3 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action3 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action4 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "390: action4 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action4 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action5 outcome",
+      "expected": "submission_failed",
+      "observed": "submission_failed",
+      "passes": true
+    },
+    {
+      "check": "390: action5 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action5 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action6 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "390: action6 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action6 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action7 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "390: action7 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action7 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action8 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "390: action8 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action8 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action9 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "390: action9 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action9 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action10 outcome",
+      "expected": "not_now",
+      "observed": "not_now",
+      "passes": true
+    },
+    {
+      "check": "390: action10 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action10 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action11 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "390: action11 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action11 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action12 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "390: action12 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action12 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action13 outcome",
+      "expected": "no_permission",
+      "observed": "no_permission",
+      "passes": true
+    },
+    {
+      "check": "390: action13 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action13 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: action14 outcome",
+      "expected": "done",
+      "observed": "done",
+      "passes": true
+    },
+    {
+      "check": "390: action14 result focus",
+      "expected": "journey-result",
+      "observed": "journey-result",
+      "passes": true
+    },
+    {
+      "check": "390: action14 visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: selected task acceptance",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: second change refused",
+      "expected": "not_now",
+      "observed": "not_now",
+      "passes": true
+    },
+    {
+      "check": "390: accepted retains claimant",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: accepted retains log",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: accepted no money receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: instrument-return-retained retains claimant",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: instrument-return-retained retains log",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: instrument-return-retained no money receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: investment hides actors",
+      "expected": 0,
+      "observed": 0,
+      "passes": true
+    },
+    {
+      "check": "390: investment undefined",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: licence planned",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: sponsorship USD 30,000.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: sponsorship USD 12,500.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: sponsorship USD 0.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: sponsorship USD 7,500.00",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: no disputed bounties",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: platform counts survive filter",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: recovery focus",
+      "expected": "fp-filter",
+      "observed": "fp-filter",
+      "passes": true
+    },
+    {
+      "check": "390: recovery visible focus",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: no overflow",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: requested viewport",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: brief validation scope",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: private brief receipt",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: private visibility",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "390: exact amount and project identity",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1024: exact amount and project identity",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "1440: exact amount and project identity",
+      "expected": true,
+      "observed": true,
+      "passes": true
+    },
+    {
+      "check": "captured console errors",
+      "expected": [],
+      "observed": [],
+      "passes": true
+    }
+  ]
+}
