@@ -129,6 +129,32 @@ class MomentumPointInTimeTests(unittest.TestCase):
         self.assertEqual(report["contract"]["criterionOutcomes"]["forbidden-consensus-used"], "failed")
         self.assertEqual(report["artifacts"]["inputsSha256"], study.sha(study.INPUTS.read_bytes()))
 
+    def test_guarded_attempt_identity_contract_and_adverse_outcomes(self):
+        report = json.loads((study.RESULTS/"final-attempt-2.json").read_bytes())
+        self.assertEqual(report["arm"], "availability-guarded")
+        self.assertEqual(report["protocolSha256"], study.sha(study.PROTOCOL.read_bytes()))
+        self.assertEqual(report["artifacts"]["inputsSha256"], study.sha(study.INPUTS.read_bytes()))
+        self.assertEqual(report["artifacts"]["runnerSha256"], study.sha(Path(study.__file__).read_bytes()))
+        self.assertEqual(report["artifacts"]["adapterSha256"], study.sha(Path(sys.modules[prepare.__module__].__file__).read_bytes()))
+        self.assertEqual(report["contract"]["criteria"], self.protocol["criteria"])
+        self.assertEqual(report["contract"]["states"]["computation"],
+                         study.contract_status(report["contract"]["criteria"], report["contract"]["metrics"]))
+        self.assertEqual(len(report["contract"]["criterionOutcomes"]), 15)
+        for method in study.KEYS:
+            rebound = report["partitions"]["holdout"]["paperDiagnostics"][method]["rebound"]
+            self.assertEqual(len(rebound), 1)
+            self.assertLess(rebound[0]["observedNetSpread"], 0)
+            self.assertAlmostEqual(rebound[0]["loss"], -rebound[0]["observedNetSpread"])
+
+    def test_replay_rejects_substitution_and_changed_oracle(self):
+        a = {"rankings": [1., .2], "expected": "A"}
+        b = deepcopy(a)
+        b["rankings"][0] += 1e-12
+        study.replay_compare(a, b, 1e-10)
+        b["expected"] = "B"
+        with self.assertRaisesRegex(ValueError, "Replay value"):
+            study.replay_compare(a, b, 1e-10)
+
 
 if __name__ == "__main__":
     unittest.main()
