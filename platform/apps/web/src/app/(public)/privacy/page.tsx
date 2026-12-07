@@ -23,9 +23,16 @@ const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactN
   },
   {
     id: "contact", name: "Contact or access request", heading: "Contact or access request",
-    status: <span className="st run"><SiteIcon name="check" size={12} />Available</span>,
-    answers: { data: "Name, work email, organisation, topic, message", where: <>By GeFi’s form service. Provider and region: <PendingFact id="contact-processor" /></>, who: "The GeFi team handling requests", training: <>No. No GeFi model is trained on contact messages. Policy commitment: <PendingFact id="contact-training" /></>, kept: <>Kept to answer you. Ask us to delete it at any time. Period: <PendingFact id="contact-retention" /></>, export: "Nothing is shared outside GeFi" },
-    action: <Link className="btn" href="/contact?topic=access">Request access or a call</Link>,
+    status: <span className="st spec"><SiteIcon name="clock" size={12} />Delivery not confirmed</span>,
+    answers: {
+      data: "Name, work email, organisation, topic, message",
+      where: <>When delivery is configured, the form sends these fields to its contact service. Provider and region: <PendingFact id="contact-processor" /></>,
+      who: <>Recipients and onward sharing: <PendingFact id="contact-audience" /></>,
+      training: <>Training use: <PendingFact id="contact-training" />. Confirm the terms before sending sensitive details.</>,
+      kept: <>The form keeps your text when delivery fails. Destination retention and deletion terms: <PendingFact id="contact-retention" /></>,
+      export: "The submitted fields reach the configured contact service when it accepts delivery. Further sharing is not confirmed.",
+    },
+    action: <Link className="btn" href="/contact?topic=access">Open the contact request form</Link>,
   },
   {
     id: "demo", name: "Demo workspace", heading: <>Demo workspace (<Link href="/home">/home</Link>)</>,
@@ -58,7 +65,7 @@ export default function PrivacyPage() {
 <h2 id="short" className="b" style={{fontSize: "17px"}}>The short version</h2>
 <ul className="sm" style={{listStyle: "none", padding: "0", marginTop: "12px", display: "flex", flexDirection: "column", gap: "10px"}}>
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="lock" size={16} /><span>The runway example runs in your browser. We never receive those numbers.</span></li>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="msg" size={16} /><span>If you contact us, we receive what you type in the form.</span></li>
+<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="msg" size={16} /><span>A contact request is sent only when delivery is configured. The form reports failure or unavailability and keeps your text.</span></li>
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="upload" size={16} /><span>Uploads, saved work and connected data aren’t available yet.</span></li>
 </ul>
 <p className="xs mu" style={{marginTop: "12px"}}>Last reviewed Dec 3, 2026 · <Link href="/legal#open-items">Open items</Link></p>

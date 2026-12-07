@@ -42,7 +42,7 @@ export default function LegalPage() {
 <div className="prov inf" style={{marginTop: "20px"}}><SiteIcon name="info" size={16} /><span>Where a fact isn’t confirmed, this site says <b>Not confirmed yet</b>, names who confirms it and gives the date of that status. The <a href="#open-items">open items</a> below say what you can rely on meanwhile.</span></div>
 <h2 className="h3" style={{marginTop: "32px"}}>Retention</h2>
 <div className="tw" tabIndex={0} role="region" aria-label="Retention schedule; scrolls sideways on small screens" style={{marginTop: "12px"}}><table className="tbl"><caption>Retention schedule</caption><thead><tr><th scope="col">Data</th><th scope="col">Kept for</th><th scope="col">Deletion removes</th></tr></thead><tbody>
-<tr><td>Contact requests</td><td><PendingFact id="contact-retention" /></td><td>The request and our replies</td></tr>
+<tr><td>Contact requests</td><td><PendingFact id="contact-retention" /></td><td>Deletion scope, including service copies and replies, is not confirmed.</td></tr>
 <tr><td>Account data (when accounts exist)</td><td><PendingFact id="account-retention" /></td><td>Profile and visible history</td></tr>
 <tr><td>Security and audit logs</td><td><PendingFact id="log-retention" /></td><td>Not removed by account deletion</td></tr>
 </tbody></table></div>
