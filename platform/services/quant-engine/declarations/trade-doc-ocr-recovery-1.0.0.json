@@ -5,7 +5,7 @@
   "issue": 126,
   "producer": {
     "path": "services/quant-engine/gefi_quant/trade_doc_ocr_recovery.py",
-    "sha256": "71485730cc6574b0565608d6c2a1910d122802aea9c924502edfb605697bc313",
+    "sha256": "dbc490c43461cdd4144d00283fbca770c760c63bf39ba9ab623b9de39026a8ea",
     "version": "trade-doc-ocr-recovery-1.0.0",
     "modelVersionId": "trade-doc-ocr-recovery-1_0_0",
     "module": "gefi_quant.trade_doc_ocr_recovery",
@@ -36,7 +36,7 @@
   "capability": "deterministic",
   "operationScope": "caller_supplied_ocr_metadata_recovery",
   "units": {
-    "confidence": "Dimensionless [0,1]. Exact source score gates before eight-place display; threshold decimal has at most12places.",
+    "confidence": "Dimensionless [0,1]. Exact source score gates before display; twelve-place compatible confidence preserves the declared threshold decision downstream.",
     "coordinates": "Normalized [x0,y0,x1,y1] in [0,1] with page1..1000; original mapper rounds coordinates to eight places.",
     "amounts": "Raw text only; no monetary parsing or rounding in this operation."
   },
@@ -44,7 +44,7 @@
     "scope": "One caller-declared received page; up to1000lines and one unique field mapping per label."
   },
   "rounding": {
-    "confidence": "Original mapper display is eight places; exact rational source threshold comparison is separate.",
+    "confidence": "Legacy displayConfidence is eight places. confidence is a conservative twelve-place floor for the existing bundle; sourceConfidence preserves the exact source score and gates exactly against thresholds of at most twelve places.",
     "source": "Exact confidence string retained; exponents bounded to400."
   },
   "missingValues": {
@@ -231,7 +231,8 @@
                 "confidence",
                 "sourceConfidence",
                 "reviewStatus",
-                "reviewReasons"
+                "reviewReasons",
+                "displayConfidence"
               ],
               "properties": {
                 "field": {
@@ -287,7 +288,7 @@
                   "anyOf": [
                     {
                       "type": "string",
-                      "pattern": "^(0\\.[0-9]{8}|1\\.00000000)$"
+                      "pattern": "^(0\\.[0-9]{12}|1\\.000000000000)$"
                     },
                     {
                       "type": "null"
@@ -315,6 +316,17 @@
                       "confidence_below_threshold"
                     ]
                   }
+                },
+                "displayConfidence": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0\\.[0-9]{8}|1\\.00000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
                 }
               }
             }

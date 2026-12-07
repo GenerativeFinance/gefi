@@ -64,7 +64,15 @@ def capture_review_packet(c):
         valid = score is not None
         # Compare exact source confidence, never its rounded eight-place display.
         passed = valid and Fraction(score) >= threshold
-        result.append({**field, "sourceConfidence": format(score, "f") if valid else None,
+        compatible = None
+        if valid:
+            scaled = Fraction(score) * 10**12
+            lower = scaled.numerator // scaled.denominator
+            compatible = f"{lower // 10**12}.{lower % 10**12:012d}"
+        # The existing bundle accepts twelve-place confidence. A conservative
+        # projection preserves every supported threshold decision downstream.
+        result.append({**field, "confidence": compatible, "displayConfidence": field["confidence"],
+                       "sourceConfidence": format(score, "f") if valid else None,
                        "reviewStatus": "confidence_gate_passed" if passed else "review_required",
                        "reviewReasons": [] if passed else ["confidence_unavailable" if not valid else "confidence_below_threshold"]})
     return {**meta, "computationStatus": "completed", "fields": result, "unresolved": unresolved,

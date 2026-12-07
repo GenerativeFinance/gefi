@@ -41,7 +41,8 @@ class OcrRecovery(unittest.TestCase):
 
     def test_confidence_comparison_uses_exact_source_not_rounded_display(self):
         field, = capture_review_packet(packet("0.899999999999"))["fields"]
-        self.assertEqual(field["confidence"], "0.90000000")
+        self.assertEqual(field["displayConfidence"], "0.90000000")
+        self.assertEqual(field["confidence"], "0.899999999999")
         self.assertEqual(field["sourceConfidence"], "0.899999999999")
         self.assertEqual(field["reviewStatus"], "review_required")
         for score in ("0.9", "1", 1):
@@ -49,6 +50,29 @@ class OcrRecovery(unittest.TestCase):
         c = packet("0")
         c["minConfidence"] = "0"
         self.assertEqual(capture_review_packet(c)["fields"][0]["reviewStatus"], "confidence_gate_passed")
+
+    def test_compatible_projection_preserves_review_in_the_existing_bundle(self):
+        from test_trade_doc_bundle import bundle, checks
+        from gefi_quant.trade_doc_bundle import check_bundle_with_extraction_confidence
+        for score, expected in (("0.8999999999999", "not_compared"), ("0.9", "match")):
+            c = packet(score)
+            c["labels"] = {"SHIPPER": "shipper"}
+            c["lines"][0]["line"] = "SHIPPER: Ivanov Trading"
+            field, = capture_review_packet(c)["fields"]
+            case = bundle()
+            case["minConfidence"] = "0.9"
+            for document in case["documents"]:
+                for f in document["fields"]:
+                    f["confidence"] = "1"
+            case["documents"][1]["fields"] = [{k: field[k] for k in ("field", "rawValue", "source", "confidence")}]
+            result = check_bundle_with_extraction_confidence(case)
+            self.assertEqual(checks(result)["SHIP"]["outcome"], expected)
+            if expected == "not_compared":
+                self.assertEqual(checks(result)["SHIP"]["status"], "review_required")
+                self.assertEqual(checks(result)["SHIP"]["reasons"], ["extraction_confidence_below_threshold:bl-1.shipper"])
+                # Substituting the legacy display would wrongly permit comparison.
+                case["documents"][1]["fields"][0]["confidence"] = field["displayConfidence"]
+                self.assertEqual(checks(check_bundle_with_extraction_confidence(case))["SHIP"]["outcome"], "match")
 
     def test_invalid_confidence_never_becomes_a_pass(self):
         for score in (None, "NaN", "-0.1", "1.1", "1e-1000000000"):
