@@ -39,5 +39,27 @@ class SpinTests(unittest.TestCase):
         self.assertEqual(r["computationStatus"], "blocked_funding")
         self.assertEqual(r["periods"][0]["combinedResidualMinor"], "0")
 
+    def test_headcount_basis_changes_history_without_reallocating_standalone_costs(self):
+        c = copy.deepcopy(CASES[0]["input"])
+        baseline = spin_off(c)
+        c["pools"][0].update(basis="headcount", parentDriver="3", spinDriver="1")
+        output = spin_off(c)
+        allocation = output["historicalAllocations"][0]
+        self.assertEqual(allocation["parentAllocatedMinor"], "75")
+        self.assertEqual(allocation["spinAllocatedMinor"], "25")
+        self.assertEqual(output["periods"], baseline["periods"])
+
+    def test_delayed_separation_with_unresolved_cost_has_no_forecast(self):
+        fixture = json.loads(Path(__file__).with_name("spin-off-delay-diagnostic.json").read_text())
+        cases = json.loads((Path(__file__).parent / "reference_studies" /
+                            "spin-off-2026-12-04-inputs.json").read_text())["cases"]
+        c = next(item["input"] for item in cases if item["id"] == fixture["baseCase"])
+        c["transitionStartDate"] = fixture["transitionStartDate"]
+        c["periods"][0]["poolOutcomes"] = fixture["poolOutcomes"]
+        with self.assertRaises(NumericalError) as raised:
+            spin_off(c)
+        self.assertEqual(raised.exception.code, fixture["errorCode"])
+        self.assertEqual(raised.exception.field, fixture["field"])
+
     def test_versioned_reference_study_replays(self):
         self.assertEqual(len(replay('spin-off-2026-12-04')), 6)
