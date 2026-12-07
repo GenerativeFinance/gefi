@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LeaseBuyResults } from "@/components/m8/lease-buy-result";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import { acceptedDefinitions, findDefinition } from "@/lib/m8/catalogue";
+import { leaseBuyCases } from "@/lib/m8/lease-buy-cases";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -15,6 +17,7 @@ export default async function DefinitionPage({ params }: Props) {
   const model = findDefinition((await params).slug);
   if (!model) notFound();
   const definition = acceptedDefinitions.find(item => item.id === model.id);
+  const leaseBuy = model.experimentId === "GF-M47";
   return <Shell active="registry" crumbs={["Models", model.name]}>
     <div className="ph"><div><h1>{model.name}</h1><p>{model.experimentId} · {model.category}</p></div></div>
     <section className="card col" aria-labelledby="definition-heading">
@@ -37,9 +40,11 @@ export default async function DefinitionPage({ params }: Props) {
       <ul>{definition.evaluationRequirements.map(requirement => <li key={requirement}>{requirement}</li>)}</ul>
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare local version records</Link>
     </section>}
-    <StatePanel title="Executable version unavailable" tone="warning">
+    <StatePanel title="Executable version unavailable" tone="warning"
+      action={leaseBuy ? { href: "/workspace/models", label: "Check authorized model versions" } : undefined}>
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
     </StatePanel>
+    {leaseBuy && <LeaseBuyResults cases={leaseBuyCases} />}
     <section className="card col" aria-labelledby="distribution-heading">
       <h2 id="distribution-heading">Distribution</h2>
       <dl className="kvs"><dt>Deployment</dt><dd>Unavailable</dd><dt>Marketplace listing</dt><dd>Unavailable</dd></dl>
