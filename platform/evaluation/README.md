@@ -226,3 +226,20 @@ The runner works in three steps:
 
 Attempts are retained under `results/gfm02-min-variance/`. Results and limitations are in `GFM02-MIN-VARIANCE.md`. The
 PR-CI tests are `tests/test_gfm02_portfolio_experiment.py`.
+
+## GF-M51 trend-following experiment (#163, Session 03)
+
+`gfm51_trend_experiment.py` runs the registered protocol `protocols/gfm51-trend-following-v1.json` on the synthetic
+roll-adjusted futures of `synthetic_futures_trend_dgp.py`: a trend world whose drift persists in Markov regimes, and a
+null world with the same volatility and no drift.
+
+The runner works in three steps:
+1. It chooses one rule and window from seven `trend_following` settings on training markets of the trend world.
+2. It scores that setting once on held-out trend markets (annualised net Sharpe minus the producer's buy-and-hold
+   baseline, market bootstrap) and reports the same difference on held-out null markets as a false-positive control.
+3. It replays every held-out run independently (roll-aware returns, signals, lagged exposures, costs), truncates
+   future bars to check that past exposures never change, and checks roll and parameter refusals, `proof_required`
+   and partition overlap.
+
+Attempts are retained under `results/gfm51-trend-following/`. Results and limitations are in
+`GFM51-TREND-FOLLOWING.md`. The PR-CI tests are `tests/test_gfm51_trend_experiment.py`.
