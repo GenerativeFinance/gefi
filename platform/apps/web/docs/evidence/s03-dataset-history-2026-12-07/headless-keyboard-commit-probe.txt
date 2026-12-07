@@ -1,0 +1,21 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'DS-0102@3'
+- 'DS-0102@2'
+           ^
+
+    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-dataset-history/platform/apps/web/scripts/dataset-versions-browser-check.mjs:175:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'DS-0102@3',
+  expected: 'DS-0102@2',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

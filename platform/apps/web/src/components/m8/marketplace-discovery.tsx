@@ -19,6 +19,8 @@ import {
 } from "@/lib/m8/marketplace";
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
+import { DemoLicence } from "./demo-licence";
+import { startLicence, type Licence } from "@/lib/m8/demo-licence";
 
 /**
  * Marketplace discovery for a finance team choosing a model for one question (#106).
@@ -58,6 +60,9 @@ export function MarketplaceDiscovery() {
   }, [restored, search, modelClass, facets, modelId]);
 
   const model = MODELS.find((record) => record.id === modelId) ?? MODELS[0];
+  // Demo licences live in this tab, one per version, and survive moving between results.
+  const [licences, setLicences] = useState<Record<string, Licence>>({});
+  const licence = licences[model.id] ?? startLicence(model.id);
   const listing = marketListing(model.id);
   const filters = { q: search, class: modelClass, ...facets };
   const results = filterMarket(filters);
@@ -230,23 +235,15 @@ export function MarketplaceDiscovery() {
               Review state is a fixture: {model.review.replaceAll("_", " ")}.
             </dd>
           </dl>
-          <section className="col" aria-label={`Licence facts for ${model.name} v${model.version}`}>
-            <h3 className="b sm">Licence facts</h3>
-            <dl className="kvs sm">
-              <dt>Price</dt>
-              <dd><span className="chip">Unavailable</span> No approved price or term exists for this version. Nothing can be charged.</dd>
-              <dt>Entitlement</dt>
-              <dd>
-                {listing.entitlement.state === "expired" ? (
-                  <><span className="chip wa">Expired</span> Demo record {listing.entitlement.id} ended {listing.entitlement.ended}. A draft does not renew it.</>
-                ) : (
-                  <><span className="chip">None</span> This demo session holds no entitlement for this version.</>
-                )}
-              </dd>
-              <dt>Proposed use</dt>
-              <dd>Internal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.</dd>
-            </dl>
-          </section>
+          <DemoLicence
+            name={`${model.name} v${model.version}`}
+            licence={licence}
+            onChange={(next) => setLicences((current) => ({ ...current, [next.modelId]: next }))}
+          />
+          <p className="xs mu">
+            Proposed use for a draft: internal research only. Rights and commercial terms are unreviewed; a draft grants no
+            entitlement, capital allocation or execution rights.
+          </p>
           <div className="row">
             {model.capability === "local_fixture" ? (
               <Link className="btn" href={`/models/builder?model=${model.id}`}>Try sample in Model Builder</Link>
