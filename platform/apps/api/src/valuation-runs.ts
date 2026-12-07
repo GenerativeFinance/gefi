@@ -132,7 +132,7 @@ export function valuationRunHistory(repository: Repository, principal: Principal
 /** One receipt-bearing catalogue valuation over caller-supplied inputs. */
 export async function executeValuation(repository: Repository, principal: Principal, scope: Scope,
   versionId: string, key: string, body: unknown, producers: ValuationProducers | undefined,
-  resolveDefinition: (id: string) => ModelDefinition | undefined) {
+  resolveDefinition: (id: string) => ModelDefinition | undefined, signal?: AbortSignal) {
   if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
   const request = ValuationRequest.parse(body);
   const requestDigest = await digest("valuation-request-v1", { versionId, request });
@@ -202,7 +202,7 @@ export async function executeValuation(repository: Repository, principal: Princi
     status = "failed";
     reason = "valuation_producer_or_artifact_validation_failed";
     try {
-      const outcome = await producer.produce(request.input);
+      const outcome = await producer.produce(request.input, signal);
       exitCode = outcome.exitCode;
       if ("reason" in outcome) reason = outcome.reason;
       else {
@@ -228,26 +228,34 @@ export async function executeValuation(repository: Repository, principal: Princi
       description: "The pinned producer returned a bounded artifact with matching model and money context." }],
     requiredArtifactRoles: ["valuation_result"], requiredSuite: false,
   });
-  const result = ExperimentResult.parse({
-    schemaVersion: "gefi.domain.v1", id: randomUUID(), experimentId: plan.id, experimentVersion: plan.version, scope,
-    wire: { schemaVersion: CONTRACT_VERSION, runId, status, reason, sourceRevision: producer.sourceRevision },
-    attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId,
-    environmentDigest: producer.environmentDigest, dataVersions: [],
-    configurationDigest: await digest("configuration", manifest.body.parameters), criteriaDigest: await digest("criteria", plan.criteria),
-    metrics: status === "blocked" ? [] : [{ id: "artifact_valid", value: status === "passed" ? 1 : 0,
-      unit: "boolean", denominator: null, interval: null }],
-    artifacts: receipt ? [{ role: status === "passed" ? "valuation_result" : "valuation_diagnostic", receiptId: receipt.id }] : [],
-    suite: null, processExitCode: exitCode,
-    startedAt: attempt.createdAt, completedAt: new Date().toISOString(),
-    states: { computation: status, proof: request.proofRequired ? "blocked" : "not_run", privacy: "not_run", review: "unreviewed" },
-    limitations: ["Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
-      "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."],
-  });
+  const configurationDigest = await digest("configuration", manifest.body.parameters);
+  const criteriaDigest = await digest("criteria", plan.criteria);
   return tx(async (state, access, actor) => {
     check(access);
     if (canonical(await context(state)) !== canonical(binding)) throw new Error("valuation_model_revision_changed");
     const existing = await previous(state);
     if (existing) return { ...existing, replayed: true };
+    if (!request.proofRequired && signal?.aborted) {
+      status = "failed";
+      reason = "valuation_request_cancelled";
+      receipt = null;
+      content = "";
+    }
+    const result = ExperimentResult.parse({
+      schemaVersion: "gefi.domain.v1", id: randomUUID(), experimentId: plan.id, experimentVersion: plan.version, scope,
+      wire: { schemaVersion: CONTRACT_VERSION, runId, status, reason, sourceRevision: producer.sourceRevision },
+      attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId,
+      environmentDigest: producer.environmentDigest, dataVersions: [],
+      configurationDigest, criteriaDigest,
+      metrics: status === "blocked" ? [] : [{ id: "artifact_valid", value: status === "passed" ? 1 : 0,
+        unit: "boolean", denominator: null, interval: null }],
+      artifacts: receipt ? [{ role: status === "passed" ? "valuation_result" : "valuation_diagnostic", receiptId: receipt.id }] : [],
+      suite: null, processExitCode: exitCode,
+      startedAt: attempt.createdAt, completedAt: new Date().toISOString(),
+      states: { computation: status, proof: request.proofRequired ? "blocked" : "not_run", privacy: "not_run", review: "unreviewed" },
+      limitations: ["Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
+        "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."],
+    });
     const createdAt = new Date(attempt.createdAt);
     const common = { organizationId: scope.tenantId, projectId: scope.projectId, manifestId: manifest.manifestId };
     const attemptId = scopedDomainId(scope.projectId, attempt.id);

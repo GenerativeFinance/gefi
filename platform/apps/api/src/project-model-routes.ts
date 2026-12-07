@@ -137,7 +137,7 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
         const scope = { tenantId: principal.organizationId, projectId };
         const key = c.req.header("Idempotency-Key") ?? "";
         const body = await c.req.json().catch(() => undefined);
-        const run = await executeValuation(repository, principal, scope, versionId, key, body, valuations, resolveDefinition);
+        const run = await executeValuation(repository, principal, scope, versionId, key, body, valuations, resolveDefinition, c.req.raw.signal);
         const artifact = run.receipt ? { ...run.receipt.artifact, uri: `/v1/projects/${projectId}/receipts/${run.receipt.id}/artifact` } : null;
         return c.json({ ...run, runId: run.attempt.runId, artifact }, run.replayed ? 200 : 201);
       } catch (error) {

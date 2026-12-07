@@ -1,6 +1,8 @@
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
@@ -8,6 +10,7 @@ import postgres from "postgres";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { runProducerCommand } from "../../../apps/api/src/cash-producer.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
@@ -221,6 +224,54 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect((await app.request(listUrl.replace(project, "ungranted-project"), { headers })).status).toBe(404);
 
       if (item.experiment === "GF-M20") {
+        async function interruptedWorker(cancel: boolean) {
+          const directory = mkdtempSync(join(tmpdir(), "gefi-valuation-worker-test-"));
+          const marker = join(directory, "worker-pid");
+          const controller = new AbortController();
+          try {
+            const interrupted = new Map(producers);
+            interrupted.set(item.version, { ...producer, async produce(_input, signal) {
+              const child = await runProducerCommand(process.env.TEST_VALUATION_PYTHON!, [
+                "-I", "-S", "-c",
+                "import os, pathlib, sys, time; pathlib.Path(sys.argv[1]).write_text(str(os.getpid())); time.sleep(90)",
+                marker,
+              ], 4096, undefined, signal);
+              return { reason: "valuation_producer_execution_failed", exitCode: child.exitCode };
+            } });
+            const api = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, undefined, undefined, interrupted);
+            const key = cancel ? "cancel-valuation-worker" : "kill-valuation-worker";
+            const pending = api.request(new Request(`http://local.test${base}/runs`, {
+              method: "POST", headers: { ...headers, "Idempotency-Key": key },
+              body: JSON.stringify(request), signal: controller.signal,
+            }));
+            let worker = 0;
+            for (let wait = 0; wait < 200 && !worker; wait++) {
+              try { worker = Number(readFileSync(marker, "utf8")); }
+              catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
+              if (!worker) await delay(10);
+            }
+            expect(worker).toBeGreaterThan(1);
+            if (cancel) controller.abort();
+            else process.kill(worker, "SIGKILL");
+            const response = await pending;
+            expect(response.status).toBe(201);
+            const observed = await response.json();
+            expect(observed).toMatchObject({ receipt: null, artifact: null, result: {
+              wire: { status: "failed", reason: cancel ? "valuation_request_cancelled" : "valuation_producer_execution_failed" },
+              processExitCode: null,
+            } });
+            expect(() => process.kill(worker, 0)).toThrow(/ESRCH/);
+            const replay = await run(key, request, second);
+            expect(replay.status).toBe(200);
+            expect(await replay.json()).toMatchObject({ replayed: true, attempt: observed.attempt, result: observed.result, receipt: null });
+          } finally {
+            controller.abort();
+            rmSync(directory, { recursive: true, force: true });
+          }
+        }
+        await interruptedWorker(true);
+        await interruptedWorker(false);
+
         const createScenario = await app.request(`/v1/models/${model}/scenarios`, {
           method: "POST", headers, body: JSON.stringify({ name: "Asset value sensitivity" }),
         });
@@ -367,7 +418,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     const history = await unconfigured.request(`${base}/model-registry/real-options-1_0_0/runs?modelId=${model}`, { headers });
     expect(history.status).toBe(200);
     const list = await history.json();
-    expect(list.runs).toHaveLength(5);
+    expect(list.runs).toHaveLength(7);
     expect(list.runs).toEqual(expect.arrayContaining([expect.objectContaining({
       runId: receipt.runId, manifestId: receipt.manifestId, attemptId: receipt.attemptId, status: "passed",
     })]));

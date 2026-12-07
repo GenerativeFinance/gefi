@@ -80,3 +80,16 @@ includes its scenario ID, when present, and the revision it used alongside the
 current workspace revision. A stale row remains available through the scoped
 attempt and receipt routes to authorized readers. Compare values from the two
 receipt artifacts and preserve each digest and its original revision.
+
+## Interrupted requests
+
+If the request signal is canceled before final persistence, the API stops
+the direct Python subprocess and records a failed attempt with
+`valuation_request_cancelled` and no output receipt. The same idempotency
+key reopens that attempt. Use a new key for a new execution. A worker that
+exits unexpectedly also records a failed attempt with no receipt.
+
+An interruption observed after the result has committed leaves the committed
+receipt available under its existing grants. These controls apply to the
+request-owned subprocess. Recovery if the API process itself dies before
+recording an attempt remains outside this synchronous execution path.
