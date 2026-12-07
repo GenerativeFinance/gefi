@@ -118,7 +118,9 @@ export async function executeValuation(repository: Repository, principal: Princi
       if ("reason" in outcome) reason = outcome.reason;
       else {
         const summary = outputIdentity.parse(outcome.output);
-        if (summary.modelVersion !== producer.tag || summary.currency !== request.input.currency || summary.minorDigits !== request.input.minorDigits) {
+        const money = producer.definitionId === "model-fund-cash-flow-modeler"
+          ? request.input.plan as Record<string, unknown> : request.input;
+        if (!money || summary.modelVersion !== producer.tag || summary.currency !== money.currency || summary.minorDigits !== money.minorDigits) {
           throw new Error("valuation_output_identity_mismatch");
         }
         content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });

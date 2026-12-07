@@ -7,6 +7,7 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
+import { FundCashRunner } from "./fund-cash-runner";
 import {
   FAILURE_MESSAGES,
   executionSummary,
@@ -257,7 +258,7 @@ export function ProjectModelRegistry() {
                 <h3 className="font-semibold">{execution.title}</h3>
                 <p className="text-sm">{execution.detail}</p>
                 {detail.execution?.status === "blocked" && <p className="break-words text-sm">Service reason: <code>{detail.execution.reason}</code></p>}
-                <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>
+                {detail.version.id !== "fund-cash-model-1_0_0" && <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>}
                 {detail.execution?.status === "available" && <details className="text-sm">
                   <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect the execution binding</summary>
                   <dl className="space-y-1 break-all pt-2">
@@ -269,6 +270,7 @@ export function ProjectModelRegistry() {
                 </details>}
                 <button type="button" className={button} onClick={retry}>Recheck execution and access</button>
               </section>
+              {detail.version.id === "fund-cash-model-1_0_0" && <FundCashRunner key={`${projectId}:${versionId}`} projectId={projectId} detail={detail} recheck={retry} />}
               <dl className="grid gap-2 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-4">
                 <dt className="font-semibold">Capabilities declared</dt><dd>{detail.version.capabilities.join(", ")}</dd>
                 <dt className="font-semibold">Engine</dt><dd className="break-all font-mono text-xs">{detail.version.engine.id} · sha256:{detail.version.engine.sha256}</dd>
@@ -298,7 +300,7 @@ export function ProjectModelRegistry() {
                   ))}
                 </ul>
               )}
-              <p className="text-xs text-slate-400">Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page.</p>
+              <p className="text-xs text-slate-400">{detail.version.id === "fund-cash-model-1_0_0" ? "The fund forecast submits only explicit requests to the owner API. Activation remains a separate authorized owner action." : "Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page."}</p>
             </>
           )}
         </section>
