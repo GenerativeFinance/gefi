@@ -1,0 +1,367 @@
+{
+  "scope": "synthetic_interface_cases_not_ocr_accuracy",
+  "cases": [
+    {
+      "case": "missing_confidence",
+      "input": {
+        "lines": [
+          {
+            "line": "AMOUNT: USD 150",
+            "valueBox": [
+              0.1,
+              0.1,
+              0.8,
+              0.2
+            ]
+          }
+        ],
+        "labels": {
+          "AMOUNT": "amount"
+        },
+        "page": 1,
+        "minConfidence": "0.9",
+        "requestedAssurance": "none"
+      },
+      "expected": "review_required",
+      "observed": "review_required",
+      "output": {
+        "model": "GF-M13",
+        "modelVersion": "trade-doc-ocr-recovery-1.0.0",
+        "configurationSha256": "62da9fb6c2e92f640cc2b2450785edff7cf2228a5037e3df535202c9bacab4ea",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "fields": [
+          {
+            "field": "amount",
+            "rawValue": "USD 150",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.20000000"
+              ]
+            },
+            "confidence": null,
+            "sourceConfidence": null,
+            "reviewStatus": "review_required",
+            "reviewReasons": [
+              "confidence_unavailable"
+            ]
+          }
+        ],
+        "unresolved": {},
+        "ocrExecution": "not_run",
+        "exportAction": "not_supported",
+        "limitations": [
+          "Caller-declared text, confidence and location; no source or OCR accuracy verification.",
+          "A confidence gate pass is not document acceptance, compliance or export approval."
+        ]
+      }
+    },
+    {
+      "case": "missing_box",
+      "input": {
+        "lines": [
+          {
+            "line": "AMOUNT: USD 150",
+            "confidence": "0.95"
+          }
+        ],
+        "labels": {
+          "AMOUNT": "amount"
+        },
+        "page": 1,
+        "minConfidence": "0.9",
+        "requestedAssurance": "none"
+      },
+      "expected": "value_box_unavailable",
+      "observed": "value_box_unavailable",
+      "output": {
+        "model": "GF-M13",
+        "modelVersion": "trade-doc-ocr-recovery-1.0.0",
+        "configurationSha256": "5256a1f99e2a1495948b35b497feb8db9a7adf327f2a0203ed568ce7224f1df4",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "fields": [],
+        "unresolved": {
+          "amount": "value_box_unavailable"
+        },
+        "ocrExecution": "not_run",
+        "exportAction": "not_supported",
+        "limitations": [
+          "Caller-declared text, confidence and location; no source or OCR accuracy verification.",
+          "A confidence gate pass is not document acceptance, compliance or export approval."
+        ]
+      }
+    },
+    {
+      "case": "below_display_boundary",
+      "input": {
+        "lines": [
+          {
+            "line": "AMOUNT: USD 150",
+            "confidence": "0.899999999999",
+            "valueBox": [
+              0.1,
+              0.1,
+              0.8,
+              0.2
+            ]
+          }
+        ],
+        "labels": {
+          "AMOUNT": "amount"
+        },
+        "page": 1,
+        "minConfidence": "0.9",
+        "requestedAssurance": "none"
+      },
+      "expected": "review_required",
+      "observed": "review_required",
+      "output": {
+        "model": "GF-M13",
+        "modelVersion": "trade-doc-ocr-recovery-1.0.0",
+        "configurationSha256": "f3a1b54a1994c213802a78c21fba51e714848b3dcff055184876cde3e06cfcaa",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "fields": [
+          {
+            "field": "amount",
+            "rawValue": "USD 150",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.20000000"
+              ]
+            },
+            "confidence": "0.90000000",
+            "sourceConfidence": "0.899999999999",
+            "reviewStatus": "review_required",
+            "reviewReasons": [
+              "confidence_below_threshold"
+            ]
+          }
+        ],
+        "unresolved": {},
+        "ocrExecution": "not_run",
+        "exportAction": "not_supported",
+        "limitations": [
+          "Caller-declared text, confidence and location; no source or OCR accuracy verification.",
+          "A confidence gate pass is not document acceptance, compliance or export approval."
+        ]
+      }
+    },
+    {
+      "case": "equal_threshold",
+      "input": {
+        "lines": [
+          {
+            "line": "AMOUNT: USD 150",
+            "confidence": "0.9",
+            "valueBox": [
+              0.1,
+              0.1,
+              0.8,
+              0.2
+            ]
+          }
+        ],
+        "labels": {
+          "AMOUNT": "amount"
+        },
+        "page": 1,
+        "minConfidence": "0.9",
+        "requestedAssurance": "none"
+      },
+      "expected": "confidence_gate_passed",
+      "observed": "confidence_gate_passed",
+      "output": {
+        "model": "GF-M13",
+        "modelVersion": "trade-doc-ocr-recovery-1.0.0",
+        "configurationSha256": "6037b9fa82704f3bf6537b9c35eb4444de49945080996d7764cebc523644814f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "fields": [
+          {
+            "field": "amount",
+            "rawValue": "USD 150",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.20000000"
+              ]
+            },
+            "confidence": "0.90000000",
+            "sourceConfidence": "0.9",
+            "reviewStatus": "confidence_gate_passed",
+            "reviewReasons": []
+          }
+        ],
+        "unresolved": {},
+        "ocrExecution": "not_run",
+        "exportAction": "not_supported",
+        "limitations": [
+          "Caller-declared text, confidence and location; no source or OCR accuracy verification.",
+          "A confidence gate pass is not document acceptance, compliance or export approval."
+        ]
+      }
+    },
+    {
+      "case": "zero_threshold",
+      "input": {
+        "lines": [
+          {
+            "line": "AMOUNT: USD 150",
+            "confidence": "0",
+            "valueBox": [
+              0.1,
+              0.1,
+              0.8,
+              0.2
+            ]
+          }
+        ],
+        "labels": {
+          "AMOUNT": "amount"
+        },
+        "page": 1,
+        "minConfidence": "0",
+        "requestedAssurance": "none"
+      },
+      "expected": "confidence_gate_passed",
+      "observed": "confidence_gate_passed",
+      "output": {
+        "model": "GF-M13",
+        "modelVersion": "trade-doc-ocr-recovery-1.0.0",
+        "configurationSha256": "b7521253e5b409a8cb306ad8821b71a4f3b6ed7ed625d57497dbc6f4fa4fedd2",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "fields": [
+          {
+            "field": "amount",
+            "rawValue": "USD 150",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.20000000"
+              ]
+            },
+            "confidence": "0.00000000",
+            "sourceConfidence": "0",
+            "reviewStatus": "confidence_gate_passed",
+            "reviewReasons": []
+          }
+        ],
+        "unresolved": {},
+        "ocrExecution": "not_run",
+        "exportAction": "not_supported",
+        "limitations": [
+          "Caller-declared text, confidence and location; no source or OCR accuracy verification.",
+          "A confidence gate pass is not document acceptance, compliance or export approval."
+        ]
+      }
+    },
+    {
+      "case": "erased",
+      "input": {
+        "lines": [
+          {
+            "line": "AMOUNT: ",
+            "confidence": "0.95",
+            "valueBox": [
+              0.1,
+              0.1,
+              0.8,
+              0.2
+            ]
+          }
+        ],
+        "labels": {
+          "AMOUNT": "amount"
+        },
+        "page": 1,
+        "minConfidence": "0.9",
+        "requestedAssurance": "none"
+      },
+      "expected": "empty_value",
+      "observed": "empty_value",
+      "output": {
+        "model": "GF-M13",
+        "modelVersion": "trade-doc-ocr-recovery-1.0.0",
+        "configurationSha256": "4d772b1b6180e66d290b3f6d0b4dd4364469a1427fe15d16d2ca41a0ff0f81d6",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "fields": [],
+        "unresolved": {
+          "amount": "empty_value"
+        },
+        "ocrExecution": "not_run",
+        "exportAction": "not_supported",
+        "limitations": [
+          "Caller-declared text, confidence and location; no source or OCR accuracy verification.",
+          "A confidence gate pass is not document acceptance, compliance or export approval."
+        ]
+      }
+    },
+    {
+      "case": "proof_required",
+      "input": {
+        "lines": [
+          {
+            "line": "AMOUNT: USD 150",
+            "confidence": "0.95",
+            "valueBox": [
+              0.1,
+              0.1,
+              0.8,
+              0.2
+            ]
+          }
+        ],
+        "labels": {
+          "AMOUNT": "amount"
+        },
+        "page": 1,
+        "minConfidence": "0.9",
+        "requestedAssurance": "proof_required"
+      },
+      "expected": "UNSUPPORTED_CAPABILITY",
+      "observed": "UNSUPPORTED_CAPABILITY",
+      "output": {
+        "model": "GF-M13",
+        "modelVersion": "trade-doc-ocr-recovery-1.0.0",
+        "configurationSha256": "3338b9575057828c518b18eabdc3a954bc4d6901ad38e2c3954ce62a162de9a5",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      }
+    }
+  ],
+  "checks": 7,
+  "mismatches": 0
+}

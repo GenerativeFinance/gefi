@@ -1,0 +1,26 @@
+{
+  "version": "trade-doc-labeled-ocr-1.0.0",
+  "observations": [
+    {
+      "input": {
+        "line": "AMOUNT: USD 150",
+        "valueBox": [
+          0.1,
+          0.1,
+          0.8,
+          0.2
+        ]
+      },
+      "errorType": "KeyError",
+      "error": "'confidence'"
+    },
+    {
+      "input": {
+        "line": "AMOUNT: USD 150",
+        "confidence": 0.95
+      },
+      "errorType": "KeyError",
+      "error": "'valueBox'"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+import {execFileSync} from 'node:child_process';
+import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+const root=process.argv[2];
+const {checkModelDeclarations}=await import(pathToFileURL(join(process.argv[3]??root,'ci/model-declarations.mts')).href);
+const producerRoot=join(root,'services/quant-engine');
+const result=checkModelDeclarations({root,producerRoot,declarations:join(producerRoot,'declarations'),protocols:{},admitted:[],closure:(paths:string[])=>JSON.parse(execFileSync(process.env.GEFI_PYTHON??'python3',[join(root,'ci/import_closure.py'),producerRoot,...paths],{encoding:'utf8'}))});
+const declaration=result.declarations.find((x:any)=>x.version==='trade-doc-ocr-recovery-1.0.0');
+if(!declaration?.closure?.complete)throw Error('OCR declaration import closure incomplete');
+console.log(JSON.stringify({scope:'shared_declaration_pin_and_import_probe_not_admission',declaration,totals:result.totals},null,2));
