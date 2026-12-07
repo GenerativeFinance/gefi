@@ -33,6 +33,12 @@ const catalogue = {
     declarationDigest: "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
     dependencies: ["spin_off", "cap_table", "waterfall", "discounting"],
   },
+  "lease-buy-1_0_0": {
+    definitionId: "model-lease-vs-buy-analyzer", module: "lease_buy", entry: "lease_vs_buy", tag: "lease-buy-1.0.0",
+    sourceRevision: "a9482fc09bc444782bba7d306d7196a834530dd2",
+    declarationDigest: "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
+    dependencies: ["discounting"],
+  },
 } as const;
 const moduleHashes = {
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
@@ -45,6 +51,7 @@ const moduleHashes = {
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
   spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
   carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
+  lease_buy: "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
 } as const;
 const run = `
 import importlib, json, sys
@@ -52,7 +59,7 @@ sys.path.insert(0, sys.argv[1])
 from gefi_quant.cash import NumericalError
 module = importlib.import_module("gefi_quant." + sys.argv[2])
 try:
-    result = getattr(module, sys.argv[2])(json.load(sys.stdin))
+    result = getattr(module, sys.argv[3])(json.load(sys.stdin))
     json.dump(result, sys.stdout, separators=(",", ":"), allow_nan=False)
 except NumericalError as error:
     print(error.code, file=sys.stderr)
@@ -108,7 +115,9 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           const packagePath = join(dir, "gefi_quant");
           await mkdir(packagePath, { mode: 0o700 });
           await Promise.all(entries.map(([name, content]) => writeFile(join(packagePath, `${name}.py`), content, { mode: 0o600 })));
-          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", run, dir, spec.module], valuationArtifactBytes, canonical(input));
+          const entry = "entry" in spec ? spec.entry : spec.module;
+          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", run, dir, spec.module, entry],
+            valuationArtifactBytes, canonical(input));
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();
             return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",
