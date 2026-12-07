@@ -1,0 +1,153 @@
+{
+  "adapterVersion": "ecb-curve-inputs-1.0.0",
+  "curves": [
+    {
+      "asOf": "2020-04-06T00:00:00Z",
+      "compounding": "continuous",
+      "constructionVersion": "ecb-aaa-nominal-svensson-v1",
+      "curveId": "ecb-aaa-2020-03",
+      "geography": "euro-area-aaa-sovereign",
+      "period": "2020-03",
+      "points": [
+        {
+          "rate": "-0.25000",
+          "tenorMonths": 12
+        },
+        {
+          "rate": "-0.25000",
+          "tenorMonths": 24
+        },
+        {
+          "rate": "-0.25000",
+          "tenorMonths": 60
+        },
+        {
+          "rate": "-0.25000",
+          "tenorMonths": 120
+        },
+        {
+          "rate": "-0.25000",
+          "tenorMonths": 240
+        },
+        {
+          "rate": "-0.25000",
+          "tenorMonths": 360
+        }
+      ],
+      "regime": "unlabelled",
+      "unit": "percent"
+    }
+  ],
+  "datasetAdmission": "not_executed",
+  "forecastExecution": "not_run",
+  "limitations": [
+    "ECB statistical estimates only; no underlying bond quote rights inferred.",
+    "No regime assignment, forecast metrics, authorized snapshot or holdout access.",
+    "Unavailable months are retained; do not silently treat a gapped panel as consecutive."
+  ],
+  "provenance": [
+    {
+      "completeCurveVisibleAt": "2020-03-30T10:00:00Z",
+      "curveId": "ecb-aaa-2020-03",
+      "decisionCutoff": "2020-04-06T00:00:00Z",
+      "vintages": [
+        {
+          "observationDate": "2020-03-27",
+          "rateToken": "-0.25000",
+          "series": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_1Y",
+          "validFrom": "2020-03-30T10:00:00Z",
+          "validTo": null
+        },
+        {
+          "observationDate": "2020-03-27",
+          "rateToken": "-0.25000",
+          "series": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y",
+          "validFrom": "2020-03-30T10:00:00Z",
+          "validTo": null
+        },
+        {
+          "observationDate": "2020-03-27",
+          "rateToken": "-0.25000",
+          "series": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_5Y",
+          "validFrom": "2020-03-30T10:00:00Z",
+          "validTo": null
+        },
+        {
+          "observationDate": "2020-03-27",
+          "rateToken": "-0.25000",
+          "series": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y",
+          "validFrom": "2020-03-30T10:00:00Z",
+          "validTo": null
+        },
+        {
+          "observationDate": "2020-03-27",
+          "rateToken": "-0.25000",
+          "series": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_20Y",
+          "validFrom": "2020-03-30T10:00:00Z",
+          "validTo": null
+        },
+        {
+          "observationDate": "2020-03-27",
+          "rateToken": "-0.25000",
+          "series": "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_30Y",
+          "validFrom": "2020-03-30T10:00:00Z",
+          "validTo": null
+        }
+      ]
+    }
+  ],
+  "scope": "producer_curve_inputs_not_forecast_evidence",
+  "source": {
+    "archivedActionCounts": {
+      "Replace": 12
+    },
+    "compounding": "continuous",
+    "months": [
+      {
+        "completeCurveVisibleAt": null,
+        "cutoff": "2020-03-06T00:00:00Z",
+        "month": "2020-02",
+        "observationDate": null
+      },
+      {
+        "completeCurveVisibleAt": "2020-03-30T10:00:00Z",
+        "cutoff": "2020-04-06T00:00:00Z",
+        "month": "2020-03",
+        "observationDate": "2020-03-27"
+      },
+      {
+        "completeCurveVisibleAt": null,
+        "cutoff": "2020-05-06T00:00:00Z",
+        "month": "2020-04",
+        "observationDate": null
+      }
+    ],
+    "monthsWithCompleteCutoffCurve": 1,
+    "observationTenorPairsWithMultipleRows": 0,
+    "quoteUnit": "percent per annum",
+    "scope": "availability_metadata_only",
+    "series": [
+      "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_1Y",
+      "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y",
+      "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_5Y",
+      "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y",
+      "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_20Y",
+      "YC.B.U2.EUR.4F.G_N_A.SV_C_YM.SR_30Y"
+    ],
+    "source": "ECB statistics",
+    "sourceSha256": "79b9fdbac242c8c3216cce467ffa4005b47a91a9c1296d6305f745c29c2cc4ba"
+  },
+  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+  "unavailableMonths": [
+    {
+      "asOf": "2020-03-06T00:00:00Z",
+      "period": "2020-02",
+      "reason": "complete_curve_unavailable_at_cutoff"
+    },
+    {
+      "asOf": "2020-05-06T00:00:00Z",
+      "period": "2020-04",
+      "reason": "complete_curve_unavailable_at_cutoff"
+    }
+  ]
+}
