@@ -84,7 +84,7 @@ PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:p
   platform/services/quant-engine/tests/record_phase_b_remaining_declarations.py
 ```
 
-10 new consumer/declaration methods passed. These cover all four source/import/
+11 new consumer/declaration methods passed. These cover all four source/import/
 evidence/catalogue identities, closed fields, false/null/missing/zero/negative
 inputs, unsupported proof, immutable inputs, conditional hedge units, exact
 funding timing, suspension/label recovery, partial fills and long generated IDs.
@@ -103,7 +103,7 @@ all22 original owner-case replay outputs /66 checks, test logs, commands,
 engine/environment and source/file hashes. All full experiments remain
 `not_run`, even when a numerical owner receipt says `passed`.
 
-The broader candidate run collected46 methods:45 passed and1 failed in
+The broader candidate run collected47 methods:46 passed and1 failed in
 `test_fixed_income_arb.test_independent_versioned_reference_outputs`, the existing
 macOS complete-observation archive equality failure. Full output is retained in
 `all-focused-suites.log`. The clean-mainb00ce69e baseline collected1404 quant
@@ -127,6 +127,28 @@ new activated result or authorized request in this candidate.
 | GF-M60 | Explicit financing renewal/capital policy before changes to debt balances; extreme-domain/resource bounds; broader supported curve/swap families | Permitted point-in-time bonds/repo/liquidity/coupon data; realistic convergence/non-convergence protocol; book leverage controls and authorized product adoption |
 | GF-M61 | Source-authentication adapter and a preregisterable calibrated completion baseline; preserve failed-deal and label-cutoff population | Permitted contemporaneous filing/deal snapshots and resolved labels, declared failure values/costs, time-separated holdout and reviewer; durable source-linked results/UI |
 | GF-M65 | Separate versioned fees/borrow/funding/cash-solvency and terminal-unwind contracts; bounded simulator workload | Permitted tick/trade/queue data, fitted baseline and frozen replay/measurement protocol, fill uncertainty/throughput evidence, durable research-result/UI availability |
+
+## Linux portability correction
+
+Initial hosted run47875032411 failed the new whole-example GF-M60 float equality
+assertion, comparing a macOS observation to Linux libm output. No original
+producer, old test, original reference receipt or observed example was changed.
+The corrected consumer test validates both schemas, requires exact same-engine
+reexecution and every nonfloating identity/rational/discrete field, and checks
+**every** GF-M60 floating financial output against an independent60-digit Decimal
+oracle derived from inputs. No tolerance is applied to an archived floating
+answer. The oracle independently checks165 floating outputs and165 deliberate numeric
+mutations. It covers all prices, DV01, hedge units, coupons, interval
+funding, margins, cost decomposition, net outcomes and path drawdown. Its source
+imports no quant producer. Each checked output also has a+1-unit mutation that
+must fail, preventing an unchecked numeric field from hiding behind portability.
+
+Reference bounds are explicit by unit:1e-10 per100-price/DV01,1e-7 currency or
+other diagnostic units, and.001 face units for cancellation-sensitive unrounded
+hedge sizing. Discrete lots still compare exactly. These are worked-case
+numerical bounds, not investment-performance thresholds. Full differences and
+60-digit expected values are in `fixed-income-decimal-reference.json`.
+The known old macOS archive equality failure remains unchanged and visible.
 
 All four issues remain open. Proof-required returns
 `blocked/UNSUPPORTED_CAPABILITY`; ordinary output is

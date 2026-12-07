@@ -16,6 +16,7 @@ for path in (QUANT,QUANT/'tests',PLATFORM/'evaluation'):sys.path.insert(0,str(pa
 from build_phase_b_remaining_declarations import MODELS,configs
 from s06_model_references import run_s06_model_reference
 from s07_model_references import run_s07_model_reference
+from fixed_income_declaration_reference import compare as decimal_compare
 DEST=QUANT/'tests/reference_studies/phase-b-declarations-2026-12-07'
 
 def f(n,d=1):return {'numerator':str(n),'denominator':str(d)}
@@ -63,7 +64,11 @@ def main():
         (DEST/(study+'-owner-replay.json')).write_text(json.dumps(owner,indent=2,sort_keys=True,allow_nan=False)+'\n')
     data={'scope':'authored public synthetic numerical contract conformance; four full model experiments not_run','status':'passed','caseCount':len(records),'checkCount':checks,'cases':records}
     (DEST/'worked-reference-observations.json').write_text(json.dumps(data,indent=2,sort_keys=True,allow_nan=False)+'\n')
-    pins={}
+    from gefi_quant.fixed_income_arb import fixed_income_arb
+    original=json.loads((QUANT/'declarations/fixed-income-arb-1.0.0-example.json').read_bytes())
+    rows=decimal_compare(original['input'],fixed_income_arb(original['input']))
+    (DEST/'fixed-income-decimal-reference.json').write_text(json.dumps({'scope':'independent60-digit input-derived reference, every binary64 financial output; no archived float answer as oracle','precisionDigits':60,'comparisonCount':len(rows),'comparisons':rows},indent=2,sort_keys=True)+'\n')
+    pins={'evaluation/fixed_income_declaration_reference.py':sha256((PLATFORM/'evaluation/fixed_income_declaration_reference.py').read_bytes()).hexdigest()}
     for experiment,issue,slug,module,builder,study in MODELS:
         m=importlib.import_module('gefi_quant.'+module);d=json.loads((QUANT/'declarations'/f'{m.VERSION}.json').read_bytes())
         for pin in [d['producer'],*d['producer']['dependencies'],*d['evidence'].values()]:pins[pin['path']]=pin['sha256']

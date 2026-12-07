@@ -13,6 +13,7 @@ from frozen_owner_study import OWNER_TESTS
 from gefi_quant.cash import NumericalError
 from s06_model_references import run_s06_model_reference
 from s07_model_references import run_s07_model_reference
+from fixed_income_declaration_reference import compare as fixed_income_reference
 
 QUANT=OWNER_TESTS.parent;PLATFORM=QUANT.parents[1]
 MODELS=[('GF-M59','convertible_arb','convertible-arb'),('GF-M60','fixed_income_arb','fixed-income-arb'),
@@ -38,7 +39,16 @@ class PhaseBRemainingDeclarationTests(unittest.TestCase):
         for experiment,(run,d,e,iv,ov) in self.models.items():
             with self.subTest(experiment=experiment):
                 for key in ('inputSchema','outputSchema'):Draft202012Validator.check_schema(d[key])
-                iv.validate(e['input']);out=run(deepcopy(e['input']));ov.validate(out);self.assertEqual(out,e['output'])
+                iv.validate(e['input']);out=run(deepcopy(e['input']));ov.validate(out);ov.validate(e['output'])
+                self.assertEqual(out,run(deepcopy(e['input']))) # exact same-engine determinism
+                if experiment=='GF-M60':
+                    fixed_income_reference(e['input'],out) # every float vs independent60-digit math
+                    def shape(v):
+                        if isinstance(v,dict):return {k:shape(x) for k,x in v.items()}
+                        if isinstance(v,list):return [shape(x) for x in v]
+                        return 'binary64-observed' if type(v) is float else v
+                    self.assertEqual(shape(out),shape(e['output'])) # all discrete/identity/rational fields exact
+                else:self.assertEqual(out,e['output'])
                 p=d['producer']
                 for pin in [p,*p['dependencies'],*d['evidence'].values()]:
                     self.assertEqual(hashlib.sha256((PLATFORM/pin['path']).read_bytes()).hexdigest(),pin['sha256'])
@@ -141,6 +151,16 @@ class PhaseBRemainingDeclarationTests(unittest.TestCase):
             self.assertEqual((r['status'],r.get('experiment_status')),('passed','not_run'))
             counts.append((len(r['observations']),sum(len(o['checks']) for o in r['observations'])))
         self.assertEqual(counts,[(4,7),(4,13),(12,36),(2,10)])
+
+    def test_decimal_oracle_checks_every_floating_output_and_rejects_perturbations(self):
+        run,d,e,iv,ov=self.models['GF-M60'];out=run(deepcopy(e['input']))
+        rows=fixed_income_reference(e['input'],out)
+        self.assertGreater(len(rows),100)
+        for row in rows:
+            changed=deepcopy(out);part=changed;segments=row['path'].split('.')
+            for key in segments[:-1]:part=part[int(key)] if isinstance(part,list) else part[key]
+            part[segments[-1]]+=1 # one price/face/cash unit cannot pass any declared bound
+            with self.assertRaises(ValueError):fixed_income_reference(e['input'],changed)
 
     def test_retained_worked_expectations_and_evidence_digests(self):
         root=QUANT/'tests/reference_studies/phase-b-declarations-2026-12-07'
