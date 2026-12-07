@@ -1,4 +1,5 @@
 import { FundingBrief } from "@/components/m8/funding-brief";
+import { FundingProgramme } from "@/components/m8/funding-programme";
 export const metadata = {"title": "Funding & bounties \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -9,6 +10,7 @@ export default function FundingPage() {
     <Shell project="Atlas Runway Plan" active="funding" crumbs={["Northwind Analytics", "Funding & bounties"]}>
 <div className="ph"><div><h1>Prepare a funding brief</h1><p>Write, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.</p></div></div>
 <FundingBrief/>
+<FundingProgramme/>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><h2>Funding & bounties</h2><p>Choose the instrument first. Sponsorship and bounties pay for work; they are not investments and promise no return.</p></div>
 <div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />Post a bounty</button></div>

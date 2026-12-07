@@ -126,6 +126,22 @@ the runner reproduces `replay_incidents`, and that `proof_required` is isolated.
 Attempts are retained under `results/gfm09-vendor-incident-replay/`. Results and limitations are in
 `GFM09-VENDOR-INCIDENT-REPLAY.md`. The PR-CI tests are `tests/test_gfm09_vendor_replay_experiment.py`.
 
+## GF-M10 fraud-graph ranking experiment (#123, Session 03)
+
+`gfm10_fraud_graph_experiment.py` runs the registered protocol `protocols/gfm10-fraud-graph-v1.json` on the explicit
+synthetic payment-graph process `synthetic_fraud_graph_dgp.py`. It does the following, with the producer modules
+unchanged:
+- chooses a rule configuration from a declared grid on the training population only;
+- scores an entity-disjoint holdout point-in-time with `gefi_quant.fraud_graph_eval.evaluate_alert_curves`;
+- compares the result with ranking by payment amount.
+
+The primary criterion is the average-precision difference, using conservative tie bounds and an identity-cluster
+bootstrap. Invariant criteria check future-edge leakage, holdout disconnection, ranking reproduction, and
+proof_required and cross-tenant isolation.
+
+Attempts are retained under `results/gfm10-fraud-graph/`. Results and limitations are in `GFM10-FRAUD-GRAPH.md`.
+The PR-CI tests are `tests/test_gfm10_fraud_graph_experiment.py`.
+
 ## GF-M08 mortgage competing-risk study (#121, Session 09)
 
 `mortgage_competing_risk_experiment.py` runs the registered protocol `protocols/gfm08-mortgage-competing-risk-v1.json`

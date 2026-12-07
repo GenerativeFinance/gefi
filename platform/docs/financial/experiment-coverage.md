@@ -73,6 +73,37 @@ Display rule: show `replay.state` as a reproducibility fact. `exact_reproduction
 
 The experiment runner's own digest is in the manifest parameters (`experimentRunner`), not in the engine.
 
+## Declared versions (#81)
+
+A model-version declaration (`services/quant-engine/declarations/*.json`) is the model owner's statement of one version. It names the producer module, the files that module runs and the evidence it cites. Every financial run checks every declaration (`ci/model-declarations.mts`) and writes `model-declarations.json`. The coverage view lists each one under `declaredVersions` on its model's row.
+
+The run fails when:
+
+- a cited file is missing, or its bytes differ from the pinned SHA-256. This covers `{path, sha256}` objects and a path with a sibling `<key>Sha256`;
+- `modelVersionId` is not the version with dots replaced;
+- the declaration names a different model definition from the registered GF-M protocol;
+- a declaration of the admitted version names other engine bytes or another id than the admitted manifest;
+- a later version of the admitted producer does not name the admitted version in its evidence (`evidence.*.version`);
+- an `-example.json` file has no declaration beside it.
+
+The `relation` field gives the declaration's relation to the GF-M result this run admitted:
+
+| `relation` | Meaning | `citesAdmittedResult` |
+|---|---|---|
+| `admitted_version` | Same producer module and version as the admitted manifest | yes |
+| `revision_of_admitted` | Same module, another version. The admitted result measured only the historical version, recorded in `revision.historicalVersion`, alongside the declared `revisedExperimentStatus` | no |
+| `separate_producer` | The experiment's admitted producer is another module | no |
+| `no_registered_experiment` | This run admits no GF-M experiment with this id | no |
+
+Only an `admitted_version` declaration may display or activate from the admitted result. For example, `mbo-1.1.0`, `recapitalization-1.1.0` and `renewable-1.1.0` run in the same module bytes as their admitted 1.0.0 results, which select the original policy path. The admitted results remain evidence for 1.0.0 only, and the 1.1.0 experiments are `not_run`.
+
+Two facts are reported without failing the run, because the declaration files belong to the producer owners:
+
+- **`importClosure`.** A declaration that pins its producer's bytes is compared with the files the producer imports, directly or transitively (`ci/import_closure.py`, which reads the source and executes nothing). `missingImports` lists imported files the declaration does not pin.
+- **`producerPin: "external"`.** A declaration that pins no producer bytes itself. For example, `liquidation-1.0.0` and `real-options-1.0.0` are pinned in `apps/api/src/valuation-producer.ts`.
+
+Neither field makes a version admitted or available.
+
 ## Coverage at the integration candidate
 
 `python ci/run.py financial` at `a50d0a1` (clean tree, local):
@@ -97,3 +128,22 @@ Start with GF-M38 (#113):
 - Protocol `GF-M38` `v1`, registered by Session 03, measured by `gfm_s03_venture.py`.
 - Attempt `GF-M38-attempt-1` and result `GF-M38-result-1`: `passed`.
 - Availability `planned`/`unavailable` until Session 01 activates a version.
+
+## Registered studies
+
+The `financial` tier also discovers the registered research studies (`ci/registered-studies.mts`). These are the protocols in `evaluation/protocols/` and the attempts each one retains in `evaluation/results/<study>/`. A study's recorded outcome is shown in `registeredStudies` beside the model it measures. Studies of no catalogue model, for example ENG-28, are shown in `studiesOutsideCatalogue`. The run also writes `registered-studies.json`.
+
+A study's `outcome` is the status recorded by its latest final attempt. If the study has no staged attempts, it is the status recorded by its latest single attempt. Development attempts are listed but never stand in for the outcome.
+
+The outcome is shown beside the admitted experiment and never merged into it. For example, a model can show a `passed` deterministic experiment next to a study that recorded `failed`; `studyOutcomeDiffersFromExperiment` counts those models. Every study has `admission: "not_admitted"`. Admitting one as an `ExperimentResult` is the research route (`gfm-research-study.mts`), which needs a dataset snapshot and a research split.
+
+The run fails when:
+
+- a protocol has no derivable experiment id, or two protocols claim one results folder;
+- a results folder holds attempts with no registered protocol;
+- an attempt records another protocol digest or another experiment id than its protocol;
+- a #73 contract mapping (`<attempt>.contract.json`) names another protocol or report digest;
+- a contract mapping's `registeredStatus` differs from the status its attempt recorded;
+- a contract mapping's `registeredStatus` is not what the shared criteria rule (`evaluate`) gives on its metrics.
+
+An attempt that records no protocol digest is reported as `protocolBinding: "unrecorded"`, without failing the run. The study files belong to their producers.

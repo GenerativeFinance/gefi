@@ -43,3 +43,13 @@ and context substitutions using the accepted in-memory repositories. It is not
 the owner payment service or a durable financial authorization test. #90 remains
 open until the approved positive operation and required integration evidence
 exist on main. All original synthetic manipulation/cohort outcomes are retained.
+
+Legacy Worker score labels (Session 03). `GET /v1/federation/contributions/:tenant_id`
+and the round aggregate response now name each legacy row's actual method,
+identified by the stored permutation count: `legacy-worker-declared-sample-count-share`
+(an allocation proxy over unverified self-reported counts) or
+`legacy-worker-tmc-shapley-consensus-alignment` (an experimental score against a
+target derived from the participants' own updates). Both carry
+`heldOutEvaluation: not_run`, `causalModelValue: not_established`,
+`reviewedMethod: null` and `payoutEligible: false`. Neither is the reviewed
+held-out `exact-uniform-fixed-predictor-coalition-shapley-v1` payoff.

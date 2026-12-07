@@ -1,0 +1,107 @@
+[
+  {
+    "case": "authority-restart",
+    "exit": 0,
+    "receiptSha256": "70e7a106caddcd127a57cc6b7435e02f109e5713dc57e8540aa839f28a61e046",
+    "anchorsSha256": "2392e54873c398fb7b47efeb9371e43b20385b00b258bed6e141d6a8df3605e3",
+    "result": {
+      "accepted": true,
+      "denominator": 4,
+      "model": 9,
+      "profile": "pilot-a1",
+      "release_id": "b68ef2033d3ddd38d5cc0a8120f2df650a3546f3cd451a6fc977118b0e565893",
+      "run_id": "8f279f666a447b93907be85210bf0c90862858918ef6e7bc14194f900384d1ba",
+      "weighted_sum": 36
+    }
+  },
+  {
+    "case": "coordinator-restart",
+    "exit": 0,
+    "receiptSha256": "514d82c615dc3ea80b4a52411ef83dcef0989b3a5165dbd8e855ae38544f496f",
+    "anchorsSha256": "40ca66d9ce37e51da8c7b4e75dca884d0a9b07297f8a49a533bffa9a509fb572",
+    "result": {
+      "accepted": true,
+      "denominator": 4,
+      "model": 9,
+      "profile": "pilot-a1",
+      "release_id": "b532b6b9b91e2f0536d0a78e1f4f5576498073093224bf38f581818e6ebb90b0",
+      "run_id": "38f3734d1cffef578f81781602ce432f40b3854ba70420d4089d0233e5691e0d",
+      "weighted_sum": 36
+    }
+  },
+  {
+    "case": "duplicate-delivery",
+    "exit": 0,
+    "receiptSha256": "1524f0621561d08e352053cc5a748c1e47b3d3b0f912edff4b582721476321b0",
+    "anchorsSha256": "3050a6cc1047274711508c026de4d1a892d3a99e66702dbb473be1554b76ff73",
+    "result": {
+      "accepted": true,
+      "denominator": 4,
+      "model": 9,
+      "profile": "pilot-a1",
+      "release_id": "a62e8bf330a2ff88dc740f268a86c24cca0fd65629d420433d014ab9af14abea",
+      "run_id": "6d070b029f3ebe6571c9c7ec70f82a282d86b1468cf318cf30523b58bead7469",
+      "weighted_sum": 36
+    }
+  },
+  {
+    "case": "postrelease-restart",
+    "exit": 0,
+    "receiptSha256": "dc7783e7a7dfff888574b7d0eabeee6f089192d5061f72b2358bdc5bd9ac5a27",
+    "anchorsSha256": "c388ff24603b4e7dad9193a8aca1bb099c6d8219934af451997de0b36429c893",
+    "result": {
+      "accepted": true,
+      "denominator": 4,
+      "model": 9,
+      "profile": "pilot-a1",
+      "release_id": "2604bda02caf5cd3bf12981c61cad1ba1a00e7230703e82dac4d779780aad6d5",
+      "run_id": "a5af3eb6e4e86d87f50820e7dd62796b43cfae330cc0b80bb92de3779cb135fc",
+      "weighted_sum": 36
+    }
+  },
+  {
+    "case": "recipient-dropout",
+    "exit": 0,
+    "receiptSha256": "c2023dc06b7d6d02f239fdb4e69a0b84369e23a2fcf727990dba0a8d6a38a88c",
+    "anchorsSha256": "5ae910a3a0bbc5cc32aa81f83cbfdbccd3d67bf80521dc24dc90d64c10b7f2de",
+    "result": {
+      "accepted": true,
+      "denominator": 4,
+      "model": 9,
+      "profile": "pilot-a1",
+      "release_id": "d1904172b51579f689fe05f6f91a869845f8b91e8d9661c24754be0d6fa1c694",
+      "run_id": "bd9dbb58d4425e237137f4e49156dbb0fcdc74af87e9161e39453b4b732aeb83",
+      "weighted_sum": 36
+    }
+  },
+  {
+    "case": "recipient-restart",
+    "exit": 0,
+    "receiptSha256": "198334e6bca741d5838fffc9aa031518d6f02b28a9269c83defdf698a8238e13",
+    "anchorsSha256": "fcafc98db031635be1816346a980c9666c39fdea8b2b5198a98065c4797b031b",
+    "result": {
+      "accepted": true,
+      "denominator": 4,
+      "model": 9,
+      "profile": "pilot-a1",
+      "release_id": "e0524a37bfd9c93be0efa69ec1613a0c076da78ff8eb94da9c346976fefb945f",
+      "run_id": "8751fb2756d98770477c746308aeab1865f0d303ec79659ab9d323780e3d403c",
+      "weighted_sum": 36
+    }
+  },
+  {
+    "case": "release",
+    "exit": 0,
+    "receiptSha256": "32d39d53ac84dbde7ca939befaa524f276cc3dd6d9c8a62125abb6348b4025c2",
+    "anchorsSha256": "35cddd65f33be6ef43afbdd515130e06aff7ce74cb1bed6dcc73016138d04f95",
+    "result": {
+      "accepted": true,
+      "denominator": 4,
+      "model": 9,
+      "profile": "pilot-a1",
+      "release_id": "cc911844e585bdff7bc6a13a9258e5d6434dac5b946b6e15775197f85412edf8",
+      "run_id": "410531ba27834d1e7f5db92b9395b9c7f6f3eaef80afd74f678418d63db7e3bf",
+      "weighted_sum": 36
+    }
+  }
+]

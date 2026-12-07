@@ -15,6 +15,7 @@ import {
 import type { ApiEnv } from "@gefi/shared-types";
 import { requireAuth } from "../../middleware/auth.js";
 import type { Handler } from "../../router.js";
+import { legacyScoreEvidence } from "./score-evidence.js";
 
 function kycClient(env: ApiEnv): KycRegistryClient {
   if (env.BASE_RPC_URL && env.BASE_FEDERATION_KYC_ADDRESS && env.BASE_REWARD_PRIVATE_KEY) {
@@ -83,9 +84,12 @@ export const listContributionsHandler: Handler = async (rc) => {
   }
   const store = new FederationStore(rc.env.DB);
   const scores = await store.listContributionsByTenant(tenantId);
-  return Response.json({ ok: true, tenant_id: tenantId, contributions: scores,
-    scoreEvidence: { method: "unidentified_legacy_method", version: null,
-      measures: "unreviewed_proxy", payoutEligible: false } });
+  // Each row names the legacy path that produced it; neither path is a reviewed
+  // held-out evaluation, and no row is eligible for payout.
+  return Response.json({ ok: true, tenant_id: tenantId,
+    contributions: scores.map((s) => ({ ...s, scoreEvidence: legacyScoreEvidence(s.permutations) })),
+    scoreEvidence: { method: "per_row", heldOutEvaluation: "not_run",
+      causalModelValue: "not_established", payoutEligible: false } });
 };
 
 interface KycAddBody {
