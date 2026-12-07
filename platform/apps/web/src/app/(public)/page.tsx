@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
@@ -14,7 +15,7 @@ const downside = runFor("downside");
 const upside = runFor("upside");
 const millions = (n: number) => "$" + (n / 1e6).toFixed(2) + "M";
 
-export const metadata: Metadata = { title: "GeFi \u2014 financial models you can run, check and keep private", description: "Run financial models on your own numbers, see how each result was produced, and know exactly where your data goes." };
+export const metadata: Metadata = publicPageMetadata("/", { title: "GeFi \u2014 financial models you can run, check and keep private", description: "Run financial models on your own numbers, see how each result was produced, and know exactly where your data goes." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Home
 export default function HomePage() {

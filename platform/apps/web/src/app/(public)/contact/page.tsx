@@ -1,9 +1,10 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/site/contact-form";
 import { PendingFact } from "@/components/site/pending-fact";
 
-export const metadata: Metadata = { title: "Contact \u2014 request access or a call", description: "Request access, ask for a demo call back, suggest a model or ask a privacy question." };
+export const metadata: Metadata = publicPageMetadata("/contact", { title: "Contact \u2014 request access or a call", description: "Request access, ask for a demo call back, suggest a model or ask a privacy question." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Contact
 export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {

@@ -1,8 +1,9 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 
-export const metadata: Metadata = { title: "Forecast cash runway", description: "See how many months your cash lasts under three growth scenarios, and which assumption moves it most." };
+export const metadata: Metadata = publicPageMetadata("/use-cases/forecast-cash-runway", { title: "Forecast cash runway", description: "See how many months your cash lasts under three growth scenarios, and which assumption moves it most." });
 
 // Design source: canvas "GeFi public website — results & privacy" · UseCase
 export default function ForecastCashRunwayPage() {

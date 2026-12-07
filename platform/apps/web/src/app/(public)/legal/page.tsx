@@ -1,10 +1,11 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 import { PendingFact } from "@/components/site/pending-fact";
 import { PENDING_AS_OF, pendingFacts } from "@/lib/site/pending-facts";
 
-export const metadata: Metadata = { title: "Legal", description: "Which legal documents are published, what is not confirmed yet, and how to get support." };
+export const metadata: Metadata = publicPageMetadata("/legal", { title: "Legal", description: "Which legal documents are published, what is not confirmed yet, and how to get support." });
 
 const DOCUMENTS = [
   { name: "Privacy overview", state: "Published", href: "/privacy" },

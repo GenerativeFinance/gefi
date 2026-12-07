@@ -1,9 +1,10 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 import { PendingFact } from "@/components/site/pending-fact";
 
-export const metadata: Metadata = { title: "Pricing", description: "What is free today, what needs access, and what is planned." };
+export const metadata: Metadata = publicPageMetadata("/pricing", { title: "Pricing", description: "What is free today, what needs access, and what is planned." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Pricing
 export default function PricingPage() {
