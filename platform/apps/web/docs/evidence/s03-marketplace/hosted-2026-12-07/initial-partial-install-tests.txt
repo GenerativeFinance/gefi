@@ -1,0 +1,425 @@
+
+> @gefi/web@0.1.0 test /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web
+> node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs
+
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'zod' imported from /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/authorized-cash.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at resolve (data:text/javascript,%0Aexport%20async%20function%20resolve(specifier%2C%20context%2C%20next)%20%7B%0A%20%20try%20%7B%0A%20%20%20%20return%20await%20next(specifier%2C%20context)%3B%0A%20%20%7D%20catch%20(error)%20%7B%0A%20%20%20%20if%20(error%3F.code%20%3D%3D%3D%20%22ERR_MODULE_NOT_FOUND%22%20%26%26%20%2F%5E%5C.%5C.%3F%5C%2F%2F.test(specifier)%20%26%26%20!%2F%5C.%5Bcm%5D%3F%5Bjt%5Ds%24%2F.test(specifier))%0A%20%20%20%20%20%20return%20next(specifier%20%2B%20%22.ts%22%2C%20context)%3B%0A%20%20%20%20throw%20error%3B%0A%20%20%7D%0A%7D:4:18)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:269:30)
+    at handleMessage (node:internal/modules/esm/worker:251:24)
+    at Immediate.checkForMessages (node:internal/modules/esm/worker:193:28) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ src/lib/m8/authorized-cash.test.mjs (208.532583ms)
+✔ every capability points at a real route and a real evidence script (0.775916ms)
+✔ observations are tied to a known capability, a commit and a command (0.262542ms)
+✔ a capability without an observation reports none rather than a default pass (0.090917ms)
+(node:73949) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (2.54675ms)
+✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.118ms)
+✔ a run from another project is not accepted as the source (0.053ms)
+✔ invitation errors are per field and in on-screen order (55.467709ms)
+✔ expiry converts the chosen timezone to an exact UTC instant (3.987458ms)
+✔ revoked, expired, no access and offline each block, naming the project (0.20275ms)
+✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (0.587667ms)
+✔ editor state parsing tolerates missing or corrupt storage (0.137084ms)
+(node:73950) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a shortfall in one run names its first negative month and the inputs that differ (2.104083ms)
+✔ swapping the runs keeps the same facts with the roles exchanged (0.440459ms)
+✔ comparing a run with itself is stated, not shown as a zero difference (0.340791ms)
+(node:73951) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ financial navigation preserves both exact identities without carrying unrelated query data (0.830875ms)
+✔ nonfinancial routes and absent run identity never acquire a financial context (0.092666ms)
+✔ unknown object identities survive for explicit recovery rather than becoming another run (0.074209ms)
+(node:73952) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ metadata compatibility never establishes execution or an actual grant (0.923291ms)
+✔ metadata registration validates temporal availability, schema and required lineage (9.287458ms)
+✔ valid metadata is a separate immutable pending record, never an approved dataset (2.980083ms)
+✔ malformed, oversized and mismatched evidence stays distinct (0.128042ms)
+✔ forged verified fields cannot become a successful verification result (0.097333ms)
+(node:73953) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@gefi/schemas' imported from /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/dataset-versions.test.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at resolve (data:text/javascript,%0Aexport%20async%20function%20resolve(specifier%2C%20context%2C%20next)%20%7B%0A%20%20try%20%7B%0A%20%20%20%20return%20await%20next(specifier%2C%20context)%3B%0A%20%20%7D%20catch%20(error)%20%7B%0A%20%20%20%20if%20(error%3F.code%20%3D%3D%3D%20%22ERR_MODULE_NOT_FOUND%22%20%26%26%20%2F%5E%5C.%5C.%3F%5C%2F%2F.test(specifier)%20%26%26%20!%2F%5C.%5Bcm%5D%3F%5Bjt%5Ds%24%2F.test(specifier))%0A%20%20%20%20%20%20return%20next(specifier%20%2B%20%22.ts%22%2C%20context)%3B%0A%20%20%20%20throw%20error%3B%0A%20%20%7D%0A%7D:4:18)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:269:30)
+    at MessagePort.handleMessage (node:internal/modules/esm/worker:251:24)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:869:20) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ src/lib/m8/dataset-versions.test.mjs (99.82475ms)
+✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (1.7295ms)
+✔ reason validation preserves bounds and rejects unknown state/operation (0.374584ms)
+✔ pause simulation binds exact context and never acknowledges a service action (0.371375ms)
+✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.306ms)
+✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (0.240292ms)
+✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (0.183667ms)
+✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (3.531375ms)
+(node:73955) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the committed extract equals what the recorded evidence files produce (2.776792ms)
+✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.410583ms)
+✔ a check whose recorded value differs, or is absent, does not match (2.167167ms)
+✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (0.472583ms)
+✔ recorded results parse with their units and refuse an unrecognised line (1.090083ms)
+✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.3085ms)
+✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.336875ms)
+(node:73956) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (2.594333ms)
+✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (1.211625ms)
+✔ each fixed story has a unique identity, bounded round count and four independent lanes (0.389917ms)
+✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (0.477292ms)
+✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.200375ms)
+✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.374709ms)
+✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (0.220959ms)
+✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.157458ms)
+(node:73957) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (2.711083ms)
+✔ each participant keeps its exact version, first failing condition, recovery and owner (0.397541ms)
+✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (0.220959ms)
+✔ requiring proof adds a separate unsupported-verification blocker (0.864334ms)
+✔ the policy separates participant-local inputs from what the coordinator receives (0.277333ms)
+(node:73958) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (0.421083ms)
+✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.107917ms)
+✔ C-01 reconciliation holds for both runs (0.111542ms)
+✔ PF-01 totals are derived from holdings (0.078833ms)
+✔ EVAL-0440 default count matches its rate (0.541334ms)
+(node:73959) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the example brief is valid and reviews with formatted USD and plain labels (17.193417ms)
+✔ an empty rights field and an invalid budget each get a field-specific message, in form order (0.213625ms)
+✔ amounts parse exactly into cents and respect the demo limit (0.27325ms)
+✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (1.445542ms)
+(node:73960) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ missing permission to independently authorized research; policy change retains original decision (0.951959ms)
+✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.2955ms)
+✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.287458ms)
+(node:73961) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (0.845166ms)
+✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.397667ms)
+(node:73962) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@gefi/schemas' imported from /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/governance-review.test.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at resolve (data:text/javascript,%0Aexport%20async%20function%20resolve(specifier%2C%20context%2C%20next)%20%7B%0A%20%20try%20%7B%0A%20%20%20%20return%20await%20next(specifier%2C%20context)%3B%0A%20%20%7D%20catch%20(error)%20%7B%0A%20%20%20%20if%20(error%3F.code%20%3D%3D%3D%20%22ERR_MODULE_NOT_FOUND%22%20%26%26%20%2F%5E%5C.%5C.%3F%5C%2F%2F.test(specifier)%20%26%26%20!%2F%5C.%5Bcm%5D%3F%5Bjt%5Ds%24%2F.test(specifier))%0A%20%20%20%20%20%20return%20next(specifier%20%2B%20%22.ts%22%2C%20context)%3B%0A%20%20%20%20throw%20error%3B%0A%20%20%7D%0A%7D:4:18)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:269:30)
+    at MessagePort.handleMessage (node:internal/modules/esm/worker:251:24)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:869:20) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ src/lib/m8/governance-review.test.mjs (142.188375ms)
+✔ bytes, seconds and cost are readable and null stays 'Not measured' (23.735042ms)
+✔ the next step and actor follow each recorded example (8.236ms)
+✔ an overrun hidden by rounding is still reported exactly (0.332708ms)
+(node:73964) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ documentation search matches all terms across real reading content and recovers from empty results (2.517709ms)
+✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (0.132833ms)
+✔ displaying user zones preserves the instant across day rollover and DST (27.121667ms)
+(node:73965) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an origin round-trips through help, example and return links with the same identity (1.240791ms)
+✔ without an origin the example link carries no return context (0.097084ms)
+✔ malformed or unknown origin fields are ignored, not guessed (0.07525ms)
+✔ an expired session run is reported as lost; a lost comparison is reported separately (0.062375ms)
+(node:73966) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every demo descriptor has exactly one listing with a question (8.438833ms)
+✔ only connected capabilities describe an output without marking it planned (0.296791ms)
+✔ an expired entitlement is a dated demo record, separate from price (1.668917ms)
+✔ filters and selection round-trip through the URL (15.801291ms)
+✔ unknown URL values fall back to defaults (0.244667ms)
+✔ facets are orthogonal: one value per descriptor, and no facet repeats model class (0.973459ms)
+✔ each option's count is exactly what choosing it returns, given the other filters (2.504042ms)
+✔ lending and runtime filters combine (0.272416ms)
+(node:73967) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'zod' imported from /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/model-activation.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at resolve (data:text/javascript,%0Aexport%20async%20function%20resolve(specifier%2C%20context%2C%20next)%20%7B%0A%20%20try%20%7B%0A%20%20%20%20return%20await%20next(specifier%2C%20context)%3B%0A%20%20%7D%20catch%20(error)%20%7B%0A%20%20%20%20if%20(error%3F.code%20%3D%3D%3D%20%22ERR_MODULE_NOT_FOUND%22%20%26%26%20%2F%5E%5C.%5C.%3F%5C%2F%2F.test(specifier)%20%26%26%20!%2F%5C.%5Bcm%5D%3F%5Bjt%5Ds%24%2F.test(specifier))%0A%20%20%20%20%20%20return%20next(specifier%20%2B%20%22.ts%22%2C%20context)%3B%0A%20%20%20%20throw%20error%3B%0A%20%20%7D%0A%7D:4:18)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:269:30)
+    at handleMessage (node:internal/modules/esm/worker:251:24)
+    at Immediate.checkForMessages (node:internal/modules/esm/worker:193:28) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ src/lib/m8/model-activation.test.mjs (186.605209ms)
+✔ persisted and unknown sources cannot fall back to fixtures (8.037791ms)
+✔ registry filters are jointly scoped, searchable and deterministically sorted (2.909084ms)
+✔ blank, non-finite, unsupported rates and margin cannot create a run (0.843542ms)
+✔ zero and negative-growth supported inputs remain valid without NaN (4.186ms)
+✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (0.591125ms)
+✔ explanation and downloadable report reference the same actual run values and scope (8.712292ms)
+✔ extreme finite inputs cannot publish imprecise monetary outputs (0.329292ms)
+✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (0.416792ms)
+✔ empty, zero, invalid and fractional percentages (0.388917ms)
+✔ review, comparison and export read rates the same way (0.532125ms)
+✔ an unsubmitted review draft is exported only by explicit choice (1.596958ms)
+✔ swapping base and comparison runs reverses the signed closing difference (0.547416ms)
+(node:73969) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (0.8035ms)
+✔ draft deduplication is independent of field order and preserves exact source scope (9.958375ms)
+✔ guide search matches title or task and an empty query keeps every guide (1.249792ms)
+✔ a selection excluded by the filter is outside the results, never a result (15.583333ms)
+(node:73970) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ local page search supports case, whitespace, multiple terms and recovery (2.917334ms)
+✔ every shared destination resolves to an existing route and anchor (11.178416ms)
+✔ known breadcrumb parents resolve to pages without fabricated hierarchy (0.148042ms)
+(node:73971) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ period deltas require identical units, numerics, and UTC period boundaries (0.777792ms)
+(node:73972) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every selected deployment state round-trips to review and evidence without invented run or artifact (5.877334ms)
+✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (0.834625ms)
+✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (0.3795ms)
+(node:73973) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the count states what it covers and what it does not (2.021916ms)
+✔ a case with a mismatch is not counted as fully matched (0.289375ms)
+✔ a criterion that applies to fewer cases says so (0.337042ms)
+✔ availability labels are independent (0.530083ms)
+✔ studies with different units or period basis are incompatible (4.051917ms)
+✔ a match flag without values is an evidence-blocked metadata record (0.181834ms)
+(node:73974) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (0.994042ms)
+✔ invalid or unaffordable sizes produce no sample receipt (0.102208ms)
+(node:73975) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (2.565291ms)
+✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (0.288959ms)
+✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.19825ms)
+✔ insufficient cash blocks with the cash figures instead of trimming orders (0.105583ms)
+✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.107ms)
+✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (0.591792ms)
+✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (0.365083ms)
+(node:73976) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo fixtures alone offer no local run (3.77225ms)
+✔ the most recent local run is offered, not the first (0.294125ms)
+✔ the 3% growth case summarizes to USD −927,715 and links to its own report (16.345333ms)
+✔ positive amounts carry no sign (0.235709ms)
+(node:73977) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the downside run carries a critical liquidity finding citing its first negative month (15.175ms)
+✔ the baseline has no shortfall finding and its percentages read as percentages (0.405125ms)
+✔ a conditional approval is blocked until each critical finding is named (0.285ms)
+✔ a decision on another run of the model is kept and reported, not reused (0.133583ms)
+(node:73978) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'zod' imported from /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at resolve (data:text/javascript,%0Aexport%20async%20function%20resolve(specifier%2C%20context%2C%20next)%20%7B%0A%20%20try%20%7B%0A%20%20%20%20return%20await%20next(specifier%2C%20context)%3B%0A%20%20%7D%20catch%20(error)%20%7B%0A%20%20%20%20if%20(error%3F.code%20%3D%3D%3D%20%22ERR_MODULE_NOT_FOUND%22%20%26%26%20%2F%5E%5C.%5C.%3F%5C%2F%2F.test(specifier)%20%26%26%20!%2F%5C.%5Bcm%5D%3F%5Bjt%5Ds%24%2F.test(specifier))%0A%20%20%20%20%20%20return%20next(specifier%20%2B%20%22.ts%22%2C%20context)%3B%0A%20%20%20%20throw%20error%3B%0A%20%20%7D%0A%7D:4:18)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:269:30)
+    at handleMessage (node:internal/modules/esm/worker:251:24)
+    at Immediate.checkForMessages (node:internal/modules/esm/worker:193:28) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ src/lib/m8/scenario-controlled-comparison.test.mjs (218.879917ms)
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'zod' imported from /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/m8/scenario-reference.ts
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:331:9)
+    at packageResolve (node:internal/modules/esm/resolve:784:25)
+    at moduleResolve (node:internal/modules/esm/resolve:873:18)
+    at defaultResolve (node:internal/modules/esm/resolve:1006:11)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at resolve (data:text/javascript,%0Aexport%20async%20function%20resolve(specifier%2C%20context%2C%20next)%20%7B%0A%20%20try%20%7B%0A%20%20%20%20return%20await%20next(specifier%2C%20context)%3B%0A%20%20%7D%20catch%20(error)%20%7B%0A%20%20%20%20if%20(error%3F.code%20%3D%3D%3D%20%22ERR_MODULE_NOT_FOUND%22%20%26%26%20%2F%5E%5C.%5C.%3F%5C%2F%2F.test(specifier)%20%26%26%20!%2F%5C.%5Bcm%5D%3F%5Bjt%5Ds%24%2F.test(specifier))%0A%20%20%20%20%20%20return%20next(specifier%20%2B%20%22.ts%22%2C%20context)%3B%0A%20%20%20%20throw%20error%3B%0A%20%20%7D%0A%7D:4:18)
+    at nextResolve (node:internal/modules/esm/hooks:785:28)
+    at AsyncLoaderHooksOnLoaderHookWorker.resolve (node:internal/modules/esm/hooks:269:30)
+    at handleMessage (node:internal/modules/esm/worker:251:24)
+    at Immediate.checkForMessages (node:internal/modules/esm/worker:193:28) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.22.3
+✖ src/lib/m8/scenario-reference.test.mjs (207.282583ms)
+✔ workspace table wrappers are named, focusable regions (25.919625ms)
+✔ deferred entries still exist, so the list cannot silently go stale (0.234333ms)
+✔ public inventory keeps all 92 definitions with one availability each (0.884208ms)
+✔ the only runnable entry is the cash-flow & runway calculation (0.109042ms)
+✔ facet counts are derived from the same filtered list (7.34875ms)
+(node:73982) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every registry entry has an owner, a dated status and a meanwhile step (0.674208ms)
+✔ pages reference only registered facts, and every registered fact is shown somewhere (0.790667ms)
+✔ no raw placeholders or internal review notes on public pages (0.537541ms)
+✔ the legal page lists every open item and never presents an unpublished policy as a version (0.098167ms)
+(node:73984) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pages link to internal routes (0.424084ms)
+✔ every internal public link opens a defined page (1.316542ms)
+✔ the landing page and workspace shell link to each other (0.15775ms)
+✔ the three sample runs give the published results (0.3805ms)
+✔ each check is evaluated and fails on a broken run (0.604083ms)
+✔ the monthly table has one row per month and a column per scenario (0.102292ms)
+✔ no page hard-codes the check count or the hero results (0.556417ms)
+(node:73987) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/src/lib/site/runway-example.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 149
+ℹ suites 0
+ℹ pass 143
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 878.563375
+
+✖ failing tests:
+
+test at src/lib/m8/authorized-cash.test.mjs:1:1
+✖ src/lib/m8/authorized-cash.test.mjs (208.532583ms)
+  'test failed'
+
+test at src/lib/m8/dataset-versions.test.mjs:1:1
+✖ src/lib/m8/dataset-versions.test.mjs (99.82475ms)
+  'test failed'
+
+test at src/lib/m8/governance-review.test.mjs:1:1
+✖ src/lib/m8/governance-review.test.mjs (142.188375ms)
+  'test failed'
+
+test at src/lib/m8/model-activation.test.mjs:1:1
+✖ src/lib/m8/model-activation.test.mjs (186.605209ms)
+  'test failed'
+
+test at src/lib/m8/scenario-controlled-comparison.test.mjs:1:1
+✖ src/lib/m8/scenario-controlled-comparison.test.mjs (218.879917ms)
+  'test failed'
+
+test at src/lib/m8/scenario-reference.test.mjs:1:1
+✖ src/lib/m8/scenario-reference.test.mjs (207.282583ms)
+  'test failed'
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-marketplace-hosted/platform/apps/web:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/web@0.1.0 test: `node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs`
+Exit status 1
+ WARN   Local package.json exists, but node_modules missing, did you mean to install?

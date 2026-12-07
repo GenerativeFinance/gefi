@@ -1,0 +1,2477 @@
+[
+  {
+    "label": "initial-1440",
+    "focus": {
+      "id": "",
+      "tag": "BODY",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 1440
+  },
+  {
+    "label": "lending-excludes-selected-1440",
+    "focus": {
+      "id": "",
+      "tag": "BODY",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (1)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (2)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (1)\nClear all filters (1)\n\n2 of 6 demo descriptors · 1 filter applied; no subscription or performance claims.\n\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nSelected outside these results: Atlas cash-flow & runway v1.3\n\nThe current search or filters exclude this descriptor, so no action is offered for it here. Return to it explicitly before preparing a license-use draft or inspecting its capability.\n\nReturn to Atlas cash-flow & runway v1.3\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (1)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (1)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (1)Loan scheduling (1)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (2)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?domain=Lending&model=MDL-0007",
+    "width": 1440
+  },
+  {
+    "label": "zero-results-no-license-action-1440",
+    "focus": {
+      "id": "",
+      "tag": "BODY",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (0)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (2)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (0)\nClear all filters (2)\n\n0 of 6 demo descriptors · 2 filters applied; no subscription or performance claims.\n\nNo matching descriptors\nClear the search or loosen a filter. No data was fetched from a marketplace.\nClear filters\nSelected outside these results: Atlas cash-flow & runway v1.3\n\nThe current search or filters exclude this descriptor, so no action is offered for it here. Return to it explicitly before preparing a license-use draft or inspecting its capability.\n\nReturn to Atlas cash-flow & runway v1.3\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (0)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (0)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (2)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (2)"
+        ],
+        "value": "Local fixture calculator"
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (0)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?domain=Lending&runtime=Local+fixture+calculator&model=MDL-0007",
+    "width": 1440
+  },
+  {
+    "label": "explicit-return-1440",
+    "focus": {
+      "id": "",
+      "tag": "H2",
+      "text": "Atlas cash-flow & runway v1.3"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 1440
+  },
+  {
+    "label": "kept-exact-version-draft-1440",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "Keep license-use draft"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nLicence-use draft for Atlas cash-flow & runway v1.3 kept in browser memory. No entitlement, charge, order or message was created.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 1440
+  },
+  {
+    "label": "repeat-draft-1440",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "Keep license-use draft"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nLOCAL-DRAFT-1 already retains this exact unsubmitted draft; no duplicate was added.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 1440
+  },
+  {
+    "label": "expired-entitlement-1440",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "SME 12-month default classifier · MDL-0012 v0.5Which SME borrowers are likely to default within 12 months?Credit risk scoring · Lending · Binary classifierNo re"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (0)\npredictive (1)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (1)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (0)\nLending (1)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (1)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (1)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (1)\nClear all filters (2)\n\n1 of 6 demo descriptors · 2 filters applied; no subscription or performance claims.\n\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nSME 12-month default classifier v0.5\n\nWhich SME borrowers are likely to default within 12 months?\n\nExpected output\nDefault probability per borrower with a calibration note (planned).\nEvidence available\nDemo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.\nUsable version\nNone. Evaluation fixture EVAL-0440; training/deployment not connected. Review state is a fixture: approved with conditions.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nExpired Demo record ENT-DEMO-0012 ended Nov 30, 2026. A draft does not renew it.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nRead registry record\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (0)predictive (1)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (0)",
+          "predictive (1)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (1)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (0)Lending (1)",
+        "options": [
+          "All",
+          "Company finance (0)",
+          "Lending (1)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (1)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (1)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (1)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (1)"
+        ],
+        "value": "Expired entitlement"
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?domain=Lending&licence=Expired+entitlement&model=MDL-0012",
+    "width": 1440
+  },
+  {
+    "label": "expired-proposal-does-not-renew-1440",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "Keep license-use draft"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nLicence-use draft for SME 12-month default classifier v0.5 kept in browser memory. No entitlement, charge, order or message was created.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (0)\npredictive (1)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (1)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (0)\nLending (1)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (1)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (1)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (1)\nClear all filters (2)\n\n1 of 6 demo descriptors · 2 filters applied; no subscription or performance claims.\n\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nSME 12-month default classifier v0.5\n\nWhich SME borrowers are likely to default within 12 months?\n\nExpected output\nDefault probability per borrower with a calibration note (planned).\nEvidence available\nDemo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.\nUsable version\nNone. Evaluation fixture EVAL-0440; training/deployment not connected. Review state is a fixture: approved with conditions.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nExpired Demo record ENT-DEMO-0012 ended Nov 30, 2026. A draft does not renew it.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nRead registry record\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3, MDL-0012@0.5\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (0)predictive (1)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (0)",
+          "predictive (1)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (1)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (0)Lending (1)",
+        "options": [
+          "All",
+          "Company finance (0)",
+          "Lending (1)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (1)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (1)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (1)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (1)"
+        ],
+        "value": "Expired entitlement"
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?domain=Lending&licence=Expired+entitlement&model=MDL-0012",
+    "width": 1440
+  },
+  {
+    "label": "reload-preserves-filters-resets-drafts-1440",
+    "focus": {
+      "id": "",
+      "tag": "BODY",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (0)\npredictive (1)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (1)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (0)\nLending (1)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (1)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (1)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (1)\nClear all filters (2)\n\n1 of 6 demo descriptors · 2 filters applied; no subscription or performance claims.\n\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nSME 12-month default classifier v0.5\n\nWhich SME borrowers are likely to default within 12 months?\n\nExpected output\nDefault probability per borrower with a calibration note (planned).\nEvidence available\nDemo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.\nUsable version\nNone. Evaluation fixture EVAL-0440; training/deployment not connected. Review state is a fixture: approved with conditions.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nExpired Demo record ENT-DEMO-0012 ended Nov 30, 2026. A draft does not renew it.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nRead registry record\nKeep license-use draft\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (0)predictive (1)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (0)",
+          "predictive (1)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (1)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (0)Lending (1)",
+        "options": [
+          "All",
+          "Company finance (0)",
+          "Lending (1)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (1)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (1)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (1)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (1)"
+        ],
+        "value": "Expired entitlement"
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?domain=Lending&licence=Expired+entitlement&model=MDL-0012",
+    "width": 1440
+  },
+  {
+    "label": "clear-returns-search-focus-1440",
+    "focus": {
+      "id": "",
+      "tag": "INPUT",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nSME 12-month default classifier v0.5\n\nWhich SME borrowers are likely to default within 12 months?\n\nExpected output\nDefault probability per borrower with a calibration note (planned).\nEvidence available\nDemo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.\nUsable version\nNone. Evaluation fixture EVAL-0440; training/deployment not connected. Review state is a fixture: approved with conditions.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nExpired Demo record ENT-DEMO-0012 ended Nov 30, 2026. A draft does not renew it.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nRead registry record\nKeep license-use draft\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0012",
+    "width": 1440
+  },
+  {
+    "label": "lending-1024",
+    "focus": {
+      "id": "",
+      "tag": "INPUT",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (1)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (2)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (1)\nClear all filters (1)\n\n2 of 6 demo descriptors · 1 filter applied; no subscription or performance claims.\n\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nSME 12-month default classifier v0.5\n\nWhich SME borrowers are likely to default within 12 months?\n\nExpected output\nDefault probability per borrower with a calibration note (planned).\nEvidence available\nDemo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.\nUsable version\nNone. Evaluation fixture EVAL-0440; training/deployment not connected. Review state is a fixture: approved with conditions.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nExpired Demo record ENT-DEMO-0012 ended Nov 30, 2026. A draft does not renew it.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nRead registry record\nKeep license-use draft\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1024,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (1)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (1)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (1)Loan scheduling (1)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (2)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?domain=Lending&model=MDL-0012",
+    "width": 1024
+  },
+  {
+    "label": "zero-results-no-license-action-1024",
+    "focus": {
+      "id": "",
+      "tag": "INPUT",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (0)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (2)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (0)\nClear all filters (2)\n\n0 of 6 demo descriptors · 2 filters applied; no subscription or performance claims.\n\nNo matching descriptors\nClear the search or loosen a filter. No data was fetched from a marketplace.\nClear filters\nSelected outside these results: SME 12-month default classifier v0.5\n\nThe current search or filters exclude this descriptor, so no action is offered for it here. Return to it explicitly before preparing a license-use draft or inspecting its capability.\n\nReturn to SME 12-month default classifier v0.5\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1024,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (0)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (0)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (2)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (2)"
+        ],
+        "value": "Local fixture calculator"
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (0)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?domain=Lending&runtime=Local+fixture+calculator&model=MDL-0012",
+    "width": 1024
+  },
+  {
+    "label": "clear-zero-returns-search-focus-1024",
+    "focus": {
+      "id": "",
+      "tag": "INPUT",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nSME 12-month default classifier v0.5\n\nWhich SME borrowers are likely to default within 12 months?\n\nExpected output\nDefault probability per borrower with a calibration note (planned).\nEvidence available\nDemo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.\nUsable version\nNone. Evaluation fixture EVAL-0440; training/deployment not connected. Review state is a fixture: approved with conditions.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nExpired Demo record ENT-DEMO-0012 ended Nov 30, 2026. A draft does not renew it.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nRead registry record\nKeep license-use draft\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1024,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0012",
+    "width": 1024
+  },
+  {
+    "label": "filtered-exact-runway-selection-1024",
+    "focus": {
+      "id": "",
+      "tag": "INPUT",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nClear catalogue search\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (1)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (1)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (1)\nClear all filters (1)\n\n1 of 6 demo descriptors · 1 filter applied; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1024,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (1)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (1)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (1)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&task=Cash+forecasting&model=MDL-0007",
+    "width": 1024
+  },
+  {
+    "label": "kept-exact-version-draft-1024",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "Keep license-use draft"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nLicence-use draft for Atlas cash-flow & runway v1.3 kept in browser memory. No entitlement, charge, order or message was created.\n\nFind a model by the question it answers\nSearch demo catalogue\nClear catalogue search\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (1)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (1)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (1)\nClear all filters (1)\n\n1 of 6 demo descriptors · 1 filter applied; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1024,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (1)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (1)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (1)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&task=Cash+forecasting&model=MDL-0007",
+    "width": 1024
+  },
+  {
+    "label": "sample-target-1024",
+    "url": "https://d53111c0.gefi-1ns.pages.dev/models/builder?model=MDL-0007",
+    "heading": "Atlas cash-flow & runway"
+  },
+  {
+    "label": "back-preserves-filter-and-version-1024",
+    "focus": {
+      "id": "",
+      "tag": "BODY",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nClear catalogue search\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (1)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (1)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (1)\nClear all filters (1)\n\n1 of 6 demo descriptors · 1 filter applied; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1024,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (1)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (1)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (1)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&task=Cash+forecasting&model=MDL-0007",
+    "width": 1024
+  },
+  {
+    "label": "zero-results-no-license-action-390",
+    "focus": {
+      "id": "",
+      "tag": "BODY",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (0)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (0)\nClear all filters (2)\n\n0 of 6 demo descriptors · 2 filters applied; no subscription or performance claims.\n\nNo matching descriptors\nClear the search or loosen a filter. No data was fetched from a marketplace.\nClear catalogue search and filters\nSelected outside these results: Atlas cash-flow & runway v1.3\n\nThe current search or filters exclude this descriptor, so no action is offered for it here. Return to it explicitly before preparing a license-use draft or inspecting its capability.\n\nReturn to Atlas cash-flow & runway v1.3\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (0)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (0)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (0)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&task=Cash+forecasting&domain=Lending&model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "explicit-return-heading-focus-390",
+    "focus": {
+      "id": "",
+      "tag": "H2",
+      "text": "Atlas cash-flow & runway v1.3"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "expired-price-distinction-390",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "SME 12-month default classifier · MDL-0012 v0.5Which SME borrowers are likely to default within 12 months?Credit risk scoring · Lending · Binary classifierNo re"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (0)\npredictive (1)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (1)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (0)\nLending (1)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (1)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (1)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (1)\nClear all filters (2)\n\n1 of 6 demo descriptors · 2 filters applied; no subscription or performance claims.\n\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nSME 12-month default classifier v0.5\n\nWhich SME borrowers are likely to default within 12 months?\n\nExpected output\nDefault probability per borrower with a calibration note (planned).\nEvidence available\nDemo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.\nUsable version\nNone. Evaluation fixture EVAL-0440; training/deployment not connected. Review state is a fixture: approved with conditions.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nExpired Demo record ENT-DEMO-0012 ended Nov 30, 2026. A draft does not renew it.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nRead registry record\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (0)predictive (1)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (0)",
+          "predictive (1)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (1)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (0)Lending (1)",
+        "options": [
+          "All",
+          "Company finance (0)",
+          "Lending (1)"
+        ],
+        "value": "Lending"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (1)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (1)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (1)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (1)"
+        ],
+        "value": "Expired entitlement"
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?domain=Lending&licence=Expired+entitlement&model=MDL-0012",
+    "width": 390
+  },
+  {
+    "label": "clear-search-focus-390",
+    "focus": {
+      "id": "",
+      "tag": "INPUT",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nSME 12-month default classifier v0.5\n\nWhich SME borrowers are likely to default within 12 months?\n\nExpected output\nDefault probability per borrower with a calibration note (planned).\nEvidence available\nDemo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.\nUsable version\nNone. Evaluation fixture EVAL-0440; training/deployment not connected. Review state is a fixture: approved with conditions.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nExpired Demo record ENT-DEMO-0012 ended Nov 30, 2026. A draft does not renew it.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nRead registry record\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0012",
+    "width": 390
+  },
+  {
+    "label": "kept-version-bound-draft-390",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "Keep license-use draft"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nLOCAL-DRAFT-1 already retains this exact unsubmitted draft; no duplicate was added.\n\nFind a model by the question it answers\nSearch demo catalogue\nClear catalogue search\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (1)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (1)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (1)\nClear all filters (1)\n\n1 of 6 demo descriptors · 1 filter applied; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (1)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (1)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (1)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&task=Cash+forecasting&model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "sample-target-390",
+    "url": "https://d53111c0.gefi-1ns.pages.dev/models/builder?model=MDL-0007",
+    "heading": "Atlas cash-flow & runway"
+  },
+  {
+    "label": "back-preserves-filters-and-version-390",
+    "focus": {
+      "id": "",
+      "tag": "BODY",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nClear catalogue search\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (1)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (1)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (1)\nClear all filters (1)\n\n1 of 6 demo descriptors · 1 filter applied; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (1)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (1)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (1)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&task=Cash+forecasting&model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "five-facets-and-text-query-390",
+    "focus": {
+      "id": "",
+      "tag": "SELECT",
+      "text": "All classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nClear catalogue search\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (1)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (1)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (1)\nClear all filters (5)\n\n1 of 6 demo descriptors · 5 filters applied; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (1)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (1)",
+          "Lending (0)"
+        ],
+        "value": "Company finance"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (1)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (1)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": "Cash-flow model"
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (0)"
+        ],
+        "value": "Local fixture calculator"
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (1)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (1)"
+        ],
+        "value": "No entitlement"
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&task=Cash+forecasting&domain=Company+finance&family=Cash-flow+model&runtime=Local+fixture+calculator&licence=No+entitlement&model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "class-exclusion-zero-390",
+    "focus": {
+      "id": "",
+      "tag": "SELECT",
+      "text": "All classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (0)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (0)\nClear all filters (6)\n\n0 of 6 demo descriptors · 6 filters applied; no subscription or performance claims.\n\nNo matching descriptors\nClear the search or loosen a filter. No data was fetched from a marketplace.\nClear catalogue search and filters\nSelected outside these results: Atlas cash-flow & runway v1.3\n\nThe current search or filters exclude this descriptor, so no action is offered for it here. Return to it explicitly before preparing a license-use draft or inspecting its capability.\n\nReturn to Atlas cash-flow & runway v1.3\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": "predictive"
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (0)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (0)",
+          "Lending (0)"
+        ],
+        "value": "Company finance"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": "Cash-flow model"
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (0)"
+        ],
+        "value": "Local fixture calculator"
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (0)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (0)"
+        ],
+        "value": "No entitlement"
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&class=predictive&task=Cash+forecasting&domain=Company+finance&family=Cash-flow+model&runtime=Local+fixture+calculator&licence=No+entitlement&model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "settled-class-exclusion-zero-390",
+    "focus": {
+      "id": "",
+      "tag": "SELECT",
+      "text": "All classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (1)\npredictive (0)\ngenerative (0)\ngrounded narrative (0)\nTask\nAll\nCash forecasting (0)\nCredit risk scoring (0)\nLoan scheduling (0)\nResult explanation (0)\nScenario generation (0)\nValuation (0)\nDomain\nAll\nCompany finance (0)\nLending (0)\nModel family\nAll\nAmortisation schedule (0)\nBinary classifier (0)\nCash-flow model (0)\nConditional generator (0)\nDiscounted cash flow (0)\nGrounded narrative (0)\nRuntime\nAll\nLocal fixture calculator (0)\nNot connected (0)\nLicence state\nAll\nExpired entitlement (0)\nNo entitlement (0)\nClear all filters (6)\n\n0 of 6 demo descriptors · 6 filters applied; no subscription or performance claims.\n\nNo matching descriptors\nClear the search or loosen a filter. No data was fetched from a marketplace.\nClear catalogue search and filters\nSelected outside these results: Atlas cash-flow & runway v1.3\n\nThe current search or filters exclude this descriptor, so no action is offered for it here. Return to it explicitly before preparing a license-use draft or inspecting its capability.\n\nReturn to Atlas cash-flow & runway v1.3\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (1)predictive (0)generative (0)grounded narrative (0)",
+        "options": [
+          "All classes",
+          "deterministic (1)",
+          "predictive (0)",
+          "generative (0)",
+          "grounded narrative (0)"
+        ],
+        "value": "predictive"
+      },
+      {
+        "label": "TaskAllCash forecasting (0)Credit risk scoring (0)Loan scheduling (0)Result explanation (0)Scenario generation (0)Valuation (0)",
+        "options": [
+          "All",
+          "Cash forecasting (0)",
+          "Credit risk scoring (0)",
+          "Loan scheduling (0)",
+          "Result explanation (0)",
+          "Scenario generation (0)",
+          "Valuation (0)"
+        ],
+        "value": "Cash forecasting"
+      },
+      {
+        "label": "DomainAllCompany finance (0)Lending (0)",
+        "options": [
+          "All",
+          "Company finance (0)",
+          "Lending (0)"
+        ],
+        "value": "Company finance"
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (0)Binary classifier (0)Cash-flow model (0)Conditional generator (0)Discounted cash flow (0)Grounded narrative (0)",
+        "options": [
+          "All",
+          "Amortisation schedule (0)",
+          "Binary classifier (0)",
+          "Cash-flow model (0)",
+          "Conditional generator (0)",
+          "Discounted cash flow (0)",
+          "Grounded narrative (0)"
+        ],
+        "value": "Cash-flow model"
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (0)Not connected (0)",
+        "options": [
+          "All",
+          "Local fixture calculator (0)",
+          "Not connected (0)"
+        ],
+        "value": "Local fixture calculator"
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (0)No entitlement (0)",
+        "options": [
+          "All",
+          "Expired entitlement (0)",
+          "No entitlement (0)"
+        ],
+        "value": "No entitlement"
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?q=Atlas&class=predictive&task=Cash+forecasting&domain=Company+finance&family=Cash-flow+model&runtime=Local+fixture+calculator&licence=No+entitlement&model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "all-filters-and-query-cleared-focus-390",
+    "focus": {
+      "id": "",
+      "tag": "INPUT",
+      "text": ""
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "final-draft-focus-390",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "Keep license-use draft"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nLOCAL-DRAFT-1 already retains this exact unsubmitted draft; no duplicate was added.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 390,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 390
+  },
+  {
+    "label": "final-selected-model-1024",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "Keep license-use draft"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nLOCAL-DRAFT-1 already retains this exact unsubmitted draft; no duplicate was added.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1024,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 1024
+  },
+  {
+    "label": "final-selected-model-1440",
+    "focus": {
+      "id": "",
+      "tag": "BUTTON",
+      "text": "Keep license-use draft"
+    },
+    "main": "Northwind Analytics\nMarketplace\nDemo model discovery\n\nInspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.\n\nLocal interaction demo · Six typed demo descriptors and unsubmitted browser-memory drafts. There is no connected entitlement, payment or checkout service. Full refresh resets drafts; the filters stay in the page address.\n\nLOCAL-DRAFT-1 already retains this exact unsubmitted draft; no duplicate was added.\n\nFind a model by the question it answers\nSearch demo catalogue\nFilter by\n\nEach filter is independent. Every descriptor has one value per filter, so the numbers in a list add up to the descriptors the other filters leave.\n\nModel class\nAll classes\ndeterministic (3)\npredictive (1)\ngenerative (1)\ngrounded narrative (1)\nTask\nAll\nCash forecasting (1)\nCredit risk scoring (1)\nLoan scheduling (1)\nResult explanation (1)\nScenario generation (1)\nValuation (1)\nDomain\nAll\nCompany finance (4)\nLending (2)\nModel family\nAll\nAmortisation schedule (1)\nBinary classifier (1)\nCash-flow model (1)\nConditional generator (1)\nDiscounted cash flow (1)\nGrounded narrative (1)\nRuntime\nAll\nLocal fixture calculator (1)\nNot connected (5)\nLicence state\nAll\nExpired entitlement (1)\nNo entitlement (5)\n\n6 of 6 demo descriptors; no subscription or performance claims.\n\nAtlas cash-flow & runway · MDL-0007 v1.3\nHow many months of cash do we have, and what changes it?\nCash forecasting · Company finance · Cash-flow model\nResult sample: cash stays positive over the horizon (demo baseline RUN-2291)\nAtlas DCF valuation · MDL-0009 v0.2\nWhat is this company worth under a discounted cash-flow method?\nValuation · Company finance · Discounted cash flow\nNo result sample: runtime not connected\nSME loan amortisation · MDL-0010 v1.0\nWhat does each repayment look like over the life of an SME loan?\nLoan scheduling · Lending · Amortisation schedule\nNo result sample: runtime not connected\nSME 12-month default classifier · MDL-0012 v0.5\nWhich SME borrowers are likely to default within 12 months?\nCredit risk scoring · Lending · Binary classifier\nNo result sample: runtime not connected\nConditional revenue path generator · MDL-0015 v0.2\nWhich revenue paths are plausible under stated conditions?\nScenario generation · Company finance · Conditional generator\nNo result sample: runtime not connected\nRunway narrative explainer · MDL-0018 v0.1\nHow would we explain a runway change in plain language, with sources?\nResult explanation · Company finance · Grounded narrative\nNo result sample: runtime not connected\nAtlas cash-flow & runway v1.3\n\nHow many months of cash do we have, and what changes it?\n\nExpected output\nMonthly cash balance, runway in months and the assumption that moves it most.\nEvidence available\nDeterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.\nUsable version\nv1.3 runs as a bounded local fixture calculator in this demo. Review state is a fixture: in review.\nLicence facts\nPrice\nUnavailable No approved price or term exists for this version. Nothing can be charged.\nEntitlement\nNone This demo session holds no entitlement for this version.\nProposed use\nInternal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.\nTry sample in Model Builder\nKeep license-use draft\n\nLicence-use drafts in this session: MDL-0007@1.3\n\nOriginal static M8 reference example · no live service action",
+    "scrollWidth": 1440,
+    "selects": [
+      {
+        "label": "Model classAll classesdeterministic (3)predictive (1)generative (1)grounded narrative (1)",
+        "options": [
+          "All classes",
+          "deterministic (3)",
+          "predictive (1)",
+          "generative (1)",
+          "grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "TaskAllCash forecasting (1)Credit risk scoring (1)Loan scheduling (1)Result explanation (1)Scenario generation (1)Valuation (1)",
+        "options": [
+          "All",
+          "Cash forecasting (1)",
+          "Credit risk scoring (1)",
+          "Loan scheduling (1)",
+          "Result explanation (1)",
+          "Scenario generation (1)",
+          "Valuation (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "DomainAllCompany finance (4)Lending (2)",
+        "options": [
+          "All",
+          "Company finance (4)",
+          "Lending (2)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Model familyAllAmortisation schedule (1)Binary classifier (1)Cash-flow model (1)Conditional generator (1)Discounted cash flow (1)Grounded narrative (1)",
+        "options": [
+          "All",
+          "Amortisation schedule (1)",
+          "Binary classifier (1)",
+          "Cash-flow model (1)",
+          "Conditional generator (1)",
+          "Discounted cash flow (1)",
+          "Grounded narrative (1)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "RuntimeAllLocal fixture calculator (1)Not connected (5)",
+        "options": [
+          "All",
+          "Local fixture calculator (1)",
+          "Not connected (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Licence stateAllExpired entitlement (1)No entitlement (5)",
+        "options": [
+          "All",
+          "Expired entitlement (1)",
+          "No entitlement (5)"
+        ],
+        "value": ""
+      },
+      {
+        "label": "Sort",
+        "options": [
+          "Sort: evidence completeness"
+        ],
+        "value": "Sort: evidence completeness"
+      }
+    ],
+    "url": "https://d53111c0.gefi-1ns.pages.dev/marketplace?model=MDL-0007",
+    "width": 1440
+  }
+]
