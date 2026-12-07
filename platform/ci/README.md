@@ -84,7 +84,8 @@ read-only uv-cache installation failure is retained separately, not hidden.
 
 The `financial` tier (every pull request and push to main, or a manual
 `financial` dispatch) counts the Python owner-evidence tests and both
-TypeScript admission suites individually, then runs the calc and quant
+TypeScript admission suites individually (after regenerating the ENG-28
+snapshot handoff, whose suite reads it), then runs the calc and quant
 conformance suites and writes their owner fixture reports. The normalized
 receipt records all five counts and the candidate identity. Run the same
 gate from `platform/` after a frozen install:

@@ -330,12 +330,34 @@ class RunnerTests(unittest.TestCase):
             code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
             self.assertEqual((code, value), (1, run.counts(3, 2, 1)))
 
+    def test_financial_regenerates_the_eng28_handoff_and_runs_its_suite_against_it(self):
+        for regenerated in (0, 1):
+            with (self.subTest(regenerated=regenerated),
+                  patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))),
+                  patch.object(run, "execute", side_effect=lambda command, *a, **k:
+                               (regenerated, "") if command[-1] == "evaluation/eng28_handoff.py" else (0, "")) as execute,
+                  patch.object(run, "write_report", return_value=1) as report):
+                run.financial()
+                calls = execute.call_args_list
+                self.assertEqual(calls[0].args[0][-1], "evaluation/eng28_handoff.py")
+                self.assertIn(str(run.ROOT / "evaluation"), calls[0].kwargs["env"]["PYTHONPATH"])
+                handoff = next(call for call in calls if call.args[0][-1].endswith("/gfm-research-handoff.test.mts"))
+                self.assertEqual(handoff.kwargs["env"]["ENG28_HANDOFF_ROOT"], str(run.ROOT))
+                checks = {check["name"]: check for check in report.call_args.args[1]}
+                self.assertEqual(checks["eng28-handoff-regenerate"]["status"], "failed" if regenerated else "passed")
+                # Empty TAP output counts as no tests, so the handoff suite itself fails rather than passing on a skip.
+                self.assertEqual(checks["gfm-research-handoff-tests"]["status"], "failed")
+        self.assertIn("eng28-handoff-regenerate", COMMANDS["financial"])
+        self.assertIn("gfm-research-handoff-tests", MEASURED["financial"])
+        self.assertIn("contribution-review-tests", MEASURED["typescript"])
+
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
               patch.object(run, "execute", return_value=(0, "")) as execute,
               patch.object(run, "write_report", return_value=1) as report):
             self.assertEqual(run.financial(), 1)
-        self.assertEqual(len(execute.call_args_list), len(run.FINANCIAL_HELPER_SUITES))
+        # One regeneration of the ENG-28 handoff, then each helper suite; nothing past the preflight.
+        self.assertEqual(len(execute.call_args_list), 1 + len(run.FINANCIAL_HELPER_SUITES))
         lane, checks = report.call_args.args
         self.assertEqual(lane, "financial")
         by_name = {check["name"]: check["status"] for check in checks}

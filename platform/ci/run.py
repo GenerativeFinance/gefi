@@ -63,7 +63,7 @@ POSTGRES_WITH_RESTORE = {
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
-                           "gfm-replay", "gfm-admission-bundle")
+                           "gfm-replay", "gfm-admission-bundle", "gfm-research-handoff")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
 
@@ -278,6 +278,12 @@ def typescript():
     value = node_test_counts(output, replay_suite)
     checks.append({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
                    "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"})
+    # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
+    review_suite = "review.test.mts"
+    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                            "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
+    value = node_test_counts(output, review_suite)
+    checks.append({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
@@ -527,9 +533,17 @@ def financial():
     checks = [{"name": "financial-owner-evidence-tests", "status": test_status(code, value),
                "exit_code": code, "counts": value}]
     tsx = ["pnpm", "--filter", "@gefi/api", "exec", "tsx"]
+    # The ENG-28 snapshot handoff (#426) commits its split, units and manifest but not its 5.9 MB records file, which
+    # its producer regenerates deterministically (standard library, about five seconds; the file is gitignored). The
+    # handoff suite checks the regenerated rows against the committed manifest, so it runs here instead of skipping.
+    handoff = {**os.environ, "PYTHONPATH": os.pathsep.join(str(ROOT / p) for p in ("evaluation", "services/quant-engine"))}
+    code, _ = execute([sys.executable, "evaluation/eng28_handoff.py"], env=handoff)
+    checks.append({"name": "eng28-handoff-regenerate", "status": "passed" if code == 0 else "failed", "exit_code": code,
+                   "counts": None})
     for name in FINANCIAL_HELPER_SUITES:
         suite = f"{name}.test.mts"
-        code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"])
+        env = {**os.environ, "ENG28_HANDOFF_ROOT": str(ROOT)} if name == "gfm-research-handoff" else None
+        code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"], env=env)
         value = node_test_counts(output, suite)
         checks.append({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
 
