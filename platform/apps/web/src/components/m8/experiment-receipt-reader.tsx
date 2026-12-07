@@ -8,6 +8,7 @@ import {
   experimentFileLimit,
   type ExperimentReceipt,
 } from "@/lib/m8/experiment-receipt";
+import { RecordedMetric } from "./recorded-metric";
 import styles from "./experiment-receipt.module.css";
 
 function pretty(value: string) {
@@ -85,9 +86,7 @@ function ReceiptSummary({
             <thead>
               <tr>
                 <th scope="col">Metric</th>
-                <th scope="col">Value</th>
-                <th scope="col">Unit</th>
-                <th scope="col">Denominator</th>
+                <th scope="col">Recorded value and population</th>
                 <th scope="col">Interval</th>
               </tr>
             </thead>
@@ -95,9 +94,7 @@ function ReceiptSummary({
               {metrics.map((metric) => (
                 <tr key={metric.id}>
                   <th scope="row">{metric.id}</th>
-                  <td>{metric.value ?? "Unavailable"}</td>
-                  <td>{metric.unit}</td>
-                  <td>{metric.denominator ?? "Unavailable"}</td>
+                  <td><RecordedMetric metric={metric} /></td>
                   <td>
                     {metric.interval
                       ? metric.interval.join(" to ")
@@ -234,9 +231,7 @@ function Comparison({
                     );
                     return (
                       <td key={index}>
-                        {metric?.value == null
-                          ? "Unavailable"
-                          : metric.value + " " + metric.unit}
+                        {metric ? <RecordedMetric metric={metric} /> : "Unavailable"}
                       </td>
                     );
                   })}
