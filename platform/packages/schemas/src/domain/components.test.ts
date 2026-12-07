@@ -21,6 +21,30 @@ it("checks exact file/notice bytes and a separately approved component decision"
   expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).status).toBe("metadata_and_permissions_accepted");
   await expect(assessDistribution(inventory, { scan: async () => scan }, rights, now, { ...publisher, tenantId: "tenant-b" })).rejects.toThrow("not_found");
 });
+it.each(["   ", " NOASSERTION ", "\tUNKNOWN\n", " NONE "])(
+  "blocks an unresolved software license expression %j even when the separate rights decision is approved",
+  async (expression) => {
+    const { inventory, scan, rights, now } = await fixture();
+    inventory.components[0].softwareLicenseExpression = expression;
+    const decision = await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher);
+    expect(decision).toMatchObject({ status: "blocked", failures: [
+      { componentId: "code-1", reason: "software_license_unresolved" },
+    ] });
+  },
+);
+it.each(["license", "notice", "attribution"])("refuses an exact but empty required %s file", async (role) => {
+  const { inventory, scan, rights, now } = await fixture();
+  const path = role === "license" ? "LICENSE" : role.toUpperCase();
+  const empty = { path, sha256: await bytesDigest(new Uint8Array()), bytes: 0 };
+  inventory.files = [...inventory.files.filter((file) => file.path !== path), { ...empty, componentIds: ["code-1"] }];
+  scan.files = [...scan.files.filter((file) => file.path !== path), empty];
+  const texts = inventory.components[0].requiredTexts.filter((text) => text.path !== path);
+  inventory.components[0].requiredTexts = [...texts, { path, sha256: empty.sha256, role }];
+  const decision = await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher);
+  expect(decision).toMatchObject({ status: "blocked", failures: [
+    { componentId: "code-1", reason: "required_license_notice_or_attribution_missing" },
+  ] });
+});
 for (const mode of ["missing_notice", "changed_candidate", "extra_private_file", "unknown_license", "missing_rights", "wrong_artifact_rights", "invalid_expiry"])
   it(`blocks ${mode}`, async () => {
     const { inventory, scan, decision, rights, now } = await fixture();

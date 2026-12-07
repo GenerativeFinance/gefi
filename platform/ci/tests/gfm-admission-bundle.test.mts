@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { bytesDigest } from "../../packages/schemas/src/domain/common.ts";
 import { BUNDLE_MEANING, adoptionInput, verifyAdmissionBundle, type AdmissionBundle } from "../gfm-admission-bundle.mts";
 
 // The GF-M38 bundle exported by the financial tier at the revision it names.
@@ -55,4 +56,50 @@ test("the adoption input is the tier's manifest, publication and report bytes, w
   const tampered = fresh();
   tampered.result.metrics[0].value = 0;
   await assert.rejects(adoptionInput(tampered, producer), /gfm_bundle_outcome/);
+});
+
+// Exact hosted GF-M48 bundle from financial-conformance-summary, artifact 16084495632.
+const debtArchive = readFileSync(new URL("../fixtures/gfm-admission-GF-M48.json", import.meta.url));
+const debtV1 = () => JSON.parse(debtArchive.toString("utf8")) as AdmissionBundle;
+const quantFile = (relative: string) => readFileSync(new URL(`../../services/quant-engine/${relative}`, import.meta.url));
+
+test("the retained GF-M48 v1 bundle reopens with its original protocol, producer and result receipt", async () => {
+  assert.equal(await bytesDigest(debtArchive), "68b4c2ff8b33667ba4e14570bdb3133ec03c709d9dde752dbefdc4a23fa1be33");
+  const { manifest, result, report, bundle } = await adoptionInput(debtV1(), quantFile("gefi_quant/debt.py"));
+  const protocol = readFileSync(new URL("../../evaluation/gfm_protocols/GF-M48.json", import.meta.url));
+  assert.deepEqual([bundle.experimentId, bundle.experimentVersion, result.status], ["GF-M48", "v1", "passed"]);
+  assert.equal(manifest.body.parameters.protocolSha256, await bytesDigest(protocol));
+  assert.equal(manifest.body.modelVersionId, "debt-1_0_0");
+  assert.equal(bundle.producer.version, "debt-1.0.0");
+  assert.equal(bundle.producer.entry, "gefi_quant.debt.debt_schedule");
+  assert.equal(bundle.source.revision, "cc5f7841a2d9cd4e408045b7ad8e97bcfce83871");
+  assert.equal(manifest.manifestId, "a090de0dcfe84ee05712148fd7c93f8223ebb69f2e42b307b515abea1bde8b98");
+  assert.deepEqual([result.attemptId, bundle.receipt.id, bundle.receipt.modelVersionId],
+    ["GF-M48-attempt-1", "GF-M48-receipt-1", "debt-1_0_0"]);
+  assert.equal(await bytesDigest(report), "4a6cc2b22f88fca779f577f3ac0f17cf11cb43a03e380e6210b3c72d559acbd9");
+});
+
+test("the GF-M48 v1 readback rejects the pinned construction producer, version and output substitutions", async () => {
+  // Exact final #692 head f9b4154aaf1976b9aa2febe84cc2c5592dc233f2.
+  const constructionProducer = quantFile("gefi_quant/debt_construction.py");
+  const constructionArchive = quantFile("tests/reference_studies/debt-construction-capitalization-2026-12-07-observed.json");
+  assert.equal(await bytesDigest(constructionProducer), "230183f76f1dcbe349478ad783cc4ee548b4ff358d07ab876f9b42eececa2865");
+  assert.equal(await bytesDigest(constructionArchive), "46e3eec2db70dad408453ff681f9d1f73a7bbe3f20d800d9be08793bde5f02fe");
+  await assert.rejects(adoptionInput(debtV1(), constructionProducer), /gfm_bundle_producer_bytes/);
+
+  const swappedVersion = debtV1();
+  swappedVersion.producer.version = "debt-construction-capitalization-1.0.0";
+  swappedVersion.producer.modelVersionId = "debt-construction-capitalization-1_0_0";
+  await assert.rejects(verifyAdmissionBundle(swappedVersion), /gfm_bundle_producer_identity/);
+
+  const currentOutput = JSON.parse(constructionArchive.toString("utf8")).cases[0].observed;
+  assert.equal(currentOutput.modelVersion, "debt-construction-capitalization-1.0.0");
+  const swappedReport = debtV1();
+  const content = JSON.stringify(currentOutput);
+  const bytes = Buffer.byteLength(content);
+  const sha256 = await bytesDigest(Buffer.from(content));
+  Object.assign(swappedReport.report, { content, bytes, sha256 });
+  Object.assign(swappedReport.receipt.artifact, { bytes, sha256 });
+  // Even consistently updated byte references cannot turn a computation into the original experiment report.
+  await assert.rejects(verifyAdmissionBundle(swappedReport), /gfm_bundle_report_identity/);
 });

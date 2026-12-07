@@ -33,6 +33,10 @@ In one database transaction, lock the protocol family by tenant, project and pro
 
 Exercise two workers concurrently against an undeclared single-use version and expect exactly one committed use. Race two claims for one preregistered ID and expect the same result. Two distinct preregistered IDs may both commit. Attempt IDs added after registration and altered snapshot/split bindings must be rejected before the read. A child version must record any overlapping ancestor use committed before its own claim, including when the immediate parent's window was disjoint.
 
+### GF-M04 yield-curve research
+
+The [GF-M04 evidence review and experiment design](GFM04-RESEARCH-AND-EXPERIMENT-PLAN.md) documents source rights and vintages (ECB, US Treasury/Fed and UK gilt), mathematical forecast targets, DNS/AFNS/macro/ML/generative candidates, baseline definitions and proposed held-out evaluation. It is **research guidance, not a registered or completed experiment**. Read alongside [GF-M04 point-in-time rules](GFM04-POINT-IN-TIME.md), [source qualification](GFM04-GFM05-SOURCE-QUALIFICATION.md) and [ECB input adapter](GFM04-ECB-CURVE-INPUTS.md).
+
 ## Portable floating-point fixture replay
 
 From a clean checkout in `platform/`, run
@@ -206,3 +210,35 @@ The runner works in three steps:
 
 Attempts are retained under `results/gfm14-payment-routing/`. Results and limitations are in
 `GFM14-PAYMENT-ROUTING.md`. The PR-CI tests are `tests/test_gfm14_payment_routing_experiment.py`.
+
+## GF-M02 minimum-variance experiment (#115, Session 03)
+
+`gfm02_portfolio_experiment.py` runs the registered protocol `protocols/gfm02-min-variance-v1.json` on the synthetic
+four-asset universes of `synthetic_asset_returns_dgp.py`, which have regime-switching correlation, drifting volatility
+and fat tails.
+
+The runner works in three steps:
+1. It chooses the covariance window and ridge on training months.
+2. On held-out months it rebalances every six months with `portfolio_optimiser`'s long-only minimum-variance weights
+   (unchanged), and compares realised variance with equal weight under a universe bootstrap.
+3. It verifies every solution exactly (budget, bounds, KKT, variance identity) and checks the declared refusals, a
+   turnover-cap plant, `proof_required` and partition overlap.
+
+Attempts are retained under `results/gfm02-min-variance/`. Results and limitations are in `GFM02-MIN-VARIANCE.md`. The
+PR-CI tests are `tests/test_gfm02_portfolio_experiment.py`.
+
+## GF-M07 liquidity early-warning experiment (#120, Session 03)
+
+`gfm07_liquidity_experiment.py` runs the registered protocol `protocols/gfm07-liquidity-early-warning-v1.json` on the
+synthetic treasuries of `synthetic_liquidity_firms_dgp.py`. Each firm is hit by a stress event of hidden severity:
+receipt defaults and delays, unscheduled draws, collateral fire sales and release slips.
+
+The runner works in three steps:
+1. Each method chooses its scenario on training firms.
+2. On held-out firms it compares `liquidity_stress`'s dated ladder (unchanged) with a cash-over-net-outflow survival
+   ratio as 30-day early warnings, by balanced accuracy under a firm bootstrap.
+3. It reconciles and independently replays every ladder, and checks collateral non-duplication, scenario lineage,
+   severity monotonicity, declared refusals, `proof_required` and partition overlap.
+
+Attempts are retained under `results/gfm07-liquidity-early-warning/`. Results and limitations are in
+`GFM07-LIQUIDITY-EARLY-WARNING.md`. The PR-CI tests are `tests/test_gfm07_liquidity_experiment.py`.

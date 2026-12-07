@@ -1,0 +1,247 @@
+{
+  "scope": "public_synthetic_numerical_readback_not_activation",
+  "manifest": {
+    "manifestId": "d4f672f9cfe5e5152cbc9388c423aed11cad9d774c25dfc8d6c282668980ea99",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic-ecl-tenant",
+        "projectId": "synthetic-ecl-project"
+      },
+      "modelDefinitionId": "model-cecl-ifrs9-ecl-engine",
+      "modelVersionId": "ecl-1_0_0",
+      "sourceRevision": "9a76f1264bb2259d9e548ee344c8cb23c1143fad",
+      "sourceDigest": "fecf107b295f7c3310990835bd5fddec850865bc1ac20bc925df9c148b885efd",
+      "environmentDigest": "338568b031e1ae0fdb91045245e346304439211f8ca4084792cc62701c3faabf",
+      "engine": {
+        "id": "gefi_quant-ecl",
+        "sha256": "1beeeb12d1ea0ebafe87112d7abe4f74cfa13bda6759cb5a9c17769cf21d0820",
+        "mediaType": "text/x-python",
+        "bytes": 11650
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "ecl-1_0_0",
+      "parameters": {
+        "scope": "synthetic_ecl_serialization_control",
+        "input": {
+          "currency": "USD",
+          "exposures": [
+            {
+              "eadMinor": [
+                "9007199254740993"
+              ],
+              "eirPpm": 0,
+              "id": "wide",
+              "lgd": {
+                "base": [
+                  "1"
+                ]
+              },
+              "marginalPd": {
+                "base": [
+                  "1"
+                ]
+              }
+            }
+          ],
+          "framework": "cecl",
+          "minorDigits": 2,
+          "periodsPerYear": 1,
+          "policy": {
+            "discounting": "undiscounted",
+            "forecastPeriods": 1,
+            "historicalLossRate": "0.01",
+            "reversion": "straight_line",
+            "reversionPeriods": 2
+          },
+          "priorAllowances": [
+            {
+              "allowanceMinor": "9007199254740995",
+              "id": "wide",
+              "stage": null
+            },
+            {
+              "allowanceMinor": "100",
+              "id": "old",
+              "stage": null
+            }
+          ],
+          "reportingDate": "2026-12-31",
+          "requestedAssurance": "none",
+          "scenarios": [
+            {
+              "id": "base",
+              "weight": "1"
+            }
+          ]
+        },
+        "declarationSha256": "e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525"
+      },
+      "policies": [
+        "e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 268435456,
+        "wallSeconds": 15,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "readback-attempt-cecl-wide-minor",
+    "runId": "readback-run-cecl-wide-minor",
+    "manifestId": "d4f672f9cfe5e5152cbc9388c423aed11cad9d774c25dfc8d6c282668980ea99",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-07T22:21:26.294357Z"
+  },
+  "receipt": {
+    "id": "readback-receipt-cecl-wide-minor",
+    "scope": {
+      "tenantId": "synthetic-ecl-tenant",
+      "projectId": "synthetic-ecl-project"
+    },
+    "runId": "readback-run-cecl-wide-minor",
+    "attemptId": "readback-attempt-cecl-wide-minor",
+    "manifestId": "d4f672f9cfe5e5152cbc9388c423aed11cad9d774c25dfc8d6c282668980ea99",
+    "modelVersionId": "ecl-1_0_0",
+    "artifact": {
+      "id": "readback-artifact-cecl-wide-minor",
+      "sha256": "1dba6ad0bdbbb7c4668c895e516f20b9081dff980e396500b40ee720e7926efd",
+      "bytes": 1242,
+      "mediaType": "application/json"
+    },
+    "createdAt": "2026-12-07T22:21:26.297877Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "readback-result-cecl-wide-minor",
+    "experimentId": "ecl-output-readback",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic-ecl-tenant",
+      "projectId": "synthetic-ecl-project"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "readback-run-cecl-wide-minor",
+      "status": "passed",
+      "sourceRevision": "9a76f1264bb2259d9e548ee344c8cb23c1143fad"
+    },
+    "attemptId": "readback-attempt-cecl-wide-minor",
+    "parentAttemptId": null,
+    "manifestId": "d4f672f9cfe5e5152cbc9388c423aed11cad9d774c25dfc8d6c282668980ea99",
+    "environmentDigest": "338568b031e1ae0fdb91045245e346304439211f8ca4084792cc62701c3faabf",
+    "dataVersions": [],
+    "configurationDigest": "c14531c6c52bed3581377aca1c18c8c5fbd7272b380803b17094a5ba26884531",
+    "criteriaDigest": "64afdfb512791ad91c8715b6c5da4fdfd0191e63adf4a9fa9f8fd08202d18d57",
+    "metrics": [
+      {
+        "id": "producer-output",
+        "value": 1,
+        "unit": "outputs",
+        "denominator": 1,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "ecl-output",
+        "receiptId": "readback-receipt-cecl-wide-minor"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-07T22:21:26.294357Z",
+    "completedAt": "2026-12-07T22:21:26.297877Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Public synthetic consumer-test attempt only; not GF-M81 v1 re-admission, calibration, policy review or authorized production activation."
+    ]
+  },
+  "artifactContent": "{\"accountingPolicyCompliance\":\"not_established\",\"allowanceMinor\":\"9007199254740993\",\"assurance\":\"unsupported_complete_workload\",\"bridge\":{\"closingMinor\":\"9007199254740993\",\"movements\":{\"derecognised\":\"-100\",\"remeasurement\":\"-2\"},\"openingMinor\":\"9007199254741095\",\"residualMinor\":\"0\"},\"calibration\":\"supplied_pd_lgd_not_validated\",\"computationStatus\":\"computed\",\"configurationSha256\":\"237f95ba1b32d5bdc9f4d3cbcae70ea8dce88edc4a3fec74dad9022202094119\",\"currency\":\"USD\",\"exactWeightedEcl\":{\"denominator\":\"1\",\"numerator\":\"9007199254740993\"},\"experimentStatus\":\"not_run\",\"exposures\":[{\"allowanceMinor\":\"9007199254740993\",\"horizonPeriods\":1,\"id\":\"wide\",\"measurement\":\"lifetime\",\"scenarioEcl\":{\"base\":{\"denominator\":\"1\",\"numerator\":\"9007199254740993\"}},\"stage\":null,\"stageReasons\":null,\"weightedEcl\":{\"denominator\":\"1\",\"numerator\":\"9007199254740993\"},\"weightedLifetimePd\":{\"denominator\":\"1\",\"numerator\":\"1\"}}],\"framework\":\"cecl\",\"minorDigits\":2,\"model\":\"GF-M81\",\"modelVersion\":\"ecl-1.0.0\",\"postingRoundingResidual\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"reportingDate\":\"2026-12-31\",\"scenarioOnlyEcl\":{\"base\":{\"denominator\":\"1\",\"numerator\":\"9007199254740993\"}},\"sourceIdentityStatus\":\"caller_declared_not_registry_verified\",\"stageAllowancesMinor\":null}",
+  "readback": {
+    "resultId": "readback-result-cecl-wide-minor",
+    "runId": "readback-run-cecl-wide-minor",
+    "attemptId": "readback-attempt-cecl-wide-minor",
+    "manifestId": "d4f672f9cfe5e5152cbc9388c423aed11cad9d774c25dfc8d6c282668980ea99",
+    "receiptId": "readback-receipt-cecl-wide-minor",
+    "artifactSha256": "1dba6ad0bdbbb7c4668c895e516f20b9081dff980e396500b40ee720e7926efd",
+    "framework": "cecl",
+    "modelVersionId": "ecl-1_0_0",
+    "output": {
+      "accountingPolicyCompliance": "not_established",
+      "allowanceMinor": "9007199254740993",
+      "assurance": "unsupported_complete_workload",
+      "bridge": {
+        "closingMinor": "9007199254740993",
+        "movements": {
+          "derecognised": "-100",
+          "remeasurement": "-2"
+        },
+        "openingMinor": "9007199254741095",
+        "residualMinor": "0"
+      },
+      "calibration": "supplied_pd_lgd_not_validated",
+      "computationStatus": "computed",
+      "configurationSha256": "237f95ba1b32d5bdc9f4d3cbcae70ea8dce88edc4a3fec74dad9022202094119",
+      "currency": "USD",
+      "exactWeightedEcl": {
+        "denominator": "1",
+        "numerator": "9007199254740993"
+      },
+      "experimentStatus": "not_run",
+      "exposures": [
+        {
+          "allowanceMinor": "9007199254740993",
+          "horizonPeriods": 1,
+          "id": "wide",
+          "measurement": "lifetime",
+          "scenarioEcl": {
+            "base": {
+              "denominator": "1",
+              "numerator": "9007199254740993"
+            }
+          },
+          "stage": null,
+          "stageReasons": null,
+          "weightedEcl": {
+            "denominator": "1",
+            "numerator": "9007199254740993"
+          },
+          "weightedLifetimePd": {
+            "denominator": "1",
+            "numerator": "1"
+          }
+        }
+      ],
+      "framework": "cecl",
+      "minorDigits": 2,
+      "model": "GF-M81",
+      "modelVersion": "ecl-1.0.0",
+      "postingRoundingResidual": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "reportingDate": "2026-12-31",
+      "scenarioOnlyEcl": {
+        "base": {
+          "denominator": "1",
+          "numerator": "9007199254740993"
+        }
+      },
+      "sourceIdentityStatus": "caller_declared_not_registry_verified",
+      "stageAllowancesMinor": null
+    },
+    "scope": "synthetic_numerical_validation_not_policy_approval"
+  }
+}

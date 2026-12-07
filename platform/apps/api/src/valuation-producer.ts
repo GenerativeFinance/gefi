@@ -5,21 +5,27 @@ import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
 import { runProducerCommand } from "./cash-producer.js";
 
-// The declaration and every imported module are verified independently of the reviewed revision.
-const initialValuationRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
+// Reviewed declaration revision. The declaration and every imported module are verified independently.
+const valuationSourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
 const catalogue = {
   "liquidation-1_0_0": {
+    sourceRevision: valuationSourceRevision,
     definitionId: "model-liquidation-valuation", module: "liquidation", tag: "liquidation-1.0.0",
-    sourceRevision: initialValuationRevision,
     declarationDigest: "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
-    dependencies: ["cap_table", "discounting", "waterfall"],
+    dependencies: ["debt", "cap_table", "discounting", "waterfall"],
   },
   "real-options-1_0_0": {
+    sourceRevision: valuationSourceRevision,
     definitionId: "model-real-options-valuation", module: "real_options", tag: "real-options-1.0.0",
-    sourceRevision: initialValuationRevision,
     declarationDigest: "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
-    dependencies: [],
+    dependencies: ["debt"],
+  },
+  "runway-1_0_0": {
+    sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
+    definitionId: "model-startup-runway-tracker", module: "runway", tag: "runway-1.0.0",
+    declarationDigest: "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+    dependencies: ["runway_worker"],
   },
   "spin-off-1_0_0": {
     definitionId: "model-spin-off-model", module: "spin_off", tag: "spin-off-1.0.0",
@@ -43,6 +49,8 @@ const moduleHashes = {
   waterfall: "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
+  runway: "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+  runway_worker: "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
   spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
   carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
 } as const;
@@ -57,6 +65,13 @@ try:
 except NumericalError as error:
     print(error.code, file=sys.stderr)
     sys.exit(2)
+`;
+
+const runRunway = `
+import sys
+sys.path.insert(0, sys.argv[1])
+from gefi_quant.runway_worker import main
+raise SystemExit(main())
 `;
 
 export const valuationArtifactBytes = 4 * 1024 * 1024;
@@ -89,7 +104,10 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
-    const names = ["__init__", "cash", "debt", spec.module, ...spec.dependencies] as const;
+    // Spin-off/carve-out keep the PR's module-set order (debt before the primary module).
+    const names = (spec.module === "spin_off" || spec.module === "carve_out"
+      ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
+      : ["__init__", "cash", spec.module, ...spec.dependencies]) as const;
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");
@@ -108,11 +126,16 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           const packagePath = join(dir, "gefi_quant");
           await mkdir(packagePath, { mode: 0o700 });
           await Promise.all(entries.map(([name, content]) => writeFile(join(packagePath, `${name}.py`), content, { mode: 0o600 })));
-          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", run, dir, spec.module], valuationArtifactBytes, canonical(input));
+          const entrypoint = spec.module === "runway" ? runRunway : run;
+          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module],
+            valuationArtifactBytes, canonical(input));
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();
             return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",
               exitCode: result.exitCode };
+          }
+          if (spec.module === "runway" && result.stderr !== "") {
+            return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }
           try {
             return { output: JSON.parse(result.stdout) as unknown, exitCode: 0 };

@@ -7,12 +7,21 @@ import {
   actionRequest,
   offeredActions,
   type ActionOutcome,
+  type NoticeAction,
   type ReviewAction,
 } from "@/lib/m8/governance-actions";
+import {
+  attemptKey,
+  authorizationOutcome,
+  executable,
+  executionOutcome,
+  releaseRequest,
+  releaseTargets,
+} from "@/lib/m8/governance-release-actions";
 import type { ReviewRecord } from "@/lib/m8/governance-review";
 import { StatePanel } from "./state-panel";
 
-export type ActionNoticeValue = ActionOutcome & { action: ReviewAction };
+export type ActionNoticeValue = ActionOutcome & { action: NoticeAction };
 
 const titles: Record<ActionOutcome["tone"], string> = {
   recorded: "Action recorded",
@@ -28,7 +37,7 @@ export function ActionNotice({ notice }: { notice: ActionNoticeValue }) {
   return (
     <div role={notice.tone === "recorded" ? "status" : "alert"}>
       <StatePanel
-        title={`${actionLabels[notice.action]}: ${titles[notice.tone]}`}
+        title={`${actionLabels[notice.action]}: ${notice.title ?? titles[notice.tone]}`}
         tone={notice.tone === "recorded" ? "info" : notice.tone === "refused" ? "error" : "warning"}
       >
         {notice.message}
@@ -91,6 +100,88 @@ export function GovernanceReviewActions({ record, refresh, notice: shown, onNoti
     setShown({ ...result, action });
     setBusy(null);
     setFocus((value) => value + 1);
+  }
+
+  // One Idempotency-Key per release attempt, kept across reloads in this tab so a lost reply can be retried safely.
+  const storageKey = "gefi.release-attempts." + record.review.id;
+  const keys = useRef<Map<string, string> | null>(null);
+  function attempts() {
+    if (!keys.current) {
+      let saved: [string, string][] = [];
+      try { saved = JSON.parse(sessionStorage.getItem(storageKey) ?? "[]"); } catch { saved = []; }
+      keys.current = new Map(Array.isArray(saved) ? saved : []);
+    }
+    return keys.current;
+  }
+  function saveAttempts() {
+    try { sessionStorage.setItem(storageKey, JSON.stringify([...attempts()])); } catch { /* storage unavailable: keys live for this page only */ }
+  }
+
+  async function finish(result: ActionOutcome, action: NoticeAction) {
+    await refresh().catch(() => undefined);
+    setShown({ ...result, action });
+    setBusy(null);
+    setFocus((value) => value + 1);
+  }
+
+  async function authorize(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const element = event.currentTarget;
+    const data = new FormData(element);
+    const target = String(data.get("targetId") ?? "");
+    const request = releaseRequest({
+      reviewId: record.review.id,
+      action: String(data.get("releaseAction")) as "promote" | "retire" | "rollback",
+      environment: data.get("environment") === "paper" ? "paper" : "research",
+      targetId: target ? target : null,
+      reason: String(data.get("reason") ?? ""),
+    });
+    if ("error" in request) {
+      setInputError({ form: "release", message: request.error ?? "Check the form." });
+      element.querySelector<HTMLTextAreaElement>("textarea")?.focus();
+      return;
+    }
+    setInputError(null);
+    setShown(null);
+    setBusy("release");
+    const key = attemptKey(attempts(), request.identity);
+    saveAttempts();
+    let result;
+    try {
+      const response = await fetch(request.path, {
+        method: "POST",
+        cache: "no-store",
+        headers: { accept: "application/json", "content-type": "application/json", "idempotency-key": key },
+        body: JSON.stringify(request.body),
+      });
+      result = authorizationOutcome(response.status, await response.json().catch(() => null));
+    } catch {
+      result = authorizationOutcome(null, null);
+    }
+    // A refusal ends this attempt; a recorded or unconfirmed one keeps its key so a resubmission replays it.
+    if (result.definitive && result.tone !== "recorded") { attempts().delete(request.identity); saveAttempts(); }
+    if (result.tone === "recorded") element.reset();
+    await finish(result, "authorize");
+  }
+
+  async function execute(event: FormEvent<HTMLFormElement>, authorizationId: string) {
+    event.preventDefault();
+    if (busy) return;
+    setShown(null);
+    setBusy("execute-" + authorizationId);
+    let result;
+    try {
+      const response = await fetch(`/api/control/v1/governance/releases/${authorizationId}/executions`, {
+        method: "POST",
+        cache: "no-store",
+        headers: { accept: "application/json" },
+      });
+      result = executionOutcome(authorizationId, response.status, await response.json().catch(() => null));
+    } catch {
+      result = executionOutcome(authorizationId, null, null);
+    }
+    await finish(result, "execute");
   }
 
   const reasonField = (form: string, label: string) => (
@@ -172,6 +263,72 @@ export function GovernanceReviewActions({ record, refresh, notice: shown, onNoti
             </form>
           )}
         </>
+      )}
+      {(record.effectiveStatus === "approved" || record.releases.some((release) => executable(release))) && (
+        <section className="col" aria-labelledby="release-actions-heading">
+          <h4 id="release-actions-heading">Release authorization and execution</h4>
+          <p>
+            Authorization and execution are separate records. An authorization does not deploy anything; a release
+            counts as deployed only when the runtime adapter reports completion. Only an organization owner or admin
+            who is neither the requester nor an assigned reviewer can authorize or execute. Live release is not offered.
+          </p>
+          {record.releases.map((release) => {
+            const mode = executable(release);
+            if (!mode) return null;
+            const form = "execute-" + release.id;
+            return (
+              <form key={release.id} className="card col" onSubmit={(event) => execute(event, release.id)} aria-labelledby={form + "-title"}>
+                <h5 id={form + "-title"}>{release.action} · {release.environment} · {mode === "continue" ? "dispatched, outcome unknown" : "authorized, awaiting execution"}</h5>
+                <p>
+                  Authorization <code>{release.id}</code>.{" "}
+                  {mode === "continue"
+                    ? "Continuing asks the deployment adapter again under the same execution identity; it does not start a second deployment."
+                    : "Executing dispatches this exact artifact and monitoring policy through the runtime deployment adapter."}
+                </p>
+                <div>
+                  <button className="btn" disabled={busy !== null}>{mode === "continue" ? "Continue execution" : actionLabels.execute}</button>
+                </div>
+              </form>
+            );
+          })}
+          {record.effectiveStatus === "approved" && (
+            <form className="card col" onSubmit={authorize} aria-labelledby="authorize-title">
+              <h5 id="authorize-title">Authorize a release</h5>
+              <label className="col">
+                Action
+                <select className="btn" name="releaseAction" defaultValue="promote">
+                  <option value="promote">Promote</option>
+                  <option value="retire">Retire</option>
+                  <option value="rollback">Roll back</option>
+                </select>
+              </label>
+              <label className="col">
+                Environment
+                <select className="btn" name="environment" defaultValue="research">
+                  <option value="research">Research</option>
+                  <option value="paper">Paper</option>
+                </select>
+              </label>
+              <label className="col">
+                Target authorization
+                <select className="btn" name="targetId" defaultValue="">
+                  <option value="">None · first promotion to research</option>
+                  {releaseTargets(record.releases).map((release) => (
+                    <option key={release.id} value={release.id}>
+                      {release.action} · {release.environment} · {release.id.slice(0, 8)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <p>
+                Environments allowed by current evidence: {record.observation?.allowedEnvironments.join(", ") || "none reported"}.
+                Promotion to paper names the research authorization it follows; retirement and rollback name the authorization they apply to.
+              </p>
+              {reasonField("release", "Authorization reason")}
+              <div><button className="btn p" disabled={busy !== null}>{actionLabels.authorize}</button></div>
+            </form>
+          )}
+        </section>
       )}
     </section>
   );

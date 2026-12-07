@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LEARNING_DOCS, searchLearningDocs } from "@/lib/m8/learning-content";
+import { RESOURCE_GUIDES, searchResourceGuides } from "@/lib/site/resource-guides";
 
 // The public site's compact .st badges remain loaded after client navigation.
 // Learning notices are prose, including at desktop/tablet widths.
@@ -77,15 +78,31 @@ export function ResourcesSearch() {
   const offline = useBrowserOffline();
   const [query, setQuery] = useState("");
   const search = useRef<HTMLInputElement>(null);
-  const matches = searchLearningDocs(query);
+  const references = searchLearningDocs(query);
+  const guides = searchResourceGuides(query);
+  const total = references.length + guides.length;
   return <section className="wrap" aria-labelledby="reference-search-heading" style={{ marginTop: 24, marginBottom: 32 }}>
-    <h2 id="reference-search-heading" className="h3">Search published references</h2>
-    <p className="sm mu">Engineering references are readable now. “In preparation” articles below are not included in these results.</p>
+    <h2 id="reference-search-heading" className="h3">Search published resources</h2>
+    <p className="sm mu">{RESOURCE_GUIDES.length} published finance guides and {LEARNING_DOCS.length} engineering references are searchable. Draft and in-preparation articles are excluded.</p>
     {offline && <p role="status">Your browser reports offline. Search the loaded index now; reconnect to open another page.</p>}
-    <label className="sm" style={{ display: "grid", gap: 8 }}>Search reference documentation<input ref={search} type="search" className="btn" style={{ minWidth: 0, width: "100%", boxSizing: "border-box", textAlign: "left" }} value={query} onChange={e => setQuery(e.target.value)} /></label>
-    <p className="sm" role="status">{matches.length} reference{matches.length === 1 ? "" : "s"} found</p>
-    {query && <button className="btn" onClick={() => { setQuery(""); search.current?.focus(); }} type="button">Clear reference search</button>}
-    {matches.length ? <ul>{matches.map(doc => <li key={doc.id}>{offline ? <span>{doc.title} · unavailable while offline</span> : <Link href={`/learn?doc=${doc.id}#learning-reference-heading`}>{doc.title}</Link>} · {doc.contract}</li>)}</ul>
-      : <p>No matching published reference. Try runway, rights or review, or clear the search.</p>}
+    <label className="sm" style={{ display: "grid", gap: 8 }}>Search guides, methods and references
+      <input ref={search} type="search" className="btn" style={{ minWidth: 0, width: "100%", boxSizing: "border-box", textAlign: "left" }} value={query} onChange={e => setQuery(e.target.value)} />
+    </label>
+    <p className="sm" role="status">{total} published resource{total === 1 ? "" : "s"} found</p>
+    {query && <button className="btn" onClick={() => { setQuery(""); search.current?.focus(); }} type="button">Clear resource search</button>}
+    {total ? <div className="g2" style={{ marginTop: 18, alignItems: "start" }}>
+      <div>
+        <h3 className="b sm">Finance guides and methods ({guides.length})</h3>
+        {guides.length ? <ul className="sm" style={{ marginTop: 10, display: "grid", gap: 8 }}>
+          {guides.map(guide => <li key={guide.slug}>{offline ? <span>{guide.title} · unavailable while offline</span> : <Link href={`/resources/guides/${guide.slug}`}>{guide.title}</Link>} · {guide.kind} · {guide.appliesTo}</li>)}
+        </ul> : <p className="sm mu" style={{ marginTop: 10 }}>No matching guides.</p>}
+      </div>
+      <div>
+        <h3 className="b sm">Engineering references ({references.length})</h3>
+        {references.length ? <ul className="sm" style={{ marginTop: 10, display: "grid", gap: 8 }}>
+          {references.map(doc => <li key={doc.id}>{offline ? <span>{doc.title} · unavailable while offline</span> : <Link href={`/learn?doc=${doc.id}#learning-reference-heading`}>{doc.title}</Link>} · {doc.contract}</li>)}
+        </ul> : <p className="sm mu" style={{ marginTop: 10 }}>No matching references.</p>}
+      </div>
+    </div> : <p>No published resources match this search. Try runway, scenarios, validation or evidence, or clear the search.</p>}
   </section>;
 }

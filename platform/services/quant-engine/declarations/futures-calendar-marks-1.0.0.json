@@ -1,0 +1,1207 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M63",
+  "horizon": {
+    "bounds": "2 contracts; prices/multiplier/cap/costs bounded by existing decimal parser, quantity-100000..100000 excluding0, minorDigits0..6.",
+    "contracts": "Near expiry<far expiry and near deliveryEnd<far deliveryStart; distinct same-underlying/unit/currency contracts.",
+    "holding": "Date-only entry<exit. Exit strictly before BOTH caller-provided exclusive exitBeforeDate; cutoff<=expiry<=deliveryStart<=deliveryEnd."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "costs": {
+        "additionalProperties": false,
+        "properties": {
+          "entryCrossingMajor": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "exitCrossingMajor": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "feesMajor": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "marginFundingMajor": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "rollCostMajor": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "slippageMajor": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entryCrossingMajor",
+          "exitCrossingMajor",
+          "feesMajor",
+          "slippageMajor",
+          "marginFundingMajor",
+          "rollCostMajor"
+        ],
+        "type": "object"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "entryDate": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "exitDate": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "far": {
+        "additionalProperties": false,
+        "properties": {
+          "contractId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "deliveryEnd": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "deliveryStart": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "entryPrice": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "exitBeforeDate": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "exitPrice": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "expiryDate": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "multiplier": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "priceBasis": {
+            "const": "tradable_contract_price"
+          },
+          "quantity": {
+            "maximum": 100000,
+            "minimum": -100000,
+            "not": {
+              "const": 0
+            },
+            "type": "integer"
+          },
+          "sourceId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "underlyingId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "underlyingUnit": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractId",
+          "underlyingId",
+          "underlyingUnit",
+          "currency",
+          "multiplier",
+          "quantity",
+          "entryPrice",
+          "exitPrice",
+          "priceBasis",
+          "sourceId",
+          "expiryDate",
+          "deliveryStart",
+          "deliveryEnd",
+          "exitBeforeDate"
+        ],
+        "type": "object"
+      },
+      "maxAbsUnderlyingUnits": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "near": {
+        "additionalProperties": false,
+        "properties": {
+          "contractId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "deliveryEnd": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "deliveryStart": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "entryPrice": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "exitBeforeDate": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "exitPrice": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "expiryDate": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "multiplier": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "priceBasis": {
+            "const": "tradable_contract_price"
+          },
+          "quantity": {
+            "maximum": 100000,
+            "minimum": -100000,
+            "not": {
+              "const": 0
+            },
+            "type": "integer"
+          },
+          "sourceId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "underlyingId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "underlyingUnit": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contractId",
+          "underlyingId",
+          "underlyingUnit",
+          "currency",
+          "multiplier",
+          "quantity",
+          "entryPrice",
+          "exitPrice",
+          "priceBasis",
+          "sourceId",
+          "expiryDate",
+          "deliveryStart",
+          "deliveryEnd",
+          "exitBeforeDate"
+        ],
+        "type": "object"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "underlyingId": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "underlyingUnit": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "currency",
+      "minorDigits",
+      "underlyingId",
+      "underlyingUnit",
+      "entryDate",
+      "exitDate",
+      "near",
+      "far",
+      "maxAbsUnderlyingUnits",
+      "costs",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 175,
+  "limitations": [
+    "Not a carry pricer, strategy forecast, optimizer, return-on-margin or decision-time signal.",
+    "No licensed market data or verified contract master/rights/source/time/cutoff; sourceIdentityStatus remains caller-declared.",
+    "Cost amounts are declared scenarios; zero means an excluded input, not measured absence of real costs.",
+    "No calibrated bid/ask/latency/fill/impact, settlement, variation-margin or capital feasibility; physical unit neutrality is not risk neutrality.",
+    "Legacy calendar_spread1.0.1/roll-attribution/reference evidence are unchanged. Full GF-M63 experiment not_run; workload proof unsupported."
+  ],
+  "missingValues": {
+    "execution": "Contract marks alone never establish executable quotes or margin/funding feasibility; availability remains explicitly unavailable.",
+    "inputs": "Every price, cost, unit, date and cutoff explicit; missing/null is refused, zero/negative marks preserved.",
+    "logCarry": "Unavailable/null NONPOSITIVE_FUTURES_PRICE when either mark<=0, even if their ratio is positive."
+  },
+  "modelDefinitionId": "model-calendar-spread-optimizer",
+  "operationScope": "retrospective_signed_futures_marks_and_unit_neutral_pnl_not_carry_pricing_or_optimization",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M63"
+          },
+          "modelVersion": {
+            "const": "futures-calendar-marks-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "costs": {
+            "additionalProperties": false,
+            "properties": {
+              "entryCrossingMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "exactMajor": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "roundedMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "exactMajor",
+                  "roundedMinor"
+                ],
+                "type": "object"
+              },
+              "exitCrossingMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "exactMajor": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "roundedMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "exactMajor",
+                  "roundedMinor"
+                ],
+                "type": "object"
+              },
+              "feesMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "exactMajor": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "roundedMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "exactMajor",
+                  "roundedMinor"
+                ],
+                "type": "object"
+              },
+              "marginFundingMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "exactMajor": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "roundedMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "exactMajor",
+                  "roundedMinor"
+                ],
+                "type": "object"
+              },
+              "rollCostMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "exactMajor": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "roundedMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "exactMajor",
+                  "roundedMinor"
+                ],
+                "type": "object"
+              },
+              "slippageMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "exactMajor": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "roundedMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "exactMajor",
+                  "roundedMinor"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "entryCrossingMajor",
+              "exitCrossingMajor",
+              "feesMajor",
+              "slippageMajor",
+              "marginFundingMajor",
+              "rollCostMajor"
+            ],
+            "type": "object"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "dayCount": {
+            "const": "ACT/365F"
+          },
+          "direction": {
+            "enum": [
+              "long_far_short_near",
+              "short_far_long_near"
+            ]
+          },
+          "entryCurve": {
+            "additionalProperties": false,
+            "properties": {
+              "logCarry": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "reason": {
+                        "type": "null"
+                      },
+                      "status": {
+                        "const": "available"
+                      },
+                      "value": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "value",
+                      "reason"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "reason": {
+                        "const": "NONPOSITIVE_FUTURES_PRICE"
+                      },
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "value": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "value",
+                      "reason"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "priceSlopePerCalendarYear": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "spreadPerUnit": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "spreadPerUnit",
+              "priceSlopePerCalendarYear",
+              "logCarry"
+            ],
+            "type": "object"
+          },
+          "entryDate": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "executionAvailability": {
+            "const": "unavailable_contract_marks_only"
+          },
+          "executionStatus": {
+            "const": "simulated_only"
+          },
+          "exitCurve": {
+            "additionalProperties": false,
+            "properties": {
+              "logCarry": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "reason": {
+                        "type": "null"
+                      },
+                      "status": {
+                        "const": "available"
+                      },
+                      "value": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "value",
+                      "reason"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "reason": {
+                        "const": "NONPOSITIVE_FUTURES_PRICE"
+                      },
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "value": {
+                        "type": "null"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "value",
+                      "reason"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "priceSlopePerCalendarYear": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "spreadPerUnit": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "spreadPerUnit",
+              "priceSlopePerCalendarYear",
+              "logCarry"
+            ],
+            "type": "object"
+          },
+          "exitDate": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "expiryGapDays": {
+            "maximum": 3660000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "holdingDays": {
+            "maximum": 3660000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "legs": {
+            "additionalProperties": false,
+            "properties": {
+              "far": {
+                "additionalProperties": false,
+                "properties": {
+                  "contractId": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "grossPnlMajor": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "quantity": {
+                    "maximum": 100000,
+                    "minimum": -100000,
+                    "not": {
+                      "const": 0
+                    },
+                    "type": "integer"
+                  },
+                  "roundedPnlMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  },
+                  "sourceId": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "underlyingUnits": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "contractId",
+                  "sourceId",
+                  "quantity",
+                  "underlyingUnits",
+                  "grossPnlMajor",
+                  "roundedPnlMinor"
+                ],
+                "type": "object"
+              },
+              "near": {
+                "additionalProperties": false,
+                "properties": {
+                  "contractId": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "grossPnlMajor": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "quantity": {
+                    "maximum": 100000,
+                    "minimum": -100000,
+                    "not": {
+                      "const": 0
+                    },
+                    "type": "integer"
+                  },
+                  "roundedPnlMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  },
+                  "sourceId": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "underlyingUnits": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": [
+                  "contractId",
+                  "sourceId",
+                  "quantity",
+                  "underlyingUnits",
+                  "grossPnlMajor",
+                  "roundedPnlMinor"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "near",
+              "far"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "marginAvailability": {
+            "const": "unavailable_not_assessed"
+          },
+          "method": {
+            "const": "signed_futures_marks_exact_unit_neutral_reconciliation"
+          },
+          "minorDigits": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "model": {
+            "const": "GF-M63"
+          },
+          "modelVersion": {
+            "const": "futures-calendar-marks-1.0.0"
+          },
+          "permittedUse": {
+            "const": "descriptive_signed_futures_research_only"
+          },
+          "roundingPolicy": {
+            "const": "half_even_each_leg_pnl_and_each_cost_then_sum;residual_vs_exact_reported"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "spreadChangePerUnit": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "pattern": "^[1-9][0-9]*$",
+                "type": "string"
+              },
+              "numerator": {
+                "pattern": "^(0|-?[1-9][0-9]*)$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "type": "object"
+          },
+          "summary": {
+            "additionalProperties": false,
+            "properties": {
+              "exactCostsMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "exactGrossMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "exactNetMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "grossIdentityResidualMajor": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "roundedCostsMinor": {
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              "roundedGrossMinor": {
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              "roundedNetMinor": {
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              "roundingResidualMinor": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "unitResidual": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "exactGrossMajor",
+              "exactCostsMajor",
+              "exactNetMajor",
+              "roundingResidualMinor",
+              "unitResidual",
+              "grossIdentityResidualMajor",
+              "roundedGrossMinor",
+              "roundedCostsMinor",
+              "roundedNetMinor"
+            ],
+            "type": "object"
+          },
+          "underlyingId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "underlyingUnit": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "executionStatus",
+          "method",
+          "currency",
+          "minorDigits",
+          "underlyingId",
+          "underlyingUnit",
+          "entryDate",
+          "exitDate",
+          "expiryGapDays",
+          "holdingDays",
+          "dayCount",
+          "direction",
+          "entryCurve",
+          "exitCurve",
+          "spreadChangePerUnit",
+          "legs",
+          "costs",
+          "summary",
+          "roundingPolicy",
+          "executionAvailability",
+          "marginAvailability",
+          "permittedUse",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized retrospective numerical/synthetic research only; no order, trade approval or registered empirical result."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.futures_calendar_marks.futures_calendar_marks",
+    "modelVersionId": "futures-calendar-marks-1_0_0",
+    "module": "gefi_quant.futures_calendar_marks",
+    "path": "services/quant-engine/gefi_quant/futures_calendar_marks.py",
+    "sha256": "dd8cf02cfbfe52e987e3654b95163e93ddd473622bb9cc52f1518779e633e783",
+    "version": "futures-calendar-marks-1.0.0"
+  },
+  "references": [
+    "https://github.com/GenerativeFinance/gefi/blob/a3c4532852e1758840f34309544a97fcfb77ed2a/platform/docs/financial/calendar-spread-optimizer-research.md"
+  ],
+  "rounding": {
+    "logCarry": "Binary64 log diagnostic only; no shifted-price substitute or percentage/margin-return claim.",
+    "policy": "Half-even each leg gross PnL and each explicit cost into minor units; sum rounded legs/costs then subtract. Signed64-bit minor checks.",
+    "reconciliation": "Exact gross=sum leg PnL=far signed underlying units*change in far-minus-near spread. Rounded net=sum rounded legs-sum rounded costs exactly.",
+    "residual": "roundedNetMinor-exactNetMajor*10^minorDigits is a visible rational rounding diagnostic, never an economic balancing plug."
+  },
+  "runtimeValidation": [
+    "Closed shape plus exact context/quantity/exposure/chronology/delivery/positive multiplier/nonnegative cost checks.",
+    "No shared schema, API, tenant grant, durable result admission or UI capability is added."
+  ],
+  "units": {
+    "costs": "Explicit total-position major-unit amounts for each of6 lines; no per-contract fee inference.",
+    "curve": "Far-minus-near price; signed slope per calendar year uses ACT/365F; log(Ffar/Fnear)/expiryGapYears only when both positive.",
+    "pnl": "Exact currency major Fractions; financial outputs are rational/decimal strings, not JS floating cash.",
+    "positions": "Signed integer contracts times positive multiplier; exact opposing underlying units, explicit absolute-unit cap.",
+    "prices": "Signed common-currency major units per underlying unit, same actual contract at entry and exit."
+  }
+}
