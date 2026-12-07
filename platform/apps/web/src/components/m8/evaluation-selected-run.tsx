@@ -3,11 +3,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { checksForSelectedRun } from "@/lib/m8/evaluation-evidence";
 import { summarizeRun } from "@/lib/m8/model-workspace";
+import { moneyText } from "@/lib/m8/metric-display";
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 
-const usd = (value: number) =>
-  `${value < 0 ? "−" : ""}USD ${Math.abs(Math.round(value)).toLocaleString("en-US")}`;
 const STATE: Record<string, { label: string; tone: string }> = {
   passed: { label: "Passed on this run", tone: "ok" },
   failed: { label: "Failed on this run", tone: "bad" },
@@ -41,7 +40,7 @@ export function EvaluationSelectedRun({ runId }: { runId?: string }) {
         {run.origin === "local_session" ? "calculated in this browser session" : "demo fixture run"}
       </p>
       <div className="g4" data-testid="selected-outcome">
-        <div className="kpi"><div className="kl">Closing cash · Dec 2028</div><div className="kv">{usd(summary.closing)}</div></div>
+        <div className="kpi"><div className="kl">Closing cash · Dec 2028</div><div className="kv">{moneyText(summary.closing)}</div></div>
         <div className="kpi">
           <div className="kl">First month below zero</div>
           <div className="kv">{summary.firstNegative ? summary.firstNegative.label : "None in horizon"}</div>

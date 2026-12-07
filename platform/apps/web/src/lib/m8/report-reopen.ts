@@ -1,7 +1,7 @@
 // #108: reopen a downloaded local report and check it against its own inputs. The file is
 // untrusted text: nothing in it is believed until the 24 months are recomputed from the six
 // recorded assumptions with the same bounded calculator that produced it.
-import { ASM_0007_V4, HORIZON_MONTHS, runCashFlow, runwayMonths, type Assumption, type Period } from "./fixtures.ts";
+import { ASM_0007_V4, HORIZON_MONTHS, runCashFlow, runwayMonths, type Assumption, type Period, usd } from "./fixtures.ts";
 
 export const REPORT_FORMAT = "gefi.local-demo-report.v1";
 export const MAX_REPORT_BYTES = 1_000_000;
@@ -9,7 +9,8 @@ export const MAX_REPORT_BYTES = 1_000_000;
 /** Same tolerance the calculator uses for its own reconciliation: well under one cent. */
 const SAME = (a: number, b: number) => Math.abs(a - b) < 0.005;
 
-export const usdText = (n: number) => `${n < 0 ? "−" : ""}USD ${Math.abs(Math.round(n)).toLocaleString("en-US")}`;
+/** The workspace money convention (#96): "USD −927,715". */
+export const usdText = (n: number) => `USD ${usd(n)}`;
 export const runwayText = (months: number | null) => (months === null ? `${HORIZON_MONTHS}+ months` : `${months} months`);
 
 export type ReopenedComparison = Readonly<{

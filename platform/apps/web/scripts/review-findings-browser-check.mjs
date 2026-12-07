@@ -22,8 +22,8 @@ try {
     const summary = page.getByTestId("review-summary");
     await summary.getByRole("heading", { name: "Review summary · RUN-2292" }).waitFor();
     const text = await summary.innerText();
-    assert.match(text, /Outcome\s+Closes Dec 2028 at USD -1,446,713 · runway 19 months/);
-    assert.match(text, /First shortfall\s+Aug 2028 \(USD -/);
+    assert.match(text, /Outcome\s+Closes Dec 2028 at USD −1,446,713 · runway 19 months/);
+    assert.match(text, /First shortfall\s+Aug 2028 \(USD −/);
     assert.match(text, /Decision\s+Unresolved · no decision draft and no recorded decision/);
     assert.match(text, /1 critical · 2 major · 1 note/);
     const box = await summary.boundingBox();
