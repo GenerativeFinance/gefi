@@ -6,6 +6,7 @@ import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence"
 import { Attempt, OutputReceipt, RunManifest, buildManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { ModelVersion, type ModelDefinition } from "@gefi/schemas/domain/models";
 import { z } from "zod";
+import { fundCashObservations } from "./fund-cash-contract.js";
 import type { Principal } from "./authorization.js";
 import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
@@ -109,6 +110,7 @@ export async function executeValuation(repository: Repository, principal: Princi
   let exitCode: number | null = null;
   let content = "";
   let receipt: OutputReceipt | null = null;
+  let financialMetrics: ExperimentResult["metrics"] = [];
   if (!request.proofRequired) {
     status = "failed";
     reason = "valuation_producer_or_artifact_validation_failed";
@@ -123,6 +125,7 @@ export async function executeValuation(repository: Repository, principal: Princi
         if (!money || summary.modelVersion !== producer.tag || summary.currency !== money.currency || summary.minorDigits !== money.minorDigits) {
           throw new Error("valuation_output_identity_mismatch");
         }
+        if (producer.definitionId === "model-fund-cash-flow-modeler") financialMetrics = fundCashObservations(request.input, outcome.output);
         content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });
         const bytes = Buffer.from(content);
         if (bytes.length > valuationArtifactBytes) throw new Error("valuation_artifact_limit");
@@ -138,7 +141,11 @@ export async function executeValuation(repository: Repository, principal: Princi
   const plan = ExperimentPlan.parse({
     schemaVersion: "gefi.domain.v1", id: runId, version: "valuation-v1", scope, manifestId: manifest.manifestId,
     criteria: [{ id: "valuation_artifact", metricId: "artifact_valid", unit: "boolean", operator: "eq", threshold: 1,
-      description: "The pinned producer returned a bounded artifact with matching model and money context." }],
+      description: "The pinned producer returned a bounded artifact with matching model and money context." },
+      ...(producer.definitionId === "model-fund-cash-flow-modeler" ? ["fund_cash_bridge_violations", "fund_lp_bridge_violations", "fund_recycling_bridge_violations", "fund_nav_bridge_violations"].map(id => ({
+        id, metricId: id, unit: "violations", operator: "eq", threshold: 0,
+        description: "Exact BigInt conservation readback against supplied assumptions, zero-opening fund and LP commitments; no empirical performance criterion.",
+      })) : [])],
     requiredArtifactRoles: ["valuation_result"], requiredSuite: false,
   });
   const result = ExperimentResult.parse({
@@ -148,7 +155,7 @@ export async function executeValuation(repository: Repository, principal: Princi
     environmentDigest: producer.environmentDigest, dataVersions: [],
     configurationDigest: await digest("configuration", manifest.body.parameters), criteriaDigest: await digest("criteria", plan.criteria),
     metrics: status === "blocked" ? [] : [{ id: "artifact_valid", value: status === "passed" ? 1 : 0,
-      unit: "boolean", denominator: null, interval: null }],
+      unit: "boolean", denominator: null, interval: null }, ...financialMetrics],
     artifacts: receipt ? [{ role: status === "passed" ? "valuation_result" : "valuation_diagnostic", receiptId: receipt.id }] : [],
     suite: null, processExitCode: exitCode,
     startedAt: attempt.createdAt, completedAt: new Date().toISOString(),

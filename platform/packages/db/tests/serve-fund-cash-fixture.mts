@@ -2,7 +2,7 @@
 import { createRequire } from "node:module";
 import { createServer } from "node:http";
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -11,16 +11,12 @@ import postgres from "postgres";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createApp } from "../../../apps/api/src/index.js";
-import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
-import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { validateRegistry } from "../../schemas/src/domain/models.js";
-import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
-import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
 
 
 const database = process.env.TEST_FUND_DATABASE_URL;
@@ -39,23 +35,17 @@ const headers = { Authorization: "Bearer gho_valuationOwner", "Content-Type": "a
 const asReader = { ...headers, Authorization: "Bearer gho_valuationReader" };
 const security: ApiSecurity = {
   mode: "authenticated", audience: "valuation-test",
-  verifyIdentity: async request => ({ active: true, credential_type: "user",
+  verifyIdentity: async request => ({ active: [headers.Authorization, asReader.Authorization].includes(request.headers.get("authorization") ?? ""), credential_type: "user",
     claims: { iss: "https://github.com", sub: request.headers.get("authorization") === asReader.Authorization ? readerSubject : subject,
       aud: "valuation-test", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }),
 };
-const sql = postgres(database!);
-  const repo = postgresRepository(database!);
-  const reopenedRepo = postgresRepository(database!);
-  let app: ReturnType<typeof createApp>, second: ReturnType<typeof createApp>, unconfigured: ReturnType<typeof createApp>;
-  let producers: Awaited<ReturnType<typeof valuationOptionsFromEnvironment>>;
-
-
-    producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_FUND_PYTHON });
-    if (!producers) throw new Error("TEST_FUND_PYTHON required");
-    const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
-    app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
-    second = createApp(reopenedRepo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
-    unconfigured = createApp(reopenedRepo, org, security, undefined, undefined, undefined, undefined, undefined, bundles);
+const sql = postgres(database);
+const repo = postgresRepository(database);
+const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_FUND_PYTHON });
+if (!producers) throw new Error("TEST_FUND_PYTHON required");
+const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
+const app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
+if (process.env.TEST_FUND_FIXTURE_RESUME !== "1") {
     await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
     await sql`insert into organizations(id,name,slug) values (${org},'Valuations','fund151-fixture')`;
     await sql`insert into users(id,email,display_name,identity_subject) values
@@ -70,7 +60,7 @@ const sql = postgres(database!);
     await repo.transaction(org, async state => {
       const stamp = new Date();
       const artifact = randomUUID();
-      state.models.push({ id: model, organizationId: org, projectId: project, name: "Fixture valuation", version: 1, status: "draft",
+      state.models.push({ id: model, organizationId: org, projectId: project, name: "Local synthetic fund plan", version: 1, status: "draft",
         contentHash: sha, createdAt: stamp, updatedAt: stamp });
       state.artifacts.push({ id: artifact, organizationId: org, modelId: model, modelVersion: 1, kind: "version_snapshot", content,
         sha256: sha, mediaType: "application/json", createdBy: user, createdAt: stamp });
@@ -78,27 +68,28 @@ const sql = postgres(database!);
     });
 
 const item = { experiment: "GF-M39", version: "fund-cash-model-1_0_0" };
-      const bytes = readFileSync(join(root, "evaluation/results/gfm39-fund-lifecycle/attempt-1/admission-bundle.json"));
-      const bundle = JSON.parse(bytes.toString("utf8"));
-      const adoption = await app.request(`/v1/projects/${project}/model-evidence/admission-bundles`, {
-        method: "POST", headers: { ...headers, "X-Content-SHA256": digest(bytes) }, body: new Uint8Array(bytes),
-      });
-      if (adoption.status !== 201) throw new Error(JSON.stringify(await adoption.json()));
-      const admitted = await adoption.json();
-      const producer = producers!.get(item.version)!;
-      const definitions = validateRegistry(catalogue);
-      const registry = createRegistryModelVersions(repo, { organizationId: org, subject }, {
-        resolveGrants: resolveProjectGrants, resolveDefinition: id => definitions.find(row => row.id === id), approveImplementation: () => false,
-      });
-      await registry.append(scope, { schemaVersion: "gefi.domain.v1", id: item.version, definitionId: producer.definitionId,
-        version: producer.tag, engine: producer.engine, configuration: producer.configuration,
-        environment: { id: "valuation-admission-environment", sha256: admitted.environment.digest, bytes: 0, mediaType: "application/json" },
-        acceptedEvidenceIds: [admitted.resultId], capabilities: ["deterministic"] });
-      const base = `/v1/projects/${project}/model-registry/${item.version}`;
-      const activation = await app.request(`${base}/activations`, { method: "POST", headers: { ...headers, "Idempotency-Key": "fund-browser-activation" },
-        body: JSON.stringify({ capability: "deterministic", experimentResultId: admitted.resultId, permittedUse: ["Local synthetic browser fixture only"],
-          limitations: ["Fixture-backed identity, not production sign-in"], reason: "Measured fund references" }) });
-      if (activation.status !== 201) throw new Error(JSON.stringify(await activation.json()));
+  const bytes = readFileSync(join(root, "evaluation/results/gfm39-fund-lifecycle/attempt-1/admission-bundle.json"));
+  const adoption = await app.request(`/v1/projects/${project}/model-evidence/admission-bundles`, {
+    method: "POST", headers: { ...headers, "X-Content-SHA256": digest(bytes) }, body: new Uint8Array(bytes),
+  });
+  if (adoption.status !== 201) throw new Error(JSON.stringify(await adoption.json()));
+  const admitted = await adoption.json();
+  const producer = producers!.get(item.version)!;
+  const definitions = validateRegistry(catalogue);
+  const registry = createRegistryModelVersions(repo, { organizationId: org, subject }, {
+    resolveGrants: resolveProjectGrants, resolveDefinition: id => definitions.find(row => row.id === id), approveImplementation: () => false,
+  });
+  await registry.append(scope, { schemaVersion: "gefi.domain.v1", id: item.version, definitionId: producer.definitionId,
+    version: producer.tag, engine: producer.engine, configuration: producer.configuration,
+    environment: { id: "valuation-admission-environment", sha256: admitted.environment.digest, bytes: 0, mediaType: "application/json" },
+    acceptedEvidenceIds: [admitted.resultId], capabilities: ["deterministic"] });
+  const base = `/v1/projects/${project}/model-registry/${item.version}`;
+  const activation = await app.request(`${base}/activations`, { method: "POST", headers: { ...headers, "Idempotency-Key": "fund-browser-activation" },
+    body: JSON.stringify({ capability: "deterministic", experimentResultId: admitted.resultId, permittedUse: ["Local synthetic browser fixture only"],
+      limitations: ["Fixture-backed identity, not production sign-in"], reason: "Measured fund references" }) });
+  if (activation.status !== 201) throw new Error(JSON.stringify(await activation.json()));
+
+}
 
 const { serve } = createRequire(join(root, "apps/api/package.json"))("@hono/node-server");
 serve({ fetch: app.fetch, port: 4789, hostname: "127.0.0.1" });

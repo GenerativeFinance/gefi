@@ -132,6 +132,12 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect(first.runId).toBe(repeat.runId);
       expect(first.receipt).toEqual(repeat.receipt);
       expect(first.result.wire.status).toBe("passed");
+      expect(first.result.metrics).toHaveLength(5);
+      expect(first.result.metrics).toEqual(expect.arrayContaining([
+        expect.objectContaining({ id: "artifact_valid", value: 1, unit: "boolean" }),
+        ...["fund_cash_bridge_violations", "fund_lp_bridge_violations", "fund_recycling_bridge_violations", "fund_nav_bridge_violations"].map(id =>
+          expect.objectContaining({ id, value: 0, unit: "violations" })),
+      ]));
       expect(first.manifest.body.parameters).toMatchObject({ configuration: producer.configuration, activationId: active.activationId });
       expect(first.manifest.body.environmentDigest).toBe(producer.environmentDigest);
       const artifact = await second.request(first.artifact.uri, { headers: asReader });

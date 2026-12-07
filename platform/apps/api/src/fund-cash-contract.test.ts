@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { fundCashContract } from "./fund-cash-contract.js";
+import { fundCashContract, fundCashObservations } from "./fund-cash-contract.js";
 import { canonical, bytesDigest } from "@gefi/schemas/domain/common";
 
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
@@ -38,5 +38,32 @@ describe("GF-M39 exact contract at the shared API boundary", () => {
       const input = structuredClone(fixture.input); change(input);
       expect(() => contract.input(input)).toThrow();
     }
+  });
+  it("recomputes financial bridges and refuses an otherwise well-shaped monetary corruption", async () => {
+    for (const row of report.cases) expect(fundCashObservations(row.input, row.observed).map(m => m.value)).toEqual([0, 0, 0, 0]);
+    for (const change of [
+      (o: typeof fixture.output) => o.cashFlowTable[0].closingCashMinor = "1",
+      (o: typeof fixture.output) => o.lpPlan.periods[0].lps[0].unfundedOriginalCommitmentMinor = "1",
+      (o: typeof fixture.output) => o.cashFlowTable[0].requiredCashMinor = "1",
+      (o: typeof fixture.output) => o.navBridge.netAssetValueMinor = "1",
+    ]) {
+      const output = structuredClone(fixture.output); change(output);
+      expect(fundCashObservations(fixture.input, output).some(m => m.value !== 0)).toBe(true);
+      await expect(contract.output(output, fixture.input)).rejects.toThrow();
+    }
+  });
+  it("keeps unpaid recalls separate from original unfunded commitment in the financial readback", () => {
+    const input = { plan: { lps: [{ id: "LP", commitmentMinor: "1000", callFulfillmentPpm: 500000 }],
+      periods: Array(3).fill({ retainedForRecyclingMinor: "0" }) }, minimumLiquidityMinor: ["0", "0", "0"],
+      valuation: { portfolioNavMinor: "0", otherAssetsMinor: "0", accruedLiabilitiesMinor: "0", accruedCarryMinor: "0" } };
+    const lp = (ordinary: string, recall: string, paid: string, distributed: string, unpaid: string) => ({ lpId: "LP", ordinaryCallMinor: ordinary,
+      recallCallMinor: recall, actualContributionMinor: paid, distributionMinor: distributed, unfundedOriginalCommitmentMinor: "950", uncalledOriginalCommitmentMinor: "900", unpaidCallsMinor: unpaid });
+    const row = (opening: string, closing: string, call: string, recall: string, paid: string, invested: string, portfolio: string, distributed: string) => ({
+      openingCashMinor: opening, closingCashMinor: closing, ordinaryCallMinor: call, recallCallMinor: recall, paidCallsMinor: paid,
+      investmentsMinor: invested, portfolioDistributionsMinor: portfolio, lpDistributionsMinor: distributed, feesMinor: "0", expensesMinor: "0",
+      recycledInvestmentMinor: "0", recyclingReserveMinor: "0", requiredCashMinor: "0", fundingGapMinor: closing === "-50" ? "50" : "0", unfundedOriginalCommitmentMinor: "950" });
+    const output = { cashFlowTable: [row("0", "-50", "100", "0", "50", "100", "0", "0"), row("-50", "-50", "0", "0", "0", "0", "100", "100"), row("-50", "0", "0", "100", "50", "0", "0", "0")],
+      lpPlan: { periods: [{ lps: [lp("100", "0", "50", "0", "50")] }, { lps: [lp("0", "0", "0", "100", "50")] }, { lps: [lp("0", "100", "50", "0", "100")] }] }, navBridge: { netAssetValueMinor: "0" } };
+    expect(fundCashObservations(input, output).map(m => m.value)).toEqual([0, 0, 0, 0]);
   });
 });

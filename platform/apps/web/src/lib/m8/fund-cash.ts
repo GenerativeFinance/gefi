@@ -1,7 +1,13 @@
 import { z } from "zod";
-import { bytesDigest, canonical } from "@gefi/schemas/domain/common";
+import { bytesDigest, canonical, Scope, Digest, Id, Status, Revision } from "@gefi/schemas/domain/common";
 import { RunManifest, Attempt, OutputReceipt, verifyManifest } from "@gefi/schemas/domain/manifests";
-import { ExperimentResult } from "@gefi/schemas/domain/evidence";
+
+// A browser projection of the existing shared result, not a new admission
+// contract. Avoid importing its server-side reference repository into the UI.
+const wireView = z.object({ schemaVersion: z.literal("gefi.contracts.v1"), runId: Id, status: Status, sourceRevision: Revision, reason: z.string().optional() }).passthrough();
+const resultView = z.object({ wire: wireView, scope: Scope, attemptId: Id.nullable(), manifestId: Digest, environmentDigest: Digest,
+  metrics: z.array(z.object({ id: Id, value: z.number().finite().nullable(), unit: z.string() }).passthrough()),
+  artifacts: z.array(z.object({ role: Id, receiptId: Id })) }).passthrough();
 
 const money = z.string().regex(/^(0|-?[1-9][0-9]{0,18})$/);
 const multiple = z.object({ status: z.enum(["finite", "undefined", "unavailable"]),
@@ -22,7 +28,7 @@ export const fundOutput = z.object({ model: z.literal("GF-M39"), modelVersion: z
   scenarios: z.array(z.object({ scenarioIndex: z.number().int(), status: z.string(), errorCode: z.string().nullable(),
     liquidity: liquidity.nullable(), returns: z.object({ status: z.string(), reason: z.string() }) })),
   forecastError: z.object({ status: z.string(), reason: z.string() }), limitations: z.array(z.string()) });
-export const fundRun = z.object({ runId: z.string(), manifest: RunManifest, attempt: Attempt, result: ExperimentResult,
+export const fundRun = z.object({ runId: z.string(), manifest: RunManifest, attempt: Attempt, result: resultView,
   receipt: OutputReceipt.nullable(), artifact: z.object({ uri: z.string(), id: z.string(), sha256: z.string(), bytes: z.number() }).nullable() });
 export type FundRun = z.infer<typeof fundRun>;
 export type FundOutput = z.infer<typeof fundOutput>;

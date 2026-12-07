@@ -10,6 +10,29 @@ const button = "rounded-md border border-slate-500 px-3 py-2 text-sm disabled:op
 const inputClass = "block w-full min-w-0 rounded border border-slate-500 bg-slate-950 p-2 text-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
 const modelsSchema = z.object({ items: z.array(z.object({ id: z.uuid(), projectId: z.string().nullable(), name: z.string(), version: z.number().int().positive() })) });
 
+function FundPacing({ output }: { output: FundOutput }) {
+  const keys = ["paidCallsMinor", "investmentsMinor", "portfolioDistributionsMinor", "lpDistributionsMinor"] as const;
+  const labels = ["Paid LP calls", "Portfolio purchases", "Portfolio receipts", "LP distributions"];
+  const colors = ["#67e8f9", "#c4b5fd", "#fcd34d", "#86efac"];
+  const sums = keys.map(() => 0n);
+  const series = output.cashFlowTable.map(row => keys.map((key, i) => sums[i] += BigInt(row[key])));
+  const maximum = sums.reduce((a, b) => a > b ? a : b, 1n);
+  const dates = output.cashFlowTable.map(row => Date.parse(row.postingDate + "T00:00:00Z"));
+  const first = dates[0], span = dates[dates.length - 1] - first || 1;
+  return <figure className="space-y-2 rounded border border-slate-700 p-3">
+    <figcaption className="font-semibold">Cumulative fund pacing · {output.currency}</figcaption>
+    <svg viewBox="0 0 720 210" className="h-auto w-full" role="img" aria-labelledby="fund-pacing-title fund-pacing-description">
+      <title id="fund-pacing-title">Cumulative calls, investments and distributions</title>
+      <desc id="fund-pacing-description">Dated baseline forecast. Each line begins at the first posting date; exact period amounts and cash requirements are in the table below. The plot is not a probability forecast.</desc>
+      <path d="M16 10V180H704" fill="none" stroke="#64748b" />
+      {keys.map((key, i) => <polyline key={key} points={series.map((values, j) => `${16 + (dates[j] - first) / span * 688},${180 - Number(values[i] * 1000000n / maximum) / 1000000 * 164}`).join(" ")} fill="none" stroke={colors[i]} strokeWidth="2" strokeDasharray={i % 2 ? "6 3" : undefined} />)}
+      <text x="16" y="202" fill="#cbd5e1" fontSize="12">{output.cashFlowTable[0].postingDate}</text>
+      <text x="704" y="202" textAnchor="end" fill="#cbd5e1" fontSize="12">{output.cashFlowTable.at(-1)?.postingDate}</text>
+    </svg>
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">{labels.map((label, i) => <li key={label} style={{ color: colors[i] }}>{label}: {fundMoney(sums[i].toString(), output.currency, output.minorDigits)} cumulative</li>)}</ul>
+  </figure>;
+}
+
 export function FundCashRunner({ projectId, detail, recheck }: { projectId: string; detail: ProjectModelVersion; recheck: () => void }) {
   const [models, setModels] = useState<z.infer<typeof modelsSchema>["items"]>([]);
   const [selected, setSelected] = useState("");
@@ -117,6 +140,7 @@ export function FundCashRunner({ projectId, detail, recheck }: { projectId: stri
         <p>MOIC / TVPI: {fundMultiple(p.tvpi)} · DPI: {fundMultiple(p.dpi)} · RVPI: {fundMultiple(p.rvpi)}</p>
         <p className="text-sm">Paid in {money(p.paidInMinor)} · distributed {money(p.distributedMinor)}.</p>
       </section>; })}</div>
+      <FundPacing output={output} />
       <div role="region" aria-label="Fund cash-flow table; scroll horizontally for all columns" tabIndex={0} className="max-w-full overflow-x-auto focus:outline focus:outline-2 focus:outline-cyan-300">
         <table className="w-full text-left text-sm"><caption className="text-left">Period-close fund cash flows · {output.currency} · {output.minorDigits} minor digits</caption>
           <thead><tr>{["Posting date", "Paid calls", "Investments", "Fees", "Expenses", "Portfolio receipts", "LP distributions", "Closing cash", "Required cash", "Funding gap", "Unfunded original"].map(s => <th className="whitespace-nowrap p-2" key={s}>{s}</th>)}</tr></thead>
