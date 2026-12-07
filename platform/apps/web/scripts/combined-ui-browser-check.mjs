@@ -12,7 +12,8 @@ mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const results = [];
 const errors = [];
-const amount = (text) => Number(text.replace(/[^0-9-]/g, ""));
+// Amounts are written with a true minus sign (U+2212), never a hyphen (#96).
+const amount = (text) => Number(text.replace(/\u2212/g, "-").replace(/[^0-9-]/g, ""));
 const params = (page) => Object.fromEntries(new URL(page.url()).searchParams);
 async function delta(page) {
   const { run, compare } = params(page);
@@ -61,8 +62,8 @@ try {
     // 1. Enter 3% and calculate; 2. a second scenario at 2.5%.
     await page.goto(`${base}/models/builder?model=MDL-0007&source=demo&run=RUN-2291`);
     const first = await calculate(page, "3");
-    assert.equal(await page.getByTestId("selected-closing").innerText(), "-927,715");
-    steps.push(`typed 3 (read as 3% per month · 0.03), Enter → ${first}, closing -927,715`);
+    assert.equal(await page.getByTestId("selected-closing").innerText(), "−927,715");
+    steps.push(`typed 3 (read as 3% per month · 0.03), Enter → ${first}, closing −927,715`);
     const second = await calculate(page, "2.5");
     steps.push(`typed 2.5, Enter → ${second}`);
     assert.notEqual(first, second);
@@ -71,7 +72,7 @@ try {
     await page.getByLabel("Compare with").selectOption(first);
     await page.waitForURL((url) => url.searchParams.get("run") === second && url.searchParams.get("compare") === first);
     const forward = await delta(page);
-    assert.match(forward, /^-/, "2.5% ends below 3%");
+    assert.match(forward, /^−/, "2.5% ends below 3%");
     await page.getByTestId("differs-A-03").filter({ hasText: "2.5% per month" }).waitFor();
     steps.push(`compared ${second} with ${first}: ${forward}`);
     await noOverflow(page, `${width} comparison`);

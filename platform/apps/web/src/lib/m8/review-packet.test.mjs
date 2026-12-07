@@ -9,7 +9,7 @@ test("the downside run carries a critical liquidity finding citing its first neg
   const findings = reviewFindings(downside);
   const f1 = findings.find((f) => f.id === "F-1");
   assert.equal(f1.severity, "critical");
-  assert.match(f1.statement, /^Closing cash first goes below zero in Aug 2028 \(USD -/);
+  assert.match(f1.statement, /^Closing cash first goes below zero in Aug 2028 \(USD −/);
   assert.deepEqual(f1.citation, { label: "RUN-2292/D-05/20", view: "builder", anchor: "period-20" });
   const override = findings.find((f) => f.id === "F-A-03");
   assert.match(override.statement, /A-03 Revenue growth is 2% per month from “Downside fixture override”, not 6% per month from “Board plan Nov 2026”/);
