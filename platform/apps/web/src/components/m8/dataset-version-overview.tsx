@@ -51,12 +51,7 @@ function statusChip(v: CatalogueVersion) {
 export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKey: string; compareKey?: string }) {
   const today = useToday();
   const heading = useRef<HTMLHeadingElement>(null);
-  const previousSelection = useRef<string | null>(null);
   useEffect(() => {
-    const initial = previousSelection.current === null;
-    previousSelection.current = selectedKey;
-    // Hydration must not take focus from someone already using a control.
-    if (initial && document.activeElement?.matches("a,button,input,select,textarea,summary,[contenteditable=true]")) return;
     heading.current?.focus({ preventScroll: true });
   }, [selectedKey]);
   const v = versionByKey(selectedKey)!;
