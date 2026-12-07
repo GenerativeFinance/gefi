@@ -8,6 +8,10 @@ export type Finding = Readonly<{
   id: string;
   severity: "critical" | "major" | "note";
   category: string;
+  // Local packet guidance, not a reviewer assignment or a persisted resolution.
+  owner: null;
+  suggestedRole: "Model author" | "Calculation maintainer" | "Assumption author" | "Reviewer";
+  status: "open" | "no_arithmetic_action";
   statement: string;
   implication: string;
   /** View-relative target: the journey view plus an anchor on it. */
@@ -22,12 +26,21 @@ const usd = (value: number) => Math.round(value).toLocaleString("en-US");
 export function reviewFindings(run: RunSnapshot): Finding[] {
   const summary = summarizeRun(run);
   const findings: Finding[] = [];
+  // C-01 checks the terminal total. The finding also claims every monthly bridge,
+  // so verify those independently before saying no arithmetic action is needed.
+  const monthlyReconciled = run.periods.length === 24 && run.periods.every((period, index) => {
+    const prior = index === 0 ? summary.opening : run.periods[index - 1].cash;
+    return period.month === index + 1 && Number.isFinite(period.cash) &&
+      Number.isFinite(prior + period.netCashFlow) &&
+      Math.abs(prior + period.netCashFlow - period.cash) < 0.5;
+  });
   if (summary.firstNegative) {
     const p = summary.firstNegative;
     findings.push({
       id: "F-1",
       severity: "critical",
       category: "Liquidity",
+      owner: null, suggestedRole: "Model author", status: "open",
       statement: `Closing cash first goes below zero in ${p.label} (USD ${usd(p.cash)}).`,
       implication: `Runway is ${summary.runway} months; the plan needs funding or lower burn before ${p.label}.`,
       citation: { label: `${run.id}/D-05/${p.month}`, view: "builder", anchor: `period-${p.month}` },
@@ -37,11 +50,12 @@ export function reviewFindings(run: RunSnapshot): Finding[] {
     });
   }
   findings.push(
-    summary.reconciled
+    summary.reconciled && monthlyReconciled
       ? {
           id: "F-2",
           severity: "note",
           category: "Reconciliation",
+          owner: null, suggestedRole: "Calculation maintainer", status: "no_arithmetic_action",
           statement: "Each month’s closing cash equals prior cash plus net cash flow for all 24 periods.",
           implication: "The cash series is arithmetically consistent; this says nothing about whether the inputs are right.",
           citation: { label: `${run.id}/C-01`, view: "builder", anchor: "period-24" },
@@ -53,7 +67,8 @@ export function reviewFindings(run: RunSnapshot): Finding[] {
           id: "F-2",
           severity: "critical",
           category: "Reconciliation",
-          statement: "Closing cash does not equal prior cash plus net cash flow in at least one period.",
+          owner: null, suggestedRole: "Calculation maintainer", status: "open",
+          statement: "The 24-month cash bridge is incomplete or closing cash does not equal prior cash plus net cash flow in at least one period.",
           implication: "The cash series cannot be relied on.",
           citation: { label: `${run.id}/C-01`, view: "builder", anchor: "period-24" },
           origin: "Deterministic template",
@@ -72,6 +87,7 @@ export function reviewFindings(run: RunSnapshot): Finding[] {
       id: `F-${a.id}`,
       severity: "major",
       category: "Source diligence",
+      owner: null, suggestedRole: "Assumption author", status: "open",
       statement: `${a.id} ${a.name} is ${formatAssumptionValue(a)} from “${a.source}”, not ${formatAssumptionValue(original)} from “${original.source}”.`,
       implication: "The result rests on an override whose basis is not documented in this packet.",
       citation: { label: `${run.id}/${a.id}`, view: "builder", anchor: `draft-${a.id}` },
@@ -84,6 +100,7 @@ export function reviewFindings(run: RunSnapshot): Finding[] {
     id: "F-3",
     severity: "major",
     category: "Model scope",
+    owner: null, suggestedRole: "Reviewer", status: "open",
     statement: "No financing, working-capital lag, tax or FX is modelled; the horizon ends Dec 2028.",
     implication: "Cash timing and anything after Dec 2028 are outside this result.",
     citation: { label: `${run.id} · MDL-0007 v1.3`, view: "reviews", anchor: "snapshot-inputs" },
