@@ -193,13 +193,20 @@ class JointLotsTests(unittest.TestCase):
         self.assertEqual(fraction(out['objective']['postCostCashMinor']),220000)
 
     def test_excluded_frozen_holdings_still_have_risk_and_no_invented_alpha(self):
-        c=config();k=c['construction'];k['signals']=k['signals'][1:];k['portfolio']['positions'][0]['currentShares']='20'
-        out=construct_joint_lots(c)
-        self.assertEqual(out['targets'][0]['targetShares'],20)
-        self.assertEqual(out['targets'][0]['tradeShares'],0)
-        self.assertEqual(out['signalEligibility'][0]['status'],'missing_signal')
-        self.assertEqual(fraction(out['objective']['expectedAlpha']),F('.008'))
-        self.assertEqual(fraction(out['objective']['annualisedVariance']),F('.008'))
+        for reason,change in [
+            ('missing_signal',lambda k:k.update(signals=k['signals'][1:])),
+            ('stale_signal',lambda k:k['signals'][0].update(asOf='2039-01-01')),
+            ('incompatible_horizon',lambda k:k['signals'][0].update(horizonDays=21)),
+            ('missing_risk_estimate',lambda k:k['riskModel']['annualisedVol'].pop('A'))]:
+            c=config();k=c['construction'];k['portfolio']['positions'][0]['currentShares']='20';change(k)
+            out=construct_joint_lots(c)
+            with self.subTest(reason=reason):
+                self.assertEqual(out['targets'][0]['targetShares'],20)
+                self.assertEqual(out['targets'][0]['tradeShares'],0)
+                self.assertEqual(out['signalEligibility'][0]['status'],reason)
+                self.assertEqual(fraction(out['objective']['expectedAlpha']),F('.008'))
+                self.assertEqual(fraction(out['objective']['annualisedVariance']),F('.008'))
+        c=config();k=c['construction'];k['signals']=k['signals'][1:]
         k['signals'][0]['asOf']='2039-01-01'
         out=construct_joint_lots(c)
         self.assertEqual(out['reason'],'NO_ELIGIBLE_SIGNAL');self.assertIsNone(out['targets'])
@@ -229,6 +236,9 @@ class JointLotsTests(unittest.TestCase):
                   (lambda c:c['convexCostModel'].update(impactExponent='1.5'),'JOINT_QUADRATIC_PROFILE_REQUIRED'),
                   (lambda c:c['jointPolicy'].update(maxJointCandidates=True),'INVALID_INTEGER'),
                   (lambda c:c['jointPolicy'].update(maxTradeShares={'A':'-1','B':'1'}),'JOINT_LIQUIDITY_DOMAIN'),
+                  (lambda c:c['jointPolicy']['maxTradeShares'].update(C='1'),'JOINT_LIQUIDITY_KEYS'),
+                  (lambda c:c['jointPolicy'].update(maxOneWayTurnover='-1'),'NEGATIVE_DOMAIN'),
+                  (lambda c:c['construction']['portfolio'].update(positions=c['construction']['portfolio']['positions']*2),'JOINT_ASSET_LIMIT'),
                   (lambda c:c['construction']['costModel'].update(proportionalRate='0.1'),'BASELINE_COST_MUST_BE_ZERO')]
         for change,code in variants:
             c=config();change(c)
