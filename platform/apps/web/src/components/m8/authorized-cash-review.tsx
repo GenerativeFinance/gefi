@@ -159,9 +159,9 @@ export function AuthorizedCashReview() {
   // Keep the address in step with what is selected, so a reload reopens the same objects.
   useEffect(() => {
     if (pending.current) return;
-    const query = reviewLinkFor({ project: projectId, version: versionId, run: run?.runId });
+    const query = reviewLinkFor({ project: projectId, version: versionId, run: run?.runId }, opening.current);
     if (window.location.search !== query) window.history.replaceState(window.history.state, "", window.location.pathname + query);
-  }, [projectId, versionId, run?.runId]);
+  }, [projectId, versionId, loadingRun, run?.runId]);
 
   async function chooseProject(id: string) {
     const epoch = ++selection.current;
@@ -208,6 +208,7 @@ export function AuthorizedCashReview() {
   }
 
   async function openRun(runId: string, availableContexts = contexts, availableRuns = runs) {
+    pending.current = null;
     const epoch = ++selection.current;
     opening.current = runId;
     setLoadingRun(runId); setBusy(false);

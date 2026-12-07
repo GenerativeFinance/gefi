@@ -13,6 +13,18 @@ test("a full link round-trips and partial links keep order", () => {
   assert.deepEqual(parseReviewLink(""), { ok: true, link: { project: undefined, version: undefined, run: undefined } });
 });
 
+test("the requested run survives empty/loading result data and supersedes the previous result", () => {
+  const requested = "1f6a1c2e-1234-4abc-8def-0123456789ab";
+  const selected = { project: "portfolio", version: "cash-v2" };
+  for (const displayed of [RUN, undefined, requested]) {
+    const query = reviewLinkFor({ ...selected, run: displayed }, requested);
+    assert.deepEqual(parseReviewLink(query), { ok: true, link: { ...selected, run: requested } });
+  }
+  // Clearing a request uses the settled selection; clearing the project drops all scoped parts.
+  assert.equal(reviewLinkFor({ ...selected, run: RUN }, ""), reviewLinkFor({ ...selected, run: RUN }));
+  assert.equal(reviewLinkFor({}, requested), "");
+});
+
 test("malformed parts are refused before any request", () => {
   for (const [query, what] of [["?project=%20x", "project"], ["?project=p&version=../etc", "model version"], ["?project=p&run=not-a-uuid", "run"]]) {
     const parsed = parseReviewLink(query);
