@@ -1,0 +1,305 @@
+[
+  {
+    "width": 1440,
+    "federation": {
+      "selector": "DS-0102@3",
+      "url": "http://127.0.0.1:4146/federations?dataset=DS-0102%403"
+    },
+    "current": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0102 v3 · snapshot DS-0102-v3 · as of 2026-11-18 · digest bc4800a7…7943 · corrects DS-0102 v2: Provider corrected 312 historical repayment dates and added 8,420 rows"
+        },
+        {
+          "question": "task",
+          "text": "SME credit-risk classifier evaluation and training (MDL-0012 v0.5). It has the required fields amount, loan_status_12m."
+        },
+        {
+          "question": "output",
+          "text": "Summary metrics (aggregate) only, under recorded terms LIC-D-0102 v1 for training and evaluation. Raw records stay with the provider."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: permitted when the snapshot was created (2026-11-18); still permitted by those terms on 2026-12-06 (browser date).Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0102. Only recorded policy v1 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "Not decided. The recorded terms allow it, but current authorization for this project has not been evaluated.Check MDL-0012 v0.5 readiness with DS-0102 v3Compare with DS-0102 v2The link carries DS-0102@3. Execution stays unavailable until current authorization is evaluated by the service."
+        }
+      ],
+      "selector": "DS-0102@3",
+      "url": "http://127.0.0.1:4146/data?dataset=DS-0102%403"
+    },
+    "expired": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0108 v5 · snapshot DS-0108-v5 · as of 2026-11-20 · digest 0f0c5bb0…9db5"
+        },
+        {
+          "question": "task",
+          "text": "SME credit-risk classifier evaluation and training (MDL-0012 v0.5). It has the required fields amount, loan_status_12m."
+        },
+        {
+          "question": "output",
+          "text": "Summary metrics (aggregate) only, under recorded terms LIC-D-0108 v2 for evaluation. Raw records stay with the provider."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: permitted when the snapshot was created (2026-11-20); blocked on 2026-12-06: the recorded policy expired 2026-12-01 (browser date).Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0108. Only recorded policy v2 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "No. A new calculation cannot use this version.Recorded permission no longer covers it: the recorded policy expired 2026-12-01.Review results that used DS-0108"
+        }
+      ],
+      "links": [
+        {
+          "href": "/data?dataset=DS-0108%405#results-DS-0108",
+          "text": "Review results that used DS-0108"
+        }
+      ],
+      "result": "FR-112MDL-0012 v0.5 evaluation · completed 2026-11-24DS-0108 v50f0c5bb0…9db5permitted (evaluation, summary metrics (aggregate))NoRecorded permission no longer covers it: the recorded policy expired 2026-12-01.Under the recorded terms, FR-112's outputs now need: require review.",
+      "scrollWidth": 1440,
+      "width": 1440
+    },
+    "schema": {
+      "next": "No. A new calculation cannot use this version.Schema mismatch: MDL-0012 v0.5 needs loan_status_12m, which this version does not have.Review results that used DS-0111Compare with DS-0111 v1",
+      "result": "FR-104MDL-0012 v0.5 evaluation · completed 2026-10-02DS-0111 v1244a4087…563cpermitted (evaluation, summary metrics (aggregate))NoSuperseded by DS-0111 v2; kept only to reproduce earlier results.",
+      "scrollWidth": 1440,
+      "task": "Not SME credit-risk classifier evaluation and training (MDL-0012 v0.5): it is missing loan_status_12m.",
+      "width": 1440
+    },
+    "inaccessible": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0120 v1 · snapshot DS-0120-v1 · digest 42b42152…f8a3, as recorded by FR-117. Its metadata and terms are not shown because SME Credit Pilot cannot read this snapshot."
+        },
+        {
+          "question": "task",
+          "text": "Unknown to this project."
+        },
+        {
+          "question": "output",
+          "text": "No recorded terms are available to this project."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: not readable by SME Credit Pilot.Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0120. Only recorded policy v1 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "No. A new calculation cannot use this version.Not accessible to SME Credit Pilot: the snapshot belongs to another project.Open the current version, DS-0120 v2"
+        }
+      ],
+      "privateTermsShown": false,
+      "scrollWidth": 1440,
+      "selector": "DS-0120@1",
+      "width": 1440
+    }
+  },
+  {
+    "width": 1024,
+    "federation": {
+      "selector": "DS-0102@3",
+      "url": "http://127.0.0.1:4146/federations?dataset=DS-0102%403"
+    },
+    "current": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0102 v3 · snapshot DS-0102-v3 · as of 2026-11-18 · digest bc4800a7…7943 · corrects DS-0102 v2: Provider corrected 312 historical repayment dates and added 8,420 rows"
+        },
+        {
+          "question": "task",
+          "text": "SME credit-risk classifier evaluation and training (MDL-0012 v0.5). It has the required fields amount, loan_status_12m."
+        },
+        {
+          "question": "output",
+          "text": "Summary metrics (aggregate) only, under recorded terms LIC-D-0102 v1 for training and evaluation. Raw records stay with the provider."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: permitted when the snapshot was created (2026-11-18); still permitted by those terms on 2026-12-06 (browser date).Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0102. Only recorded policy v1 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "Not decided. The recorded terms allow it, but current authorization for this project has not been evaluated.Check MDL-0012 v0.5 readiness with DS-0102 v3Compare with DS-0102 v2The link carries DS-0102@3. Execution stays unavailable until current authorization is evaluated by the service."
+        }
+      ],
+      "selector": "DS-0102@3",
+      "url": "http://127.0.0.1:4146/data?dataset=DS-0102%403"
+    },
+    "expired": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0108 v5 · snapshot DS-0108-v5 · as of 2026-11-20 · digest 0f0c5bb0…9db5"
+        },
+        {
+          "question": "task",
+          "text": "SME credit-risk classifier evaluation and training (MDL-0012 v0.5). It has the required fields amount, loan_status_12m."
+        },
+        {
+          "question": "output",
+          "text": "Summary metrics (aggregate) only, under recorded terms LIC-D-0108 v2 for evaluation. Raw records stay with the provider."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: permitted when the snapshot was created (2026-11-20); blocked on 2026-12-06: the recorded policy expired 2026-12-01 (browser date).Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0108. Only recorded policy v2 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "No. A new calculation cannot use this version.Recorded permission no longer covers it: the recorded policy expired 2026-12-01.Review results that used DS-0108"
+        }
+      ],
+      "links": [
+        {
+          "href": "/data?dataset=DS-0108%405#results-DS-0108",
+          "text": "Review results that used DS-0108"
+        }
+      ],
+      "result": "FR-112MDL-0012 v0.5 evaluation · completed 2026-11-24DS-0108 v50f0c5bb0…9db5permitted (evaluation, summary metrics (aggregate))NoRecorded permission no longer covers it: the recorded policy expired 2026-12-01.Under the recorded terms, FR-112's outputs now need: require review.",
+      "scrollWidth": 1024,
+      "width": 1024
+    },
+    "schema": {
+      "next": "No. A new calculation cannot use this version.Schema mismatch: MDL-0012 v0.5 needs loan_status_12m, which this version does not have.Review results that used DS-0111Compare with DS-0111 v1",
+      "result": "FR-104MDL-0012 v0.5 evaluation · completed 2026-10-02DS-0111 v1244a4087…563cpermitted (evaluation, summary metrics (aggregate))NoSuperseded by DS-0111 v2; kept only to reproduce earlier results.",
+      "scrollWidth": 1024,
+      "task": "Not SME credit-risk classifier evaluation and training (MDL-0012 v0.5): it is missing loan_status_12m.",
+      "width": 1024
+    },
+    "inaccessible": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0120 v1 · snapshot DS-0120-v1 · digest 42b42152…f8a3, as recorded by FR-117. Its metadata and terms are not shown because SME Credit Pilot cannot read this snapshot."
+        },
+        {
+          "question": "task",
+          "text": "Unknown to this project."
+        },
+        {
+          "question": "output",
+          "text": "No recorded terms are available to this project."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: not readable by SME Credit Pilot.Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0120. Only recorded policy v1 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "No. A new calculation cannot use this version.Not accessible to SME Credit Pilot: the snapshot belongs to another project.Open the current version, DS-0120 v2"
+        }
+      ],
+      "privateTermsShown": false,
+      "scrollWidth": 1024,
+      "selector": "DS-0120@1",
+      "width": 1024
+    }
+  },
+  {
+    "width": 390,
+    "federation": {
+      "selector": "DS-0102@3",
+      "url": "http://127.0.0.1:4146/federations?dataset=DS-0102%403"
+    },
+    "current": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0102 v3 · snapshot DS-0102-v3 · as of 2026-11-18 · digest bc4800a7…7943 · corrects DS-0102 v2: Provider corrected 312 historical repayment dates and added 8,420 rows"
+        },
+        {
+          "question": "task",
+          "text": "SME credit-risk classifier evaluation and training (MDL-0012 v0.5). It has the required fields amount, loan_status_12m."
+        },
+        {
+          "question": "output",
+          "text": "Summary metrics (aggregate) only, under recorded terms LIC-D-0102 v1 for training and evaluation. Raw records stay with the provider."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: permitted when the snapshot was created (2026-11-18); still permitted by those terms on 2026-12-06 (browser date).Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0102. Only recorded policy v1 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "Not decided. The recorded terms allow it, but current authorization for this project has not been evaluated.Check MDL-0012 v0.5 readiness with DS-0102 v3Compare with DS-0102 v2The link carries DS-0102@3. Execution stays unavailable until current authorization is evaluated by the service."
+        }
+      ],
+      "selector": "DS-0102@3",
+      "url": "http://127.0.0.1:4146/data?dataset=DS-0102%403"
+    },
+    "expired": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0108 v5 · snapshot DS-0108-v5 · as of 2026-11-20 · digest 0f0c5bb0…9db5"
+        },
+        {
+          "question": "task",
+          "text": "SME credit-risk classifier evaluation and training (MDL-0012 v0.5). It has the required fields amount, loan_status_12m."
+        },
+        {
+          "question": "output",
+          "text": "Summary metrics (aggregate) only, under recorded terms LIC-D-0108 v2 for evaluation. Raw records stay with the provider."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: permitted when the snapshot was created (2026-11-20); blocked on 2026-12-06: the recorded policy expired 2026-12-01 (browser date).Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0108. Only recorded policy v2 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "No. A new calculation cannot use this version.Recorded permission no longer covers it: the recorded policy expired 2026-12-01.Review results that used DS-0108"
+        }
+      ],
+      "links": [
+        {
+          "href": "/data?dataset=DS-0108%405#results-DS-0108",
+          "text": "Review results that used DS-0108"
+        }
+      ],
+      "result": "FR-112MDL-0012 v0.5 evaluation · completed 2026-11-24DS-0108 v50f0c5bb0…9db5permitted (evaluation, summary metrics (aggregate))NoRecorded permission no longer covers it: the recorded policy expired 2026-12-01.Under the recorded terms, FR-112's outputs now need: require review.",
+      "scrollWidth": 390,
+      "width": 390
+    },
+    "schema": {
+      "next": "No. A new calculation cannot use this version.Schema mismatch: MDL-0012 v0.5 needs loan_status_12m, which this version does not have.Review results that used DS-0111Compare with DS-0111 v1",
+      "result": "FR-104MDL-0012 v0.5 evaluation · completed 2026-10-02DS-0111 v1244a4087…563cpermitted (evaluation, summary metrics (aggregate))NoSuperseded by DS-0111 v2; kept only to reproduce earlier results.",
+      "scrollWidth": 390,
+      "task": "Not SME credit-risk classifier evaluation and training (MDL-0012 v0.5): it is missing loan_status_12m.",
+      "width": 390
+    },
+    "inaccessible": {
+      "answers": [
+        {
+          "question": "version",
+          "text": "DS-0120 v1 · snapshot DS-0120-v1 · digest 42b42152…f8a3, as recorded by FR-117. Its metadata and terms are not shown because SME Credit Pilot cannot read this snapshot."
+        },
+        {
+          "question": "task",
+          "text": "Unknown to this project."
+        },
+        {
+          "question": "output",
+          "text": "No recorded terms are available to this project."
+        },
+        {
+          "question": "evaluated",
+          "text": "Recorded policy: not readable by SME Credit Pilot.Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluatedWhy current authorization is unavailableA current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).Your signed-in project grant: datasets:read for SME Credit Pilot.The current policy version for DS-0120. Only recorded policy v1 (bound at snapshot creation) is available here.A server evaluation time. A browser clock does not authorize use."
+        },
+        {
+          "question": "next",
+          "text": "No. A new calculation cannot use this version.Not accessible to SME Credit Pilot: the snapshot belongs to another project.Open the current version, DS-0120 v2"
+        }
+      ],
+      "privateTermsShown": false,
+      "scrollWidth": 390,
+      "selector": "DS-0120@1",
+      "width": 390
+    }
+  }
+]

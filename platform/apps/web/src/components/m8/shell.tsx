@@ -52,6 +52,17 @@ export function Shell({
   const search = useRef<HTMLInputElement>(null);
   const id = useId();
   const results = searchDestinations(query);
+  const renderNavigationItems = (items: (typeof NAV)[number]["items"]) => items.map((it) => (
+    <FinancialNavLink
+      key={it.key}
+      className={`nv${it.key === active ? " on" : ""}`}
+      href={it.href}
+      aria-current={it.key === active ? "page" : undefined}
+    >
+      <Icon name={it.icon} />
+      {it.label}
+    </FinancialNavLink>
+  ));
   return (
     <div className="app">
       <a className="skip-link" href="#workspace-main">Skip to workspace content</a>
@@ -138,20 +149,15 @@ export function Shell({
             menuButton.current.focus();
           }
         }}>
-          {NAV.map((g) => (
+          {NAV.map((g) => g.secondary ? (
+            <details key={g.group} className="advanced-navigation" open={g.items.some(it => it.key === active)}>
+              <summary>{g.group}</summary>
+              {renderNavigationItems(g.items)}
+            </details>
+          ) : (
             <div key={g.group} style={{ display: "contents" }}>
               <h4>{g.group}</h4>
-              {g.items.map((it) => (
-                <FinancialNavLink
-                  key={it.key}
-                  className={`nv${it.key === active ? " on" : ""}`}
-                  href={it.href}
-                  aria-current={it.key === active ? "page" : undefined}
-                >
-                  <Icon name={it.icon} />
-                  {it.label}
-                </FinancialNavLink>
-              ))}
+              {renderNavigationItems(g.items)}
             </div>
           ))}
         </nav>

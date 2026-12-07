@@ -38,11 +38,20 @@ export function resolveCitation(sources:GroundedSource[],citation:z.infer<typeof
  if(!source||!fact)throw new Error('citation_not_found');if(fact.unit!==citation.unit||fact.currency!==citation.currency)throw new Error('citation_unit_mismatch');
  return {source,fact};
 }
+/**
+ * Qualifiers that say which quantity a value is, as opposed to describing it (direction, severity, precision, adverse).
+ * A baseline level, a scenario level, an absolute or relative change, a threshold, a contributor, gross or net and
+ * realised or unrealised are different quantities of one metric, so their values differing is not a contradiction.
+ */
+export const QUANTITY_QUALIFIERS=['baseline_level','scenario_level','delta_absolute','delta_percent','delta_percentage_point','relative_change','restatement_delta','threshold','limit_min','limit_max','contributor','gross','net','realised','unrealised','realised_plus_unrealised','current_period','comparative_prior_period'] as const;
+const quantityOf=(f:z.infer<typeof Fact>)=>f.qualifiers.filter(q=>(QUANTITY_QUALIFIERS as readonly string[]).includes(q)||q.startsWith('attribution_of_')).sort();
+/** Two facts are compared only as the same quantity. A fact that declares no quantity is compared with any, as before. */
+export function sameQuantity(a:z.infer<typeof Fact>,b:z.infer<typeof Fact>){const x=quantityOf(a),y=quantityOf(b);return !x.length||!y.length||canonical(x)===canonical(y);}
 export function assembleGroundedDraft(sources:GroundedSource[],raw:unknown){
  const plan=CitationPlan.parse(raw),selected=plan.citations.map(c=>{const {source,fact}=resolveCitation(sources,c);return {citation:c,runId:source.receipt.runId,resultId:source.result.id,receiptId:source.receipt.id,artifactDigest:source.receipt.artifact.sha256,period:source.payload.period,...fact};});
  const required=sources.flatMap(s=>s.payload.facts.filter(f=>f.severity==='critical'||f.value===null).map(f=>({sourceId:s.sourceId,factId:f.id,unit:f.unit,currency:f.currency})));
  for(const c of required)if(!selected.some(f=>f.citation.sourceId===c.sourceId&&f.id===c.factId)){const {source,fact}=resolveCitation(sources,c);selected.push({citation:c,runId:source.receipt.runId,resultId:source.result.id,receiptId:source.receipt.id,artifactDigest:source.receipt.artifact.sha256,period:source.payload.period,...fact});}
- const conflicts=sources.flatMap((s,i)=>s.payload.facts.flatMap(a=>sources.slice(i+1).flatMap(t=>t.payload.facts.filter(b=>a.metric===b.metric&&a.unit===b.unit&&a.currency===b.currency&&a.basis===b.basis&&canonical(s.payload.period)===canonical(t.payload.period)&&a.value!==b.value).map(b=>({metric:a.metric,left:{sourceId:s.sourceId,factId:a.id},right:{sourceId:t.sourceId,factId:b.id},reason:'contradictory_source_values' as const})))));
+ const conflicts=sources.flatMap((s,i)=>s.payload.facts.flatMap(a=>sources.slice(i+1).flatMap(t=>t.payload.facts.filter(b=>a.metric===b.metric&&a.unit===b.unit&&a.currency===b.currency&&a.basis===b.basis&&canonical(s.payload.period)===canonical(t.payload.period)&&sameQuantity(a,b)&&a.value!==b.value).map(b=>({metric:a.metric,left:{sourceId:s.sourceId,factId:a.id},right:{sourceId:t.sourceId,factId:b.id},reason:'contradictory_source_values' as const})))));
  const quotes=plan.quotes.map(q=>{const source=sources.find(s=>s.sourceId===q.sourceId),p=source?.payload.paragraphs.find(p=>p.id===q.paragraphId);if(!source||!p)throw new Error('quote_not_found');return {...q,text:p.text,trust:'untrusted_source_data' as const,artifactDigest:source.receipt.artifact.sha256};});
  return {kind:'grounded_citation_draft' as const,watermark:'DRAFT' as const,facts:selected,quotes,conflicts,limitations:[...new Set(sources.flatMap(s=>s.payload.limitations))],completeWorkloadProof:'unsupported_complete_workload' as const,languageGeneration:'not_run' as const};
 }

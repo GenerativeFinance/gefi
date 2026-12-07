@@ -63,7 +63,7 @@ test("a match flag without values is an evidence-blocked metadata record", () =>
   const s = study({ metrics: { ...study().metrics, c: { unit: "units", matched: 1, denominator: 1 } } });
   const reading = caseReading(s.observations[0], s, labels);
   assert.deepEqual(reading.blocked.map((row) => row.label), ["Complete serialized artifact"]);
-  assert.equal(reading.rows[0].values, "Shown in the raw values below");
+  assert.equal(reading.rows[0].values, "Inspect expected and observed values below");
   assert.deepEqual(reading.notApplicable, ["Position units"]);
   assert.equal(reading.mismatches, 0);
 });

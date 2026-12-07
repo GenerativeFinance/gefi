@@ -1,0 +1,221 @@
+{
+  "method": "Python3 standard-library compact sorted UTF-8 JSON (fixture keys are ASCII) with shared contract gefi/domain/v1/{domain} NUL prefix; independent hashlib SHA-256, no TS hash implementation",
+  "fieldComparisons": 24,
+  "fieldMismatches": 0,
+  "domainDigestComparisons": 6,
+  "domainDigestMismatches": 0,
+  "checks": [
+    {
+      "width": 1440,
+      "case": "readable",
+      "field": "Snapshot ID",
+      "expected": "DS-0102-v3",
+      "observed": "DS-0102-v3"
+    },
+    {
+      "width": 1440,
+      "case": "readable",
+      "field": "Snapshot SHA-256",
+      "expected": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943",
+      "observed": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943"
+    },
+    {
+      "width": 1440,
+      "case": "readable",
+      "field": "Schema SHA-256",
+      "expected": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+      "observed": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5"
+    },
+    {
+      "width": 1440,
+      "case": "readable",
+      "field": "Recorded policy SHA-256",
+      "expected": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+      "observed": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b"
+    },
+    {
+      "width": 1440,
+      "case": "foreign",
+      "field": "Snapshot ID",
+      "expected": "DS-0120-v1",
+      "observed": "DS-0120-v1"
+    },
+    {
+      "width": 1440,
+      "case": "foreign",
+      "field": "Snapshot SHA-256",
+      "expected": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3",
+      "observed": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3"
+    },
+    {
+      "width": 1440,
+      "case": "foreign",
+      "field": "Schema SHA-256",
+      "expected": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+      "observed": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5"
+    },
+    {
+      "width": 1440,
+      "case": "foreign",
+      "field": "Recorded policy SHA-256",
+      "expected": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977",
+      "observed": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977"
+    },
+    {
+      "width": 1024,
+      "case": "readable",
+      "field": "Snapshot ID",
+      "expected": "DS-0102-v3",
+      "observed": "DS-0102-v3"
+    },
+    {
+      "width": 1024,
+      "case": "readable",
+      "field": "Snapshot SHA-256",
+      "expected": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943",
+      "observed": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943"
+    },
+    {
+      "width": 1024,
+      "case": "readable",
+      "field": "Schema SHA-256",
+      "expected": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+      "observed": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5"
+    },
+    {
+      "width": 1024,
+      "case": "readable",
+      "field": "Recorded policy SHA-256",
+      "expected": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+      "observed": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b"
+    },
+    {
+      "width": 1024,
+      "case": "foreign",
+      "field": "Snapshot ID",
+      "expected": "DS-0120-v1",
+      "observed": "DS-0120-v1"
+    },
+    {
+      "width": 1024,
+      "case": "foreign",
+      "field": "Snapshot SHA-256",
+      "expected": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3",
+      "observed": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3"
+    },
+    {
+      "width": 1024,
+      "case": "foreign",
+      "field": "Schema SHA-256",
+      "expected": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+      "observed": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5"
+    },
+    {
+      "width": 1024,
+      "case": "foreign",
+      "field": "Recorded policy SHA-256",
+      "expected": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977",
+      "observed": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977"
+    },
+    {
+      "width": 390,
+      "case": "readable",
+      "field": "Snapshot ID",
+      "expected": "DS-0102-v3",
+      "observed": "DS-0102-v3"
+    },
+    {
+      "width": 390,
+      "case": "readable",
+      "field": "Snapshot SHA-256",
+      "expected": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943",
+      "observed": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943"
+    },
+    {
+      "width": 390,
+      "case": "readable",
+      "field": "Schema SHA-256",
+      "expected": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+      "observed": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5"
+    },
+    {
+      "width": 390,
+      "case": "readable",
+      "field": "Recorded policy SHA-256",
+      "expected": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+      "observed": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b"
+    },
+    {
+      "width": 390,
+      "case": "foreign",
+      "field": "Snapshot ID",
+      "expected": "DS-0120-v1",
+      "observed": "DS-0120-v1"
+    },
+    {
+      "width": 390,
+      "case": "foreign",
+      "field": "Snapshot SHA-256",
+      "expected": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3",
+      "observed": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3"
+    },
+    {
+      "width": 390,
+      "case": "foreign",
+      "field": "Schema SHA-256",
+      "expected": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+      "observed": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5"
+    },
+    {
+      "width": 390,
+      "case": "foreign",
+      "field": "Recorded policy SHA-256",
+      "expected": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977",
+      "observed": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977"
+    }
+  ],
+  "hashes": [
+    {
+      "key": "DS-0102@3",
+      "domain": "dataset-snapshot",
+      "expected": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943",
+      "observed": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943"
+    },
+    {
+      "key": "DS-0102@3",
+      "domain": "data-schema",
+      "expected": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+      "observed": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5"
+    },
+    {
+      "key": "DS-0102@3",
+      "domain": "data-policy",
+      "expected": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b",
+      "observed": "73d70d3f668c30952ad048131e6777b164629c2c672c175ab8b4e1f9874f429b"
+    },
+    {
+      "key": "DS-0120@1",
+      "domain": "dataset-snapshot",
+      "expected": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3",
+      "observed": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3"
+    },
+    {
+      "key": "DS-0120@1",
+      "domain": "data-schema",
+      "expected": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+      "observed": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5"
+    },
+    {
+      "key": "DS-0120@1",
+      "domain": "data-policy",
+      "expected": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977",
+      "observed": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977"
+    }
+  ],
+  "initialPlainJsonAttempt": {
+    "result": "failed_due_to_omitted_domain_prefix",
+    "observed": "e808d5d627d319ba8611faa9235a5a6f09e8de54564ca69084030ff9e7517797",
+    "expected": "bc4800a723c3d1017975e5ac59030ec6012d81cd5f6c9889fe3f1f211ea97943",
+    "limitation": "Plain canonical-JSON file bytes are not this contract digest. Corrected after reading the documented common.ts digest prefix; no fixture or expected digest changed."
+  }
+}
