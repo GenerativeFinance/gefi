@@ -1,0 +1,38 @@
+{
+  "scope": "shared_declaration_pin_and_import_probe_not_admission",
+  "declaration": {
+    "file": "filing-sentiment-1.0.0.json",
+    "sha256": "d3ca443b3ba2294933fbfcdf7c6bc2d05d49088d6448c8cce4de27afa0b8928c",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M03",
+    "modelDefinitionId": "model-sentiment-from-filings",
+    "version": "filing-sentiment-1.0.0",
+    "modelVersionId": "filing-sentiment-1_0_0",
+    "producer": {
+      "module": "gefi_quant.filing_sentiment",
+      "path": "services/quant-engine/gefi_quant/filing_sentiment.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "no_registered_experiment",
+    "admittedModelVersionId": null,
+    "revision": null,
+    "verifiedFiles": 6
+  },
+  "capability": "deterministic",
+  "totals": {
+    "declarations": 29,
+    "examples": 9,
+    "admittedVersion": 0,
+    "revisionOfAdmitted": 0,
+    "separateProducer": 0,
+    "noRegisteredExperiment": 29,
+    "externallyPinned": 8,
+    "closureComplete": 7,
+    "closureIncomplete": 14
+  }
+}
