@@ -6,10 +6,10 @@ import unittest
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
 
+from frozen_owner_study import replay
 from gefi_quant.cash import NumericalError
 from gefi_quant.ecl import VERSION, ecl
 from gfm_experiments import run_experiment
-from reference_study import replay
 
 PLATFORM = Path(__file__).resolve().parents[2]
 DECLARATION = PLATFORM / "services/quant-engine/declarations/ecl-1.0.0.json"
