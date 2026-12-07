@@ -136,7 +136,7 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
         {phase === "unavailable" && (
           <div className="prov wa">
             <SiteIcon name="clock" />
-            <span><b>The contact form isn’t connected yet, so your request wasn’t forwarded.</b> GeFi’s web server received it and sent it nowhere else. Your text is still here. Keep a copy and try again later. A direct contact address: <PendingFact id="direct-contact" /></span>
+            <span><b>The contact form isn’t connected yet, so your request wasn’t forwarded.</b> GeFi’s web server received it; the contact action did not forward it to the contact service. Your text is still here. Keep a copy and try again later. A direct contact address: <PendingFact id="direct-contact" /></span>
           </div>
         )}
       </div>
