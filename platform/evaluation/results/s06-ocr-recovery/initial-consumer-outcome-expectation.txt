@@ -1,0 +1,16 @@
+................................................F.......
+======================================================================
+FAIL: test_compatible_projection_preserves_review_in_the_existing_bundle (test_trade_doc_ocr_recovery.OcrRecovery.test_compatible_projection_preserves_review_in_the_existing_bundle)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s06-ocr-metadata-recovery/platform/services/quant-engine/tests/test_trade_doc_ocr_recovery.py", line 69, in test_compatible_projection_preserves_review_in_the_existing_bundle
+    self.assertEqual(checks(result)["SHIP"]["outcome"], expected)
+AssertionError: 'not_compared' != 'review'
+- not_compared
++ review
+
+
+----------------------------------------------------------------------
+Ran 56 tests in 0.111s
+
+FAILED (failures=1)
