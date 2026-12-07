@@ -176,6 +176,9 @@
 :where(.app) .srch input{border:0;background:transparent}
 /* Typed text starts where it is read, not centred like a button label. */
 .app input.btn:not([type=file]){text-align:start}
+:where(.app) select{max-width:100%}
+.app select.btn{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+:where(.app) .acts{min-width:0;max-width:100%}
 
 /* Keep long immutable identifiers readable at narrow widths and native zoom. */
 .app .main { overflow-wrap: anywhere; }
@@ -218,7 +221,7 @@
 .app .btn{max-width:100%;min-height:38px;height:auto;padding-block:4px;white-space:normal;overflow-wrap:anywhere;text-align:center}
 .app .btn.s{min-height:32px}
 /* #96 reflow: object tabs wrap onto a second line on narrow screens, so no tab label is clipped out of keyboard and touch reach. */
-@media (max-width:720px){.app .otabs{flex-wrap:wrap;overflow-x:visible}.app .otabs a,.app .otabs span{padding:8px 10px}}
+@media (max-width:720px){.app .otabs{flex-wrap:wrap;overflow-x:visible}.app .otabs a,.app .otabs span{padding:8px 10px}.app .otabs a,.app .otabs span,.app .stp{white-space:normal;overflow-wrap:anywhere;min-width:0;max-width:100%}.app .stp{border-radius:14px}}
 /* Marketplace result cards (#106): a pressed button holding the question and result sample. */
 :where(.app) .market-results{list-style:none;margin:0;padding:0;gap:8px}:where(.app) .btn.market-card{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;height:auto;padding:10px 12px;text-align:left;white-space:normal}:where(.app) .btn.market-card[aria-pressed="true"]{border-color:var(--pl);box-shadow:inset 3px 0 0 var(--pl)}
 :where(.app) .btn.market-card>span{align-self:stretch;text-align:left}
