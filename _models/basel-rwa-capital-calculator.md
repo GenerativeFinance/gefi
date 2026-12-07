@@ -87,6 +87,43 @@ minimum. The minimum is where resolution begins; the combined buffer is where
 distribution restrictions begin, and that is the constraint that actually binds
 management decisions.
 
+## Regulatory methodology and research status (7 December 2026)
+
+This listing describes an intended research model, **not a production-ready or
+supervisory-approved regulatory calculator**. The current Python quant-engine
+implementation is a limited analytical prototype using supplied, illustrative
+rule packs; it is **not** a certified US, UK or EU implementation. Its
+regulatory source references are not independently reviewed, and proof-required
+assurance remains unsupported.
+
+An RWA figure is only decision-ready when the exposure classification, credit
+conversion factors, collateral and guarantees, selected standardised or
+supervisor-authorised IRB approach, full-bank risk denominator, eligible own
+funds and legally applicable buffers are independently validated for the
+**legal entity, jurisdiction and reporting date**. Corporate, retail and
+property risk weights, and the total-RWA output floor, cannot be represented
+by one globally applicable set of fixed percentages.
+
+For example, the Basel reference output-floor phase-in is 65% in 2026
+(BCBS RBC90.1), while EU CRR3 Article 465(1) provides 55% for 2026,
+subject to the applicable legal conditions. The UK's final Basel 3.1 rules
+generally take effect 1 January 2027 (PRA PS1/26), and the 19 March 2026
+US capital package was released as proposals. The 2026 EU treatment of
+unconditionally cancellable commitments also differs from the Basel
+reference CCF under CRR3 Article 495d.
+
+Full documentation, mathematical derivations, official sources, worked
+numerical cases, known implementation gaps and release gates:
+
+- [GF-M84 — comprehensive regulatory research](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/research/GF-M84-BASEL-RWA-REGULATORY-RESEARCH-2026-12-07.md)
+- [GF-M84 — independent acceptance-case matrix](https://github.com/GenerativeFinance/gefi/blob/main/platform/services/quant-engine/research/GF-M84-REGULATORY-ACCEPTANCE-CASES-2026-12-07.md)
+
+**Current output caveat:** A reported ratio from the research prototype must
+not be called a complete prudential CET1 or buffer-headroom result. Missing
+risk classes, legal references, approval conditions, jurisdiction packs or
+capital-buffer components must remain visible as unresolved or unsupported,
+not silently approximated.
+
 ## Pricing
 
 **Pro** plan and above, at $199/month. Additional national discretion packs on
