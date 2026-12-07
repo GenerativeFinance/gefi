@@ -57,7 +57,7 @@ export default function ReversalDetectorResearchPage() {
           <nav className="card" aria-label="On this page" style={{ marginTop: 24, padding: 18 }}>
             <p className="sm b">On this page</p>
             <ol className="sm" style={{ marginTop: 8, paddingLeft: 20, display: "grid", gap: 6 }}>
-              {toc.map(([id, label], i) => <li key={id}><a href={"#" + id}>{label}</a></li>)}
+              {toc.map(([id, label]) => <li key={id}><a href={"#" + id}>{label}</a></li>)}
             </ol>
           </nav>
 
@@ -94,7 +94,7 @@ export default function ReversalDetectorResearchPage() {
             <div className="card" style={{ marginTop: 16, padding: 18 }}>
               <p className="sm b">Implemented versus proposed</p>
               <div className="stack" style={{ marginTop: 10, gap: 10 }}>
-                <div><span className="st run">Implemented</span><p className="sm" style={{ marginTop: 5 }}>Future-confirmed labels, price-only features, truncation leakage check, chronological partitions, purge/embargo and supplied-signal evaluation.</p></div>
+                <div><span className="st out">Implemented</span><p className="sm" style={{ marginTop: 5 }}>Future-confirmed labels, price-only features, truncation leakage check, chronological partitions, purge/embargo and supplied-signal evaluation.</p></div>
                 <div><span className="st spec">Not implemented</span><p className="sm" style={{ marginTop: 5 }}>A trained classifier, generated probabilities, inferred regimes, volume exhaustion, oscillator divergence, climax/candlestick recognition or live market-data integration.</p></div>
               </div>
             </div>
