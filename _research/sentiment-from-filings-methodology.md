@@ -436,3 +436,16 @@ For every public model metric, publish the model version, dataset and split iden
 17. SEC, [How to Read a 10-K](https://www.sec.gov/answers/reada10k.htm).
 18. Malo et al., [Financial PhraseBank dataset description](https://huggingface.co/datasets/yiogrdg/FinancialPhraseBank).
 19. Yang et al., [FinBERT: A Pre-trained Financial Language Representation Model for Financial Text Mining](https://www.ijcai.org/proceedings/2020/622).
+
+
+## Research verification notes (8 December 2026)
+
+The implementation audit and source checks above are based on the repository's current `filing-sentiment-1.0.0` module and test fixture, SEC documentation, Notre Dame's dictionary release notice, and published financial NLP studies. The following distinctions are especially important when interpreting existing results:
+
+- GF-M03's five caller-supplied categories are not the same thing as the full current seven-category Loughran–McDonald dictionary. The full dictionary adds strong-modal, weak-modal and constraining categories beyond the module's current contract.
+- The module's negation behaviour is narrowly defined: a configured token window before a positive lexicon hit. It is not general linguistic scope resolution, and the code does not make punctuation/sentence boundaries reset that window.
+- The section evaluator measures exact span-and-label agreement on the caller-supplied annotated documents. It is not a learned model validation by itself; dataset provenance, sampling, adjudication and preregistered holdout remain separate requirements.
+- SEC `data.sec.gov` submissions and XBRL JSON are discovery/structured-fact sources; they are not an all-purpose narrative NLP endpoint. A separate accession-aware filing archive/document fetch and parsing process is needed for the text that the sentiment model consumes.
+- A result's public-availability timestamp must not be conflated with fiscal period end or ingestion completion. A historical investor could not act on a filing before its dissemination and realistic processing time.
+
+The 2025 risk-sentiment study cited above is evidence that filing text is an active research direction. Its reported result is specific to its sample, indicators, index target and protocol; it is not a GeFi result and does not validate the current GF-M03 implementation.
