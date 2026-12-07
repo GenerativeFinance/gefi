@@ -112,7 +112,7 @@ Source: [Online detection of financial time series peaks and troughs: A probabil
 
 Wood, Roberts and Zohren (2022) combine an online change-point detection module with a deep momentum network using an LSTM. Their “slow momentum, fast reversion” design allows the strategy to react more quickly when market conditions change while avoiding overreaction to isolated price moves. Their historical backtest reports an improvement in Sharpe ratio from adding the change-point component. This is a useful architecture hypothesis: a reversal detector may be more valuable as a regime-aware overlay to a persistent trend model than as a standalone instruction to fade every move. The reported backtest is not a GeFi result and should not be copied into product performance claims.
 
-Source: [Slow momentum with fast reversion: a trading strategy using deep learning and changepoint detection](https://doi.org/10.3905/jfds.2022.1.085) (Journal of Financial Data Science, 2022).
+Source: [Slow momentum with fast reversion: a trading strategy using deep learning and changepoint detection](https://doi.org/10.3905/jfds.2021.1.081) (Journal of Financial Data Science, 2022).
 
 U et al. (2020) propose an LSTM reversal-point method with separate upward and downward feature sets, combining candlestick and technical indicators. It motivates asymmetric feature sets and directional evaluation rather than assuming that tops and bottoms have identical dynamics. It does not establish that adding an LSTM or technical indicators will improve a new model without a proper benchmark and holdout.
 
@@ -276,7 +276,7 @@ Avoid:
 1. Adegboye, A. & Kampouridis, M. (2021). [Machine learning classification and regression models for predicting directional changes trend reversal in FX markets](https://doi.org/10.1016/j.eswa.2021.114645). *Expert Systems with Applications*.
 2. [Algorithmic trading with directional changes](https://link.springer.com/article/10.1007/s10462-022-10307-0) (2022). *Artificial Intelligence Review*.
 3. Bramante, R., Facchinetti, S. & Zappa, D. (2019). [Online detection of financial time series peaks and troughs: A probability-based approach](https://doi.org/10.1002/sam.11411). *Statistical Analysis and Data Mining*, 12(5), 426–433.
-4. Wood, K., Roberts, S. & Zohren, S. (2022). [Slow momentum with fast reversion: a trading strategy using deep learning and changepoint detection](https://doi.org/10.3905/jfds.2022.1.085). *The Journal of Financial Data Science*, 4(1), 111–129.
+4. Wood, K., Roberts, S. & Zohren, S. (2022). [Slow momentum with fast reversion: a trading strategy using deep learning and changepoint detection](https://doi.org/10.3905/jfds.2021.1.081). *The Journal of Financial Data Science*, 4(1), 111–129.
 5. U, J. et al. (2020). [A new LSTM based reversal point prediction method using upward/downward reversal point feature sets](https://doi.org/10.1016/j.chaos.2019.109559). *Chaos, Solitons & Fractals*, 132, 109559.
 6. Mustafa, A. A., Lin, C.-Y. & Kakinaka, M. (2022). [Detecting market pattern changes: A machine learning approach](https://doi.org/10.1016/j.frl.2021.102621). *Finance Research Letters*, 47(A), 102621.
 7. Lleo, S., Ziemba, W. T. & Li, J. (2026). [Changepoint detection in the cross-section of stock returns](https://doi.org/10.1007/s10479-026-07075-3). *Annals of Operations Research*.
