@@ -63,9 +63,9 @@
       "bytes": 1128,
       "sha256": "3a1ead6000f711ad78f30329508a24bf35a94545b44b211214cbad87bf8aea7a"
     },
-    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/logs/production-build.txt": {
-      "bytes": 5816,
-      "sha256": "9699ad78d99db3832556c4344bb42e7208aae53b218c7dfed581b2f1a9b601b0"
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/logs/production-build.json": {
+      "bytes": 6537,
+      "sha256": "bb308729892e16617693e532d6e57d60e057ab2f6e41d3a830f214e9d11f5f57"
     },
     "platform/apps/web/docs/evidence/s04-renewable-result-20261208/logs/web-tests.txt": {
       "bytes": 66288,
@@ -112,6 +112,7 @@
       "sha256": "1cb58955a6b8b72128930f1bdd18cb0b87463de7006de0030231bdd971b0af3b"
     }
   },
+  "logEncodingNote": "Production build output is JSON-escaped UTF-8 to preserve original CR/progress whitespace without adding whitespace defects to the patch.",
   "remaining": [
     "Native select-popup keyboard validation in an interactive supported browser",
     "Authorized tenant/project/version/dataset/attempt/result receipt path",
