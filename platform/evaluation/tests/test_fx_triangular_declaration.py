@@ -68,6 +68,17 @@ class FxTriangularDeclarationTests(unittest.TestCase):
         self.assertEqual(exact(partial['startCurrencyPnLExcludingResidual']),-600) # cash-only diagnostic excludes that600 USD
         self.assertNotIn('totalPnl',partial)
 
+    def test_negative_threshold_eligibility_does_not_mean_positive_arbitrage_profit(self):
+        c=copy.deepcopy(self.example['input']);c['minNetBps']='-10'
+        c['quotes'][2].update(bid='0.75',ask='0.75')
+        for q in c['quotes']:q['feeBps']='1'
+        out=fx_triangular(c);self.ov.validate(out)
+        self.assertEqual(out['opportunityCount'],2)
+        for cycle in out['cycles']:
+            self.assertLess(exact(cycle['netBps']),0)
+            self.assertLess(exact(cycle['netPnLStartCurrency']),0)
+            self.assertGreater(exact(cycle['netBps']),-10) # caller threshold eligibility, not a profit claim
+
     def test_closed_fields_missing_null_bool_and_fabricated_execution_rejected(self):
         for mutate in (lambda c:c['quotes'][0].pop('sourceId'),lambda c:c['quotes'][0].update(bid=None),
             lambda c:c.update(latencyMs=True),lambda c:c['partialFillScenarios'][0].update(extra=1)):
