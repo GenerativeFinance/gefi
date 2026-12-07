@@ -94,6 +94,21 @@ export default async function ModelEntryPage({ params }: Props) {
                 </p>
               </div>
             )}
+            {e.sourceSlug === "credit-oracle" && (
+              <div>
+                <h2 className="h3">Research and validation evidence</h2>
+                <p style={{ marginTop: 8 }}>
+                  A synthetic credit experiment found that default rates on later originations
+                  exceeded their predicted probabilities. Its registered final outcome is
+                  inconclusive; no real SME lender data or deployable scoring service has been validated.
+                </p>
+                <p className="sm" style={{ marginTop: 10 }}>
+                  <Link href="/resources/methods/credit-oracle">
+                    Read the 12-month PD methodology, study results and limitations
+                  </Link>
+                </p>
+              </div>
+            )}
           </div>
           <aside className="b stack">
             <div className="card">
