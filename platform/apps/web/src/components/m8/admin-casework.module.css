@@ -1,0 +1,7 @@
+/* #112: case cards wrap into one column on narrow screens; controls and selects never overflow. */
+.controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 10px; }
+.controls select, .case select { width: 100%; min-width: 0; white-space: normal; }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 12px; }
+.case { min-width: 0; overflow-wrap: anywhere; }
+.case button { white-space: normal; text-align: left; }
+.plain { list-style: none; margin: 0; padding: 0; }

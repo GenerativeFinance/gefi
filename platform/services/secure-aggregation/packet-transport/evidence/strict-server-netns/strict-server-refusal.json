@@ -1,0 +1,915 @@
+{
+  "linuxUsersNetns": {
+    "sourceRevision": "484eaef123e8dd68c8109ec0e5ab5db78eb84971",
+    "topology": {
+      "profile": "linux-users-netns",
+      "separateRoleProcesses": true,
+      "oneTrustedHost": true,
+      "sameUid": false,
+      "unixUserOrNetworkNamespaceIsolation": true,
+      "operatorHoldsBootstrapKeys": true
+    },
+    "case": {
+      "passed": true,
+      "probes": {
+        "missing-aki": {
+          "listener": {
+            "received": 0,
+            "handshakeError": "SSLError"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "dial-failed",
+              "error": "SSLCertVerificationError",
+              "detail": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Missing Authority Key Identifier (_ssl.c:1035)",
+              "tls": null,
+              "sentBytes": null
+            }
+          ]
+        },
+        "wrong-name": {
+          "listener": {
+            "received": 0,
+            "handshakeError": "SSLError"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "dial-failed",
+              "error": "SSLCertVerificationError",
+              "detail": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'recipient-1.packet.gefi.test'. (_ssl.c:1035)",
+              "tls": null,
+              "sentBytes": null
+            }
+          ]
+        },
+        "enrolled-control": {
+          "listener": {
+            "received": 20,
+            "serverTLS": "TLSv1.3"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "spliced",
+              "error": null,
+              "detail": null,
+              "tls": "TLSv1.3",
+              "sentBytes": 20
+            }
+          ]
+        }
+      },
+      "dialer": "client-1 outbound bridge",
+      "listenerRole": "recipient-1",
+      "rejectionBoundary": "dialing_bridge_strict_tls_handshake",
+      "cancel": {
+        "version": "fzkml-run-status-v2",
+        "run_id": "c6be200aba009a8cd8b2e19b48c0f8270ac0a6e15785a8d9d39ff1a5550447f9",
+        "profile": "pilot-a1",
+        "view": "operator",
+        "phase": "aborted",
+        "submissions": [
+          {
+            "serial": "0101010101010101010101010101010101010101010101010101010101010101",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          },
+          {
+            "serial": "0202020202020202020202020202020202020202020202020202020202020202",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          },
+          {
+            "serial": "0303030303030303030303030303030303030303030303030303030303030303",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          }
+        ],
+        "release": null,
+        "outbox": "none",
+        "disclosure_class": "none",
+        "retry_safe": false,
+        "terminal": true,
+        "next_action": "None for this run. Disclosure class is retained; see the runbook section 'disclosure reserved, round aborted'.",
+        "evidence_scope": "local synthetic round; one host, one user; no independence claimed (DEC-6)",
+        "export": "none",
+        "event_head": "fcd38c49acb93bf39db334fc3bcfde6615fd4ff36e6ce62367172a1cfc5f1edb"
+      },
+      "edges": [
+        {
+          "edge": "client-1->recipient-1",
+          "observedBy": "outbound",
+          "outcome": "dial-failed",
+          "connections": 2,
+          "sentBytes": 0,
+          "receivedBytes": 0,
+          "tls": [],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.0
+        },
+        {
+          "edge": "client-1->recipient-1",
+          "observedBy": "outbound",
+          "outcome": "spliced",
+          "connections": 1,
+          "sentBytes": 20,
+          "receivedBytes": 0,
+          "tls": [
+            "TLSv1.3"
+          ],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 3.0253
+        },
+        {
+          "edge": "operator->authority",
+          "observedBy": "outbound",
+          "outcome": "spliced",
+          "connections": 1,
+          "sentBytes": 1816,
+          "receivedBytes": 1028,
+          "tls": [
+            "TLSv1.3"
+          ],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.1081
+        }
+      ],
+      "onlyOwnRoleKeysPlaced": true,
+      "forbiddenPacketEdges": [],
+      "processes": [
+        {
+          "name": "bridge-authority",
+          "exit": -9,
+          "seconds": 8.481,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.067,
+          "systemSeconds": 0.012,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-coordinator",
+          "exit": -9,
+          "seconds": 8.442,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.064,
+          "systemSeconds": 0.009,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-1",
+          "exit": -9,
+          "seconds": 8.394,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.055,
+          "systemSeconds": 0.028,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-2",
+          "exit": -9,
+          "seconds": 8.351,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.039,
+          "systemSeconds": 0.017,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-3",
+          "exit": -9,
+          "seconds": 8.289,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.042,
+          "systemSeconds": 0.008,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-1",
+          "exit": -9,
+          "seconds": 4.742,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.055,
+          "systemSeconds": 0.004,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-2",
+          "exit": -9,
+          "seconds": 8.165,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.043,
+          "systemSeconds": 0.004,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-3",
+          "exit": -9,
+          "seconds": 8.126,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.038,
+          "systemSeconds": 0.009,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-operator",
+          "exit": -9,
+          "seconds": 8.085,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.045,
+          "systemSeconds": 0.004,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "authority",
+          "exit": -9,
+          "seconds": 8.064,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.012,
+          "systemSeconds": 0.025,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-1",
+          "exit": -9,
+          "seconds": 8.033,
+          "maxRssKiB": 27992,
+          "userSeconds": 1.544,
+          "systemSeconds": 0.022,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-2",
+          "exit": -9,
+          "seconds": 6.494,
+          "maxRssKiB": 27992,
+          "userSeconds": 1.32,
+          "systemSeconds": 0.02,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-3",
+          "exit": -9,
+          "seconds": 5.157,
+          "maxRssKiB": 27992,
+          "userSeconds": 1.335,
+          "systemSeconds": 0.008,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "coordinator",
+          "exit": -9,
+          "seconds": 3.82,
+          "maxRssKiB": 27992,
+          "userSeconds": 0.0,
+          "systemSeconds": 0.018,
+          "rssUnits": "KiB"
+        }
+      ],
+      "case": "strict-server-refusal"
+    }
+  },
+  "trustedProcesses": {
+    "sourceRevision": "484eaef123e8dd68c8109ec0e5ab5db78eb84971",
+    "topology": {
+      "profile": "trusted-processes",
+      "separateRoleProcesses": true,
+      "oneTrustedHost": true,
+      "sameUid": true,
+      "unixUserOrNetworkNamespaceIsolation": false,
+      "operatorHoldsBootstrapKeys": true
+    },
+    "status": "passed",
+    "cases": 19,
+    "skipped": 0,
+    "case": {
+      "passed": true,
+      "probes": {
+        "missing-aki": {
+          "listener": {
+            "received": 0,
+            "handshakeError": "SSLError"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "dial-failed",
+              "error": "SSLCertVerificationError",
+              "detail": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Missing Authority Key Identifier (_ssl.c:1035)",
+              "tls": null,
+              "sentBytes": null
+            }
+          ]
+        },
+        "wrong-name": {
+          "listener": {
+            "received": 0,
+            "handshakeError": "SSLError"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "dial-failed",
+              "error": "SSLCertVerificationError",
+              "detail": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'recipient-1.packet.gefi.test'. (_ssl.c:1035)",
+              "tls": null,
+              "sentBytes": null
+            }
+          ]
+        },
+        "enrolled-control": {
+          "listener": {
+            "received": 20,
+            "serverTLS": "TLSv1.3"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "spliced",
+              "error": null,
+              "detail": null,
+              "tls": "TLSv1.3",
+              "sentBytes": 20
+            }
+          ]
+        }
+      },
+      "dialer": "client-1 outbound bridge",
+      "listenerRole": "recipient-1",
+      "rejectionBoundary": "dialing_bridge_strict_tls_handshake",
+      "cancel": {
+        "version": "fzkml-run-status-v2",
+        "run_id": "549370dcde583603b895f8a28dfd53450c62cab96254d082b93019418f1f6cec",
+        "profile": "pilot-a1",
+        "view": "operator",
+        "phase": "aborted",
+        "submissions": [
+          {
+            "serial": "0101010101010101010101010101010101010101010101010101010101010101",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          },
+          {
+            "serial": "0202020202020202020202020202020202020202020202020202020202020202",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          },
+          {
+            "serial": "0303030303030303030303030303030303030303030303030303030303030303",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          }
+        ],
+        "release": null,
+        "outbox": "none",
+        "disclosure_class": "none",
+        "retry_safe": false,
+        "terminal": true,
+        "next_action": "None for this run. Disclosure class is retained; see the runbook section 'disclosure reserved, round aborted'.",
+        "evidence_scope": "local synthetic round; one host, one user; no independence claimed (DEC-6)",
+        "export": "none",
+        "event_head": "349866a12ff43bdea2093e3ddbfec6315f32b71a4e08afbc687a13166c4e738a"
+      },
+      "edges": [
+        {
+          "edge": "?->authority",
+          "observedBy": "inbound",
+          "outcome": "tls-refused",
+          "connections": 1,
+          "sentBytes": 0,
+          "receivedBytes": 0,
+          "tls": [],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.0
+        },
+        {
+          "edge": "?->coordinator",
+          "observedBy": "inbound",
+          "outcome": "tls-refused",
+          "connections": 1,
+          "sentBytes": 0,
+          "receivedBytes": 0,
+          "tls": [],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.0
+        },
+        {
+          "edge": "?->recipient-1",
+          "observedBy": "inbound",
+          "outcome": "tls-refused",
+          "connections": 1,
+          "sentBytes": 0,
+          "receivedBytes": 0,
+          "tls": [],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.0
+        },
+        {
+          "edge": "?->recipient-2",
+          "observedBy": "inbound",
+          "outcome": "tls-refused",
+          "connections": 1,
+          "sentBytes": 0,
+          "receivedBytes": 0,
+          "tls": [],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.0
+        },
+        {
+          "edge": "?->recipient-3",
+          "observedBy": "inbound",
+          "outcome": "tls-refused",
+          "connections": 1,
+          "sentBytes": 0,
+          "receivedBytes": 0,
+          "tls": [],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.0
+        },
+        {
+          "edge": "client-1->recipient-1",
+          "observedBy": "outbound",
+          "outcome": "dial-failed",
+          "connections": 2,
+          "sentBytes": 0,
+          "receivedBytes": 0,
+          "tls": [],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.0
+        },
+        {
+          "edge": "client-1->recipient-1",
+          "observedBy": "outbound",
+          "outcome": "spliced",
+          "connections": 1,
+          "sentBytes": 20,
+          "receivedBytes": 0,
+          "tls": [
+            "TLSv1.3"
+          ],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 3.0265
+        },
+        {
+          "edge": "operator->authority",
+          "observedBy": "outbound",
+          "outcome": "spliced",
+          "connections": 1,
+          "sentBytes": 1811,
+          "receivedBytes": 1028,
+          "tls": [
+            "TLSv1.3"
+          ],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.1085
+        }
+      ],
+      "onlyOwnRoleKeysPlaced": true,
+      "forbiddenPacketEdges": [],
+      "processes": [
+        {
+          "name": "bridge-authority",
+          "exit": -9,
+          "seconds": 9.101,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.071,
+          "systemSeconds": 0.012,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-coordinator",
+          "exit": -9,
+          "seconds": 9.058,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.069,
+          "systemSeconds": 0.023,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-1",
+          "exit": -9,
+          "seconds": 8.995,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.085,
+          "systemSeconds": 0.012,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-2",
+          "exit": -9,
+          "seconds": 8.931,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.052,
+          "systemSeconds": 0.012,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-3",
+          "exit": -9,
+          "seconds": 8.889,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.06,
+          "systemSeconds": 0.008,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-1",
+          "exit": -9,
+          "seconds": 5.332,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.051,
+          "systemSeconds": 0.004,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-2",
+          "exit": -9,
+          "seconds": 8.761,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.037,
+          "systemSeconds": 0.011,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-3",
+          "exit": -9,
+          "seconds": 8.718,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.047,
+          "systemSeconds": 0.014,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-operator",
+          "exit": -9,
+          "seconds": 8.675,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.067,
+          "systemSeconds": 0.004,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "authority",
+          "exit": -9,
+          "seconds": 8.613,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.0,
+          "systemSeconds": 0.041,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-1",
+          "exit": -9,
+          "seconds": 8.581,
+          "maxRssKiB": 27956,
+          "userSeconds": 1.615,
+          "systemSeconds": 0.016,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-2",
+          "exit": -9,
+          "seconds": 6.942,
+          "maxRssKiB": 27956,
+          "userSeconds": 1.567,
+          "systemSeconds": 0.008,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-3",
+          "exit": -9,
+          "seconds": 5.354,
+          "maxRssKiB": 27956,
+          "userSeconds": 1.524,
+          "systemSeconds": 0.012,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "coordinator",
+          "exit": -9,
+          "seconds": 3.817,
+          "maxRssKiB": 27956,
+          "userSeconds": 0.0,
+          "systemSeconds": 0.014,
+          "rssUnits": "KiB"
+        }
+      ],
+      "case": "strict-server-refusal"
+    }
+  },
+  "mutationClientStrictRemoved": {
+    "note": "Throwaway local commit removing VERIFY_X509_STRICT from bridge.client_context only; not published. Expected and observed: case fails.",
+    "sourceRevision": "210287068f8ecdc6656edf0e3f79437a2a5e543b",
+    "bridgeSha256": "1e478a98604d47120561bd6070a8f5644bee88996611dcd65405f10887005c37",
+    "status": "failed",
+    "case": {
+      "passed": false,
+      "probes": {
+        "missing-aki": {
+          "listener": {
+            "received": 0,
+            "serverTLS": "TLSv1.3"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "dial-failed",
+              "error": "ConnectionRefusedError",
+              "detail": "peer-fingerprint-mismatch",
+              "tls": null,
+              "sentBytes": null
+            }
+          ]
+        },
+        "wrong-name": {
+          "listener": {
+            "received": 0,
+            "handshakeError": "SSLError"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "dial-failed",
+              "error": "SSLCertVerificationError",
+              "detail": "[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: Hostname mismatch, certificate is not valid for 'recipient-1.packet.gefi.test'. (_ssl.c:1035)",
+              "tls": null,
+              "sentBytes": null
+            }
+          ]
+        },
+        "enrolled-control": {
+          "listener": {
+            "received": 20,
+            "serverTLS": "TLSv1.3"
+          },
+          "dialer": {
+            "reply": 0
+          },
+          "clientBridge": [
+            {
+              "edge": "client-1->recipient-1",
+              "outcome": "spliced",
+              "error": null,
+              "detail": null,
+              "tls": "TLSv1.3",
+              "sentBytes": 20
+            }
+          ]
+        }
+      },
+      "dialer": "client-1 outbound bridge",
+      "listenerRole": "recipient-1",
+      "rejectionBoundary": "dialing_bridge_strict_tls_handshake",
+      "cancel": {
+        "version": "fzkml-run-status-v2",
+        "run_id": "e47d1a1643fdfcdb7a839e9b94ce7a51e39ebe49e4c8f9a3eb7dec436f2cde97",
+        "profile": "pilot-a1",
+        "view": "operator",
+        "phase": "aborted",
+        "submissions": [
+          {
+            "serial": "0101010101010101010101010101010101010101010101010101010101010101",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          },
+          {
+            "serial": "0202020202020202020202020202020202020202020202020202020202020202",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          },
+          {
+            "serial": "0303030303030303030303030303030303030303030303030303030303030303",
+            "state": "pending",
+            "code": null,
+            "explanation": null
+          }
+        ],
+        "release": null,
+        "outbox": "none",
+        "disclosure_class": "none",
+        "retry_safe": false,
+        "terminal": true,
+        "next_action": "None for this run. Disclosure class is retained; see the runbook section 'disclosure reserved, round aborted'.",
+        "evidence_scope": "local synthetic round; one host, one user; no independence claimed (DEC-6)",
+        "export": "none",
+        "event_head": "5bd58e538e6b0c8ae5a2c3f426896c5cf63e8ddfc9c8690d5b31249af738f852"
+      },
+      "edges": [
+        {
+          "edge": "client-1->recipient-1",
+          "observedBy": "outbound",
+          "outcome": "dial-failed",
+          "connections": 2,
+          "sentBytes": 0,
+          "receivedBytes": 0,
+          "tls": [],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.0
+        },
+        {
+          "edge": "client-1->recipient-1",
+          "observedBy": "outbound",
+          "outcome": "spliced",
+          "connections": 1,
+          "sentBytes": 20,
+          "receivedBytes": 0,
+          "tls": [
+            "TLSv1.3"
+          ],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 3.0257
+        },
+        {
+          "edge": "operator->authority",
+          "observedBy": "outbound",
+          "outcome": "spliced",
+          "connections": 1,
+          "sentBytes": 1833,
+          "receivedBytes": 1028,
+          "tls": [
+            "TLSv1.3"
+          ],
+          "frameMarkerSent": false,
+          "frameMarkerReceived": false,
+          "seconds": 0.1092
+        }
+      ],
+      "onlyOwnRoleKeysPlaced": true,
+      "forbiddenPacketEdges": [],
+      "processes": [
+        {
+          "name": "bridge-authority",
+          "exit": -9,
+          "seconds": 8.532,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.067,
+          "systemSeconds": 0.013,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-coordinator",
+          "exit": -9,
+          "seconds": 8.492,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.061,
+          "systemSeconds": 0.028,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-1",
+          "exit": -9,
+          "seconds": 8.445,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.058,
+          "systemSeconds": 0.033,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-2",
+          "exit": -9,
+          "seconds": 8.383,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.044,
+          "systemSeconds": 0.012,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-client-3",
+          "exit": -9,
+          "seconds": 8.341,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.04,
+          "systemSeconds": 0.012,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-1",
+          "exit": -9,
+          "seconds": 4.802,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.034,
+          "systemSeconds": 0.019,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-2",
+          "exit": -9,
+          "seconds": 8.21,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.065,
+          "systemSeconds": 0.008,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-recipient-3",
+          "exit": -9,
+          "seconds": 8.144,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.047,
+          "systemSeconds": 0.004,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "bridge-operator",
+          "exit": -9,
+          "seconds": 8.105,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.053,
+          "systemSeconds": 0.016,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "authority",
+          "exit": -9,
+          "seconds": 8.063,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.02,
+          "systemSeconds": 0.02,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-1",
+          "exit": -9,
+          "seconds": 8.032,
+          "maxRssKiB": 28732,
+          "userSeconds": 1.347,
+          "systemSeconds": 0.024,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-2",
+          "exit": -9,
+          "seconds": 6.645,
+          "maxRssKiB": 28732,
+          "userSeconds": 1.48,
+          "systemSeconds": 0.023,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "recipient-3",
+          "exit": -9,
+          "seconds": 5.157,
+          "maxRssKiB": 28732,
+          "userSeconds": 1.303,
+          "systemSeconds": 0.012,
+          "rssUnits": "KiB"
+        },
+        {
+          "name": "coordinator",
+          "exit": -9,
+          "seconds": 3.82,
+          "maxRssKiB": 28732,
+          "userSeconds": 0.009,
+          "systemSeconds": 0.009,
+          "rssUnits": "KiB"
+        }
+      ],
+      "case": "strict-server-refusal"
+    }
+  }
+}
