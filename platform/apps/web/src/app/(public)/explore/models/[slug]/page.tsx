@@ -84,6 +84,14 @@ export default async function ModelEntryPage({ params }: Props) {
                   {" "}— formulas, funding and accounting assumptions, evidence and limitations.
                 </p>
               )}
+              {e.sourceSlug === "real-options-valuation" && (
+                <p className="sm" style={{ marginTop: 14 }}>
+                  <Link href="/resources/methods/real-options-valuation">
+                    Read the GF-M20 research method and numerical reference study
+                  </Link>
+                  {" "}— payoffs, CRR lattice, exercise policies, calibration, evidence and limitations.
+                </p>
+              )}
             </div>
             {sample && (
               <div>
