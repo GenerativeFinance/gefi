@@ -8,12 +8,13 @@ import unittest
 
 from jsonschema import Draft202012Validator, ValidationError
 
-from gefi_quant.paper_book_execution import VERSION, replay_paper_execution
-
-
 PLATFORM = Path(__file__).resolve().parents[2]
 ENGINE = PLATFORM / 'services/quant-engine'
 DECLARATIONS = ENGINE / 'declarations'
+sys.path.insert(0, str(ENGINE))
+
+from gefi_quant.paper_book_execution import VERSION, replay_paper_execution
+
 
 
 class PaperBookDeclarationTests(unittest.TestCase):
