@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import { acceptedDefinitions, findDefinition } from "@/lib/m8/catalogue";
+import { purchaseReviewHref } from "@/lib/m8/purchase-review";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -25,6 +26,7 @@ export default async function DefinitionPage({ params }: Props) {
         <dt>Programme area</dt><dd>{model.wing}</dd>
       </dl>
       <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
+      {model.experimentId === "GF-M28" && <Link className="btn" href={purchaseReviewHref}>Review recorded purchase price allocation</Link>}
     </section>
     {definition && <section className="card col" aria-labelledby="accepted-definition">
       <h2 id="accepted-definition">Registry requirements</h2>
