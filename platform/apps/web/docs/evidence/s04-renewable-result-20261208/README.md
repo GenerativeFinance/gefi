@@ -21,7 +21,7 @@ shared schema, original study/receipt or unrelated component is changed.
   Receipt publication revision `c87e591889e6e1a9805178cbcc586143b21643bb` is kept
   distinct from its recorded execution source `ba1475b3f5f74a48e0df603ab48bd5c244bae712`.
   The latter predates the receipt file, so it is not used as a broken file link.
-- [Display manifest](../../../../src/lib/m8/renewable-result-manifest.json) pins
+- [Display manifest](../../../src/lib/m8/renewable-result-manifest.json) pins
   every artifact, producer, accepted input source, declaration and supplemental
   receipt. Manifest SHA-256:
   `1cb58955a6b8b72128930f1bdd18cb0b87463de7006de0030231bdd971b0af3b`.
