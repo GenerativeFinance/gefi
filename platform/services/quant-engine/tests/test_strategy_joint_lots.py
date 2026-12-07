@@ -90,6 +90,8 @@ class JointLotsTests(unittest.TestCase):
             k['constraints'].update(lower={'A':'-0.5','B':'-0.5'},upper={'A':'0.5','B':'0.5'},minNet='-0.4',maxNet='0.4')
             c['jointPolicy'].update(maxTradeShares={'A':'4','B':'4'},maxOneWayTurnover=rng.choice(['0.1','0.3','1']),minPostCostCashMinor=rng.choice(['0','600','1000']))
             c['convexCostModel'].update(tiers=[dict(upToParticipation='0.002',marginalRate='0.01'),dict(upToParticipation=None,marginalRate='0.04')],impactCoefficient='0.2')
+            covariance=rng.choice(['-0.02','0','0.02'])
+            c['covarianceModel']['covariance']=[['0.04',covariance],[covariance,'0.09']]
             expected=oracle(c,5);out=construct_joint_lots(c)
             with self.subTest(case=i):
                 if expected is None:self.assertEqual(out['computationStatus'],'infeasible');continue
@@ -207,11 +209,14 @@ class JointLotsTests(unittest.TestCase):
         for p in k['portfolio']['positions']:p['currentShares']='1';p['lotSize']=2
         k['constraints'].update(minNet='0.2',maxNet='0.2')
         c['jointPolicy']['maxOneWayTurnover']='0'
+        c['covarianceModel']['covariance']=[['0.04','0.01'],['0.01','0.09']]
         out=construct_joint_lots(c)
         self.assertEqual([r['targetShares'] for r in out['targets']],[1,1])
         self.assertEqual(fraction(out['costs']['costChargedMinor']),0)
+        self.assertEqual(fraction(out['objective']['annualisedVariance']),F('.0015'))
         c=deepcopy(c);c['construction']['portfolio']['positions'].reverse();c['construction']['signals'].reverse()
         c['covarianceModel']['assetIds'].reverse()
+        c['covarianceModel']['covariance']=[['0.09','0.01'],['0.01','0.04']]
         other=construct_joint_lots(c)
         self.assertEqual({k:v for k,v in out.items() if k!='configurationSha256'},
                          {k:v for k,v in other.items() if k!='configurationSha256'})
