@@ -1,0 +1,69 @@
+{
+  "scope": "shared_schema_and_comparator_probe_not_admission",
+  "source": "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s06-retained-admission/platform/evaluation/results/s06-retained-acceptance/verify-shared-projection.mts",
+  "observations": [
+    {
+      "attempt": "GF-M06-development-attempt-1",
+      "originalStageStatus": "development_passed",
+      "expected": "inconclusive",
+      "observed": "inconclusive",
+      "unmeasuredMetricIds": [
+        "brier-difference-held-out-lenders",
+        "pr-auc-difference-held-out-lenders",
+        "producer-cross-check-mismatch-count",
+        "ten-percent-band-error-held-out-lenders"
+      ]
+    },
+    {
+      "attempt": "GF-M06-final-attempt-1",
+      "originalStageStatus": "inconclusive",
+      "expected": "inconclusive",
+      "observed": "inconclusive",
+      "unmeasuredMetricIds": []
+    },
+    {
+      "attempt": "GF-M08-development-attempt-1",
+      "originalStageStatus": "development_inconclusive",
+      "expected": "inconclusive",
+      "observed": "inconclusive",
+      "unmeasuredMetricIds": [
+        "cash-flow-error-difference-future-time",
+        "cash-flow-error-difference-held-out-servicers",
+        "ibs-default-difference-future-time",
+        "ibs-default-difference-held-out-servicers",
+        "ibs-prepay-difference-future-time",
+        "ibs-prepay-difference-held-out-servicers"
+      ]
+    },
+    {
+      "attempt": "GF-M08-final-attempt-1",
+      "originalStageStatus": "failed",
+      "expected": "failed",
+      "observed": "failed",
+      "unmeasuredMetricIds": []
+    },
+    {
+      "study": "gfm06-credit-calibration",
+      "expected": "inconclusive",
+      "observed": "inconclusive",
+      "criteria": 16,
+      "metrics": 14
+    },
+    {
+      "study": "gfm08-mortgage-competing-risk",
+      "expected": "failed",
+      "observed": "failed",
+      "criteria": 16,
+      "metrics": 16
+    }
+  ],
+  "strictZeroBoundary": {
+    "interval": [
+      -0.2,
+      0
+    ],
+    "registeredStudy": "inconclusive",
+    "sharedInclusiveProjection": "passed",
+    "disposition": "Python owner audit refuses this disagreement; S02 owns a versioned comparator policy decision"
+  }
+}
