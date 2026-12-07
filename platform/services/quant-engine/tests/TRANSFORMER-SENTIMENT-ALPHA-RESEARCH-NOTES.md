@@ -79,3 +79,13 @@ Primary signal metrics: Spearman IC / rank IC by horizon, coverage, source attri
 - Report all failed, inconclusive and null outcomes as well as successful ones.
 - Keep experiment status `not_run` until an authorised run produces evidence in the shared result envelope.
 - A unit test is an implementation invariant, not an experiment result.
+
+
+## Recorded baseline receipts
+
+The existing reference archives on the base revision record:
+
+- `sentiment-signal-2026-12-04-observed.json`: passed synthetic numerical reference, 6 cases, 13 collected test methods.
+- `sentiment-outcomes-2026-12-04-observed.json`: passed synthetic numerical reference, 7 cases, 15 collected test methods.
+
+Both receipts explicitly label scope as `public_synthetic_numerical_reference` and set `experimentStatus: not_run`. They are historical evidence for the bounded arithmetic invariants and must not be reinterpreted as a new run on this documentation branch or as completed GF-M72 empirical evaluation.
