@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { sendContactRequest, type ContactResult } from "@/app/(public)/contact/actions";
 import { SiteIcon } from "./icon";
 import { PendingFact } from "./pending-fact";
@@ -30,6 +30,11 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [reference, setReference] = useState<string | null>(null);
   const form = useRef<HTMLFormElement>(null);
+  const deliveryStatus = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (phase === "delivered") deliveryStatus.current?.focus();
+  }, [phase]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -115,7 +120,7 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
           </button>
         </div>
       )}
-      <div role="status" aria-live="polite" style={{ marginTop: 16 }}>
+      <div ref={deliveryStatus} tabIndex={-1} role="status" aria-live="polite" style={{ marginTop: 16 }}>
         {delivered && (
           <div className="prov" style={{ background: "#E6F6EF" }}>
             <SiteIcon name="check" />
