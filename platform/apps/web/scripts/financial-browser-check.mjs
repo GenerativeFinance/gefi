@@ -82,7 +82,7 @@ try {
     const runId = new URL(page.url()).searchParams.get("run");
     const closing = await page.getByTestId("selected-closing").textContent();
     // 3% per month gives the same closing cash as calculating with the canonical 0.03.
-    assert.equal(closing.trim(), "-927,715");
+    assert.equal(closing.trim(), "−927,715");
     await page
       .getByRole("region", { name: "Connected financial demo" })
       .getByTestId("differs-A-03")
@@ -136,7 +136,7 @@ try {
       assert.equal(await dialog.getByTestId("export-run").textContent(), runId);
       assert.equal(
         await dialog.getByTestId("export-closing").textContent(),
-        `${closing} USD`,
+        `USD ${closing}`,
       );
       const option = dialog.getByRole("checkbox", {
         name: `Include my unsubmitted review draft for ${runId}`,
@@ -234,7 +234,7 @@ try {
     const shortfallDialog = page.getByRole("dialog", { name: "Export selected snapshot" });
     assert.equal(await shortfallDialog.getByTestId("export-run").textContent(), "RUN-2292");
     const shortfallText = await shortfallDialog.getByTestId("export-closing").textContent();
-    assert.match(shortfallText, /^-[0-9,]+ USD$/);
+    assert.match(shortfallText, /^USD −[0-9,]+$/);
     assert.equal(
       await shortfallDialog.getByTestId("export-draft-state").textContent(),
       "None in this session; nothing to include.",
@@ -249,7 +249,7 @@ try {
     assert.equal(shortfall.runId, "RUN-2292");
     assert.ok(shortfall.summary.closing < 0);
     assert.equal(
-      `${Math.round(shortfall.summary.closing).toLocaleString("en-US")} USD`,
+      `USD ${Math.round(shortfall.summary.closing).toLocaleString("en-US").replace(/^-/, "−")}`,
       shortfallText,
     );
     assert.equal(shortfall.unsubmittedDecisionDraftInclusion, "none_in_session");

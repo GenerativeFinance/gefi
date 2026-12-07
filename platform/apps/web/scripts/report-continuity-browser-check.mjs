@@ -47,7 +47,7 @@ try {
     await open.focus();
     await page.keyboard.press("Enter");
     await page.waitForURL(new RegExp(`run=${runId}`));
-    assert.equal((await page.getByTestId("selected-closing").first().textContent()).trim(), "-927,715");
+    assert.equal((await page.getByTestId("selected-closing").first().textContent()).trim(), "−927,715");
     assert.equal(await page.getByTestId("report-continuity").count(), 0, "no notice once the run is named");
 
     // The local lookup and Back keep the run (the 4 December reproduction).
@@ -55,8 +55,8 @@ try {
     await page.waitForURL(/\/reports\/cash-receipt$/);
     await page.goBack();
     await page.waitForURL(new RegExp(`run=${runId}`));
-    assert.equal((await page.getByTestId("selected-closing").first().textContent()).trim(), "-927,715");
-    checks.push({ width, runId, notice: "baseline named, latest run offered", reopened: "-927,715", lookupBack: "kept" });
+    assert.equal((await page.getByTestId("selected-closing").first().textContent()).trim(), "−927,715");
+    checks.push({ width, runId, notice: "baseline named, latest run offered", reopened: "−927,715", lookupBack: "kept" });
     await page.close();
   }
   assert.deepEqual(errors, []);

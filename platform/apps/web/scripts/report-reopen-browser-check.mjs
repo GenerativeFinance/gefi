@@ -40,7 +40,7 @@ try {
     await page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link", { name: "Reports" }).click();
     // The sidebar keeps the selected run in its address (it also carries the builder's comparison).
     await page.waitForURL(new RegExp(`/reports\\?.*run=${runId}`));
-    assert.equal((await page.getByTestId("selected-closing").first().textContent()).trim(), "-927,715");
+    assert.equal((await page.getByTestId("selected-closing").first().textContent()).trim(), "−927,715");
     const file = await download(page, `three-percent-${width}.json`);
     assert.equal(JSON.parse(readFileSync(file, "utf8")).runId, runId);
 
@@ -52,7 +52,7 @@ try {
     await result.waitFor();
     assert.equal(await result.getAttribute("data-reproduced"), "true");
     assert.equal(await result.locator('[data-field="run"]').innerText(), runId);
-    assert.equal(await result.locator('[data-field="closing"]').innerText(), "−USD 927,715");
+    assert.equal(await result.locator('[data-field="closing"]').innerText(), "USD −927,715");
     assert.equal(await result.locator('[data-field="runway"]').innerText(), "20 months");
     assert.match(await result.innerText(), /3% per month \(stored 0\.03\)/);
     await page.waitForFunction(() => document.activeElement?.dataset.testid === "reopen-result");
@@ -61,7 +61,7 @@ try {
     const inner = await reopen.evaluate((s) => s.scrollWidth - s.clientWidth);
     assert.ok(inner <= 0, `reader overflow ${inner}px at ${width}`);
     await reopen.screenshot({ path: `${output}/reproduced-${width}.png` });
-    results.push({ width, runId, closing: "−USD 927,715", runway: "20 months", reproduced: true, overflow });
+    results.push({ width, runId, closing: "USD −927,715", runway: "20 months", reproduced: true, overflow });
 
     if (width === 390) {
       // Failure 1: a foreign file is refused, focus stays on the chooser, nothing is shown as a result.
@@ -85,7 +85,7 @@ try {
       await chooser.setInputFiles(editedPath);
       await page.waitForFunction(() => document.querySelector('[data-testid="reopen-result"]')?.dataset.reproduced === "false");
       const findings = await reopen.getByTestId("reopen-findings").innerText();
-      assert.match(findings, /Dec 2028: the file records USD 1,000,000, its inputs give −USD 927,715/);
+      assert.match(findings, /Dec 2028: the file records USD 1,000,000, its inputs give USD −927,715/);
       assert.equal(await reopen.getByTestId("reopen-error").count(), 0);
       await reopen.screenshot({ path: `${output}/edited-390.png` });
       results.push({ step: "edited file", findings });

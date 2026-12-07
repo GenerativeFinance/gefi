@@ -345,7 +345,7 @@ export function sourceBoundExplanation(run: RunSnapshot) {
 export function signedUsd(value: number) {
   const rounded = Math.round(value);
   if (rounded === 0) return "0";
-  return `${rounded > 0 ? "+" : "-"}${Math.abs(rounded).toLocaleString("en-US")}`;
+  return `${rounded > 0 ? "+" : "\u2212"}${Math.abs(rounded).toLocaleString("en-US")}`;
 }
 
 /** Signed closing-cash difference: base minus comparison. Swapping the runs reverses the sign. */
