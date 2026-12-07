@@ -1,5 +1,4 @@
-import { MarketplaceDiscovery } from "@/components/m8/marketplace-discovery";
-import { ListingPublication } from "@/components/m8/listing-publication";
+import { MarketplaceJourney } from "@/components/m8/marketplace-journey";
 export const metadata = {"title": "Marketplace \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -9,8 +8,7 @@ export default function MarketplacePage() {
   return (
     <Shell active="market" crumbs={["Northwind Analytics", "Marketplace"]} role="Analyst">
 <div className="ph"><div><h1>Demo model discovery</h1><p>Inspect fixture objects and prepare unsubmitted local drafts. Real service actions remain unavailable.</p></div></div>
-<MarketplaceDiscovery/>
-<ListingPublication/>
+<MarketplaceJourney/>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><h2>Marketplace</h2><p>Find templates and models by what they do and what has been shown about them. Popularity and ratings are not validation.</p></div>
 <div className="acts"><a className="btn" href="#pub">Publish a listing</a><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Set preferences (optional)</span></div>

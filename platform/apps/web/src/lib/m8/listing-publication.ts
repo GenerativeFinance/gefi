@@ -33,7 +33,7 @@ export const VERSIONS: readonly ModelVersion[] = [
     registered: "2026-09-14",
     review: { id: "REV-0051", state: "approved", conditions: [] },
     evaluation: { id: "EVAL-0431", evaluates: "0.4", result: "AUC 0.764 on a fixture split" },
-    runtime: { label: "Local connector", supported: true },
+    runtime: { label: "Local connector (simulated)", supported: true },
     data: [{ dataset: "DS-0112", grant: "GR-0031", until: "2026-11-30" }],
   },
   {
@@ -41,7 +41,7 @@ export const VERSIONS: readonly ModelVersion[] = [
     registered: "2026-11-02",
     review: { id: "REV-0058", state: "approved_with_conditions", conditions: ["DS-0115 is excluded from training; the listing must say so."] },
     evaluation: { id: "EVAL-0440", evaluates: "0.5", result: "AUC 0.781 on a fixture split" },
-    runtime: { label: "Local connector", supported: true },
+    runtime: { label: "Local connector (simulated)", supported: true },
     data: [{ dataset: "DS-0112", grant: "GR-0044", until: "2027-06-30" }],
   },
   {
@@ -116,9 +116,9 @@ export function publicationChecks(draft: Draft, today = DEMO_TODAY): Check[] {
     },
     {
       key: "runtime",
-      label: "Runtime buyers can use",
+      label: "Runtime in this publication simulation",
       passed: v.runtime.supported,
-      detail: v.runtime.supported ? `${v.runtime.label}: available in the workspace.` : `Unsupported runtime: ${v.runtime.label}. No buyer could run it.`,
+      detail: v.runtime.supported ? `${v.runtime.label}: eligible for this demo listing only. Training and deployment are not connected.` : `Unsupported runtime: ${v.runtime.label}. No buyer could run it.`,
       fix: v.runtime.supported ? undefined : "Choose a version that runs on the local connector.",
     },
     {
@@ -205,11 +205,20 @@ export type Publication = Readonly<{
   status: Status;
   submitted?: Snapshot;
   published?: Snapshot;
+  /** Withdrawal remains effective while another draft/version is being prepared. */
+  withdrawnVersions: readonly VersionId[];
   reviewNote?: string;
   log: readonly LogEntry[];
 }>;
 
-export const startPublication = (): Publication => ({ draft: INITIAL_DRAFT, status: "draft", log: [] });
+export const startPublication = (): Publication => ({ draft: INITIAL_DRAFT, status: "draft", withdrawnVersions: [], log: [] });
+
+/** Only new uses of the exact withdrawn listing version are blocked; retained records stay readable. */
+export function newListingUseRestriction(p: Publication, modelId: string, version: string): string | null {
+  return modelId === LISTING.model && p.withdrawnVersions.some((withdrawn) => withdrawn === version)
+    ? `${modelId} v${version} is withdrawn in this demo. No new licence-use draft or trial can start. Existing records and evidence remain readable; the publisher must complete review and demo-publication again to reopen new uses.`
+    : null;
+}
 
 export function snapshotOf(draft: Draft): Snapshot {
   const v = versionOf(draft.version);
@@ -252,7 +261,8 @@ export function act(p: Publication, actorId: string, action: Action, today = DEM
       return done({ status: "in_review", submitted: snapshotOf(p.draft), reviewNote: undefined }, `v${p.draft.version} submitted to the marketplace reviewer.`);
     }
     case "approve":
-      return done({ status: "published", published: p.submitted }, `Approved. v${p.submitted!.version} is demo-published in this tab; no listing service was called.`);
+      return done({ status: "published", published: p.submitted,
+        withdrawnVersions: p.withdrawnVersions.filter((version) => version !== p.submitted!.version) }, `Approved. v${p.submitted!.version} is demo-published in this tab; no listing service was called.`);
     case "request_changes": {
       const reason = action.reason.trim();
       if (!reason) return refuse("Say what must change before requesting changes.");
@@ -260,7 +270,7 @@ export function act(p: Publication, actorId: string, action: Action, today = DEM
     }
     case "withdraw":
       return done(
-        { status: "withdrawn" },
+        { status: "withdrawn", withdrawnVersions: [...new Set([...p.withdrawnVersions, p.published!.version])] },
         `Withdrawn. No new licence-use drafts can start from v${p.published!.version}; existing demo licences keep read access to its evidence.`,
       );
     case "redraft":

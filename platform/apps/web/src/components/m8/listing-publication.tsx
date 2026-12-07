@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Icon } from "@/components/m8/icon";
 import {
   ACTION_LABEL,
@@ -55,8 +55,10 @@ function ListingPreview({ snap, status }: { snap: Snapshot; status: Publication[
  * Version-bound publisher review and demo publication (#106). Every check is computed from the
  * selected version's fixture records; nothing is sent to a listing service.
  */
-export function ListingPublication() {
-  const [pub, setPub] = useState<Publication>(startPublication);
+export function ListingPublication({ publication: pub, onChange: setPub }: {
+  publication: Publication;
+  onChange: Dispatch<SetStateAction<Publication>>;
+}) {
   const [actor, setActor] = useState("priya");
   const [reason, setReason] = useState("");
   const [focusTick, setFocusTick] = useState(0);
