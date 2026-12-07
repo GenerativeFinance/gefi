@@ -1,0 +1,1304 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "historicalObservation": {
+      "path": "services/quant-engine/tests/reference_studies/market-making-2026-12-04-observed.json",
+      "sha256": "b1f981b92b977e1959c0b4c63184728d56c41625a00112af2fba759869788cdf"
+    },
+    "inputs": {
+      "path": "services/quant-engine/tests/reference_studies/market-making-2026-12-04-inputs.json",
+      "sha256": "2a375375f0cb10d9fabc309b6b92f8d82a18fa9e6238d75b86561a77a9f46706"
+    }
+  },
+  "experimentId": "GF-M65",
+  "horizon": {
+    "bounds": "1..20000 ordered events,1..8 unique variants; strictly increasing seq<=2^53, nondecreasing decimal time; quote size1..10^6, inventory limit0..10^7.",
+    "compatibility": "Legacy permits negative event times and initial cash; this declaration preserves that relative-clock/margin-unconstrained domain. No physical-clock or cash solvency assertion.",
+    "policy": "Horizon stops NEW quoting, not existing fills. Caller events may continue after horizon; pending cancellation/quotes remain until simulated expiry/fill/end."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "events": {
+        "items": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "price": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "seq": {
+                  "maximum": 9007199254740992,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "time": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "mid"
+                }
+              },
+              "required": [
+                "seq",
+                "time",
+                "price",
+                "type"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "price": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "quantity": {
+                  "maximum": 10000000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "seq": {
+                  "maximum": 9007199254740992,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "side": {
+                  "enum": [
+                    "buy",
+                    "sell"
+                  ]
+                },
+                "time": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "trade"
+                }
+              },
+              "required": [
+                "seq",
+                "time",
+                "price",
+                "type",
+                "side",
+                "quantity"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "maxItems": 20000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "horizonSeconds": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "initialCash": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "initialInventory": {
+        "maximum": 10000000,
+        "minimum": -10000000,
+        "type": "integer"
+      },
+      "instrumentId": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "inventoryLimit": {
+        "maximum": 10000000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "liquidityK": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "markoutSeconds": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "quoteSize": {
+        "maximum": 1000000,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "riskAversion": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "tickSize": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "variants": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "cancelLatencySeconds": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "fillPolicy": {
+              "enum": [
+                "touch",
+                "through"
+              ]
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "cancelLatencySeconds",
+            "fillPolicy"
+          ],
+          "type": "object"
+        },
+        "maxItems": 8,
+        "minItems": 1,
+        "type": "array"
+      },
+      "volatility": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "instrumentId",
+      "tickSize",
+      "quoteSize",
+      "inventoryLimit",
+      "riskAversion",
+      "volatility",
+      "liquidityK",
+      "horizonSeconds",
+      "markoutSeconds",
+      "initialCash",
+      "initialInventory",
+      "events",
+      "variants",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 177,
+  "limitations": [
+    "Deterministic touch/through fills and price/time priority among own quotes; event quantity permits partial fills, but no exchange queue, hidden liquidity or routing response delay.",
+    "Only cancellation delay is modelled; no transmission latency, fees, borrow, funding, capital/margin limits, terminal liquidation or calibrated fill probability.",
+    "Marked final inventory is retained, not liquidated. Resource complexity depends on live quotes; per-array limits are not a measured throughput/job SLA.",
+    "Application adapters must handle the seq integer domain explicitly; this is not an exact string clock adapter or a live broker.",
+    "Full GF-M65 experiment not_run; workload proof unsupported. Existing source/version and historical outcomes are unchanged."
+  ],
+  "missingValues": {
+    "diagnostic": "AdverseSelectionCost is a separate covered-markout diagnostic; totalPnL already equals spreadCapture+inventory. Do not subtract adverse diagnostic again.",
+    "policy": "Null fillRate if no accepted posted quantity; unavailable future markouts are counted, not imputed zero measurements."
+  },
+  "modelDefinitionId": "model-market-making-engine",
+  "operationScope": "unchanged_bounded_numerical_research_not_empirical_acceptance_or_authorized_execution",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M65"
+          },
+          "modelVersion": {
+            "const": "avellaneda-stoikov-replay-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "artifactType": {
+            "const": "market_making_simulation"
+          },
+          "artifactVersion": {
+            "const": 1
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "executionStatus": {
+            "const": "simulated_no_orders_transmitted"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "input": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "items": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "price": {
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                          "type": "string"
+                        },
+                        "seq": {
+                          "maximum": 9007199254740992,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "time": {
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "mid"
+                        }
+                      },
+                      "required": [
+                        "seq",
+                        "time",
+                        "price",
+                        "type"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "price": {
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                          "type": "string"
+                        },
+                        "quantity": {
+                          "maximum": 10000000,
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "seq": {
+                          "maximum": 9007199254740992,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "side": {
+                          "enum": [
+                            "buy",
+                            "sell"
+                          ]
+                        },
+                        "time": {
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "trade"
+                        }
+                      },
+                      "required": [
+                        "seq",
+                        "time",
+                        "price",
+                        "type",
+                        "side",
+                        "quantity"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "maxItems": 20000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "horizonSeconds": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "initialCash": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "initialInventory": {
+                "maximum": 10000000,
+                "minimum": -10000000,
+                "type": "integer"
+              },
+              "instrumentId": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "inventoryLimit": {
+                "maximum": 10000000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "liquidityK": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "markoutSeconds": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "quoteSize": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "requestedAssurance": {
+                "enum": [
+                  "none",
+                  "proof_required"
+                ]
+              },
+              "riskAversion": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "tickSize": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "variants": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cancelLatencySeconds": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "fillPolicy": {
+                      "enum": [
+                        "touch",
+                        "through"
+                      ]
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "cancelLatencySeconds",
+                    "fillPolicy"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 8,
+                "minItems": 1,
+                "type": "array"
+              },
+              "volatility": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "instrumentId",
+              "tickSize",
+              "quoteSize",
+              "inventoryLimit",
+              "riskAversion",
+              "volatility",
+              "liquidityK",
+              "horizonSeconds",
+              "markoutSeconds",
+              "initialCash",
+              "initialInventory",
+              "events",
+              "variants",
+              "requestedAssurance"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M65"
+          },
+          "modelVersion": {
+            "const": "avellaneda-stoikov-replay-1.0.0"
+          },
+          "permittedUse": {
+            "const": "research_simulation_only"
+          },
+          "positionUnit": {
+            "const": "instrument_units"
+          },
+          "priceUnit": {
+            "const": "currency_per_unit"
+          },
+          "roundingPolicy": {
+            "const": "bid_floor_ask_ceiling_to_tick_min_one_tick_spread"
+          },
+          "selfCrossPolicy": {
+            "const": "reject_new_quote_crossing_any_live_own_quote"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "timeUnit": {
+            "const": "seconds"
+          },
+          "variants": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "cancelLatencySeconds": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^(0|-?[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "cashConservationResidual": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^(0|-?[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "fillPolicy": {
+                  "enum": [
+                    "touch",
+                    "through"
+                  ]
+                },
+                "fillRate": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^(0|-?[1-9][0-9]*)$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "fills": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "eventSeq": {
+                        "maximum": 9007199254740992,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "midAtFill": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|-?[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "price": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|-?[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "quantity": {
+                        "maximum": 10000000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "quoteId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,150}$",
+                        "type": "string"
+                      },
+                      "side": {
+                        "enum": [
+                          "bid",
+                          "ask"
+                        ]
+                      },
+                      "time": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|-?[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "quoteId",
+                      "eventSeq",
+                      "time",
+                      "side",
+                      "price",
+                      "quantity",
+                      "midAtFill"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 60000,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "finalCash": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^(0|-?[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "finalInventory": {
+                  "maximum": 10000000,
+                  "minimum": -10000000,
+                  "type": "integer"
+                },
+                "finalMid": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^(0|-?[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "inventoryConservationResidual": {
+                  "maximum": 20000000,
+                  "minimum": -20000000,
+                  "type": "integer"
+                },
+                "pnl": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "adverseSelectionCost": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^(0|-?[1-9][0-9]*)$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    "inventory": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^(0|-?[1-9][0-9]*)$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    "markoutsUnavailable": {
+                      "maximum": 60000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "spreadCapture": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^(0|-?[1-9][0-9]*)$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    "total": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^(0|-?[1-9][0-9]*)$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "total",
+                    "spreadCapture",
+                    "inventory",
+                    "adverseSelectionCost",
+                    "markoutsUnavailable"
+                  ],
+                  "type": "object"
+                },
+                "quoteStateCounts": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "cancelled": {
+                      "maximum": 40000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "filled": {
+                      "maximum": 40000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "rejected_invalid_price": {
+                      "maximum": 40000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "rejected_self_cross": {
+                      "maximum": 40000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "suppressed_inventory_limit": {
+                      "maximum": 40000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "unfilled_at_end": {
+                      "maximum": 40000,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "filled",
+                    "cancelled",
+                    "unfilled_at_end",
+                    "suppressed_inventory_limit",
+                    "rejected_invalid_price",
+                    "rejected_self_cross"
+                  ],
+                  "type": "object"
+                },
+                "quotes": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "endedAt": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "exact": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "denominator": {
+                                    "pattern": "^[1-9][0-9]*$",
+                                    "type": "string"
+                                  },
+                                  "numerator": {
+                                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "type": "object"
+                              },
+                              "value": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "exact",
+                              "value"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "id": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,150}$",
+                        "type": "string"
+                      },
+                      "optimalSpread": {
+                        "type": "number"
+                      },
+                      "postedAt": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|-?[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "price": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|-?[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "reservationPrice": {
+                        "type": "number"
+                      },
+                      "side": {
+                        "enum": [
+                          "bid",
+                          "ask"
+                        ]
+                      },
+                      "size": {
+                        "maximum": 1000000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "state": {
+                        "enum": [
+                          "filled",
+                          "cancelled",
+                          "unfilled_at_end",
+                          "suppressed_inventory_limit",
+                          "rejected_invalid_price",
+                          "rejected_self_cross"
+                        ]
+                      },
+                      "unfilled": {
+                        "maximum": 1000000,
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "side",
+                      "price",
+                      "size",
+                      "unfilled",
+                      "postedAt",
+                      "reservationPrice",
+                      "optimalSpread",
+                      "endedAt",
+                      "state"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 40000,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "tail": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "maxAbsInventory": {
+                      "maximum": 10000000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "maxMarkToMidDrawdown": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^(0|-?[1-9][0-9]*)$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "maxAbsInventory",
+                    "maxMarkToMidDrawdown"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "id",
+                "cancelLatencySeconds",
+                "fillPolicy",
+                "finalCash",
+                "finalInventory",
+                "finalMid",
+                "cashConservationResidual",
+                "inventoryConservationResidual",
+                "pnl",
+                "fillRate",
+                "tail",
+                "fills",
+                "quotes",
+                "quoteStateCounts"
+              ],
+              "type": "object"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "artifactType",
+          "artifactVersion",
+          "executionStatus",
+          "priceUnit",
+          "positionUnit",
+          "timeUnit",
+          "roundingPolicy",
+          "selfCrossPolicy",
+          "computationStatus",
+          "variants",
+          "permittedUse",
+          "limitations",
+          "input"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized research/simulation only; no real order or guarantee of convergence/profit."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.market_making.market_making",
+    "modelVersionId": "avellaneda-stoikov-replay-1_0_0",
+    "module": "gefi_quant.market_making",
+    "path": "services/quant-engine/gefi_quant/market_making.py",
+    "sha256": "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
+    "version": "avellaneda-stoikov-replay-1.0.0"
+  },
+  "rounding": {
+    "policy": "Reservation/spread binary64 AS formula, bid floor/ask ceiling exact tick, at least one tick spread; cash/inventory exact Fraction accounting."
+  },
+  "runtimeValidation": [
+    "Closed JSON shape plus source domain/range/date/ordering/identity checks. Schemas do not replace runtime cross-field checks.",
+    "Decimal inputs use the existing parser (abs<=10^6 except explicit positive notional<=10^15); no missing-value defaults.",
+    "No shared API/schema/CI/UI change, model activation, tenant grant or durable result admission is created."
+  ],
+  "units": {
+    "cash": "Exact rational currency cash and marked equity with float diagnostics; no currency code or posted minor digits.",
+    "parameters": "Supplied risk aversion, annualisation-free model volatility per sqrt(second), liquidityK; no historical estimation.",
+    "price": "Implicit currency/instrument unit; tick is same unit, inventory integer instrument units, time seconds from caller origin."
+  }
+}
