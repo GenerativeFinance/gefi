@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { INVENTORY, countBy } from "@/lib/site/inventory";
@@ -5,7 +6,7 @@ import { ResourcesSearch } from "@/components/m8/learning-library";
 
 const counts = countBy(INVENTORY);
 
-export const metadata: Metadata = { title: "Resources", description: "Methods, guides and notes on how GeFi results are produced." };
+export const metadata: Metadata = publicPageMetadata("/resources", { title: "Resources", description: "Methods, guides and notes on how GeFi results are produced." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Resources
 export default function ResourcesPage() {

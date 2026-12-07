@@ -1,3 +1,4 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -48,7 +49,7 @@ const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactN
   },
 ];
 
-export const metadata: Metadata = { title: "Privacy, in plain language", description: "What GeFi keeps, what it never sees, and what you control \u2014 answered in six questions." };
+export const metadata: Metadata = publicPageMetadata("/privacy", { title: "Privacy, in plain language", description: "What GeFi keeps, what it never sees, and what you control \u2014 answered in six questions." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Privacy
 export default function PrivacyPage() {

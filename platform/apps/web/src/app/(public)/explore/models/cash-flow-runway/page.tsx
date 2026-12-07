@@ -1,10 +1,11 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 import { ExampleChecks, ExampleChecksBadge } from "@/components/site/example-checks";
 import { RunwayTry } from "@/components/site/runway-try";
 
-export const metadata: Metadata = { title: "Cash-flow & runway model", description: "How many months will our cash last, and which assumption moves that most? Try it with your own numbers in your browser." };
+export const metadata: Metadata = publicPageMetadata("/explore/models/cash-flow-runway", { title: "Cash-flow & runway model", description: "How many months will our cash last, and which assumption moves that most? Try it with your own numbers in your browser." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Model-Runway
 export default function CashFlowRunwayPage() {

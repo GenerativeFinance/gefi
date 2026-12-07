@@ -1,8 +1,9 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 
-export const metadata: Metadata = { title: "How the runway calculation works", description: "The deterministic monthly calculation behind the cash-flow & runway model, step by step." };
+export const metadata: Metadata = publicPageMetadata("/resources/methods/runway-calculation", { title: "How the runway calculation works", description: "The deterministic monthly calculation behind the cash-flow & runway model, step by step." });
 
 // Design source: canvas "GeFi public website — results & privacy" · Article
 export default function RunwayMethodPage() {

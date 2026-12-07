@@ -1,7 +1,8 @@
+import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "About GeFi", description: "Who builds GeFi and why." };
+export const metadata: Metadata = publicPageMetadata("/about", { title: "About GeFi", description: "Who builds GeFi and why." });
 
 // Design source: canvas "GeFi public website — results & privacy" · About
 export default function AboutPage() {
