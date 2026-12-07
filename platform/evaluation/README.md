@@ -227,6 +227,22 @@ The runner works in three steps:
 Attempts are retained under `results/gfm02-min-variance/`. Results and limitations are in `GFM02-MIN-VARIANCE.md`. The
 PR-CI tests are `tests/test_gfm02_portfolio_experiment.py`.
 
+## GF-M07 liquidity early-warning experiment (#120, Session 03)
+
+`gfm07_liquidity_experiment.py` runs the registered protocol `protocols/gfm07-liquidity-early-warning-v1.json` on the
+synthetic treasuries of `synthetic_liquidity_firms_dgp.py`. Each firm is hit by a stress event of hidden severity:
+receipt defaults and delays, unscheduled draws, collateral fire sales and release slips.
+
+The runner works in three steps:
+1. Each method chooses its scenario on training firms.
+2. On held-out firms it compares `liquidity_stress`'s dated ladder (unchanged) with a cash-over-net-outflow survival
+   ratio as 30-day early warnings, by balanced accuracy under a firm bootstrap.
+3. It reconciles and independently replays every ladder, and checks collateral non-duplication, scenario lineage,
+   severity monotonicity, declared refusals, `proof_required` and partition overlap.
+
+Attempts are retained under `results/gfm07-liquidity-early-warning/`. Results and limitations are in
+`GFM07-LIQUIDITY-EARLY-WARNING.md`. The PR-CI tests are `tests/test_gfm07_liquidity_experiment.py`.
+
 ## GF-M51 trend-following experiment (#163, Session 03)
 
 `gfm51_trend_experiment.py` runs the registered protocol `protocols/gfm51-trend-following-v1.json` on the synthetic
