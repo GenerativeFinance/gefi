@@ -171,7 +171,7 @@
       "noisy-a": 1761208,
       "noisy-b": 1761209
     },
-    "serialization": "binary64 calculations; quote config decimal strings 12 places for time and 15 significant digits otherwise; no currency rounding before scoring",
+    "serialization": "binary64 calculations; component config decimal strings fixed 12 fractional places (the existing producer input limit); no currency rounding before scoring",
     "spread": "halfspread=min((0.025+0.001*mid)*factor,0.2*(mid-intrinsic),0.2*(upper-mid)); factor uniform[0.75,1.25] for noisy-a/b and 1 otherwise. Nonnegative generated prices, no real quote repair.",
     "termScaling": "multiply a and b by (actualDays/365)/0.5; rho,m,sigma fixed"
   },
@@ -247,7 +247,7 @@
   "registeredAt": "2026-12-07T21:48:03Z",
   "registeredBy": "Session S04",
   "registration": "registered",
-  "registrationNote": "Before generation or scoring: archive directory normalized to existing evaluation discovery study-id convention (no -v1 suffix). Scientific protocol unchanged.",
+  "registrationNote": "Before generation or scoring: archive directory normalized to existing evaluation discovery study-id convention (no -v1 suffix). Scientific protocol unchanged. Before any fit/holdout score: component decimal serialization uses the existing 12-fractional-place input schema; the initial 15-significant-digit wording was not accepted by that schema. No scientific thresholds changed.",
   "scope": "synthetic European forward calls only; paper research; not empirical performance, predictive utility or investment approval",
   "solver": {
     "maxIterations": 128,
