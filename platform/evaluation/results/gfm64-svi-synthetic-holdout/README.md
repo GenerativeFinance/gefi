@@ -64,7 +64,7 @@ Holdout errors against observed synthetic quote mids/inverted IVs:
 
 Pooled noisy RMSE: **0.0175341099 USD/unit, 0.0677139339 vol points**. SVI/ATM-flat
 RMSE ratios: **0.0238084 price, 0.0219331 IV** (baseline pooled RMSE about
-0.736467 USD/unit and 3.087298 vol points). Truth-price RMSE is 0.00596182 for
+0.736467 USD/unit and 3.087300 vol points). Truth-price RMSE is 0.00596182 for
 noisy A and 0.01509125 for noisy B; corresponding truth-IV RMSE is 0.0286542
 and 0.0548446 vol points. Complete MAE/RMSE/max errors by tenor, seed and truth
 are retained in the receipt, without selecting only favorable strata.
@@ -119,6 +119,22 @@ CPython **3.12.14**, macOS **26.5.2 arm64**; standard-library runner. Parent
 timeout is 600 seconds. RSS is measured, not an enforced memory/address-space
 limit. Monetary compute cost is unavailable. No Gaussian intervals or population
 confidence claims are inferred from dependent strikes and two noise draws.
+
+Validation at archive revision `28788d5b`: **42 tests passed, zero failures or
+skips** (13 study mechanics/archive tests + 16 existing GF-M64 tests + eight
+quote-IV tests + five registered-study discovery tests). A clean-tree replay
+matched attempt 1 at the registered tolerance. [Exact commands and outputs](checks.json).
+
+Portable focused commands from repository root (Python 3.12; locked platform
+Node dependencies installed for the TypeScript discovery test):
+
+```sh
+python -m unittest discover -s platform/evaluation/tests -p test_gfm64_svi_calibration_experiment.py -v
+PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest discover -s platform/services/quant-engine/tests -p 'test_m64*.py' -v
+PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest discover -s platform/services/quant-engine/tests -p test_quote_iv.py -v
+cd platform
+pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../ci/tests/registered-studies.test.mts
+```
 
 The existing `platform/ci/run.py` `python-evaluation-tests` group collects the
 focused study tests; `python-relative-value-model-tests` collects the existing
