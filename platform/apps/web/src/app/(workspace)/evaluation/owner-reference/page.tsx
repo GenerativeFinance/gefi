@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import { EvaluationResultKinds } from "@/components/m8/evaluation-result-kinds";
+import { CarveOutReferenceResult } from "@/components/m8/carve-out-reference-result";
+import { carveOutProfile } from "@/lib/m8/carve-out-reference";
 import { OwnerCaseValues } from "@/components/m8/owner-case-values";
 import {
   criterionLabels,
@@ -35,6 +37,7 @@ export default async function OwnerReference({
   }>;
 }) {
   const { profile, observation, compare } = await searchParams;
+  const isCarveOut = profile === carveOutProfile;
   const study = ownerEvaluation.profiles.find(
     (item) => item.profile === (profile ?? ownerEvaluation.profiles[0].profile),
   );
@@ -74,8 +77,8 @@ export default async function OwnerReference({
         <div>
           <h1>Recorded financial validation</h1>
           <p>
-            Inspect published reference checks against frozen cash-flow and
-            venture-portfolio examples.
+            Inspect published reference checks against frozen cash-flow,
+            venture-portfolio and carve-out examples.
           </p>
         </div>
       </div>
@@ -91,8 +94,17 @@ export default async function OwnerReference({
             {profileLabels[item.profile] ?? item.profile}
           </Link>
         ))}
+        <Link
+          className="btn"
+          aria-current={isCarveOut ? "page" : undefined}
+          href={{ pathname: route, query: { profile: carveOutProfile } }}
+        >
+          Carve-out
+        </Link>
       </nav>
-      {study && reading ? (
+      {isCarveOut ? (
+        <CarveOutReferenceResult observation={observation} route={route} />
+      ) : study && reading ? (
         <>
           <section
             className={"card col " + styles.reading}
