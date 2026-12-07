@@ -84,6 +84,27 @@ def first_party_texts(base, root):
     return texts
 
 
+# #92 owner decision: ship the notices for what the toolchain links into the binary (the standard
+# library), not the compiler's own. COPYRIGHT-library.html is Rust's notice for the standard library and
+# its 31 out-of-tree crates, with their notice texts embedded. The library is Apache-2.0 OR MIT, and
+# core's unicode tables are Unicode-3.0. MPL-2.0 (fortanix-sgx-abi) and BSD-2-Clause (a Fuchsia mutex)
+# apply only to other targets. COPYRIGHT.html and the GPL/GCC/LLVM/NCSA/OFL/CC-BY-SA/ISC texts cover
+# the compiler, LLVM and documentation, none of which ships in the binary.
+TOOLCHAIN_LIBRARY_LICENSE = '(Apache-2.0 OR MIT) AND Unicode-3.0'
+TOOLCHAIN_LIBRARY_TEXTS = ('COPYRIGHT-library.html', 'licenses/Apache-2.0.txt', 'licenses/MIT.txt', 'licenses/Unicode-3.0.txt')
+
+
+def toolchain_library_texts(docs):
+    """Exactly the selected standard-library notices from the toolchain sysroot; any missing one refuses."""
+    texts = []
+    for relative in TOOLCHAIN_LIBRARY_TEXTS:
+        f = docs/relative
+        if not f.is_file() or f.is_symlink():
+            raise ValueError('toolchain_library_notice_missing:'+relative)
+        texts.append((relative, f.read_bytes(), 'rust_toolchain_sysroot'))
+    return texts
+
+
 def tar_bytes(files):
     output = io.BytesIO()
     with tarfile.open(fileobj=output, mode='w', format=tarfile.USTAR_FORMAT) as bundle:
@@ -219,11 +240,9 @@ def main():
         provenance.append({'componentId':identity,'cargoPackageId':package['id'],'sourceChecksum':checksum,'sourceTreeRustSha256':source_hash,
                            'observedCompilerArtifact':package['id'] in compiled,'coverage':'Conservative target-resolved locked closure; includes build/test candidates, not a claim all are linked or other targets are covered.'})
     sysroot=Path(command(['rustc','+'+args.toolchain,'--print','sysroot']))
-    docs=sysroot/'share/doc/rust'; texts=[(str(f.relative_to(docs)),f.read_bytes(),'rust_toolchain_sysroot') for f in sorted(docs.rglob('*')) if f.is_file() and ('licenses' in f.parts or 'COPYRIGHT' in f.name)]
-    add_component('rust-toolchain-notices','Rust standard library/runtime notices','dependency',args.toolchain,'NOASSERTION',
+    docs=sysroot/'share/doc/rust'; texts=toolchain_library_texts(docs)
+    add_component('rust-toolchain-notices','Rust standard library/runtime notices','dependency',args.toolchain,TOOLCHAIN_LIBRARY_LICENSE,
                   'https://github.com/rust-lang/rust',None,sha(encoded({n:sha(b) for n,b,_ in texts})),'library',texts)
-    problems.append({'component':'rust-toolchain-notices','reason':'exact_toolchain_notice_selection_requires_review'})
-    evidence[-1]['unresolvedInterpretation'].append('exact_toolchain_notice_selection_requires_review')
     entries={f"{e['crate']}@{e['version']}" for e in json.loads(RECOVERED.read_text())['entries']}
     if entries-set(recovered_used):raise ValueError('recovered_notice_entry_unused')
     archive=tar_bytes(files); scan=reader.scan_bytes(archive)

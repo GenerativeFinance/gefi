@@ -32,10 +32,17 @@ verifier crate's two files. No legal entity is registered, so the notices name
 files: a recursive name search used to adopt
 `distribution/evidence/*/license-evidence.json` as the verifier's license text.
 
-The software license is a declaration, not a release decision. Toolchain notice
-selection remains an explicit review finding, and every exact-candidate trusted
-rights decision is still unavailable, so the accepted owner assessment still
-blocks redistribution.
+The Rust toolchain component ships the standard library's notices only, as the
+owner chose (#92): `COPYRIGHT-library.html` (the library and its 31 out-of-tree
+crates, notice texts embedded) and the Apache-2.0, MIT and Unicode-3.0 texts,
+declared `(Apache-2.0 OR MIT) AND Unicode-3.0`. MPL-2.0 and BSD-2-Clause in that
+file apply only to other targets. The compiler's `COPYRIGHT.html` and its GPL,
+GCC, LLVM, NCSA, OFL, CC-BY-SA and ISC texts are not shipped: none of that code
+is in the binary. A missing selected text refuses packaging.
+
+A software license is a declaration, not a release decision. Every
+exact-candidate trusted rights decision is still unavailable, so the accepted
+owner assessment still blocks redistribution.
 
 Crate archives that omit their declared license text get that text recovered from the crate's own VCS
 commit, pinned in `platform/compliance/recovered-crate-notices.json` (locked crate checksum, commit, path

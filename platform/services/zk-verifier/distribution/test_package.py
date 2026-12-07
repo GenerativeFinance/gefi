@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tarfile
 import unittest
-from package import FIRST_PARTY_LICENSE, HERE, RECOVERED, first_party_texts, recovered_notice, scanner, tar_bytes, verify, sha
+from package import FIRST_PARTY_LICENSE, HERE, RECOVERED, TOOLCHAIN_LIBRARY_LICENSE, TOOLCHAIN_LIBRARY_TEXTS, first_party_texts, toolchain_library_texts, recovered_notice, scanner, tar_bytes, verify, sha
 import tempfile
 
 APACHE_2_0_SHA256 = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'  # apache.org LICENSE-2.0.txt
@@ -109,6 +109,32 @@ class ExactPackageTests(unittest.TestCase):
             (repo/'LICENSE').write_text('uncommitted')
             with self.assertRaisesRegex(ValueError,'first_party_notice_not_committed'):
                 first_party_texts(repo,repo)
+
+    def test_toolchain_ships_only_the_selected_standard_library_notices(self):
+        # #92 owner decision: the standard library's notices, not the compiler's.
+        component=next(c for c in self.inventory['components'] if c['id']=='rust-toolchain-notices')
+        self.assertEqual(component['softwareLicenseExpression'],TOOLCHAIN_LIBRARY_LICENSE)
+        shipped=[t['path'] for t in component['requiredTexts']]
+        self.assertEqual(shipped,['notices/rust-toolchain-notices/'+r for r in TOOLCHAIN_LIBRARY_TEXTS])
+        self.assertEqual([t['role'] for t in component['requiredTexts']],['notice','license','license','license'])
+        docs=Path(subprocess.check_output(['rustc','+'+json.loads((self.out/'report.json').read_text())['rustc'].split()[1],'--print','sysroot'],text=True).strip())/'share/doc/rust'
+        for relative,text in zip(TOOLCHAIN_LIBRARY_TEXTS,component['requiredTexts']):
+            self.assertEqual(text['sha256'],sha((docs/relative).read_bytes()),relative)
+            self.assertEqual(sha(self.files[text['path']]),text['sha256'],relative)
+        compiler_only=[n for n in self.files if n.startswith('notices/rust-toolchain-notices/') and n not in shipped]
+        self.assertEqual(compiler_only,[])
+        record=next(e for e in json.loads((self.out/'license-evidence.json').read_text()) if e['componentId']=='rust-toolchain-notices')
+        self.assertEqual(record['unresolvedInterpretation'],[])
+        self.assertNotIn('exact_toolchain_notice_selection_requires_review',[f['reason'] for f in json.loads((self.out/'report.json').read_text())['blockingFindings']])
+
+    def test_toolchain_notice_selection_refuses_a_missing_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs=Path(tmp);(docs/'licenses').mkdir()
+            for relative in TOOLCHAIN_LIBRARY_TEXTS[:-1]:(docs/relative).write_text(relative)
+            with self.assertRaisesRegex(ValueError,'toolchain_library_notice_missing:licenses/Unicode-3.0.txt'):
+                toolchain_library_texts(docs)
+            (docs/TOOLCHAIN_LIBRARY_TEXTS[-1]).write_text('u')
+            self.assertEqual([r for r,_,_ in toolchain_library_texts(docs)],list(TOOLCHAIN_LIBRARY_TEXTS))
 
     def test_missing_recovered_notice_in_archive_and_inventory(self):
         # The package and its own file list agree, but vsimd's declared MIT text is absent.
