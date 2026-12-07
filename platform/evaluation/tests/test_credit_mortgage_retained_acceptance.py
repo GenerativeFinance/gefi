@@ -67,6 +67,20 @@ class RetainedAcceptance(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "shared comparator boundary requires owner decision"):
             audit.validate_projection(audit.credit, protocol, report, contract)
 
+    def test_population_dataset_and_contract_substitutions_are_refused(self):
+        populations = json.loads((audit.HERE / "results/credit-mortgage-population-readback-1.json").read_bytes())["studies"]
+        for spec, population in zip(audit.STUDIES, populations):
+            module, version, outcome = spec
+            for field in ("dataset", "evidenceContractSha256"):
+                substituted = copy.deepcopy(population)
+                if field == "dataset":
+                    substituted[field]["sha256"] = "0" * 64
+                else:
+                    substituted[field] = "0" * 64
+                with self.subTest(experiment=population["experimentId"], field=field):
+                    with self.assertRaisesRegex(ValueError, "population " + field):
+                        audit.audit_study(module, version, outcome, substituted)
+
     def test_complete_audit_performs_no_fit_prediction_or_final_execution(self):
         with ExitStack() as stack:
             for module, entry in ((audit.credit, "run"), (audit.mortgage, "run"),

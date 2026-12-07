@@ -100,6 +100,8 @@ def audit_study(module, version, outcome, population):
     protocol_bytes = module.PROTOCOL.read_bytes()
     protocol, evidence = json.loads(protocol_bytes), declaration["evidence"]
     require_equal(sha(protocol_bytes), evidence["protocol"]["sha256"], "frozen protocol")
+    require_equal((declaration["experimentId"], declaration["producer"]["version"]),
+                  (protocol["experimentId"], version), "declaration identity")
     records = []
     for stage in ("development", "final"):
         files = sorted((int(m[2]), p) for p in module.RESULTS.iterdir()
@@ -139,8 +141,12 @@ def audit_study(module, version, outcome, population):
                                        ("evidenceContractSha256", sha(contract_bytes)), ("dataset", report["dataset"])):
                         require_equal(population[key], value, "population " + key)
             records.append(row)
+    example_path = path.with_name(version + "-example.json")
+    example = json.loads(example_path.read_bytes())
     return {"experimentId": protocol["experimentId"], "producerVersion": version,
             "declarationPath": str(path.relative_to(platform)), "declarationSha256": sha(path.read_bytes()),
+            "example": {"path": str(example_path.relative_to(platform)), "sha256": sha(example_path.read_bytes()),
+                        "configurationSha256": example["output"]["configurationSha256"]},
             "productAvailability": evidence["productAvailability"], "sharedAdmission": evidence["sharedAdmission"],
             "registeredAt": protocol["registeredAt"], "protocolSha256": sha(protocol_bytes), "population": population, "attempts": records}
 
