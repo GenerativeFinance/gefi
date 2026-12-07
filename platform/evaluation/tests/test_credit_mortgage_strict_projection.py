@@ -14,6 +14,7 @@ class StrictRetainedProjectionTests(unittest.TestCase):
                 (strict.legacy.mortgage.mortgage_hazard,'fit_hazards'),(strict.legacy.mortgage.mortgage_hazard,'project_mortgage')]:
                 stack.enter_context(patch.object(module,entry,side_effect=AssertionError('no fit/predict/final execution')))
             result=strict.build_readback()
+        self.assertEqual(result,json.loads((strict.HERE/'results/credit-mortgage-strict-2026-12-07/readback.json').read_bytes()))
         self.assertEqual([s['attempts'][-1]['registeredStatus'] for s in result['studies']],['inconclusive','failed'])
         for s in result['studies']:
             self.assertEqual(len(s['attempts']),2)

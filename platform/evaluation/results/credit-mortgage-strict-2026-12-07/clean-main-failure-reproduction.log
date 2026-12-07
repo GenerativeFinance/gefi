@@ -1,0 +1,45 @@
+test_stored_reanalysis_reproduces (test_cashflow_generator_experiment.SecondaryReanalysis.test_stored_reanalysis_reproduces) ... ERROR
+test_runs_both_producers_against_the_frozen_inputs (test_portable_reference_replay.PortableReferenceReplayTests.test_runs_both_producers_against_the_frozen_inputs) ... ERROR
+test_reproduces_committed_report_and_document (test_eng28_handoff.Eng28FailureReport.test_reproduces_committed_report_and_document) ... FAIL
+
+======================================================================
+ERROR: test_stored_reanalysis_reproduces (test_cashflow_generator_experiment.SecondaryReanalysis.test_stored_reanalysis_reproduces)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/s03-banking-eval-baseline/platform/evaluation/tests/test_cashflow_generator_experiment.py", line 219, in test_stored_reanalysis_reproduces
+    self.assertEqual(r.main(["--check"]), 0)
+                     ^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/s03-banking-eval-baseline/platform/evaluation/eng28_secondary_reanalysis.py", line 75, in main
+    out = dict(reanalyse(protocol, json.loads(data)), sourceSha256=hashlib.sha256(data).hexdigest())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/s03-banking-eval-baseline/platform/evaluation/eng28_secondary_reanalysis.py", line 53, in reanalyse
+    raise ValueError(f"stored secondary comparison not reproduced: {key}")
+ValueError: stored secondary comparison not reproduced: dieboldMariano
+
+======================================================================
+ERROR: test_runs_both_producers_against_the_frozen_inputs (test_portable_reference_replay.PortableReferenceReplayTests.test_runs_both_producers_against_the_frozen_inputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/s03-banking-eval-baseline/platform/evaluation/tests/test_portable_reference_replay.py", line 19, in test_runs_both_producers_against_the_frozen_inputs
+    result = run_profile(profile)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/s03-banking-eval-baseline/platform/evaluation/portable_reference_replay.py", line 90, in run_profile
+    exact, comparisons = compare_observations(profile, retained["cases"], fresh)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/s03-banking-eval-baseline/platform/evaluation/portable_reference_replay.py", line 77, in compare_observations
+    raise ValueError("portable replay changed an observation outside the declared paths")
+ValueError: portable replay changed an observation outside the declared paths
+
+======================================================================
+FAIL: test_reproduces_committed_report_and_document (test_eng28_handoff.Eng28FailureReport.test_reproduces_committed_report_and_document)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/private/tmp/s03-banking-eval-baseline/platform/evaluation/tests/test_eng28_handoff.py", line 127, in test_reproduces_committed_report_and_document
+    self.assertEqual(report, json.loads(failures.OUTPUT.read_text()))
+AssertionError: {'reportId': 'eng28-failure-report-1', 'kin[14675 chars]y.']} != {'adverseCash': {'baselineProbabilityAtCros[14676 chars]'}]}}
+Diff is 44781 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.098s
+
+FAILED (failures=1, errors=2)
