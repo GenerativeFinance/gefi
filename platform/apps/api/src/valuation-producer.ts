@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
+import { z } from "zod";
 import { runProducerCommand } from "./cash-producer.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
@@ -12,12 +13,17 @@ const catalogue = {
   "liquidation-1_0_0": {
     definitionId: "model-liquidation-valuation", module: "liquidation", tag: "liquidation-1.0.0",
     declarationDigest: "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
-    dependencies: ["cap_table", "discounting", "waterfall"],
+    sourceRevision, dependencies: ["cap_table", "discounting", "waterfall"],
   },
   "real-options-1_0_0": {
     definitionId: "model-real-options-valuation", module: "real_options", tag: "real-options-1.0.0",
     declarationDigest: "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
-    dependencies: [],
+    sourceRevision, dependencies: [],
+  },
+  "vc-valuation-1_0_0": {
+    definitionId: "model-vc-method-valuation", module: "vc_valuation", tag: "vc-valuation-1.0.0",
+    declarationDigest: "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+    sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db", dependencies: ["discounting"],
   },
 } as const;
 const moduleHashes = {
@@ -29,6 +35,7 @@ const moduleHashes = {
   waterfall: "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
+  vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
 } as const;
 const run = `
 import importlib, json, sys
@@ -73,6 +80,12 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
+    // GF-M32 declares closed JSON input and output schemas in its pinned declaration.
+    const declared = spec.module === "vc_valuation" ? JSON.parse(declaration.toString("utf8")) as {
+      inputSchema: Parameters<typeof z.fromJSONSchema>[0]; outputSchema: Parameters<typeof z.fromJSONSchema>[0];
+    } : undefined;
+    const inputSchema = declared && z.fromJSONSchema(declared.inputSchema);
+    const outputSchema = declared && z.fromJSONSchema(declared.outputSchema);
     const names = ["__init__", "cash", "debt", spec.module, ...spec.dependencies] as const;
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
@@ -81,11 +94,12 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     }));
     const primary = entries.find(([name]) => name === spec.module)![1];
     const producer: ValuationProducer = {
-      definitionId: spec.definitionId, tag: spec.tag, sourceRevision, environmentDigest,
+      definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
       async produce(input) {
+        if (inputSchema && !inputSchema.safeParse(input).success) return { reason: "valuation_input_invalid", exitCode: null };
         if (await bytesDigest(await readFile(python)) !== executableDigest) return { reason: "valuation_python_changed", exitCode: null };
         const dir = await mkdtemp(join(tmpdir(), "gefi-valuation-"));
         try {
@@ -99,7 +113,9 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
               exitCode: result.exitCode };
           }
           try {
-            return { output: JSON.parse(result.stdout) as unknown, exitCode: 0 };
+            const output: unknown = JSON.parse(result.stdout);
+            if (outputSchema && !outputSchema.safeParse(output).success) return { reason: "valuation_producer_response_invalid", exitCode: 0 };
+            return { output, exitCode: 0 };
           } catch {
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }

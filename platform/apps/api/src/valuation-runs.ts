@@ -17,8 +17,24 @@ export const ValuationRequest = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(),
   input: z.record(z.string(), z.json()), proofRequired: z.boolean(),
 }).strict();
-const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
-  computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) }).passthrough();
+const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number() });
+const ordinaryOutput = z.object({ computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) });
+const vcOutput = z.discriminatedUnion("computationStatus", [
+  z.object({ computationStatus: z.literal("computed"), feasibility: z.enum(["feasible", "infeasible_ownership_above_one"]) }),
+  z.object({ computationStatus: z.literal("undefined"), reason: z.enum(["no_exit_equity", "full_future_dilution"]) }),
+]);
+
+function valuationOutcome(tag: string, output: unknown) {
+  if (tag === "vc-valuation-1.0.0") {
+    const observed = vcOutput.parse(output);
+    if (observed.computationStatus === "undefined") return { status: "inconclusive", reason: observed.reason } as const;
+    if (observed.feasibility === "infeasible_ownership_above_one") return { status: "blocked", reason: observed.feasibility } as const;
+  } else {
+    const { computationStatus } = ordinaryOutput.parse(output);
+    if (computationStatus !== "computed") return { status: "blocked", reason: computationStatus } as const;
+  }
+  return { status: "passed", reason: "valuation_output_recorded" } as const;
+}
 
 export function isValuationArtifact(state: MemoryStore, artifactId: string) {
   return state.runOutputs.some(row => {
@@ -104,7 +120,7 @@ export async function executeValuation(repository: Repository, principal: Princi
   });
   const attempt = Attempt.parse({ id: randomUUID(), runId, manifestId: manifest.manifestId,
     parentAttemptId: null, createdAt: new Date().toISOString() });
-  let status: "blocked" | "failed" | "passed" = "blocked";
+  let status: "blocked" | "failed" | "inconclusive" | "passed" = "blocked";
   let reason = "UNSUPPORTED_CAPABILITY";
   let exitCode: number | null = null;
   let content = "";
@@ -121,13 +137,13 @@ export async function executeValuation(repository: Repository, principal: Princi
         if (summary.modelVersion !== producer.tag || summary.currency !== request.input.currency || summary.minorDigits !== request.input.minorDigits) {
           throw new Error("valuation_output_identity_mismatch");
         }
+        const observed = valuationOutcome(producer.tag, outcome.output);
         content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });
         const bytes = Buffer.from(content);
         if (bytes.length > valuationArtifactBytes) throw new Error("valuation_artifact_limit");
         receipt = OutputReceipt.parse({ id: randomUUID(), scope, runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId,
           createdAt: new Date().toISOString(), artifact: { id: randomUUID(), bytes: bytes.length, sha256: await bytesDigest(bytes), mediaType: "application/json" } });
-        status = summary.computationStatus === "computed" ? "passed" : "blocked";
-        reason = summary.computationStatus === "computed" ? "valuation_output_recorded" : summary.computationStatus;
+        ({ status, reason } = observed);
       }
     } catch {
       // Retain the attempt with its actual process status and no accepted artifact.
@@ -145,7 +161,7 @@ export async function executeValuation(repository: Repository, principal: Princi
     attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId,
     environmentDigest: producer.environmentDigest, dataVersions: [],
     configurationDigest: await digest("configuration", manifest.body.parameters), criteriaDigest: await digest("criteria", plan.criteria),
-    metrics: status === "blocked" ? [] : [{ id: "artifact_valid", value: status === "passed" ? 1 : 0,
+    metrics: status === "blocked" ? [] : [{ id: "artifact_valid", value: receipt ? 1 : 0,
       unit: "boolean", denominator: null, interval: null }],
     artifacts: receipt ? [{ role: status === "passed" ? "valuation_result" : "valuation_diagnostic", receiptId: receipt.id }] : [],
     suite: null, processExitCode: exitCode,
