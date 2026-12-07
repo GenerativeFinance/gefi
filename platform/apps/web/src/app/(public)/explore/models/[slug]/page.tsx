@@ -76,6 +76,18 @@ export default async function ModelEntryPage({ params }: Props) {
                 <p className="mu" style={{ marginTop: 8 }}>The summary for this specification hasn’t been written yet.</p>
               )}
               <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>
+              {e.sourceSlug === "reversal-detector" && (
+                <div className="prov inf" style={{ marginTop: 16 }}>
+                  <SiteIcon name="info" size={16} />
+                  <span>
+                    <b>The current GF-M54 prototype does not generate reversal predictions.</b> It evaluates
+                    caller-supplied signals on synthetic or caller-provided data. Its seven numerical
+                    reference tests passed, but the full predictive experiment has not run and no
+                    real-market accuracy or trading performance is established.{" "}
+                    <Link href="/resources/methods/reversal-detector">Read the quantitative research and validation method</Link>.
+                  </span>
+                </div>
+              )}
               {e.sourceSlug === "accretion-dilution" && (
                 <p className="sm" style={{ marginTop: 14 }}>
                   <Link href="/resources/methods/accretion-dilution">
