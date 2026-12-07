@@ -84,7 +84,7 @@ audits.
 ## Planned evaluation and mathematics
 
 For a common future holdout and a loss where smaller is better, the proposed
-incremental contribution of source \`s\` is:
+incremental contribution of source `s` is:
 
 \[
 \Delta L_s = L(\mathrm{baseline}) -
@@ -112,10 +112,10 @@ forecast is **signals only**: GeFi does not execute trades.
 The repository contains two *bounded* standard-library Python research
 components:
 
-- \`gefi_quant.alt_data\` (\`alt-data-1.0.0\`): caller-declared license
+- `gefi_quant.alt_data` (`alt-data-1.0.0`): caller-declared license
   admission, dated snapshot/revision selection, same-population exact OLS,
   Spearman, group ablation and lag stress.
-- \`gefi_quant.alt_data_panel\` (\`alt-data-panel-1.0.0\`): panel-composition
+- `gefi_quant.alt_data_panel` (`alt-data-panel-1.0.0`): panel-composition
   Jaccard and refresh diagnostics, matched cross-vendor holdouts, and simple
   signal-portfolio arithmetic.
 
