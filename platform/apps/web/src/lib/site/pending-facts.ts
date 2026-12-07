@@ -28,7 +28,7 @@ export type PendingFactEntry = Readonly<{
 
 export const PENDING_FACTS = {
   "contact-processor": {
-    item: "Form service provider and processing region for contact requests",
+    item: "Web hosting and form service providers, and their processing regions, for contact requests",
     owner: "privacy",
     meanwhile: "Leave sensitive personal or financial details out of contact messages.",
     page: "/privacy",
@@ -102,7 +102,7 @@ export const PENDING_FACTS = {
   "direct-contact": {
     item: "A direct contact address for when the contact form is not connected",
     owner: "contact",
-    meanwhile: "If the form says it isn’t connected, nothing was sent. Keep your text and try again later.",
+    meanwhile: "If the form says it isn’t connected, your request reached GeFi’s web server but wasn’t forwarded. Keep your text and try again later.",
     page: "/contact",
   },
   "contact-response-time": {

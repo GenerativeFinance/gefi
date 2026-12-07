@@ -108,7 +108,7 @@ export function DataWorkbench({
     <Form noValidate className="row" action={`/${view}`}>
         <label className="col sm">
           Exact dataset version
-          <select className="btn" name="dataset" defaultValue={selected}>
+          <select key={selected} className="btn" name="dataset" defaultValue={selected}>
             {!records.some((record) => datasetKey(record) === selected) && (
               <option value={selected}>
                 {versionLabel(selected)} · not accessible to this project

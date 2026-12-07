@@ -1,0 +1,332 @@
+{
+  "format": "gefi.local-demo-report.v1",
+  "classification": "local demo; no approval or verification",
+  "source": "browser-memory-only",
+  "modelId": "MDL-0007",
+  "modelVersion": "1.3",
+  "runId": "LOCAL-RUN-5fb6fb49-7ef6-4e43-ae77-f46ed5b29f88",
+  "assumptionVersion": "ASM-0007 session revision 3",
+  "unit": "USD",
+  "period": "Jan 2027–Dec 2028",
+  "engine": "M8 bounded local fixture calculator",
+  "verification": "not_integrated",
+  "review": "not_recorded",
+  "assumptions": [
+    {
+      "id": "A-01",
+      "name": "Opening cash (Dec 31, 2026)",
+      "value": 5400000,
+      "unit": "USD",
+      "source": "Bank statement Nov 2026",
+      "owner": "Priya Nair",
+      "display": "USD 5,400,000",
+      "valueBasis": "USD amount"
+    },
+    {
+      "id": "A-02",
+      "name": "Revenue, first month",
+      "value": 180000,
+      "unit": "USD/month",
+      "source": "Billing export Nov 2026",
+      "owner": "Priya Nair",
+      "display": "USD 180,000 per month",
+      "valueBasis": "USD amount"
+    },
+    {
+      "id": "A-03",
+      "name": "Revenue growth",
+      "value": 0.03,
+      "unit": "%/month",
+      "source": "User-defined demo override (baseline source: Board plan Nov 2026)",
+      "owner": "Local demo editor (identity not verified)",
+      "display": "3% per month",
+      "valueBasis": "fraction (0.03 = 3%)"
+    },
+    {
+      "id": "A-04",
+      "name": "Gross margin",
+      "value": 0.72,
+      "unit": "% of revenue",
+      "source": "FY2026 management accounts",
+      "owner": "Priya Nair",
+      "display": "72% of revenue",
+      "valueBasis": "fraction (0.03 = 3%)"
+    },
+    {
+      "id": "A-05",
+      "name": "Operating expenses, first month",
+      "value": 400000,
+      "unit": "USD/month",
+      "source": "Budget v3",
+      "owner": "Ana Ribeiro",
+      "display": "USD 400,000 per month",
+      "valueBasis": "USD amount"
+    },
+    {
+      "id": "A-06",
+      "name": "Opex growth",
+      "value": 0.01,
+      "unit": "%/month",
+      "source": "Hiring plan",
+      "owner": "Ana Ribeiro",
+      "display": "1% per month",
+      "valueBasis": "fraction (0.03 = 3%)"
+    }
+  ],
+  "periods": [
+    {
+      "month": 1,
+      "label": "Jan 2027",
+      "revenue": 180000,
+      "grossProfit": 129600,
+      "opex": 400000,
+      "netCashFlow": -270400,
+      "cash": 5129600
+    },
+    {
+      "month": 2,
+      "label": "Feb 2027",
+      "revenue": 185400,
+      "grossProfit": 133488,
+      "opex": 404000,
+      "netCashFlow": -270512,
+      "cash": 4859088
+    },
+    {
+      "month": 3,
+      "label": "Mar 2027",
+      "revenue": 190962,
+      "grossProfit": 137492.63999999998,
+      "opex": 408040,
+      "netCashFlow": -270547.36,
+      "cash": 4588540.64
+    },
+    {
+      "month": 4,
+      "label": "Apr 2027",
+      "revenue": 196690.86000000002,
+      "grossProfit": 141617.4192,
+      "opex": 412120.4000000001,
+      "netCashFlow": -270502.9808000001,
+      "cash": 4318037.6592
+    },
+    {
+      "month": 5,
+      "label": "May 2027",
+      "revenue": 202591.58580000003,
+      "grossProfit": 145865.94177600002,
+      "opex": 416241.604,
+      "netCashFlow": -270375.66222399997,
+      "cash": 4047661.996976
+    },
+    {
+      "month": 6,
+      "label": "Jun 2027",
+      "revenue": 208669.333374,
+      "grossProfit": 150241.92002928,
+      "opex": 420404.02004000003,
+      "netCashFlow": -270162.10001072,
+      "cash": 3777499.8969652797
+    },
+    {
+      "month": 7,
+      "label": "Jul 2027",
+      "revenue": 214929.41337522003,
+      "grossProfit": 154749.1776301584,
+      "opex": 424608.0602404001,
+      "netCashFlow": -269858.88261024165,
+      "cash": 3507641.0143550383
+    },
+    {
+      "month": 8,
+      "label": "Aug 2027",
+      "revenue": 221377.29577647665,
+      "grossProfit": 159391.65295906318,
+      "opex": 428854.14084280404,
+      "netCashFlow": -269462.48788374086,
+      "cash": 3238178.5264712973
+    },
+    {
+      "month": 9,
+      "label": "Sep 2027",
+      "revenue": 228018.61464977096,
+      "grossProfit": 164173.40254783508,
+      "opex": 433142.6822512321,
+      "netCashFlow": -268969.279703397,
+      "cash": 2969209.2467679004
+    },
+    {
+      "month": 10,
+      "label": "Oct 2027",
+      "revenue": 234859.17308926408,
+      "grossProfit": 169098.60462427014,
+      "opex": 437474.10907374433,
+      "netCashFlow": -268375.50444947416,
+      "cash": 2700833.7423184263
+    },
+    {
+      "month": 11,
+      "label": "Nov 2027",
+      "revenue": 241904.948281942,
+      "grossProfit": 174171.56276299822,
+      "opex": 441848.8501644818,
+      "netCashFlow": -267677.28740148357,
+      "cash": 2433156.454916943
+    },
+    {
+      "month": 12,
+      "label": "Dec 2027",
+      "revenue": 249162.09673040026,
+      "grossProfit": 179396.7096458882,
+      "opex": 446267.3386661266,
+      "netCashFlow": -266870.6290202384,
+      "cash": 2166285.8258967046
+    },
+    {
+      "month": 13,
+      "label": "Jan 2028",
+      "revenue": 256636.95963231227,
+      "grossProfit": 184778.61093526482,
+      "opex": 450730.01205278793,
+      "netCashFlow": -265951.4011175231,
+      "cash": 1900334.4247791814
+    },
+    {
+      "month": 14,
+      "label": "Feb 2028",
+      "revenue": 264336.06842128164,
+      "grossProfit": 190321.96926332277,
+      "opex": 455237.3121733158,
+      "netCashFlow": -264915.342909993,
+      "cash": 1635419.0818691882
+    },
+    {
+      "month": 15,
+      "label": "Mar 2028",
+      "revenue": 272266.15047392016,
+      "grossProfit": 196031.6283412225,
+      "opex": 459789.68529504904,
+      "netCashFlow": -263758.05695382657,
+      "cash": 1371661.0249153618
+    },
+    {
+      "month": 16,
+      "label": "Apr 2028",
+      "revenue": 280434.1349881377,
+      "grossProfit": 201912.57719145913,
+      "opex": 464387.5821479995,
+      "netCashFlow": -262475.00495654036,
+      "cash": 1109186.0199588214
+    },
+    {
+      "month": 17,
+      "label": "May 2028",
+      "revenue": 288847.1590377819,
+      "grossProfit": 207969.95450720296,
+      "opex": 469031.4579694795,
+      "netCashFlow": -261061.50346227654,
+      "cash": 848124.5164965448
+    },
+    {
+      "month": 18,
+      "label": "Jun 2028",
+      "revenue": 297512.57380891533,
+      "grossProfit": 214209.05314241903,
+      "opex": 473721.77254917426,
+      "netCashFlow": -259512.71940675523,
+      "cash": 588611.7970897895
+    },
+    {
+      "month": 19,
+      "label": "Jul 2028",
+      "revenue": 306437.95102318283,
+      "grossProfit": 220635.32473669163,
+      "opex": 478458.990274666,
+      "netCashFlow": -257823.66553797436,
+      "cash": 330788.1315518152
+    },
+    {
+      "month": 20,
+      "label": "Aug 2028",
+      "revenue": 315631.0895538783,
+      "grossProfit": 227254.38447879237,
+      "opex": 483243.58017741266,
+      "netCashFlow": -255989.1956986203,
+      "cash": 74798.93585319491
+    },
+    {
+      "month": 21,
+      "label": "Sep 2028",
+      "revenue": 325100.02224049467,
+      "grossProfit": 234072.01601315616,
+      "opex": 488076.0159791868,
+      "netCashFlow": -254003.99996603065,
+      "cash": -179205.06411283574
+    },
+    {
+      "month": 22,
+      "label": "Oct 2028",
+      "revenue": 334853.02290770947,
+      "grossProfit": 241094.1764935508,
+      "opex": 492956.7761389787,
+      "netCashFlow": -251862.59964542792,
+      "cash": -431067.6637582637
+    },
+    {
+      "month": 23,
+      "label": "Nov 2028",
+      "revenue": 344898.6135949408,
+      "grossProfit": 248327.00178835736,
+      "opex": 497886.34390036843,
+      "netCashFlow": -249559.34211201107,
+      "cash": -680627.0058702747
+    },
+    {
+      "month": 24,
+      "label": "Dec 2028",
+      "revenue": 355245.57200278906,
+      "grossProfit": 255776.81184200812,
+      "opex": 502865.20733937214,
+      "netCashFlow": -247088.39549736402,
+      "cash": -927715.4013676387
+    }
+  ],
+  "summary": {
+    "closing": -927715.4013676387,
+    "runway": "20",
+    "firstNegative": {
+      "month": 21,
+      "label": "Sep 2028",
+      "revenue": 325100.02224049467,
+      "grossProfit": 234072.01601315616,
+      "opex": 488076.0159791868,
+      "netCashFlow": -254003.99996603065,
+      "cash": -179205.06411283574
+    },
+    "reconciled": true,
+    "opening": 5400000
+  },
+  "explanation": {
+    "runId": "LOCAL-RUN-5fb6fb49-7ef6-4e43-ae77-f46ed5b29f88",
+    "modelVersion": "1.3",
+    "assumptionVersion": "ASM-0007 session revision 3",
+    "growth": 0.03,
+    "closing": -927715.4013676387,
+    "runway": "20",
+    "firstNegative": {
+      "month": 21,
+      "label": "Sep 2028",
+      "revenue": 325100.02224049467,
+      "grossProfit": 234072.01601315616,
+      "opex": 488076.0159791868,
+      "netCashFlow": -254003.99996603065,
+      "cash": -179205.06411283574
+    },
+    "citations": [
+      "LOCAL-RUN-5fb6fb49-7ef6-4e43-ae77-f46ed5b29f88/D-05/24",
+      "LOCAL-RUN-5fb6fb49-7ef6-4e43-ae77-f46ed5b29f88/A-03",
+      "LOCAL-RUN-5fb6fb49-7ef6-4e43-ae77-f46ed5b29f88/O-02"
+    ]
+  },
+  "comparison": null
+}
