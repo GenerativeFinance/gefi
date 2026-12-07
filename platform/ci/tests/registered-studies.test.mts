@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { canonical } from "../../packages/schemas/src/domain/common.ts";
 import { discoverRegisteredStudies } from "../registered-studies.mts";
 
 const platform = fileURLToPath(new URL("../..", import.meta.url));
@@ -86,6 +87,38 @@ test("fails an attempt or contract that contradicts its registered protocol, its
     [/study_protocol_missing:gfm77-orphan/, () => discover({ "gfm42-xy-v1.json": PROTOCOL }, { "gfm77-orphan/final-attempt-1.json": { status: "passed" } })],
   ];
   for (const [pattern, run] of cases) assert.throws(run, pattern, String(pattern));
+});
+
+test("accepts a protocol bound by its canonical JSON and verifies a contract embedded in the attempt", () => {
+  const canonicalSha = sha(canonical(JSON.parse(PROTOCOL)));
+  const embedded = (computation: string, value: number, outcomes: Record<string, unknown> | undefined = { error: computation }) => ({
+    experimentId: "GF-M42-XY", protocolSha256: canonicalSha,
+    contract: { criteria: CRITERIA, metrics: metrics(value), ...(outcomes ? { criterionOutcomes: outcomes } : {}),
+      states: { computation, proof: "not_run", privacy: "not_run", review: "unreviewed" } } });
+  const result = discover({ "gfm42-xy-v1.json": PROTOCOL }, {
+    "gfm42-xy/development-attempt-1.json": embedded("passed", 0.05),
+    "gfm42-xy/final-attempt-1.json": embedded("failed", 0.3),
+  });
+  const [study] = result.studies;
+  // The status is the embedded contract's computation state, and the rule gives the same overall and per criterion.
+  assert.deepEqual(study.attempts.map(a => [a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract]), [
+    ["passed", "bound", "canonical_json", { file: "development-attempt-1.json#contract", registeredStatus: "passed", recomputedStatus: "passed" }],
+    ["failed", "bound", "canonical_json", { file: "final-attempt-1.json#contract", registeredStatus: "failed", recomputedStatus: "failed" }],
+  ]);
+  assert.deepEqual(study.outcome, { attempt: "final-attempt-1.json", recordedStatus: "failed", kind: "final" });
+  assert.equal(result.totals.contractsVerified, 2);
+  const one = (attempt: unknown, extra: Record<string, unknown> = {}) => () =>
+    discover({ "gfm42-xy-v1.json": PROTOCOL }, { "gfm42-xy/final-attempt-1.json": attempt, ...extra });
+  assert.throws(one(embedded("passed", 0.3)), /study_outcome_contradiction:gfm42-xy-v1\.json:final-attempt-1\.json#contract:passed!=failed/);
+  assert.throws(one(embedded("failed", 0.3, { error: "passed" })), /study_outcome_contradiction:.*#contract:error:passed!=failed/);
+  assert.throws(one({ ...embedded("failed", 0.3), contract: { criteria: [], metrics: [], states: { computation: "failed" } } }), /study_contract_invalid:.*#contract/);
+  assert.throws(one({ ...embedded("failed", 0.3), contract: { criteria: CRITERIA, metrics: metrics(0.3), states: {} } }), /study_contract_invalid/);
+  // An attempt states its contract once: embedded, or in a separate mapping, never both.
+  assert.throws(one(embedded("failed", 0.3), { "gfm42-xy/final-attempt-1.contract.json": contract("failed", 0.3) }), /study_contract_invalid:.*attempt embeds a contract/);
+  // A digest of neither the bytes nor the canonical JSON is another protocol.
+  assert.throws(one({ ...embedded("failed", 0.3), protocolSha256: sha(PROTOCOL.trim() + " ") }), /study_protocol_changed/);
+  // Without criterion outcomes, the overall state is still checked.
+  assert.equal(one(embedded("failed", 0.3, undefined))().totals.contractsVerified, 1);
 });
 
 test("discovers the repository's registered studies with every retained contract verified", () => {

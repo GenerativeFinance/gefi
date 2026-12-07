@@ -46,3 +46,45 @@ test("a decision on another run of the model is kept and reported, not reused", 
   ]);
   assert.deepEqual(earlierDecisions("RUN-2291", decisions, [baseline, downside]), []);
 });
+
+
+test("findings give unassigned next-action roles without inventing a resolution or reviewer", () => {
+  const frozen = JSON.stringify(downside);
+  const findings = reviewFindings(downside);
+  assert.deepEqual(findings.map(({ id, owner, suggestedRole, status }) => ({ id, owner, suggestedRole, status })), [
+    { id: "F-1", owner: null, suggestedRole: "Model author", status: "open" },
+    { id: "F-2", owner: null, suggestedRole: "Calculation maintainer", status: "no_arithmetic_action" },
+    { id: "F-A-03", owner: null, suggestedRole: "Assumption author", status: "open" },
+    { id: "F-3", owner: null, suggestedRole: "Reviewer", status: "open" },
+  ]);
+  assert.equal(JSON.stringify(downside), frozen);
+  // A kept conditional draft is not a finding resolution or an arithmetic receipt.
+  assert.deepEqual(checkDecision("approved_with_conditions", "F-1 must be funded", findings), { ok: true });
+  assert.deepEqual(reviewFindings(downside), findings);
+});
+
+test("a reconciliation mismatch requires action, rather than inheriting the passing browser status", () => {
+  const corrupted = { ...baseline, periods: baseline.periods.map((p, i) => i === 0 ? { ...p, cash: p.cash + 100 } : p) };
+  const frozen = JSON.stringify(corrupted);
+  const finding = reviewFindings(corrupted).find((f) => f.id === "F-2");
+  assert.equal(finding.status, "open");
+  assert.equal(finding.severity, "critical");
+  assert.equal(finding.owner, null);
+  assert.equal(finding.suggestedRole, "Calculation maintainer");
+  assert.match(finding.remediation, /Recalculate/);
+  assert.equal(checkDecision("approved_with_conditions", "Accept arithmetic", [finding]).ok, false);
+  assert.equal(JSON.stringify(corrupted), frozen);
+});
+
+
+test("monthly finding checks the fixed horizon, finite values and strict USD 0.50 tolerance", () => {
+  const altered = (delta) => ({ ...baseline, periods: baseline.periods.map((p, i) => i === 0 ? { ...p, cash: p.cash + delta } : p) });
+  const status = (run) => reviewFindings(run).find((f) => f.id === "F-2").status;
+  assert.equal(status(altered(0.49)), "no_arithmetic_action");
+  assert.equal(status(altered(0.5)), "open");
+  assert.equal(status(altered(-0.5)), "open");
+  assert.equal(status(altered(NaN)), "open");
+  assert.equal(status(altered(Infinity)), "open");
+  assert.equal(status({ ...baseline, periods: baseline.periods.slice(0, 23) }), "open");
+  assert.equal(status({ ...baseline, periods: baseline.periods.map((p, i) => i === 1 ? { ...p, month: 1 } : p) }), "open");
+});

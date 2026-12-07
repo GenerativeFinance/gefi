@@ -1,0 +1,34 @@
+✖ private report retains exact matched values, identity and unavailable sharing for both draft audiences (47.594209ms)
+✔ report refuses changed assumptions even when the previously matched receipt is retained (3.067625ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.128584
+
+✖ failing tests:
+
+test at ../web/scripts/cash-report-contract-check.mjs:18:1
+✖ private report retains exact matched values, identity and unavailable sharing for both draft audiences (47.594209ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '90,071,992,547,409.93 USD'
+  - 'USD 90,071,992,547,409.93'
+  
+      at TestContext.<anonymous> (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-readable/platform/apps/web/scripts/cash-report-contract-check.mjs:28:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '90,071,992,547,409.93 USD',
+    expected: 'USD 90,071,992,547,409.93',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+undefined
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-report-readable/platform/apps/api:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 1: node --import tsx --test ../web/scripts/cash-report-contract-check.mjs

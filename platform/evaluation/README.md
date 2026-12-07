@@ -109,6 +109,23 @@ counted out of every denominator.
 Attempts are retained under `results/gfm06-credit-calibration/`. Results and limitations are in
 `GFM06-CREDIT-CALIBRATION.md`. The PR-CI tests are `tests/test_credit_calibration_experiment.py`.
 
+## GF-M09 vendor incident-replay experiment (#122, Session 03)
+
+`gfm09_vendor_replay_experiment.py` runs the registered protocol `protocols/gfm09-vendor-incident-replay-v1.json` on
+the explicit synthetic vendor process `synthetic_vendor_risk_dgp.py`. It does the following, with the producer modules
+unchanged:
+- chooses rule weights from a declared grid on training vendors and dates only;
+- has the composite from `gefi_quant.vendor_risk.assess_vendors` review exactly as many holdout vendors per checkpoint
+  as the producer's `incident_history_baseline`;
+- compares the material incidents each policy flags in advance.
+
+The primary criterion is the detection-rate difference, with a vendor-cluster bootstrap. Invariant criteria check
+that expired evidence is never current, that the score decomposes exactly, that assessments are point-in-time, that
+the runner reproduces `replay_incidents`, and that `proof_required` is isolated.
+
+Attempts are retained under `results/gfm09-vendor-incident-replay/`. Results and limitations are in
+`GFM09-VENDOR-INCIDENT-REPLAY.md`. The PR-CI tests are `tests/test_gfm09_vendor_replay_experiment.py`.
+
 ## GF-M10 fraud-graph ranking experiment (#123, Session 03)
 
 `gfm10_fraud_graph_experiment.py` runs the registered protocol `protocols/gfm10-fraud-graph-v1.json` on the explicit
@@ -159,3 +176,15 @@ The runner works in three steps:
 
 Attempts are retained under `results/gfm15-kyb-entity-resolution/`. Results and limitations are in
 `GFM15-KYB-ENTITY-RESOLUTION.md`. The PR-CI tests are `tests/test_gfm15_kyb_experiment.py`.
+
+## GF-M12 claim-photo reuse experiment (#125, Session 03)
+
+`gfm12_claim_image_experiment.py` runs the registered protocol `protocols/gfm12-claim-image-reuse-v1.json` on the
+synthetic claims of `synthetic_claim_image_dgp.py`, whose photos are rendered and transformed with Pillow. It computes
+the registered caller perceptual hash, chooses the near-duplicate threshold on training claimants, and screens the
+held-out claimants once with `gefi_quant.claim_anomaly` (unchanged). It compares pair F1 against the exact-hash
+baseline under an image-cluster bootstrap and runs the leakage, size-limit, metadata, point-in-time, reproduction and
+`proof_required` checks.
+
+Attempts are retained under `results/gfm12-claim-image-reuse/`. Results, limitations and a reproducibility note on
+photo noise are in `GFM12-CLAIM-IMAGE-REUSE.md`. The PR-CI tests are `tests/test_gfm12_claim_image_experiment.py`.

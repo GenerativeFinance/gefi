@@ -1,0 +1,100 @@
+{
+  "scope": "one synthetic downloaded historical artifact; integer monthly cash bridges only",
+  "bytes": 3181,
+  "sha256": "40a0c7b3cf783b32d4b56f78e12dc2d871312259288538e331504aba412c0066",
+  "runId": "62b39c48-de53-4c48-a4e9-7365d56f9e6e",
+  "toleranceMinor": 0,
+  "periods": [
+    {
+      "period": 1,
+      "expected": {
+        "openingMinor": "1000000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "850000"
+      },
+      "observed": {
+        "openingMinor": "1000000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "850000"
+      }
+    },
+    {
+      "period": 2,
+      "expected": {
+        "openingMinor": "850000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "700000"
+      },
+      "observed": {
+        "openingMinor": "850000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "700000"
+      }
+    },
+    {
+      "period": 3,
+      "expected": {
+        "openingMinor": "700000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "550000"
+      },
+      "observed": {
+        "openingMinor": "700000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "550000"
+      }
+    },
+    {
+      "period": 4,
+      "expected": {
+        "openingMinor": "550000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "400000"
+      },
+      "observed": {
+        "openingMinor": "550000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "400000"
+      }
+    },
+    {
+      "period": 5,
+      "expected": {
+        "openingMinor": "400000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "250000"
+      },
+      "observed": {
+        "openingMinor": "400000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "250000"
+      }
+    },
+    {
+      "period": 6,
+      "expected": {
+        "openingMinor": "250000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "100000"
+      },
+      "observed": {
+        "openingMinor": "250000",
+        "inflowsMinor": "100000",
+        "outflowsMinor": "250000",
+        "closingMinor": "100000"
+      }
+    }
+  ],
+  "mismatches": 0
+}

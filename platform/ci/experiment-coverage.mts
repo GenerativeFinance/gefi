@@ -153,7 +153,7 @@ export function experimentCoverage(input: CoverageInput) {
     const registeredStudies = (input.studies ?? []).filter(study => study.catalogueExperimentId === model.experimentId).map(study => ({
       studyId: study.studyId, experimentId: study.experimentId, protocolSha256: study.protocolSha256, registeredAt: study.registeredAt,
       outcome: study.outcome, attempts: study.attempts.map(a => ({ file: a.file, stage: a.stage, recordedStatus: a.recordedStatus,
-        sha256: a.sha256, protocolBinding: a.protocolBinding, contractVerified: a.contract !== null })),
+        sha256: a.sha256, protocolBinding: a.protocolBinding, protocolDigest: a.protocolDigest, contractVerified: a.contract !== null })),
       admission: study.admission,
     }));
     const evidenceState = latest ? `experiment_${latest.result.status}` as const
