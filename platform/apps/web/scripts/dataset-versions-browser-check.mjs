@@ -154,13 +154,20 @@ try {
   const page = await context.newPage();
   await page.goto(base + "/data");
   await page.getByRole("heading", { level: 2, name: "DS-0102 v3 · SME repayment ledger" }).waitFor();
+  // This dated action appears after hydration; do not race its focus effects.
+  await page.getByRole("link", { name: "Check MDL-0012 v0.5 readiness with DS-0102 v3" }).waitFor();
   let reached = false;
   for (let i = 0; i < 80 && !reached; i++) {
     await page.keyboard.press("Tab");
     reached = await page.evaluate(() => document.activeElement?.getAttribute("name") === "dataset");
   }
   assert.ok(reached, "the version selector is reachable by Tab");
+  const keyboardBefore = await page.evaluate(() => ({ tag: document.activeElement?.tagName,
+    id: document.activeElement?.id, name: document.activeElement?.getAttribute("name") }));
   await page.keyboard.press("ArrowUp"); // DS-0102 v3 -> v2 (options are ordered v1, v2, v3)
+  writeFileSync(`${output}/keyboard-observation.json`, JSON.stringify({ before: keyboardBefore,
+    after: await page.evaluate(() => ({ tag: document.activeElement?.tagName, id: document.activeElement?.id,
+      name: document.activeElement?.getAttribute("name"), selected: document.querySelector('select[name="dataset"]')?.value })) }, null, 2) + "\n");
   assert.equal(await selectedOption(page), "DS-0102@2");
   await page.keyboard.press("Tab");
   assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "Open dataset version");
@@ -184,6 +191,7 @@ try {
 } finally {
   await browser.close();
 }
-const result = { base, testedAt: new Date().toISOString(), observations };
+const result = { base, testedAt: new Date().toISOString(), browserVersion: browser.version(),
+  browserExecutable: process.env.CHROMIUM_EXECUTABLE_PATH || "Playwright managed Chromium", observations };
 writeFileSync(`${output}/browser-results-${new URL(base).hostname}.json`, JSON.stringify(result, null, 1) + "\n");
 console.log(JSON.stringify({ base, checks: observations.length }, null, 1));
