@@ -1,12 +1,12 @@
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { performance } from "node:perf_hooks";
 import { bytesDigest, canonical } from "@gefi/schemas/domain/common";
 import { valuationOptionsFromEnvironment } from "../src/valuation-producer.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
-const target = join(root, "evaluation/results/gfm39-fund-lifecycle/bounds");
+const target = process.argv[2] ? resolve(process.argv[2]) : join(root, "evaluation/results/gfm39-fund-lifecycle/bounds");
 mkdirSync(target, { recursive: true });
 const producer = (await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_FUND_PYTHON }))?.get("fund-cash-model-1_0_0");
 if (!producer) throw new Error("TEST_FUND_PYTHON_required");
@@ -35,5 +35,7 @@ for (const [periods, lps, draws] of [[120, 16, 12], [46, 43, 32], [20, 100, 32]]
     underFiveSecondProxyDeadline: wallMilliseconds < 5000, underDeclaredOutputLimit: bytes.length <= 3500000 });
 }
 writeFileSync(join(target, "measurements.json"), JSON.stringify({ sourceRevision: producer.sourceRevision,
+  command: process.argv, node: process.version, platform: process.platform, arch: process.arch,
+  adapterSources: Object.fromEntries(await Promise.all(["src/valuation-producer.ts", "src/fund-cash-contract.ts"].map(async path => [path, await bytesDigest(readFileSync(new URL("../" + path, import.meta.url)))]))),
   runtimeEnvironmentDigest: producer.environmentDigest, enforcement: "Existing10s_subprocess_deadline_4MiB_stdout_and3.5MB_model_output_no_OS_CPU_RSS_isolation", results }, null, 2) + "\n", { flag: "wx" });
 console.log(JSON.stringify(results));

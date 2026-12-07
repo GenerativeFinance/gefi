@@ -190,3 +190,69 @@ CPU/RSS limits are declared, not OS isolation guarantees.
 Browser and final build/check observations live in the adjacent `browser` and
 `verification` directories. Use `Refs #151` until the remaining acceptance gates
 are actually satisfied. No issue closure or production release is asserted here.
+
+## Final local browser and integration readback
+
+PR [#775](https://github.com/GenerativeFinance/gefi/pull/775) preserves the complete
+candidate; it has not been merged. The web code at
+`c0804093de1eaae594aff50646b783f4192b0781` adds the required inspectable LP allocation,
+separate portfolio/LP net cash columns, pacing and sampled call-date populations.
+The final production Next/Pages build and dry-run passed. All312 ordinary web tests,
+typecheck and focused lint pass. The API suite passes142 tests with one existing
+local database-dependent skip; the distinct real PostgreSQL fund case passes.
+
+Normal Chrome UI success and invalid-JSON recovery passed1440/1024/390 on that
+production build. Keyboard Enter submits and opens the LP/timing disclosures;
+ArrowRight actually scrolls the focused LP table by40px. Page scroll widths equal
+the respective viewports. Recovery focuses the status; successful runs focus
+`fund-result-heading`. LP-A's10500 paid/11500 distributed/89500 remaining original
+commitment and the separate gross/net cash dates are visible. Four late-exit draws
+show500 gap,−500 ending cash and unavailable scenario returns; the call-date table
+shows count4,feasible4,frequency1/1 with the all-draw denominator explained.
+
+[Complete browser observations](../../evaluation/results/gfm39-fund-lifecycle/browser/complete-browser-checks.json)
+and three `fund-complete-*.jpg` screenshots retain the evidence. The read-only
+`tests/retain_fund_browser_records.py` retrieves those displayed identities through
+the existing authorized API, verifies their five actual observations and receipt
+bytes, and preserves complete attempt/evidence/receipt/artifact responses under
+`browser/retained-c080`. The three scenario artifacts are17245bytes each. The
+earlier deterministic download is7659bytes and its final displayed SHA is
+`e35a3ad6ab7f96c6d68352624c7b47ebe96e0b933d487042189c19baa30ae560`.
+Earlier observations/downloads are retained separately, never relabeled as this
+later UI execution. Repeated deliberate runs have distinct run/attempt IDs;
+unconfirmed same-input requests alone reuse their idempotency key.
+
+The additional **live browser** grant-loss case is pending, not passed. Automatic
+approval review rejected removing `models:read` from owner
+`e1510000-0000-4000-8000-000000000002`, project`fund151-fixture`, organization
+`e1510000-0000-4000-8000-000000000001`, in disposable
+`gefi_s03_fund151_browser` on localhost:4689 without exact-scope user approval.
+The permission question is pending. No mutation occurred and no workaround was
+used. This is separate from the already passed real PostgreSQL reader-revocation
+test in its own disposable database. Production browser sign-in is also a distinct
+S01 integration gate; the loopback identity gateway does not establish that result.
+
+Historical hosted revision`b21a853c` passed all five non-skipped GitHub workflows,
+including Required in [run47920201005](https://github.com/GenerativeFinance/gefi/actions/runs/47920201005).
+Actual counted quant groups are1384+76+20=1480, all passed with zero skips;
+API142 and web311 passed there. That hosted run predates the final allocation view,
+whose local count is312, so its result is not attributed to a later commit.
+The Cloudflare connector confirms preview deployment
+`e1eaea31-6e34-4796-bb81-c88321b87132` is bound to head`b21a853c` and still **queued**,
+not a failed UI/build or an available preview. Final-head hosted checks/preview
+must be read back separately; no CI/protection or deployment configuration changed.
+
+## Adjacent readiness disposition
+
+Read the latest #144/#145 issues, comments, #57 ownership and existing PRs. S05
+already delivered #697's`startup-1.0.0`/`vc-valuation-1.0.0` declarations and original
+passed worked studies, plus #707's separate startup unit economics. Fifteen existing
+startup/VC/unit-economics methods pass in the retained read-only readiness log.
+No producer or experiment is duplicated or retuned.
+
+Their remaining generic execution and dataset path overlaps S01's active
+#736/#734 claims. In particular, the startup declaration's actual callable is
+`gefi_quant.startup.startup_model`, which must not be dispatched by assuming that
+the function name equals the module name. This readiness fact and #775's narrow
+fund adapter/readback changes were handed to S01 on #736. No competing worker,
+new registry or second UI implementation was started for those owned dependencies.
