@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { immutable } from "../packages/schemas/src/domain/common.ts";
+import { canonical, immutable } from "../packages/schemas/src/domain/common.ts";
 import { evaluate, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
 
 /**
@@ -16,10 +16,13 @@ import { evaluate, type ExperimentPlan, type ExperimentResult } from "../package
  * Fails the run:
  * - a protocol with no derivable experiment id, or two protocols claiming one results folder;
  * - a results folder holding attempt files with no registered protocol;
- * - an attempt that records another protocol digest (`protocolSha256`) or another experiment id than its protocol;
+ * - an attempt that records another protocol digest (`protocolSha256`, of the protocol's bytes or of its canonical
+ *   JSON) or another experiment id than its protocol;
  * - a #73 contract mapping (`<attempt>.contract.json`) whose protocol or report digest is not the registered one, whose
  *   `registeredStatus` differs from the attempt's own recorded status, or is not what the shared criteria rule gives
- *   on its metrics.
+ *   on its metrics;
+ * - a contract embedded in the attempt (`contract: {criteria, metrics, criterionOutcomes, states}`) whose
+ *   `states.computation` or any per-criterion outcome is not what the shared criteria rule gives on its metrics.
  *
  * Reported, not failed (the studies belong to their producers): an attempt that records no protocol digest
  * (`protocolBinding: "unrecorded"`), and an attempt that records no status.
@@ -33,7 +36,10 @@ export type StudyAttempt = {
   file: string; stage: "development" | "final" | "single"; ordinal: number; sha256: string;
   /** The status the attempt recorded (top-level `status`, else `decision.status`), verbatim; null if none. */
   recordedStatus: string | null;
+  /** `bound`: the attempt records the protocol's digest, of its bytes or of its canonical JSON (`protocolDigest`). */
   protocolBinding: "bound" | "unrecorded";
+  protocolDigest: "bytes" | "canonical_json" | null;
+  /** A verified #73 contract: a separate `<attempt>.contract.json`, or one embedded in the attempt (`<attempt>#contract`). */
   contract: { file: string; registeredStatus: string; recomputedStatus: string } | null;
 };
 export type RegisteredStudy = {
@@ -47,13 +53,22 @@ export type RegisteredStudy = {
   admission: "not_admitted";
 };
 
-function recordedStatus(report: unknown): string | null {
-  if (typeof report !== "object" || report === null) return null;
-  const r = report as Record<string, unknown>;
-  const decision = r.decision as Record<string, unknown> | undefined;
-  const status = typeof r.status === "string" ? r.status : typeof decision?.status === "string" ? decision.status : null;
-  return status;
+type Contract = { criteria?: ExperimentPlan["criteria"]; metrics?: ExperimentResult["metrics"] };
+const embeddedContract = (report: Record<string, unknown>) => {
+  const contract = report.contract as (Contract & { criterionOutcomes?: unknown; states?: { computation?: unknown } }) | undefined;
+  return typeof contract === "object" && contract !== null && !Array.isArray(contract) ? contract : null;
+};
+
+/** The status an attempt recorded: top-level `status`, else `decision.status`, else its embedded contract's computation state. */
+function recordedStatus(report: Record<string, unknown>): string | null {
+  const decision = report.decision as Record<string, unknown> | undefined;
+  const computation = embeddedContract(report)?.states?.computation;
+  return typeof report.status === "string" ? report.status : typeof decision?.status === "string" ? decision.status
+    : typeof computation === "string" ? computation : null;
 }
+
+const validContract = (contract: Contract) => Array.isArray(contract.criteria) && contract.criteria.length > 0 && Array.isArray(contract.metrics);
+const recompute = (contract: Contract) => evaluate({ criteria: contract.criteria } as ExperimentPlan, contract.metrics!);
 
 export function discoverRegisteredStudies(opts: { protocols: string; results: string }) {
   const protocolFiles = readdirSync(opts.protocols).filter(name => name.endsWith(".json")).sort();
@@ -75,6 +90,8 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
     const experimentId = declared ?? (derived ? `GF-M${derived}` : null);
     if (!experimentId || !/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(experimentId)) throw fail("study_protocol_invalid", "experimentId");
     const protocolSha256 = sha256(bytes);
+    // Producers bind a protocol by the digest of its bytes or of its canonical JSON (the platform's `canonical`).
+    const protocolCanonicalSha256 = sha256(new TextEncoder().encode(canonical(protocol)));
     // The results folder is the study id, or the shortest prefix of it at a word boundary (`eng28` for `eng28-...`).
     const candidates = folders.filter(folder => studyId === folder || studyId.startsWith(`${folder}-`));
     if (candidates.length > 1) throw fail("study_results_ambiguous", candidates.join(","));
@@ -91,26 +108,48 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
         const attemptBytes = readFileSync(join(opts.results, folder, file));
         let report: Record<string, unknown>;
         try { report = JSON.parse(attemptBytes.toString("utf8")); } catch { throw fail("study_attempt_invalid", file); }
-        if (typeof report.protocolSha256 === "string" && report.protocolSha256 !== protocolSha256) throw fail("study_protocol_changed", file);
+        const recorded = typeof report.protocolSha256 === "string" ? report.protocolSha256 : null;
+        const protocolDigest = recorded === null ? null : recorded === protocolSha256 ? "bytes" : recorded === protocolCanonicalSha256 ? "canonical_json" : undefined;
+        if (protocolDigest === undefined) throw fail("study_protocol_changed", file);
         if (typeof report.experimentId === "string" && report.experimentId !== experimentId) throw fail("study_identity_mismatch", file);
         const status = recordedStatus(report);
-        attempts.push({ file, stage: (stage ?? "single") as StudyAttempt["stage"], ordinal: Number(ordinal), sha256: sha256(attemptBytes),
-          recordedStatus: status, protocolBinding: typeof report.protocolSha256 === "string" ? "bound" : "unrecorded", contract: null });
+        const attempt: StudyAttempt = { file, stage: (stage ?? "single") as StudyAttempt["stage"], ordinal: Number(ordinal), sha256: sha256(attemptBytes),
+          recordedStatus: status, protocolBinding: recorded === null ? "unrecorded" : "bound", protocolDigest, contract: null };
+        // An embedded contract states the attempt's outcome in the shared criteria form; the rule must give the same.
+        const embedded = embeddedContract(report);
+        if (embedded) {
+          const where = `${file}#contract`;
+          if (!validContract(embedded) || typeof embedded.states?.computation !== "string") throw fail("study_contract_invalid", where);
+          const recomputed = recompute(embedded);
+          if (recomputed !== embedded.states.computation) throw fail("study_outcome_contradiction", `${where}:${embedded.states.computation}!=${recomputed}`);
+          if (embedded.criterionOutcomes !== undefined) {
+            const outcomes = embedded.criterionOutcomes as Record<string, unknown>;
+            if (typeof outcomes !== "object" || outcomes === null) throw fail("study_contract_invalid", where);
+            for (const criterion of embedded.criteria!) {
+              const own = recompute({ criteria: [criterion], metrics: embedded.metrics });
+              if (outcomes[criterion.id] !== own) throw fail("study_outcome_contradiction", `${where}:${criterion.id}:${String(outcomes[criterion.id])}!=${own}`);
+            }
+          }
+          attempt.contract = { file: where, registeredStatus: embedded.states.computation, recomputedStatus: recomputed };
+        }
+        attempts.push(attempt);
       }
       // A #73 contract mapping restates an attempt in the shared criteria form; it must agree with that attempt.
       for (const file of files.filter(f => CONTRACT.test(f))) {
         const attempt = attempts.find(a => a.file === `${file.match(CONTRACT)![1]}.json`);
         if (!attempt) throw fail("study_contract_orphaned", file);
+        if (attempt.contract) throw fail("study_contract_invalid", `${file}:attempt embeds a contract`);
         const contract = JSON.parse(readFileSync(join(opts.results, folder, file), "utf8")) as {
           registeredStatus?: unknown; criteria?: ExperimentPlan["criteria"]; metrics?: ExperimentResult["metrics"];
           sourceProtocolSha256?: unknown; sourceReportSha256?: unknown };
-        if (contract.sourceProtocolSha256 !== undefined && contract.sourceProtocolSha256 !== protocolSha256) throw fail("study_contract_mismatch", `${file}:protocol`);
+        if (contract.sourceProtocolSha256 !== undefined && contract.sourceProtocolSha256 !== protocolSha256
+          && contract.sourceProtocolSha256 !== protocolCanonicalSha256) throw fail("study_contract_mismatch", `${file}:protocol`);
         if (contract.sourceReportSha256 !== undefined && contract.sourceReportSha256 !== attempt.sha256) throw fail("study_contract_mismatch", `${file}:report`);
         if (typeof contract.registeredStatus !== "string" || !Array.isArray(contract.criteria) || !contract.criteria.length || !Array.isArray(contract.metrics)) {
           throw fail("study_contract_invalid", file);
         }
         if (attempt.recordedStatus !== null && attempt.recordedStatus !== contract.registeredStatus) throw fail("study_status_contradiction", `${file}:${attempt.recordedStatus}!=${contract.registeredStatus}`);
-        const recomputed = evaluate({ criteria: contract.criteria } as ExperimentPlan, contract.metrics);
+        const recomputed = recompute(contract);
         if (recomputed !== contract.registeredStatus) throw fail("study_outcome_contradiction", `${file}:${contract.registeredStatus}!=${recomputed}`);
         attempt.contract = { file, registeredStatus: contract.registeredStatus, recomputedStatus: recomputed };
       }

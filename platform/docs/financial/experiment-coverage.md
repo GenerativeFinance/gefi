@@ -144,6 +144,10 @@ The run fails when:
 - an attempt records another protocol digest or another experiment id than its protocol;
 - a #73 contract mapping (`<attempt>.contract.json`) names another protocol or report digest;
 - a contract mapping's `registeredStatus` differs from the status its attempt recorded;
-- a contract mapping's `registeredStatus` is not what the shared criteria rule (`evaluate`) gives on its metrics.
+- a contract mapping's `registeredStatus` is not what the shared criteria rule (`evaluate`) gives on its metrics;
+- a contract embedded in an attempt states a `states.computation`, or a per-criterion outcome in `criterionOutcomes`, that the shared criteria rule does not give on its own metrics;
+- an attempt states its contract twice, embedded and in a mapping.
+
+An attempt binds its protocol by the SHA-256 of the protocol's bytes or of its canonical JSON (the platform's `canonical`, as used by GF-M09 and GF-M10). `protocolDigest` records which. An attempt's recorded status is its top-level `status`, else `decision.status`, else its embedded contract's `states.computation`.
 
 An attempt that records no protocol digest is reported as `protocolBinding: "unrecorded"`, without failing the run. The study files belong to their producers.
