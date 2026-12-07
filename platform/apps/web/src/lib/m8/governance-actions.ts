@@ -19,12 +19,16 @@ type Record_ = {
 const uuid = z.uuid();
 const reason = z.string().trim().min(1).max(2048);
 
-export const actionLabels: Record<ReviewAction, string> = {
+export type NoticeAction = ReviewAction | "authorize" | "execute";
+
+export const actionLabels: Record<NoticeAction, string> = {
   finding: "Record finding",
   remediate: "Record remediation",
   resolve: "Resolve finding",
   approve: "Record approval",
   reject: "Record rejection",
+  authorize: "Authorize release",
+  execute: "Execute release",
 };
 
 /** Which forms the record's current state can accept. Authorization stays with the service. */
@@ -91,12 +95,15 @@ const refusals: Record<string, string> = {
   review_blocked: "Approval was refused because required evidence is unavailable or failed. The refusal was recorded in the history.",
   evidence_adapter_unavailable: "The evidence service is unavailable, so nothing was recorded. Retry when it is available.",
   invalid_governance_input: "The service rejected the submitted fields. Nothing was recorded.",
+  permission_denied: "Your organization role does not permit this review action. Nothing was recorded.",
 };
 
-export type ActionOutcome =
-  | { tone: "recorded"; message: string }
-  | { tone: "refused"; message: string }
-  | { tone: "unknown"; message: string };
+export type ActionOutcome = {
+  tone: "recorded" | "refused" | "unknown";
+  message: string;
+  /** Overrides the tone's default title when the outcome is more specific (e.g. a recorded blocked release). */
+  title?: string;
+};
 
 const recordedText: Record<ReviewAction, string> = {
   finding: "Finding recorded.",
