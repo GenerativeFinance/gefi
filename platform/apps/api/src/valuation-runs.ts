@@ -18,7 +18,7 @@ export const ValuationRequest = z.object({
   input: z.record(z.string(), z.json()), proofRequired: z.boolean(),
 }).strict();
 const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
-  computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) }).passthrough();
+  computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_funding"]) }).passthrough();
 
 export function isValuationArtifact(state: MemoryStore, artifactId: string) {
   return state.runOutputs.some(row => {

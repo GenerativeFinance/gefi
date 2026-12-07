@@ -5,19 +5,27 @@ import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
 import { runProducerCommand } from "./cash-producer.js";
 
-// Reviewed declaration revision. The declaration and every imported module are verified independently.
-const sourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
+// The declaration and every imported module are verified independently of the reviewed revision.
+const initialValuationRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
 const catalogue = {
   "liquidation-1_0_0": {
     definitionId: "model-liquidation-valuation", module: "liquidation", tag: "liquidation-1.0.0",
+    sourceRevision: initialValuationRevision,
     declarationDigest: "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
     dependencies: ["cap_table", "discounting", "waterfall"],
   },
   "real-options-1_0_0": {
     definitionId: "model-real-options-valuation", module: "real_options", tag: "real-options-1.0.0",
+    sourceRevision: initialValuationRevision,
     declarationDigest: "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
     dependencies: [],
+  },
+  "spin-off-1_0_0": {
+    definitionId: "model-spin-off-model", module: "spin_off", tag: "spin-off-1.0.0",
+    sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
+    declarationDigest: "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
+    dependencies: ["cap_table", "waterfall", "discounting"],
   },
 } as const;
 const moduleHashes = {
@@ -29,6 +37,7 @@ const moduleHashes = {
   waterfall: "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
+  spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
 } as const;
 const run = `
 import importlib, json, sys
@@ -81,7 +90,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     }));
     const primary = entries.find(([name]) => name === spec.module)![1];
     const producer: ValuationProducer = {
-      definitionId: spec.definitionId, tag: spec.tag, sourceRevision, environmentDigest,
+      definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
