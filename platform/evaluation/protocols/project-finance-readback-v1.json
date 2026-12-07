@@ -1,0 +1,88 @@
+{
+  "baseline": "Existing frozen independent hand checks plus dated integer cash/principal conservation, original exact Fraction coverage/reserve checks, and the stated hand derivations. No producer reexecution as result-validator oracle.",
+  "controls": [
+    "changed CFADS",
+    "cash without source",
+    "principal erased",
+    "reserve as extra asset",
+    "reserve deficit erased",
+    "wrong unpaid service",
+    "wrong tail",
+    "wrong date",
+    "missing period",
+    "undefined DSCR coerced to zero",
+    "undefined ratio marked compliant",
+    "wrong currency",
+    "wrong model version",
+    "forged complete horizon"
+  ],
+  "coverageRule": "Readback assesses each defined finite ratio against its stated threshold; construction not tested, no-debt not applicable, undefined/unavailable with debt unavailable. Never infer pass or zero from absence. Preserve original kernel covenant label separately; flag any legacy aggregate compliant label with undefined coverage for owner review. Do not change its funding/distribution decisions.",
+  "dataRights": "Public hand-constructed synthetic inputs; no private/market/personal data.",
+  "id": "project-finance-readback-v1",
+  "issue": 154,
+  "kind": "deterministic_conformance_not_statistical_holdout",
+  "limitations": [
+    "Result readback is not authorized service admission, approval of lender terms, automatic sculpting or a forecast.",
+    "The registered GF-M42 experiment and historical attempts remain unchanged.",
+    "Joint stress sampler and registry/API/UI integration stay with their owners."
+  ],
+  "limits": "Existing120-period profile; focused test subprocess timeout120s. Parent wall/RSS observed, not OS enforcement. No network. Monetary cost unavailable.",
+  "metrics": {
+    "acceptedMutations": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "controls"
+    },
+    "acceptedPaths": {
+      "operator": "eq",
+      "threshold": 14,
+      "unit": "paths"
+    },
+    "handMismatches": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "checks"
+    },
+    "inputRejections": {
+      "operator": "eq",
+      "threshold": 2,
+      "unit": "cases"
+    },
+    "oldReceiptDifferences": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "fields"
+    }
+  },
+  "population": {
+    "caseIds": [
+      "reference-sculpted-two-year-loan",
+      "year-one-opex-overrun-breach",
+      "zero-loan-discount-rate",
+      "minimum-equals-sculpted-cover",
+      "minimum-one-ppm-above-cover",
+      "unknown-reserve-policy",
+      "broken-period-grid",
+      "revenue-800000",
+      "revenue-900000",
+      "revenue-1000000",
+      "revenue-1100000",
+      "delay-1",
+      "zero-service-no-debt",
+      "rampup-breach-reserve-draw",
+      "construction-delay-default-block",
+      "zero-service-with-drawn-principal"
+    ],
+    "path": "platform/evaluation/protocols/project-finance-readback-v1-inputs.json",
+    "sha256": "ae254e617bd42efe2ed5c4890cb6a52780df012a43b2ce89258723ccc9b35fa9"
+  },
+  "sourcePins": {
+    "platform/evaluation/gfm_protocols/GF-M42.json": "4b9d86100164cec3540e3747eac71c5a5ff5b68099d0e50f0d1688d8625cb137",
+    "platform/evaluation/gfm_s03_project.py": "9a89e691004bd40382348660b671e455c8f99f738510b4d8a2b727c2bac58ed9",
+    "platform/services/quant-engine/gefi_quant/debt.py": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "platform/services/quant-engine/gefi_quant/project_finance.py": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+    "platform/services/quant-engine/tests/reference_studies/project-finance-2026-12-04-inputs.json": "98bc9190a4233b9f1d613b003974276768e568a49645d02f4c7d5beba013401c",
+    "platform/services/quant-engine/tests/reference_studies/project-finance-2026-12-04-observed.json": "abd08bd08755e842619d7475cd79bbc81cffead1b4617175dcd413000967e573"
+  },
+  "split": "No fitting/tuning/holdout. Retain accepted seven cases, original six grid points, two existing kernel fixtures and one explicit zero-interest grace control."
+}
