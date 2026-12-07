@@ -198,3 +198,25 @@ test("lists declared versions beside the admitted result, and only the admitted 
   // Without a check in this run, the view shows no declared versions rather than guessing.
   assert.equal(experimentCoverage(input).totals.declaredVersions, 0);
 });
+
+test("shows a registered study's recorded outcome beside the model it measures, apart from the admitted experiment", async () => {
+  const input = await fixture();
+  const study = (studyId: string, experimentId: string, catalogueExperimentId: string | null, recordedStatus: string) => ({
+    protocolFile: `${studyId}-v1.json`, protocolSha256: "c".repeat(64), studyId, experimentId, catalogueExperimentId,
+    registeredAt: "2026-12-01", resultsFolder: studyId, admission: "not_admitted" as const,
+    attempts: [{ file: "final-attempt-1.json", stage: "final" as const, ordinal: 1, sha256: "b".repeat(64), recordedStatus,
+      protocolBinding: "unrecorded" as const, contract: null }],
+    outcome: { attempt: "final-attempt-1.json", recordedStatus, kind: "final" as const },
+  });
+  const coverage = experimentCoverage({ ...input, studies: [study("gfm38-stress", "GF-M38-ST", "GF-M38", "failed"), study("eng28", "ENG-28", null, "passed")] });
+  const model = coverage.models.find(m => m.experimentId === "GF-M38")!;
+  // The admitted experiment keeps its own outcome; the study's failure is shown beside it, not merged into it.
+  assert.equal(model.experiment?.status, "passed");
+  assert.deepEqual(model.registeredStudies.map(s => [s.experimentId, s.outcome?.recordedStatus, s.admission, s.attempts[0].protocolBinding]),
+    [["GF-M38-ST", "failed", "not_admitted", "unrecorded"]]);
+  assert.deepEqual([coverage.totals.registeredStudies, coverage.totals.studyOutcomeDiffersFromExperiment], [2, 1]);
+  assert.deepEqual(coverage.studiesOutsideCatalogue.map(s => s.experimentId), ["ENG-28"]);
+  assert.equal(coverage.models.find(m => m.experimentId === "GF-M21")!.registeredStudies.length, 0);
+  // Without discovery in this run, the view shows no studies rather than guessing.
+  assert.deepEqual([experimentCoverage(input).totals.registeredStudies, experimentCoverage(input).studiesOutsideCatalogue.length], [0, 0]);
+});
