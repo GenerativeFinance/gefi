@@ -33,3 +33,7 @@ language provider, permitted GF-M80 dataset, preregistered statistical/human and
 legal-applicability assessment remain unavailable; complete experiment not_run,
 catalogue planned and actual infrastructure attempts blocked. Full language/legal
 FZKML proofs remain unsupported and proof-required attempts block.
+
+The [independent deterministic review evaluation](disclosure-review-evaluation.md)
+reports corrected financials, requirements supersession, risk-section
+omission and untrusted-source handling under a separate frozen rubric.
