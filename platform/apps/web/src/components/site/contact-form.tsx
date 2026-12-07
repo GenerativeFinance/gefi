@@ -33,7 +33,7 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
   const deliveryStatus = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (phase === "delivered") deliveryStatus.current?.focus();
+    if (phase === "delivered" || phase === "failed" || phase === "unavailable") deliveryStatus.current?.focus();
   }, [phase]);
 
   async function submit(e: React.FormEvent) {
