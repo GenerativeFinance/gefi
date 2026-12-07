@@ -4,7 +4,7 @@ Refs #100, #94, #96. Bounded follow-up to merged #456/#611; no dataset authority
 
 ## Source and changes
 
-Base main `504581ca888278dbcb9ccec43b8e0ee1256f54ff`. Branch `codex/s03/100-version-selector-history`. Selector guard implementation76f59a32, final keyboard recovery implementation `fed80cdff700287b7f9e39d2bd4f3f4a2e48c8d5`. Later commits retain evidence only.
+Base main `504581ca888278dbcb9ccec43b8e0ee1256f54ff`. Branch `codex/s03/100-version-selector-history`. Selector guard implementation76f59a32, final keyboard recovery implementation `fed80cdff700287b7f9e39d2bd4f3f4a2e48c8d5`. Final accepted source/harness revision `b2a3005baa18c9eb86a92ca30a567481b7874695`; its two UI components are byte-identical to `fed80cdf`.
 
 The reported integration failure (#100 comment7439603793) observed the Back URL naming DS-0102@2 while the native select still showed@3 in2of3 headless runs. Prior S03 six-cycle browser observations did not reproduce it, and remain preserved on main. Inspection found an uncontrolled `defaultValue={selected}` select without a committed-version key: a reused DOM control can retain its old selection. It is now keyed to committed selected, while an unsubmitted choice within the same version remains an ordinary native pending value. No effect tries to reset it after paint.
 
@@ -22,7 +22,7 @@ Node24.22.3/pnpm10.33.3/Next15.5.29:
 - Scoped ESLint for both changed components: pass; `node --check scripts/dataset-versions-browser-check.mjs`: pass. Syntax checking does not execute its browser workflow.
 - `git diff --check`: pass.
 
-Production builds served in explicit demo mode: initial selector guard4266, final committed candidate4276. No owner API, real grant, raw dataset or personal profile data is used. The previously supplied permission for other scripts is not treated as approval for this harness.
+Production builds served in explicit demo mode: initial selector guard4266, final committed candidate4276. No owner API, real grant, raw dataset or personal profile data is used. The user explicitly authorized three isolated executions of this dataset harness on localhost4276; that authorization does not extend to other scripts.
 
 Normal connected Chrome at measured1440/1024/390:
 
@@ -35,6 +35,16 @@ Initial guard-only observations remain separate from final-history.json/final-pe
 
 ## Remaining acceptance gates
 
-The original intermittent headless failure has NOT been reproduced and its full script has not been executed in this session. A precise optional user question requests three isolated localhost4276 executions; permission is pending. The source guard, final250 tests/build and real normal-browser observations are available for review meanwhile. No claim that the historical2-of-3 failure is now empirically0-of-3 is made.
+The three explicitly authorized full harness runs completed successfully: **3/3 process exits 0, 15 observations each**, on isolated Chromium159.0.8154.6 / Playwright1.65.1 / macOS. Each executes the real Back selected-value assertion. These are three successful current-candidate runs, not a reproduction of the original Chromium158 failure or a guarantee against future flakiness. `headless-summary.json` records timestamps, versions and result digests; `headless/run-{1,2,3}/browser-results-127.0.0.1.json` retains the complete observations.
+
+Initial execution found the matching headless browser absent. An already installed Chromium151 and then the matching Chromium159 both left macOS native select ArrowUp unchanged before reaching Back. Diagnostics showed focus still on SELECT; this did not establish application focus theft. The provisional hydration guard was removed. The final harness uses Playwright selectOption on macOS and records that method; other platforms retain ArrowUp. Native Tab, Enter submission, link activation, Back and final selected-value/focus assertions still execute. This accurately limits coverage of the native macOS option menu, as described in [Playwright maintainer issue28860](https://github.com/microsoft/playwright/issues/28860). Failed attempts and installation logs remain separate from the three qualifying runs.
+
+Actual command, for N=1,2,3, from platform/apps/web:
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH=/private/tmp/s03-playwright-1.65.1 WEB_TEST_URL=http://127.0.0.1:4276 WEB_TEST_EVIDENCE=docs/evidence/s03-dataset-history-2026-12-07/headless/run-N node scripts/dataset-versions-browser-check.mjs
+```
+
+The isolated official browser was installed with `pnpm exec playwright install chromium --only-shell` using that same browser-path variable. Final accepted production build passed. Final run1 screenshots are committed; repeated and failed-attempt screenshots are preserved outside the branch with exact paths/digests in retained-local-screenshots.json. All attempt JSON and command logs remain committed.
 
 Exact-head Pages readback remains pending publication/deployment. Full#100 also still needs an accepted downloadable/raw-record fixture or endpoint and S01's HTTP current-use authorization contract. Compute-only metadata/aggregate terms and recorded permission cannot satisfy those gates. This patch preserves their unavailable/Not evaluated states and uses Refs, not Closes. #108 browser verification remains pending per the user's earlier instruction.
