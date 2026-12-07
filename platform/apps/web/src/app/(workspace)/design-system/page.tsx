@@ -1,4 +1,5 @@
 import { StateGallery } from "@/components/m8/state-gallery";
+import { MetricSheet } from "@/components/m8/metric-sheet";
 export const metadata = {"title": "Tokens, components, states & fixture graph \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -32,8 +33,7 @@ export default function DesignSystemPage() {
 <div className="row" style={{marginTop: "14px", gap: "20px"}}><span><span style={{fontSize: "24px", fontWeight: "700"}}>Inter 24/700</span> <span className="mu sm">page title</span></span><span><span style={{fontSize: "15px", fontWeight: "600"}}>Inter 15/600</span> <span className="mu sm">card title</span></span><span><span className="mono" style={{fontSize: "22px", fontWeight: "600"}}>$5,400,000</span> <span className="mu sm">JetBrains Mono, tabular</span></span><span className="sec">Mono 11 label</span></div>
 </section>
 
-<div className="split">
-<section className="card wide" aria-labelledby="h-status">
+<section className="card" aria-labelledby="h-status">
 <div className="ch"><h3 id="h-status">Status dimensions are separate badges (and separate TS types)</h3></div>
 <div className="tw" role="region" tabIndex={0} aria-labelledby="h-status"><table className="tbl"><thead><tr><th>Type</th><th>Values</th></tr></thead><tbody>
 <tr><td className="mono sm">LifecycleStatus</td><td><div className="row"><span className="chip">Draft</span><span className="chip inf">Validated</span><span className="chip ok">Approved</span><span className="chip pri">Deployed</span><span className="chip wa">Paused</span><span className="chip ol">Retired</span></div></td></tr>
@@ -47,13 +47,7 @@ export default function DesignSystemPage() {
   | {"{"} kind: &quot;verified&quot;; statementId: string; artifactRefs: string[]; verifierVersion: string; at: string {"}"}</pre>
 </section>
 
-<section className="card nar" aria-labelledby="h-metric">
-<div className="ch"><h3 id="h-metric">Scoped metric card</h3></div>
-<div className="kpi" style={{background: "#0B0E1A"}}><div className="kl">Cash at end of horizon · baseline</div><div className="kv">$1,196,313</div><div className="ks">USD · Dec 2028 · RUN-2291 · simulated</div></div>
-<div className="kpi" style={{background: "#0B0E1A"}}><div className="kl">Holdout AUC · MDL-0012 v0.5</div><div className="kv">—</div><div className="ks">Unavailable: EVAL-0441 queued. A queued run has no measured score.</div></div>
-<dl className="kvs xs"><dt>Required</dt><dd>unit, period, denominator, source run/dataset, freshness</dd><dt>Unknown</dt><dd>em dash + reason; never 0, NaN or a bare unit</dd></dl>
-</section>
-</div>
+<MetricSheet/>
 
 <section className="card" aria-labelledby="h-comp">
 <div className="ch"><h3 id="h-comp">Core components</h3></div>
