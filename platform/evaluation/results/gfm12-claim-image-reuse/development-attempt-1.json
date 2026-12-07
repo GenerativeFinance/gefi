@@ -1,0 +1,610 @@
+{
+ "attempt": 1,
+ "bootstrap": {
+  "clusters": 66,
+  "level": 0.95,
+  "method": "Resample clusters that contain at least one counted pair, with replacement; each replication sums TP, FP and FN per method and recomputes the F1 difference. Percentile interval, nearest rank.",
+  "minimumClusters": 20,
+  "replications": 1000,
+  "seed": 125001,
+  "unit": "image cluster"
+ },
+ "callerHash": "gfm12-dct-phash-64-v1",
+ "checks": {
+  "isolation": [
+   {
+    "behaved": true,
+    "check": "proof_required:screen_claims"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:check_split_leakage"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:evaluate_screening"
+   }
+  ],
+  "leakage": [
+   {
+    "behaved": true,
+    "check": "registered_split_clean",
+    "expected": "clean",
+    "status": "clean"
+   },
+   {
+    "behaved": true,
+    "check": "planted_hash",
+    "expected": "leakage_detected",
+    "status": "leakage_detected"
+   },
+   {
+    "behaved": true,
+    "check": "planted_claimant",
+    "expected": "leakage_detected",
+    "status": "leakage_detected"
+   },
+   {
+    "behaved": true,
+    "check": "planted_device",
+    "expected": "leakage_detected",
+    "status": "leakage_detected"
+   }
+  ],
+  "pointInTimeAsOf": "2027-08-15T00:00:00Z",
+  "reproductionMismatches": []
+ },
+ "compute": {
+  "bounds": {
+   "cpuSeconds": 1800,
+   "gpuCount": 0,
+   "memoryBytes": 4294967296,
+   "network": "none",
+   "wallSeconds": 1800
+  },
+  "cpuSeconds": 11.015446853999999,
+  "maxRssBytes": 61165568,
+  "wallSeconds": 11.03102692699997
+ },
+ "contract": {
+  "criteria": [
+   {
+    "description": "Primary. Passed if the bootstrap interval's lower end is above 0 (threshold is the smallest positive double, so #73 gte passes exactly when lower > 0); failed if its upper end is 0 or below; otherwise inconclusive.",
+    "id": "f1-difference",
+    "metricId": "f1-difference",
+    "operator": "gte",
+    "threshold": 5e-324,
+    "unit": "f1"
+   },
+   {
+    "description": "check_split_leakage reports clean on the registered split, and leakage_detected when the split is altered in each of three ways: one test image given the hash of a training image, one test image given a training claimant, one test image given a training device. Counts checks that do not behave so.",
+    "id": "leakage-guard-failure-count",
+    "metricId": "leakage-guard-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   },
+   {
+    "description": "Holdout screen: an image with byteSize > maxImageBytes that appears in any reuse pair, within-claim duplicate or reason, plus the absolute difference between image_size_limit abstentions and admitted oversized images.",
+    "id": "size-limit-violation-count",
+    "metricId": "size-limit-violation-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "images"
+   },
+   {
+    "description": "Holdout screen: timeline reasons on images without captureTimestamp, edited_after_report on images without modifiedAt, and reuse reasons on images without a hash (none are null here, so reuse cannot fire on missing hashes).",
+    "id": "missing-metadata-reason-count",
+    "metricId": "missing-metadata-reason-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "reasons"
+   },
+   {
+    "description": "Holdout screened at asOf 2027-08-15T00:00:00Z on all records and on only the claims reported and images uploaded on or before it: differences in the referral queue, reuse pairs and abstention counts.",
+    "id": "point-in-time-mismatch-count",
+    "metricId": "point-in-time-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "The runner's labelled-pair TP, labelled-pair total and unlabelled detections for both methods agree with evaluate_screening retrieval on the holdout case.",
+    "id": "retrieval-reproduction-mismatch-count",
+    "metricId": "retrieval-reproduction-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "proof_required requests to screen_claims, check_split_leakage and evaluate_screening each return blocked with code UNSUPPORTED_CAPABILITY.",
+    "id": "isolation-failure-count",
+    "metricId": "isolation-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   }
+  ],
+  "criterionOutcomes": {
+   "f1-difference": "failed",
+   "isolation-failure-count": "passed",
+   "leakage-guard-failure-count": "passed",
+   "missing-metadata-reason-count": "passed",
+   "point-in-time-mismatch-count": "passed",
+   "retrieval-reproduction-mismatch-count": "passed",
+   "size-limit-violation-count": "passed"
+  },
+  "limitations": [
+   "Synthetic population only: rendered scenes are simpler than real claim photos, and the transforms are a declared list; no claim about real claim fraud or real photographs.",
+   "The result is about this caller hash with the producer's Hamming rule; another perceptual hash could do better or worse.",
+   "The producer has no vision or manipulation model: localisation, calibration and PR-AUC are not evaluated.",
+   "A referral is a reason to investigate, not a fraud finding; referral metrics depend on the declared fraud mix.",
+   "The producer's leakage guard and size limit cap one call at 2000 images, which bounds the population size."
+  ],
+  "metrics": [
+   {
+    "denominator": 75,
+    "id": "f1-difference",
+    "interval": [
+     0.0,
+     0.0
+    ],
+    "unit": "f1",
+    "value": 0.0
+   },
+   {
+    "denominator": 3,
+    "id": "isolation-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": 4,
+    "id": "leakage-guard-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "missing-metadata-reason-count",
+    "interval": null,
+    "unit": "reasons",
+    "value": 0
+   },
+   {
+    "denominator": 3,
+    "id": "point-in-time-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 6,
+    "id": "retrieval-reproduction-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "size-limit-violation-count",
+    "interval": null,
+    "unit": "images",
+    "value": 0
+   }
+  ],
+  "note": "proof stays not_run: complete-workload proof is unsupported (proof_required returns blocked / UNSUPPORTED_CAPABILITY, criterion isolation-failure-count)",
+  "states": {
+   "computation": "failed",
+   "privacy": "not_run",
+   "proof": "not_run",
+   "review": "unreviewed"
+  }
+ },
+ "datasetSha256": {
+  "holdout": "39b49718175aafe7ce7771cf8ce2948ebf968d72888af73d14b7613dec1a2428",
+  "training": "c45d417d4789e3d82244b1b1fe1c9e2ff861d7551c593f4cd69de862135ea57c"
+ },
+ "environment": {
+  "numpy": "2.5.3",
+  "pillow": "13.0.0",
+  "platform": "Linux-6.18.44-fc-v1252-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M12",
+ "generatorParamsSha256": "7d9acefccedb1d3aba5e042b698af1fa642d2ee327aca79f2f8863e869ea2c6b",
+ "generatorVersion": "synthetic-claim-image-dgp-1.0.0",
+ "holdout": {
+  "abstentionCounts": {
+   "capture_time_missing": 181,
+   "exif_absent": 181,
+   "hash_missing": 0,
+   "image_size_limit": 28,
+   "insufficient_peers": 0,
+   "modified_time_missing": 616
+  },
+  "byTransform": {
+   "brightness_contrast": {
+    "baselineFound": 3,
+    "distances": [
+     0,
+     0,
+     0,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ],
+    "modelFound": 3,
+    "pairs": 10
+   },
+   "crop_8pct": {
+    "baselineFound": 0,
+    "distances": [
+     6,
+     8,
+     10,
+     10,
+     12,
+     12
+    ],
+    "modelFound": 0,
+    "pairs": 6
+   },
+   "downscale_0.6": {
+    "baselineFound": 7,
+    "distances": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     2
+    ],
+    "modelFound": 7,
+    "pairs": 8
+   },
+   "downscale_crop_jpeg": {
+    "baselineFound": 0,
+    "distances": [
+     4,
+     8,
+     8,
+     10,
+     10,
+     10,
+     12,
+     12,
+     14
+    ],
+    "modelFound": 0,
+    "pairs": 9
+   },
+   "exact_copy": {
+    "baselineFound": 14,
+    "distances": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "modelFound": 14,
+    "pairs": 14
+   },
+   "jpeg_q40": {
+    "baselineFound": 2,
+    "distances": [
+     0,
+     0,
+     2
+    ],
+    "modelFound": 2,
+    "pairs": 3
+   },
+   "jpeg_q70": {
+    "baselineFound": 4,
+    "distances": [
+     0,
+     0,
+     0,
+     0,
+     2,
+     2,
+     2,
+     2
+    ],
+    "modelFound": 4,
+    "pairs": 8
+   },
+   "rotate_3deg": {
+    "baselineFound": 0,
+    "distances": [
+     4,
+     6,
+     6,
+     8,
+     8,
+     8,
+     8,
+     10,
+     12,
+     12
+    ],
+    "modelFound": 0,
+    "pairs": 10
+   },
+   "sibling_copies": {
+    "baselineFound": 4,
+    "distances": [
+     0,
+     0,
+     0,
+     0,
+     4,
+     8,
+     10
+    ],
+    "modelFound": 4,
+    "pairs": 7
+   }
+  },
+  "clusters": 66,
+  "exactBaseline": {
+   "f1": 0.6017699115044248,
+   "falseNegatives": 41,
+   "falsePositives": 4,
+   "recall": 0.4533333333333333,
+   "truePositives": 34
+  },
+  "labelledPairs": 76,
+  "labelledPairsScreened": 75,
+  "model": {
+   "f1": 0.6017699115044248,
+   "falseNegatives": 41,
+   "falsePositives": 4,
+   "recall": 0.4533333333333333,
+   "truePositives": 34
+  },
+  "reasonCounts": {
+   "amount_outlier": 14,
+   "capture_after_upload": 0,
+   "edited_after_report": 16,
+   "image_reuse_exact": 76,
+   "image_reuse_near_duplicate": 0,
+   "photo_before_loss_date": 12
+  },
+  "referralByFraudKind": {
+   "image_reuse": {
+    "claims": 69,
+    "referred": 35
+   },
+   "inflated_amount": {
+    "claims": 7,
+    "referred": 5
+   },
+   "none": {
+    "claims": 353,
+    "referred": 43
+   },
+   "old_photo": {
+    "claims": 14,
+    "referred": 12
+   }
+  },
+  "referredClaims": 95,
+  "screenedImages": 1074,
+  "threshold": 0,
+  "unlabelledDetectionDistances": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "metrics": {
+  "f1-difference": {
+   "denominator": 75,
+   "interval": {
+    "lower": 0.0,
+    "upper": 0.0
+   },
+   "unit": "f1",
+   "value": 0.0
+  },
+  "isolation-failure-count": {
+   "denominator": 3,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "leakage-guard-failure-count": {
+   "denominator": 4,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "missing-metadata-reason-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "reasons",
+   "value": 0
+  },
+  "point-in-time-mismatch-count": {
+   "denominator": 3,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "retrieval-reproduction-mismatch-count": {
+   "denominator": 6,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "size-limit-violation-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "images",
+   "value": 0
+  }
+ },
+ "notComputed": {
+  "calibration": "no probabilities are produced",
+  "localisationQuality": "no localisation is produced",
+  "prAuc": "rules emit binary referrals, not scores",
+  "robustnessByImageQuality": "requires labelled image-quality strata and a hash generator"
+ },
+ "photoBytesSha256": {
+  "holdout": "1f2de9d72bf4f5be92687eaf04ac3072d739ee061dd1df7aa59eb322bf07894e",
+  "training": "fae9948150e16e259b5985d115a1dca16a02705b4d6078e95b097ce32ade9aa9"
+ },
+ "population": {
+  "holdout": {
+   "claims": 443,
+   "fraudClaims": 90,
+   "images": 1102,
+   "labelledPairs": 76,
+   "lastReportedAt": "2027-10-16T18:20:52Z",
+   "reusedImages": 69
+  },
+  "training": {
+   "claims": 342,
+   "fraudClaims": 73,
+   "images": 881,
+   "labelledPairs": 52,
+   "lastReportedAt": "2027-03-23T09:26:32Z",
+   "reusedImages": 49
+  }
+ },
+ "producerSha256": {
+  "gefi_quant.claim_anomaly": "6298bafdb39775c26bf2f50f7e5399d8cee17a5d132ffa51ef68692476d71101"
+ },
+ "producerVersions": {
+  "gefi_quant.claim_anomaly": "claim-anomaly-1.0.0"
+ },
+ "protocolCommit": "b5785a0dabebe917dbb623f3cf567f650c174f94",
+ "protocolId": "gfm12-claim-image-reuse",
+ "protocolSha256": "04c4468157cd5a21776144281aa5d2c4ac866973d54cb67a8708226421e4e8b1",
+ "protocolVersion": "v1",
+ "referral": {
+  "exact_hash_baseline": {
+   "falseInvestigationRate": 0.07365439093484419,
+   "falseNegative": 55,
+   "falsePositive": 26,
+   "precision": 0.5737704918032787,
+   "recall": 0.3888888888888889,
+   "trueNegative": 327,
+   "truePositive": 35
+  },
+  "rules": {
+   "falseInvestigationRate": 0.12181303116147309,
+   "falseNegative": 38,
+   "falsePositive": 43,
+   "precision": 0.5473684210526316,
+   "recall": 0.5777777777777777,
+   "trueNegative": 310,
+   "truePositive": 52
+  }
+ },
+ "seed": 12501,
+ "selection": {
+  "chosenThreshold": 0,
+  "grid": [
+   {
+    "f1": 0.675,
+    "falseNegatives": 25,
+    "falsePositives": 1,
+    "recall": 0.5192307692307693,
+    "threshold": 0,
+    "truePositives": 27
+   },
+   {
+    "f1": 0.6422018348623854,
+    "falseNegatives": 17,
+    "falsePositives": 22,
+    "recall": 0.6730769230769231,
+    "threshold": 2,
+    "truePositives": 35
+   },
+   {
+    "f1": 0.40860215053763443,
+    "falseNegatives": 14,
+    "falsePositives": 96,
+    "recall": 0.7307692307692307,
+    "threshold": 4,
+    "truePositives": 38
+   },
+   {
+    "f1": 0.20540540540540542,
+    "falseNegatives": 14,
+    "falsePositives": 280,
+    "recall": 0.7307692307692307,
+    "threshold": 6,
+    "truePositives": 38
+   },
+   {
+    "f1": 0.12030075187969924,
+    "falseNegatives": 12,
+    "falsePositives": 573,
+    "recall": 0.7692307692307693,
+    "threshold": 8,
+    "truePositives": 40
+   },
+   {
+    "f1": 0.08736942070275404,
+    "falseNegatives": 6,
+    "falsePositives": 955,
+    "recall": 0.8846153846153846,
+    "threshold": 10,
+    "truePositives": 46
+   },
+   {
+    "f1": 0.06555090655509066,
+    "falseNegatives": 5,
+    "falsePositives": 1335,
+    "recall": 0.9038461538461539,
+    "threshold": 12,
+    "truePositives": 47
+   },
+   {
+    "f1": 0.050982474774296335,
+    "falseNegatives": 4,
+    "falsePositives": 1783,
+    "recall": 0.9230769230769231,
+    "threshold": 14,
+    "truePositives": 48
+   },
+   {
+    "f1": 0.04113924050632911,
+    "falseNegatives": 0,
+    "falsePositives": 2424,
+    "recall": 1.0,
+    "threshold": 16,
+    "truePositives": 52
+   }
+  ],
+  "labelledPairsScreened": 52,
+  "rule": "Screen the training partition (asOf 2027-07-01T00:00:00Z) at every grid threshold and choose the one with the highest pair F1; an exact tie keeps the smaller threshold. Nothing is chosen on the holdout."
+ },
+ "sourceRevision": "b5785a0dabebe917dbb623f3cf567f650c174f94",
+ "sourceTreeSha256": "c1cdb5c9ffb0a82da9e3ab623dd6b4cb986c7be51c0646d1ad01d35f57275551",
+ "stage": "development",
+ "treeDirty": false
+}
