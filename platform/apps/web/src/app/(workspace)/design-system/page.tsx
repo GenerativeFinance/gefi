@@ -1,4 +1,5 @@
 import { StateGallery } from "@/components/m8/state-gallery";
+import { ConnectedMetrics } from "@/components/m8/connected-metrics";
 export const metadata = {"title": "Tokens, components, states & fixture graph \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -54,6 +55,8 @@ export default function DesignSystemPage() {
 <dl className="kvs xs"><dt>Required</dt><dd>unit, period, denominator, source run/dataset, freshness</dd><dt>Unknown</dt><dd>em dash + reason; never 0, NaN or a bare unit</dd></dl>
 </section>
 </div>
+
+<ConnectedMetrics/>
 
 <section className="card" aria-labelledby="h-comp">
 <div className="ch"><h3 id="h-comp">Core components</h3></div>
