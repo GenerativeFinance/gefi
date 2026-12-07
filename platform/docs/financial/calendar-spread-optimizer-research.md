@@ -24,7 +24,7 @@ A calendar-spread optimizer should answer five different questions, never collap
 | --- | --- | --- | --- |
 | **Futures calendar spread (primary GF-M63 scope)** | Long deferred future, short nearby future (or opposite), balanced in underlying units | Change in the *difference* between two futures; physical storage, seasonality, basis, margin and delivery | Tradable futures contract quotes; point-in-time roll simulation |
 | **Option calendar spread** | Buy longer-dated vanilla call/put and sell shorter-dated option of same strike/type, usually on the same underlying | Term structure of **option** implied volatility, theta, vega and short-leg exercise risk | Separate Black-76/normal/early-exercise logic; not an estimate of futures roll yield |
-| **Calendar spread option (CSO)** | Option on a *futures price spread*, e.g. payoff `max(F_n(T)-F_f(T)-K,0)` for a call by a declared quote convention | Correlation of two futures and their joint volatility; often an exchange-listed commodity product | Bivariate/normal spread pricing, explicitly not two vanilla options |
+| **Calendar spread option (CSO)** | Option on a *futures price spread*, e.g. payoff $max(F_n(T)-F_f(T)-K,0)$ for a call by a declared quote convention | Correlation of two futures and their joint volatility; often an exchange-listed commodity product | Bivariate/normal spread pricing, explicitly not two vanilla options |
 
 CME describes energy CSOs as options on a futures price difference, while scholarly work jointly calibrates futures, vanilla options and CSOs to identify cross-expiry dependence. The presence of an `option` mode in the existing GF-M63 producer does **not** implement exchange-traded CSOs. See [S12], [S14], [S15], [S16].
 
@@ -32,31 +32,31 @@ Also distinguish **calendar spread** (two listed maturities) from **calendar swa
 
 ## 3. Pricing and accounting: explicit orientation and units
 
-Let `t` be an observation time, `T_n<T_f` the **contract-specific** maturities, `F_{t,n}` and `F_{t,f}` simultaneous tradable prices with the *same* currency and underlying-unit basis, and `M_n,M_f` exchange-specified multipliers. Declare the canonical display convention:
+Let `t` be an observation time, $T_n<T_f$ the **contract-specific** maturities, $F_{t,n}$ and $F_{t,f}$ simultaneous tradable prices with the *same* currency and underlying-unit basis, and $M_n,M_f$ exchange-specified multipliers. Declare the canonical display convention:
 
-- **Far-minus-near:** `D_t = F_{t,f}-F_{t,n}`, in currency per underlying unit.
-- `D_t>0` denotes an upward-sloping two-point curve (contango, for this pair). `D_t<0` denotes backwardation. A two-point tag cannot determine whether an entire curve is monotonic.
-- **Unit-neutral long-far/short-near:** `q_n M_n+q_f M_f=0` and `q_f M_f>0`, with signed integer `q` positions. If an integer neutral quantity cannot be formed within limits, decline rather than fake a hedge.
+- **Far-minus-near:** $D_t = F_{t,f}-F_{t,n}$, in currency per underlying unit.
+- $D_t>0$ denotes an upward-sloping two-point curve (contango, for this pair). $D_t<0$ denotes backwardation. A two-point tag cannot determine whether an entire curve is monotonic.
+- **Unit-neutral long-far/short-near:** $q_n M_n+q_f M_f=0$ and $q_f M_f>0$, with signed integer `q` positions. If an integer neutral quantity cannot be formed within limits, decline rather than fake a hedge.
 - **Actual currency change while the legs remain open:**
 
-  `P\&L_{gross}(t_0,t_1)=q_nM_n(F_{t_1,n}-F_{t_0,n})+q_fM_f(F_{t_1,f}-F_{t_0,f})`.
+  $P\&L_{gross}(t_0,t_1)=q_nM_n(F_{t_1,n}-F_{t_0,n})+q_fM_f(F_{t_1,f}-F_{t_0,f})$.
 
-  With equal unit exposure `Q=q_fM_f=-q_nM_n`, this equals `Q(D_{t_1}-D_{t_0})`. A display of `Q D_t` is *position spread value*, **not** unrealized P&L or the cash required to initiate futures.
+  With equal unit exposure $Q=q_fM_f=-q_nM_n$, this equals `Q(D_{t_1}-D_{t_0})`. A display of $Q D_t$ is *position spread value*, **not** unrealized P&L or the cash required to initiate futures.
 
-- **Spread between tenors:** `\Delta\tau=(T_f-T_n)/365` using a disclosed ACT/365F convention; price slope `s_{n,f}=D_t/\Delta\tau` (currency per underlying unit per year).
+- **Spread between tenors:** $\Delta\tau=(T_f-T_n)/365$ using a disclosed ACT/365F convention; price slope $s_{n,f}=D_t/\Delta\tau$ (currency per underlying unit per year).
 - **Implied continuously compounded carry proxy:**
 
-  `c_{n,f} = \log(F_{t,f}/F_{t,n})/\Delta\tau`, **only if both futures prices are strictly positive**. This is a market-implied curve statistic, not expected investment return, cost-free arbitrage or a storage-rate observation. For zero/negative prices, publish a `null` logarithmic carry with reason `NONPOSITIVE_FUTURES_PRICE` and retain the signed absolute spread/slope. Do not substitute an arbitrary positive shift inside the log.
+  $c_{n,f} = \log(F_{t,f}/F_{t,n})/\Delta\tau$, **only if both futures prices are strictly positive**. This is a market-implied curve statistic, not expected investment return, cost-free arbitrage or a storage-rate observation. For zero/negative prices, publish a `null` logarithmic carry with reason `NONPOSITIVE_FUTURES_PRICE` and retain the signed absolute spread/slope. Do not substitute an arbitrary positive shift inside the log.
 
 For a storable commodity, a *simplified* reference relation is
 
-`F_t(T)\approx S_t\exp\{(r_t+u_t-y_t)(T-t)\}+\epsilon_{\rm season}(t,T)`,
+$F_t(T)\approx S_t\exp\{(r_t+u_t-y_t)(T-t)\}+\epsilon_{\rm season}(t,T)$,
 
-where `r` is financing, `u` storage/insurance, `y` a latent convenience yield and `\epsilon_{\rm season}` a separately declared price-unit seasonality adjustment. This is not universally an arbitrage identity: inventory constraints, delivery basis, financing/borrow constraints, transportation and time-varying stochastic convenience yield matter. The seasonal term is an **additive modeling assumption** in the current prototype; its value cannot be inferred from a two-point spread without additional identifying data. Fama–French find interest and seasonal convenience-yield effects in commodity bases; Gibson–Schwartz model stochastic convenience yield [S01, S02].
+where `r` is financing, `u` storage/insurance, `y` a latent convenience yield and $\epsilon_{\rm season}$ a separately declared price-unit seasonality adjustment. This is not universally an arbitrage identity: inventory constraints, delivery basis, financing/borrow constraints, transportation and time-varying stochastic convenience yield matter. The seasonal term is an **additive modeling assumption** in the current prototype; its value cannot be inferred from a two-point spread without additional identifying data. Fama–French find interest and seasonal convenience-yield effects in commodity bases; Gibson–Schwartz model stochastic convenience yield [S01, S02].
 
 ### 3.1 Roll-down is not the cash received at the roll
 
-For a hypothetical stationary *positive* upward-sloping curve and a long futures exposure whose time-to-expiry falls by `dt`, the deterministic roll-down component is approximately `-\partial F(t,\tau)/\partial\tau\,dt`. Under backwardation its sign reverses. **This is a decomposition under explicit held-fixed assumptions**, not a forecast of total return.
+For a hypothetical stationary *positive* upward-sloping curve and a long futures exposure whose time-to-expiry falls by `dt`, the deterministic roll-down component is approximately $-\partial F(t,\tau)/\partial\tau\,dt$. Under backwardation its sign reverses. **This is a decomposition under explicit held-fixed assumptions**, not a forecast of total return.
 
 Exchanging one futures maturity for another does not itself create the headline near/far price gap as immediate free cash. Futures require margin; profits/losses accrue through changing marks and variation margin. A rolling backtest must close the old contract and open the new one at the respective *executable* prices, then mark the new holding over time. Chart a curve spread, a roll-down *proxy*, and realized net futures P&L as separate metrics.
 
@@ -66,11 +66,11 @@ The word **yield** must be qualified: a percentage calculated by dividing a futu
 
 Assume WTI-like futures in USD/bbl, contract multiplier **1,000 bbl**, one long far and one short near. At entry mid-prices: near `70.00` and far `71.00`. At exit: near `70.50` and far `72.30`.
 
-- Entry spread `D_0=1.00`; exit spread `D_1=1.80` USD/bbl.
-- Gross mark-to-mid `P\&L=1000(1.80-1.00)=\$800`.
-- **Hypothetical cost** with 0.04 USD/bbl full bid/ask width on **each** leg at **both** entry and exit: four half-spreads × `0.02\times1000=\$80`. Four per-contract executions at `\$2` each add `\$8`.
-- Net under precisely these assumptions: `\$800-\$80-\$8=\$712`. This is not a fill forecast, margin-adjusted return or observed performance. A native spread book may yield a different executable cost and must take precedence when actually traded.
-- If both initial prices are positive and expiry gap is **0.25 ACT/365F years**, the implied carry proxy is `\log(71/70)/0.25=0.05673854`, or **5.673854% annualized**. It does **not** mean this strategy earns 5.67%.
+- Entry spread $D_0=1.00$; exit spread $D_1=1.80$ USD/bbl.
+- Gross mark-to-mid $P\&L=1000(1.80-1.00)=\$800$.
+- **Hypothetical cost** with 0.04 USD/bbl full bid/ask width on **each** leg at **both** entry and exit: four half-spreads × $0.02\times1000=\$80$. Four per-contract executions at $\$2$ each add $\$8$.
+- Net under precisely these assumptions: $\$800-\$80-\$8=\$712$. This is not a fill forecast, margin-adjusted return or observed performance. A native spread book may yield a different executable cost and must take precedence when actually traded.
+- If both initial prices are positive and expiry gap is **0.25 ACT/365F years**, the implied carry proxy is $\log(71/70)/0.25=0.05673854$, or **5.673854% annualized**. It does **not** mean this strategy earns 5.67%.
 
 A useful invariant: the **gross** P&L and **net** P&L must reconcile to an executable side-specific cash ledger for any valid fixture; spread-level changes do not manufacture profit when no position is held.
 
@@ -105,12 +105,12 @@ Literature that treats **exchange-traded CSOs** uses stochastic volatility, jump
 
 ## 5. Candidate signals and risk-constrained optimization
 
-Target a declared holding period `h` that **ends before** the nearer contract's last permissible exit, first-notice/delivery or broker-imposed cutoff (whichever is earlier). For each eligible pair `i=(n,f)` and signed unit-balanced size `Q_i`:
+Target a declared holding period `h` that **ends before** the nearer contract's last permissible exit, first-notice/delivery or broker-imposed cutoff (whichever is earlier). For each eligible pair $i=(n,f)$ and signed unit-balanced size $Q_i$:
 
-- Response: `Y_{t,i,h}=D_{t+h,i}-D_{t,i}` in currency/underlying unit; separately compute **net executable outcome** including all fees, crossing/impact assumptions, gap/unwind risk and margin funding. Replacements/roll events are ledger entries, not artificial continuous-price returns.
-- Forecast mean `\hat\mu_{t,i,h}` and an uncertainty range; model `\widehat{\mathrm{Var}}(\Delta D)` using both leg changes, including covariance `\mathrm{Var}(\Delta F_f)+\mathrm{Var}(\Delta F_n)-2\mathrm{Cov}(\Delta F_f,\Delta F_n)`.
-- Decision score for direction `a\in\{-1,0,1\}`: `\widehat{\mathrm{NetEdge}}(a,Q)=aQ\hat\mu-\widehat{\mathrm{Cost}}(a,Q)`. Always show `Q`, currency, horizon, spread convention and whether venue spread quotes or independently crossed legs generated the executable estimate.
-- Candidate risk objective, **to be preregistered and tested**: maximize expected net P&L minus `\lambda\,\mathrm{CVaR}_{95}(\mathrm{loss})` and turnover/impact penalties across the selected positions. Constraints: neutral underlying units, per-commodity/gross exposure limits, broker/exchange margin budget, adverse scenario-loss limit, order-book participation/ADV threshold, contractual maturity/notice cutoffs and no-trade on invalid feeds. Do not present a solver's optimal solution as empirically validated.
+- Response: $Y_{t,i,h}=D_{t+h,i}-D_{t,i}$ in currency/underlying unit; separately compute **net executable outcome** including all fees, crossing/impact assumptions, gap/unwind risk and margin funding. Replacements/roll events are ledger entries, not artificial continuous-price returns.
+- Forecast mean $\hat\mu_{t,i,h}$ and an uncertainty range; model $\widehat{\mathrm{Var}}(\Delta D)$ using both leg changes, including covariance $\mathrm{Var}(\Delta F_f)+\mathrm{Var}(\Delta F_n)-2\mathrm{Cov}(\Delta F_f,\Delta F_n)$.
+- Decision score for direction $a\in\{-1,0,1\}$: $\widehat{\mathrm{NetEdge}}(a,Q)=aQ\hat\mu-\widehat{\mathrm{Cost}}(a,Q)$. Always show $Q$, currency, horizon, spread convention and whether venue spread quotes or independently crossed legs generated the executable estimate.
+- Candidate risk objective, **to be preregistered and tested**: maximize expected net P&L minus $\lambda\,\mathrm{CVaR}_{95}(\mathrm{loss})$ and turnover/impact penalties across the selected positions. Constraints: neutral underlying units, per-commodity/gross exposure limits, broker/exchange margin budget, adverse scenario-loss limit, order-book participation/ADV threshold, contractual maturity/notice cutoffs and no-trade on invalid feeds. Do not present a solver's optimal solution as empirically validated.
 - If the lower confidence bound for net edge is nonpositive, or required liquidity/settlement/margin data are missing, **no trade / insufficient evidence** is a legitimate model answer.
 
 The system should expose **sensitivity** to estimated spread covariance, storage, convenience yield, shocks, curve factor rotations, slippage and risk budgeting. Seasonal and carry covariates can improve explanations but are not causally identified merely by a predictive regression.
