@@ -39,6 +39,7 @@ import { API_BASE } from "@/lib/utils";
 import { ModelActivationPanel } from "./model-activation-panel";
 import { StatePanel } from "./state-panel";
 import { AuthorizedCashEditor } from "./authorized-cash-editor";
+import { CashReplayPanel } from "./cash-replay-panel";
 
 type Context = z.infer<typeof contextsResponse>["contexts"][number];
 type Version = z.infer<typeof registryResponse>["versions"][number];
@@ -545,6 +546,7 @@ export function AuthorizedCashReview() {
           )}
         </section>
       )}
+      {run && !loadingRun && <CashReplayPanel runId={run.runId} receiptSha={run.receiptSha} />}
       {message && <p role="status" className="sm">{message}</p>}
     </section>
   );
