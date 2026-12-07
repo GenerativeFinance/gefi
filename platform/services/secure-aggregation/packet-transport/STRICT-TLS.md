@@ -34,8 +34,8 @@ GEFI_PACKET_PYTHON=python3.13 bash \
   --bin /path/to/exact-preflight-binaries --out /tmp/new-required-packet-run
 ```
 
-The command runs all 32 Python methods, then the existing full 17-case native
-matrix. A missing, substituted or incorrectly identified backend fails the
+The command runs all 32 Python methods, then the full native matrix (17 cases
+when first published; 18 since `strict-chain-refusal`, below). A missing, substituted or incorrectly identified backend fails the
 required pilot; no skip/fallback or partial case selection is supplied by the
 example. Unit collection alone does not execute the native pilot. The runner
 still requires explicit consent to use unreviewed upstream code. S02 owns
@@ -122,9 +122,9 @@ Every role certificate in this run was issued by the strict generator, which
 checks each chain with `openssl verify -x509_strict` for its declared purposes
 before any role starts. Both bridge contexts set `VERIFY_X509_STRICT`. The run
 therefore exercises strict mTLS between separate Unix users and namespaces.
-The negative strict-chain cases (missing AKI, foreign CA, wrong purpose or name)
-remain the in-process socket-pair tests; they were not repeated across
-namespaces. Binaries are the Linux preflight build also used in
+In this run the negative strict-chain cases (missing AKI, foreign CA, wrong
+purpose or name) were still only the in-process socket-pair tests. The next
+section repeats the client-side ones across namespaces. Binaries are the Linux preflight build also used in
 [#606](https://github.com/GenerativeFinance/gefi/pull/606): `fzkml-run`
 `5c61f1f1…`, `fzkml-verify` `591ffcb4…`; full hashes are in
 `evidence/linux-netns-strict/summary.json`.
@@ -145,3 +145,42 @@ GEFI_PACKET_PYTHON=python3.13 bash \
   --topology linux-users-netns \
   --bin /path/to/linux-preflight-binaries --out /tmp/strict-linux-run
 ```
+
+## Strict-chain refusal across namespaces
+
+The native case `strict-chain-refusal` in `pilot_v2.py` starts every role. It
+then runs a probe as client-1's own Unix user, inside client-1's network
+namespace. The probe dials recipient-1's listener bridge four times:
+
+| Probe certificate | Listener outcome (Linux run) |
+| --- | --- |
+| Reissued by the real CA from client-1's own key and CSR, same name and `clientAuth`, without an Authority Key Identifier | `tls-refused`: "Missing Authority Key Identifier" |
+| Same key and name, real CA, `serverAuth` only | `tls-refused`: "unsuitable certificate purpose" |
+| client-1 certificate from a foreign CA | `tls-refused`: "unable to get local issuer certificate" |
+| client-1's enrolled certificate (control) | TLS 1.3 completes; refused at the hello layer (`first-frame-not-hello`), nothing spliced |
+
+Every listener record comes from client-1's namespace address (`10.78.0.11`).
+No refused probe has an edge identity or byte counts. The case passes only if
+the three negatives are refused in the handshake, the missing-AKI refusal names
+the missing identifier, and the control reaches the hello layer. The round is
+then cancelled without a release.
+
+Only the missing-AKI probe depends on strict validation. With
+`VERIFY_X509_STRICT` removed from the server context (a throwaway local commit,
+`3706d12b`, not published), that certificate completes TLS. Fingerprint pinning
+then stops it as `unenrolled-certificate`, and the case fails. Wrong-purpose and
+foreign-CA refusals hold without the strict flag; they are controls for
+the default chain and purpose checks.
+
+Results at `d20a3b8a`, with the same Linux preflight binaries:
+
+- `qualify_v2.sh … --topology linux-users-netns`: 32/32 methods, then 18/18
+  native cases, 0 skips, exit 0. The seven released cases match `36 / 4 = 9`,
+  and each receipt re-verifies.
+- The same command in the default `trusted-processes` topology: 18/18, 0 skips.
+- The 32 methods also pass separately under CPython 3.12.3 and 3.11.18.
+
+This covers only the client-certificate direction. A role bridge refusing a
+non-strict *server* certificate is still only the in-process
+`test_signed_server_missing_aki_refused_before_payload`; no rogue listener is
+started inside a role namespace. Evidence is in `evidence/strict-chain-netns`.
