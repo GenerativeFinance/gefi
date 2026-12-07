@@ -1,0 +1,65 @@
+{
+  "input": {
+    "lines": [
+      {
+        "line": "AMOUNT: USD 150",
+        "valueBox": [
+          0.1,
+          0.1,
+          0.8,
+          0.2
+        ]
+      },
+      {
+        "line": "SHIPPER: EXAMPLE",
+        "confidence": 0.95
+      }
+    ],
+    "labels": {
+      "AMOUNT": "amount",
+      "SHIPPER": "shipper"
+    },
+    "page": 1,
+    "minConfidence": "0.9",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M13",
+    "modelVersion": "trade-doc-ocr-recovery-1.0.0",
+    "configurationSha256": "b20309a4aeee3b4b41013d14053124407ff9efcd86a7960ee4b6c74fffa19971",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "completed",
+    "fields": [
+      {
+        "field": "amount",
+        "rawValue": "USD 150",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.20000000"
+          ]
+        },
+        "confidence": null,
+        "sourceConfidence": null,
+        "reviewStatus": "review_required",
+        "reviewReasons": [
+          "confidence_unavailable"
+        ]
+      }
+    ],
+    "unresolved": {
+      "shipper": "value_box_unavailable"
+    },
+    "ocrExecution": "not_run",
+    "exportAction": "not_supported",
+    "limitations": [
+      "Caller-declared text, confidence and location; no source or OCR accuracy verification.",
+      "A confidence gate pass is not document acceptance, compliance or export approval."
+    ]
+  }
+}
