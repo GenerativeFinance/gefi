@@ -29,7 +29,7 @@ At initial capture, fresh v2 recalculation/export and an access-revocation rerun
 Hosted exact-main runtime remains unconfigured without a provisioned supported login/API; localhost is not a Pages production acceptance claim. #88 was already closed on GitHub; this packet does not claim a new closure, reopen it or close broader design issues. S01 receives the actual new readback with these boundaries.
 
 
-## Authorized v2 completion · 10:19–10:32 UTC
+## Authorized v2 completion · 7 December 2026
 
 The user explicitly authorized only the named synthetic v2 model and its scenario policy in `gefi_s03_cash_main_20261207`. The guarded operator POST then succeeded. No other admission, grant revocation or production permission was changed. The earlier refusal and its provenance remain above.
 
