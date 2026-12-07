@@ -258,6 +258,8 @@ try {
         .isDisabled(),
     );
     await page.goto(base + "/admin");
+    // Since #608 the sample access controls sit in a closed disclosure below the real grant reader.
+    await page.getByText("Sample account, identity and project-role proposals", { exact: true }).click();
     region = page.getByRole("region", { name: "Connected module demo" });
     await region.getByLabel("Account access state").selectOption("revoked");
     await region.getByLabel("Identity review state").selectOption("expired");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { FinancialJourney } from "@/components/m8/financial-journey";
 import { ReportContinuity } from "@/components/m8/report-continuity";
+import { ReportReopen } from "@/components/m8/report-reopen";
 export const metadata = {"title": "Reports \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
@@ -18,6 +19,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 
 {value("run") === undefined && <ReportContinuity />}
 <FinancialJourney view="reports" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<ReportReopen />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
 <div className="tw"><table className="tbl">
 <thead><tr><th>Report</th><th>Template</th><th>Sources · versions</th><th>Period</th><th>State</th><th>Visibility</th><th>Next action</th></tr></thead>
