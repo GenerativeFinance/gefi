@@ -1,0 +1,1239 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M57",
+  "horizon": {
+    "bars": "30..10000 input closes;1..20 nonoverlapping test folds; at most2,000,000 declared asset-bar-window work units.",
+    "fills": "Signal at decision close; fill at least one bar later; following close earns the return. Each fold ends flat.",
+    "formation": "Each inner/outer universe uses only its own half-open training prefix. Inner scores may use inner-validation outcomes, never outer test observations."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "annualizationPeriods": {
+        "maximum": 1000000,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "assets": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "borrowAvailable": {
+              "items": {
+                "type": "boolean"
+              },
+              "maxItems": 10000,
+              "minItems": 30,
+              "type": "array"
+            },
+            "delistingReturn": {
+              "anyOf": [
+                {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "prices": {
+              "items": {
+                "anyOf": [
+                  {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxItems": 10000,
+              "minItems": 30,
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "prices",
+            "delistingReturn",
+            "borrowAvailable"
+          ],
+          "type": "object"
+        },
+        "maxItems": 200,
+        "minItems": 3,
+        "type": "array"
+      },
+      "borrowPerBar": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "costPerTurnover": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "fillDelayBars": {
+        "maximum": 20,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "folds": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "test": {
+              "additionalProperties": false,
+              "properties": {
+                "end": {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "start": {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "type": "object"
+            },
+            "train": {
+              "additionalProperties": false,
+              "properties": {
+                "end": {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "start": {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "train",
+            "test"
+          ],
+          "type": "object"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+      },
+      "fundingPerBar": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "innerValidationBars": {
+        "maximum": 5000,
+        "minimum": 5,
+        "type": "integer"
+      },
+      "market": {
+        "items": {
+          "anyOf": [
+            {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "maxItems": 10000,
+        "minItems": 30,
+        "type": "array"
+      },
+      "maxAbsBetaExposure": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "maxAbsWeight": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "multipleTesting": {
+        "additionalProperties": false,
+        "properties": {
+          "alpha": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "control": {
+            "enum": [
+              "none",
+              "bonferroni",
+              "benjamini_hochberg"
+            ]
+          }
+        },
+        "required": [
+          "alpha",
+          "control"
+        ],
+        "type": "object"
+      },
+      "priceConvention": {
+        "const": "caller_supplied_adjusted_prices_same_currency"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "signalBars": {
+        "maximum": 60,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "thresholdCandidates": {
+        "items": {
+          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+          "type": "string"
+        },
+        "maxItems": 10,
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "currency",
+      "priceConvention",
+      "market",
+      "assets",
+      "folds",
+      "signalBars",
+      "thresholdCandidates",
+      "innerValidationBars",
+      "fillDelayBars",
+      "costPerTurnover",
+      "borrowPerBar",
+      "fundingPerBar",
+      "multipleTesting",
+      "maxAbsWeight",
+      "maxAbsBetaExposure",
+      "annualizationPeriods",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 169,
+  "limitations": [
+    "Reuses frozen legacy OLS/residual scoring; not a cointegration, sector-neutrality, confidential crowding or calibrated execution model.",
+    "All-basket full fills, declared fixed delay/fees; no queue, partial fill, market impact, margin or funding availability.",
+    "Approximate residual p-values and BH sensitivity are not verified FDR control on dependent financial observations.",
+    "GF-M57 empirical study remains not_run; numerical passing checks do not establish financial utility or complete-workload proof."
+  ],
+  "missingValues": {
+    "borrow": "Every per-bar availability is explicit boolean. A missing fill price or unavailable short borrow refuses the full proposed basket.",
+    "diagnostics": "Undefined mean/std/Sharpe remain null. Zero volatility never becomes an infinite or zero Sharpe. Crowding is unavailable.",
+    "prices": "Only a terminal null suffix is supported. Its declared delisting return settles any held exposure. No relisting or missing-value interpolation."
+  },
+  "modelDefinitionId": "model-statistical-arbitrage-engine",
+  "operationScope": "frozen_formation_residual_reversal_numerical_replay_not_cointegration_or_empirical_utility",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "crowding": {
+            "additionalProperties": false,
+            "properties": {
+              "reason": {
+                "const": "no_observed_crowding_source"
+              },
+              "status": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "status",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "executionStatus": {
+            "const": "simulated_only"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "folds": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "candidateScores": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "threshold": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "validationNetPnl": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "threshold",
+                      "validationNetPnl"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 10,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "fits": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "alpha": {
+                        "type": "number"
+                      },
+                      "beta": {
+                        "type": "number"
+                      },
+                      "lag1Autocorrelation": {
+                        "type": "number"
+                      },
+                      "observations": {
+                        "minimum": 10,
+                        "type": "integer"
+                      },
+                      "pValueMeanReversion": {
+                        "type": "number"
+                      },
+                      "residualStd": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "alpha",
+                      "beta",
+                      "residualStd",
+                      "lag1Autocorrelation",
+                      "pValueMeanReversion",
+                      "observations"
+                    ],
+                    "type": "object"
+                  },
+                  "maxProperties": 200,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "innerFits": {
+                  "additionalProperties": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "alpha": {
+                        "type": "number"
+                      },
+                      "beta": {
+                        "type": "number"
+                      },
+                      "lag1Autocorrelation": {
+                        "type": "number"
+                      },
+                      "observations": {
+                        "minimum": 10,
+                        "type": "integer"
+                      },
+                      "pValueMeanReversion": {
+                        "type": "number"
+                      },
+                      "residualStd": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "alpha",
+                      "beta",
+                      "residualStd",
+                      "lag1Autocorrelation",
+                      "pValueMeanReversion",
+                      "observations"
+                    ],
+                    "type": "object"
+                  },
+                  "maxProperties": 200,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "innerFormationNames": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "innerTrain": {
+                  "items": false,
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "innerValidation": {
+                  "items": false,
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "multipleTestingSensitivity": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "benjamini_hochberg": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "candidateCount": {
+                          "maximum": 200,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "metrics": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "annualizedSharpeToZeroIIDDiagnostic": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "annualizedVolatilityIIDDiagnostic": {
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "maxDrawdownFractionOfInitialCapital": {
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "netPnlFractionOfInitialCapital": {
+                              "type": "number"
+                            },
+                            "observations": {
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "sampleMeanPerBar": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "sampleStdPerBar": {
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "observations",
+                            "netPnlFractionOfInitialCapital",
+                            "sampleMeanPerBar",
+                            "sampleStdPerBar",
+                            "annualizedVolatilityIIDDiagnostic",
+                            "annualizedSharpeToZeroIIDDiagnostic",
+                            "maxDrawdownFractionOfInitialCapital"
+                          ],
+                          "type": "object"
+                        },
+                        "turnover": {
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "candidateCount",
+                        "metrics",
+                        "turnover"
+                      ],
+                      "type": "object"
+                    },
+                    "bonferroni": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "candidateCount": {
+                          "maximum": 200,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "metrics": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "annualizedSharpeToZeroIIDDiagnostic": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "annualizedVolatilityIIDDiagnostic": {
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "maxDrawdownFractionOfInitialCapital": {
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "netPnlFractionOfInitialCapital": {
+                              "type": "number"
+                            },
+                            "observations": {
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "sampleMeanPerBar": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "sampleStdPerBar": {
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "observations",
+                            "netPnlFractionOfInitialCapital",
+                            "sampleMeanPerBar",
+                            "sampleStdPerBar",
+                            "annualizedVolatilityIIDDiagnostic",
+                            "annualizedSharpeToZeroIIDDiagnostic",
+                            "maxDrawdownFractionOfInitialCapital"
+                          ],
+                          "type": "object"
+                        },
+                        "turnover": {
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "candidateCount",
+                        "metrics",
+                        "turnover"
+                      ],
+                      "type": "object"
+                    },
+                    "none": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "candidateCount": {
+                          "maximum": 200,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "metrics": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "annualizedSharpeToZeroIIDDiagnostic": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "annualizedVolatilityIIDDiagnostic": {
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "maxDrawdownFractionOfInitialCapital": {
+                              "minimum": 0,
+                              "type": "number"
+                            },
+                            "netPnlFractionOfInitialCapital": {
+                              "type": "number"
+                            },
+                            "observations": {
+                              "minimum": 0,
+                              "type": "integer"
+                            },
+                            "sampleMeanPerBar": {
+                              "anyOf": [
+                                {
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "sampleStdPerBar": {
+                              "anyOf": [
+                                {
+                                  "minimum": 0,
+                                  "type": "number"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
+                          "required": [
+                            "observations",
+                            "netPnlFractionOfInitialCapital",
+                            "sampleMeanPerBar",
+                            "sampleStdPerBar",
+                            "annualizedVolatilityIIDDiagnostic",
+                            "annualizedSharpeToZeroIIDDiagnostic",
+                            "maxDrawdownFractionOfInitialCapital"
+                          ],
+                          "type": "object"
+                        },
+                        "turnover": {
+                          "minimum": 0,
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "candidateCount",
+                        "metrics",
+                        "turnover"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "none",
+                    "bonferroni",
+                    "benjamini_hochberg"
+                  ],
+                  "type": "object"
+                },
+                "outerFormationNames": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 200,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "rows": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "betaExposure": {
+                        "type": "number"
+                      },
+                      "borrowCost": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "closingExposuresBeforeUnwind": {
+                        "additionalProperties": {
+                          "type": "number"
+                        },
+                        "maxProperties": 200,
+                        "propertyNames": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "decisionBar": {
+                        "anyOf": [
+                          {
+                            "maximum": 10000,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "delistedIds": {
+                        "items": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "maxItems": 200,
+                        "minItems": 0,
+                        "type": "array"
+                      },
+                      "fillBar": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "fundingCost": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "grossExposure": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "grossPnl": {
+                        "type": "number"
+                      },
+                      "netExposure": {
+                        "type": "number"
+                      },
+                      "netPnl": {
+                        "type": "number"
+                      },
+                      "reason": {
+                        "enum": [
+                          null,
+                          "awaiting_delayed_signal",
+                          "no_two_sided_signal",
+                          "fill_price_unavailable",
+                          "short_borrow_unavailable",
+                          "name_exposure_limit",
+                          "beta_exposure_limit"
+                        ]
+                      },
+                      "rebalanceTurnover": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "returnEndBar": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "terminalTurnover": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "transactionCost": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "turnover": {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      "unavailableBorrowIds": {
+                        "items": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "maxItems": 200,
+                        "minItems": 0,
+                        "type": "array"
+                      },
+                      "unavailablePriceIds": {
+                        "items": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "maxItems": 200,
+                        "minItems": 0,
+                        "type": "array"
+                      },
+                      "weights": {
+                        "additionalProperties": {
+                          "type": "number"
+                        },
+                        "maxProperties": 200,
+                        "propertyNames": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "fillBar",
+                      "decisionBar",
+                      "returnEndBar",
+                      "weights",
+                      "closingExposuresBeforeUnwind",
+                      "reason",
+                      "unavailablePriceIds",
+                      "unavailableBorrowIds",
+                      "grossPnl",
+                      "rebalanceTurnover",
+                      "terminalTurnover",
+                      "turnover",
+                      "transactionCost",
+                      "borrowCost",
+                      "fundingCost",
+                      "netPnl",
+                      "betaExposure",
+                      "netExposure",
+                      "grossExposure",
+                      "delistedIds"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 9999,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "selectedThreshold": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "test": {
+                  "items": false,
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "train": {
+                  "items": false,
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  ],
+                  "type": "array"
+                }
+              },
+              "required": [
+                "train",
+                "innerTrain",
+                "innerValidation",
+                "test",
+                "innerFormationNames",
+                "outerFormationNames",
+                "innerFits",
+                "fits",
+                "candidateScores",
+                "selectedThreshold",
+                "multipleTestingSensitivity",
+                "rows"
+              ],
+              "type": "object"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "method": {
+            "const": "frozen_formation_delayed_residual_reversal"
+          },
+          "model": {
+            "const": "GF-M57"
+          },
+          "modelVersion": {
+            "const": "stat-arb-causal-1.0.0"
+          },
+          "permittedUse": {
+            "const": "research_simulation_only"
+          },
+          "separation": {
+            "additionalProperties": false,
+            "properties": {
+              "annualizationPeriods": {
+                "maximum": 1000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "fillDelayBars": {
+                "maximum": 20,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "thresholdSelection": {
+                "const": "inner_validation_inside_train"
+              },
+              "universeAndFits": {
+                "const": "each_training_prefix_only"
+              }
+            },
+            "required": [
+              "universeAndFits",
+              "thresholdSelection",
+              "fillDelayBars",
+              "annualizationPeriods"
+            ],
+            "type": "object"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "summary": {
+            "additionalProperties": false,
+            "properties": {
+              "annualizedSharpeToZeroIIDDiagnostic": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "annualizedVolatilityIIDDiagnostic": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "borrowCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "fundingCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "grossPnl": {
+                "type": "number"
+              },
+              "maxDrawdownFractionOfInitialCapital": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "netPnlFractionOfInitialCapital": {
+                "type": "number"
+              },
+              "observations": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "sampleMeanPerBar": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sampleStdPerBar": {
+                "anyOf": [
+                  {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "transactionCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "turnover": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "observations",
+              "netPnlFractionOfInitialCapital",
+              "sampleMeanPerBar",
+              "sampleStdPerBar",
+              "annualizedVolatilityIIDDiagnostic",
+              "annualizedSharpeToZeroIIDDiagnostic",
+              "maxDrawdownFractionOfInitialCapital",
+              "grossPnl",
+              "transactionCost",
+              "borrowCost",
+              "fundingCost",
+              "turnover"
+            ],
+            "type": "object"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "exposures": {
+                "const": "fraction_of_fixed_initial_gross_capital"
+              },
+              "pnlAndCosts": {
+                "const": "fraction_of_fixed_initial_gross_capital"
+              },
+              "prices": {
+                "const": "common_currency_per_asset_unit"
+              },
+              "turnover": {
+                "const": "traded_notional_over_fixed_initial_gross_capital"
+              }
+            },
+            "required": [
+              "prices",
+              "exposures",
+              "pnlAndCosts",
+              "turnover"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "executionStatus",
+          "method",
+          "currency",
+          "separation",
+          "units",
+          "folds",
+          "summary",
+          "permittedUse",
+          "crowding",
+          "limitations"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M57"
+          },
+          "modelVersion": {
+            "const": "stat-arb-causal-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline research simulation only. No data-rights verification, order routing, investment recommendation or live broker connection."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/stat_arb.py",
+        "sha256": "0eaaf02e42082d89998cf80d22c10d345487b8e36455912c96b137013ab2f8cf"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_common.py",
+        "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+      }
+    ],
+    "entry": "gefi_quant.stat_arb_causal.stat_arb_causal",
+    "modelVersionId": "stat-arb-causal-1_0_0",
+    "module": "gefi_quant.stat_arb_causal",
+    "path": "services/quant-engine/gefi_quant/stat_arb_causal.py",
+    "sha256": "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
+    "version": "stat-arb-causal-1.0.0"
+  },
+  "references": [
+    "https://web.stanford.edu/~wfsharpe/art/sr/SR.htm",
+    "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x"
+  ],
+  "rounding": {
+    "limits": "Exposure bounds allow1e-12 numerical tolerance; a violating basket abstains rather than receiving a balancing plug.",
+    "numerics": "Binary64 OLS/scoring/ledger, no posted cash rounding. Reference monetary-fraction checks use absolute1e-14; conformance display uses declared numeric tolerances, not cross-libm byte equality."
+  },
+  "runtimeValidation": [
+    "Schema validates closed shapes. Runtime checks same-length arrays, positive prices, terminal-null policy, numeric ranges/unique thresholds, fold chronology and aggregate compute bound.",
+    "No shared production contract, admission, runtime entitlement or UI capability is created by this declaration."
+  ],
+  "units": {
+    "annualization": "Caller-declared bar periods per year. Zero-benchmark IID diagnostics; serial correlation and irregular time gaps are not corrected.",
+    "costs": "Per-bar long funding and short borrow rates; proportional turnover fee includes price-drifted rebalance and terminal unwind. Short proceeds earn zero rebate.",
+    "pnl": "Additive fraction of fixed initial gross capital; target gross exposure1, net exposure0 or abstain. Not compounded equity performance.",
+    "prices": "Caller-supplied adjusted prices in one common currency per asset unit; no FX or adjustment inference."
+  }
+}

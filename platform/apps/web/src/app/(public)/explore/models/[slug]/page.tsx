@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { SiteIcon } from "@/components/site/icon";
+import { WaterfallResearch } from "@/components/site/waterfall-research";
+import { WorkingCapitalResearch } from "@/components/site/working-capital-research";
 import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inventory";
 import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
 import leads from "@/lib/site/model-leads.json" with { type: "json" };
@@ -11,8 +13,7 @@ import leads from "@/lib/site/model-leads.json" with { type: "json" };
  * Generic page for every catalogue entry that has no hand-built page.
  * It only shows what the inventory knows: name, family, availability, the
  * one-line summary from the research write-up (_models/<slug>.md `lead`) and,
- * where written, the question it answers. No method detail, inputs, accuracy or
- * price is invented here; when a full specification is published it replaces this.
+ * where written, the question it answers or a published research section.
  */
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,7 +24,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const e = findEntry((await params).slug);
   if (!e) return { title: "Model not found" };
-  return publicPageMetadata(`/explore/models/${e.slug}`, { title: `${e.name} — ${AVAILABILITY_LABEL[e.availability]}`, description: e.question ?? (leads as Record<string, string>)[e.sourceSlug] });
+  return publicPageMetadata(`/explore/models/${e.slug}`, { title: `${e.name} — ${AVAILABILITY_LABEL[e.availability]}`, description: e.slug === "waterfall-distribution" ? "Research on company exit proceeds, liquidation preferences, conversion thresholds and participation caps, with a worked payout example." : e.question ?? (leads as Record<string, string>)[e.sourceSlug] });
 }
 
 export default async function ModelEntryPage({ params }: Props) {
@@ -35,6 +36,9 @@ export default async function ModelEntryPage({ params }: Props) {
   const lead = (leads as Record<string, string>)[e.sourceSlug];
   const job = JOBS.find((j) => j.id === e.job);
   const sample = e.availability === "sample";
+  const creditOracle = e.sourceSlug === "credit-oracle";
+  const hasWaterfallResearch = e.slug === "waterfall-distribution";
+  const workingCapital = e.slug === "working-capital-forecaster";
 
   return (
     <>
@@ -46,17 +50,27 @@ export default async function ModelEntryPage({ params }: Props) {
             <span aria-current="page">{e.name}</span>
           </nav>
           <h1 className="h1" style={{ fontSize: "clamp(36px, 6vw, 52px)", marginTop: 18 }}>{e.name}</h1>
-          {e.question && <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>{e.question}</p>}
+          {hasWaterfallResearch ? (
+            <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>How much does each holder receive when a company is sold?</p>
+          ) : e.question && <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>{e.question}</p>}
           <div className="row" style={{ gap: 8, marginTop: 18 }}>
             <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
             <span className="st out">Not runnable</span>
-            <span className="st out">{sample ? "Sample evaluation only" : "Not evaluated"}</span>
+            {!hasWaterfallResearch && (
+              <span className="st out">{sample ? "Sample evaluation only" : workingCapital ? "Synthetic evidence only" : "Not evaluated"}</span>
+            )}
           </div>
           <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
             <SiteIcon name="info" size={16} />
             <span>
-              {sample ? (
+              {creditOracle ? (
+                <><b>You can inspect a synthetic credit evaluation.</b> A public Credit Oracle runner is unavailable.</>
+              ) : sample ? (
                 <><b>This model has a sample evaluation, not a working model.</b> The sample uses fictional data and shows how results would be reported. You can’t run it on your own numbers.</>
+              ) : hasWaterfallResearch ? (
+                <><b>Company exit allocation research.</b> Read the method and a worked example using fictional terms. <Link href="#research">Go to the research</Link></>
+              ) : workingCapital ? (
+                <><b>This research specification covers a proposed forecast.</b> GeFi has tested its accounting and scheduling components on fictional data. The forecast is unavailable to run here.</>
               ) : (
                 <><b>This is a research specification, not a working model.</b> There is no sample result yet, so none is shown, and no accuracy figure is claimed.</>
               )}
@@ -70,12 +84,14 @@ export default async function ModelEntryPage({ params }: Props) {
           <div className="a stack" style={{ gap: 28 }}>
             <div>
               <h2 id="what" className="h3">What it is designed to do</h2>
-              {lead ? (
+              {hasWaterfallResearch ? (
+                <p style={{ marginTop: 8 }}>Allocate net equity proceeds across preferred and common shares, then show how recoveries change as preferences fill, caps bind and investors elect to convert.</p>
+              ) : lead ? (
                 <p style={{ marginTop: 8 }}>{lead}</p>
               ) : (
                 <p className="mu" style={{ marginTop: 8 }}>The summary for this specification hasn’t been written yet.</p>
               )}
-              <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>
+              {!hasWaterfallResearch && <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>}
               {e.sourceSlug === "portfolio-optimiser" && (
                 <div className="sm" style={{ marginTop: 14 }}>
                   <Link href="/resources/methods/portfolio-optimiser">
@@ -92,8 +108,17 @@ export default async function ModelEntryPage({ params }: Props) {
                   {" "}— formulas, funding and accounting assumptions, evidence and limitations.
                 </p>
               )}
+              {e.sourceSlug === "real-options-valuation" && (
+                <p className="sm" style={{ marginTop: 14 }}>
+                  <Link href="/resources/methods/real-options-valuation">
+                    Read the GF-M20 research method and numerical reference study
+                  </Link>
+                  {" "}— payoffs, CRR lattice, exercise policies, calibration, evidence and limitations.
+                </p>
+              )}
             </div>
-            {sample && (
+            {workingCapital && <WorkingCapitalResearch />}
+            {sample && !creditOracle && (
               <div>
                 <h2 className="h3">The sample</h2>
                 <p style={{ marginTop: 8 }}>
@@ -102,18 +127,13 @@ export default async function ModelEntryPage({ params }: Props) {
                 </p>
               </div>
             )}
-            {e.sourceSlug === "credit-oracle" && (
+            {creditOracle && (
               <div>
                 <h2 className="h3">Research and validation evidence</h2>
                 <p style={{ marginTop: 8 }}>
-                  A synthetic credit experiment found that default rates on later originations
-                  exceeded their predicted probabilities. Its registered final outcome is
-                  inconclusive; no real SME lender data or deployable scoring service has been validated.
-                </p>
-                <p className="sm" style={{ marginTop: 10 }}>
-                  <Link href="/resources/methods/credit-oracle">
-                    Read the 12-month PD methodology, study results and limitations
-                  </Link>
+                  In the synthetic 12-month default study, defaults on later originations exceeded
+                  predicted probabilities. The registered outcome was inconclusive. Performance on
+                  real small-business loans remains unknown.
                 </p>
               </div>
             )}
@@ -122,16 +142,40 @@ export default async function ModelEntryPage({ params }: Props) {
             <div className="card">
               <h2 className="b" style={{ fontSize: 17 }}>What you can do now</h2>
               <div className="stack" style={{ gap: 10, marginTop: 12 }}>
-                <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
-                <Link className="btn" href="/contact?topic=model">Tell us you need this</Link>
+                {creditOracle ? (
+                  <>
+                    <Link className="btn p" href="/resources/methods/credit-oracle#study">Read the synthetic credit evaluation</Link>
+                    <Link className="btn" href="/explore/models/cash-flow-runway#try">Run the separate runway calculator</Link>
+                  </>
+                ) : (
+                  <>
+                    {hasWaterfallResearch ? (
+                      <Link className="btn p" href="#waterfall-example">See the worked example</Link>
+                    ) : (
+                      <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
+                    )}
+                    <Link className="btn" href="/contact?topic=model">Tell us you need this</Link>
+                  </>
+                )}
                 <button className="btn" type="button" disabled aria-describedby="run-why">Run · not available</button>
-                <p id="run-why" className="xs mu">Run is disabled because this model isn’t built yet.</p>
+                <p id="run-why" className="xs mu">
+                  {creditOracle
+                    ? "Credit Oracle cannot score borrower data here."
+                    : hasWaterfallResearch
+                    ? "The reference engine is available in the repository. This page has no public runner."
+                    : workingCapital
+                      ? "Public runs are unavailable for this research specification."
+                      : "Run is disabled because this model isn’t built yet."}
+                </p>
               </div>
             </div>
             <div className="card">
               <h2 className="b" style={{ fontSize: 17 }}>Status</h2>
               <dl className="sm" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 12px", marginTop: 10 }}>
                 <dt className="mu">Availability</dt><dd style={{ margin: 0 }}>{AVAILABILITY_LABEL[e.availability]}</dd>
+                {creditOracle && <>
+                  <dt className="mu">Pricing</dt><dd style={{ margin: 0 }}>No confirmed model price. <Link href="/pricing#usage">Read about model pricing</Link>.</dd>
+                </>}
                 <dt className="mu">Output type</dt><dd style={{ margin: 0 }}>{e.output}</dd>
                 <dt className="mu">Family</dt><dd style={{ margin: 0 }}>{e.family}</dd>
                 {def?.wing && <><dt className="mu">Area</dt><dd style={{ margin: 0 }}>{def.wing}</dd></>}
@@ -140,11 +184,12 @@ export default async function ModelEntryPage({ params }: Props) {
             </div>
             <div className="prov">
               <SiteIcon name="lock" size={16} />
-              <span>Reading this page involves no data of yours. <Link href="/privacy">Privacy overview</Link></span>
+              <span>{creditOracle ? "Reading the credit study requires no borrower inputs." : "Reading this page involves no data of yours."} <Link href="/privacy">Privacy overview</Link></span>
             </div>
           </aside>
         </div>
       </section>
+      {hasWaterfallResearch && <WaterfallResearch />}
     </>
   );
 }

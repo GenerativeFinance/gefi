@@ -1,0 +1,742 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-deposit-behavior-model",
+  "experimentId": "GF-M83",
+  "issue": 195,
+  "capability": "deterministic",
+  "producer": {
+    "version": "deposit-behavior-1.0.0",
+    "modelVersionId": "deposit-behavior-1_0_0",
+    "module": "gefi_quant.deposit_behavior",
+    "entry": "gefi_quant.deposit_behavior.deposit_behavior",
+    "path": "services/quant-engine/gefi_quant/deposit_behavior.py",
+    "sha256": "420918ba557ae8975e4991c8756c6e1a416a1aeffc8cdb4f497cd15ff26cb51a",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "primary": {
+      "profile": "deposit-behavior-2026-12-04",
+      "cases": 7,
+      "executions": 12,
+      "experimentStatus": "passed",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M83.json",
+        "sha256": "cc6cd8939f93f13aef0f0adcf95ba4728bba3f3f1f15e9db58f0005c55488782"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/deposit-behavior-2026-12-04-inputs.json",
+        "sha256": "ccf4aaf7fd7c861c592cce8b8705929212fad6edc9f4d053a2c4f3c09454398a"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/deposit-behavior-2026-12-04-observed.json",
+        "sha256": "26d3014a9df01d37b99241e9bb07dd2c7c00af95a80e343de1fe9b5736007775"
+      }
+    }
+  },
+  "units": {
+    "money": "Single-currency, nonnegative minor-unit strings with explicit minor digits. Aggregates can exceed any individual balance bound.",
+    "rates": "Deposit and policy rates are integer ppm. Pricing beta, retention and growth are dimensionless exact ratios.",
+    "uncertainty": "Pricing beta standard error is a binary floating-point OLS diagnostic in beta units."
+  },
+  "horizon": "Supplied calendar information cutoff and earlier balance reference. Elapsed retention horizons from account opening range from 1 to 36,500 days.",
+  "rounding": "Balances are exact integer minor units. Beta, Kaplan–Meier survival and growth use exact rational arithmetic except the OLS standard error.",
+  "missingValues": "Missing eligible balance snapshots contribute zero under this baseline. Growth is null at a zero reference balance. Thin or constant-policy samples cannot estimate OLS beta. Cumulative beta is null on zero net policy change. Retention beyond follow-up is flagged even when a last survival value exists.",
+  "permittedUse": [
+    "Public reference replay and research on appropriately authorized account panels."
+  ],
+  "limitations": [
+    "Internal migrations are censored in the primary retention curve and modeled as exits in the sensitivity. The balance view is point-in-time accounting over the supplied panel.",
+    "The registered study is a public synthetic numerical experiment. Its pass does not establish forward balance, pricing or retention accuracy.",
+    "Behavioral cash-flow schedules, transfer pricing and institutional applicability require separate validation. No production runtime activation or regulatory approval is declared."
+  ],
+  "proof": "unsupported_complete_workload",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "minor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]*)$",
+        "maxLength": 19
+      },
+      "ratePpm": {
+        "type": "integer",
+        "minimum": -100000,
+        "maximum": 500000
+      },
+      "exit": {
+        "type": "object",
+        "required": [
+          "date",
+          "kind"
+        ],
+        "properties": {
+          "date": {
+            "$ref": "#/$defs/date"
+          },
+          "kind": {
+            "enum": [
+              "customer_closure",
+              "internal_migration"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "snapshot": {
+        "type": "object",
+        "required": [
+          "date",
+          "balanceMinor",
+          "surgeMinor"
+        ],
+        "properties": {
+          "date": {
+            "$ref": "#/$defs/date"
+          },
+          "balanceMinor": {
+            "$ref": "#/$defs/minor"
+          },
+          "surgeMinor": {
+            "$ref": "#/$defs/minor"
+          }
+        },
+        "additionalProperties": false
+      },
+      "observation": {
+        "type": "object",
+        "required": [
+          "segment",
+          "date",
+          "depositRatePpm",
+          "policyRatePpm"
+        ],
+        "properties": {
+          "segment": {
+            "$ref": "#/$defs/id"
+          },
+          "date": {
+            "$ref": "#/$defs/date"
+          },
+          "depositRatePpm": {
+            "$ref": "#/$defs/ratePpm"
+          },
+          "policyRatePpm": {
+            "$ref": "#/$defs/ratePpm"
+          }
+        },
+        "additionalProperties": false
+      },
+      "account": {
+        "type": "object",
+        "required": [
+          "id",
+          "segment",
+          "openDate",
+          "exit",
+          "snapshots"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "segment": {
+            "$ref": "#/$defs/id"
+          },
+          "openDate": {
+            "$ref": "#/$defs/date"
+          },
+          "exit": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/exit"
+              },
+              {
+                "const": null
+              }
+            ]
+          },
+          "snapshots": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/snapshot"
+            },
+            "minItems": 0,
+            "maxItems": 400
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "type": "object",
+    "required": [
+      "requestedAssurance",
+      "currency",
+      "minorDigits",
+      "informationCutoff",
+      "balanceReferenceDate",
+      "surgeDefinitionId",
+      "retentionHorizonsDays",
+      "segments",
+      "rateObservations",
+      "accounts"
+    ],
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "informationCutoff": {
+        "$ref": "#/$defs/date"
+      },
+      "balanceReferenceDate": {
+        "$ref": "#/$defs/date"
+      },
+      "surgeDefinitionId": {
+        "$ref": "#/$defs/id"
+      },
+      "retentionHorizonsDays": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 36500
+        },
+        "minItems": 1,
+        "maxItems": 16,
+        "uniqueItems": true
+      },
+      "segments": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/id"
+        },
+        "minItems": 1,
+        "maxItems": 32,
+        "uniqueItems": true
+      },
+      "rateObservations": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/observation"
+        },
+        "minItems": 0,
+        "maxItems": 20000
+      },
+      "accounts": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/account"
+        },
+        "minItems": 0,
+        "maxItems": 50000
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date"
+      },
+      "ratio": {
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "horizon": {
+        "type": "object",
+        "required": [
+          "day",
+          "survival",
+          "atRisk",
+          "status"
+        ],
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 36500
+          },
+          "survival": {
+            "$ref": "#/$defs/ratio"
+          },
+          "atRisk": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "enum": [
+              "estimated",
+              "beyond_follow_up"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "step": {
+        "type": "object",
+        "required": [
+          "day",
+          "survival",
+          "atRisk",
+          "events"
+        ],
+        "properties": {
+          "day": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "survival": {
+            "$ref": "#/$defs/ratio"
+          },
+          "atRisk": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "events": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "balance": {
+        "type": "object",
+        "required": [
+          "reference",
+          "cutoff",
+          "growth"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "cutoff": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "growth": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "const": null
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "segment": {
+        "type": "object",
+        "required": [
+          "segment",
+          "pricingBeta",
+          "accounts",
+          "retention",
+          "retentionMigrationAsExit",
+          "balances"
+        ],
+        "properties": {
+          "segment": {
+            "$ref": "#/$defs/id"
+          },
+          "pricingBeta": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "observations",
+                  "beta",
+                  "interceptPpm",
+                  "betaStandardError",
+                  "residualSumSquaresPpm2",
+                  "cumulativeBeta"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "estimated"
+                  },
+                  "observations": {
+                    "type": "integer",
+                    "minimum": 3
+                  },
+                  "beta": {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  "interceptPpm": {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  "betaStandardError": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "residualSumSquaresPpm2": {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  "cumulativeBeta": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      {
+                        "const": null
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "observations",
+                  "reason",
+                  "cumulativeBeta"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "unavailable"
+                  },
+                  "observations": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "reason": {
+                    "enum": [
+                      "fewer_than_three_rate_changes",
+                      "no_policy_rate_variation"
+                    ]
+                  },
+                  "cumulativeBeta": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      {
+                        "const": null
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "accounts": {
+            "type": "object",
+            "required": [
+              "inCohort",
+              "customerClosures",
+              "internalMigrations",
+              "openAtCutoff",
+              "withSurgeFlag"
+            ],
+            "properties": {
+              "inCohort": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "customerClosures": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "internalMigrations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "openAtCutoff": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "withSurgeFlag": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "retention": {
+            "type": "object",
+            "required": [
+              "event",
+              "migration",
+              "steps",
+              "atHorizons"
+            ],
+            "properties": {
+              "event": {
+                "const": "customer_closure"
+              },
+              "migration": {
+                "const": "censored"
+              },
+              "steps": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/step"
+                },
+                "minItems": 0
+              },
+              "atHorizons": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/horizon"
+                },
+                "minItems": 0,
+                "maxItems": 16
+              }
+            },
+            "additionalProperties": false
+          },
+          "retentionMigrationAsExit": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/horizon"
+            },
+            "minItems": 0,
+            "maxItems": 16
+          },
+          "balances": {
+            "type": "object",
+            "required": [
+              "referenceDate",
+              "cutoffDate",
+              "allBalancesMinor",
+              "excludingSurgeMinor",
+              "surgeDefinitionId",
+              "denominatorAccounts"
+            ],
+            "properties": {
+              "referenceDate": {
+                "$ref": "#/$defs/date"
+              },
+              "cutoffDate": {
+                "$ref": "#/$defs/date"
+              },
+              "allBalancesMinor": {
+                "$ref": "#/$defs/balance"
+              },
+              "excludingSurgeMinor": {
+                "$ref": "#/$defs/balance"
+              },
+              "surgeDefinitionId": {
+                "$ref": "#/$defs/id"
+              },
+              "denominatorAccounts": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "currency",
+          "minorDigits",
+          "informationCutoff",
+          "excludedAfterCutoff",
+          "segments",
+          "targets",
+          "forecastAccuracy",
+          "surgeDefinitionValidation"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M83"
+          },
+          "modelVersion": {
+            "const": "deposit-behavior-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "excludedAfterCutoff": {
+            "type": "object",
+            "required": [
+              "rateObservations",
+              "accountEvents",
+              "balanceSnapshots",
+              "accountsOpenedAfterCutoff"
+            ],
+            "properties": {
+              "rateObservations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accountEvents": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "balanceSnapshots": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "accountsOpenedAfterCutoff": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/segment"
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "targets": {
+            "const": [
+              "pricing_beta",
+              "account_retention",
+              "aggregate_balance_growth"
+            ]
+          },
+          "forecastAccuracy": {
+            "const": "not_evaluated_no_holdout"
+          },
+          "surgeDefinitionValidation": {
+            "const": "supplied_not_validated"
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M83"
+          },
+          "modelVersion": {
+            "const": "deposit-behavior-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  }
+}

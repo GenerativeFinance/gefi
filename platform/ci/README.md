@@ -16,8 +16,12 @@ workflows retain their own triggers and checks.
   and terminates only the process it started. Simulation is not a genuine proof.
 - Platform / Required: rejects failed or skipped required jobs, missing or stale
   reports, mismatched source identities, incomplete collection, or missing
-  named suites. Scheduled runs require the research receipt. Manual runs
-  require receipts for the selected research, financial, genuine or release tier.
+  named suites. Pull requests and pushes to main also require the financial
+  receipt. Scheduled runs require the research receipt. Manual runs require
+  receipts for the selected research, financial, genuine or release tier; a
+  manual `pr` run requires the financial receipt as a pull request does.
+- Platform / Financial fixture conformance: the financial tier below, on every
+  pull request, push to main and manual `pr` or `financial` run.
 - Platform / Scheduled synthetic research: bounded ten-seed synthetic reference,
   required on the schedule and manual `research` tier.
 - Platform / Exact artifact release gate: fails with explicit missing-capability
@@ -74,7 +78,8 @@ private-round, DP, durable replay or financial approval follows. The initial
 read-only uv-cache installation failure is retained separately, not hidden.
 # Financial numerical conformance
 
-The manual `financial` tier counts the Python owner-evidence tests and both
+The `financial` tier (every pull request and push to main, or a manual
+`financial` dispatch) counts the Python owner-evidence tests and both
 TypeScript admission suites individually, then runs the calc and quant
 conformance suites and writes their owner fixture reports. The normalized
 receipt records all five counts and the candidate identity. Run the same

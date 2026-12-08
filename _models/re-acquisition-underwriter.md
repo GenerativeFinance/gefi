@@ -8,17 +8,17 @@ maturity: GA
 federated: true
 price: 99
 jurisdictions: [US, UK, EU]
-lead: Cap rate, NOI, cash-on-cash and IRR at property and investor level, with a federated comps benchmark from the same submarket.
+lead: Deterministic acquisition scenarios with rent-roll economics, debt cash flows and separate property- and investor-level returns. Submarket comps remain unavailable until authorised partner data is connected.
 metrics:
   - { label: "Levels",        value: "Property + investor" }
-  - { label: "Comps",         value: "Federated, submarket" }
-  - { label: "Pipeline",      value: "Screened → closed" }
-  - { label: "Refresh",       value: "Scheduled" }
+  - { label: "Core",          value: "NOI, debt, returns" }
+  - { label: "Comps",         value: "Partner-dependent" }
+  - { label: "Refresh",       value: "Input-driven" }
 analytics: true
 demo:
   output: table
   cta: Underwrite
-  lead: Enter the deal. Returns are shown at both levels — the property's return and the investor's are different numbers once leverage and fees are applied.
+  lead: Enter a sample deal. The illustrative output separates property economics from investor cash flows after financing. Full underwriting requires the documented rent roll, operating, debt and exit inputs.
   columns: [Metric, Property, Investor]
   row_labels: [Cap rate, Cash-on-cash, IRR, Equity multiple, Breakeven occupancy]
   row_count: 5
@@ -56,46 +56,32 @@ demo:
 
 ## What it does
 
-Takes purchase price, rent roll, and financing and returns **cap rate, NOI,
-cash-on-cash return, and IRR/equity multiple at both property and investor
-level**, with a **federated comps benchmark** against anonymised recent
-transactions in the same submarket.
+Evaluates an income-producing property acquisition from explicit user-supplied operating, financing and exit assumptions. The deterministic engine calculates rent-roll economics, effective rent, NOI, entry cap rate, debt service coverage, debt-service break-even occupancy, operating cash-on-cash, funding gaps, debt payoff, exit proceeds and dated property- and investor-level returns.
 
-## Exit cap is the assumption that decides the deal
+The property and investor views are intentionally separate. Property cash flows exclude financing; investor cash flows reflect the declared equity contribution, distributions and net exit equity after debt payoff. The model does not treat a refinance draw as operating yield, and it does not report a successful investor IRR when the acquisition, operating path or exit is unfunded.
 
-A large share of a real estate return typically comes from the exit, and the
-exit value is NOI divided by the exit cap rate. Moving the exit cap by 50 basis
-points moves the return more than most operational assumptions in the model.
+## How to use it
 
-Assuming exit cap equals entry cap is the industry's most common convenient
-assumption — it implies selling into the same conditions you bought in, after a
-hold that usually spans a rate cycle. The model surfaces exit cap as a primary
-input rather than a default, and the sensitivity is where underwriting
-discipline actually lives.
+Start with a reconciled rent roll and operating statement. Supply explicit acquisition costs, initial capex, equity and reserve cash, debt facilities and period actions, and the next-year NOI and exit assumptions. Review NOI, debt service, DSCR, cash-on-cash, funding shortfalls, outstanding debt and exit-cap sensitivities together.
 
-**Breakeven occupancy** sits in the same table for the same reason: it states
-how much of the rent roll can disappear before the deal stops covering debt
-service, which is the downside question a cap rate cannot answer.
+The current producer uses adjacent 365-day periods and explicit yearly inputs. It does not automatically normalise seller statements, forecast market rents, model lease-by-lease rollover, or replace a qualified appraisal. Its outputs depend on the completeness and quality of the inputs and declared policies.
 
-## Property and investor returns are different
+## Exit assumptions and downside
 
-The property produces an unlevered return. The investor receives a levered one,
-net of fees and promote structures. Leverage amplifies both directions, and
-quoting the property-level IRR to an investor overstates what they receive in
-the good case and understates their risk in the bad one.
+Exit value is calculated from explicit next-year NOI divided by an explicit exit cap rate, less stated selling costs and outstanding debt/arrears. Entry and exit cap rates should not be assumed equal without support. Review exit-cap, occupancy, concessions, expense, leverage and refinancing scenarios; a sensitivity is a scenario, not a probability-weighted forecast.
 
-Both are shown side by side.
+## Property and investor returns
 
-## Comps from the submarket, not the market
+Property-level returns measure the asset's unlevered cash flows. Investor-level returns reflect contributed equity, operating distributions and net exit equity after debt payoff. Leverage can amplify both upside and downside. Cash-on-cash is based on the producer's defined operating cash after capex, due mandatory service and due fees divided by initial equity; it excludes new borrowing and sale proceeds.
 
-Real estate is local to a degree that defeats broad averages. A citywide cap
-rate is close to useless for underwriting a specific asset in a specific
-submarket, which is why the federated benchmark is **submarket-scoped** and
-draws on participating brokers and owners rather than published aggregates —
-recent transactions being both more current and more granular than anything
-published.
+## Comparable transactions
+
+A submarket comparable benchmark is a partner-dependent capability. The current producer explicitly reports comparable coverage as unavailable until authorised, dated submarket transactions are connected. No citywide average or synthetic transaction is presented as a live comparable. When coverage becomes available, results should disclose comp count, date range, dispersion, source provenance and privacy/permission status.
+
+## What it does not do
+
+This model is not a lender's credit approval, independent appraisal, property inspection, legal or tax opinion, or recommendation to buy or sell. The current implementation does not establish predictive accuracy from observed market transactions, does not implement promote/tax policy, and does not replace lease, title, environmental, zoning, insurance or property-condition diligence. Users should verify documents and consult qualified professionals.
 
 ## Pricing
 
-**Starter** plan and above, at $99/month. Federated comps require data-partner
-onboarding.
+**Starter** plan and above, at $99/month. Federated comparable insights require data-partner onboarding and are not represented as available until authorised data coverage is operational.
