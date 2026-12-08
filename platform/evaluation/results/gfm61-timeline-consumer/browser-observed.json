@@ -1,0 +1,325 @@
+{
+  "route": "http://127.0.0.1:4333/evaluation/evidence#merger-timeline",
+  "sourceRevision": "f1fb0b779a761a6853a6be0ff0849f65fec09596",
+  "browser": "Connected Chrome (version not queried)",
+  "consoleErrors": [],
+  "observations": [
+    {
+      "step": "pending-selection-1440",
+      "data": {
+        "heading": "Case 1 \u00b7 public as of 2027-02-01",
+        "pending": "Selection changed. Choose View timeline to update the displayed case and date."
+      },
+      "checks": {
+        "oldDisplayIdentified": true,
+        "pendingNotice": true
+      }
+    },
+    {
+      "step": "repriced-1440",
+      "data": {
+        "focus": "Original retained signal and identity",
+        "scrollWidth": 1440,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-10\nPublic lifecycle\nrepriced\nEffective terms\nv2: 14 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nTerms revision v2 \u00b7 first published 2027-06-10 \u00b7 effective / observed 2027-06-01\n\n14 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/1\nOriginal retained signal and identity\n\nHistorical signal at 2027-06-05; terms v1; quote 2027-06-05. It stays unchanged when you view later publications.\n\nLater terms are now public. This retained signal still uses v1; no updated valuation has been run.\n\nConditional consideration 50 USD per target share; gross spread 4 USD per target share. Scenario close net 33/10 and failure net -1353/100 USD per target share. These are the recorded quote-based scenarios, not settlement proceeds or executable returns.\n\nFixed scenario cost 0.20 USD per target share; discount factor 0.99. No financing, borrow or market impact measured.\n\nProducer\nmerger-arbitrage-spread-1.0.0\nOriginal signal SHA-256\n287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70\nConfiguration SHA-256\n26d0a06763eaf8b11f8ad3890e44429a626e9b966ef72bc74473d770f43bf88a\nSource qualification\nCaller-declared; not registry verified\nOriginal result\n/deals/repriced-withdrawn/signal\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1440
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "publishedV2": true,
+        "unresolvedNotZero": true,
+        "originalSignalIdentity": true,
+        "originalTermsV1": true
+      }
+    },
+    {
+      "step": "invalid-date-1440",
+      "data": {
+        "focus": "Timeline unavailable",
+        "scrollWidth": 1440,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nTimeline unavailable\n\nEnter a valid as-of date. Correct the date or case and choose View timeline.\n\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1440
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "errorFocused": true,
+        "noResult": true
+      }
+    },
+    {
+      "step": "date-recovery-1440",
+      "data": {
+        "focus": "Case 5 \u00b7 public as of 2027-06-05",
+        "scrollWidth": 1440,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-05\nPublic lifecycle\nannounced\nEffective terms\nv1: 20 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1440
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "resultFocused": true
+      }
+    },
+    {
+      "step": "delay-1440",
+      "data": {
+        "focus": "Case 3 \u00b7 public as of 2027-03-18",
+        "scrollWidth": 1440,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 3 \u00b7 public as of 2027-03-18\nPublic lifecycle\ndelayed\nEffective terms\nv1: 16 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-10 / 2027-08-31\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-01-12\n\nExpected close 2027-05-15; outside date 2027-06-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/2/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-01-12 \u00b7 effective / observed 2027-01-12\n\n16 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/2/terms/0\nDeadline extension \u00b7 first published 2027-03-18\n\nExpected close 2027-07-10; outside date 2027-08-31\n\nFrozen scenario source \u00b7 JSON pointer /deals/2/schedule/1\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1440
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "extensionRetained": true
+      }
+    },
+    {
+      "step": "withdrawal-1440",
+      "data": {
+        "focus": "Case 2 \u00b7 public as of 2027-04-01",
+        "scrollWidth": 1440,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 2 \u00b7 public as of 2027-04-01\nPublic lifecycle\nwithdrawn\nEffective terms\nv1: 18 USD cash + 0.6 acquirer shares per target share\nExpected close / outside date\n2027-04-30 / 2027-06-30\nSettlement consideration\n36 USD per target share \u00b7 evaluation-only recorded settlement\nInitial schedule \u00b7 first published 2027-01-10\n\nExpected close 2027-04-30; outside date 2027-06-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/1/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-01-10 \u00b7 effective / observed 2027-01-09\n\n18 USD cash + 0.6 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/1/terms/0\nRecorded market observation \u00b7 first published 2027-03-01 \u00b7 effective / observed 2027-03-01\n\nTarget 47 USD; acquirer 56 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/1/market\nPublic outcome \u00b7 withdrawn \u00b7 first published 2027-04-01 \u00b7 effective / observed 2027-03-30\n\nRecorded settlement value 36 USD per target share (evaluation only)\n\nFrozen scenario source \u00b7 JSON pointer /deals/1/terminal\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1440
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "withdrawalPublication": true
+      }
+    },
+    {
+      "step": "unresolved-1440",
+      "data": {
+        "focus": "Case 6 \u00b7 public as of 2027-09-01",
+        "scrollWidth": 1440,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 6 \u00b7 public as of 2027-09-01\nPublic lifecycle\ndelayed\nEffective terms\nv1: 22 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-09-30 / 2027-11-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-15\n\nExpected close 2027-08-01; outside date 2027-08-31\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-15 \u00b7 effective / observed 2027-05-15\n\n22 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/terms/0\nDeadline extension \u00b7 first published 2027-06-22\n\nExpected close 2027-09-30; outside date 2027-11-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/schedule/1\nRecorded market observation \u00b7 first published 2027-06-25 \u00b7 effective / observed 2027-06-25\n\nTarget 43 USD; acquirer 50 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/market\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1440
+      },
+      "checks": {
+        "noHorizontalOverflow": true
+      }
+    },
+    {
+      "step": "unannounced-1440",
+      "data": {
+        "focus": "Case 7 \u00b7 public as of 2027-05-02",
+        "scrollWidth": 1440,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 7 \u00b7 public as of 2027-05-02\nPublic lifecycle\nnot announced\nEffective terms\nUnavailable \u00b7 no published, effective terms\nExpected close / outside date\nUnavailable \u00b7 no published schedule\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nRecorded market observation \u00b7 first published 2027-05-02 \u00b7 effective / observed 2027-05-02\n\nTarget 42 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/6/market\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1440
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "noFutureTerms": true,
+        "notAnnounced": true
+      }
+    },
+    {
+      "step": "repriced-1024",
+      "data": {
+        "focus": "Case 5 \u00b7 public as of 2027-06-10",
+        "scrollWidth": 1024,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-10\nPublic lifecycle\nrepriced\nEffective terms\nv2: 14 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nTerms revision v2 \u00b7 first published 2027-06-10 \u00b7 effective / observed 2027-06-01\n\n14 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/1\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1024
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "publishedV2": true,
+        "unresolvedNotZero": true
+      }
+    },
+    {
+      "step": "retained-1024",
+      "data": {
+        "focus": "Original retained signal and identity",
+        "scrollWidth": 1024,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-10\nPublic lifecycle\nrepriced\nEffective terms\nv2: 14 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nTerms revision v2 \u00b7 first published 2027-06-10 \u00b7 effective / observed 2027-06-01\n\n14 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/1\nOriginal retained signal and identity\n\nHistorical signal at 2027-06-05; terms v1; quote 2027-06-05. It stays unchanged when you view later publications.\n\nLater terms are now public. This retained signal still uses v1; no updated valuation has been run.\n\nConditional consideration 50 USD per target share; gross spread 4 USD per target share. Scenario close net 33/10 and failure net -1353/100 USD per target share. These are the recorded quote-based scenarios, not settlement proceeds or executable returns.\n\nFixed scenario cost 0.20 USD per target share; discount factor 0.99. No financing, borrow or market impact measured.\n\nProducer\nmerger-arbitrage-spread-1.0.0\nOriginal signal SHA-256\n287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70\nConfiguration SHA-256\n26d0a06763eaf8b11f8ad3890e44429a626e9b966ef72bc74473d770f43bf88a\nSource qualification\nCaller-declared; not registry verified\nOriginal result\n/deals/repriced-withdrawn/signal\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1024
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "publishedV2": true,
+        "unresolvedNotZero": true,
+        "originalSignalIdentity": true,
+        "originalTermsV1": true
+      }
+    },
+    {
+      "step": "invalid-date-1024",
+      "data": {
+        "focus": "Timeline unavailable",
+        "scrollWidth": 1024,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nTimeline unavailable\n\nEnter a valid as-of date. Correct the date or case and choose View timeline.\n\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1024
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "errorFocused": true,
+        "noResult": true
+      }
+    },
+    {
+      "step": "recovery-unresolved-1024",
+      "data": {
+        "focus": "Case 6 \u00b7 public as of 2027-09-01",
+        "scrollWidth": 1024,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 6 \u00b7 public as of 2027-09-01\nPublic lifecycle\ndelayed\nEffective terms\nv1: 22 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-09-30 / 2027-11-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-15\n\nExpected close 2027-08-01; outside date 2027-08-31\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-15 \u00b7 effective / observed 2027-05-15\n\n22 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/terms/0\nDeadline extension \u00b7 first published 2027-06-22\n\nExpected close 2027-09-30; outside date 2027-11-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/schedule/1\nRecorded market observation \u00b7 first published 2027-06-25 \u00b7 effective / observed 2027-06-25\n\nTarget 43 USD; acquirer 50 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/market\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 1024
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "resultFocused": true
+      }
+    },
+    {
+      "step": "repriced-390",
+      "data": {
+        "focus": "Case 5 \u00b7 public as of 2027-06-10",
+        "scrollWidth": 390,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-10\nPublic lifecycle\nrepriced\nEffective terms\nv2: 14 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nTerms revision v2 \u00b7 first published 2027-06-10 \u00b7 effective / observed 2027-06-01\n\n14 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/1\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 390
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "publishedV2": true,
+        "unresolvedNotZero": true
+      }
+    },
+    {
+      "step": "retained-390",
+      "data": {
+        "focus": "Original retained signal and identity",
+        "scrollWidth": 390,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-10\nPublic lifecycle\nrepriced\nEffective terms\nv2: 14 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nTerms revision v2 \u00b7 first published 2027-06-10 \u00b7 effective / observed 2027-06-01\n\n14 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/1\nOriginal retained signal and identity\n\nHistorical signal at 2027-06-05; terms v1; quote 2027-06-05. It stays unchanged when you view later publications.\n\nLater terms are now public. This retained signal still uses v1; no updated valuation has been run.\n\nConditional consideration 50 USD per target share; gross spread 4 USD per target share. Scenario close net 33/10 and failure net -1353/100 USD per target share. These are the recorded quote-based scenarios, not settlement proceeds or executable returns.\n\nFixed scenario cost 0.20 USD per target share; discount factor 0.99. No financing, borrow or market impact measured.\n\nProducer\nmerger-arbitrage-spread-1.0.0\nOriginal signal SHA-256\n287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70\nConfiguration SHA-256\n26d0a06763eaf8b11f8ad3890e44429a626e9b966ef72bc74473d770f43bf88a\nSource qualification\nCaller-declared; not registry verified\nOriginal result\n/deals/repriced-withdrawn/signal\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 390
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "publishedV2": true,
+        "unresolvedNotZero": true,
+        "originalSignalIdentity": true,
+        "originalTermsV1": true
+      }
+    },
+    {
+      "step": "invalid-date-390",
+      "data": {
+        "focus": "Timeline unavailable",
+        "scrollWidth": 390,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nTimeline unavailable\n\nEnter a valid as-of date. Correct the date or case and choose View timeline.\n\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 390
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "errorFocused": true,
+        "noResult": true
+      }
+    },
+    {
+      "step": "recovery-unresolved-390",
+      "data": {
+        "focus": "Case 6 \u00b7 public as of 2027-09-01",
+        "scrollWidth": 390,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 6 \u00b7 public as of 2027-09-01\nPublic lifecycle\ndelayed\nEffective terms\nv1: 22 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-09-30 / 2027-11-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-15\n\nExpected close 2027-08-01; outside date 2027-08-31\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-15 \u00b7 effective / observed 2027-05-15\n\n22 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/terms/0\nDeadline extension \u00b7 first published 2027-06-22\n\nExpected close 2027-09-30; outside date 2027-11-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/schedule/1\nRecorded market observation \u00b7 first published 2027-06-25 \u00b7 effective / observed 2027-06-25\n\nTarget 43 USD; acquirer 50 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/market\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "width": 390
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "resultFocused": true
+      }
+    },
+    {
+      "step": "archived-scoring-390",
+      "data": {
+        "focus": "Archived evaluation through 2027-09-01 \u00b7 contains later outcomes",
+        "scrollWidth": 390,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 6 \u00b7 public as of 2027-09-01\nPublic lifecycle\ndelayed\nEffective terms\nv1: 22 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-09-30 / 2027-11-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-15\n\nExpected close 2027-08-01; outside date 2027-08-31\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-15 \u00b7 effective / observed 2027-05-15\n\n22 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/terms/0\nDeadline extension \u00b7 first published 2027-06-22\n\nExpected close 2027-09-30; outside date 2027-11-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/schedule/1\nRecorded market observation \u00b7 first published 2027-06-25 \u00b7 effective / observed 2027-06-25\n\nTarget 43 USD; acquirer 50 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/5/market\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes\n\nThis separate historical section is not an as-of signal. Retrospective deal IDs may name later outcomes.\n\nSeven scenario cases; six original signals; five scored outcomes; two retained unscored cases. The registered synthetic check passed. Full empirical experiment: not_run.\n\nMean Brier error on those same five outcomes: supplied forecasts 219/1000; past-public-label baseline 2/9; fixed 0.50 baseline 1/4. No calibration or superiority claim.\n\nCase 1 \u00b7 archive ID completed: scored in the frozen five-case population\nCase 2 \u00b7 archive ID withdrawn: scored in the frozen five-case population\nCase 3 \u00b7 archive ID delayed-completed: scored in the frozen five-case population\nCase 4 \u00b7 archive ID repriced-completed: scored in the frozen five-case population\nCase 5 \u00b7 archive ID repriced-withdrawn: scored in the frozen five-case population\nCase 6 \u00b7 archive ID delayed-unresolved: unscored \u00b7 terminal_label_after_evaluation_cutoff\nCase 7 \u00b7 archive ID pre-public-announcement: unscored \u00b7 no_signal_at_cutoff\n\nempirical completion calibration and forecasting skill; investable or hedged returns; borrow, market impact, financing and executable costs remain unmeasured. No authorized execution or live trading is offered.\n\nStudy GF-M61-MERGER-AVAILABILITY-V1; attempt synthetic-availability-001; registration f90354f8d26ea4f48c69d14dc84a2ed0e7dec3e9; producer merger-arbitrage-spread-1.0.0.\n\nPinned protocol \u00b7 SHA-256 6da379fc2d0cc9b8e7ea4ef8502e52df1d3288c4cfdf33cac7b168dbacae6879\n\nPinned report \u00b7 SHA-256 14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc\n\nSource revision b80cdbbf3195b02f6cd059d795f1562417a49735. These are invented publication records, not authenticated filings or a durable project timeline.",
+        "width": 390
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "exactRetainedScores": true,
+        "unscoredPreserved": true,
+        "empiricalNotRun": true
+      }
+    },
+    {
+      "step": "keyboard-order-1440",
+      "data": {
+        "focus": "Case 5 \u00b7 public as of 2027-06-10",
+        "scrollWidth": 1440,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-10\nPublic lifecycle\nrepriced\nEffective terms\nv2: 14 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nTerms revision v2 \u00b7 first published 2027-06-10 \u00b7 effective / observed 2027-06-01\n\n14 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/1\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes\n\nThis separate historical section is not an as-of signal. Retrospective deal IDs may name later outcomes.\n\nSeven scenario cases; six original signals; five scored outcomes; two retained unscored cases. The registered synthetic check passed. Full empirical experiment: not_run.\n\nMean Brier error on those same five outcomes: supplied forecasts 219/1000; past-public-label baseline 2/9; fixed 0.50 baseline 1/4. No calibration or superiority claim.\n\nCase 1 \u00b7 archive ID completed: scored in the frozen five-case population\nCase 2 \u00b7 archive ID withdrawn: scored in the frozen five-case population\nCase 3 \u00b7 archive ID delayed-completed: scored in the frozen five-case population\nCase 4 \u00b7 archive ID repriced-completed: scored in the frozen five-case population\nCase 5 \u00b7 archive ID repriced-withdrawn: scored in the frozen five-case population\nCase 6 \u00b7 archive ID delayed-unresolved: unscored \u00b7 terminal_label_after_evaluation_cutoff\nCase 7 \u00b7 archive ID pre-public-announcement: unscored \u00b7 no_signal_at_cutoff\n\nempirical completion calibration and forecasting skill; investable or hedged returns; borrow, market impact, financing and executable costs remain unmeasured. No authorized execution or live trading is offered.\n\nStudy GF-M61-MERGER-AVAILABILITY-V1; attempt synthetic-availability-001; registration f90354f8d26ea4f48c69d14dc84a2ed0e7dec3e9; producer merger-arbitrage-spread-1.0.0.\n\nPinned protocol \u00b7 SHA-256 6da379fc2d0cc9b8e7ea4ef8502e52df1d3288c4cfdf33cac7b168dbacae6879\n\nPinned report \u00b7 SHA-256 14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc\n\nSource revision b80cdbbf3195b02f6cd059d795f1562417a49735. These are invented publication records, not authenticated filings or a durable project timeline.",
+        "width": 1440,
+        "dateFocus": "<input type=\"text\" inputmode=\"text\" placeholder=\"YYYY-MM-DD\" aria-describedby=\"merger-date-help\" value=\"2027-09-01\">",
+        "buttonFocus": "View timeline"
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "publishedV2": true,
+        "unresolvedNotZero": true,
+        "dateTabFocus": true,
+        "buttonTabFocus": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "step": "keyboard-order-1024",
+      "data": {
+        "focus": "Case 5 \u00b7 public as of 2027-06-10",
+        "scrollWidth": 1024,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-10\nPublic lifecycle\nrepriced\nEffective terms\nv2: 14 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nTerms revision v2 \u00b7 first published 2027-06-10 \u00b7 effective / observed 2027-06-01\n\n14 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/1\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes\n\nThis separate historical section is not an as-of signal. Retrospective deal IDs may name later outcomes.\n\nSeven scenario cases; six original signals; five scored outcomes; two retained unscored cases. The registered synthetic check passed. Full empirical experiment: not_run.\n\nMean Brier error on those same five outcomes: supplied forecasts 219/1000; past-public-label baseline 2/9; fixed 0.50 baseline 1/4. No calibration or superiority claim.\n\nCase 1 \u00b7 archive ID completed: scored in the frozen five-case population\nCase 2 \u00b7 archive ID withdrawn: scored in the frozen five-case population\nCase 3 \u00b7 archive ID delayed-completed: scored in the frozen five-case population\nCase 4 \u00b7 archive ID repriced-completed: scored in the frozen five-case population\nCase 5 \u00b7 archive ID repriced-withdrawn: scored in the frozen five-case population\nCase 6 \u00b7 archive ID delayed-unresolved: unscored \u00b7 terminal_label_after_evaluation_cutoff\nCase 7 \u00b7 archive ID pre-public-announcement: unscored \u00b7 no_signal_at_cutoff\n\nempirical completion calibration and forecasting skill; investable or hedged returns; borrow, market impact, financing and executable costs remain unmeasured. No authorized execution or live trading is offered.\n\nStudy GF-M61-MERGER-AVAILABILITY-V1; attempt synthetic-availability-001; registration f90354f8d26ea4f48c69d14dc84a2ed0e7dec3e9; producer merger-arbitrage-spread-1.0.0.\n\nPinned protocol \u00b7 SHA-256 6da379fc2d0cc9b8e7ea4ef8502e52df1d3288c4cfdf33cac7b168dbacae6879\n\nPinned report \u00b7 SHA-256 14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc\n\nSource revision b80cdbbf3195b02f6cd059d795f1562417a49735. These are invented publication records, not authenticated filings or a durable project timeline.",
+        "width": 1024,
+        "dateFocus": "<input type=\"text\" inputmode=\"text\" placeholder=\"YYYY-MM-DD\" aria-describedby=\"merger-date-help\" value=\"2027-06-10\">",
+        "buttonFocus": "View timeline"
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "publishedV2": true,
+        "unresolvedNotZero": true,
+        "dateTabFocus": true,
+        "buttonTabFocus": true,
+        "resultFocus": true
+      }
+    },
+    {
+      "step": "keyboard-order-390",
+      "data": {
+        "focus": "Case 5 \u00b7 public as of 2027-06-10",
+        "scrollWidth": 390,
+        "text": "GF-M61 \u00b7 public synthetic archive \u00b7 no project result\nDeal timeline: what was public?\n\nInspect the seven invented cases retained in #823. Publication dates determine visibility, inclusive of that day; effective dates describe the terms or event. No signal, calibration or outcome score is recalculated here.\n\nSynthetic case \nCase 1\nCase 2\nCase 3\nCase 4\nCase 5\nCase 6\nCase 7\nAs-of publication date \n\nUse YYYY-MM-DD. Dates and case labels belong to a synthetic scenario, including future calendar dates.\n\nView timeline\nCase 5 \u00b7 public as of 2027-06-10\nPublic lifecycle\nrepriced\nEffective terms\nv2: 14 USD cash + 0.5 acquirer shares per target share\nExpected close / outside date\n2027-07-31 / 2027-09-30\nSettlement consideration\nUnresolved \u00b7 no public settlement value at this date; not zero\nInitial schedule \u00b7 first published 2027-05-01\n\nExpected close 2027-07-31; outside date 2027-09-30\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/schedule/0\nAnnouncement \u00b7 terms v1 \u00b7 first published 2027-05-01 \u00b7 effective / observed 2027-05-01\n\n20 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/0\nRecorded market observation \u00b7 first published 2027-06-05 \u00b7 effective / observed 2027-06-05\n\nTarget 46 USD; acquirer 60 USD; quote date shown separately\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/market\nTerms revision v2 \u00b7 first published 2027-06-10 \u00b7 effective / observed 2027-06-01\n\n14 USD cash + 0.5 acquirer shares per target share\n\nFrozen scenario source \u00b7 JSON pointer /deals/4/terms/1\nOriginal retained signal and identity\nArchived evaluation through 2027-09-01 \u00b7 contains later outcomes\n\nThis separate historical section is not an as-of signal. Retrospective deal IDs may name later outcomes.\n\nSeven scenario cases; six original signals; five scored outcomes; two retained unscored cases. The registered synthetic check passed. Full empirical experiment: not_run.\n\nMean Brier error on those same five outcomes: supplied forecasts 219/1000; past-public-label baseline 2/9; fixed 0.50 baseline 1/4. No calibration or superiority claim.\n\nCase 1 \u00b7 archive ID completed: scored in the frozen five-case population\nCase 2 \u00b7 archive ID withdrawn: scored in the frozen five-case population\nCase 3 \u00b7 archive ID delayed-completed: scored in the frozen five-case population\nCase 4 \u00b7 archive ID repriced-completed: scored in the frozen five-case population\nCase 5 \u00b7 archive ID repriced-withdrawn: scored in the frozen five-case population\nCase 6 \u00b7 archive ID delayed-unresolved: unscored \u00b7 terminal_label_after_evaluation_cutoff\nCase 7 \u00b7 archive ID pre-public-announcement: unscored \u00b7 no_signal_at_cutoff\n\nempirical completion calibration and forecasting skill; investable or hedged returns; borrow, market impact, financing and executable costs remain unmeasured. No authorized execution or live trading is offered.\n\nStudy GF-M61-MERGER-AVAILABILITY-V1; attempt synthetic-availability-001; registration f90354f8d26ea4f48c69d14dc84a2ed0e7dec3e9; producer merger-arbitrage-spread-1.0.0.\n\nPinned protocol \u00b7 SHA-256 6da379fc2d0cc9b8e7ea4ef8502e52df1d3288c4cfdf33cac7b168dbacae6879\n\nPinned report \u00b7 SHA-256 14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc\n\nSource revision b80cdbbf3195b02f6cd059d795f1562417a49735. These are invented publication records, not authenticated filings or a durable project timeline.",
+        "width": 390,
+        "dateFocus": "<input type=\"text\" inputmode=\"text\" placeholder=\"YYYY-MM-DD\" aria-describedby=\"merger-date-help\" value=\"2027-06-10\">",
+        "buttonFocus": "View timeline"
+      },
+      "checks": {
+        "noHorizontalOverflow": true,
+        "publishedV2": true,
+        "unresolvedNotZero": true,
+        "dateTabFocus": true,
+        "buttonTabFocus": true,
+        "resultFocus": true
+      }
+    }
+  ],
+  "observedOn": "2026-12-08",
+  "summary": {
+    "observations": 20,
+    "checks": 68,
+    "passed": true,
+    "consoleErrors": 0
+  },
+  "screenshots": [
+    {
+      "path": "platform/evaluation/results/gfm61-timeline-consumer/timeline-1440.jpg",
+      "sha256": "d8719fcfea9c58b91363582a2ee254fe557f56a90602e2db315bf49ec5a63a89"
+    },
+    {
+      "path": "platform/evaluation/results/gfm61-timeline-consumer/repriced-1440.jpg",
+      "sha256": "19e3deb2583b30ecd057bf0b36d32e82a362a6543900053093a2669e8de3aa5d"
+    },
+    {
+      "path": "platform/evaluation/results/gfm61-timeline-consumer/repriced-1024.jpg",
+      "sha256": "ac28610c3b35281b4d26c589acbd04ddbc15515fe0817f09e9a4522d32448626"
+    },
+    {
+      "path": "platform/evaluation/results/gfm61-timeline-consumer/repriced-390.jpg",
+      "sha256": "dcb7f70bfab572e71a8b488e5d42a305b3a21f3fd26d7668b59b3f6ff0f396fb"
+    }
+  ]
+}

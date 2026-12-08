@@ -81,7 +81,7 @@ export function mergerAsOf(archive: MergerArchive, dealId: string, asOf: string)
   ].toSorted((a, b) => a.publishedDate.localeCompare(b.publishedDate) || a.id.localeCompare(b.id));
   return { state: "available" as const, asOf, lifecycle: state, terms, activeTerms, schedule: schedules.at(-1) ?? null,
     terminal, market, result, events,
-    resultState: selected.cutoff > asOf ? "not_yet_published" : selected.signalUnavailable ?? "retained",
+    resultState: selected.cutoff > asOf ? "signal_cutoff_after_view_date" : selected.signalUnavailable ?? "retained",
     // A conditional stock consideration at an old quote is not a present settlement estimate.
     considerationState: terminal ? "recorded_settlement" : "unresolved",
     retainedTermsChanged: result !== null && activeTerms !== null && result.activeTermsId !== activeTerms.id };

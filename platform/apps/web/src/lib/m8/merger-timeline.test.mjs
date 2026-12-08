@@ -111,7 +111,7 @@ test("unresolved settlement stays unavailable, distinct from conditional conside
 });
 test("recorded signal values do not appear before their original cutoff", () => {
   const early = at("completed", "2027-01-31");
-  assert.equal(early.resultState, "not_yet_published");
+  assert.equal(early.resultState, "signal_cutoff_after_view_date");
   assert.equal(early.result, null);
   assert.equal(early.market, null);
   assert.ok(at("completed", "2027-02-01").result);
