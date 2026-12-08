@@ -1,0 +1,2025 @@
+{
+  "result": {
+    "format": "gfm53-alert-records-v1",
+    "fixtureSha256": "fa1d4c00d13334408b5cb1ad407a0660979942201dd865250e061b0de5a5c46b",
+    "cases": [
+      {
+        "id": "first",
+        "input": {
+          "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+          "bars": [
+            {
+              "date": "2027-02-01",
+              "high": "10.5",
+              "low": "9.5",
+              "close": "10",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-02",
+              "high": "10.6",
+              "low": "9.6",
+              "close": "10.2",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-03",
+              "high": "10.4",
+              "low": "9.8",
+              "close": "10.1",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-04",
+              "high": "11",
+              "low": "10.5",
+              "close": "10.8",
+              "volume": "300"
+            },
+            {
+              "date": "2027-02-05",
+              "high": "11.2",
+              "low": "10.7",
+              "close": "11.0",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-06",
+              "high": "11.5",
+              "low": "10.9",
+              "close": "11.3",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-07",
+              "high": "11.0",
+              "low": "10.2",
+              "close": "10.4",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-08",
+              "high": "10.6",
+              "low": "10.0",
+              "close": "10.3",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-09",
+              "high": "10.8",
+              "low": "10.4",
+              "close": "10.7",
+              "volume": "100"
+            }
+          ],
+          "lookbackBars": 3,
+          "confirmationBars": 2,
+          "outcomeHorizonBars": 3,
+          "duplicatePolicy": "suppress_same_direction_while_unresolved",
+          "minimumVolumeRatio": "1.5",
+          "costBpsRoundTrip": 10,
+          "volatilityRegimeUpperBounds": [
+            "0.05"
+          ],
+          "asOfIndex": null,
+          "requestedAssurance": "none"
+        },
+        "decisions": [
+          {
+            "eventDate": "2027-02-04",
+            "direction": "up",
+            "disposition": "accepted",
+            "reason": "Confirmed structural hold in this synthetic fixture."
+          },
+          {
+            "eventDate": "2027-02-07",
+            "direction": "down",
+            "disposition": "dismissed",
+            "reason": "Failed structural hold; not an economic outcome classification."
+          }
+        ],
+        "artifact": {
+          "format": "gfm53-alert-records-v1",
+          "scope": "synthetic_research_dispositions_not_execution",
+          "model": "GF-M53",
+          "modelVersion": "breakout-1.0.0",
+          "configurationSha256": "d2974d97088964b1931a9b20861842569498ef4e294e70a78d949f69f6aea1ca",
+          "sourceSha256": "0eaab276b258d2fbdad65efd55347d8707cf2151be123eb72b0131dcf9a48fd7",
+          "outputSha256": "6412ca2823e4d2ff203894f1f2e0e3b4a782854cb490c1663eb74f1b2c8b8d1f",
+          "evaluation": {
+            "runId": "alert-run-first",
+            "attemptId": "alert-attempt-first",
+            "parentAttemptId": null
+          },
+          "context": {
+            "instrument": "SYNTHETIC-GFM53",
+            "currency": "USD",
+            "priceUnit": "USD_per_synthetic_unit",
+            "sourceVersion": "authored-fixture-v1"
+          },
+          "policy": {
+            "id": "synthetic-research-review-v1",
+            "expiresAfterSessions": 6,
+            "gapPolicy": "block_acceptance_if_required_session_missing",
+            "acceptance": "confirmed_and_unexpired_and_complete_only",
+            "meaning": "research_disposition_not_trading_authorization"
+          },
+          "calendar": [
+            "2027-02-01",
+            "2027-02-02",
+            "2027-02-03",
+            "2027-02-04",
+            "2027-02-05",
+            "2027-02-06",
+            "2027-02-07",
+            "2027-02-08",
+            "2027-02-09",
+            "2027-02-10",
+            "2027-02-11",
+            "2027-02-12",
+            "2027-02-13",
+            "2027-02-14",
+            "2027-02-15",
+            "2027-02-16"
+          ],
+          "producerOutput": {
+            "model": "GF-M53",
+            "modelVersion": "breakout-1.0.0",
+            "configurationSha256": "d2974d97088964b1931a9b20861842569498ef4e294e70a78d949f69f6aea1ca",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "sourceIdentityStatus": "caller_declared_not_registry_verified",
+            "computationStatus": "computed",
+            "output": "research_event_replay_no_orders",
+            "asOf": "2027-02-09",
+            "levelPolicy": "prior_bars_only_frozen_at_event",
+            "duplicatePolicy": "suppress_same_direction_while_unresolved",
+            "events": [
+              {
+                "eventDate": "2027-02-04",
+                "direction": "up",
+                "levelPrice": "10.600000000000",
+                "closePrice": "10.800000000000",
+                "distance": "0.018867924528",
+                "volumeRatio": "3.000000000000",
+                "volumeQualified": true,
+                "signalState": "confirmed",
+                "stateObservedAt": "2027-02-06",
+                "volatilityRegimeIndex": 0,
+                "outcome": {
+                  "availableAt": "2027-02-07",
+                  "directionalReturn": "-0.037037037037",
+                  "costAdjustedReturn": "-0.038037037037"
+                }
+              },
+              {
+                "eventDate": "2027-02-07",
+                "direction": "down",
+                "levelPrice": "10.500000000000",
+                "closePrice": "10.400000000000",
+                "distance": "-0.009523809524",
+                "volumeRatio": "0.500000000000",
+                "volumeQualified": false,
+                "signalState": "failed",
+                "stateObservedAt": "2027-02-09",
+                "volatilityRegimeIndex": 1,
+                "outcome": null
+              }
+            ],
+            "suppressedDuplicateCrossings": 1,
+            "metrics": {
+              "all": {
+                "events": 2,
+                "resolved": 2,
+                "pending": 0,
+                "precision": "0.500000000000",
+                "falseBreakoutRate": "0.500000000000",
+                "meanConfirmationDelayBars": "2.000000000000",
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.038037037037"
+              },
+              "volumeQualified": {
+                "events": 1,
+                "resolved": 1,
+                "pending": 0,
+                "precision": "1.000000000000",
+                "falseBreakoutRate": "0.000000000000",
+                "meanConfirmationDelayBars": "2.000000000000",
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.038037037037"
+              },
+              "byVolatilityRegime": [
+                {
+                  "regimeIndex": 0,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "1.000000000000",
+                  "falseBreakoutRate": "0.000000000000",
+                  "meanConfirmationDelayBars": "2.000000000000",
+                  "outcomesObserved": 1,
+                  "meanCostAdjustedReturn": "-0.038037037037"
+                },
+                {
+                  "regimeIndex": 1,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "0.000000000000",
+                  "falseBreakoutRate": "1.000000000000",
+                  "meanConfirmationDelayBars": null,
+                  "outcomesObserved": 0,
+                  "meanCostAdjustedReturn": null
+                }
+              ]
+            },
+            "confirmationScore": {
+              "status": "unavailable",
+              "reason": "NO_CALIBRATED_TARGET_OR_TRAINED_MODEL"
+            },
+            "limitations": [
+              "Follow-through is an evaluation outcome reported only when its horizon has elapsed.",
+              "Precision/false-breakout rates use this fixed definition only; no future-return claim.",
+              "No orders are placed and no learned confirmation score is provided."
+            ]
+          },
+          "records": [
+            {
+              "recordId": "0af6445270b2ff9d2832f9bdfa4fb38947b6d960d7556f77bfe78765b41daf1a",
+              "occurrenceKey": "88618598a982b4db4c6d4b17b247ad9ec7be630f2c1186fef0a361b333ab7ad6",
+              "eventDate": "2027-02-04",
+              "direction": "up",
+              "levelPrice": "10.600000000000",
+              "closePrice": "10.800000000000",
+              "signalState": "confirmed",
+              "stateObservedAt": "2027-02-06",
+              "priorBars": [
+                {
+                  "date": "2027-02-01",
+                  "high": "10.5",
+                  "low": "9.5",
+                  "close": "10",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-02",
+                  "high": "10.6",
+                  "low": "9.6",
+                  "close": "10.2",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-03",
+                  "high": "10.4",
+                  "low": "9.8",
+                  "close": "10.1",
+                  "volume": "100"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-04",
+                "high": "11",
+                "low": "10.5",
+                "close": "10.8",
+                "volume": "300"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                }
+              ],
+              "expiresAt": "2027-02-10",
+              "missingSessions": [],
+              "expired": false,
+              "availability": "available",
+              "disposition": "accepted",
+              "reason": "Confirmed structural hold in this synthetic fixture."
+            },
+            {
+              "recordId": "d757b71d1dc3cee46074a7ef17fa361a114d1b41dacefc226abd6cc025bcbc85",
+              "occurrenceKey": "9a8a1cadf59d2198861ba828b5567957157b8743aa5764dbcfd639b6f1b6a2aa",
+              "eventDate": "2027-02-07",
+              "direction": "down",
+              "levelPrice": "10.500000000000",
+              "closePrice": "10.400000000000",
+              "signalState": "failed",
+              "stateObservedAt": "2027-02-09",
+              "priorBars": [
+                {
+                  "date": "2027-02-04",
+                  "high": "11",
+                  "low": "10.5",
+                  "close": "10.8",
+                  "volume": "300"
+                },
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-07",
+                "high": "11.0",
+                "low": "10.2",
+                "close": "10.4",
+                "volume": "100"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-08",
+                  "high": "10.6",
+                  "low": "10.0",
+                  "close": "10.3",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-09",
+                  "high": "10.8",
+                  "low": "10.4",
+                  "close": "10.7",
+                  "volume": "100"
+                }
+              ],
+              "expiresAt": "2027-02-13",
+              "missingSessions": [],
+              "expired": false,
+              "availability": "failed",
+              "disposition": "dismissed",
+              "reason": "Failed structural hold; not an economic outcome classification."
+            }
+          ]
+        }
+      },
+      {
+        "id": "second",
+        "input": {
+          "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+          "bars": [
+            {
+              "date": "2027-02-01",
+              "high": "10.5",
+              "low": "9.5",
+              "close": "10",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-02",
+              "high": "10.6",
+              "low": "9.6",
+              "close": "10.2",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-03",
+              "high": "10.4",
+              "low": "9.8",
+              "close": "10.1",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-04",
+              "high": "11",
+              "low": "10.5",
+              "close": "10.8",
+              "volume": "300"
+            },
+            {
+              "date": "2027-02-05",
+              "high": "11.2",
+              "low": "10.7",
+              "close": "11.0",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-06",
+              "high": "11.5",
+              "low": "10.9",
+              "close": "11.3",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-07",
+              "high": "11.0",
+              "low": "10.2",
+              "close": "10.4",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-08",
+              "high": "10.6",
+              "low": "10.0",
+              "close": "10.3",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-09",
+              "high": "10.8",
+              "low": "10.4",
+              "close": "10.7",
+              "volume": "100"
+            }
+          ],
+          "lookbackBars": 3,
+          "confirmationBars": 2,
+          "outcomeHorizonBars": 3,
+          "duplicatePolicy": "suppress_same_direction_while_unresolved",
+          "minimumVolumeRatio": "1.5",
+          "costBpsRoundTrip": 10,
+          "volatilityRegimeUpperBounds": [
+            "0.05"
+          ],
+          "asOfIndex": null,
+          "requestedAssurance": "none"
+        },
+        "decisions": [
+          {
+            "eventDate": "2027-02-04",
+            "direction": "up",
+            "disposition": "accepted",
+            "reason": "Confirmed structural hold in this synthetic fixture."
+          },
+          {
+            "eventDate": "2027-02-07",
+            "direction": "down",
+            "disposition": "dismissed",
+            "reason": "Failed structural hold; not an economic outcome classification."
+          }
+        ],
+        "artifact": {
+          "format": "gfm53-alert-records-v1",
+          "scope": "synthetic_research_dispositions_not_execution",
+          "model": "GF-M53",
+          "modelVersion": "breakout-1.0.0",
+          "configurationSha256": "d2974d97088964b1931a9b20861842569498ef4e294e70a78d949f69f6aea1ca",
+          "sourceSha256": "0eaab276b258d2fbdad65efd55347d8707cf2151be123eb72b0131dcf9a48fd7",
+          "outputSha256": "6412ca2823e4d2ff203894f1f2e0e3b4a782854cb490c1663eb74f1b2c8b8d1f",
+          "evaluation": {
+            "runId": "alert-run-first",
+            "attemptId": "alert-attempt-second",
+            "parentAttemptId": "alert-attempt-first"
+          },
+          "context": {
+            "instrument": "SYNTHETIC-GFM53",
+            "currency": "USD",
+            "priceUnit": "USD_per_synthetic_unit",
+            "sourceVersion": "authored-fixture-v1"
+          },
+          "policy": {
+            "id": "synthetic-research-review-v1",
+            "expiresAfterSessions": 6,
+            "gapPolicy": "block_acceptance_if_required_session_missing",
+            "acceptance": "confirmed_and_unexpired_and_complete_only",
+            "meaning": "research_disposition_not_trading_authorization"
+          },
+          "calendar": [
+            "2027-02-01",
+            "2027-02-02",
+            "2027-02-03",
+            "2027-02-04",
+            "2027-02-05",
+            "2027-02-06",
+            "2027-02-07",
+            "2027-02-08",
+            "2027-02-09",
+            "2027-02-10",
+            "2027-02-11",
+            "2027-02-12",
+            "2027-02-13",
+            "2027-02-14",
+            "2027-02-15",
+            "2027-02-16"
+          ],
+          "producerOutput": {
+            "model": "GF-M53",
+            "modelVersion": "breakout-1.0.0",
+            "configurationSha256": "d2974d97088964b1931a9b20861842569498ef4e294e70a78d949f69f6aea1ca",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "sourceIdentityStatus": "caller_declared_not_registry_verified",
+            "computationStatus": "computed",
+            "output": "research_event_replay_no_orders",
+            "asOf": "2027-02-09",
+            "levelPolicy": "prior_bars_only_frozen_at_event",
+            "duplicatePolicy": "suppress_same_direction_while_unresolved",
+            "events": [
+              {
+                "eventDate": "2027-02-04",
+                "direction": "up",
+                "levelPrice": "10.600000000000",
+                "closePrice": "10.800000000000",
+                "distance": "0.018867924528",
+                "volumeRatio": "3.000000000000",
+                "volumeQualified": true,
+                "signalState": "confirmed",
+                "stateObservedAt": "2027-02-06",
+                "volatilityRegimeIndex": 0,
+                "outcome": {
+                  "availableAt": "2027-02-07",
+                  "directionalReturn": "-0.037037037037",
+                  "costAdjustedReturn": "-0.038037037037"
+                }
+              },
+              {
+                "eventDate": "2027-02-07",
+                "direction": "down",
+                "levelPrice": "10.500000000000",
+                "closePrice": "10.400000000000",
+                "distance": "-0.009523809524",
+                "volumeRatio": "0.500000000000",
+                "volumeQualified": false,
+                "signalState": "failed",
+                "stateObservedAt": "2027-02-09",
+                "volatilityRegimeIndex": 1,
+                "outcome": null
+              }
+            ],
+            "suppressedDuplicateCrossings": 1,
+            "metrics": {
+              "all": {
+                "events": 2,
+                "resolved": 2,
+                "pending": 0,
+                "precision": "0.500000000000",
+                "falseBreakoutRate": "0.500000000000",
+                "meanConfirmationDelayBars": "2.000000000000",
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.038037037037"
+              },
+              "volumeQualified": {
+                "events": 1,
+                "resolved": 1,
+                "pending": 0,
+                "precision": "1.000000000000",
+                "falseBreakoutRate": "0.000000000000",
+                "meanConfirmationDelayBars": "2.000000000000",
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.038037037037"
+              },
+              "byVolatilityRegime": [
+                {
+                  "regimeIndex": 0,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "1.000000000000",
+                  "falseBreakoutRate": "0.000000000000",
+                  "meanConfirmationDelayBars": "2.000000000000",
+                  "outcomesObserved": 1,
+                  "meanCostAdjustedReturn": "-0.038037037037"
+                },
+                {
+                  "regimeIndex": 1,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "0.000000000000",
+                  "falseBreakoutRate": "1.000000000000",
+                  "meanConfirmationDelayBars": null,
+                  "outcomesObserved": 0,
+                  "meanCostAdjustedReturn": null
+                }
+              ]
+            },
+            "confirmationScore": {
+              "status": "unavailable",
+              "reason": "NO_CALIBRATED_TARGET_OR_TRAINED_MODEL"
+            },
+            "limitations": [
+              "Follow-through is an evaluation outcome reported only when its horizon has elapsed.",
+              "Precision/false-breakout rates use this fixed definition only; no future-return claim.",
+              "No orders are placed and no learned confirmation score is provided."
+            ]
+          },
+          "records": [
+            {
+              "recordId": "121fdb3ec1285dcb5c0424b9b99c061ca5253ac0d346f9c9a3e3d85caf0e25f5",
+              "occurrenceKey": "88618598a982b4db4c6d4b17b247ad9ec7be630f2c1186fef0a361b333ab7ad6",
+              "eventDate": "2027-02-04",
+              "direction": "up",
+              "levelPrice": "10.600000000000",
+              "closePrice": "10.800000000000",
+              "signalState": "confirmed",
+              "stateObservedAt": "2027-02-06",
+              "priorBars": [
+                {
+                  "date": "2027-02-01",
+                  "high": "10.5",
+                  "low": "9.5",
+                  "close": "10",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-02",
+                  "high": "10.6",
+                  "low": "9.6",
+                  "close": "10.2",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-03",
+                  "high": "10.4",
+                  "low": "9.8",
+                  "close": "10.1",
+                  "volume": "100"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-04",
+                "high": "11",
+                "low": "10.5",
+                "close": "10.8",
+                "volume": "300"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                }
+              ],
+              "expiresAt": "2027-02-10",
+              "missingSessions": [],
+              "expired": false,
+              "availability": "available",
+              "disposition": "accepted",
+              "reason": "Confirmed structural hold in this synthetic fixture."
+            },
+            {
+              "recordId": "db5b97c49a4ce2388fa6a9bb588a9ab50014f0c1d1722d2793f66db550ba8a60",
+              "occurrenceKey": "9a8a1cadf59d2198861ba828b5567957157b8743aa5764dbcfd639b6f1b6a2aa",
+              "eventDate": "2027-02-07",
+              "direction": "down",
+              "levelPrice": "10.500000000000",
+              "closePrice": "10.400000000000",
+              "signalState": "failed",
+              "stateObservedAt": "2027-02-09",
+              "priorBars": [
+                {
+                  "date": "2027-02-04",
+                  "high": "11",
+                  "low": "10.5",
+                  "close": "10.8",
+                  "volume": "300"
+                },
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-07",
+                "high": "11.0",
+                "low": "10.2",
+                "close": "10.4",
+                "volume": "100"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-08",
+                  "high": "10.6",
+                  "low": "10.0",
+                  "close": "10.3",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-09",
+                  "high": "10.8",
+                  "low": "10.4",
+                  "close": "10.7",
+                  "volume": "100"
+                }
+              ],
+              "expiresAt": "2027-02-13",
+              "missingSessions": [],
+              "expired": false,
+              "availability": "failed",
+              "disposition": "dismissed",
+              "reason": "Failed structural hold; not an economic outcome classification."
+            }
+          ]
+        }
+      },
+      {
+        "id": "corrected",
+        "input": {
+          "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+          "bars": [
+            {
+              "date": "2027-02-01",
+              "high": "10.5",
+              "low": "9.5",
+              "close": "10",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-02",
+              "high": "10.7",
+              "low": "9.6",
+              "close": "10.2",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-03",
+              "high": "10.4",
+              "low": "9.8",
+              "close": "10.1",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-04",
+              "high": "11",
+              "low": "10.5",
+              "close": "10.8",
+              "volume": "300"
+            },
+            {
+              "date": "2027-02-05",
+              "high": "11.2",
+              "low": "10.7",
+              "close": "11.0",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-06",
+              "high": "11.5",
+              "low": "10.9",
+              "close": "11.3",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-07",
+              "high": "11.0",
+              "low": "10.2",
+              "close": "10.4",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-08",
+              "high": "10.6",
+              "low": "10.0",
+              "close": "10.3",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-09",
+              "high": "10.8",
+              "low": "10.4",
+              "close": "10.7",
+              "volume": "100"
+            }
+          ],
+          "lookbackBars": 3,
+          "confirmationBars": 2,
+          "outcomeHorizonBars": 3,
+          "duplicatePolicy": "suppress_same_direction_while_unresolved",
+          "minimumVolumeRatio": "1.5",
+          "costBpsRoundTrip": 10,
+          "volatilityRegimeUpperBounds": [
+            "0.05"
+          ],
+          "asOfIndex": null,
+          "requestedAssurance": "none"
+        },
+        "decisions": [
+          {
+            "eventDate": "2027-02-04",
+            "direction": "up",
+            "disposition": "accepted",
+            "reason": "Confirmed structural hold in this synthetic fixture."
+          },
+          {
+            "eventDate": "2027-02-07",
+            "direction": "down",
+            "disposition": "dismissed",
+            "reason": "Failed structural hold; not an economic outcome classification."
+          }
+        ],
+        "artifact": {
+          "format": "gfm53-alert-records-v1",
+          "scope": "synthetic_research_dispositions_not_execution",
+          "model": "GF-M53",
+          "modelVersion": "breakout-1.0.0",
+          "configurationSha256": "5f17444f213c01775bce2a5309db2c52ae7ccb744ab37a9bc392e3ecf26ecec7",
+          "sourceSha256": "84503c1c3758d49bc6d45643e5c205e6de581431bed96421345e947bb617d6f4",
+          "outputSha256": "5085814c700c4ed24a856fc76c8deba35268aee0282dc246d442e7768ec0d98d",
+          "evaluation": {
+            "runId": "alert-run-corrected",
+            "attemptId": "alert-attempt-corrected",
+            "parentAttemptId": null
+          },
+          "context": {
+            "instrument": "SYNTHETIC-GFM53",
+            "currency": "USD",
+            "priceUnit": "USD_per_synthetic_unit",
+            "sourceVersion": "authored-fixture-v1"
+          },
+          "policy": {
+            "id": "synthetic-research-review-v1",
+            "expiresAfterSessions": 6,
+            "gapPolicy": "block_acceptance_if_required_session_missing",
+            "acceptance": "confirmed_and_unexpired_and_complete_only",
+            "meaning": "research_disposition_not_trading_authorization"
+          },
+          "calendar": [
+            "2027-02-01",
+            "2027-02-02",
+            "2027-02-03",
+            "2027-02-04",
+            "2027-02-05",
+            "2027-02-06",
+            "2027-02-07",
+            "2027-02-08",
+            "2027-02-09",
+            "2027-02-10",
+            "2027-02-11",
+            "2027-02-12",
+            "2027-02-13",
+            "2027-02-14",
+            "2027-02-15",
+            "2027-02-16"
+          ],
+          "producerOutput": {
+            "model": "GF-M53",
+            "modelVersion": "breakout-1.0.0",
+            "configurationSha256": "5f17444f213c01775bce2a5309db2c52ae7ccb744ab37a9bc392e3ecf26ecec7",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "sourceIdentityStatus": "caller_declared_not_registry_verified",
+            "computationStatus": "computed",
+            "output": "research_event_replay_no_orders",
+            "asOf": "2027-02-09",
+            "levelPolicy": "prior_bars_only_frozen_at_event",
+            "duplicatePolicy": "suppress_same_direction_while_unresolved",
+            "events": [
+              {
+                "eventDate": "2027-02-04",
+                "direction": "up",
+                "levelPrice": "10.700000000000",
+                "closePrice": "10.800000000000",
+                "distance": "0.009345794393",
+                "volumeRatio": "3.000000000000",
+                "volumeQualified": true,
+                "signalState": "confirmed",
+                "stateObservedAt": "2027-02-06",
+                "volatilityRegimeIndex": 0,
+                "outcome": {
+                  "availableAt": "2027-02-07",
+                  "directionalReturn": "-0.037037037037",
+                  "costAdjustedReturn": "-0.038037037037"
+                }
+              },
+              {
+                "eventDate": "2027-02-07",
+                "direction": "down",
+                "levelPrice": "10.500000000000",
+                "closePrice": "10.400000000000",
+                "distance": "-0.009523809524",
+                "volumeRatio": "0.500000000000",
+                "volumeQualified": false,
+                "signalState": "failed",
+                "stateObservedAt": "2027-02-09",
+                "volatilityRegimeIndex": 1,
+                "outcome": null
+              }
+            ],
+            "suppressedDuplicateCrossings": 1,
+            "metrics": {
+              "all": {
+                "events": 2,
+                "resolved": 2,
+                "pending": 0,
+                "precision": "0.500000000000",
+                "falseBreakoutRate": "0.500000000000",
+                "meanConfirmationDelayBars": "2.000000000000",
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.038037037037"
+              },
+              "volumeQualified": {
+                "events": 1,
+                "resolved": 1,
+                "pending": 0,
+                "precision": "1.000000000000",
+                "falseBreakoutRate": "0.000000000000",
+                "meanConfirmationDelayBars": "2.000000000000",
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.038037037037"
+              },
+              "byVolatilityRegime": [
+                {
+                  "regimeIndex": 0,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "1.000000000000",
+                  "falseBreakoutRate": "0.000000000000",
+                  "meanConfirmationDelayBars": "2.000000000000",
+                  "outcomesObserved": 1,
+                  "meanCostAdjustedReturn": "-0.038037037037"
+                },
+                {
+                  "regimeIndex": 1,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "0.000000000000",
+                  "falseBreakoutRate": "1.000000000000",
+                  "meanConfirmationDelayBars": null,
+                  "outcomesObserved": 0,
+                  "meanCostAdjustedReturn": null
+                }
+              ]
+            },
+            "confirmationScore": {
+              "status": "unavailable",
+              "reason": "NO_CALIBRATED_TARGET_OR_TRAINED_MODEL"
+            },
+            "limitations": [
+              "Follow-through is an evaluation outcome reported only when its horizon has elapsed.",
+              "Precision/false-breakout rates use this fixed definition only; no future-return claim.",
+              "No orders are placed and no learned confirmation score is provided."
+            ]
+          },
+          "records": [
+            {
+              "recordId": "9a6ac3e4d62d4e1603c9626a41ac9294fd57c7dc80775fd7490b7ab0c7ecf5d9",
+              "occurrenceKey": "88618598a982b4db4c6d4b17b247ad9ec7be630f2c1186fef0a361b333ab7ad6",
+              "eventDate": "2027-02-04",
+              "direction": "up",
+              "levelPrice": "10.700000000000",
+              "closePrice": "10.800000000000",
+              "signalState": "confirmed",
+              "stateObservedAt": "2027-02-06",
+              "priorBars": [
+                {
+                  "date": "2027-02-01",
+                  "high": "10.5",
+                  "low": "9.5",
+                  "close": "10",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-02",
+                  "high": "10.7",
+                  "low": "9.6",
+                  "close": "10.2",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-03",
+                  "high": "10.4",
+                  "low": "9.8",
+                  "close": "10.1",
+                  "volume": "100"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-04",
+                "high": "11",
+                "low": "10.5",
+                "close": "10.8",
+                "volume": "300"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                }
+              ],
+              "expiresAt": "2027-02-10",
+              "missingSessions": [],
+              "expired": false,
+              "availability": "available",
+              "disposition": "accepted",
+              "reason": "Confirmed structural hold in this synthetic fixture."
+            },
+            {
+              "recordId": "f37836462401ffe44202e7447e33558fc22ed42842c926ea0a99675845d40649",
+              "occurrenceKey": "9a8a1cadf59d2198861ba828b5567957157b8743aa5764dbcfd639b6f1b6a2aa",
+              "eventDate": "2027-02-07",
+              "direction": "down",
+              "levelPrice": "10.500000000000",
+              "closePrice": "10.400000000000",
+              "signalState": "failed",
+              "stateObservedAt": "2027-02-09",
+              "priorBars": [
+                {
+                  "date": "2027-02-04",
+                  "high": "11",
+                  "low": "10.5",
+                  "close": "10.8",
+                  "volume": "300"
+                },
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-07",
+                "high": "11.0",
+                "low": "10.2",
+                "close": "10.4",
+                "volume": "100"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-08",
+                  "high": "10.6",
+                  "low": "10.0",
+                  "close": "10.3",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-09",
+                  "high": "10.8",
+                  "low": "10.4",
+                  "close": "10.7",
+                  "volume": "100"
+                }
+              ],
+              "expiresAt": "2027-02-13",
+              "missingSessions": [],
+              "expired": false,
+              "availability": "failed",
+              "disposition": "dismissed",
+              "reason": "Failed structural hold; not an economic outcome classification."
+            }
+          ]
+        }
+      },
+      {
+        "id": "expired",
+        "input": {
+          "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+          "bars": [
+            {
+              "date": "2027-02-01",
+              "high": "10.5",
+              "low": "9.5",
+              "close": "10",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-02",
+              "high": "10.6",
+              "low": "9.6",
+              "close": "10.2",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-03",
+              "high": "10.4",
+              "low": "9.8",
+              "close": "10.1",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-04",
+              "high": "11",
+              "low": "10.5",
+              "close": "10.8",
+              "volume": "300"
+            },
+            {
+              "date": "2027-02-05",
+              "high": "11.2",
+              "low": "10.7",
+              "close": "11.0",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-06",
+              "high": "11.5",
+              "low": "10.9",
+              "close": "11.3",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-07",
+              "high": "11.0",
+              "low": "10.2",
+              "close": "10.4",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-08",
+              "high": "10.6",
+              "low": "10.0",
+              "close": "10.3",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-09",
+              "high": "10.8",
+              "low": "10.4",
+              "close": "10.7",
+              "volume": "100"
+            }
+          ],
+          "lookbackBars": 3,
+          "confirmationBars": 2,
+          "outcomeHorizonBars": 3,
+          "duplicatePolicy": "suppress_same_direction_while_unresolved",
+          "minimumVolumeRatio": "1.5",
+          "costBpsRoundTrip": 10,
+          "volatilityRegimeUpperBounds": [
+            "0.05"
+          ],
+          "asOfIndex": null,
+          "requestedAssurance": "none"
+        },
+        "decisions": [
+          {
+            "eventDate": "2027-02-04",
+            "direction": "up",
+            "disposition": "dismissed",
+            "reason": "Authored lifecycle refusal fixture."
+          },
+          {
+            "eventDate": "2027-02-07",
+            "direction": "down",
+            "disposition": "dismissed",
+            "reason": "Authored lifecycle refusal fixture."
+          }
+        ],
+        "artifact": {
+          "format": "gfm53-alert-records-v1",
+          "scope": "synthetic_research_dispositions_not_execution",
+          "model": "GF-M53",
+          "modelVersion": "breakout-1.0.0",
+          "configurationSha256": "d2974d97088964b1931a9b20861842569498ef4e294e70a78d949f69f6aea1ca",
+          "sourceSha256": "0eaab276b258d2fbdad65efd55347d8707cf2151be123eb72b0131dcf9a48fd7",
+          "outputSha256": "6412ca2823e4d2ff203894f1f2e0e3b4a782854cb490c1663eb74f1b2c8b8d1f",
+          "evaluation": {
+            "runId": "alert-run-expired",
+            "attemptId": "alert-attempt-expired",
+            "parentAttemptId": null
+          },
+          "context": {
+            "instrument": "SYNTHETIC-GFM53",
+            "currency": "USD",
+            "priceUnit": "USD_per_synthetic_unit",
+            "sourceVersion": "authored-fixture-v1"
+          },
+          "policy": {
+            "id": "synthetic-research-review-v1",
+            "expiresAfterSessions": 4,
+            "gapPolicy": "block_acceptance_if_required_session_missing",
+            "acceptance": "confirmed_and_unexpired_and_complete_only",
+            "meaning": "research_disposition_not_trading_authorization"
+          },
+          "calendar": [
+            "2027-02-01",
+            "2027-02-02",
+            "2027-02-03",
+            "2027-02-04",
+            "2027-02-05",
+            "2027-02-06",
+            "2027-02-07",
+            "2027-02-08",
+            "2027-02-09",
+            "2027-02-10",
+            "2027-02-11",
+            "2027-02-12",
+            "2027-02-13",
+            "2027-02-14",
+            "2027-02-15",
+            "2027-02-16"
+          ],
+          "producerOutput": {
+            "model": "GF-M53",
+            "modelVersion": "breakout-1.0.0",
+            "configurationSha256": "d2974d97088964b1931a9b20861842569498ef4e294e70a78d949f69f6aea1ca",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "sourceIdentityStatus": "caller_declared_not_registry_verified",
+            "computationStatus": "computed",
+            "output": "research_event_replay_no_orders",
+            "asOf": "2027-02-09",
+            "levelPolicy": "prior_bars_only_frozen_at_event",
+            "duplicatePolicy": "suppress_same_direction_while_unresolved",
+            "events": [
+              {
+                "eventDate": "2027-02-04",
+                "direction": "up",
+                "levelPrice": "10.600000000000",
+                "closePrice": "10.800000000000",
+                "distance": "0.018867924528",
+                "volumeRatio": "3.000000000000",
+                "volumeQualified": true,
+                "signalState": "confirmed",
+                "stateObservedAt": "2027-02-06",
+                "volatilityRegimeIndex": 0,
+                "outcome": {
+                  "availableAt": "2027-02-07",
+                  "directionalReturn": "-0.037037037037",
+                  "costAdjustedReturn": "-0.038037037037"
+                }
+              },
+              {
+                "eventDate": "2027-02-07",
+                "direction": "down",
+                "levelPrice": "10.500000000000",
+                "closePrice": "10.400000000000",
+                "distance": "-0.009523809524",
+                "volumeRatio": "0.500000000000",
+                "volumeQualified": false,
+                "signalState": "failed",
+                "stateObservedAt": "2027-02-09",
+                "volatilityRegimeIndex": 1,
+                "outcome": null
+              }
+            ],
+            "suppressedDuplicateCrossings": 1,
+            "metrics": {
+              "all": {
+                "events": 2,
+                "resolved": 2,
+                "pending": 0,
+                "precision": "0.500000000000",
+                "falseBreakoutRate": "0.500000000000",
+                "meanConfirmationDelayBars": "2.000000000000",
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.038037037037"
+              },
+              "volumeQualified": {
+                "events": 1,
+                "resolved": 1,
+                "pending": 0,
+                "precision": "1.000000000000",
+                "falseBreakoutRate": "0.000000000000",
+                "meanConfirmationDelayBars": "2.000000000000",
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.038037037037"
+              },
+              "byVolatilityRegime": [
+                {
+                  "regimeIndex": 0,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "1.000000000000",
+                  "falseBreakoutRate": "0.000000000000",
+                  "meanConfirmationDelayBars": "2.000000000000",
+                  "outcomesObserved": 1,
+                  "meanCostAdjustedReturn": "-0.038037037037"
+                },
+                {
+                  "regimeIndex": 1,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "0.000000000000",
+                  "falseBreakoutRate": "1.000000000000",
+                  "meanConfirmationDelayBars": null,
+                  "outcomesObserved": 0,
+                  "meanCostAdjustedReturn": null
+                }
+              ]
+            },
+            "confirmationScore": {
+              "status": "unavailable",
+              "reason": "NO_CALIBRATED_TARGET_OR_TRAINED_MODEL"
+            },
+            "limitations": [
+              "Follow-through is an evaluation outcome reported only when its horizon has elapsed.",
+              "Precision/false-breakout rates use this fixed definition only; no future-return claim.",
+              "No orders are placed and no learned confirmation score is provided."
+            ]
+          },
+          "records": [
+            {
+              "recordId": "f801a68e4466569055d4ad4587dcb4122a6e166ac4c7d7ca85238f2f067e1141",
+              "occurrenceKey": "88618598a982b4db4c6d4b17b247ad9ec7be630f2c1186fef0a361b333ab7ad6",
+              "eventDate": "2027-02-04",
+              "direction": "up",
+              "levelPrice": "10.600000000000",
+              "closePrice": "10.800000000000",
+              "signalState": "confirmed",
+              "stateObservedAt": "2027-02-06",
+              "priorBars": [
+                {
+                  "date": "2027-02-01",
+                  "high": "10.5",
+                  "low": "9.5",
+                  "close": "10",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-02",
+                  "high": "10.6",
+                  "low": "9.6",
+                  "close": "10.2",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-03",
+                  "high": "10.4",
+                  "low": "9.8",
+                  "close": "10.1",
+                  "volume": "100"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-04",
+                "high": "11",
+                "low": "10.5",
+                "close": "10.8",
+                "volume": "300"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                }
+              ],
+              "expiresAt": "2027-02-08",
+              "missingSessions": [],
+              "expired": true,
+              "availability": "expired",
+              "disposition": "dismissed",
+              "reason": "Authored lifecycle refusal fixture."
+            },
+            {
+              "recordId": "de906ecad2a3433129879df2305c9f628d5b7fe5359aca0b34ae3814a4267b1d",
+              "occurrenceKey": "9a8a1cadf59d2198861ba828b5567957157b8743aa5764dbcfd639b6f1b6a2aa",
+              "eventDate": "2027-02-07",
+              "direction": "down",
+              "levelPrice": "10.500000000000",
+              "closePrice": "10.400000000000",
+              "signalState": "failed",
+              "stateObservedAt": "2027-02-09",
+              "priorBars": [
+                {
+                  "date": "2027-02-04",
+                  "high": "11",
+                  "low": "10.5",
+                  "close": "10.8",
+                  "volume": "300"
+                },
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-07",
+                "high": "11.0",
+                "low": "10.2",
+                "close": "10.4",
+                "volume": "100"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-08",
+                  "high": "10.6",
+                  "low": "10.0",
+                  "close": "10.3",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-09",
+                  "high": "10.8",
+                  "low": "10.4",
+                  "close": "10.7",
+                  "volume": "100"
+                }
+              ],
+              "expiresAt": "2027-02-11",
+              "missingSessions": [],
+              "expired": false,
+              "availability": "failed",
+              "disposition": "dismissed",
+              "reason": "Authored lifecycle refusal fixture."
+            }
+          ]
+        }
+      },
+      {
+        "id": "gap",
+        "input": {
+          "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+          "bars": [
+            {
+              "date": "2027-02-01",
+              "high": "10.5",
+              "low": "9.5",
+              "close": "10",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-02",
+              "high": "10.6",
+              "low": "9.6",
+              "close": "10.2",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-03",
+              "high": "10.4",
+              "low": "9.8",
+              "close": "10.1",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-04",
+              "high": "11",
+              "low": "10.5",
+              "close": "10.8",
+              "volume": "300"
+            },
+            {
+              "date": "2027-02-06",
+              "high": "11.5",
+              "low": "10.9",
+              "close": "11.3",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-07",
+              "high": "11.0",
+              "low": "10.2",
+              "close": "10.4",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-08",
+              "high": "10.6",
+              "low": "10.0",
+              "close": "10.3",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-09",
+              "high": "10.8",
+              "low": "10.4",
+              "close": "10.7",
+              "volume": "100"
+            }
+          ],
+          "lookbackBars": 3,
+          "confirmationBars": 2,
+          "outcomeHorizonBars": 3,
+          "duplicatePolicy": "suppress_same_direction_while_unresolved",
+          "minimumVolumeRatio": "1.5",
+          "costBpsRoundTrip": 10,
+          "volatilityRegimeUpperBounds": [
+            "0.05"
+          ],
+          "asOfIndex": null,
+          "requestedAssurance": "none"
+        },
+        "decisions": [
+          {
+            "eventDate": "2027-02-04",
+            "direction": "up",
+            "disposition": "dismissed",
+            "reason": "Authored lifecycle refusal fixture."
+          }
+        ],
+        "artifact": {
+          "format": "gfm53-alert-records-v1",
+          "scope": "synthetic_research_dispositions_not_execution",
+          "model": "GF-M53",
+          "modelVersion": "breakout-1.0.0",
+          "configurationSha256": "061ae80b89154d4bf5c2426403a2988054a501c3af5d90c35235d1c3fc345261",
+          "sourceSha256": "f172657b2f28529959104dc7bee354fa4d895f7e7cf48e88527f894e3ff0810e",
+          "outputSha256": "5bce3a702f5034f94523e0658afb8bd3adfc8afb0787fe502520cb398702972d",
+          "evaluation": {
+            "runId": "alert-run-gap",
+            "attemptId": "alert-attempt-gap",
+            "parentAttemptId": null
+          },
+          "context": {
+            "instrument": "SYNTHETIC-GFM53",
+            "currency": "USD",
+            "priceUnit": "USD_per_synthetic_unit",
+            "sourceVersion": "authored-fixture-v1"
+          },
+          "policy": {
+            "id": "synthetic-research-review-v1",
+            "expiresAfterSessions": 6,
+            "gapPolicy": "block_acceptance_if_required_session_missing",
+            "acceptance": "confirmed_and_unexpired_and_complete_only",
+            "meaning": "research_disposition_not_trading_authorization"
+          },
+          "calendar": [
+            "2027-02-01",
+            "2027-02-02",
+            "2027-02-03",
+            "2027-02-04",
+            "2027-02-05",
+            "2027-02-06",
+            "2027-02-07",
+            "2027-02-08",
+            "2027-02-09",
+            "2027-02-10",
+            "2027-02-11",
+            "2027-02-12",
+            "2027-02-13",
+            "2027-02-14",
+            "2027-02-15",
+            "2027-02-16"
+          ],
+          "producerOutput": {
+            "model": "GF-M53",
+            "modelVersion": "breakout-1.0.0",
+            "configurationSha256": "061ae80b89154d4bf5c2426403a2988054a501c3af5d90c35235d1c3fc345261",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "sourceIdentityStatus": "caller_declared_not_registry_verified",
+            "computationStatus": "computed",
+            "output": "research_event_replay_no_orders",
+            "asOf": "2027-02-09",
+            "levelPolicy": "prior_bars_only_frozen_at_event",
+            "duplicatePolicy": "suppress_same_direction_while_unresolved",
+            "events": [
+              {
+                "eventDate": "2027-02-04",
+                "direction": "up",
+                "levelPrice": "10.600000000000",
+                "closePrice": "10.800000000000",
+                "distance": "0.018867924528",
+                "volumeRatio": "3.000000000000",
+                "volumeQualified": true,
+                "signalState": "failed",
+                "stateObservedAt": "2027-02-07",
+                "volatilityRegimeIndex": 0,
+                "outcome": {
+                  "availableAt": "2027-02-08",
+                  "directionalReturn": "-0.046296296296",
+                  "costAdjustedReturn": "-0.047296296296"
+                }
+              }
+            ],
+            "suppressedDuplicateCrossings": 1,
+            "metrics": {
+              "all": {
+                "events": 1,
+                "resolved": 1,
+                "pending": 0,
+                "precision": "0.000000000000",
+                "falseBreakoutRate": "1.000000000000",
+                "meanConfirmationDelayBars": null,
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.047296296296"
+              },
+              "volumeQualified": {
+                "events": 1,
+                "resolved": 1,
+                "pending": 0,
+                "precision": "0.000000000000",
+                "falseBreakoutRate": "1.000000000000",
+                "meanConfirmationDelayBars": null,
+                "outcomesObserved": 1,
+                "meanCostAdjustedReturn": "-0.047296296296"
+              },
+              "byVolatilityRegime": [
+                {
+                  "regimeIndex": 0,
+                  "events": 1,
+                  "resolved": 1,
+                  "pending": 0,
+                  "precision": "0.000000000000",
+                  "falseBreakoutRate": "1.000000000000",
+                  "meanConfirmationDelayBars": null,
+                  "outcomesObserved": 1,
+                  "meanCostAdjustedReturn": "-0.047296296296"
+                }
+              ]
+            },
+            "confirmationScore": {
+              "status": "unavailable",
+              "reason": "NO_CALIBRATED_TARGET_OR_TRAINED_MODEL"
+            },
+            "limitations": [
+              "Follow-through is an evaluation outcome reported only when its horizon has elapsed.",
+              "Precision/false-breakout rates use this fixed definition only; no future-return claim.",
+              "No orders are placed and no learned confirmation score is provided."
+            ]
+          },
+          "records": [
+            {
+              "recordId": "cbab5bdbbbd20ca5f79ab0ba6d690ef1fc5c422dc38e858ea3097a668ac3f2e7",
+              "occurrenceKey": "88618598a982b4db4c6d4b17b247ad9ec7be630f2c1186fef0a361b333ab7ad6",
+              "eventDate": "2027-02-04",
+              "direction": "up",
+              "levelPrice": "10.600000000000",
+              "closePrice": "10.800000000000",
+              "signalState": "failed",
+              "stateObservedAt": "2027-02-07",
+              "priorBars": [
+                {
+                  "date": "2027-02-01",
+                  "high": "10.5",
+                  "low": "9.5",
+                  "close": "10",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-02",
+                  "high": "10.6",
+                  "low": "9.6",
+                  "close": "10.2",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-03",
+                  "high": "10.4",
+                  "low": "9.8",
+                  "close": "10.1",
+                  "volume": "100"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-04",
+                "high": "11",
+                "low": "10.5",
+                "close": "10.8",
+                "volume": "300"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-06",
+                  "high": "11.5",
+                  "low": "10.9",
+                  "close": "11.3",
+                  "volume": "150"
+                },
+                {
+                  "date": "2027-02-07",
+                  "high": "11.0",
+                  "low": "10.2",
+                  "close": "10.4",
+                  "volume": "100"
+                }
+              ],
+              "expiresAt": "2027-02-10",
+              "missingSessions": [
+                "2027-02-05"
+              ],
+              "expired": false,
+              "availability": "data_gap",
+              "disposition": "dismissed",
+              "reason": "Authored lifecycle refusal fixture."
+            }
+          ]
+        }
+      },
+      {
+        "id": "pending",
+        "input": {
+          "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+          "bars": [
+            {
+              "date": "2027-02-01",
+              "high": "10.5",
+              "low": "9.5",
+              "close": "10",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-02",
+              "high": "10.6",
+              "low": "9.6",
+              "close": "10.2",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-03",
+              "high": "10.4",
+              "low": "9.8",
+              "close": "10.1",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-04",
+              "high": "11",
+              "low": "10.5",
+              "close": "10.8",
+              "volume": "300"
+            },
+            {
+              "date": "2027-02-05",
+              "high": "11.2",
+              "low": "10.7",
+              "close": "11.0",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-06",
+              "high": "11.5",
+              "low": "10.9",
+              "close": "11.3",
+              "volume": "150"
+            },
+            {
+              "date": "2027-02-07",
+              "high": "11.0",
+              "low": "10.2",
+              "close": "10.4",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-08",
+              "high": "10.6",
+              "low": "10.0",
+              "close": "10.3",
+              "volume": "100"
+            },
+            {
+              "date": "2027-02-09",
+              "high": "10.8",
+              "low": "10.4",
+              "close": "10.7",
+              "volume": "100"
+            }
+          ],
+          "lookbackBars": 3,
+          "confirmationBars": 2,
+          "outcomeHorizonBars": 3,
+          "duplicatePolicy": "suppress_same_direction_while_unresolved",
+          "minimumVolumeRatio": "1.5",
+          "costBpsRoundTrip": 10,
+          "volatilityRegimeUpperBounds": [
+            "0.05"
+          ],
+          "asOfIndex": 4,
+          "requestedAssurance": "none"
+        },
+        "decisions": [
+          {
+            "eventDate": "2027-02-04",
+            "direction": "up",
+            "disposition": "dismissed",
+            "reason": "Authored lifecycle refusal fixture."
+          }
+        ],
+        "artifact": {
+          "format": "gfm53-alert-records-v1",
+          "scope": "synthetic_research_dispositions_not_execution",
+          "model": "GF-M53",
+          "modelVersion": "breakout-1.0.0",
+          "configurationSha256": "6eb92e0964cd3f5e951503e921284670e893093dfbb1b2b5513cb7a7834e9d90",
+          "sourceSha256": "0eaab276b258d2fbdad65efd55347d8707cf2151be123eb72b0131dcf9a48fd7",
+          "outputSha256": "3656951abe7abf39d75d52982e23a744afb71b3491396eb98cbc796757c8fe6b",
+          "evaluation": {
+            "runId": "alert-run-pending",
+            "attemptId": "alert-attempt-pending",
+            "parentAttemptId": null
+          },
+          "context": {
+            "instrument": "SYNTHETIC-GFM53",
+            "currency": "USD",
+            "priceUnit": "USD_per_synthetic_unit",
+            "sourceVersion": "authored-fixture-v1"
+          },
+          "policy": {
+            "id": "synthetic-research-review-v1",
+            "expiresAfterSessions": 6,
+            "gapPolicy": "block_acceptance_if_required_session_missing",
+            "acceptance": "confirmed_and_unexpired_and_complete_only",
+            "meaning": "research_disposition_not_trading_authorization"
+          },
+          "calendar": [
+            "2027-02-01",
+            "2027-02-02",
+            "2027-02-03",
+            "2027-02-04",
+            "2027-02-05",
+            "2027-02-06",
+            "2027-02-07",
+            "2027-02-08",
+            "2027-02-09",
+            "2027-02-10",
+            "2027-02-11",
+            "2027-02-12",
+            "2027-02-13",
+            "2027-02-14",
+            "2027-02-15",
+            "2027-02-16"
+          ],
+          "producerOutput": {
+            "model": "GF-M53",
+            "modelVersion": "breakout-1.0.0",
+            "configurationSha256": "6eb92e0964cd3f5e951503e921284670e893093dfbb1b2b5513cb7a7834e9d90",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "sourceIdentityStatus": "caller_declared_not_registry_verified",
+            "computationStatus": "computed",
+            "output": "research_event_replay_no_orders",
+            "asOf": "2027-02-05",
+            "levelPolicy": "prior_bars_only_frozen_at_event",
+            "duplicatePolicy": "suppress_same_direction_while_unresolved",
+            "events": [
+              {
+                "eventDate": "2027-02-04",
+                "direction": "up",
+                "levelPrice": "10.600000000000",
+                "closePrice": "10.800000000000",
+                "distance": "0.018867924528",
+                "volumeRatio": "3.000000000000",
+                "volumeQualified": true,
+                "signalState": "pending",
+                "stateObservedAt": null,
+                "volatilityRegimeIndex": 0,
+                "outcome": null
+              }
+            ],
+            "suppressedDuplicateCrossings": 0,
+            "metrics": {
+              "all": {
+                "events": 1,
+                "resolved": 0,
+                "pending": 1,
+                "precision": null,
+                "falseBreakoutRate": null,
+                "meanConfirmationDelayBars": null,
+                "outcomesObserved": 0,
+                "meanCostAdjustedReturn": null
+              },
+              "volumeQualified": {
+                "events": 1,
+                "resolved": 0,
+                "pending": 1,
+                "precision": null,
+                "falseBreakoutRate": null,
+                "meanConfirmationDelayBars": null,
+                "outcomesObserved": 0,
+                "meanCostAdjustedReturn": null
+              },
+              "byVolatilityRegime": [
+                {
+                  "regimeIndex": 0,
+                  "events": 1,
+                  "resolved": 0,
+                  "pending": 1,
+                  "precision": null,
+                  "falseBreakoutRate": null,
+                  "meanConfirmationDelayBars": null,
+                  "outcomesObserved": 0,
+                  "meanCostAdjustedReturn": null
+                }
+              ]
+            },
+            "confirmationScore": {
+              "status": "unavailable",
+              "reason": "NO_CALIBRATED_TARGET_OR_TRAINED_MODEL"
+            },
+            "limitations": [
+              "Follow-through is an evaluation outcome reported only when its horizon has elapsed.",
+              "Precision/false-breakout rates use this fixed definition only; no future-return claim.",
+              "No orders are placed and no learned confirmation score is provided."
+            ]
+          },
+          "records": [
+            {
+              "recordId": "b1edbf61acc42804ee8f8dfac09c979ac21f23d86534f046e22a302cbfcd105b",
+              "occurrenceKey": "88618598a982b4db4c6d4b17b247ad9ec7be630f2c1186fef0a361b333ab7ad6",
+              "eventDate": "2027-02-04",
+              "direction": "up",
+              "levelPrice": "10.600000000000",
+              "closePrice": "10.800000000000",
+              "signalState": "pending",
+              "stateObservedAt": null,
+              "priorBars": [
+                {
+                  "date": "2027-02-01",
+                  "high": "10.5",
+                  "low": "9.5",
+                  "close": "10",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-02",
+                  "high": "10.6",
+                  "low": "9.6",
+                  "close": "10.2",
+                  "volume": "100"
+                },
+                {
+                  "date": "2027-02-03",
+                  "high": "10.4",
+                  "low": "9.8",
+                  "close": "10.1",
+                  "volume": "100"
+                }
+              ],
+              "observation": {
+                "date": "2027-02-04",
+                "high": "11",
+                "low": "10.5",
+                "close": "10.8",
+                "volume": "300"
+              },
+              "confirmationObservations": [
+                {
+                  "date": "2027-02-05",
+                  "high": "11.2",
+                  "low": "10.7",
+                  "close": "11.0",
+                  "volume": "150"
+                }
+              ],
+              "expiresAt": "2027-02-10",
+              "missingSessions": [],
+              "expired": false,
+              "availability": "pending",
+              "disposition": "dismissed",
+              "reason": "Authored lifecycle refusal fixture."
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "execution": {
+    "startedAt": "2026-12-08T11:44:16.032533Z",
+    "completedAt": "2026-12-08T11:44:16.070260Z",
+    "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "sourceRevision": "116474628ad5c7ca5c9260ab806fd3df7de22261",
+    "sourceDirty": false,
+    "checkerSha256": "59a5a34bc4216a66e48b4143dbedd6e5cf07dd56032758ef271eabb0f8b3d132"
+  }
+}

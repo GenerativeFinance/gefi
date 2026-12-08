@@ -1,0 +1,42 @@
+test_correction_changes_level_source_configuration_and_record_identity (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_correction_changes_level_source_configuration_and_record_identity) ... ok
+test_exact_serialization_and_input_immutability (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_exact_serialization_and_input_immutability) ... ok
+test_expired_preserves_native_confirmation_but_cannot_be_accepted (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_expired_preserves_native_confirmation_but_cannot_be_accepted) ... ok
+test_failed_alert_cannot_be_accepted (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_failed_alert_cannot_be_accepted) ... ok
+test_frozen_dated_levels_observations_and_resolution_times (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_frozen_dated_levels_observations_and_resolution_times) ... ok
+test_gap_is_not_filled_or_counted_as_complete_confirmation (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_gap_is_not_filled_or_counted_as_complete_confirmation) ... ok
+test_missing_provenance_calendar_policy_and_duplicate_decisions_refuse (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_missing_provenance_calendar_policy_and_duplicate_decisions_refuse) ... ok
+test_pending_has_no_confirmation_time_or_premature_outcome (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_pending_has_no_confirmation_time_or_premature_outcome) ... ok
+test_second_attempt_preserves_first_record_and_logical_occurrence (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_second_attempt_preserves_first_record_and_logical_occurrence) ... ok
+test_tampered_native_event_version_config_and_resolution_are_refused (test_gfm53_alert_records.BreakoutAlertRecordsTests.test_tampered_native_event_version_config_and_resolution_are_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.160s
+
+OK
+platform/evaluation/tests test_gfm53_alert_records.py exit 0 {'collected': 10, 'passed': 10, 'failed': 0, 'skipped': 0}
+test_duplicates_suppressed_opposite_directions_overlap (test_breakout.BreakoutTests.test_duplicates_suppressed_opposite_directions_overlap) ... ok
+test_future_bars_cannot_change_frozen_event_fields (test_breakout.BreakoutTests.test_future_bars_cannot_change_frozen_event_fields) ... ok
+test_hand_replay (test_breakout.BreakoutTests.test_hand_replay) ... ok
+test_invalid_inputs_and_assurance (test_breakout.BreakoutTests.test_invalid_inputs_and_assurance) ... ok
+test_pre_event_levels_freeze_and_states_appear_only_when_observable (test_breakout.BreakoutTests.test_pre_event_levels_freeze_and_states_appear_only_when_observable) ... ok
+test_volatility_regimes_and_volume_filter_reported_separately (test_breakout.BreakoutTests.test_volatility_regimes_and_volume_filter_reported_separately) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.065s
+
+OK
+platform/services/quant-engine/tests test_breakout.py exit 0 {'collected': 6, 'passed': 6, 'failed': 0, 'skipped': 0}
+test_as_of_truncation_and_invalid_grids (test_directional_sensitivity.BreakoutSensitivityTests.test_as_of_truncation_and_invalid_grids) ... ok
+test_every_cell_retained_and_cost_is_linear (test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear) ... ok
+test_hand_grid_baseline_and_break_even (test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even) ... ok
+test_break_even_brackets_and_borrow_fee_is_monotone (test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone) ... ok
+test_hand_grid_and_break_even (test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even) ... ok
+test_break_even_brackets_the_sign_change_and_grid_is_monotone (test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone) ... ok
+test_hand_break_even (test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even) ... ok
+test_overlapping_folds_are_not_compounded_and_grids_validated (test_directional_sensitivity.TrendSensitivityTests.test_overlapping_folds_are_not_compounded_and_grids_validated) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.087s
+
+OK
+platform/services/quant-engine/tests test_directional_sensitivity.py exit 0 {'collected': 8, 'passed': 8, 'failed': 0, 'skipped': 0}
