@@ -2,7 +2,9 @@ import { Fragment, type ReactNode } from "react";
 import Form from "next/form";
 import Link from "next/link";
 import { StatePanel } from "./state-panel";
+import { PurchaseMeasurementReview } from "./purchase-measurement-review";
 import { formatRecordedMinor } from "@/lib/m8/owner-evaluation-values";
+import { purchaseMeasurementHref } from "@/lib/m8/purchase-measurement";
 import { journalReconciles, purchaseReviewHref, purchaseSources, readPurchaseArchive, readPurchaseCase } from "@/lib/m8/purchase-review";
 import type { PurchaseStudy } from "@/lib/m8/purchase-review";
 import allocationReceipt from "../../../../../services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json";
@@ -38,10 +40,11 @@ function Table({ title, headings, rows }: { title: string; headings: string[]; r
   </div>;
 }
 
-export function PurchaseReview({ view, observation }: { view?: string | string[]; observation?: string | string[] }) {
+export function PurchaseReview({ view, observation, revision }: { view?: string | string[]; observation?: string | string[]; revision?: string | string[] }) {
+  const measurement = view === "measurement-period";
   const study = typeof view === "string" && Object.hasOwn(receipts, view) ? view as PurchaseStudy : "journals";
   const source = purchaseSources[study];
-  const archive = readPurchaseArchive(study, receipts[study]);
+  const archive = measurement ? null : readPurchaseArchive(study, receipts[study]);
   const row = observation === undefined ? archive?.cases[0] : archive?.cases.find((item) => item.id === observation);
   const result = row ? readPurchaseCase(study, row) : null;
   const receiptLink = "https://github.com/GenerativeFinance/gefi/blob/048be1cfd372c2ad1f2b9ff2775baff564b7b87c" +
@@ -57,10 +60,13 @@ export function PurchaseReview({ view, observation }: { view?: string | string[]
     </StatePanel>
     <nav aria-label="Purchase allocation studies" className="card row">
       <Link className="btn" href="/evaluation/owner-reference">Other recorded financial studies</Link>
-      {(Object.keys(purchaseSources) as PurchaseStudy[]).map((key) => <Link key={key} className={key === study ? "btn p" : "btn"}
-        aria-current={key === study ? "page" : undefined}
+      {(Object.keys(purchaseSources) as PurchaseStudy[]).map((key) => <Link key={key} className={!measurement && key === study ? "btn p" : "btn"}
+        aria-current={!measurement && key === study ? "page" : undefined}
         href={purchaseReviewHref + "&view=" + key}>{purchaseSources[key].label}</Link>)}
+      <Link className={measurement ? "btn p" : "btn"} aria-current={measurement ? "page" : undefined}
+        href={purchaseMeasurementHref}>Measurement-period adjustments</Link>
     </nav>
+    {measurement && <PurchaseMeasurementReview revision={revision} archive={allocationReceipt} />}
     {archive && <section className="card col" aria-label="Purchase allocation case">
       <Form className="row" key={study + "/" + (row?.id ?? "")} action="/evaluation/owner-reference#ppa-case">
         <input type="hidden" name="profile" value="purchase-price-allocation" />
@@ -82,7 +88,7 @@ export function PurchaseReview({ view, observation }: { view?: string | string[]
         Select a recorded case or inspect the original receipt.
       </StatePanel>}
     </section>}
-    <section className="card col" aria-label="Purchase reference sources">
+    {!measurement && <section className="card col" aria-label="Purchase reference sources">
       <h2>Source evidence</h2>
       <Amounts rows={[
         ["Reference study", source.profile], ["Producer version", source.version],
@@ -93,7 +99,7 @@ export function PurchaseReview({ view, observation }: { view?: string | string[]
         <Link className="btn" href={receiptLink}>Open original receipt</Link>
         <Link className="btn" href="https://github.com/GenerativeFinance/gefi/pull/407">Registered GF-M28 experiment</Link>
       </div>
-    </section>
+    </section>}
   </>;
 }
 

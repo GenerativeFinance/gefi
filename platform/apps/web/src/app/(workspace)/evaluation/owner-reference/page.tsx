@@ -35,9 +35,10 @@ export default async function OwnerReference({
     observation?: string | string[];
     compare?: string | string[];
     view?: string | string[];
+    revision?: string | string[];
   }>;
 }) {
-  const { profile, observation, compare, view } = await searchParams;
+  const { profile, observation, compare, view, revision } = await searchParams;
   if (profile === "purchase-price-allocation") {
     return <Shell active="eval" crumbs={["Evaluation", "Purchase price allocation"]} axes={[
       { icon: "db", label: "Data", value: "Public synthetic fixtures" },
@@ -45,7 +46,7 @@ export default async function OwnerReference({
       { icon: "shield", label: "Verification", value: "Financial reference checks" },
       { icon: "flag", label: "Environment", value: "Research" },
     ]}>
-      <PurchaseReview view={view} observation={observation} />
+      <PurchaseReview view={view} observation={observation} revision={revision} />
     </Shell>;
   }
   const study = ownerEvaluation.profiles.find(
