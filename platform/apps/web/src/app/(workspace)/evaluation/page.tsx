@@ -19,6 +19,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
 <p><Link className="btn" href="/scenarios/observed">Compare recorded cash scenarios</Link></p>
 <FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<p id="momentum-evidence"><Link className="btn" href="/evaluation/momentum-reference">Inspect momentum adjustment evidence</Link><br /><span className="xs mu">Retained #796 synthetic records; separate from this local run and BT-0031.</span></p>
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
 <nav className="seg" aria-label="Evaluation reference examples"><a href="#fin">Financial validation</a><a href="#pred">Predictive</a><a href="#bt">Strategy backtest</a><a href="#gen">Generative</a></nav>
 <p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
@@ -80,7 +81,6 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <tr><td>Costs paid (cumulative)</td><td className="r num">$84,120</td><td className="r num">—</td></tr>
 </tbody></table></div>
 <p className="xs mu2" style={{marginTop: "8px"}}>Evidence about one defined historical simulation — not a forecast and not proof of real execution.</p>
-<p className="xs"><Link href="/evaluation/momentum-reference">Inspect the separate #796 synthetic momentum adjustment and delisting evidence</Link> · not evidence for BT-0031.</p>
 </section>
 <section className="card nar" id="gen" aria-labelledby="h-gen">
 <div className="ch"><h3 id="h-gen">EVAL-0452 · MDL-0015 v0.2</h3><span className="chip pri">Generative</span></div>
