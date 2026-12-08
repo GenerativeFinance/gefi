@@ -94,3 +94,10 @@ test("accepted source/declaration/example/archive pins and original term assumpt
   const original=JSON.parse(readFileSync(new URL("platform/services/quant-engine/declarations/convertible-arb-1.0.0-example.json",root)));assert.equal(fixture.cases[0].parameters.recordedBond.conversionRatio,original.input.bond.conversionRatio);assert.deepEqual(fixture.cases[0].parameters.recordedBond.coupons,original.input.bond.coupons);
   assert.equal(fixture.referenceContext.report.sha256,"7ec56051a7d7d72397ea286cc3d2f7cf8074648466eb3c046fab0612d6872638");assert.equal(fixture.referenceContext.runtimeDependency,false);
 });
+
+
+test("the route's retained fixture pack displays exactly the verified projection without changing its old attempts",async()=>{
+  const pack=JSON.parse(readFileSync(new URL("../../../web/src/lib/m8/fixtures/convertible-retained-examples-v1.json",import.meta.url)));
+  assert.equal(pack.execution.sourceDirty,false);assert.equal(pack.outputs.length,5);
+  for(const item of pack.outputs){const before=canonical(item);const result=await readConvertibleReceipt(item.bundle);assert.deepEqual(result.terms,item.view);assert.equal(canonical(item),before);}
+});

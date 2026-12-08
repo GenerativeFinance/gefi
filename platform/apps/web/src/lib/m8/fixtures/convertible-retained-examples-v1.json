@@ -1,0 +1,1288 @@
+{
+  "execution": {
+    "startedAt": "2026-12-08T15:20:01.090Z",
+    "completedAt": "2026-12-08T15:20:01.190Z",
+    "node": "v26.8.1",
+    "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+    "sourceDirty": false
+  },
+  "outputs": [
+    {
+      "id": "original-with-later-amendments",
+      "bundle": {
+        "manifest": {
+          "manifestId": "76012a14bf5a191fffb3acb69967b2102b31d68c681a469c1e84b6038161d640",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "modelDefinitionId": "model-convertible-arbitrage-modeler",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "sourceDigest": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+            "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+            "engine": {
+              "id": "convertible-terms-fixture-reader",
+              "sha256": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+              "mediaType": "text/typescript",
+              "bytes": 5978
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "convertible-retained-terms-v1",
+            "parameters": {
+              "scope": "synthetic_terms_readback_not_pricing",
+              "convertibleTerms": {
+                "format": "convertible-retained-terms-v1",
+                "dataClass": "public_synthetic_terms_fixture",
+                "valuationDate": "2026-01-10",
+                "selectedTerms": {
+                  "securityId": "SYN-CB59",
+                  "versionId": "terms-v1",
+                  "sha256": "70608db09c759e43214bdce7b8e9063eec9c67d749b6d6444c1f564d8d45943c"
+                },
+                "records": [
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v1",
+                    "recordedAt": "2026-01-01T00:00:00Z",
+                    "supersedes": null,
+                    "effectiveDate": {
+                      "state": "known",
+                      "value": "2026-01-01"
+                    },
+                    "conversionRatio": {
+                      "state": "known",
+                      "value": "0"
+                    },
+                    "coupons": {
+                      "state": "known",
+                      "value": [
+                        {
+                          "amount": "5",
+                          "timeYears": "1"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "2"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "3"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "4"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "5"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v2",
+                    "recordedAt": "2026-01-20T00:00:00Z",
+                    "supersedes": "terms-v1",
+                    "effectiveDate": {
+                      "state": "known",
+                      "value": "2026-02-01"
+                    },
+                    "conversionRatio": {
+                      "state": "known",
+                      "value": "2"
+                    },
+                    "coupons": {
+                      "state": "known",
+                      "value": [
+                        {
+                          "timeYears": "1",
+                          "amount": "0"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v3",
+                    "recordedAt": "2026-02-20T00:00:00Z",
+                    "supersedes": "terms-v2",
+                    "effectiveDate": {
+                      "state": "unknown",
+                      "reason": "Amendment effective date has not been supplied."
+                    },
+                    "conversionRatio": {
+                      "state": "unknown",
+                      "reason": "Amended conversion ratio has not been supplied."
+                    },
+                    "coupons": {
+                      "state": "unknown",
+                      "reason": "Amended coupon schedule has not been supplied."
+                    }
+                  }
+                ],
+                "recordedBond": {
+                  "conversionRatio": "0",
+                  "coupons": [
+                    {
+                      "amount": "5",
+                      "timeYears": "1"
+                    },
+                    {
+                      "amount": "5",
+                      "timeYears": "2"
+                    },
+                    {
+                      "amount": "5",
+                      "timeYears": "3"
+                    },
+                    {
+                      "amount": "5",
+                      "timeYears": "4"
+                    },
+                    {
+                      "amount": "5",
+                      "timeYears": "5"
+                    }
+                  ]
+                }
+              }
+            },
+            "policies": [
+              "9484f62b3e6e087189757c761f7dd3b251ac50db17df420e2fb5a42c7e8e70dd"
+            ],
+            "ceilings": {
+              "cpuSeconds": 5,
+              "memoryBytes": 134217728,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "GF-M59-TERMS-READBACK",
+          "version": "original-with-later-amendments",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "manifestId": "76012a14bf5a191fffb3acb69967b2102b31d68c681a469c1e84b6038161d640",
+          "criteria": [
+            {
+              "id": "fixture-bound",
+              "metricId": "fixture-bound",
+              "unit": "indicator",
+              "operator": "eq",
+              "threshold": 1,
+              "description": "Synthetic metadata check only; no pricing, Greeks, paper P&L or empirical execution."
+            }
+          ],
+          "requiredArtifactRoles": [
+            "synthetic_terms_fixture"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "terms-result-original-with-later-amendments",
+          "experimentId": "GF-M59-TERMS-READBACK",
+          "experimentVersion": "original-with-later-amendments",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "terms-run-original-with-later-amendments",
+            "status": "passed",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "reason": "Synthetic/reference terms readback check. No financial producer execution; empirical GF-M59 not_run."
+          },
+          "attemptId": "terms-attempt-original-with-later-amendments",
+          "parentAttemptId": null,
+          "manifestId": "76012a14bf5a191fffb3acb69967b2102b31d68c681a469c1e84b6038161d640",
+          "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+          "dataVersions": [],
+          "configurationDigest": "201f3159455ccd30d0c16e6f44ab56508f2f52e4c857cb918bae8a58d6c57fd8",
+          "criteriaDigest": "79fb2f7601a89884dce52b88aebe8bd0419b0e0454d24e71c2271d8b19b04092",
+          "metrics": [
+            {
+              "id": "fixture-bound",
+              "value": 1,
+              "unit": "indicator",
+              "denominator": 1,
+              "interval": null
+            }
+          ],
+          "artifacts": [
+            {
+              "role": "synthetic_terms_fixture",
+              "receiptId": "terms-output-original-with-later-amendments"
+            }
+          ],
+          "suite": null,
+          "processExitCode": 0,
+          "startedAt": "2026-12-08T15:20:01.090Z",
+          "completedAt": "2026-12-08T15:20:01.117Z",
+          "states": {
+            "computation": "passed",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Original conversion ratio and coupon amounts copied from the unchanged accepted worked input; version IDs, dates, amendment and missing-term cases are authored synthetic metadata, not authenticated contractual terms.",
+            "Coupon amounts are currency units per bond at relative producer years. No currency code, coupon rate, schedule frequency or absolute payment date is inferred.",
+            "No option, Greek or paper P&L scorer is executed. Full GF-M59 remains not_run."
+          ]
+        },
+        "attempt": {
+          "id": "terms-attempt-original-with-later-amendments",
+          "runId": "terms-run-original-with-later-amendments",
+          "manifestId": "76012a14bf5a191fffb3acb69967b2102b31d68c681a469c1e84b6038161d640",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T15:20:01.090Z"
+        },
+        "receipts": [
+          {
+            "id": "terms-output-original-with-later-amendments",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "runId": "terms-run-original-with-later-amendments",
+            "attemptId": "terms-attempt-original-with-later-amendments",
+            "manifestId": "76012a14bf5a191fffb3acb69967b2102b31d68c681a469c1e84b6038161d640",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "artifact": {
+              "id": "terms-fixture-original-with-later-amendments",
+              "sha256": "90251d58369e833b07437c96e40a20efac47a9d9289adc27d9587ce10411086a",
+              "mediaType": "application/json",
+              "bytes": 1643
+            },
+            "createdAt": "2026-12-08T15:20:01.117Z"
+          }
+        ]
+      },
+      "view": {
+        "source": "synthetic_fixture",
+        "state": "known",
+        "security": "SYN-CB59",
+        "version": "terms-v1",
+        "valuationDate": "2026-01-10",
+        "recordedAt": "2026-01-01T00:00:00Z",
+        "digest": "70608db09c759e43214bdce7b8e9063eec9c67d749b6d6444c1f564d8d45943c",
+        "effectiveDate": "2026-01-01",
+        "conversionRatio": "0 shares per bond",
+        "coupons": [
+          "5 currency units per bond at +1 years",
+          "5 currency units per bond at +2 years",
+          "5 currency units per bond at +3 years",
+          "5 currency units per bond at +4 years",
+          "5 currency units per bond at +5 years"
+        ],
+        "amendments": [
+          {
+            "version": "terms-v2",
+            "effectiveDate": "2026-02-01"
+          },
+          {
+            "version": "terms-v3",
+            "effectiveDate": "Unknown"
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "amended-zero-coupon",
+      "bundle": {
+        "manifest": {
+          "manifestId": "3f2454a1bbe939cb9ff9cb62cdea11e81c06b99496f35b9e9a697a600275bbc4",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "modelDefinitionId": "model-convertible-arbitrage-modeler",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "sourceDigest": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+            "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+            "engine": {
+              "id": "convertible-terms-fixture-reader",
+              "sha256": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+              "mediaType": "text/typescript",
+              "bytes": 5978
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "convertible-retained-terms-v1",
+            "parameters": {
+              "scope": "synthetic_terms_readback_not_pricing",
+              "convertibleTerms": {
+                "format": "convertible-retained-terms-v1",
+                "dataClass": "public_synthetic_terms_fixture",
+                "valuationDate": "2026-02-10",
+                "selectedTerms": {
+                  "securityId": "SYN-CB59",
+                  "versionId": "terms-v2",
+                  "sha256": "5a01b450177601a01ee267635e97a43f8c3b2ab7a4e58be89dcfbe71762f0c4f"
+                },
+                "records": [
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v1",
+                    "recordedAt": "2026-01-01T00:00:00Z",
+                    "supersedes": null,
+                    "effectiveDate": {
+                      "state": "known",
+                      "value": "2026-01-01"
+                    },
+                    "conversionRatio": {
+                      "state": "known",
+                      "value": "0"
+                    },
+                    "coupons": {
+                      "state": "known",
+                      "value": [
+                        {
+                          "amount": "5",
+                          "timeYears": "1"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "2"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "3"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "4"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "5"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v2",
+                    "recordedAt": "2026-01-20T00:00:00Z",
+                    "supersedes": "terms-v1",
+                    "effectiveDate": {
+                      "state": "known",
+                      "value": "2026-02-01"
+                    },
+                    "conversionRatio": {
+                      "state": "known",
+                      "value": "2"
+                    },
+                    "coupons": {
+                      "state": "known",
+                      "value": [
+                        {
+                          "timeYears": "1",
+                          "amount": "0"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v3",
+                    "recordedAt": "2026-02-20T00:00:00Z",
+                    "supersedes": "terms-v2",
+                    "effectiveDate": {
+                      "state": "unknown",
+                      "reason": "Amendment effective date has not been supplied."
+                    },
+                    "conversionRatio": {
+                      "state": "unknown",
+                      "reason": "Amended conversion ratio has not been supplied."
+                    },
+                    "coupons": {
+                      "state": "unknown",
+                      "reason": "Amended coupon schedule has not been supplied."
+                    }
+                  }
+                ],
+                "recordedBond": {
+                  "conversionRatio": "2",
+                  "coupons": [
+                    {
+                      "timeYears": "1",
+                      "amount": "0"
+                    }
+                  ]
+                }
+              }
+            },
+            "policies": [
+              "9484f62b3e6e087189757c761f7dd3b251ac50db17df420e2fb5a42c7e8e70dd"
+            ],
+            "ceilings": {
+              "cpuSeconds": 5,
+              "memoryBytes": 134217728,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "GF-M59-TERMS-READBACK",
+          "version": "amended-zero-coupon",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "manifestId": "3f2454a1bbe939cb9ff9cb62cdea11e81c06b99496f35b9e9a697a600275bbc4",
+          "criteria": [
+            {
+              "id": "fixture-bound",
+              "metricId": "fixture-bound",
+              "unit": "indicator",
+              "operator": "eq",
+              "threshold": 1,
+              "description": "Synthetic metadata check only; no pricing, Greeks, paper P&L or empirical execution."
+            }
+          ],
+          "requiredArtifactRoles": [
+            "synthetic_terms_fixture"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "terms-result-amended-zero-coupon",
+          "experimentId": "GF-M59-TERMS-READBACK",
+          "experimentVersion": "amended-zero-coupon",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "terms-run-amended-zero-coupon",
+            "status": "passed",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "reason": "Synthetic/reference terms readback check. No financial producer execution; empirical GF-M59 not_run."
+          },
+          "attemptId": "terms-attempt-amended-zero-coupon",
+          "parentAttemptId": null,
+          "manifestId": "3f2454a1bbe939cb9ff9cb62cdea11e81c06b99496f35b9e9a697a600275bbc4",
+          "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+          "dataVersions": [],
+          "configurationDigest": "018e5005b4dc1e101f70c57272cd576145cdc82ac6f4662a251f03315fff2e17",
+          "criteriaDigest": "79fb2f7601a89884dce52b88aebe8bd0419b0e0454d24e71c2271d8b19b04092",
+          "metrics": [
+            {
+              "id": "fixture-bound",
+              "value": 1,
+              "unit": "indicator",
+              "denominator": 1,
+              "interval": null
+            }
+          ],
+          "artifacts": [
+            {
+              "role": "synthetic_terms_fixture",
+              "receiptId": "terms-output-amended-zero-coupon"
+            }
+          ],
+          "suite": null,
+          "processExitCode": 0,
+          "startedAt": "2026-12-08T15:20:01.090Z",
+          "completedAt": "2026-12-08T15:20:01.142Z",
+          "states": {
+            "computation": "passed",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Original conversion ratio and coupon amounts copied from the unchanged accepted worked input; version IDs, dates, amendment and missing-term cases are authored synthetic metadata, not authenticated contractual terms.",
+            "Coupon amounts are currency units per bond at relative producer years. No currency code, coupon rate, schedule frequency or absolute payment date is inferred.",
+            "No option, Greek or paper P&L scorer is executed. Full GF-M59 remains not_run."
+          ]
+        },
+        "attempt": {
+          "id": "terms-attempt-amended-zero-coupon",
+          "runId": "terms-run-amended-zero-coupon",
+          "manifestId": "3f2454a1bbe939cb9ff9cb62cdea11e81c06b99496f35b9e9a697a600275bbc4",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T15:20:01.090Z"
+        },
+        "receipts": [
+          {
+            "id": "terms-output-amended-zero-coupon",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "runId": "terms-run-amended-zero-coupon",
+            "attemptId": "terms-attempt-amended-zero-coupon",
+            "manifestId": "3f2454a1bbe939cb9ff9cb62cdea11e81c06b99496f35b9e9a697a600275bbc4",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "artifact": {
+              "id": "terms-fixture-amended-zero-coupon",
+              "sha256": "9acc828b8e2ae7e9908308ae6b81123936cecea211f23aa245f669ef0ecf8c58",
+              "mediaType": "application/json",
+              "bytes": 1508
+            },
+            "createdAt": "2026-12-08T15:20:01.142Z"
+          }
+        ]
+      },
+      "view": {
+        "source": "synthetic_fixture",
+        "state": "known",
+        "security": "SYN-CB59",
+        "version": "terms-v2",
+        "valuationDate": "2026-02-10",
+        "recordedAt": "2026-01-20T00:00:00Z",
+        "digest": "5a01b450177601a01ee267635e97a43f8c3b2ab7a4e58be89dcfbe71762f0c4f",
+        "effectiveDate": "2026-02-01",
+        "conversionRatio": "2 shares per bond",
+        "coupons": [
+          "0 currency units per bond at +1 years"
+        ],
+        "amendments": [
+          {
+            "version": "terms-v3",
+            "effectiveDate": "Unknown"
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "id": "unknown-amendment",
+      "bundle": {
+        "manifest": {
+          "manifestId": "a03e7301a33aba1f800bf975c50c1b10781dd4c27507ce510f0ae5ae9e6c61aa",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "modelDefinitionId": "model-convertible-arbitrage-modeler",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "sourceDigest": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+            "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+            "engine": {
+              "id": "convertible-terms-fixture-reader",
+              "sha256": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+              "mediaType": "text/typescript",
+              "bytes": 5978
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "convertible-retained-terms-v1",
+            "parameters": {
+              "scope": "synthetic_terms_readback_not_pricing",
+              "convertibleTerms": {
+                "format": "convertible-retained-terms-v1",
+                "dataClass": "public_synthetic_terms_fixture",
+                "valuationDate": "2026-03-10",
+                "selectedTerms": {
+                  "securityId": "SYN-CB59",
+                  "versionId": "terms-v3",
+                  "sha256": "9a64cb7ae43b4204f1d84d44fac62b208e9ee9fa8b3facdb8f38a8c09f395806"
+                },
+                "records": [
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v1",
+                    "recordedAt": "2026-01-01T00:00:00Z",
+                    "supersedes": null,
+                    "effectiveDate": {
+                      "state": "known",
+                      "value": "2026-01-01"
+                    },
+                    "conversionRatio": {
+                      "state": "known",
+                      "value": "0"
+                    },
+                    "coupons": {
+                      "state": "known",
+                      "value": [
+                        {
+                          "amount": "5",
+                          "timeYears": "1"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "2"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "3"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "4"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "5"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v2",
+                    "recordedAt": "2026-01-20T00:00:00Z",
+                    "supersedes": "terms-v1",
+                    "effectiveDate": {
+                      "state": "known",
+                      "value": "2026-02-01"
+                    },
+                    "conversionRatio": {
+                      "state": "known",
+                      "value": "2"
+                    },
+                    "coupons": {
+                      "state": "known",
+                      "value": [
+                        {
+                          "timeYears": "1",
+                          "amount": "0"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-v3",
+                    "recordedAt": "2026-02-20T00:00:00Z",
+                    "supersedes": "terms-v2",
+                    "effectiveDate": {
+                      "state": "unknown",
+                      "reason": "Amendment effective date has not been supplied."
+                    },
+                    "conversionRatio": {
+                      "state": "unknown",
+                      "reason": "Amended conversion ratio has not been supplied."
+                    },
+                    "coupons": {
+                      "state": "unknown",
+                      "reason": "Amended coupon schedule has not been supplied."
+                    }
+                  }
+                ],
+                "recordedBond": {
+                  "conversionRatio": null,
+                  "coupons": null
+                }
+              }
+            },
+            "policies": [
+              "9484f62b3e6e087189757c761f7dd3b251ac50db17df420e2fb5a42c7e8e70dd"
+            ],
+            "ceilings": {
+              "cpuSeconds": 5,
+              "memoryBytes": 134217728,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "GF-M59-TERMS-READBACK",
+          "version": "unknown-amendment",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "manifestId": "a03e7301a33aba1f800bf975c50c1b10781dd4c27507ce510f0ae5ae9e6c61aa",
+          "criteria": [
+            {
+              "id": "fixture-bound",
+              "metricId": "fixture-bound",
+              "unit": "indicator",
+              "operator": "eq",
+              "threshold": 1,
+              "description": "Synthetic metadata check only; no pricing, Greeks, paper P&L or empirical execution."
+            }
+          ],
+          "requiredArtifactRoles": [
+            "synthetic_terms_fixture"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "terms-result-unknown-amendment",
+          "experimentId": "GF-M59-TERMS-READBACK",
+          "experimentVersion": "unknown-amendment",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "terms-run-unknown-amendment",
+            "status": "inconclusive",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "reason": "Synthetic/reference terms readback check. No financial producer execution; empirical GF-M59 not_run."
+          },
+          "attemptId": "terms-attempt-unknown-amendment",
+          "parentAttemptId": null,
+          "manifestId": "a03e7301a33aba1f800bf975c50c1b10781dd4c27507ce510f0ae5ae9e6c61aa",
+          "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+          "dataVersions": [],
+          "configurationDigest": "ef38887c1054af0823538193d9bfe0d04b758897cf4db7c5e31062dc94d51f29",
+          "criteriaDigest": "79fb2f7601a89884dce52b88aebe8bd0419b0e0454d24e71c2271d8b19b04092",
+          "metrics": [
+            {
+              "id": "fixture-bound",
+              "value": null,
+              "unit": "indicator",
+              "denominator": 1,
+              "interval": null
+            }
+          ],
+          "artifacts": [
+            {
+              "role": "synthetic_terms_fixture",
+              "receiptId": "terms-output-unknown-amendment"
+            }
+          ],
+          "suite": null,
+          "processExitCode": 0,
+          "startedAt": "2026-12-08T15:20:01.090Z",
+          "completedAt": "2026-12-08T15:20:01.157Z",
+          "states": {
+            "computation": "inconclusive",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Original conversion ratio and coupon amounts copied from the unchanged accepted worked input; version IDs, dates, amendment and missing-term cases are authored synthetic metadata, not authenticated contractual terms.",
+            "Coupon amounts are currency units per bond at relative producer years. No currency code, coupon rate, schedule frequency or absolute payment date is inferred.",
+            "No option, Greek or paper P&L scorer is executed. Full GF-M59 remains not_run."
+          ]
+        },
+        "attempt": {
+          "id": "terms-attempt-unknown-amendment",
+          "runId": "terms-run-unknown-amendment",
+          "manifestId": "a03e7301a33aba1f800bf975c50c1b10781dd4c27507ce510f0ae5ae9e6c61aa",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T15:20:01.090Z"
+        },
+        "receipts": [
+          {
+            "id": "terms-output-unknown-amendment",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "runId": "terms-run-unknown-amendment",
+            "attemptId": "terms-attempt-unknown-amendment",
+            "manifestId": "a03e7301a33aba1f800bf975c50c1b10781dd4c27507ce510f0ae5ae9e6c61aa",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "artifact": {
+              "id": "terms-fixture-unknown-amendment",
+              "sha256": "bafd98c76237cfbfbdb66958eb67fdb18771c3c2da884698f0b47b4075ba3c80",
+              "mediaType": "application/json",
+              "bytes": 1479
+            },
+            "createdAt": "2026-12-08T15:20:01.157Z"
+          }
+        ]
+      },
+      "view": {
+        "source": "synthetic_fixture",
+        "state": "unknown",
+        "security": "SYN-CB59",
+        "version": "terms-v3",
+        "valuationDate": "2026-03-10",
+        "recordedAt": "2026-02-20T00:00:00Z",
+        "digest": "9a64cb7ae43b4204f1d84d44fac62b208e9ee9fa8b3facdb8f38a8c09f395806",
+        "effectiveDate": "Unknown",
+        "conversionRatio": "Unknown",
+        "coupons": [
+          "Unknown"
+        ],
+        "amendments": [],
+        "missing": [
+          "Amendment effective date has not been supplied.",
+          "Amended conversion ratio has not been supplied.",
+          "Amended coupon schedule has not been supplied."
+        ]
+      }
+    },
+    {
+      "id": "known-no-payments",
+      "bundle": {
+        "manifest": {
+          "manifestId": "52fe39c8982720bc69fc4718cb53cf357f0e4bbc20d9e988255d5fce02124317",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "modelDefinitionId": "model-convertible-arbitrage-modeler",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "sourceDigest": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+            "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+            "engine": {
+              "id": "convertible-terms-fixture-reader",
+              "sha256": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+              "mediaType": "text/typescript",
+              "bytes": 5978
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "convertible-retained-terms-v1",
+            "parameters": {
+              "scope": "synthetic_terms_readback_not_pricing",
+              "convertibleTerms": {
+                "format": "convertible-retained-terms-v1",
+                "dataClass": "public_synthetic_terms_fixture",
+                "valuationDate": "2026-02-10",
+                "selectedTerms": {
+                  "securityId": "SYN-CB59",
+                  "versionId": "terms-no-coupons",
+                  "sha256": "7033443a57fe1a39cbcef682e24205042a03ed25bb309347438402ac55da5f50"
+                },
+                "records": [
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-no-coupons",
+                    "recordedAt": "2026-01-20T00:00:00Z",
+                    "supersedes": null,
+                    "effectiveDate": {
+                      "state": "known",
+                      "value": "2026-02-01"
+                    },
+                    "conversionRatio": {
+                      "state": "known",
+                      "value": "2"
+                    },
+                    "coupons": {
+                      "state": "known",
+                      "value": []
+                    }
+                  }
+                ],
+                "recordedBond": {
+                  "conversionRatio": "2",
+                  "coupons": []
+                }
+              }
+            },
+            "policies": [
+              "9484f62b3e6e087189757c761f7dd3b251ac50db17df420e2fb5a42c7e8e70dd"
+            ],
+            "ceilings": {
+              "cpuSeconds": 5,
+              "memoryBytes": 134217728,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "GF-M59-TERMS-READBACK",
+          "version": "known-no-payments",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "manifestId": "52fe39c8982720bc69fc4718cb53cf357f0e4bbc20d9e988255d5fce02124317",
+          "criteria": [
+            {
+              "id": "fixture-bound",
+              "metricId": "fixture-bound",
+              "unit": "indicator",
+              "operator": "eq",
+              "threshold": 1,
+              "description": "Synthetic metadata check only; no pricing, Greeks, paper P&L or empirical execution."
+            }
+          ],
+          "requiredArtifactRoles": [
+            "synthetic_terms_fixture"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "terms-result-known-no-payments",
+          "experimentId": "GF-M59-TERMS-READBACK",
+          "experimentVersion": "known-no-payments",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "terms-run-known-no-payments",
+            "status": "passed",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "reason": "Synthetic/reference terms readback check. No financial producer execution; empirical GF-M59 not_run."
+          },
+          "attemptId": "terms-attempt-known-no-payments",
+          "parentAttemptId": null,
+          "manifestId": "52fe39c8982720bc69fc4718cb53cf357f0e4bbc20d9e988255d5fce02124317",
+          "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+          "dataVersions": [],
+          "configurationDigest": "7f48b977895fab9eb55e780013a600980fab2ea03cc03749c2c61c15f8da547a",
+          "criteriaDigest": "79fb2f7601a89884dce52b88aebe8bd0419b0e0454d24e71c2271d8b19b04092",
+          "metrics": [
+            {
+              "id": "fixture-bound",
+              "value": 1,
+              "unit": "indicator",
+              "denominator": 1,
+              "interval": null
+            }
+          ],
+          "artifacts": [
+            {
+              "role": "synthetic_terms_fixture",
+              "receiptId": "terms-output-known-no-payments"
+            }
+          ],
+          "suite": null,
+          "processExitCode": 0,
+          "startedAt": "2026-12-08T15:20:01.090Z",
+          "completedAt": "2026-12-08T15:20:01.174Z",
+          "states": {
+            "computation": "passed",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Original conversion ratio and coupon amounts copied from the unchanged accepted worked input; version IDs, dates, amendment and missing-term cases are authored synthetic metadata, not authenticated contractual terms.",
+            "Coupon amounts are currency units per bond at relative producer years. No currency code, coupon rate, schedule frequency or absolute payment date is inferred.",
+            "No option, Greek or paper P&L scorer is executed. Full GF-M59 remains not_run."
+          ]
+        },
+        "attempt": {
+          "id": "terms-attempt-known-no-payments",
+          "runId": "terms-run-known-no-payments",
+          "manifestId": "52fe39c8982720bc69fc4718cb53cf357f0e4bbc20d9e988255d5fce02124317",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T15:20:01.090Z"
+        },
+        "receipts": [
+          {
+            "id": "terms-output-known-no-payments",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "runId": "terms-run-known-no-payments",
+            "attemptId": "terms-attempt-known-no-payments",
+            "manifestId": "52fe39c8982720bc69fc4718cb53cf357f0e4bbc20d9e988255d5fce02124317",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "artifact": {
+              "id": "terms-fixture-known-no-payments",
+              "sha256": "52045d385ea3c7a1136ae360f846a235910b4b7189cb2f234d8fcc1a078c584b",
+              "mediaType": "application/json",
+              "bytes": 668
+            },
+            "createdAt": "2026-12-08T15:20:01.174Z"
+          }
+        ]
+      },
+      "view": {
+        "source": "synthetic_fixture",
+        "state": "known",
+        "security": "SYN-CB59",
+        "version": "terms-no-coupons",
+        "valuationDate": "2026-02-10",
+        "recordedAt": "2026-01-20T00:00:00Z",
+        "digest": "7033443a57fe1a39cbcef682e24205042a03ed25bb309347438402ac55da5f50",
+        "effectiveDate": "2026-02-01",
+        "conversionRatio": "2 shares per bond",
+        "coupons": [
+          "Known schedule: no coupon payments"
+        ],
+        "amendments": [],
+        "missing": []
+      }
+    },
+    {
+      "id": "unknown-effective-date",
+      "bundle": {
+        "manifest": {
+          "manifestId": "f901fb49a091325cf13ef8461a436dd38fa3eae48920a062b2debcd34d5cbc31",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "modelDefinitionId": "model-convertible-arbitrage-modeler",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "sourceDigest": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+            "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+            "engine": {
+              "id": "convertible-terms-fixture-reader",
+              "sha256": "2d8d178450a4b61951c675cc2af601979da9acb0a972d35469d35f4e92578141",
+              "mediaType": "text/typescript",
+              "bytes": 5978
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "convertible-retained-terms-v1",
+            "parameters": {
+              "scope": "synthetic_terms_readback_not_pricing",
+              "convertibleTerms": {
+                "format": "convertible-retained-terms-v1",
+                "dataClass": "public_synthetic_terms_fixture",
+                "valuationDate": "2026-01-10",
+                "selectedTerms": {
+                  "securityId": "SYN-CB59",
+                  "versionId": "terms-undated",
+                  "sha256": "12b516fa290705c9892578169eb829004f1104f933c46da379ecc241232c317b"
+                },
+                "records": [
+                  {
+                    "securityId": "SYN-CB59",
+                    "versionId": "terms-undated",
+                    "recordedAt": "2026-01-01T00:00:00Z",
+                    "supersedes": null,
+                    "effectiveDate": {
+                      "state": "unknown",
+                      "reason": "The accepted producer has no absolute effective-date field."
+                    },
+                    "conversionRatio": {
+                      "state": "known",
+                      "value": "0"
+                    },
+                    "coupons": {
+                      "state": "known",
+                      "value": [
+                        {
+                          "amount": "5",
+                          "timeYears": "1"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "2"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "3"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "4"
+                        },
+                        {
+                          "amount": "5",
+                          "timeYears": "5"
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "recordedBond": {
+                  "conversionRatio": "0",
+                  "coupons": [
+                    {
+                      "amount": "5",
+                      "timeYears": "1"
+                    },
+                    {
+                      "amount": "5",
+                      "timeYears": "2"
+                    },
+                    {
+                      "amount": "5",
+                      "timeYears": "3"
+                    },
+                    {
+                      "amount": "5",
+                      "timeYears": "4"
+                    },
+                    {
+                      "amount": "5",
+                      "timeYears": "5"
+                    }
+                  ]
+                }
+              }
+            },
+            "policies": [
+              "9484f62b3e6e087189757c761f7dd3b251ac50db17df420e2fb5a42c7e8e70dd"
+            ],
+            "ceilings": {
+              "cpuSeconds": 5,
+              "memoryBytes": 134217728,
+              "wallSeconds": 10,
+              "artifactBytes": 1048576,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "plan": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "GF-M59-TERMS-READBACK",
+          "version": "unknown-effective-date",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "manifestId": "f901fb49a091325cf13ef8461a436dd38fa3eae48920a062b2debcd34d5cbc31",
+          "criteria": [
+            {
+              "id": "fixture-bound",
+              "metricId": "fixture-bound",
+              "unit": "indicator",
+              "operator": "eq",
+              "threshold": 1,
+              "description": "Synthetic metadata check only; no pricing, Greeks, paper P&L or empirical execution."
+            }
+          ],
+          "requiredArtifactRoles": [
+            "synthetic_terms_fixture"
+          ],
+          "requiredSuite": false
+        },
+        "result": {
+          "schemaVersion": "gefi.domain.v1",
+          "id": "terms-result-unknown-effective-date",
+          "experimentId": "GF-M59-TERMS-READBACK",
+          "experimentVersion": "unknown-effective-date",
+          "scope": {
+            "tenantId": "synthetic-terms-tenant",
+            "projectId": "synthetic-terms-project"
+          },
+          "wire": {
+            "schemaVersion": "gefi.contracts.v1",
+            "runId": "terms-run-unknown-effective-date",
+            "status": "passed",
+            "sourceRevision": "e10d705083ea072064f087308cb02341ff6989d1",
+            "reason": "Synthetic/reference terms readback check. No financial producer execution; empirical GF-M59 not_run."
+          },
+          "attemptId": "terms-attempt-unknown-effective-date",
+          "parentAttemptId": null,
+          "manifestId": "f901fb49a091325cf13ef8461a436dd38fa3eae48920a062b2debcd34d5cbc31",
+          "environmentDigest": "d2749498a964835be309e7614be911ce89afe30eb6135cb0553826a822e81c91",
+          "dataVersions": [],
+          "configurationDigest": "22563358628d0700bb8cbd9e0f433477018a6049d95fabc84cdee77c9f2c5b14",
+          "criteriaDigest": "79fb2f7601a89884dce52b88aebe8bd0419b0e0454d24e71c2271d8b19b04092",
+          "metrics": [
+            {
+              "id": "fixture-bound",
+              "value": 1,
+              "unit": "indicator",
+              "denominator": 1,
+              "interval": null
+            }
+          ],
+          "artifacts": [
+            {
+              "role": "synthetic_terms_fixture",
+              "receiptId": "terms-output-unknown-effective-date"
+            }
+          ],
+          "suite": null,
+          "processExitCode": 0,
+          "startedAt": "2026-12-08T15:20:01.090Z",
+          "completedAt": "2026-12-08T15:20:01.188Z",
+          "states": {
+            "computation": "passed",
+            "proof": "not_run",
+            "privacy": "not_run",
+            "review": "unreviewed"
+          },
+          "limitations": [
+            "Original conversion ratio and coupon amounts copied from the unchanged accepted worked input; version IDs, dates, amendment and missing-term cases are authored synthetic metadata, not authenticated contractual terms.",
+            "Coupon amounts are currency units per bond at relative producer years. No currency code, coupon rate, schedule frequency or absolute payment date is inferred.",
+            "No option, Greek or paper P&L scorer is executed. Full GF-M59 remains not_run."
+          ]
+        },
+        "attempt": {
+          "id": "terms-attempt-unknown-effective-date",
+          "runId": "terms-run-unknown-effective-date",
+          "manifestId": "f901fb49a091325cf13ef8461a436dd38fa3eae48920a062b2debcd34d5cbc31",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T15:20:01.090Z"
+        },
+        "receipts": [
+          {
+            "id": "terms-output-unknown-effective-date",
+            "scope": {
+              "tenantId": "synthetic-terms-tenant",
+              "projectId": "synthetic-terms-project"
+            },
+            "runId": "terms-run-unknown-effective-date",
+            "attemptId": "terms-attempt-unknown-effective-date",
+            "manifestId": "f901fb49a091325cf13ef8461a436dd38fa3eae48920a062b2debcd34d5cbc31",
+            "modelVersionId": "convertible-arb-1_0_0",
+            "artifact": {
+              "id": "terms-fixture-unknown-effective-date",
+              "sha256": "8e29eaac93c6109ffa581e936520c8634c3e6e305880b0bbb26736e12548cbc4",
+              "mediaType": "application/json",
+              "bytes": 1027
+            },
+            "createdAt": "2026-12-08T15:20:01.188Z"
+          }
+        ]
+      },
+      "view": {
+        "source": "synthetic_fixture",
+        "state": "unknown",
+        "security": "SYN-CB59",
+        "version": "terms-undated",
+        "valuationDate": "2026-01-10",
+        "recordedAt": "2026-01-01T00:00:00Z",
+        "digest": "12b516fa290705c9892578169eb829004f1104f933c46da379ecc241232c317b",
+        "effectiveDate": "Unknown",
+        "conversionRatio": "0 shares per bond",
+        "coupons": [
+          "5 currency units per bond at +1 years",
+          "5 currency units per bond at +2 years",
+          "5 currency units per bond at +3 years",
+          "5 currency units per bond at +4 years",
+          "5 currency units per bond at +5 years"
+        ],
+        "amendments": [],
+        "missing": [
+          "The accepted producer has no absolute effective-date field."
+        ]
+      }
+    }
+  ]
+}

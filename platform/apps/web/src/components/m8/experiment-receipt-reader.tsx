@@ -260,9 +260,11 @@ type Ready = {
   baseline: ConvertibleReceipt;
   comparison?: ConvertibleReceipt;
   example: boolean;
+  fixtureLabel?: string;
 };
 
-export function ExperimentReceiptReader({ example }: { example: unknown }) {
+export function ExperimentReceiptReader({ example, termExamples = [] }: { example: unknown; termExamples?: { id: string; bundle: unknown }[] }) {
+  const [termIndex, setTermIndex] = useState(0);
   const [ready, setReady] = useState<Ready | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -275,17 +277,17 @@ export function ExperimentReceiptReader({ example }: { example: unknown }) {
     setError("");
   }
 
-  async function inspect(files?: [File, File | null]) {
+  async function inspect(files?: [File, File | null], selectedTerm?: number) {
     clear();
     const current = generation.current;
     setBusy(true);
     try {
       const baseline = await (files
         ? read(files[0])
-        : readConvertibleReceipt(example));
+        : readConvertibleReceipt(selectedTerm === undefined ? example : termExamples[selectedTerm]?.bundle));
       const comparison = files?.[1] ? await read(files[1]) : undefined;
       if (generation.current === current)
-        setReady({ baseline, comparison, example: !files });
+        setReady({ baseline, comparison, example: !files, fixtureLabel: selectedTerm === undefined ? undefined : "Retained synthetic terms check: " + termExamples[selectedTerm]?.id.replaceAll("-", " ") });
     } catch (failure) {
       if (generation.current === current)
         setError(
@@ -351,6 +353,15 @@ export function ExperimentReceiptReader({ example }: { example: unknown }) {
             Open the shared synthetic example
           </button>
         </div>
+        {termExamples.length > 0 && <div className="col">
+          <label className="col">Convertible terms fixture
+            <select value={termIndex} onChange={event => setTermIndex(Number(event.currentTarget.value))}>
+              {termExamples.map((item, index) => <option key={item.id} value={index}>{item.id.replaceAll("-", " ")}</option>)}
+            </select>
+          </label>
+          <button className="btn" type="button" onClick={() => { void inspect(undefined, termIndex); }}>Open selected terms fixture</button>
+          <p>Retained synthetic metadata checks only. These examples do not run a convertible valuation or verify current contractual permissions.</p>
+        </div>}
       </form>
       {busy && <p role="status">Checking manifest and evidence identities…</p>}
       {error && (
@@ -362,7 +373,7 @@ export function ExperimentReceiptReader({ example }: { example: unknown }) {
         <>
           <p role="status">
             {ready.example
-              ? "Shared synthetic example"
+              ? ready.fixtureLabel ?? "Shared synthetic example"
               : "Local file inspection"}{" "}
             · Artifact receipt metadata matched. Current authorization and
             artifact bytes require their source service.
