@@ -1,0 +1,2350 @@
+{
+  "scope": "authored synthetic output/consumer references; no rank or return study",
+  "fixtureSha256": "bf5e811ce1eed98a2de18cd6c1e6f0e7635153307561b00db30d72a9f1b371f7",
+  "startedAt": "2026-12-08T11:06:38.089998Z",
+  "completedAt": "2026-12-08T11:06:38.099544Z",
+  "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "system": "Darwin",
+  "producerPins": {
+    "platform/services/quant-engine/gefi_quant/cross_sectional_reversion.py": "1eb43874e475c20eb2959dff0471514139c3f384800a6a368ba0529b9ea299d0",
+    "platform/services/quant-engine/gefi_quant/directional_common.py": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+  },
+  "checkerSha256": "2fdf379b16d7b4fd569e5b5e1bebf907e3ecf832f5ca048ecee5689e1d636f1e",
+  "sourceRevision": "5d9dd8d316069b7ab41a2bd6c1846ff06ddffb79",
+  "sourceDirty": true,
+  "criteria": [
+    {
+      "id": "no-residual",
+      "metricId": "residual-exposure-present",
+      "unit": "exact_policy_flag",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Exact net/group/supplied-factor residuals are zero."
+    },
+    {
+      "id": "active-portfolio",
+      "metricId": "active-portfolio",
+      "unit": "positive_gross_flag",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "A nonempty positive-gross portfolio exists; an empty book is not an active neutral strategy."
+    },
+    {
+      "id": "full-evidence",
+      "metricId": "full-factor-evidence",
+      "unit": "evidence_flag",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "All declared factor loadings are supplied."
+    }
+  ],
+  "records": [
+    {
+      "case": "balanced-and-clipped",
+      "stage": "formation",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "formation reference",
+      "profile": {
+        "weights": {
+          "A": "3/8",
+          "B": "1/8",
+          "C": "-1/4",
+          "D": "-1/4"
+        },
+        "gross": "1",
+        "net": "0",
+        "groups": {
+          "G": "0"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "3/8",
+              "B": "1/8",
+              "C": "-1/4",
+              "D": "-1/4"
+            },
+            "knownPartial": "0",
+            "full": "0",
+            "missing": []
+          },
+          "style": {
+            "contributions": {
+              "A": "3/8",
+              "B": "-1/8",
+              "C": "-1/4",
+              "D": "0"
+            },
+            "knownPartial": "0",
+            "full": "0",
+            "missing": []
+          }
+        },
+        "maxAbsWeight": "3/8",
+        "maxGrossShare": "3/8",
+        "hhiGross": "9/32",
+        "residualPresent": false,
+        "factorEvidenceComplete": true,
+        "state": "neutral_under_supplied_factors",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 0.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": 1.0,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 1.0,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.0,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.375,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.375,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.28125,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.375,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-C",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-D",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "passed",
+      "readerReason": "Neutral only under the supplied factors and declared exact fixture weights; no omitted risk factor is measured.",
+      "nativeReportedFactors": {
+        "market": "0.000000000000",
+        "style": "0.000000000000"
+      },
+      "nativeMissingFlags": []
+    },
+    {
+      "case": "balanced-and-clipped",
+      "stage": "capped",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "hypothetical trade-close constraint, no return rescore",
+      "profile": {
+        "weights": {
+          "A": "1/4",
+          "B": "1/8",
+          "C": "-1/4",
+          "D": "-1/4"
+        },
+        "gross": "7/8",
+        "net": "-1/8",
+        "groups": {
+          "G": "-1/8"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "1/4",
+              "B": "1/8",
+              "C": "-1/4",
+              "D": "-1/4"
+            },
+            "knownPartial": "-1/8",
+            "full": "-1/8",
+            "missing": []
+          },
+          "style": {
+            "contributions": {
+              "A": "1/4",
+              "B": "-1/8",
+              "C": "-1/4",
+              "D": "0"
+            },
+            "knownPartial": "-1/8",
+            "full": "-1/8",
+            "missing": []
+          }
+        },
+        "maxAbsWeight": "1/4",
+        "maxGrossShare": "2/7",
+        "hhiGross": "13/49",
+        "residualPresent": true,
+        "factorEvidenceComplete": true,
+        "state": "residual_exposure",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 1.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": 1.0,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 0.875,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": -0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.25,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.2857142857142857,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.2653061224489796,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": -0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": -0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": -0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": -0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-C",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-D",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "failed",
+      "readerReason": "Residual exposure remains under the stated constraints. Net=-1/8; market=-1/8; style=-1/8",
+      "nativeReportedFactors": {
+        "market": "0.000000000000",
+        "style": "0.000000000000"
+      },
+      "nativeMissingFlags": []
+    },
+    {
+      "case": "balanced-and-clipped",
+      "stage": "capped-one-recall",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "hypothetical trade-close constraint, no return rescore",
+      "profile": {
+        "weights": {
+          "A": "1/4",
+          "B": "1/8",
+          "D": "-1/4"
+        },
+        "gross": "5/8",
+        "net": "1/8",
+        "groups": {
+          "G": "1/8"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "1/4",
+              "B": "1/8",
+              "D": "-1/4"
+            },
+            "knownPartial": "1/8",
+            "full": "1/8",
+            "missing": []
+          },
+          "style": {
+            "contributions": {
+              "A": "1/4",
+              "B": "-1/8",
+              "D": "0"
+            },
+            "knownPartial": "1/8",
+            "full": "1/8",
+            "missing": []
+          }
+        },
+        "maxAbsWeight": "1/4",
+        "maxGrossShare": "2/5",
+        "hhiGross": "9/25",
+        "residualPresent": true,
+        "factorEvidenceComplete": true,
+        "state": "residual_exposure",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 1.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": 1.0,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 0.625,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.25,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.4,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.36,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-D",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "failed",
+      "readerReason": "Residual exposure remains under the stated constraints. Net=1/8; market=1/8; style=1/8",
+      "nativeReportedFactors": {
+        "market": "0.000000000000",
+        "style": "0.000000000000"
+      },
+      "nativeMissingFlags": []
+    },
+    {
+      "case": "balanced-and-clipped",
+      "stage": "capped-all-shorts-recalled",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "hypothetical trade-close constraint, no return rescore",
+      "profile": {
+        "weights": {
+          "A": "1/4",
+          "B": "1/8"
+        },
+        "gross": "3/8",
+        "net": "3/8",
+        "groups": {
+          "G": "3/8"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "1/4",
+              "B": "1/8"
+            },
+            "knownPartial": "3/8",
+            "full": "3/8",
+            "missing": []
+          },
+          "style": {
+            "contributions": {
+              "A": "1/4",
+              "B": "-1/8"
+            },
+            "knownPartial": "1/8",
+            "full": "1/8",
+            "missing": []
+          }
+        },
+        "maxAbsWeight": "1/4",
+        "maxGrossShare": "2/3",
+        "hhiGross": "5/9",
+        "residualPresent": true,
+        "factorEvidenceComplete": true,
+        "state": "residual_exposure",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": true
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 1.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": 1.0,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 0.375,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.375,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.25,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.6666666666666666,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.5555555555555556,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.375,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.375,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "failed",
+      "readerReason": "Residual exposure remains under the stated constraints. Net=3/8; market=3/8; style=1/8. Positive-gross neutrality cannot be attained with only the retained side; no reallocation is authorized.",
+      "nativeReportedFactors": {
+        "market": "0.000000000000",
+        "style": "0.000000000000"
+      },
+      "nativeMissingFlags": []
+    },
+    {
+      "case": "formation-borrow-exclusion",
+      "stage": "formation",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "formation reference",
+      "profile": {
+        "weights": {
+          "A": "3/8",
+          "B": "1/8",
+          "D": "-1/2"
+        },
+        "gross": "1",
+        "net": "0",
+        "groups": {
+          "G": "0"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "3/8",
+              "B": "1/8",
+              "D": "-1/2"
+            },
+            "knownPartial": "0",
+            "full": "0",
+            "missing": []
+          },
+          "style": {
+            "contributions": {
+              "A": "3/8",
+              "B": "-1/8",
+              "D": "0"
+            },
+            "knownPartial": "1/4",
+            "full": "1/4",
+            "missing": []
+          }
+        },
+        "maxAbsWeight": "1/2",
+        "maxGrossShare": "1/2",
+        "hhiGross": "13/32",
+        "residualPresent": true,
+        "factorEvidenceComplete": true,
+        "state": "residual_exposure",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 1.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": 1.0,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 1.0,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.0,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.5,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.5,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.40625,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": 0.25,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": 0.25,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.375,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-D",
+          "value": -0.5,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "failed",
+      "readerReason": "Residual exposure remains under the stated constraints. Net=0; market=0; style=1/4",
+      "nativeReportedFactors": {
+        "market": "0.000000000000",
+        "style": "0.250000000000"
+      },
+      "nativeMissingFlags": []
+    },
+    {
+      "case": "formation-borrow-exclusion",
+      "stage": "capped",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "hypothetical trade-close constraint, no return rescore",
+      "profile": {
+        "weights": {
+          "A": "1/4",
+          "B": "1/8",
+          "D": "-1/4"
+        },
+        "gross": "5/8",
+        "net": "1/8",
+        "groups": {
+          "G": "1/8"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "1/4",
+              "B": "1/8",
+              "D": "-1/4"
+            },
+            "knownPartial": "1/8",
+            "full": "1/8",
+            "missing": []
+          },
+          "style": {
+            "contributions": {
+              "A": "1/4",
+              "B": "-1/8",
+              "D": "0"
+            },
+            "knownPartial": "1/8",
+            "full": "1/8",
+            "missing": []
+          }
+        },
+        "maxAbsWeight": "1/4",
+        "maxGrossShare": "2/5",
+        "hhiGross": "9/25",
+        "residualPresent": true,
+        "factorEvidenceComplete": true,
+        "state": "residual_exposure",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 1.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": 1.0,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 0.625,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.25,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.4,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.36,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": 0.125,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-D",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "failed",
+      "readerReason": "Residual exposure remains under the stated constraints. Net=1/8; market=1/8; style=1/8",
+      "nativeReportedFactors": {
+        "market": "0.000000000000",
+        "style": "0.250000000000"
+      },
+      "nativeMissingFlags": []
+    },
+    {
+      "case": "no-neutral-pair",
+      "stage": "formation",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "formation reference",
+      "profile": {
+        "weights": {},
+        "gross": "0",
+        "net": "0",
+        "groups": {},
+        "factors": {
+          "market": {
+            "contributions": {},
+            "knownPartial": "0",
+            "full": "0",
+            "missing": []
+          },
+          "style": {
+            "contributions": {},
+            "knownPartial": "0",
+            "full": "0",
+            "missing": []
+          }
+        },
+        "maxAbsWeight": "0",
+        "maxGrossShare": null,
+        "hhiGross": null,
+        "residualPresent": false,
+        "factorEvidenceComplete": true,
+        "state": "no_active_portfolio",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 0.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 0.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": 1.0,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 0.0,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.0,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.0,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": null,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": null,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "blocked",
+      "readerReason": "No active portfolio: no neutral long/short pair. Zero gross is not an active neutral strategy.",
+      "nativeReportedFactors": {},
+      "nativeMissingFlags": []
+    },
+    {
+      "case": "missing-one-style",
+      "stage": "formation",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "formation reference",
+      "profile": {
+        "weights": {
+          "A": "3/8",
+          "B": "1/8",
+          "C": "-1/4",
+          "D": "-1/4"
+        },
+        "gross": "1",
+        "net": "0",
+        "groups": {
+          "G": "0"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "3/8",
+              "B": "1/8",
+              "C": "-1/4",
+              "D": "-1/4"
+            },
+            "knownPartial": "0",
+            "full": "0",
+            "missing": []
+          },
+          "style": {
+            "contributions": {
+              "A": "3/8",
+              "B": "-1/8",
+              "D": "0"
+            },
+            "knownPartial": "1/4",
+            "full": null,
+            "missing": [
+              "C"
+            ]
+          }
+        },
+        "maxAbsWeight": "3/8",
+        "maxGrossShare": "3/8",
+        "hhiGross": "9/32",
+        "residualPresent": false,
+        "factorEvidenceComplete": false,
+        "state": "factor_evidence_incomplete",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 0.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": null,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 1.0,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.0,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.375,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.375,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.28125,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": null,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": 0.25,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.375,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-C",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-D",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "inconclusive",
+      "readerReason": "Full factor exposure unavailable: missing loadings; known partial contributions are separate.",
+      "nativeReportedFactors": {
+        "market": "0.000000000000",
+        "style": "0.250000000000"
+      },
+      "nativeMissingFlags": [
+        "style"
+      ]
+    },
+    {
+      "case": "style-not-supplied",
+      "stage": "formation",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "formation reference",
+      "profile": {
+        "weights": {
+          "A": "3/8",
+          "B": "1/8",
+          "C": "-1/4",
+          "D": "-1/4"
+        },
+        "gross": "1",
+        "net": "0",
+        "groups": {
+          "G": "0"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "3/8",
+              "B": "1/8",
+              "C": "-1/4",
+              "D": "-1/4"
+            },
+            "knownPartial": "0",
+            "full": "0",
+            "missing": []
+          },
+          "style": {
+            "contributions": {},
+            "knownPartial": "0",
+            "full": null,
+            "missing": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          }
+        },
+        "maxAbsWeight": "3/8",
+        "maxGrossShare": "3/8",
+        "hhiGross": "9/32",
+        "residualPresent": false,
+        "factorEvidenceComplete": false,
+        "state": "factor_evidence_incomplete",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 0.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": null,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 1.0,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.0,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.375,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.375,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.28125,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": null,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.375,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-C",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-D",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "inconclusive",
+      "readerReason": "Full factor exposure unavailable: missing loadings; known partial contributions are separate.",
+      "nativeReportedFactors": {
+        "market": "0.000000000000"
+      },
+      "nativeMissingFlags": []
+    },
+    {
+      "case": "sub-display-residual",
+      "stage": "formation",
+      "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+      "formationDate": "2027-04-06",
+      "tradeDate": "2027-04-07",
+      "constraintScope": "formation reference",
+      "profile": {
+        "weights": {
+          "A": "3/8",
+          "B": "1/8",
+          "C": "-1/4",
+          "D": "-1/4"
+        },
+        "gross": "1",
+        "net": "0",
+        "groups": {
+          "G": "0"
+        },
+        "factors": {
+          "market": {
+            "contributions": {
+              "A": "3/8",
+              "B": "1/8",
+              "C": "-1/4",
+              "D": "-1/4"
+            },
+            "knownPartial": "0",
+            "full": "0",
+            "missing": []
+          },
+          "style": {
+            "contributions": {
+              "A": "3/8",
+              "B": "-1/8",
+              "C": "-1/4",
+              "D": "-1/4000000000000"
+            },
+            "knownPartial": "-1/4000000000000",
+            "full": "-1/4000000000000",
+            "missing": []
+          }
+        },
+        "maxAbsWeight": "3/8",
+        "maxGrossShare": "3/8",
+        "hhiGross": "9/32",
+        "residualPresent": true,
+        "factorEvidenceComplete": true,
+        "state": "residual_exposure",
+        "positiveGrossNeutralityImpossibleWithRetainedSide": false
+      },
+      "readerMetrics": [
+        {
+          "id": "residual-exposure-present",
+          "value": 1.0,
+          "unit": "exact_policy_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "active-portfolio",
+          "value": 1.0,
+          "unit": "positive_gross_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "full-factor-evidence",
+          "value": 1.0,
+          "unit": "evidence_flag",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "gross-exposure",
+          "value": 1.0,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "net-residual-exposure",
+          "value": 0.0,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-weight",
+          "value": 0.375,
+          "unit": "fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "max-name-share-of-gross",
+          "value": 0.375,
+          "unit": "fraction_remaining_gross",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "name-concentration-HHI",
+          "value": 0.28125,
+          "unit": "sum_squared_gross_shares",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-market",
+          "value": 0.0,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "factor-residual-style",
+          "value": -2.5e-13,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "known-partial-style",
+          "value": -2.5e-13,
+          "unit": "signed_loading_weight",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-A",
+          "value": 0.375,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-B",
+          "value": 0.125,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-C",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        },
+        {
+          "id": "weight-D",
+          "value": -0.25,
+          "unit": "signed_fraction_initial_capital",
+          "denominator": null,
+          "interval": null
+        }
+      ],
+      "readerStatus": "failed",
+      "readerReason": "Residual exposure remains under the stated constraints. Net=0; market=0; style=-1/4000000000000",
+      "nativeReportedFactors": {
+        "market": "0.000000000000",
+        "style": "0.000000000000"
+      },
+      "nativeMissingFlags": []
+    }
+  ],
+  "producerOutputs": [
+    {
+      "case": "balanced-and-clipped",
+      "output": {
+        "model": "GF-M52",
+        "modelVersion": "cross-sectional-reversion-1.0.0",
+        "configurationSha256": "4a08586f5262519f1c48384b0c23281c12887de1310815e75f19ef72348b818a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "output": "research_simulation_no_orders",
+        "signalTiming": "formation_close_then_lagged_trade",
+        "rankConvention": "1_is_most_negative_group_relative_deviation_average_ties",
+        "rebalances": [
+          {
+            "formationDate": "2027-04-06",
+            "tradeDate": "2027-04-07",
+            "eligibleAssets": 4,
+            "weights": {
+              "A": "0.375000000000",
+              "B": "0.125000000000",
+              "C": "-0.250000000000",
+              "D": "-0.250000000000"
+            },
+            "groupRelativeDeviations": {
+              "A": "-0.375000000000",
+              "B": "-0.125000000000",
+              "C": "0.250000000000",
+              "D": "0.250000000000"
+            },
+            "ranks": {
+              "A": "1",
+              "B": "2",
+              "C": "7/2",
+              "D": "7/2"
+            },
+            "grossExposure": "1.000000000000",
+            "netExposure": "0.000000000000",
+            "groupNetExposure": {
+              "G": "0.000000000000"
+            },
+            "factorExposure": {
+              "market": "0.000000000000",
+              "style": "0.000000000000"
+            },
+            "factorLoadingsMissing": [],
+            "shortAvailability": {
+              "shortCandidates": 2,
+              "shortsHeld": 2
+            },
+            "rankIc": null,
+            "flags": []
+          }
+        ],
+        "dated": [
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-06",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-07",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "1.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-08",
+            "delisted": []
+          }
+        ],
+        "strategy": {
+          "netReturn": "0.000000000000",
+          "maxDrawdown": "0.000000000000",
+          "turnover": "1.000000000000",
+          "meanRankIc": null,
+          "rankIcObservations": 0
+        },
+        "halfLife": {
+          "status": "not_requested"
+        },
+        "walkForward": {
+          "status": "not_requested"
+        },
+        "limitations": [
+          "Research simulation on supplied returns; no orders, no future-return claim.",
+          "Factor exposure covers only caller-supplied loadings; omitted factors are unmeasured.",
+          "Half-life is a flagged diagnostic, not a stationarity proof."
+        ]
+      }
+    },
+    {
+      "case": "formation-borrow-exclusion",
+      "output": {
+        "model": "GF-M52",
+        "modelVersion": "cross-sectional-reversion-1.0.0",
+        "configurationSha256": "41af2ab3d597d0f4dbc483b7796146c645735dcd93e6a5da268c5c862f31e4f2",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "output": "research_simulation_no_orders",
+        "signalTiming": "formation_close_then_lagged_trade",
+        "rankConvention": "1_is_most_negative_group_relative_deviation_average_ties",
+        "rebalances": [
+          {
+            "formationDate": "2027-04-06",
+            "tradeDate": "2027-04-07",
+            "eligibleAssets": 4,
+            "weights": {
+              "A": "0.375000000000",
+              "B": "0.125000000000",
+              "D": "-0.500000000000"
+            },
+            "groupRelativeDeviations": {
+              "A": "-0.375000000000",
+              "B": "-0.125000000000",
+              "C": "0.250000000000",
+              "D": "0.250000000000"
+            },
+            "ranks": {
+              "A": "1",
+              "B": "2",
+              "C": "7/2",
+              "D": "7/2"
+            },
+            "grossExposure": "1.000000000000",
+            "netExposure": "0.000000000000",
+            "groupNetExposure": {
+              "G": "0.000000000000"
+            },
+            "factorExposure": {
+              "market": "0.000000000000",
+              "style": "0.250000000000"
+            },
+            "factorLoadingsMissing": [],
+            "shortAvailability": {
+              "shortCandidates": 2,
+              "shortsHeld": 1
+            },
+            "rankIc": null,
+            "flags": [
+              {
+                "group": "G",
+                "unborrowableShortsExcluded": [
+                  "C"
+                ]
+              }
+            ]
+          }
+        ],
+        "dated": [
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-06",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-07",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "1.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-08",
+            "delisted": []
+          }
+        ],
+        "strategy": {
+          "netReturn": "0.000000000000",
+          "maxDrawdown": "0.000000000000",
+          "turnover": "1.000000000000",
+          "meanRankIc": null,
+          "rankIcObservations": 0
+        },
+        "halfLife": {
+          "status": "not_requested"
+        },
+        "walkForward": {
+          "status": "not_requested"
+        },
+        "limitations": [
+          "Research simulation on supplied returns; no orders, no future-return claim.",
+          "Factor exposure covers only caller-supplied loadings; omitted factors are unmeasured.",
+          "Half-life is a flagged diagnostic, not a stationarity proof."
+        ]
+      }
+    },
+    {
+      "case": "no-neutral-pair",
+      "output": {
+        "model": "GF-M52",
+        "modelVersion": "cross-sectional-reversion-1.0.0",
+        "configurationSha256": "7e64fb3969d8f7a9463b0e081a337452025956e42a1b6cf5950a8e7f576508b5",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "output": "research_simulation_no_orders",
+        "signalTiming": "formation_close_then_lagged_trade",
+        "rankConvention": "1_is_most_negative_group_relative_deviation_average_ties",
+        "rebalances": [
+          {
+            "formationDate": "2027-04-06",
+            "tradeDate": "2027-04-07",
+            "eligibleAssets": 4,
+            "weights": {},
+            "groupRelativeDeviations": {
+              "A": "-0.375000000000",
+              "B": "-0.125000000000",
+              "C": "0.250000000000",
+              "D": "0.250000000000"
+            },
+            "ranks": {
+              "A": "1",
+              "B": "2",
+              "C": "7/2",
+              "D": "7/2"
+            },
+            "grossExposure": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "groupNetExposure": {},
+            "factorExposure": {},
+            "factorLoadingsMissing": [],
+            "shortAvailability": {
+              "shortCandidates": 2,
+              "shortsHeld": 0
+            },
+            "rankIc": null,
+            "flags": [
+              {
+                "group": "G",
+                "unborrowableShortsExcluded": [
+                  "C",
+                  "D"
+                ]
+              },
+              {
+                "group": "G",
+                "state": "no_neutral_pair"
+              }
+            ]
+          }
+        ],
+        "dated": [
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-06",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-07",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-08",
+            "delisted": []
+          }
+        ],
+        "strategy": {
+          "netReturn": "0.000000000000",
+          "maxDrawdown": "0.000000000000",
+          "turnover": "0.000000000000",
+          "meanRankIc": null,
+          "rankIcObservations": 0
+        },
+        "halfLife": {
+          "status": "not_requested"
+        },
+        "walkForward": {
+          "status": "not_requested"
+        },
+        "limitations": [
+          "Research simulation on supplied returns; no orders, no future-return claim.",
+          "Factor exposure covers only caller-supplied loadings; omitted factors are unmeasured.",
+          "Half-life is a flagged diagnostic, not a stationarity proof."
+        ]
+      }
+    },
+    {
+      "case": "missing-one-style",
+      "output": {
+        "model": "GF-M52",
+        "modelVersion": "cross-sectional-reversion-1.0.0",
+        "configurationSha256": "e6ad5b0b00af1943d3717f8b89ba95303444f7f69900650d856833f5a839fff7",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "output": "research_simulation_no_orders",
+        "signalTiming": "formation_close_then_lagged_trade",
+        "rankConvention": "1_is_most_negative_group_relative_deviation_average_ties",
+        "rebalances": [
+          {
+            "formationDate": "2027-04-06",
+            "tradeDate": "2027-04-07",
+            "eligibleAssets": 4,
+            "weights": {
+              "A": "0.375000000000",
+              "B": "0.125000000000",
+              "C": "-0.250000000000",
+              "D": "-0.250000000000"
+            },
+            "groupRelativeDeviations": {
+              "A": "-0.375000000000",
+              "B": "-0.125000000000",
+              "C": "0.250000000000",
+              "D": "0.250000000000"
+            },
+            "ranks": {
+              "A": "1",
+              "B": "2",
+              "C": "7/2",
+              "D": "7/2"
+            },
+            "grossExposure": "1.000000000000",
+            "netExposure": "0.000000000000",
+            "groupNetExposure": {
+              "G": "0.000000000000"
+            },
+            "factorExposure": {
+              "market": "0.000000000000",
+              "style": "0.250000000000"
+            },
+            "factorLoadingsMissing": [
+              "style"
+            ],
+            "shortAvailability": {
+              "shortCandidates": 2,
+              "shortsHeld": 2
+            },
+            "rankIc": null,
+            "flags": []
+          }
+        ],
+        "dated": [
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-06",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-07",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "1.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-08",
+            "delisted": []
+          }
+        ],
+        "strategy": {
+          "netReturn": "0.000000000000",
+          "maxDrawdown": "0.000000000000",
+          "turnover": "1.000000000000",
+          "meanRankIc": null,
+          "rankIcObservations": 0
+        },
+        "halfLife": {
+          "status": "not_requested"
+        },
+        "walkForward": {
+          "status": "not_requested"
+        },
+        "limitations": [
+          "Research simulation on supplied returns; no orders, no future-return claim.",
+          "Factor exposure covers only caller-supplied loadings; omitted factors are unmeasured.",
+          "Half-life is a flagged diagnostic, not a stationarity proof."
+        ]
+      }
+    },
+    {
+      "case": "style-not-supplied",
+      "output": {
+        "model": "GF-M52",
+        "modelVersion": "cross-sectional-reversion-1.0.0",
+        "configurationSha256": "60b9bdf94d3e5e34d890d30a41c42d41319981538594da1e4dc53900c53b3f0f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "output": "research_simulation_no_orders",
+        "signalTiming": "formation_close_then_lagged_trade",
+        "rankConvention": "1_is_most_negative_group_relative_deviation_average_ties",
+        "rebalances": [
+          {
+            "formationDate": "2027-04-06",
+            "tradeDate": "2027-04-07",
+            "eligibleAssets": 4,
+            "weights": {
+              "A": "0.375000000000",
+              "B": "0.125000000000",
+              "C": "-0.250000000000",
+              "D": "-0.250000000000"
+            },
+            "groupRelativeDeviations": {
+              "A": "-0.375000000000",
+              "B": "-0.125000000000",
+              "C": "0.250000000000",
+              "D": "0.250000000000"
+            },
+            "ranks": {
+              "A": "1",
+              "B": "2",
+              "C": "7/2",
+              "D": "7/2"
+            },
+            "grossExposure": "1.000000000000",
+            "netExposure": "0.000000000000",
+            "groupNetExposure": {
+              "G": "0.000000000000"
+            },
+            "factorExposure": {
+              "market": "0.000000000000"
+            },
+            "factorLoadingsMissing": [],
+            "shortAvailability": {
+              "shortCandidates": 2,
+              "shortsHeld": 2
+            },
+            "rankIc": null,
+            "flags": []
+          }
+        ],
+        "dated": [
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-06",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-07",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "1.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-08",
+            "delisted": []
+          }
+        ],
+        "strategy": {
+          "netReturn": "0.000000000000",
+          "maxDrawdown": "0.000000000000",
+          "turnover": "1.000000000000",
+          "meanRankIc": null,
+          "rankIcObservations": 0
+        },
+        "halfLife": {
+          "status": "not_requested"
+        },
+        "walkForward": {
+          "status": "not_requested"
+        },
+        "limitations": [
+          "Research simulation on supplied returns; no orders, no future-return claim.",
+          "Factor exposure covers only caller-supplied loadings; omitted factors are unmeasured.",
+          "Half-life is a flagged diagnostic, not a stationarity proof."
+        ]
+      }
+    },
+    {
+      "case": "sub-display-residual",
+      "output": {
+        "model": "GF-M52",
+        "modelVersion": "cross-sectional-reversion-1.0.0",
+        "configurationSha256": "a8736ad010fbf403e84fb348b0b026e86c72db97155fdc553de64978e880643e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed",
+        "output": "research_simulation_no_orders",
+        "signalTiming": "formation_close_then_lagged_trade",
+        "rankConvention": "1_is_most_negative_group_relative_deviation_average_ties",
+        "rebalances": [
+          {
+            "formationDate": "2027-04-06",
+            "tradeDate": "2027-04-07",
+            "eligibleAssets": 4,
+            "weights": {
+              "A": "0.375000000000",
+              "B": "0.125000000000",
+              "C": "-0.250000000000",
+              "D": "-0.250000000000"
+            },
+            "groupRelativeDeviations": {
+              "A": "-0.375000000000",
+              "B": "-0.125000000000",
+              "C": "0.250000000000",
+              "D": "0.250000000000"
+            },
+            "ranks": {
+              "A": "1",
+              "B": "2",
+              "C": "7/2",
+              "D": "7/2"
+            },
+            "grossExposure": "1.000000000000",
+            "netExposure": "0.000000000000",
+            "groupNetExposure": {
+              "G": "0.000000000000"
+            },
+            "factorExposure": {
+              "market": "0.000000000000",
+              "style": "0.000000000000"
+            },
+            "factorLoadingsMissing": [],
+            "shortAvailability": {
+              "shortCandidates": 2,
+              "shortsHeld": 2
+            },
+            "rankIc": null,
+            "flags": []
+          }
+        ],
+        "dated": [
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-06",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "0.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-07",
+            "delisted": []
+          },
+          {
+            "grossReturn": "0.000000000000",
+            "borrowFee": "0.000000000000",
+            "tradeCost": "0.000000000000",
+            "turnover": "1.000000000000",
+            "netReturn": "0.000000000000",
+            "netExposure": "0.000000000000",
+            "researchEquity": "1.000000000000",
+            "date": "2027-04-08",
+            "delisted": []
+          }
+        ],
+        "strategy": {
+          "netReturn": "0.000000000000",
+          "maxDrawdown": "0.000000000000",
+          "turnover": "1.000000000000",
+          "meanRankIc": null,
+          "rankIcObservations": 0
+        },
+        "halfLife": {
+          "status": "not_requested"
+        },
+        "walkForward": {
+          "status": "not_requested"
+        },
+        "limitations": [
+          "Research simulation on supplied returns; no orders, no future-return claim.",
+          "Factor exposure covers only caller-supplied loadings; omitted factors are unmeasured.",
+          "Half-life is a flagged diagnostic, not a stationarity proof."
+        ]
+      }
+    }
+  ],
+  "limits": [
+    "Synthetic output-policy checks only; not the GF-M52 rank/return study, calibration or empirical validation.",
+    "Clipping and trade-time exclusions are hypothetical diagnostic positions, not a producer optimization or authorized portfolio.",
+    "Failed means a requested neutrality diagnostic is unmet, not that the accepted producer's group-balancing arithmetic failed.",
+    "Metrics use double projections of exact rational references; classifications and exact residual strings never use rounded metrics."
+  ]
+}

@@ -7,7 +7,7 @@ import {
   comparisonIssue,
   experimentFileLimit,
   type ExperimentReceipt,
-} from "@/lib/m8/experiment-receipt";
+} from "../../lib/m8/experiment-receipt";
 import styles from "./experiment-receipt.module.css";
 
 function pretty(value: string) {
@@ -20,7 +20,7 @@ async function read(file: File) {
   return checkExperimentReceipt(JSON.parse(await file.text()));
 }
 
-function ReceiptSummary({
+export function ReceiptSummary({
   receipt,
   label,
 }: {
