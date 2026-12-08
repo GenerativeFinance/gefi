@@ -8,6 +8,7 @@ import {
   RESULTS,
   TASK,
   VERSIONS,
+  comparisonFor,
   compareVersions,
   currentAuthorization,
   inputStatus,
@@ -56,8 +57,7 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
   }, [selectedKey]);
   const v = versionByKey(selectedKey)!;
   const known = RESULTS.find((r) => r.binding.snapshotId === v.snapshot.body.id);
-  const others = versionsOf(v.dataset.id).filter((o) => o.key !== v.key && readable(o));
-  const compare = versionByKey(compareKey) ?? others.at(-1);
+  const compare = comparisonFor(v, compareKey);
   const accessible = readable(v);
   const binding = accessible ? {
     snapshotId: v.snapshot.body.id,
@@ -136,6 +136,14 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
             ) : (
               `None for ${TASK.intendedUse}.`
             )}
+          </dd>
+          <dt>Can I download raw records?</dt>
+          <dd data-question="download">
+            {!accessible
+              ? "Unavailable. This project cannot read the selected snapshot."
+              : v.dataset.storageBoundary === "participant_local"
+                ? "Unavailable. Raw records stay with the provider. Only snapshot metadata is shown here."
+                : "Unavailable. The dataset API provides metadata and advisory use decisions. Raw records are not served."}
           </dd>
           <dt>When was permission evaluated?</dt>
           <dd data-question="evaluated" className="col">
@@ -228,7 +236,10 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
             </li>
           ))}
         </ol>
-        {accessible && compare && compare.key !== v.key && (() => {
+        {accessible && compareKey && !compare && (
+          <p className="sm call wa">The requested comparison is unavailable for this dataset and project.</p>
+        )}
+        {compare && (() => {
           const d = compareVersions(v, compare);
           return (
             <div className="tw" role="region" tabIndex={0} aria-label="Dataset version comparison">
