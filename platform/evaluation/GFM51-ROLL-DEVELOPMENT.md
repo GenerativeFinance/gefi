@@ -152,6 +152,9 @@ of the caller's Decimal context. The original failed test log is retained as
 reproduces exactly. This changes display formatting, not any frozen parameter,
 criterion, numerical outcome or #803 artifact.
 
+The position readback also refuses truncated populations, a relabeled bar date
+and a mismatched interval count, even when aggregate summaries are unchanged.
+
 ## #803 preservation and remaining gates
 
 Exact open #803 head inspected: `026e15d13fa874d4865dfb2573afcc9bae686654`.

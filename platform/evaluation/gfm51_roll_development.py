@@ -119,7 +119,7 @@ def independent(plan, fixture, panel, roll):
         rows.append({"start": start, "end": start + 1, "position": position,
                      "gross": g, "cost": charge, "net": g - charge, "equity": net})
         previous = position
-    return {"signals": signals, "positions": positions, "returns": returns, "rows": rows,
+    return {"dates": fixture["dates"], "signals": signals, "positions": positions, "returns": returns, "rows": rows,
             "grossReturn": gross - 1, "netReturn": net - 1, "maxDrawdown": drawdown,
             "turnover": turnover, "costTotal": turnover * cost}
 
@@ -171,7 +171,11 @@ def cash_ledger(plan, fixture, panel, roll, positions):
 def check_producer(actual, oracle, tolerance):
     if actual["modelVersion"] != PRODUCER:
         raise ValueError("producer version mismatch")
+    if len(actual["bars"]) != len(oracle["positions"]) or actual["strategy"]["intervals"] != len(oracle["rows"]):
+        raise ValueError("independent position population mismatch")
     for i, bar in enumerate(actual["bars"]):
+        if bar["date"] != oracle["dates"][i]:
+            raise ValueError("independent position date mismatch")
         if bar["signal"] != oracle["signals"][i] or F(bar["exposureOverNextInterval"]) != oracle["positions"][i]:
             raise ValueError("independent position mismatch")
         equity = F(1) if i == 0 else oracle["rows"][i - 1]["equity"]

@@ -124,6 +124,9 @@ class TrendRollDevelopmentTests(unittest.TestCase):
         actual = trend_following(configuration(self.plan, self.fixture, panel, 4))
         oracle = independent(self.plan, self.fixture, panel, 4)
         for mutate in (lambda x: x["bars"][4].update(exposureOverNextInterval="1"),
+                       lambda x: x["bars"].pop(),
+                       lambda x: x["bars"][4].update(date="2027-01-01"),
+                       lambda x: x["strategy"].update(intervals=11),
                        lambda x: x["strategy"].update(netReturn="0"),
                        lambda x: x.update(modelVersion="trend-following-unknown")):
             bad = json.loads(json.dumps(actual)); mutate(bad)
