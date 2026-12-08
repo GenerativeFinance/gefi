@@ -36,5 +36,5 @@ try{
   overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));assert.equal(overflow,0);
   results.push({width,success:true,selectedDownloadSha256:expected.responseSha256,overflow,keyboardForm:true,history:true,unavailableAndSubstitutedRecovery:true});console.log(JSON.stringify(results.at(-1)));await page.close();
  }
- assert.deepEqual(errors,[]);writeFileSync(out+'/browser.json',JSON.stringify({environment:'Local Chrome against Next dev; public retained component fixture only',results,errors,limitations:['No production tenant/identity or legal approval','Native select popup and screen reader not evaluated']},null,2)+'\n');
+ assert.deepEqual(errors,[]);writeFileSync(out+'/browser.json',JSON.stringify({environment:process.env.WEB_TEST_SERVER_KIND||'Local Chrome against Next dev; public retained component fixture only',results,errors,limitations:['No production tenant/identity or legal approval','Native select popup and screen reader not evaluated']},null,2)+'\n');
 }finally{await browser.close();}
