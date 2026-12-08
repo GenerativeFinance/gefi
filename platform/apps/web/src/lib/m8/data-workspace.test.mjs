@@ -11,9 +11,13 @@ const input = {
   name: "Example ledger",
   owner: "Demo custodian",
   currency: "USD",
-  columns: "amount,loan_status_12m",
+  columns: "amount:number:USD,loan_status_12m:string:status",
   eventTime: "2026-11-30T00:00:00Z",
   availableTime: "2026-12-01T00:00:00Z",
+  publicationTime: "2026-12-03T00:00:00Z",
+  artifactOrigin: "provider-batch-1130",
+  storageBoundary: "participant_local",
+  requestedPurpose: "evaluation",
   location: "Participant-local design",
   license: "Awaiting rights review",
 };
@@ -40,7 +44,16 @@ test("metadata registration validates temporal availability, schema and required
     { owner: "" },
     { eventTime: "2026-02-31T00:00:00Z" },
     { availableTime: "2025-01-01T00:00:00Z" },
-    { columns: "amount,amount" },
+    { columns: "amount:number:USD,amount:string:USD" },
+    { columns: "amount" },
+    { columns: "amount:currency:USD" },
+    { columns: "amount:number:" },
+    { artifactOrigin: " " },
+    { storageBoundary: "" },
+    { publicationTime: "" },
+    { publicationTime: "2026-11-30T12:00:00Z" },
+    { requestedPurpose: "" },
+    { requestedPurpose: "approved" },
     { columns: "," },
     { currency: "JPY" },
   ])
@@ -55,6 +68,15 @@ test("valid metadata is a separate immutable pending record, never an approved d
   assert.ok(result.ok);
   assert.equal(result.dataset.rights, "unreviewed");
   assert.equal(result.dataset.connection, "not_connected");
+  assert.equal(result.dataset.purpose, "pending_review");
+  assert.deepEqual(result.dataset.proposal, {
+    fields: [{ name: "amount", type: "number", unit: "USD" }, { name: "loan_status_12m", type: "string", unit: "status" }],
+    publicationTime: input.publicationTime,
+    artifactOrigin: input.artifactOrigin,
+    storageBoundary: input.storageBoundary,
+    requestedPurpose: input.requestedPurpose,
+  });
+  assert.throws(() => { result.dataset.proposal.fields[0].unit = "EUR"; }, TypeError);
   assert.equal(datasetPreflight(result.dataset).metadataCompatible, false);
   assert.throws(() => {
     result.dataset.columns.push("private");
@@ -65,6 +87,9 @@ test("valid metadata is a separate immutable pending record, never an approved d
     metadataIdentity(result.dataset),
     metadataIdentity(other.dataset),
   );
+  const changedPurpose = createMetadataDraft({ ...input, requestedPurpose: "training" });
+  assert.ok(changedPurpose.ok);
+  assert.notEqual(metadataIdentity(changedPurpose.dataset), metadataIdentity(result.dataset));
   assert.equal(DATASETS[0].version, 3);
 });
 test("malformed, oversized and mismatched evidence stays distinct", () => {

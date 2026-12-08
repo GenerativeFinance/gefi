@@ -20,6 +20,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 
 {value("run") === undefined && <ReportContinuity />}
 <FinancialJourney view="reports" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<p><Link className="btn" href="/reports/scenario-narratives">Inspect retained scenario narratives</Link></p>
 <ReportReopen />
 <ReportBuilder />
 <p><Link href="/reports/disclosure-lineage">Inspect disclosure revision and delivery evidence · public synthetic reference</Link></p>
