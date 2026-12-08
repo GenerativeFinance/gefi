@@ -13,7 +13,8 @@ const publication=z.object({offset:z.number().int(),value:z.string(),sourceId:z.
 const inputShape=z.object({dataClass:z.enum(["synthetic","historical","live"]),
  concession:z.object({completionDate:date,concessionEndExclusive:date,terminationDate:date.nullable(),
   project:z.object({currency:z.string(),minorDigits:z.number().int(),periods:z.array(period).min(1).max(120)})}),
- tariffPeriodStarts:z.array(date).min(1).max(120),tariffs:z.object({index:z.array(publication).max(256)})});
+ tariffPeriodStarts:z.array(date).min(1).max(120),tariffs:z.object({index:z.array(publication).max(256),
+  escalation:z.object({type:z.literal("indexed"),indexId:z.string().min(1),lagPeriods:z.number().int().min(0).max(24)})})});
 const outputShape=z.object({model:z.literal("GF-M43"),modelVersion:z.literal(tag),configurationSha256:z.string(),
  currency:z.string(),minorDigits:z.number().int(),dataClass:z.enum(["synthetic","historical","live"]),
  sourceIdentityStatus:z.literal("caller_declared_not_registry_verified"),
@@ -45,6 +46,8 @@ function projection(raw:unknown){
    sourcePath:"/parameters/input/concession",approvedDocumentRevision:null,approval:"unavailable_no_accepted_source_mapping"},
   publications:input.tariffs.index.map((row,i)=>({...row,sourcePath:`/parameters/input/tariffs/index/${i}`,
    identityStatus:"caller_label_and_supplied_date_only",acceptedSnapshotRevision:null})),
+  publicationPolicy:{...input.tariffs.escalation,sourcePath:"/parameters/input/tariffs/escalation",
+   approvedPolicyRevision:null,meaning:"supplied_index_and_lag_configuration_not_source_approval"},
   assetLife:{status:"unavailable_not_in_accepted_version",years:null,revision:null,
    reason:"Concession end and modeled horizon do not establish engineering asset life."},
   modeledHorizon:{startDate:input.concession.project.periods[0].startDate,

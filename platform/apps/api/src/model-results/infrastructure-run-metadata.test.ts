@@ -69,6 +69,7 @@ it("pins supplied concession and publication metadata to the selected existing v
  expect(view.retained.concession).toMatchObject({completionDate:"2027-01-01",concessionEndExclusive:"2028-12-31",terminationDate:null,approvedDocumentRevision:null});
  expect(view.retained.publications.map(p=>[p.offset,p.sourceId,p.availableDate,p.value])).toEqual([
   [-1,"synthetic-older","2025-12-31","100"],[0,"synthetic-base","2026-12-31","160"],[1,"synthetic-later","2027-12-31","240"]]);
+ expect(view.retained.publicationPolicy).toMatchObject({type:"indexed",indexId:"synthetic-index",lagPeriods:1,approvedPolicyRevision:null});
  retain("original-readback",{manifest:f.manifest,attempt:f.attempt,result:f.result,receipt:f.receipt,artifactContent:new TextDecoder().decode(f.bytes),readback:view});
 });
 
