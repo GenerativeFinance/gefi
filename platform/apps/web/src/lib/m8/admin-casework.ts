@@ -108,8 +108,8 @@ export type AdminCase = {
   /** Server-side version of the case; `seenVersion` is what this tab last read. A mismatch blocks writes. */
   version: number;
   seenVersion: number;
-  hiddenBy?: string;
-  hideReason?: string;
+  moderationDecision?: { id: string; resourceId: string; moderatorId: string; reason: string };
+  appealOf?: string;
   scope: string;
 };
 
@@ -305,24 +305,35 @@ export function act(
     case "hide": {
       const reason = HIDE_REASONS.find((r) => r.id === action.reason && r.id !== "");
       if (!reason) return record("reason_required", "Choose a reason before hiding. The author sees it with the appeal option.");
+      const decision = { id: `${current.id}-D${current.version}`, resourceId: current.resources[0].id, moderatorId: actor.id, reason: reason.label };
       return record(
         "done",
-        `POST-0412 marked hidden in this tab for “${reason.label}”. The author can appeal; no notice was delivered.`,
-        step("hidden", `${actor.name} hid POST-0412: ${reason.label}`, { hiddenBy: actor.id, hideReason: reason.label }),
+        `${decision.resourceId} marked hidden in this tab for “${reason.label}”. The author can appeal; no notice was delivered.`,
+        step("hidden", `${actor.name} hid ${decision.resourceId}: ${reason.label} · ${decision.id}`, { moderationDecision: decision }),
       );
     }
     case "dismiss":
       return record("done", "Reports dismissed in this tab. POST-0412 stays public.", step("dismissed", `${actor.name} dismissed the reports`));
-    case "appeal":
-      return record("done", "Appeal recorded in this tab. A moderator other than the one who hid the post must decide.", step("appealed", "Author appealed the decision"));
+    case "appeal": {
+      const decision = current.moderationDecision;
+      if (!decision) return record("not_now", "The original moderation decision is unavailable.");
+      return record("done", `Appeal of ${decision.id} for ${decision.resourceId} recorded in this tab. A different moderator must decide.`,
+        step("appealed", `Author appealed decision ${decision.id}`, { appealOf: decision.id }));
+    }
     case "restore":
     case "uphold": {
-      if (current.hiddenBy === actor.id) {
+      const decision = current.moderationDecision;
+      if (!decision || current.appealOf !== decision.id) {
+        return record("not_now", "The appeal could not be matched to its original moderation decision.");
+      }
+      if (decision.moderatorId === actor.id) {
         return record("same_admin", `${actor.name} hid this post, so a different moderator must decide the appeal.`);
       }
       return action.type === "restore"
-        ? record("done", "POST-0412 restored in this tab after appeal. No notice was delivered.", step("restored", `${actor.name} restored POST-0412 on appeal`))
-        : record("done", `POST-0412 stays hidden after appeal (${current.hideReason}). No notice was delivered.`, step("upheld", `${actor.name} kept POST-0412 hidden on appeal`));
+        ? record("done", `${decision.resourceId} restored in this tab after appeal. No notice was delivered.`,
+          step("restored", `${actor.name} restored ${decision.resourceId} on appeal of ${decision.id}`))
+        : record("done", `${decision.resourceId} stays hidden after appeal (${decision.reason}). No notice was delivered.`,
+          step("upheld", `${actor.name} kept ${decision.resourceId} hidden on appeal of ${decision.id}`));
     }
     case "review_latest":
       return record(
@@ -372,7 +383,7 @@ export function act(
 export const QUEUE_INFO: Record<Queue, { title: string; summary: string }> = {
   moderation: {
     title: "Content moderation",
-    summary: "Public community content only. Model release approval and dataset rights are reviewed in Governance.",
+    summary: "Public community content only. These actions apply to a reported post.",
   },
   security: { title: "Security cases", summary: "Cases raised by detection rules, tied to the accounts and resources involved." },
   support: { title: "Support requests", summary: "Member requests, answered from the records they name or routed to the owner who decides." },

@@ -38,6 +38,25 @@ test("moderation: reason required, appeal by the author only, decided by a diffe
   assert.match(lastFor(s, "MOD-0031").message, /No notice was delivered/);
 });
 
+test("an appeal keeps the original decision, post and reason through a refused and successful review", () => {
+  const id = "MOD-0031";
+  const hidden = act(startCasework(), "kenji", id, { type: "hide", reason: "performance_claim" });
+  const decision = hidden.cases[id].moderationDecision;
+  assert.deepEqual(decision, { id: "MOD-0031-D1", resourceId: "POST-0412", moderatorId: "kenji", reason: "Unsupported performance claim" });
+  const appealed = act(hidden, "author", id, { type: "appeal" });
+  assert.equal(appealed.cases[id].appealOf, decision.id);
+  const refused = act(appealed, "kenji", id, { type: "uphold" });
+  assert.equal(refused.cases[id], appealed.cases[id]);
+  const restored = act(refused, "ana", id, { type: "restore" });
+  assert.deepEqual(restored.cases[id].moderationDecision, decision);
+  assert.equal(restored.cases[id].appealOf, decision.id);
+
+  const mismatched = { ...appealed, cases: { ...appealed.cases, [id]: { ...appealed.cases[id], appealOf: "another-decision" } } };
+  const result = act(mismatched, "ana", id, { type: "restore" });
+  assert.equal(outcome(result, id), "not_now");
+  assert.equal(result.cases[id].status, "appealed");
+});
+
 test("security: a stale case refuses writes until the latest state is read; the directory can fail and recover", () => {
   let s = startCasework();
   s = act(s, "kenji", "SEC-0004", { type: "contain" });
