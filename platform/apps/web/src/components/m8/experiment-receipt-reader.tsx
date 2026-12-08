@@ -3,11 +3,12 @@
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import {
-  checkExperimentReceipt,
   comparisonIssue,
   experimentFileLimit,
   type ExperimentReceipt,
 } from "@/lib/m8/experiment-receipt";
+import { readConvertibleReceipt, type ConvertibleReceipt, type ConvertibleTermsView } from "@/lib/m8/convertible-terms";
+import { ConvertibleTermsSummary } from "./convertible-terms-summary";
 import styles from "./experiment-receipt.module.css";
 
 function pretty(value: string) {
@@ -17,15 +18,17 @@ function pretty(value: string) {
 async function read(file: File) {
   if (file.size > experimentFileLimit)
     throw new Error("Each evidence file must be 1 MiB or less.");
-  return checkExperimentReceipt(JSON.parse(await file.text()));
+  return readConvertibleReceipt(JSON.parse(await file.text()));
 }
 
 function ReceiptSummary({
   receipt,
   label,
+  terms,
 }: {
   receipt: ExperimentReceipt;
   label: string;
+  terms: ConvertibleTermsView | null;
 }) {
   const { result, manifest, plan, receipts } = receipt;
   const metrics = result.metrics;
@@ -73,6 +76,7 @@ function ReceiptSummary({
             : "No suite reported"}
         </dd>
       </dl>
+      {terms && <ConvertibleTermsSummary terms={terms} />}
       {metrics.length ? (
         <div
           className="tw"
@@ -253,8 +257,8 @@ function Comparison({
 }
 
 type Ready = {
-  baseline: ExperimentReceipt;
-  comparison?: ExperimentReceipt;
+  baseline: ConvertibleReceipt;
+  comparison?: ConvertibleReceipt;
   example: boolean;
 };
 
@@ -278,7 +282,7 @@ export function ExperimentReceiptReader({ example }: { example: unknown }) {
     try {
       const baseline = await (files
         ? read(files[0])
-        : checkExperimentReceipt(example));
+        : readConvertibleReceipt(example));
       const comparison = files?.[1] ? await read(files[1]) : undefined;
       if (generation.current === current)
         setReady({ baseline, comparison, example: !files });
@@ -363,14 +367,15 @@ export function ExperimentReceiptReader({ example }: { example: unknown }) {
             · Artifact receipt metadata matched. Current authorization and
             artifact bytes require their source service.
           </p>
-          <ReceiptSummary receipt={ready.baseline} label="Baseline receipt" />
+          <ReceiptSummary receipt={ready.baseline.receipt} terms={ready.baseline.terms} label="Baseline receipt" />
           {ready.comparison && (
             <>
               <ReceiptSummary
-                receipt={ready.comparison}
+                receipt={ready.comparison.receipt}
+                terms={ready.comparison.terms}
                 label="Comparison receipt"
               />
-              <Comparison left={ready.baseline} right={ready.comparison} />
+              <Comparison left={ready.baseline.receipt} right={ready.comparison.receipt} />
             </>
           )}
         </>
