@@ -85,3 +85,30 @@ The CLI's output always keeps publication, deployment and financial-use approval
 separate and not_run. Eligibility is only eligibility for review. Production transport,
 release signing/approval policy, repository protections and activation still require
 the approved owner-controlled configuration and actual post-change readback.
+
+
+## Readback after a recorded promotion
+
+`assessPromotionReadback` compares an existing scoped promotion record with
+an independent read-only observation for that release. Supply the observation
+from a trusted reader. It must match the recorded release ID, environment,
+deployed artifact digest and applied migration-manifest digest. A passing
+smoke must observe that artifact on PostgreSQL. Its timestamp must fall after
+the recorded promotion and no later than the readback. Retain the original
+promotion even when verification fails or its outcome is blocked.
+
+A failed smoke produces `post_promotion_smoke_failed`. An unavailable readback
+produces `post_promotion_readback_unavailable` with no observed identity. If
+readback succeeds but smoke is unavailable, retain the observed identity with
+`post_promotion_smoke_unavailable`. Readback cannot promote, roll back, or
+approve a release. A digest of a source journal in a dry run represents fixture
+input. A deployed observation requires the applied migration manifest from the
+actual target and an exact-image smoke bound to that target.
+
+Run the controlled readback and preflight tests with
+`pnpm --filter @gefi/schemas exec vitest run src/domain/release-promotion-readback.test.ts src/domain/releases.test.ts`
+from `platform/`. The readback cases exercise matching identities, an observed
+failure, missing observations, identity substitutions and pre-promotion
+timestamps. The exact-image probe and PostgreSQL recovery drill remain separate
+sources of evidence. The approved deployment transport and deployed readback
+are still required for operational acceptance.

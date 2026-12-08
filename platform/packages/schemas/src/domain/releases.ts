@@ -110,6 +110,68 @@ export async function assessRelease(input: unknown, admission: Admission, ports:
     limitation: "Assessment does not publish, deploy, approve financial use or fabricate missing restore/rollback execution." });
 }
 
+const promotionIdentity = {
+  releaseId: Id, scope: Scope, environmentDigest: Digest, migrationManifestDigest: Digest,
+};
+const RecordedPromotion = z.object({ ...promotionIdentity, artifactDigest: Digest, recordedAt: Timestamp }).strict();
+const PromotionReadback = z.object({
+  ...promotionIdentity, deployedArtifactDigest: Digest, observedAt: Timestamp,
+  smoke: z.object({
+    status: z.enum(["passed", "failed", "blocked"]), observedAt: Timestamp,
+    actualServiceArtifactDigest: Digest.nullable(), persistence: z.enum(["postgres", "memory", "test_double"]).nullable(),
+  }).strict().nullable(),
+}).strict();
+
+/** Reconcile an independently recorded promotion with trusted read-only observations. */
+export async function assessPromotionReadback(
+  recordedPromotion: unknown,
+  admission: Admission,
+  read: (releaseId: string, admission: Admission) => Promise<unknown>,
+  now: string,
+) {
+  const promotion = RecordedPromotion.parse(recordedPromotion);
+  Timestamp.parse(now);
+  authorize(admission, promotion.scope, "releases:assess");
+  const result = (status: "passed" | "failed" | "blocked", reason: string | null, observed: z.infer<typeof PromotionReadback> | null = null) =>
+    immutable({ promotion, status, reason, observed });
+
+  if (Date.parse(promotion.recordedAt) > Date.parse(now)) return result("failed", "promotion_timestamp_in_future");
+  let readback: unknown;
+  try {
+    readback = await read(promotion.releaseId, admission);
+  } catch {
+    return result("blocked", "post_promotion_readback_unavailable");
+  }
+  if (readback == null) return result("blocked", "post_promotion_readback_unavailable");
+
+  const parsed = PromotionReadback.safeParse(readback);
+  if (!parsed.success) return result("failed", "invalid_post_promotion_readback");
+  const observed = parsed.data;
+  if (observed.scope.tenantId !== promotion.scope.tenantId || observed.scope.projectId !== promotion.scope.projectId) {
+    return result("failed", "promotion_scope_mismatch");
+  }
+  if (observed.releaseId !== promotion.releaseId || observed.environmentDigest !== promotion.environmentDigest ||
+      observed.deployedArtifactDigest !== promotion.artifactDigest ||
+      observed.migrationManifestDigest !== promotion.migrationManifestDigest) {
+    return result("failed", "deployed_release_identity_mismatch", observed);
+  }
+  const observedAt = Date.parse(observed.observedAt);
+  const recordedAt = Date.parse(promotion.recordedAt);
+  if (observedAt <= recordedAt || observedAt > Date.parse(now)) {
+    return result("failed", "readback_outside_post_promotion_window", observed);
+  }
+  const { smoke } = observed;
+  if (!smoke) return result("blocked", "post_promotion_smoke_unavailable", observed);
+  const smokeAt = Date.parse(smoke.observedAt);
+  if (smokeAt <= recordedAt || smokeAt > observedAt) return result("failed", "smoke_outside_post_promotion_window", observed);
+  if (smoke.status === "failed") return result("failed", "post_promotion_smoke_failed", observed);
+  if (smoke.status === "blocked") return result("blocked", "post_promotion_smoke_unavailable", observed);
+  if (smoke.actualServiceArtifactDigest !== observed.deployedArtifactDigest || smoke.persistence !== "postgres") {
+    return result("failed", "post_promotion_smoke_identity_mismatch", observed);
+  }
+  return result("passed", null, observed);
+}
+
 export interface PersistenceRecoveryDriver {
   kind: "postgres" | "test_double";
   backup(isolatedTarget: string): Promise<{ snapshotId: string; stateDigest: string; auditDigest: string }>;
