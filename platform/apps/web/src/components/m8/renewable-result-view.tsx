@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { RenewableAssumptions } from "./renewable-assumptions";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { readRenewableRecord, renewableManifest, renewablePresentation, renewableSelection, type RenewableRecord } from "@/lib/m8/renewable-result";
@@ -91,6 +92,7 @@ export function RenewableResultView() {
         </dl>
         <p className="xs mu">Generation is a supplied physical scenario, including any period beyond a financing stop. Financing summaries use only reported periods; no missing coverage ratio is converted to zero and no future funding is assumed.</p>
       </section>
+      <RenewableAssumptions key={key} record={ready.record} choice={choice} />
       <section className="card col" aria-labelledby="renewable-energy-heading">
         <h3 id="renewable-energy-heading">Energy and signed electricity cash</h3>
         <p className="sm">Curtailed energy for renewable-1.1.0 is explicitly derived from bound capacity, active hours, outages, capacity factor, degradation and supplied curtailment. The PPA adapter does not supply curtailment: its unavailable value stays separate from zero.</p>

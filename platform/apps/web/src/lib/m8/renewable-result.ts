@@ -41,7 +41,7 @@ const ppa = base.extend({ modelVersion: z.literal("renewable-ppa-project-1.0.0")
 const project = z.object({ currency: z.string(), minorDigits: z.number().int(), periods: z.array(z.object({ startDate: day, endExclusive: day }).passthrough()).min(1) }).passthrough();
 const inputBase = z.object({ project }).passthrough();
 const renewableInput = inputBase.extend({ capacityMilliMw: z.number().int().positive(), intervals: z.array(z.object({ capacityFactorPpm: z.number().int().min(0).max(1e6),
-  curtailmentPpm: z.number().int().min(0).max(1e6) }).passthrough()) });
+  curtailmentPpm: z.number().int().min(0).max(1e6), outageHours: z.number().int().nonnegative() }).passthrough()) });
 const envelope = z.object({ id: z.string(), version, scope: z.literal("public_synthetic_recorded_evidence"), source, executionSourceRevision: z.string().regex(/^[a-f0-9]{40}$/), input: z.unknown(), output: z.unknown() }).strict();
 type Ratio = z.infer<typeof ratio>;
 type Pair = { n: bigint; d: bigint };
@@ -94,7 +94,7 @@ export function decodeRenewableRecord(raw: string, choice: RenewableChoice) {
     const physical = renewableInput.parse(record.input);
     if (physical.intervals.length !== periods.length || output.generation.length !== periods.length) throw new Error("Generation periods are incomplete");
     output.generation.forEach((r, i) => {
-      if (r.startDate !== periods[i].startDate || r.endExclusive !== periods[i].endExclusive || r.outageHours > r.activeHours) throw new Error("Generation period identity differs");
+      if (r.startDate !== periods[i].startDate || r.endExclusive !== periods[i].endExclusive || r.outageHours > r.activeHours || r.outageHours !== physical.intervals[i].outageHours) throw new Error("Generation period identity differs");
       const before = mul({ n: BigInt(physical.capacityMilliMw)*BigInt(r.activeHours-r.outageHours)*BigInt(physical.intervals[i].capacityFactorPpm), d: 1_000_000_000n }, q(r.retainedCapacityFraction));
       if (!equal(mul(before, { n: BigInt(1_000_000-physical.intervals[i].curtailmentPpm), d: 1_000_000n }), q(r.generationMwh))) throw new Error("Generation differs from bound supplied curtailment");
       if (BigInt(r.negativeSettlementPaymentMinor) !== (BigInt(r.electricitySettlementMinor) < 0n ? -BigInt(r.electricitySettlementMinor) : 0n)) throw new Error("Negative electricity cash sign differs");
