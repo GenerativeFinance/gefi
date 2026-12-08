@@ -1,0 +1,133 @@
+$ opennextjs-cloudflare build --config wrangler.build.jsonc && wrangler deploy --dry-run --config wrangler.build.jsonc --minify --outdir .open-next/pages-runtime && node scripts/package-pages.mjs
+
+┌─────────────────────────────┐
+│ OpenNext — Cloudflare build │
+└─────────────────────────────┘
+
+Monorepo detected at /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-151-completion/platform
+App directory: /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-151-completion/platform/apps/web
+Next.js version : 15.5.29
+@opennextjs/cloudflare version: 1.20.19
+@opennextjs/aws version: 4.2.1
+workerd compatibility_date: 2026-12-01
+
+┌─────────────────────────────────┐
+│ OpenNext — Building Next.js app │
+└─────────────────────────────────┘
+
+$ next build
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 4.4s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/148) ...
+   Generating static pages (37/148) 
+   Generating static pages (74/148) 
+   Generating static pages (111/148) 
+ ✓ Generating static pages (148/148)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                      Size  First Load JS
+┌ ○ /                                           181 B         106 kB
+├ ○ /_not-found                                 994 B         104 kB
+├ ○ /about                                      176 B         106 kB
+├ ○ /admin                                    8.51 kB         184 kB
+├ ƒ /api/control/[...path]                      137 B         103 kB
+├ ƒ /api/workspace/access                       137 B         103 kB
+├ ○ /collaboration                              183 B         147 kB
+├ ƒ /contact                                  5.87 kB         112 kB
+├ ƒ /data                                       194 B         167 kB
+├ ○ /data/rights                              5.61 kB         146 kB
+├ ƒ /deployments                              6.88 kB         118 kB
+├ ƒ /deployments/jobs                           194 B         111 kB
+├ ○ /design-system                            9.22 kB         120 kB
+├ ƒ /evaluation                                 198 B         136 kB
+├ ƒ /evaluation/evidence                      3.59 kB         125 kB
+├ ƒ /evaluation/owner-reference               1.77 kB         113 kB
+├ ƒ /evaluation/runway-reference              1.64 kB         113 kB
+├ ƒ /evidence                                 3.54 kB         170 kB
+├ ○ /evidence/experiment                      3.46 kB         148 kB
+├ ƒ /evidence/operation                         194 B         111 kB
+├ ƒ /evidence/proof-profile                   1.64 kB         113 kB
+├ ƒ /explore/models                             181 B         106 kB
+├ ● /explore/models/[slug]                      181 B         106 kB
+├   ├ /explore/models/macro-nowcast
+├   ├ /explore/models/portfolio-optimiser
+├   ├ /explore/models/sentiment-from-filings
+├   └ [+88 more paths]
+├ ○ /explore/models/cash-flow-runway          8.57 kB         115 kB
+├ ○ /federation                                 137 B         103 kB
+├ ƒ /federations                              8.86 kB         175 kB
+├ ○ /funding                                  11.1 kB         133 kB
+├ ƒ /governance                               4.04 kB         140 kB
+├ ○ /home                                      2.4 kB         124 kB
+├ ○ /integration-review                         194 B         111 kB
+├ ƒ /learn                                    2.47 kB         156 kB
+├ ○ /legal                                      181 B         106 kB
+├ ○ /marketplace                              9.82 kB         132 kB
+├ ƒ /models                                   7.08 kB         118 kB
+├ ƒ /models/[slug]                              194 B         111 kB
+├ ƒ /models/[slug]/compare                    4.05 kB         144 kB
+├ ƒ /models/[slug]/versions/[versionId]         181 B         111 kB
+├ ƒ /models/builder                             198 B         136 kB
+├ ○ /onboarding                                 194 B         111 kB
+├ ○ /portfolio                                  183 B         147 kB
+├ ○ /pricing                                    181 B         106 kB
+├ ○ /privacy                                    181 B         106 kB
+├ ○ /programme                                  181 B         111 kB
+├ ƒ /ready                                      137 B         103 kB
+├ ƒ /reports                                  8.38 kB         144 kB
+├ ○ /reports/cash-receipt                     11.1 kB         159 kB
+├ ○ /resources                                  175 B         113 kB
+├ ○ /resources/methods/accretion-dilution       176 B         106 kB
+├ ○ /resources/methods/credit-oracle            176 B         106 kB
+├ ○ /resources/methods/runway-calculation       176 B         106 kB
+├ ƒ /reviews                                    198 B         136 kB
+├ ○ /reviews/cash                             18.7 kB         166 kB
+├ ƒ /reviews/operation                          194 B         111 kB
+├ ○ /reviews/record                             11 kB         151 kB
+├ ƒ /scenarios                                13.7 kB         178 kB
+├ ƒ /scenarios/observed                       1.64 kB         113 kB
+├ ○ /use-cases/forecast-cash-runway             176 B         106 kB
+├ ƒ /workspace                                6.17 kB         141 kB
+├ ○ /workspace/access                         2.95 kB         138 kB
+└ ○ /workspace/models                           11 kB         150 kB
++ First Load JS shared by all                  103 kB
+  ├ chunks/5000-1e68c565ced44139.js           46.3 kB
+  ├ chunks/e64953ca-b31d8ff4d274ff15.js       54.2 kB
+  └ other shared chunks (total)               2.04 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+
+
+┌──────────────────────────────┐
+│ OpenNext — Generating bundle │
+└──────────────────────────────┘
+
+Bundling middleware function...
+Bundling static assets...
+Bundling cache assets...
+Building server function: default...
+Applying code patches: 2.460s
+# copyPackageTemplateFiles
+[35m⚙️ Bundling the OpenNext server...
+[0m
+[35mWorker saved in `.open-next/worker.js` 🚀
+[0m
+OpenNext build complete.
+
+ ⛅️ wrangler 4.171.0
+────────────────────
+✨ Read 213 files from the assets directory /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-151-completion/platform/apps/web/.open-next/assets
+Total Upload: 6959.60 KiB / gzip: 1552.43 KiB
+Your Worker has access to the following bindings:
+Binding            Resource      
+env.ASSETS         Assets        
+
+--dry-run: exiting now.

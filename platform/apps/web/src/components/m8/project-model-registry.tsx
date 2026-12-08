@@ -2,13 +2,15 @@
 
 // #82: the authorized model workspace entry. The project and version come from the URL, so reloading or sharing the
 // link reopens the same resources after the session is checked again. A project switch aborts the previous reads and
-// ignores any answer that arrives late.
+// ignores any answer that arrives late. Registry reads create nothing; the fund
+// and runway runners below create runs only after an explicit user request.
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RunwayRunPanel } from "./runway-run-panel";
 import { runwayDefinitionId, runwayVersionId } from "@/lib/m8/runway-run";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
+import { FundCashRunner } from "./fund-cash-runner";
 import {
   FAILURE_MESSAGES,
   executionSummary,
@@ -261,11 +263,11 @@ export function ProjectModelRegistry() {
                 {definitionOf(detail.version.definitionId)?.experimentId ?? detail.version.definitionId} ·{" "}
                 {definitionOf(detail.version.definitionId)?.name ?? "definition not in catalogue"} · version {detail.version.version}
               </p>
-              <section aria-label="Valuation execution" className="space-y-2" data-testid="registry-execution">
-                <h3 className="font-semibold">{execution.title}</h3>
-                <p className="text-sm">{execution.detail}</p>
+              <section aria-label={detail.version.id === "fund-cash-model-1_0_0" ? "Fund forecast execution" : "Valuation execution"} className="space-y-2" data-testid="registry-execution">
+                <h3 className="font-semibold">{detail.version.id === "fund-cash-model-1_0_0" ? execution.title.replace("Valuation", "Fund forecast") : execution.title}</h3>
+                <p className="text-sm">{detail.version.id === "fund-cash-model-1_0_0" ? execution.detail.replaceAll("valuation", "fund forecast") : execution.detail}</p>
                 {detail.execution?.status === "blocked" && <p className="break-words text-sm">Service reason: <code>{detail.execution.reason}</code></p>}
-                {!runwaySelected && <p className="text-sm">No financial result is loaded here. Inspect the retained receipt for this version in its result workflow.</p>}
+                {detail.version.id !== "fund-cash-model-1_0_0" && !runwaySelected && <p className="text-sm">No financial result is loaded here. This registry reader does not submit valuation runs. Caller-supplied assumptions, output uncertainty and retained receipts must be inspected with each actual result; no predictive accuracy, privacy protection or complete-workload proof is implied.</p>}
                 {detail.execution?.status === "available" && <details className="text-sm">
                   <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect the execution binding</summary>
                   <dl className="space-y-1 break-all pt-2">
@@ -277,6 +279,7 @@ export function ProjectModelRegistry() {
                 </details>}
                 <button type="button" className={button} onClick={retry}>Recheck execution and access</button>
               </section>
+              {detail.version.id === "fund-cash-model-1_0_0" && <FundCashRunner key={`${projectId}:${versionId}`} projectId={projectId} detail={detail} recheck={retry} />}
               {runwaySelected && projectId && (
                 <RunwayRunPanel key={JSON.stringify([session.userId, projectId, versionId, historicalReceipt])}
                   tenantId={session.organizationId} projectId={projectId} pathname={pathname}
@@ -311,7 +314,7 @@ export function ProjectModelRegistry() {
                   ))}
                 </ul>
               )}
-              <p className="text-xs text-slate-400">Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page.</p>
+              <p className="text-xs text-slate-400">{detail.version.id === "fund-cash-model-1_0_0" ? "The fund forecast submits only explicit requests to the owner API. Activation remains a separate authorized owner action." : "Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page."}</p>
             </>
           )}
         </section>
