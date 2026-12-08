@@ -1,0 +1,256 @@
+{
+  "protocol": "gfm05-source-vintage-v1",
+  "registeredAt": "2026-12-08",
+  "sourceInterface": {
+    "version": "commodity-flow-interface-1.0.0",
+    "producerSha256": "8f19d58f3fab6b2e76a7a9b4adc5d38188b7eef235c1da082f67c6820276d418",
+    "declarationSha256": "86ef78c8e167370b608a3ad7071546e3896a4aceb8b93baa54b9d57e034c7737"
+  },
+  "priorSyntheticStudy": {
+    "head": "6fa0c47724ce9fd8c89939b7d92f4a115f08b992",
+    "developmentSha256": "93dc4319278df65037f5e9b614f72d491ef4c9fe7f4ff645f4e0a0289646ac68",
+    "finalSha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc"
+  },
+  "population": {
+    "fixture": "fixtures/gfm05-source-vintage-v1.json",
+    "fixtureSha256": "8eb7c7253c5c0c2f4bd40bd8fa27dfc1e21c483c2f5e5a23dd4333e430fffdeb",
+    "roles": {
+      "calibration": "synthetic-north / 2024-W08",
+      "candidate_holdout": "synthetic-south / 2024-W11"
+    },
+    "informationCutoff": "Explicit UTC asOf per replay probe. These conformance probes cover future intake. There is no fitted model or empirical holdout.",
+    "independence": "Distinct synthetic discharge ports and ISO weeks. Shared origin and dependence across the time probes are intentional."
+  },
+  "baselines": {
+    "asOfNaive": "At the earliest South cutoff a final-vintage rerun would substitute 1,240 for the then-visible 940 barrels. Report the retrospective difference only.",
+    "noDedup": "At the first customs cutoff the two reports for one voyage plus the distinct voyage sum to 1,940 barrels before deduplication."
+  },
+  "scoring": {
+    "operator": "exact",
+    "threshold": 7,
+    "denominator": 7,
+    "metric": "fixture cases matching the preregistered expected observations",
+    "expected": [
+      {
+        "id": "north-calibration",
+        "expected": {
+          "status": "qualified_fixture",
+          "observedBarrels": "700",
+          "estimateBarrels": "700",
+          "selectedVoyages": [
+            [
+              "north-ais",
+              {
+                "numerator": "700",
+                "denominator": "1"
+              },
+              "identity"
+            ]
+          ],
+          "mergedDuplicates": 0,
+          "supersededRevisions": 0,
+          "coverage": "1",
+          "coverageFlag": "sufficient",
+          "visibleSegments": [
+            "north-hour"
+          ]
+        }
+      },
+      {
+        "id": "just-before-first-customs",
+        "expected": {
+          "status": "qualified_fixture",
+          "observedBarrels": "940",
+          "estimateBarrels": null,
+          "selectedVoyages": [
+            [
+              "south-ais",
+              {
+                "numerator": "900",
+                "denominator": "1"
+              },
+              "identity"
+            ],
+            [
+              "south-separate",
+              {
+                "numerator": "40",
+                "denominator": "1"
+              },
+              "identity"
+            ]
+          ],
+          "mergedDuplicates": 0,
+          "supersededRevisions": 0,
+          "coverage": "0.5",
+          "coverageFlag": "insufficient_coverage",
+          "visibleSegments": [
+            "s1",
+            "s2"
+          ]
+        }
+      },
+      {
+        "id": "first-customs-at-cutoff",
+        "expected": {
+          "status": "qualified_fixture",
+          "observedBarrels": "1040",
+          "estimateBarrels": null,
+          "selectedVoyages": [
+            [
+              "south-customs",
+              {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "definitional"
+            ],
+            [
+              "south-separate",
+              {
+                "numerator": "40",
+                "denominator": "1"
+              },
+              "identity"
+            ]
+          ],
+          "mergedDuplicates": 1,
+          "supersededRevisions": 0,
+          "coverage": "0.5",
+          "coverageFlag": "insufficient_coverage",
+          "visibleSegments": [
+            "s1",
+            "s2"
+          ]
+        }
+      },
+      {
+        "id": "before-revision",
+        "expected": {
+          "status": "qualified_fixture",
+          "observedBarrels": "1040",
+          "estimateBarrels": null,
+          "selectedVoyages": [
+            [
+              "south-customs",
+              {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "definitional"
+            ],
+            [
+              "south-separate",
+              {
+                "numerator": "40",
+                "denominator": "1"
+              },
+              "identity"
+            ]
+          ],
+          "mergedDuplicates": 1,
+          "supersededRevisions": 0,
+          "coverage": "0.5",
+          "coverageFlag": "insufficient_coverage",
+          "visibleSegments": [
+            "s1",
+            "s2"
+          ]
+        }
+      },
+      {
+        "id": "revision-and-late-segment-at-cutoff",
+        "expected": {
+          "status": "qualified_fixture",
+          "observedBarrels": "1240",
+          "estimateBarrels": "1240",
+          "selectedVoyages": [
+            [
+              "south-customs-revision",
+              {
+                "numerator": "1200",
+                "denominator": "1"
+              },
+              "definitional"
+            ],
+            [
+              "south-separate",
+              {
+                "numerator": "40",
+                "denominator": "1"
+              },
+              "identity"
+            ]
+          ],
+          "mergedDuplicates": 1,
+          "supersededRevisions": 1,
+          "coverage": "0.75",
+          "coverageFlag": "sufficient",
+          "visibleSegments": [
+            "s1",
+            "s2",
+            "s3"
+          ]
+        }
+      },
+      {
+        "id": "no-coverage-roster",
+        "expected": {
+          "status": "qualified_fixture",
+          "observedBarrels": "1240",
+          "estimateBarrels": null,
+          "selectedVoyages": [
+            [
+              "south-customs-revision",
+              {
+                "numerator": "1200",
+                "denominator": "1"
+              },
+              "definitional"
+            ],
+            [
+              "south-separate",
+              {
+                "numerator": "40",
+                "denominator": "1"
+              },
+              "identity"
+            ]
+          ],
+          "mergedDuplicates": 1,
+          "supersededRevisions": 1,
+          "coverage": null,
+          "coverageFlag": "coverage_unavailable",
+          "visibleSegments": []
+        }
+      },
+      {
+        "id": "release-denied",
+        "expected": {
+          "status": "use_denied"
+        }
+      }
+    ],
+    "auxiliaryExpected": {
+      "retrospectiveDifferenceBarrels": "300",
+      "unreconciledFirstCustomsBarrels": "1940",
+      "sourceErrorBoundsAtRevision": [
+        "1176",
+        "1304"
+      ],
+      "deniedSource": "south-denied",
+      "unknownReceipt": "south-unclocked",
+      "missingCoverageSegment": "s4"
+    }
+  },
+  "limits": {
+    "wallSeconds": 15,
+    "network": "none",
+    "randomSeed": null
+  },
+  "unavailable": [
+    "empirical flow volume MAE",
+    "empirical coverage calibration",
+    "price-impact error"
+  ]
+}
