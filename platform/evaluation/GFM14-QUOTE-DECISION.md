@@ -128,3 +128,47 @@ cost and enforced bounds are unmeasured.
 #127 remains open. No quote authenticity, guaranteed settlement, sanctions
 screening, payment execution or production activation is established. FZKML is
 outside this patch.
+
+## Actual executed outcome
+
+Qualifying source: `b95e13346ea72ddfff326a00c03911298be273d8`. Registration:
+`c23b2546bed5b1298d4cafc04a97b5efac95fc8e`. Local Python **3.12.14**, macOS;
+exact runtime and commands are in the receipt. All **68 distinct tests** were
+collected and passed by the canonical worker, zero failures/skips: 13 new
+adapter +9 new evaluation +12 router/12 calendar/11 route-evaluation/11 original
+registered-study checks. Repeated runs are not added to those counts.
+
+All **25/25** fixed expected outcomes matched: 23 computed decisions, two exact
+typed refusals. Of those computed decisions, 18 returned a recommendation;
+four returned exhaustive no-route and one retained truncated-search uncertainty.
+All **18** corrupted-readback controls were rejected, including promotion of an
+expired, outaged or liquidity-rejected route into successful output. All five
+preregistered zero-error criteria passed. Independent per-leg Decimal checks
+found no amount, fee, direction, residual, chaining or cost discrepancy.
+
+Fee boundary outcomes: 9999/10000/10001 USD cents incur110/110/56 USD cents fees
+and land7911/7912/7956 EUR cents under the independently supplied tier terms.
+The worked hub route lands7960 EUR cents versus7912 direct; a partial H2 outage
+selects the actual7912-cent direct body instead. The outage did not disappear
+from the resulting exclusions. These are mechanical fixture results, not
+estimated live savings or settlement utility.
+
+Qualifying file-byte SHA-256, under `results/gfm14-quote-decision/attempt-1/`:
+
+| Artifact | Digest |
+|---|---|
+| `result.json` | `34a18d5bb11cf5be589dee328780a1e8f6fc817d1d597f6dd9ad1517ca181936` |
+| `receipt.json` | `7b2c5a8a1fbba763942ffdf4e1c7a9c0bde65e2e52a4cd79b0f60f1b47527d3d` |
+
+The receipt also records a canonical compact-JSON result hash, distinct from
+pretty-printed file-byte hashes. All22 named source/input/test/collector/lock
+files were verified against file hashes and exact recorded Git source, and the
+full deterministic result replay matched the archive.
+
+The first uncommitted development result is retained separately with explicit
+nonqualifying provenance; its initial adapter lacked the later explicit
+`fxStalenessPolicy` label. It is not attributed to committed-source execution.
+The original #663 development/final report bytes remain pinned respectively to
+`a7e68b77441616800b3fdc216a548a275fccbc38bee38e52f13888fd4652e387` and
+`d5874a548ae842bb6b8f19ae53c61f6df3c1ca224b13e286ab7c872fb1119e57`.
+Original outcomes, registration erratum and limitations remain intact.
