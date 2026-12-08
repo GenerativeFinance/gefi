@@ -75,3 +75,32 @@ through the supported workspace consumer. The bounded control-proxy correction p
 professional-review measurements, threshold-stack adoption and broader scheduled
 validation remain outside this assignment. JSON attachment support does not
 complete the catalogue's requested DOCX/PDF export formats.
+
+## Recorded result and acceptance map
+
+Source `3f44d1a7f39bb021f980d7a170bd1d0f7085efad` passed all 14 export cases,
+318 normal web checks (three new proxy checks), both typechecks and focused proxy
+lint. The normal full API suite passed 162 of 163 collected, with zero failures
+and one pre-existing optional Rust HTTP-service test skipped; that skip does not
+satisfy this assignment's gates. None of the export or proxy cases was skipped.
+The loopback composed test exercised the actual API listener and existing proxy.
+
+[Evidence index](evidence/memo-export-route-2026-12-08/verification.json) retains
+source hashes, commands, full results, original 7-pass/4-fail regression, earlier
+sandbox-listener failures, and 20 actual response bodies: nine successful JSON
+artifacts, seven denials, three conflicts and one unavailable backend. They are
+permitted synthetic fixtures only. The composed HTTP/proxy artifact SHA-256 is
+`d1e1cf62739f5fac85ae1f18a2e053fa932aebc78b7cb369bb93b8add3a6ef33`.
+
+| #189 criterion | Observation and remaining gate |
+| --- | --- |
+| Declared version/schema/use limitations | Existing declarations unchanged; this additive export projection is not production declaration approval. |
+| Authorized versions, sources and artifacts | Real route checks selected draft/recipient under synthetic test authority; actual provider/source/runtime admission and durable boundary remain owner work. |
+| GF-M77 collected evidence | Existing primary/evaluation results preserved; 14 export and three proxy conformance cases add no quality score. |
+| Shared per-attempt envelope and retry | Existing blocked provider attempt and corrected retry are exercised; export does not invent an evaluated-generation receipt. Production admission remains open. |
+| CI and broader validation | Normal API/web entries collect these tests; scheduled professional-quality/provider evaluation remains separate. |
+| Truthful UI availability/failures | Existing proxy carries validated selected-revision attachments and exact bytes; API draft/denial/conflict/unavailable paths work. Full authorized browser journey and DOCX/PDF formats remain unverified. |
+
+Local toolchain: Node 24.22.3, Vitest 4.1.12, TypeScript 5.9.3. The available pnpm
+11.25.0 fallback reused dependencies with automatic installation disabled; the
+repository declares 10.33.3. Hosted CI is a separate gate. #189 remains open.
