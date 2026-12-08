@@ -50,6 +50,9 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     <section className="card col" aria-labelledby="distribution-heading">
       <h2 id="distribution-heading">Distribution</h2>
       <dl className="kvs"><dt>Deployment</dt><dd>Unavailable</dd><dt>Marketplace listing</dt><dd>Unavailable</dd></dl>
+      {model.experimentId === "GF-M30" && (
+        <Link className="btn" href="/evaluation/owner-reference?ipoScenario=mixed-conversion-endpoints">Review recorded IPO scenarios</Link>
+      )}
       <Link className="btn" href="/models">Back to the catalogue</Link>
     </section>
   </Shell>;

@@ -16,6 +16,7 @@ import {
   studyReading,
 } from "@/lib/m8/owner-evaluation-readable";
 import styles from "./owner-reference.module.css";
+import { IpoRecordedReview } from "@/components/m8/ipo-recorded-review";
 
 export const metadata = { title: "Recorded financial validation — GeFi" };
 const route = "/evaluation/owner-reference";
@@ -32,9 +33,18 @@ export default async function OwnerReference({
     profile?: string | string[];
     observation?: string | string[];
     compare?: string | string[];
+    ipoScenario?: string | string[];
   }>;
 }) {
-  const { profile, observation, compare } = await searchParams;
+  const { profile, observation, compare, ipoScenario } = await searchParams;
+  if (ipoScenario !== undefined) {
+    return (
+      <Shell active="eval" crumbs={["Evaluation", "Recorded financial validation", "IPO offering"]}>
+        <IpoRecordedReview scenarioId={ipoScenario} />
+        <Link className="btn" href={route}>Back to recorded financial validation</Link>
+      </Shell>
+    );
+  }
   const study = ownerEvaluation.profiles.find(
     (item) => item.profile === (profile ?? ownerEvaluation.profiles[0].profile),
   );
