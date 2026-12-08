@@ -20,6 +20,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 
 {value("run") === undefined && <ReportContinuity />}
 <FinancialJourney view="reports" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<p><Link href="/reports/disclosure-lineage">Inspect disclosure revision and delivery evidence · public synthetic reference</Link></p>
 <ReportReopen />
 <ReportBuilder />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
