@@ -33,7 +33,7 @@ All **10/10** hand decisions matched: **5 included / 5 excluded**, with three su
 
 ## Exact shared admission observations
 
-The [recorded attempt](../../evaluation/results/mortgage-origin-cutoffs/v1-attempt-1.json) retains every probe's full protocol/dataSplit, bound snapshot/body/digest, manifest dataset binding and asserted error/result. These are **synthetic in-memory controls**. Their explicitly fictional test clock is not an original study's start time or a newly authorized historical execution.
+The [post-merge recorded attempt](../../evaluation/results/mortgage-origin-cutoffs/v1-attempt-2.json) retains every probe's full protocol/dataSplit, bound snapshot/body/digest, manifest dataset binding and asserted error/result. These are **synthetic in-memory controls**. Their explicitly fictional test clock is not an original study's start time or a newly authorized historical execution.
 
 | Actual shared call | Observed result / rejection stage |
 | --- | --- |
@@ -66,14 +66,17 @@ The exact failing inputs and controls are executable in `evaluation/tests/mortga
 
 Clean committed source: **`2e272dcd87fd3200ea8b58a90a39d3b6649b0e8a`**. **37 focused methods passed, 0 skipped**: 12 new Python availability tests, 8 existing read-only retained-audit tests, 8 new actual-shared-gate Node tests and 9 existing shared research-admission tests. The canonical Python collector independently collected/passed all 12 new methods. No hazard fit, forecast or historical final scoring ran. Original source/protocol/archive pins all match.
 
-Actual environment: Python 3.12.14, Node v26.8.1, installed lock-pinned tsx 4.23.15/zod 4.6.7, macOS arm64. The canonical hosted environment has not been claimed tested by these local observations. Recorder wall time 8.112659 seconds; peak parent RSS 23,527,424 bytes. Child RSS/cost are unavailable; these are not enforced OS resource bounds.
+After main advanced to `6625746095e8f4ce96f0085d9c2d002ed41f4d4f`, it was merged into this isolated branch. The same **37** checks passed again at **`c5dbf0d53cb6b6ce8543bb93320c0c4d0a1bab5d`**, with zero skips and all source/fixture/test/recorder pins unchanged. [Attempt 2](../../evaluation/results/mortgage-origin-cutoffs/v1-attempt-2.json) retains that run; [attempt 1](../../evaluation/results/mortgage-origin-cutoffs/v1-attempt-1.json) remains unchanged. These are repeated checks, not 74 distinct tests.
+
+Actual environment: Python 3.12.14, Node v26.8.1, installed lock-pinned tsx 4.23.15/zod 4.6.7, macOS arm64. The canonical hosted environment has not been claimed tested by these local observations. Recorder wall time 8.112659 seconds; peak parent RSS 23,527,424 bytes. Child RSS/cost are unavailable; these are not enforced OS resource bounds. The post-merge rerun observed 20.160742 seconds and parent RSS 22,626,304 bytes; it is not a performance comparison.
 
 | Artifact | SHA-256 |
 | --- | --- |
 | Plan | `ccdf5df4f67ee78e79b983baa57fe4b0651ceb044dba7ea5ec52b83f30e8c083` |
 | Mortgage fixture | `9ce1fb9ca25bed30fcf3e34ea7fe79b43674c08c00d4a16d7109a211b12a0a02` |
 | Shared-contract fixture/proposal | `25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e` |
-| Recorded attempt | `e33ddd131aefa2143c2b4d0f282c831cf9640a3e5f3aac3a19e87150f8a7b183` |
+| Initial recorded attempt | `e33ddd131aefa2143c2b4d0f282c831cf9640a3e5f3aac3a19e87150f8a7b183` |
+| Post-merge recorded attempt | `a1ce40c8eb4b9dd000ec39935744a9e0e60946f5fbaf72d5e017ed3a429adffd` |
 | Original failed mortgage final, unchanged | `fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24` |
 
 From `platform`, use the installed repository dependencies and supported Python environment. On the recorded host `python` was `/private/tmp/gefi-s04-model-validation/bin/python`, and the loader was `/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi/platform/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/loader.mjs`:
