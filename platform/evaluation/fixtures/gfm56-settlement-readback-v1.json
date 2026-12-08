@@ -1040,7 +1040,7 @@
       },
       "expected": {
         "availability": "settled",
-        "depositInterestBase": "30000000000000003/1250",
+        "depositInterestBase": "30000000000000003/12500",
         "convertedDepositQuote": "1280000000000000128/125",
         "fundingQuote": "30000000000000003/250",
         "loanRepaymentQuote": "2530000000000000253/250",
@@ -1049,6 +1049,14 @@
         "netQuote": "110000000000000011/1000",
         "netReportingMinor": "11000000000000001"
       }
+    }
+  ],
+  "referenceCorrections": [
+    {
+      "afterFirstExecution": "wide depositInterestBase denominator corrected 1250 to 12500; original frozen expectation failed, retained here",
+      "independentCalculation": "(10000000000000001/100) * (3/125) * (360/360) = 30000000000000003/12500 AUD",
+      "changedProducer": false,
+      "changedNetExpectation": false
     }
   ]
 }
