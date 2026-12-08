@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
+import { VcValuationResults } from "@/components/m8/vc-valuation-results";
 import { acceptedDefinitions, findDefinition } from "@/lib/m8/catalogue";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -15,8 +16,15 @@ export default async function DefinitionPage({ params }: Props) {
   const model = findDefinition((await params).slug);
   if (!model) notFound();
   const definition = acceptedDefinitions.find(item => item.id === model.id);
-  return <Shell active="registry" crumbs={["Models", model.name]}>
+  const vc = model.id === "model-vc-method-valuation";
+  return <Shell active="registry" crumbs={["Models", model.name]} axes={vc ? [
+    { icon: "db", label: "Data", value: "Public synthetic" },
+    { icon: "cpu", label: "Compute", value: "Recorded" },
+    { icon: "shield", label: "Verification", value: "Reference checks" },
+    { icon: "flag", label: "Environment", value: "Research" },
+  ] : undefined}>
     <div className="ph"><div><h1>{model.name}</h1><p>{model.experimentId} · {model.category}</p></div></div>
+    {vc && <VcValuationResults />}
     <section className="card col" aria-labelledby="definition-heading">
       <h2 id="definition-heading">Repository definition</h2>
       <dl className="kvs">
@@ -27,7 +35,7 @@ export default async function DefinitionPage({ params }: Props) {
       <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
     </section>
     {definition && <section className="card col" aria-labelledby="accepted-definition">
-      <h2 id="accepted-definition">Registry requirements</h2>
+      <h2 id="accepted-definition">{vc ? "Original registry requirements" : "Registry requirements"}</h2>
       <p>{definition.purpose}</p>
       <dl className="kvs">
         <dt>Definition availability</dt><dd>{definition.availability}</dd>
@@ -37,9 +45,9 @@ export default async function DefinitionPage({ params }: Props) {
       <ul>{definition.evaluationRequirements.map(requirement => <li key={requirement}>{requirement}</li>)}</ul>
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare local version records</Link>
     </section>}
-    <StatePanel title="Executable version unavailable" tone="warning">
+    {!vc && <StatePanel title="Executable version unavailable" tone="warning">
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
-    </StatePanel>
+    </StatePanel>}
     <section className="card col" aria-labelledby="distribution-heading">
       <h2 id="distribution-heading">Distribution</h2>
       <dl className="kvs"><dt>Deployment</dt><dd>Unavailable</dd><dt>Marketplace listing</dt><dd>Unavailable</dd></dl>
