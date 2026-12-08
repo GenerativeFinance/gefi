@@ -62,8 +62,8 @@
       "bytes": 207432
     },
     "production-build.txt": {
-      "sha256": "b64d21406e16f1113d9587fd708a9fff80024fa92aedb4f1ce50eefe78cf54db",
-      "bytes": 7295
+      "sha256": "7485effeb17102873898539c7f40182d730560e953645c271e541e02d0636202",
+      "bytes": 7289
     },
     "reader-tests.txt": {
       "sha256": "d9861beda45a03aee5975bef851ee14ac46408aaf0c91098791d69b724e60572",
@@ -194,5 +194,11 @@
     "Versioned contractual milestone/COD, loan origination/tenor, lender observation/applicability, grace/default/distribution policies.",
     "Private review/export lifecycle, deployed tenant and assistive-technology acceptance."
   ],
-  "logNormalization": "Trailing blank lines removed; substantive output retained. Browser JSON is a transcription of actual returned observations, not an invented uniform assertion count."
+  "logNormalization": "Trailing blank lines and build progress carriage-return/trailing whitespace removed; substantive output retained. Browser JSON transcribes actual returned observations, without an invented uniform assertion count.",
+  "compatibleMain": {
+    "revision": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+    "nonmutatingMergeTree": "109bea0efc2386a784135b19d94afb8cdb7e8913",
+    "conflicts": false,
+    "executedAsCombinedTree": false
+  }
 }
