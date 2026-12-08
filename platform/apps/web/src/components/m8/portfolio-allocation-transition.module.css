@@ -9,5 +9,7 @@
 .scroll td, .scroll th { white-space: normal; }
 .measures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
 .measures h3 { font-size: .875rem; }
-.measures > div { min-width: 0; padding: .8rem; border: 1px solid var(--line, #d8dce2); border-radius: 8px; }
+.measures > div { min-width: 0; padding: .8rem; border: 1px solid var(--ln); border-radius: 8px; }
+.scrollHint { display: none; }
+@media (max-width: 600px) { .scrollHint { display: block; } }
 @media (max-width: 800px) { .measures { grid-template-columns: 1fr; } }

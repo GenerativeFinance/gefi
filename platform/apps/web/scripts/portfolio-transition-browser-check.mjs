@@ -17,7 +17,7 @@ try{
   const reader=page.getByTestId('allocation-reader'),picker=reader.getByLabel('Retained allocation case');
   await reader.getByTestId('allocation-turnover').filter({hasText:'10.00%'}).waitFor();
   assert.equal(await reader.getByTestId('allocation-notional').innerText(),'1.30 USD');
-  assert.match(await reader.getByRole('row',{name:/^a /}).innerText(),/50.00%\s+60.00%\s+10.00 pp/);
+  assert.match(await reader.getByRole('row',{name:/^a /}).innerText(),/50.00%\s+60.00%\s+\+10.00 pp/);
   assert.match(await reader.getByRole('row',{name:/^b /}).innerText(),/50.00%\s+40.00%\s+−10.00 pp/);
   await picker.focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');
   await reader.getByTestId('allocation-turnover').filter({hasText:'0.00%'}).waitFor();
@@ -31,12 +31,13 @@ try{
   const path=join(output,`${width}-exit.json`);await download.saveAs(path);const json=JSON.parse(readFileSync(path));
   assert.equal(json.selectedCase,'synthetic-zero-weight-exit');assert.equal(json.transition.rows[0].action,'Full proposed exit');
   assert.equal(json.output.configurationSha256,json.transition.record.output.configurationSha256);ok(`${width}: zero target kept as full exit; download bound to selected config and source`);
-  await page.screenshot({path:join(output,`${width}-exit.png`),fullPage:false});
+  await reader.screenshot({path:join(output,`${width}-exit.png`)});
   const table=reader.getByRole('region',{name:'Current and target weights'});await table.focus();assert.equal(await table.evaluate(el=>el===document.activeElement),true);
+  if(width===390){await table.evaluate(el=>{el.scrollLeft=el.scrollWidth;});assert.ok(await table.evaluate(el=>el.scrollLeft>0));await reader.screenshot({path:join(output,`${width}-exit-scrolled.png`)});}
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${width}: no document overflow`);
   await picker.selectOption('two_asset');assert.match(await reader.getByTestId('allocation-turnover').innerText(),/Unavailable · starting allocation missing/);
   assert.equal(await reader.getByTestId('allocation-notional').innerText(),'Unavailable');assert.equal(await reader.getByText('Starting allocation unavailable',{exact:true}).count(),2);
-  await page.screenshot({path:join(output,`${width}-missing.png`),fullPage:false});
+  await reader.screenshot({path:join(output,`${width}-missing.png`)});
   await page.goBack();await reader.getByText('Full proposed exit',{exact:true}).waitFor();ok(`${width}: missing allocation withholds delta/notional; Back restores exit and table focus works`);
   await page.goto(base+'/portfolio?allocation=unknown');await reader.getByRole('alert').waitFor();assert.equal(await reader.getByRole('table').count(),0);
   await reader.getByRole('button',{name:'Return to retained 50/50 case'}).click();await reader.getByTestId('allocation-turnover').filter({hasText:'10.00%'}).waitFor();
