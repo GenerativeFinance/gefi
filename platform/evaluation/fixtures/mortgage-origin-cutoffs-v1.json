@@ -1,0 +1,464 @@
+{
+  "profile": "mortgage-origin-cutoffs-1.0.0",
+  "scope": "synthetic_metadata_conformance_not_forecast_performance",
+  "evaluationAsOf": "2024-07-01T00:00:00Z",
+  "laterOriginationFrom": "2024-01-01T00:00:00Z",
+  "futureOriginFrom": "2024-05-01T00:00:00Z",
+  "heldOutServicers": [
+    "held-servicer"
+  ],
+  "requiredFeatures": [
+    "ltv"
+  ],
+  "loans": [
+    {
+      "loanId": "a",
+      "servicerId": "fit-servicer",
+      "originationAt": "2023-01-01T00:00:00Z"
+    },
+    {
+      "loanId": "b",
+      "servicerId": "fit-servicer",
+      "originationAt": "2024-02-01T00:00:00Z"
+    },
+    {
+      "loanId": "c",
+      "servicerId": "held-servicer",
+      "originationAt": "2023-01-01T00:00:00Z"
+    },
+    {
+      "loanId": "d",
+      "servicerId": "held-servicer",
+      "originationAt": "2024-02-01T00:00:00Z"
+    },
+    {
+      "loanId": "e",
+      "servicerId": "fit-servicer",
+      "originationAt": "2024-02-01T00:00:00Z"
+    },
+    {
+      "loanId": "f",
+      "servicerId": "held-servicer",
+      "originationAt": "2023-01-01T00:00:00Z"
+    },
+    {
+      "loanId": "g",
+      "servicerId": "fit-servicer",
+      "originationAt": "2023-01-01T00:00:00Z"
+    },
+    {
+      "loanId": "h",
+      "servicerId": "fit-servicer",
+      "originationAt": "2024-02-01T00:00:00Z"
+    },
+    {
+      "loanId": "i",
+      "servicerId": "fit-servicer",
+      "originationAt": "2024-02-01T00:00:00Z"
+    }
+  ],
+  "features": [
+    {
+      "id": "a-ltv",
+      "loanId": "a",
+      "name": "ltv",
+      "eventTime": "2024-04-30T00:00:00Z",
+      "availableAt": "2024-05-01T00:00:00Z",
+      "value": "0.8"
+    },
+    {
+      "id": "b-ltv",
+      "loanId": "b",
+      "name": "ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "value": "0.8"
+    },
+    {
+      "id": "c-ltv",
+      "loanId": "c",
+      "name": "ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "value": "0.8"
+    },
+    {
+      "id": "d-ltv",
+      "loanId": "d",
+      "name": "ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "value": "0.8"
+    },
+    {
+      "id": "e-ltv",
+      "loanId": "e",
+      "name": "ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-05T00:00:00Z",
+      "value": "0.8"
+    },
+    {
+      "id": "f-ltv",
+      "loanId": "f",
+      "name": "ltv",
+      "eventTime": "2024-04-30T00:00:00Z",
+      "availableAt": "2024-05-01T00:00:00Z",
+      "value": "0.8"
+    },
+    {
+      "id": "g-ltv",
+      "loanId": "g",
+      "name": "ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "value": "0.8"
+    },
+    {
+      "id": "h-ltv",
+      "loanId": "h",
+      "name": "ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "value": "0.8"
+    },
+    {
+      "id": "i-ltv",
+      "loanId": "i",
+      "name": "ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "value": "0.8"
+    }
+  ],
+  "servicing": [
+    {
+      "id": "a-apr",
+      "loanId": "a",
+      "eventTime": "2024-04-30T00:00:00Z",
+      "availableAt": "2024-05-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "a-may",
+      "loanId": "a",
+      "eventTime": "2024-05-31T00:00:00Z",
+      "availableAt": "2024-06-05T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "b-feb",
+      "loanId": "b",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "b-mar",
+      "loanId": "b",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-05T00:00:00Z",
+      "status": "default"
+    },
+    {
+      "id": "c-feb",
+      "loanId": "c",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "c-mar",
+      "loanId": "c",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-05T00:00:00Z",
+      "status": "prepaid"
+    },
+    {
+      "id": "d-feb",
+      "loanId": "d",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "d-mar",
+      "loanId": "d",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-05T00:00:00Z",
+      "status": "censored"
+    },
+    {
+      "id": "e-feb",
+      "loanId": "e",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "e-mar",
+      "loanId": "e",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "e-apr",
+      "loanId": "e",
+      "eventTime": "2024-04-30T00:00:00Z",
+      "availableAt": "2024-05-05T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "f-apr",
+      "loanId": "f",
+      "eventTime": "2024-04-30T00:00:00Z",
+      "availableAt": "2024-05-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "f-may",
+      "loanId": "f",
+      "eventTime": "2024-05-31T00:00:00Z",
+      "availableAt": "2024-07-05T00:00:00Z",
+      "status": "default"
+    },
+    {
+      "id": "g-feb",
+      "loanId": "g",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "g-mar",
+      "loanId": "g",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-05T00:00:00Z",
+      "status": "prepaid"
+    },
+    {
+      "id": "h-feb",
+      "loanId": "h",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "h-mar",
+      "loanId": "h",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-05T00:00:00Z",
+      "status": "censored"
+    },
+    {
+      "id": "i-feb",
+      "loanId": "i",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "i-mar",
+      "loanId": "i",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-05T00:00:00Z",
+      "status": "current"
+    },
+    {
+      "id": "i-apr",
+      "loanId": "i",
+      "eventTime": "2024-04-30T00:00:00Z",
+      "availableAt": "2024-05-05T00:00:00Z",
+      "status": "censored"
+    }
+  ],
+  "origins": [
+    {
+      "id": "future-a",
+      "loanId": "a",
+      "originAt": "2024-05-01T00:00:00Z",
+      "horizonEnd": "2024-05-31T00:00:00Z",
+      "features": [
+        "a-ltv"
+      ],
+      "declaredCohort": "future_time",
+      "expected": {
+        "state": "included",
+        "cohort": "future_time",
+        "label": {
+          "survival": 1,
+          "default": 0,
+          "prepaid": 0
+        }
+      }
+    },
+    {
+      "id": "later-b",
+      "loanId": "b",
+      "originAt": "2024-03-01T00:00:00Z",
+      "horizonEnd": "2024-05-31T00:00:00Z",
+      "features": [
+        "b-ltv"
+      ],
+      "declaredCohort": "later_vintage",
+      "expected": {
+        "state": "included",
+        "cohort": "later_vintage",
+        "label": {
+          "survival": 0,
+          "default": 1,
+          "prepaid": 0
+        }
+      }
+    },
+    {
+      "id": "held-c",
+      "loanId": "c",
+      "originAt": "2024-03-01T00:00:00Z",
+      "horizonEnd": "2024-05-31T00:00:00Z",
+      "features": [
+        "c-ltv"
+      ],
+      "declaredCohort": "held_out_servicer",
+      "expected": {
+        "state": "included",
+        "cohort": "held_out_servicer",
+        "label": {
+          "survival": 0,
+          "default": 0,
+          "prepaid": 1
+        }
+      }
+    },
+    {
+      "id": "joint-d",
+      "loanId": "d",
+      "originAt": "2024-03-01T00:00:00Z",
+      "horizonEnd": "2024-03-31T00:00:00Z",
+      "features": [
+        "d-ltv"
+      ],
+      "declaredCohort": "later_vintage_held_out_servicer",
+      "expected": {
+        "state": "right_censored",
+        "cohort": "later_vintage_held_out_servicer",
+        "label": null
+      }
+    },
+    {
+      "id": "late-feature-e",
+      "loanId": "e",
+      "originAt": "2024-03-01T00:00:00Z",
+      "horizonEnd": "2024-03-31T00:00:00Z",
+      "features": [
+        "e-ltv"
+      ],
+      "declaredCohort": "later_vintage",
+      "expected": {
+        "state": "feature_unavailable_at_origin",
+        "cohort": "later_vintage",
+        "label": null
+      }
+    },
+    {
+      "id": "later-origin-e",
+      "loanId": "e",
+      "originAt": "2024-04-01T00:00:00Z",
+      "horizonEnd": "2024-04-30T00:00:00Z",
+      "features": [
+        "e-ltv"
+      ],
+      "declaredCohort": "later_vintage",
+      "expected": {
+        "state": "included",
+        "cohort": "later_vintage",
+        "label": {
+          "survival": 1,
+          "default": 0,
+          "prepaid": 0
+        }
+      }
+    },
+    {
+      "id": "late-outcome-f",
+      "loanId": "f",
+      "originAt": "2024-05-01T00:00:00Z",
+      "horizonEnd": "2024-05-31T00:00:00Z",
+      "features": [
+        "f-ltv"
+      ],
+      "declaredCohort": "held_out_servicer",
+      "expected": {
+        "state": "outcome_unavailable_by_as_of",
+        "cohort": "held_out_servicer",
+        "label": null
+      }
+    },
+    {
+      "id": "terminated-g",
+      "loanId": "g",
+      "originAt": "2024-05-01T00:00:00Z",
+      "horizonEnd": "2024-05-31T00:00:00Z",
+      "features": [
+        "g-ltv"
+      ],
+      "declaredCohort": "future_time",
+      "expected": {
+        "state": "terminal_before_origin",
+        "cohort": "future_time",
+        "label": null
+      }
+    },
+    {
+      "id": "censored-h",
+      "loanId": "h",
+      "originAt": "2024-03-01T00:00:00Z",
+      "horizonEnd": "2024-05-31T00:00:00Z",
+      "features": [
+        "h-ltv"
+      ],
+      "declaredCohort": "later_vintage",
+      "expected": {
+        "state": "right_censored",
+        "cohort": "later_vintage",
+        "label": null
+      }
+    },
+    {
+      "id": "censor-after-i",
+      "loanId": "i",
+      "originAt": "2024-03-01T00:00:00Z",
+      "horizonEnd": "2024-03-31T00:00:00Z",
+      "features": [
+        "i-ltv"
+      ],
+      "declaredCohort": "later_vintage",
+      "expected": {
+        "state": "included",
+        "cohort": "later_vintage",
+        "label": {
+          "survival": 1,
+          "default": 0,
+          "prepaid": 0
+        }
+      }
+    }
+  ],
+  "expected": {
+    "originCount": 10,
+    "included": 5,
+    "excluded": 5,
+    "membership": {
+      "future_time": 2,
+      "later_vintage": 5,
+      "held_out_servicer": 2,
+      "later_vintage_held_out_servicer": 1
+    },
+    "includedLabels": {
+      "survival": 3,
+      "default": 1,
+      "prepaid": 1
+    }
+  }
+}

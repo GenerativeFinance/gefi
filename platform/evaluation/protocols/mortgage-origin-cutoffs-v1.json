@@ -1,0 +1,69 @@
+{
+  "baseline": "Hand decisions in each frozen origin.expected; five included labels are three observed survival, one default and one prepayment. Exact current shared gate refusals are expected capability observations, not a promoted admission.",
+  "id": "mortgage-origin-cutoffs-v1",
+  "informationRules": [
+    "Feature eventTime and availableAt must be <= its own origin; cannot become available merely because it is in the final snapshot.",
+    "Outcome availability is by evaluationAsOf, not by origin. Snapshot metadata already enforces availableAt<=snapshot.asOf.",
+    "Censored status denotes first unobserved boundary, so censor at or before horizon is excluded absent an earlier observed terminal event.",
+    "Default and prepayment are mutually exclusive first terminal events; no record follows terminal/censor. Unavailable outcomes remain null, never current/survived.",
+    "Cohorts use declared loan origination and servicer; future-origin membership is a separate dimension, not a relabelled new vintage."
+  ],
+  "issue": 121,
+  "kind": "deterministic_availability_and_contract_conformance",
+  "limitations": [
+    "Synthetic loan metadata only; provider declarations are not authenticated servicing histories.",
+    "No hazard fit or forecast utility, IPCW estimation, new calibration result or servicing recommendation.",
+    "Original mortgage failed and credit inconclusive remain unchanged; historical unknown start times remain unknown.",
+    "Shared composition proposal is for S02 review; no shared/API/DB/CI contract edited or admission receipt minted."
+  ],
+  "limits": "Small fixed metadata fixture;120s test subprocess timeout; parent RSS/wall observed, no OS enforcement or measured monetary cost.",
+  "metrics": {
+    "changedPinnedFiles": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "files"
+    },
+    "falseKnownOutcomes": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "origins"
+    },
+    "included": {
+      "operator": "eq",
+      "threshold": 5,
+      "unit": "origins"
+    },
+    "matchedOrigins": {
+      "operator": "eq",
+      "threshold": 10,
+      "unit": "origins"
+    }
+  },
+  "ownerHeads": {
+    "752": "8394f3804d134b981272e76c12f9f471bcb222b0",
+    "759": "42264f487ba8900722e025ce67f534c7f7d826c5"
+  },
+  "population": {
+    "loans": 9,
+    "origins": 10,
+    "path": "platform/evaluation/fixtures/mortgage-origin-cutoffs-v1.json",
+    "sha256": "9ce1fb9ca25bed30fcf3e34ea7fe79b43674c08c00d4a16d7109a211b12a0a02"
+  },
+  "sharedExpected": [
+    "cohort-only control admitted without claiming origin cutoff validation",
+    "full contexts+cohorts+origins refused: research_split_invalid:...:context",
+    "diagnostic context-free origins+cohorts refused: research_split_invalid:...:cohorts_with_origins",
+    "ordinary entity_and_time origins positive; late history refused",
+    "target publication after snapshot.asOf refused by SnapshotBody",
+    "opt-in versioned profile field refused by current parser"
+  ],
+  "sourcePins": {
+    "platform/ci/gfm-research-admission.mts": "287c2681b2d4e5d9feb6f0623d8441b749502e58c06fe60e794345c394c36fca",
+    "platform/evaluation/protocols/gfm08-mortgage-competing-risk-v1.json": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+    "platform/evaluation/results/gfm08-mortgage-competing-risk/development-attempt-1.json": "dd7196042dd5f8e62c8702afde2da6dbd99367437420fff7d0e7318cf2c2f6f1",
+    "platform/evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24",
+    "platform/packages/schemas/src/domain/datasets.ts": "b9be92c6c3d6e3350abc214c51add42b6a4cc33b17221540a5d09df23b580a82",
+    "platform/services/quant-engine/gefi_quant/mortgage_hazard.py": "ff61cae7f4f61ec60b6376c5fb18164ed8e95ea7bcc536a06fdf52e2b7489f1d"
+  },
+  "split": "No fit, probabilities, predictions, empirical holdout or historical study reexecution. Fixed metadata and independently authored inclusion/exclusion/terminal-label decisions."
+}
