@@ -12,6 +12,7 @@ import {
 } from "@gefi/schemas/domain/manifests";
 import { z } from "zod";
 import { irrbbReceiptView } from "./irrbb-receipt";
+import { hftPerformanceComparison } from "./hft-performance-receipt";
 
 const bundle = z
   .object({
@@ -149,5 +150,5 @@ export function comparisonIssue(
         almLeft.niiHorizonPeriods !== almRight.niiHorizonPeriods || almLeft.balanceSheetTreatment !== almRight.balanceSheetTreatment)
       return "ALM currencies, period frequencies or NII horizon/treatment differ. These measurements cannot be compared directly.";
   }
-  return null;
+  return hftPerformanceComparison(left, right);
 }

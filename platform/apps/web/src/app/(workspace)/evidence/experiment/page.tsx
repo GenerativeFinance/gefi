@@ -3,6 +3,7 @@ import { Shell } from "@/components/m8/shell";
 import { ExperimentReceiptReader } from "@/components/m8/experiment-receipt-reader";
 import experiment from "../../../../../../../domain/examples/experiment-evidence.v1.json";
 import run from "../../../../../../../domain/examples/run-manifest.v1.json";
+import fixtures from "@/lib/m8/hft-performance-fixtures.json";
 
 export const metadata = { title: "Experiment evidence inspection — GeFi" };
 const example = {
@@ -25,7 +26,7 @@ export default function ExperimentEvidencePage() {
           </p>
         </div>
       </div>
-      <ExperimentReceiptReader example={example} />
+      <ExperimentReceiptReader example={example} fixtures={fixtures} />
       <Link className="btn" href="/evidence">
         Back to evidence
       </Link>

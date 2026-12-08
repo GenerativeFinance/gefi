@@ -1,0 +1,74 @@
+{
+  "pins": {
+    "protocol": {
+      "path": "evaluation/protocols/gfm66-exact-clock-benchmark-v1.json",
+      "sha256": "ec83ce34f4b96d808c16a8827cb3fbf78e771ee8b7fa00c6f1b0432fc705c322"
+    },
+    "report": {
+      "path": "evaluation/results/gfm66-exact-clock-benchmark-v1.json",
+      "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a"
+    }
+  },
+  "revision": "f4cc139110e33f23bc9ac4c0c64daf36b5961383",
+  "reportBytes": 154037,
+  "producerVersion": "l2-replay-exact-clock-1.0.0",
+  "producerSha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+  "originalAttempt": "seed-178-001",
+  "registration": "8a89093266b6b9e657b9f306e7a5f3b0d6892fdd",
+  "originalStatus": "passed",
+  "empiricalStatus": "not_run",
+  "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+  "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+  "profile": {
+    "id": "gfm66-exact-clock-benchmark-v1",
+    "clockMode": "canonical_decimal_string_nanoseconds",
+    "messages": 432,
+    "samples": 64,
+    "delays": [
+      "0",
+      "1"
+    ],
+    "sampleDelayRows": 128,
+    "clockOriginNs": "9007199254740993",
+    "sequenceOrigin": "9007199254741201",
+    "estimatedWorkUnits": 1757808,
+    "depthLevels": 1,
+    "hawkes": null
+  },
+  "performance": {
+    "environment": {
+      "python": "3.12.14",
+      "implementation": "CPython",
+      "system": "Linux",
+      "release": "6.18.64",
+      "machine": "x86_64"
+    },
+    "throughput": [
+      {
+        "wallNs": 30857759,
+        "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+      },
+      {
+        "wallNs": 31688348,
+        "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+      },
+      {
+        "wallNs": 29602291,
+        "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+      }
+    ],
+    "memory": {
+      "peakRssBytes": 16252928,
+      "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+    },
+    "medianWallNs": 30857759,
+    "inputEventsPerSecond": {
+      "exact": {
+        "numerator": "432000000000",
+        "denominator": "30857759"
+      },
+      "value": 13999.72045928546
+    }
+  },
+  "environmentDigest": "49efc8710e785118a475343a5db7dd24ec65cbf9550221d46bd96d6aa6eaa84b"
+}
