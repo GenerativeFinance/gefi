@@ -19,7 +19,8 @@ export const ValuationRequest = z.object({
 }).strict();
 const moneyContext = z.object({ currency: z.string(), minorDigits: z.number() });
 const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
-  computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) });
+  computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_funding",
+    "blocked_unmapped_ledger", "computed_with_diligence_gaps"]) }).passthrough();
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
@@ -31,7 +32,9 @@ const runwayIdentity = z.object({
 
 function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   const runway = versionId === "runway-1_0_0";
-  const expected = moneyContext.parse(runway ? input.cash : input);
+  const expected = moneyContext.parse(
+    runway ? input.cash : versionId === "carve-out-1_0_0" ? input.separation : input,
+  );
   const summary = runway ? runwayIdentity.parse(output) : outputIdentity.parse(output);
   const actual = "projection" in summary ? summary.projection : summary;
   if (summary.modelVersion !== tag || actual.currency !== expected.currency || actual.minorDigits !== expected.minorDigits) {

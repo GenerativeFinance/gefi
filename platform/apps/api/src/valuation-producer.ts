@@ -27,6 +27,18 @@ const catalogue = {
     declarationDigest: "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
     dependencies: ["runway_worker"],
   },
+  "spin-off-1_0_0": {
+    definitionId: "model-spin-off-model", module: "spin_off", tag: "spin-off-1.0.0",
+    sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
+    declarationDigest: "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
+    dependencies: ["cap_table", "waterfall", "discounting"],
+  },
+  "carve-out-1_0_0": {
+    definitionId: "model-carve-out-model", module: "carve_out", tag: "carve-out-1.0.0",
+    sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
+    declarationDigest: "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
+    dependencies: ["spin_off", "cap_table", "waterfall", "discounting"],
+  },
 } as const;
 const moduleHashes = {
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
@@ -39,6 +51,8 @@ const moduleHashes = {
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
   runway: "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
   runway_worker: "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
+  spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
+  carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
 } as const;
 const run = `
 import importlib, json, sys
@@ -90,7 +104,10 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
-    const names = ["__init__", "cash", spec.module, ...spec.dependencies] as const;
+    // Spin-off/carve-out keep the PR's module-set order (debt before the primary module).
+    const names = (spec.module === "spin_off" || spec.module === "carve_out"
+      ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
+      : ["__init__", "cash", spec.module, ...spec.dependencies]) as const;
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");
