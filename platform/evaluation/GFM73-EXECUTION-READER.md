@@ -94,6 +94,11 @@ was created. Permitted timestamped order-book/execution data, reviewed costs,
 independent regimes and the registered empirical study remain external gates.
 #185 stays open. No live trading or excluded-system changes.
 
+The follow-up [paper comparison parity audit](GFM73-COMPARISON-PARITY.md)
+independently reconciles the incomplete learned/arrival/TWAP example and
+protects rejection of incomparable configuration. It adds focused tests and
+separate evidence without changing runtime reader, producer or old results.
+
 ## Production-built browser evidence
 
 Tested application `fff32fa75f6fac3fea4de16728844fec474e2a3b` at
