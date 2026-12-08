@@ -49,6 +49,9 @@ POSTGRES_FIXTURES = {
     "test-cash-runs.sh": {
         "postgres-cash": "tests/cash-runs.test.ts",
     },
+    "test-runway-runs.sh": {
+        "postgres-runway": "tests/runway-runs.test.ts",
+    },
     "test-dataset-rights.sh": {
         "postgres-datasets": "tests/dataset-rights.test.ts",
         "postgres-generated-snapshots": "tests/generated-snapshots.test.ts",
@@ -58,7 +61,7 @@ POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for nam
 POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
-    "postgres-cash", "postgres-generated-snapshots",
+    "postgres-cash", "postgres-runway", "postgres-generated-snapshots",
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
@@ -235,6 +238,7 @@ def postgres_checks():
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
+        env.setdefault("TEST_RUNWAY_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, _ = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
