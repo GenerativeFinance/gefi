@@ -77,7 +77,7 @@ The later descriptive diagnostic uses only retained bytes and no producer execut
 python platform/evaluation/gfm55_release_replay.py --diagnose platform/evaluation/results/gfm55-release-replay/attempt-1.json
 ```
 
-It reproduces `rank-diagnostic.json` exactly. The retained regression checks that equality and source-attempt SHA.
+It reproduces `rank-diagnostic.json` exactly. The retained regression checks that equality and source-attempt SHA. Initial hosted Python 3.12 execution exposed its changed built-in `sum(float)` rounding versus the recorded Python 3.11 diagnostic; the diagnostic now explicitly performs the original left-to-right binary64 addition. No test expectation, research threshold or retained artifact was changed.
 
 ## Acceptance disposition and next gates
 

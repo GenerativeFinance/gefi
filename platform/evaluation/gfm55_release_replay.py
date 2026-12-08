@@ -390,9 +390,20 @@ def diagnose(path):
                      "observedRankIC": row["kernelOutput"]["events"][0]["informationCoefficient"],
                      "observedVsExactRank": rank_corr(observed, exact)})
     keys = ("observedVsSimple", "exactVsSimple", "exactRankIC", "observedRankIC", "observedVsExactRank")
+    def recorded_mean(key):
+        # The retained diagnostic used CPython 3.11's left-to-right binary64
+        # addition. Python 3.12 changed sum(float) to compensated summation.
+        # Spell out the original arithmetic order to reproduce retained bytes;
+        # do not relax the exact diagnostic regression or rewrite its artifact.
+        total, count = 0, 0
+        for row in rows:
+            if row[key] is not None:
+                total += row[key]
+                count += 1
+        return total / count
     return {"scope": "post_observation_diagnostic_of_retained_attempt_no_new_scoring_or_tuning",
             "sourceAttemptSha256": sha(path.read_bytes()), "rows": rows,
-            "summary": {key: sum(r[key] for r in rows if r[key] is not None) / sum(r[key] is not None for r in rows) for key in keys}}
+            "summary": {key: recorded_mean(key) for key in keys}}
 
 
 def main():
