@@ -1,0 +1,148 @@
+{
+  "version": "gfm53-alert-records-v1",
+  "scope": "authored_synthetic_identity_checks_no_scoring",
+  "sourceFiles": {
+    "platform/services/quant-engine/gefi_quant/breakout.py": "a462cd09fab78f9b128fa0461e6ec95b4455bf9fb7875a77b5411730382c6202",
+    "platform/services/quant-engine/gefi_quant/directional_common.py": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/tests/breakout-fixtures.json": "322bcf8fb923b5919e4c9c28b9f96cbf5351a237ea3202dc816824023e94f02a",
+    "platform/services/quant-engine/tests/breakout-observed.json": "a645606017d487d0f41dc20526b7ac25cd53b0706aa32f4c26018f733362c9b8",
+    "platform/services/quant-engine/tests/breakout-sensitivity-fixtures.json": "8fea4577df0ae8ebf8f1ab1ffb6ea4ff29a851ea34b8460ca8c638163a66b218",
+    "platform/services/quant-engine/tests/breakout-sensitivity-observed.json": "1136a11106389bed73f6a3da964c933444428e715f029407c8272f683c5b4cbc"
+  },
+  "fixtureCase": "confirmed_up_failed_down_with_duplicate_suppression",
+  "context": {
+    "instrument": "SYNTHETIC-GFM53",
+    "currency": "USD",
+    "priceUnit": "USD_per_synthetic_unit",
+    "sourceVersion": "authored-fixture-v1"
+  },
+  "calendar": [
+    "2027-02-01",
+    "2027-02-02",
+    "2027-02-03",
+    "2027-02-04",
+    "2027-02-05",
+    "2027-02-06",
+    "2027-02-07",
+    "2027-02-08",
+    "2027-02-09",
+    "2027-02-10",
+    "2027-02-11",
+    "2027-02-12",
+    "2027-02-13",
+    "2027-02-14",
+    "2027-02-15",
+    "2027-02-16"
+  ],
+  "policy": {
+    "id": "synthetic-research-review-v1",
+    "expiresAfterSessions": 6,
+    "gapPolicy": "block_acceptance_if_required_session_missing",
+    "acceptance": "confirmed_and_unexpired_and_complete_only",
+    "meaning": "research_disposition_not_trading_authorization"
+  },
+  "cases": [
+    {
+      "id": "first",
+      "variant": "original",
+      "expiry": 6,
+      "decisions": [
+        {
+          "eventDate": "2027-02-04",
+          "direction": "up",
+          "disposition": "accepted",
+          "reason": "Confirmed structural hold in this synthetic fixture."
+        },
+        {
+          "eventDate": "2027-02-07",
+          "direction": "down",
+          "disposition": "dismissed",
+          "reason": "Failed structural hold; not an economic outcome classification."
+        }
+      ],
+      "expected": [
+        {
+          "eventDate": "2027-02-04",
+          "direction": "up",
+          "levelPrice": "10.600000000000",
+          "closePrice": "10.800000000000",
+          "signalState": "confirmed",
+          "stateObservedAt": "2027-02-06",
+          "expiresAt": "2027-02-10",
+          "availability": "available",
+          "missingSessions": []
+        },
+        {
+          "eventDate": "2027-02-07",
+          "direction": "down",
+          "levelPrice": "10.500000000000",
+          "closePrice": "10.400000000000",
+          "signalState": "failed",
+          "stateObservedAt": "2027-02-09",
+          "expiresAt": "2027-02-13",
+          "availability": "failed",
+          "missingSessions": []
+        }
+      ]
+    },
+    {
+      "id": "second",
+      "variant": "original",
+      "expiry": 6,
+      "repeatOf": "first"
+    },
+    {
+      "id": "corrected",
+      "variant": "corrected_prior_high",
+      "expiry": 6,
+      "changes": {
+        "date": "2027-02-02",
+        "high": "10.7"
+      },
+      "expectedLevel": "10.700000000000"
+    },
+    {
+      "id": "expired",
+      "variant": "original",
+      "expiry": 4,
+      "expectedExpiresAt": "2027-02-08",
+      "expectedAvailability": "expired"
+    },
+    {
+      "id": "gap",
+      "variant": "missing_session",
+      "expiry": 6,
+      "removeDate": "2027-02-05",
+      "expectedMissing": [
+        "2027-02-05"
+      ],
+      "expectedAvailability": "data_gap"
+    },
+    {
+      "id": "pending",
+      "variant": "as_of",
+      "asOfIndex": 4,
+      "expiry": 6,
+      "expectedState": "pending",
+      "expectedObservedAt": null,
+      "expectedAvailability": "pending"
+    }
+  ],
+  "invariants": [
+    "original bytes unchanged after corrected input and second evaluation",
+    "repeat attempt distinct despite identical input/output",
+    "correction uses new manifest/run, not same-manifest retry",
+    "accepted alert has actual confirmation time, prior-only exact source window and observation",
+    "expired/gapped/pending/failed cannot be accepted",
+    "disposed alert is an immutable artifact record, not a financial approval",
+    "data gaps use explicit session calendar, no inferred holiday rule"
+  ],
+  "excluded": [
+    "false-alarm scoring",
+    "threshold tuning",
+    "holdout execution",
+    "live execution",
+    "durable store or authorization implementation"
+  ]
+}
