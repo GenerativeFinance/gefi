@@ -4,13 +4,15 @@
  * Sections:
  *   - Active rounds visualisation with status chips
  *   - Privacy budget gauges per data source
- *   - Contribution leaderboard (TMC-Shapley scores)
+ *   - Tenant contribution evidence for the selected round
  *   - Network topology SVG (stub — force-directed deferred post-launch)
  *   - Security capability status (each capability separately; see ../../assurance.ts)
  *   - Node attestation claims (labels reported by nodes; never verified hardware evidence)
  */
 import React, { useState } from "react";
 import { useApi } from "../../hooks/useApi.js";
+import { useAuth } from "../../auth/AuthContext.js";
+import { RoundContributionEvidence } from "./RoundContributionEvidence.js";
 import { stubClient } from "../../api/stub-client.js";
 import { MetricCard } from "@gefi/ui/primitives/MetricCard.js";
 import { Gauge } from "@gefi/ui/primitives/Gauge.js";
@@ -86,16 +88,15 @@ export default function FederationStatus(): React.ReactElement {
   const rounds      = useApi(() => stubClient.getFederationRounds(10));
   const datasets    = useApi(() => stubClient.getDatasets());
   const [selRound, setSelRound]  = useState<string | null>(null);
-  const contributors = useApi(() =>
-    selRound ? stubClient.getContributors(selRound) : Promise.resolve([])
-  , [selRound]);
+  const tenantId = useAuth().user?.tenantId;
+  const selectedRound = rounds.data?.find((round) => round.id === selRound);
 
   return (
     <div>
       <div className="page-header">
         <div className="page-header__eyebrow">Cross-cutting</div>
         <h1 className="page-header__title">Federation Status Dashboard</h1>
-        <p className="page-header__sub">Active rounds, privacy budgets, contribution leaderboard, and network topology.</p>
+        <p className="page-header__sub">Example rounds, contribution scores, and topology from the reference fixture.</p>
       </div>
 
       {/* KPIs */}
@@ -121,8 +122,7 @@ export default function FederationStatus(): React.ReactElement {
                 <thead><tr><th>Round</th><th>Model</th><th>Status</th><th style={{ textAlign:"right" }}>Nodes</th><th>Actions</th></tr></thead>
                 <tbody>
                   {rounds.data.slice(0,7).map((r) => (
-                    <tr key={r.id} style={{ cursor:"pointer", background:selRound===r.id?"var(--color-brand-subtle)":"" }}
-                        onClick={() => setSelRound((s) => s===r.id ? null : r.id)}>
+                    <tr key={r.id} style={{ background:selRound===r.id?"var(--color-brand-subtle)":"" }}>
                       <td className="num">#{r.roundNumber}</td>
                       <td style={{ fontSize:"var(--font-size-sm)" }}>{r.modelId}</td>
                       <td>
@@ -132,8 +132,10 @@ export default function FederationStatus(): React.ReactElement {
                       </td>
                       <td className="num" style={{ textAlign:"right" }}>{r.participantCount}</td>
                       <td>
-                        <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); setSelRound(r.id); }}>
-                          Leaderboard
+                        <Button size="sm" variant="ghost" aria-pressed={selRound === r.id} disabled={!tenantId}
+                          aria-label={`View contribution evidence for round ${r.roundNumber}`}
+                          onClick={() => setSelRound((prior) => prior === r.id ? null : r.id)}>
+                          View evidence
                         </Button>
                       </td>
                     </tr>
@@ -143,37 +145,8 @@ export default function FederationStatus(): React.ReactElement {
             </div>
           )}
 
-          {/* Contribution leaderboard */}
-          {selRound && (
-            <div style={{ marginTop:"var(--space-5)" }}>
-              <div className="section__header">
-                <h2 className="section__title">Contribution Leaderboard — Round {selRound}</h2>
-              </div>
-              {contributors.isLoading && <Spinner />}
-              {contributors.data && contributors.data.length > 0 && (
-                <div className="gf-card" style={{ padding:0 }}>
-                  <table className="gf-table">
-                    <thead><tr><th>Rank</th><th>Node</th><th>Attestation</th><th style={{ textAlign:"right" }}>Samples</th><th style={{ textAlign:"right" }}>Shapley Score</th><th style={{ textAlign:"right" }}>Reward (ETH)</th></tr></thead>
-                    <tbody>
-                      {[...contributors.data].sort((a,b)=>b.score-a.score).map((c,i) => (
-                        <tr key={c.participantId}>
-                          <td style={{ fontWeight:600, color: i===0?"var(--color-profit)":i===1?"var(--color-warn)":"var(--color-muted)" }}>
-                            {i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`}
-                          </td>
-                          <td className="num">{c.participantId}</td>
-                          <td>
-                            <Badge variant="neutral">{attestationClaim(c.attestationKind)}</Badge>
-                          </td>
-                          <td className="num" style={{ textAlign:"right" }}>{c.sampleCount.toLocaleString()}</td>
-                          <td className="num" style={{ textAlign:"right", fontWeight:600 }}>{c.score.toFixed(4)}</td>
-                          <td className="num" style={{ textAlign:"right", color:"var(--color-profit)" }}>{c.reward?.toFixed(4) ?? "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
+          {tenantId && selectedRound && (
+            <RoundContributionEvidence key={JSON.stringify([tenantId, selectedRound.id])} tenantId={tenantId} round={selectedRound} />
           )}
         </div>
 

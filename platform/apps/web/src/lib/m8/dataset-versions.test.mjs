@@ -89,8 +89,9 @@ test("journey: a predecessor is inaccessible to the current project", () => {
 });
 
 test("metadata drafts state what is retained and that no raw records are read", () => {
-  const made = createMetadataDraft({ name: "Ledger", owner: "Custodian", currency: "USD", columns: "amount,loan_status_12m",
-    eventTime: "2026-11-30T00:00:00Z", availableTime: "2026-12-01T00:00:00Z", location: "Local", license: "Pending" });
+  const made = createMetadataDraft({ name: "Ledger", owner: "Custodian", currency: "USD", columns: "amount:number:USD,loan_status_12m:string:status",
+    eventTime: "2026-11-30T00:00:00Z", availableTime: "2026-12-01T00:00:00Z", location: "Local", license: "Pending", artifactOrigin: "provider-release-1",
+    storageBoundary: "participant_local", requestedPurpose: "training", publicationTime: "2026-12-03T00:00:00Z" });
   assert.ok(made.ok);
   const r = draftReadiness(made.dataset);
   assert.equal(r.readsRawRecords, false);

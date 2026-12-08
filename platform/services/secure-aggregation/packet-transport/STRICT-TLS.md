@@ -23,6 +23,8 @@ with a server thread; they do not replace the genuine separated-role pilot.
 
 ## Executable S02 handoff
 
+[Canonical collection readback and missing lane requirements](CI-HANDOFF.md).
+
 From a committed checkout, build the explicit preflight candidate as documented
 in [CREDENTIAL-PREFLIGHT.md](CREDENTIAL-PREFLIGHT.md), then run:
 
