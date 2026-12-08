@@ -1,0 +1,315 @@
+{
+  "sourceCommit": "17fff7b1413383a2923e183c3a859fa0ec4784bb",
+  "protocolCommit": "8e47ac82c564b00d842d7b00f229f4b03ca4c881",
+  "sourceTreeCleanAtStart": true,
+  "sourceFilesSha256": {
+    "platform/evaluation/kyb_review_trace_study.py": "8b4b66a8633a9a95237318970a7d59e248ffc16b0b8ade9a87a01e50f424c870",
+    "platform/evaluation/record_kyb_review_trace.py": "df7ce43896155cde64627df215737e056a36e2610581ce3f37b39b622426e4ee",
+    "platform/evaluation/tests/test_kyb_review_trace_study.py": "0d1fa5de96b6c9b1ae3586e3a4575def25092f1c95baf0adc9c1408339f0f76c",
+    "platform/evaluation/protocols/gfm15-review-trace-v1.json": "dbca2b0cdab9dc2b42d75c0d7f2c4c75cc9ff9f91381520ae6d75274118033a4",
+    "platform/evaluation/fixtures/gfm15-review-trace-v1.json": "05b2deb1e10c7208825212598463b93aeaee2804b7d544f408a90a93ed840d93",
+    "platform/evaluation/gfm15_kyb_experiment.py": "5846148c6ad35634d29074d46e2efd3ecc0a139ddf351337f8eb1929445d54aa",
+    "platform/evaluation/synthetic_kyb_graph_dgp.py": "192c13ec5b3fa5cf4ae197c1aad2fd9e34d35b43c8cb7220865924c0be4059c8",
+    "platform/evaluation/cashflow_generator_experiment.py": "2c3dae2fa3261e1f832f585c4d581235b4e7410c559f9b028c2aed52ef2aa1ae",
+    "platform/services/quant-engine/gefi_quant/kyb_review_trace.py": "cb4db15b4c86549b95e0d966f7a37ad7413f1dba4ad911caa39cf3905d8ac78a",
+    "platform/services/quant-engine/gefi_quant/kyb_graph.py": "3c2e9c1b21f2c31a85140c9fe69f1dbc5d1b1a99d5718cdee7e9914cbf60f359",
+    "platform/services/quant-engine/gefi_quant/kyb_source_freshness.py": "2be054e1092a8065be86adff9af258d0636dbcb400042cdb0a1e764fc5ab785f",
+    "platform/services/quant-engine/gefi_quant/kyb_review_metrics.py": "29f17706b24a364ad6e924e23ecbc023815607652565aae42738298961a88caf",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/tests/test_kyb_review_trace.py": "c28cda6f57c934fb9022a0e9241ddeb9bad3c93f1c4142f46c3f3b3df0e6aeca",
+    "platform/services/quant-engine/tests/test_kyb_graph.py": "67710edbc9154a30506a3286ffe92f3fbba5ece2b4aff9d328bbda3b282d7ac2",
+    "platform/services/quant-engine/tests/test_kyb_source_freshness.py": "4e9d9d211823493594d026fec0d33b32099d3460ad881fc3c760b5328349f2ff",
+    "platform/services/quant-engine/tests/test_kyb_review_metrics.py": "2d379e25748e4f04fc046112260609ea1a48057e32aed3cda40241009e0b1374",
+    "platform/evaluation/tests/test_gfm15_kyb_experiment.py": "4998acbd5a8bba7f17753b31a2d62132f825ce458be92d67ab62213d9873c2f4",
+    "platform/ci/run.py": "b7d633df2c02ea299106c457d1ed8142ce3fa54aab3549fa750e5a9f1b494636",
+    "platform/ci/requirements.lock": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+  },
+  "startedAt": "2026-12-08T01:32:46.420983+00:00",
+  "finishedAt": "2026-12-08T01:32:47.187254+00:00",
+  "runtime": {
+    "python": "3.12.14 (main, Sep 29 2026, 14:50:19) [Clang 22.1.3 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wallSecondsObserved": 0.7786079169600271,
+    "peakProcessRssBytes": null,
+    "cost": null,
+    "resourceEnforcement": "not_measured"
+  },
+  "resultCanonicalSha256": "f16dd4019f43f08a051686de319feda1704e23a94b572e521d4eed2a99f35e87",
+  "contract": {
+    "criteria": [
+      {
+        "id": "readback-mismatch",
+        "metricId": "readback-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Fixed reviewer trace differs from independent expected fields."
+      },
+      {
+        "id": "false-complete",
+        "metricId": "false-complete-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Unresolved case shown as complete review coverage."
+      },
+      {
+        "id": "citation-error",
+        "metricId": "citation-error-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Path/freshness citation differs from selected source."
+      },
+      {
+        "id": "input-refusal-mismatch",
+        "metricId": "input-refusal-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Unsupported facts or missing freshness policy accepted."
+      },
+      {
+        "id": "mutation-escape",
+        "metricId": "mutation-escape-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Substituted result not detected."
+      },
+      {
+        "id": "retained-study-change",
+        "metricId": "retained-study-change-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Original development/final report or contract identity changed."
+      }
+    ],
+    "metrics": [
+      {
+        "id": "readback-mismatch-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "false-complete-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 11,
+        "interval": null
+      },
+      {
+        "id": "citation-error-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 11,
+        "interval": null
+      },
+      {
+        "id": "input-refusal-mismatch-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 2,
+        "interval": null
+      },
+      {
+        "id": "mutation-escape-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "retained-study-change-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 2,
+        "interval": null
+      }
+    ],
+    "criterionOutcomes": {
+      "readback-mismatch": "passed",
+      "false-complete": "passed",
+      "citation-error": "passed",
+      "input-refusal-mismatch": "passed",
+      "mutation-escape": "passed",
+      "retained-study-change": "passed"
+    },
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "No real registry, identity authentication, sanctions/PEP screening, legal ownership conclusion or human review.",
+      "Registry operating state(active/dissolved) is unavailable in accepted record schema; retain exact refused example and owner handoff.",
+      "Shared evidence contract criteria/metrics/states reused; this local review projection is not an authorized API/run/UI deployment.",
+      "No empirical performance claim beyond #640 declared synthetic population; reviewer disagreement/calibration unmeasured."
+    ]
+  },
+  "suites": [
+    {
+      "pattern": "test_kyb_review_trace_study.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_kyb_review_trace_study.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('KYB_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_all_frozen_expectations_and_exact_population_match (test_kyb_review_trace_study.KybReviewStudyTests.test_all_frozen_expectations_and_exact_population_match) ... ok\ntest_all_source_identity_coverage_and_approval_mutations_rejected (test_kyb_review_trace_study.KybReviewStudyTests.test_all_source_identity_coverage_and_approval_mutations_rejected) ... ok\ntest_ambiguity_baseline_diagnostic_is_not_a_new_matching_quality_claim (test_kyb_review_trace_study.KybReviewStudyTests.test_ambiguity_baseline_diagnostic_is_not_a_new_matching_quality_claim) ... ok\ntest_cli_cannot_overwrite_an_attempt (test_kyb_review_trace_study.KybReviewStudyTests.test_cli_cannot_overwrite_an_attempt) ... ok\ntest_independent_citation_audit_finds_changed_source_without_trusting_digest (test_kyb_review_trace_study.KybReviewStudyTests.test_independent_citation_audit_finds_changed_source_without_trusting_digest) ... ok\ntest_retained_readback_never_generates_fits_or_scores_the_final_population (test_kyb_review_trace_study.KybReviewStudyTests.test_retained_readback_never_generates_fits_or_scores_the_final_population) ... ok\ntest_retained_tamper_is_detected_without_changing_original (test_kyb_review_trace_study.KybReviewStudyTests.test_retained_tamper_is_detected_without_changing_original) ... ok\ntest_uses_existing_criterion_metric_state_contract (test_kyb_review_trace_study.KybReviewStudyTests.test_uses_existing_criterion_metric_state_contract) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 0.129s\n\nOK\nKYB_COUNTS:{\"exitCode\": 0, \"collected\": 8, \"passed\": 8, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_kyb_review_trace.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_kyb_review_trace.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('KYB_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_competing_match_score_is_not_identity_probability (test_kyb_review_trace.KybReviewerTraceTests.test_competing_match_score_is_not_identity_probability) ... ok\ntest_conflicting_registry_shares_preserve_both_sources_without_selection (test_kyb_review_trace.KybReviewerTraceTests.test_conflicting_registry_shares_preserve_both_sources_without_selection) ... ok\ntest_cycle_preserves_witness_and_null_interest_instead_of_zero (test_kyb_review_trace.KybReviewerTraceTests.test_cycle_preserves_witness_and_null_interest_instead_of_zero) ... ok\ntest_freshness_boundary_inclusive_and_stale_owner_excluded (test_kyb_review_trace.KybReviewerTraceTests.test_freshness_boundary_inclusive_and_stale_owner_excluded) ... ok\ntest_future_records_and_reports_never_cited_as_current_owners (test_kyb_review_trace.KybReviewerTraceTests.test_future_records_and_reports_never_cited_as_current_owners) ... ok\ntest_inputs_immutable_and_later_asof_requires_new_freshness_result (test_kyb_review_trace.KybReviewerTraceTests.test_inputs_immutable_and_later_asof_requires_new_freshness_result) ... ok\ntest_name_only_merged_person_keeps_all_members_and_requires_review (test_kyb_review_trace.KybReviewerTraceTests.test_name_only_merged_person_keeps_all_members_and_requires_review) ... ok\ntest_nested_path_preserves_direct_indirect_and_each_source (test_kyb_review_trace.KybReviewerTraceTests.test_nested_path_preserves_direct_indirect_and_each_source) ... ok\ntest_record_freshness_does_not_claim_an_unimplemented_edge_age_policy (test_kyb_review_trace.KybReviewerTraceTests.test_record_freshness_does_not_claim_an_unimplemented_edge_age_policy) ... ok\ntest_selected_input_and_source_substitutions_are_rejected (test_kyb_review_trace.KybReviewerTraceTests.test_selected_input_and_source_substitutions_are_rejected) ... ok\ntest_stale_subject_is_unavailable_not_an_empty_complete_graph (test_kyb_review_trace.KybReviewerTraceTests.test_stale_subject_is_unavailable_not_an_empty_complete_graph) ... ok\ntest_unresolved_organisation_is_not_a_beneficial_person (test_kyb_review_trace.KybReviewerTraceTests.test_unresolved_organisation_is_not_a_beneficial_person) ... ok\ntest_unsupported_registry_state_and_missing_policy_fail_typed (test_kyb_review_trace.KybReviewerTraceTests.test_unsupported_registry_state_and_missing_policy_fail_typed) ... ok\ntest_zero_numeric_exposure_cannot_override_stale_conflict_guard (test_kyb_review_trace.KybReviewerTraceTests.test_zero_numeric_exposure_cannot_override_stale_conflict_guard) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.008s\n\nOK\nKYB_COUNTS:{\"exitCode\": 0, \"collected\": 14, \"passed\": 14, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_kyb_graph.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_kyb_graph.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('KYB_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_conflicting_registries_and_over_allocation (test_kyb_graph.KybGraphTests.test_conflicting_registries_and_over_allocation) ... ok\ntest_cycles_detected_and_reported_not_resolved (test_kyb_graph.KybGraphTests.test_cycles_detected_and_reported_not_resolved) ... ok\ntest_hand_computed_multi_layer_ownership (test_kyb_graph.KybGraphTests.test_hand_computed_multi_layer_ownership) ... ok\ntest_identifier_conflicts_refuse_merges (test_kyb_graph.KybGraphTests.test_identifier_conflicts_refuse_merges) ... ok\ntest_inputs_not_mutated_and_deterministic_order (test_kyb_graph.KybGraphTests.test_inputs_not_mutated_and_deterministic_order) ... ok\ntest_invalid_inputs_raise_specific_codes (test_kyb_graph.KybGraphTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_normalisation_rules (test_kyb_graph.KybGraphTests.test_normalisation_rules) ... ok\ntest_pairwise_precision_recall_against_labels (test_kyb_graph.KybGraphTests.test_pairwise_precision_recall_against_labels) ... ok\ntest_point_in_time_withholding_control_and_freshness (test_kyb_graph.KybGraphTests.test_point_in_time_withholding_control_and_freshness) ... ok\ntest_proof_required_blocked (test_kyb_graph.KybGraphTests.test_proof_required_blocked) ... ok\ntest_review_band_and_jurisdiction_keep_competing_matches (test_kyb_graph.KybGraphTests.test_review_band_and_jurisdiction_keep_competing_matches) ... ok\ntest_threshold_boundary_and_complete_coverage (test_kyb_graph.KybGraphTests.test_threshold_boundary_and_complete_coverage) ... ok\ntest_traversal_terminates_on_dense_cyclic_graph (test_kyb_graph.KybGraphTests.test_traversal_terminates_on_dense_cyclic_graph) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.015s\n\nOK\nKYB_COUNTS:{\"exitCode\": 0, \"collected\": 13, \"passed\": 13, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_kyb_review_metrics.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_kyb_review_metrics.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('KYB_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_board_evidence_consolidation_and_conflicts (test_kyb_review_metrics.KybControlTests.test_board_evidence_consolidation_and_conflicts) ... ok\ntest_control_cycle_terminates_and_is_reported (test_kyb_review_metrics.KybControlTests.test_control_cycle_terminates_and_is_reported) ... ok\ntest_control_paths_distinct_from_ownership (test_kyb_review_metrics.KybControlTests.test_control_paths_distinct_from_ownership) ... ok\ntest_inputs_not_mutated_and_order_independent (test_kyb_review_metrics.KybControlTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_invalid_inputs_raise_specific_codes (test_kyb_review_metrics.KybControlTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_over_allocated_votes_leave_control_undetermined (test_kyb_review_metrics.KybControlTests.test_over_allocated_votes_leave_control_undetermined) ... ok\ntest_path_completeness_hand_computed (test_kyb_review_metrics.KybControlTests.test_path_completeness_hand_computed) ... ok\ntest_point_in_time_and_resolution_self_link (test_kyb_review_metrics.KybControlTests.test_point_in_time_and_resolution_self_link) ... ok\ntest_proof_required_blocked (test_kyb_review_metrics.KybControlTests.test_proof_required_blocked) ... ok\ntest_reviewer_agreement_and_kappa_hand_computed (test_kyb_review_metrics.KybControlTests.test_reviewer_agreement_and_kappa_hand_computed) ... ok\ntest_threshold_comparison_boundary (test_kyb_review_metrics.KybControlTests.test_threshold_comparison_boundary) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.010s\n\nOK\nKYB_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_kyb_source_freshness.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_kyb_source_freshness.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('KYB_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_errors (test_kyb_source_freshness.KybSourceFreshnessTests.test_errors) ... ok\ntest_evaluation_against_labels_with_freshness_ignoring_baseline (test_kyb_source_freshness.KybSourceFreshnessTests.test_evaluation_against_labels_with_freshness_ignoring_baseline) ... ok\ntest_freshness_and_coverage_by_registry (test_kyb_source_freshness.KybSourceFreshnessTests.test_freshness_and_coverage_by_registry) ... ok\ntest_inputs_not_mutated_and_order_independent (test_kyb_source_freshness.KybSourceFreshnessTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_irrelevant_stale_exclusion_keeps_complete_coverage (test_kyb_source_freshness.KybSourceFreshnessTests.test_irrelevant_stale_exclusion_keeps_complete_coverage) ... ok\ntest_later_as_of_date_ages_records (test_kyb_source_freshness.KybSourceFreshnessTests.test_later_as_of_date_ages_records) ... ok\ntest_proof_required_blocked (test_kyb_source_freshness.KybSourceFreshnessTests.test_proof_required_blocked) ... ok\ntest_record_ages_and_status_hand_computed (test_kyb_source_freshness.KybSourceFreshnessTests.test_record_ages_and_status_hand_computed) ... ok\ntest_stale_exclusion_never_produces_a_clean_result (test_kyb_source_freshness.KybSourceFreshnessTests.test_stale_exclusion_never_produces_a_clean_result) ... ok\ntest_stale_records_excluded_and_exposure_recomputed (test_kyb_source_freshness.KybSourceFreshnessTests.test_stale_records_excluded_and_exposure_recomputed) ... ok\ntest_stale_subject_is_undetermined (test_kyb_source_freshness.KybSourceFreshnessTests.test_stale_subject_is_undetermined) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.007s\n\nOK\nKYB_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_gfm15_kyb_experiment.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_gfm15_kyb_experiment.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('KYB_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_deterministic_and_ordered (test_gfm15_kyb_experiment.Bootstrap.test_deterministic_and_ordered) ... ok\ntest_too_few_cases (test_gfm15_kyb_experiment.Bootstrap.test_too_few_cases) ... ok\ntest_pairs_and_counts (test_gfm15_kyb_experiment.Pairs.test_pairs_and_counts) ... ok\ntest_review_threshold_never_exceeds_merge (test_gfm15_kyb_experiment.Pairs.test_review_threshold_never_exceeds_merge) ... ok\ntest_cases_are_valid_producer_input (test_gfm15_kyb_experiment.Population.test_cases_are_valid_producer_input) ... ok\ntest_deterministic (test_gfm15_kyb_experiment.Population.test_deterministic) ... ok\ntest_registered_shape (test_gfm15_kyb_experiment.Protocol.test_registered_shape) ... ok\ntest_stored_attempts_are_consistent (test_gfm15_kyb_experiment.Protocol.test_stored_attempts_are_consistent) ... ok\ntest_completeness_counts_organisations_only (test_gfm15_kyb_experiment.Truth.test_completeness_counts_organisations_only) ... ok\ntest_effective_ownership_and_paths (test_gfm15_kyb_experiment.Truth.test_effective_ownership_and_paths) ... ok\ntest_truth_at_cutoff_drops_edges_without_a_current_report (test_gfm15_kyb_experiment.Truth.test_truth_at_cutoff_drops_edges_without_a_current_report) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.011s\n\nOK\nKYB_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    }
+  ],
+  "status": "passed",
+  "scope": "Synthetic reviewer-trace conformance only; original #640 states retained; no legal registry validation, human review, authorized API/UI execution or new holdout scoring."
+}

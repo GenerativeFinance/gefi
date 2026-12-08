@@ -1,0 +1,3612 @@
+{
+  "protocolSha256": "dbca2b0cdab9dc2b42d75c0d7f2c4c75cc9ff9f91381520ae6d75274118033a4",
+  "fixtureSha256": "05b2deb1e10c7208825212598463b93aeaee2804b7d544f408a90a93ed840d93",
+  "profile": "gfm15-review-trace-v1",
+  "dataKind": "synthetic",
+  "contract": {
+    "criteria": [
+      {
+        "id": "readback-mismatch",
+        "metricId": "readback-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Fixed reviewer trace differs from independent expected fields."
+      },
+      {
+        "id": "false-complete",
+        "metricId": "false-complete-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Unresolved case shown as complete review coverage."
+      },
+      {
+        "id": "citation-error",
+        "metricId": "citation-error-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Path/freshness citation differs from selected source."
+      },
+      {
+        "id": "input-refusal-mismatch",
+        "metricId": "input-refusal-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Unsupported facts or missing freshness policy accepted."
+      },
+      {
+        "id": "mutation-escape",
+        "metricId": "mutation-escape-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Substituted result not detected."
+      },
+      {
+        "id": "retained-study-change",
+        "metricId": "retained-study-change-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Original development/final report or contract identity changed."
+      }
+    ],
+    "metrics": [
+      {
+        "id": "readback-mismatch-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 13,
+        "interval": null
+      },
+      {
+        "id": "false-complete-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 11,
+        "interval": null
+      },
+      {
+        "id": "citation-error-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 11,
+        "interval": null
+      },
+      {
+        "id": "input-refusal-mismatch-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 2,
+        "interval": null
+      },
+      {
+        "id": "mutation-escape-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 15,
+        "interval": null
+      },
+      {
+        "id": "retained-study-change-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 2,
+        "interval": null
+      }
+    ],
+    "criterionOutcomes": {
+      "readback-mismatch": "passed",
+      "false-complete": "passed",
+      "citation-error": "passed",
+      "input-refusal-mismatch": "passed",
+      "mutation-escape": "passed",
+      "retained-study-change": "passed"
+    },
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "No real registry, identity authentication, sanctions/PEP screening, legal ownership conclusion or human review.",
+      "Registry operating state(active/dissolved) is unavailable in accepted record schema; retain exact refused example and owner handoff.",
+      "Shared evidence contract criteria/metrics/states reused; this local review projection is not an authorized API/run/UI deployment.",
+      "No empirical performance claim beyond #640 declared synthetic population; reviewer disagreement/calibration unmeasured."
+    ]
+  },
+  "counts": {
+    "cases": 13,
+    "computed": 11,
+    "expectedRefusals": 2,
+    "exactReadbacks": 13,
+    "mutationControls": 15,
+    "baselineNumericFalseComplete": 2,
+    "reviewerFalseComplete": 0
+  },
+  "originalStudyReadback": [
+    {
+      "path": "results/gfm15-kyb-entity-resolution/development-attempt-1.json",
+      "fileSha256": "cc71d05411f6e0f54033e531d6eee2949d77d81dba2bfb3145d7875a8aa0b517",
+      "unchangedAndContractConsistent": true,
+      "states": {
+        "computation": "passed",
+        "privacy": "not_run",
+        "proof": "not_run",
+        "review": "unreviewed"
+      },
+      "model": {
+        "f1": 0.7125796178343949,
+        "falseNegatives": 198,
+        "falsePositives": 524,
+        "precision": 0.6307258632840028,
+        "recall": 0.818847209515096,
+        "truePositives": 895
+      },
+      "baseline": {
+        "f1": 0.49127080795777506,
+        "falseNegatives": 488,
+        "falsePositives": 765,
+        "precision": 0.4416058394160584,
+        "recall": 0.5535224153705398,
+        "truePositives": 605
+      },
+      "scope": "original declared synthetic population only; no fresh holdout execution"
+    },
+    {
+      "path": "results/gfm15-kyb-entity-resolution/final-attempt-1.json",
+      "fileSha256": "1ee8f946becbb78a6a10ca4f84f35a1888426fcd731cad77a8b4d66d09387a82",
+      "unchangedAndContractConsistent": true,
+      "states": {
+        "computation": "passed",
+        "privacy": "not_run",
+        "proof": "not_run",
+        "review": "unreviewed"
+      },
+      "model": {
+        "f1": 0.7426376440460948,
+        "falseNegatives": 161,
+        "falsePositives": 442,
+        "precision": 0.663109756097561,
+        "recall": 0.8438409311348206,
+        "truePositives": 870
+      },
+      "baseline": {
+        "f1": 0.5110647181628393,
+        "falseNegatives": 419,
+        "falsePositives": 752,
+        "precision": 0.44868035190615835,
+        "recall": 0.5935984481086324,
+        "truePositives": 612
+      },
+      "scope": "original declared synthetic population only; no fresh holdout execution"
+    }
+  ],
+  "negativeControls": [
+    {
+      "caseId": "nested-complete",
+      "path": [
+        "owners",
+        1,
+        "paths",
+        0,
+        "hops",
+        0,
+        "evidence",
+        0,
+        "sourceId"
+      ],
+      "before": "registry-fixture",
+      "after": "unrelated-source",
+      "rejected": true
+    },
+    {
+      "caseId": "nested-complete",
+      "path": [
+        "owners",
+        1,
+        "effectiveEconomicInterest"
+      ],
+      "before": {
+        "numerator": "3",
+        "denominator": "5"
+      },
+      "after": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "rejected": true
+    },
+    {
+      "caseId": "ownership-cycle",
+      "path": [
+        "cycles"
+      ],
+      "before": [
+        [
+          "H",
+          "S"
+        ]
+      ],
+      "after": [],
+      "rejected": true
+    },
+    {
+      "caseId": "ambiguous-competing-name",
+      "path": [
+        "reviewCoverageStatus"
+      ],
+      "before": "incomplete",
+      "after": "complete",
+      "rejected": true
+    },
+    {
+      "caseId": "ambiguous-name-only-merge",
+      "path": [
+        "blockingReasons"
+      ],
+      "before": [
+        "name_only_entity_merge"
+      ],
+      "after": [],
+      "rejected": true
+    },
+    {
+      "caseId": "conflicting-registry-ownership",
+      "path": [
+        "consolidatedEdges",
+        0,
+        "status"
+      ],
+      "before": "conflicting_evidence",
+      "after": "consistent",
+      "rejected": true
+    },
+    {
+      "caseId": "unresolved-beneficial-owner",
+      "path": [
+        "unresolvedNodes"
+      ],
+      "before": [
+        {
+          "entityId": "H",
+          "declaredIncomingShare": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "unattributedShare": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "reason": "no_declared_owners"
+        }
+      ],
+      "after": [],
+      "rejected": true
+    },
+    {
+      "caseId": "stale-owner-day31",
+      "path": [
+        "sourceFreshness",
+        0,
+        "status"
+      ],
+      "before": "stale",
+      "after": "fresh",
+      "rejected": true
+    },
+    {
+      "caseId": "fresh-owner-day30",
+      "path": [
+        "sourceFreshness",
+        0,
+        "ageDays"
+      ],
+      "before": 30,
+      "after": 29,
+      "rejected": true
+    },
+    {
+      "caseId": "future-owner-and-report",
+      "path": [
+        "withheld"
+      ],
+      "before": {
+        "records": [
+          "P"
+        ],
+        "edges": [
+          {
+            "edgeId": "ps",
+            "reason": "observed_after_cutoff"
+          }
+        ],
+        "recordCount": 1,
+        "edgeCount": 1
+      },
+      "after": {
+        "records": [],
+        "edges": [],
+        "recordCount": 0,
+        "edgeCount": 0
+      },
+      "rejected": true
+    },
+    {
+      "caseId": "excluded-conflict-zero-numeric-exposure",
+      "path": [
+        "reviewCoverageStatus"
+      ],
+      "before": "incomplete",
+      "after": "complete",
+      "rejected": true
+    },
+    {
+      "caseId": "nested-complete",
+      "path": [
+        "registryOperatingState"
+      ],
+      "before": "not_available_in_record_schema",
+      "after": "active",
+      "rejected": true
+    },
+    {
+      "caseId": "nested-complete",
+      "path": [
+        "overallKYBAssessment"
+      ],
+      "before": "not_assessed",
+      "after": "verified",
+      "rejected": true
+    },
+    {
+      "caseId": "nested-complete",
+      "path": [
+        "reviewStatus"
+      ],
+      "before": "unreviewed",
+      "after": "approved",
+      "rejected": true
+    },
+    {
+      "caseId": "nested-complete",
+      "path": [
+        "configurationSha256"
+      ],
+      "before": "445071f2ccc91da1f4b0aa6ee8703c515bad066f81b895ffa931dc8357cc1233",
+      "after": "0000000000000000000000000000000000000000000000000000000000000000",
+      "rejected": true
+    }
+  ],
+  "rows": [
+    {
+      "caseId": "nested-complete",
+      "inputSha256": "445071f2ccc91da1f4b0aa6ee8703c515bad066f81b895ffa931dc8357cc1233",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "445071f2ccc91da1f4b0aa6ee8703c515bad066f81b895ffa931dc8357cc1233",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "445071f2ccc91da1f4b0aa6ee8703c515bad066f81b895ffa931dc8357cc1233",
+        "freshGraphConfigurationSha256": "244874765852ca392369a839f4d7d4cd6b06c67a6bd1fa942e6c8e9086c4d749",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "complete",
+        "reviewCoverageStatus": "complete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "H",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Keystone Holdings",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "H"
+          },
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "Q",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Blair Winters",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 2,
+            "fresh": 2,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 2,
+            "subjectChainFresh": 2,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 2,
+            "fresh": 2,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 2,
+            "subjectChainFresh": 2,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "H",
+            "type": "organisation",
+            "memberRecordIds": [
+              "H"
+            ],
+            "normalisedNames": [
+              "keystone holdings"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "H"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "P",
+            "type": "person",
+            "memberRecordIds": [
+              "P"
+            ],
+            "normalisedNames": [
+              "alex stone"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [],
+            "sourceIds": [
+              "onboarding-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "Q",
+            "type": "person",
+            "memberRecordIds": [
+              "Q"
+            ],
+            "normalisedNames": [
+              "blair winters"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [],
+            "sourceIds": [
+              "onboarding-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [
+          {
+            "recordA": "H",
+            "recordB": "S",
+            "decision": "refused",
+            "rule": "registry_identifier_conflict",
+            "mergeOutcome": "not_merged",
+            "score": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "owners": [
+          {
+            "entityId": "H",
+            "type": "organisation",
+            "status": "computed",
+            "declaredDirectShare": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "effectiveEconomicInterest": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "paths": [
+              {
+                "entities": [
+                  "H",
+                  "S"
+                ],
+                "share": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "hops": [
+                  {
+                    "ownerEntityId": "H",
+                    "ownedEntityId": "S",
+                    "declaredShare": {
+                      "numerator": "3",
+                      "denominator": "5"
+                    },
+                    "evidence": [
+                      {
+                        "id": "hs",
+                        "owner": "H",
+                        "owned": "S",
+                        "kind": "shareholding",
+                        "share": "0.6",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  }
+                ],
+                "entityRecordIds": [
+                  [
+                    "H"
+                  ],
+                  [
+                    "S"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "entityId": "P",
+            "type": "person",
+            "status": "computed",
+            "declaredDirectShare": null,
+            "effectiveEconomicInterest": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "paths": [
+              {
+                "entities": [
+                  "P",
+                  "H",
+                  "S"
+                ],
+                "share": {
+                  "numerator": "3",
+                  "denominator": "5"
+                },
+                "hops": [
+                  {
+                    "ownerEntityId": "P",
+                    "ownedEntityId": "H",
+                    "declaredShare": {
+                      "numerator": "1",
+                      "denominator": "1"
+                    },
+                    "evidence": [
+                      {
+                        "id": "ph",
+                        "owner": "P",
+                        "owned": "H",
+                        "kind": "shareholding",
+                        "share": "1",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  },
+                  {
+                    "ownerEntityId": "H",
+                    "ownedEntityId": "S",
+                    "declaredShare": {
+                      "numerator": "3",
+                      "denominator": "5"
+                    },
+                    "evidence": [
+                      {
+                        "id": "hs",
+                        "owner": "H",
+                        "owned": "S",
+                        "kind": "shareholding",
+                        "share": "0.6",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  }
+                ],
+                "entityRecordIds": [
+                  [
+                    "P"
+                  ],
+                  [
+                    "H"
+                  ],
+                  [
+                    "S"
+                  ]
+                ]
+              }
+            ]
+          },
+          {
+            "entityId": "Q",
+            "type": "person",
+            "status": "computed",
+            "declaredDirectShare": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "effectiveEconomicInterest": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "paths": [
+              {
+                "entities": [
+                  "Q",
+                  "S"
+                ],
+                "share": {
+                  "numerator": "2",
+                  "denominator": "5"
+                },
+                "hops": [
+                  {
+                    "ownerEntityId": "Q",
+                    "ownedEntityId": "S",
+                    "declaredShare": {
+                      "numerator": "2",
+                      "denominator": "5"
+                    },
+                    "evidence": [
+                      {
+                        "id": "qs",
+                        "owner": "Q",
+                        "owned": "S",
+                        "kind": "shareholding",
+                        "share": "0.4",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  }
+                ],
+                "entityRecordIds": [
+                  [
+                    "Q"
+                  ],
+                  [
+                    "S"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "ownershipEvidence": [
+          {
+            "id": "hs",
+            "owner": "H",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.6",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          },
+          {
+            "id": "ph",
+            "owner": "P",
+            "owned": "H",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          },
+          {
+            "id": "qs",
+            "owner": "Q",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.4",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [
+          {
+            "owner": "H",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "hs"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "declaredShares": null
+          },
+          {
+            "owner": "P",
+            "owned": "H",
+            "evidenceEdgeIds": [
+              "ph"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "declaredShares": null
+          },
+          {
+            "owner": "Q",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "qs"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "declaredShares": null
+          }
+        ],
+        "unresolvedNodes": [],
+        "beneficialOwners": [
+          {
+            "entityId": "P",
+            "effectiveOwnership": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "flag": "meets_threshold"
+          },
+          {
+            "entityId": "Q",
+            "effectiveOwnership": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "flag": "meets_threshold"
+          }
+        ],
+        "beneficialOwnerOutcome": "identified",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "ownership-cycle",
+      "inputSha256": "e2f09ad6d19eb02b4e27fa11074e85a8ce6ea94f6fc1e37b3502eb0f1cddd258",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "e2f09ad6d19eb02b4e27fa11074e85a8ce6ea94f6fc1e37b3502eb0f1cddd258",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "e2f09ad6d19eb02b4e27fa11074e85a8ce6ea94f6fc1e37b3502eb0f1cddd258",
+        "freshGraphConfigurationSha256": "c443b0b1a86db9c44fbb117241c30292a94b5b6dda98f59ee7e4fa128b1e5a69",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "cycle_detected",
+        "reviewCoverageStatus": "incomplete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "ownership_cycle_detected"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "H",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Keystone Holdings",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "H"
+          },
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 2,
+            "fresh": 2,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 2,
+            "subjectChainFresh": 2,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "H",
+            "type": "organisation",
+            "memberRecordIds": [
+              "H"
+            ],
+            "normalisedNames": [
+              "keystone holdings"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "H"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "P",
+            "type": "person",
+            "memberRecordIds": [
+              "P"
+            ],
+            "normalisedNames": [
+              "alex stone"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [],
+            "sourceIds": [
+              "onboarding-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [
+          {
+            "recordA": "H",
+            "recordB": "S",
+            "decision": "refused",
+            "rule": "registry_identifier_conflict",
+            "mergeOutcome": "not_merged",
+            "score": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "owners": [
+          {
+            "entityId": "H",
+            "type": "organisation",
+            "status": "cycle_detected",
+            "declaredDirectShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "effectiveEconomicInterest": null,
+            "paths": null
+          },
+          {
+            "entityId": "P",
+            "type": "person",
+            "status": "cycle_detected",
+            "declaredDirectShare": null,
+            "effectiveEconomicInterest": null,
+            "paths": null
+          }
+        ],
+        "ownershipEvidence": [
+          {
+            "id": "hs",
+            "owner": "H",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          },
+          {
+            "id": "ph",
+            "owner": "P",
+            "owned": "H",
+            "kind": "shareholding",
+            "share": "0.5",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          },
+          {
+            "id": "sh",
+            "owner": "S",
+            "owned": "H",
+            "kind": "shareholding",
+            "share": "0.5",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          }
+        ],
+        "cycles": [
+          [
+            "H",
+            "S"
+          ]
+        ],
+        "consolidatedEdges": [
+          {
+            "owner": "H",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "hs"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "declaredShares": null
+          },
+          {
+            "owner": "P",
+            "owned": "H",
+            "evidenceEdgeIds": [
+              "ph"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "declaredShares": null
+          },
+          {
+            "owner": "S",
+            "owned": "H",
+            "evidenceEdgeIds": [
+              "sh"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "declaredShares": null
+          }
+        ],
+        "unresolvedNodes": [],
+        "beneficialOwners": [
+          {
+            "entityId": "P",
+            "effectiveOwnership": null,
+            "flag": "undetermined"
+          }
+        ],
+        "beneficialOwnerOutcome": "undetermined",
+        "arithmeticUnattributedShare": null,
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "ambiguous-competing-name",
+      "inputSha256": "b621eae8d80f1d1a315d28d36ab39d81888cc794a703adcba080ca8bd7e7c8a4",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "b621eae8d80f1d1a315d28d36ab39d81888cc794a703adcba080ca8bd7e7c8a4",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "b621eae8d80f1d1a315d28d36ab39d81888cc794a703adcba080ca8bd7e7c8a4",
+        "freshGraphConfigurationSha256": "e7fb3c29362d866ea52c66af5ae7c59995f147f386098ad19c372a4f314e8a0c",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "complete",
+        "reviewCoverageStatus": "incomplete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "unresolved_identity_match"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          },
+          {
+            "recordId": "X",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone North",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 2,
+            "fresh": 2,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "memberRecordIds": [
+              "P"
+            ],
+            "normalisedNames": [
+              "alex stone"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [],
+            "sourceIds": [
+              "onboarding-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [
+          {
+            "recordA": "P",
+            "recordB": "X",
+            "decision": "review",
+            "rule": "name_score_in_review_band",
+            "mergeOutcome": "not_merged",
+            "score": {
+              "numerator": "2",
+              "denominator": "3"
+            }
+          }
+        ],
+        "owners": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "status": "computed",
+            "declaredDirectShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "effectiveEconomicInterest": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "paths": [
+              {
+                "entities": [
+                  "P",
+                  "S"
+                ],
+                "share": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "hops": [
+                  {
+                    "ownerEntityId": "P",
+                    "ownedEntityId": "S",
+                    "declaredShare": {
+                      "numerator": "1",
+                      "denominator": "1"
+                    },
+                    "evidence": [
+                      {
+                        "id": "ps",
+                        "owner": "P",
+                        "owned": "S",
+                        "kind": "shareholding",
+                        "share": "1",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  }
+                ],
+                "entityRecordIds": [
+                  [
+                    "P"
+                  ],
+                  [
+                    "S"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "ownershipEvidence": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [
+          {
+            "owner": "P",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "ps"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "declaredShares": null
+          }
+        ],
+        "unresolvedNodes": [],
+        "beneficialOwners": [
+          {
+            "entityId": "P",
+            "effectiveOwnership": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "flag": "meets_threshold"
+          }
+        ],
+        "beneficialOwnerOutcome": "identified",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "ambiguous-name-only-merge",
+      "inputSha256": "18930c2ed104ff5b5e8473747cfa85f7f1949b82d0b47242307fc51b869f174a",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "18930c2ed104ff5b5e8473747cfa85f7f1949b82d0b47242307fc51b869f174a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "18930c2ed104ff5b5e8473747cfa85f7f1949b82d0b47242307fc51b869f174a",
+        "freshGraphConfigurationSha256": "1aa6b6bc7ac302221f6c186c42a13190657ff3f5ecd88a71021b3c164a83c210",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "complete",
+        "reviewCoverageStatus": "incomplete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "name_only_entity_merge"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          },
+          {
+            "recordId": "X",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 2,
+            "fresh": 2,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 2,
+            "subjectChainFresh": 2,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "memberRecordIds": [
+              "P",
+              "X"
+            ],
+            "normalisedNames": [
+              "alex stone"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [],
+            "sourceIds": [
+              "onboarding-fixture"
+            ],
+            "mergeEvidence": [
+              {
+                "recordA": "P",
+                "recordB": "X",
+                "rule": "name_score_at_or_above_merge_threshold",
+                "score": {
+                  "numerator": "1",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [
+          {
+            "recordA": "P",
+            "recordB": "X",
+            "decision": "merge",
+            "rule": "name_score_at_or_above_merge_threshold",
+            "mergeOutcome": "merged",
+            "score": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "owners": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "status": "computed",
+            "declaredDirectShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "effectiveEconomicInterest": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "paths": [
+              {
+                "entities": [
+                  "P",
+                  "S"
+                ],
+                "share": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "hops": [
+                  {
+                    "ownerEntityId": "P",
+                    "ownedEntityId": "S",
+                    "declaredShare": {
+                      "numerator": "1",
+                      "denominator": "1"
+                    },
+                    "evidence": [
+                      {
+                        "id": "ps",
+                        "owner": "P",
+                        "owned": "S",
+                        "kind": "shareholding",
+                        "share": "1",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  }
+                ],
+                "entityRecordIds": [
+                  [
+                    "P",
+                    "X"
+                  ],
+                  [
+                    "S"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "ownershipEvidence": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [
+          {
+            "owner": "P",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "ps"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "declaredShares": null
+          }
+        ],
+        "unresolvedNodes": [],
+        "beneficialOwners": [
+          {
+            "entityId": "P",
+            "effectiveOwnership": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "flag": "meets_threshold"
+          }
+        ],
+        "beneficialOwnerOutcome": "identified",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "conflicting-registry-ownership",
+      "inputSha256": "5fdb63f94c567bac509a125f40d7b76541fa33749c11088aab7b62a6f4b0509a",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "5fdb63f94c567bac509a125f40d7b76541fa33749c11088aab7b62a6f4b0509a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "5fdb63f94c567bac509a125f40d7b76541fa33749c11088aab7b62a6f4b0509a",
+        "freshGraphConfigurationSha256": "62840df040ecdbcee0372e21828daab0e5a883e4e79322356ae4b868b62b39d0",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "conflicting_evidence",
+        "reviewCoverageStatus": "incomplete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "ownership_conflicting_evidence"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "memberRecordIds": [
+              "P"
+            ],
+            "normalisedNames": [
+              "alex stone"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [],
+            "sourceIds": [
+              "onboarding-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [],
+        "owners": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "status": "conflicting_evidence",
+            "declaredDirectShare": null,
+            "effectiveEconomicInterest": null,
+            "paths": null
+          }
+        ],
+        "ownershipEvidence": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.6",
+            "sourceId": "registry-A",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          },
+          {
+            "id": "psB",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.8",
+            "sourceId": "registry-B",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [
+          {
+            "owner": "P",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "ps",
+              "psB"
+            ],
+            "status": "conflicting_evidence",
+            "share": null,
+            "declaredShares": [
+              {
+                "numerator": "3",
+                "denominator": "5"
+              },
+              {
+                "numerator": "4",
+                "denominator": "5"
+              }
+            ]
+          }
+        ],
+        "unresolvedNodes": [
+          {
+            "entityId": "S",
+            "declaredIncomingShare": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "unattributedShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "reason": "no_declared_owners"
+          }
+        ],
+        "beneficialOwners": [
+          {
+            "entityId": "P",
+            "effectiveOwnership": null,
+            "flag": "undetermined"
+          }
+        ],
+        "beneficialOwnerOutcome": "undetermined",
+        "arithmeticUnattributedShare": null,
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "unresolved-beneficial-owner",
+      "inputSha256": "0d2b97f27cbe2d6a8d8c1c92ae2f380f5201853385363916525c2463f13c719c",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "0d2b97f27cbe2d6a8d8c1c92ae2f380f5201853385363916525c2463f13c719c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "0d2b97f27cbe2d6a8d8c1c92ae2f380f5201853385363916525c2463f13c719c",
+        "freshGraphConfigurationSha256": "db8ecc0485aaacfadb6151d7cebd8851dbcbd18f98b4636d1d1bdc4f2424f07a",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "incomplete_unattributed",
+        "reviewCoverageStatus": "incomplete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "ownership_incomplete_unattributed"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "H",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Keystone Holdings",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "H"
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 0,
+            "fresh": 0,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": null,
+            "oldestAgeDays": null,
+            "newestAgeDays": null,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 0,
+            "subjectChainFresh": 0,
+            "subjectChainFreshShare": null
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 2,
+            "fresh": 2,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 2,
+            "subjectChainFresh": 2,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "H",
+            "type": "organisation",
+            "memberRecordIds": [
+              "H"
+            ],
+            "normalisedNames": [
+              "keystone holdings"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "H"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [
+          {
+            "recordA": "H",
+            "recordB": "S",
+            "decision": "refused",
+            "rule": "registry_identifier_conflict",
+            "mergeOutcome": "not_merged",
+            "score": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "owners": [
+          {
+            "entityId": "H",
+            "type": "organisation",
+            "status": "computed",
+            "declaredDirectShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "effectiveEconomicInterest": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "paths": [
+              {
+                "entities": [
+                  "H",
+                  "S"
+                ],
+                "share": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "hops": [
+                  {
+                    "ownerEntityId": "H",
+                    "ownedEntityId": "S",
+                    "declaredShare": {
+                      "numerator": "1",
+                      "denominator": "1"
+                    },
+                    "evidence": [
+                      {
+                        "id": "hs",
+                        "owner": "H",
+                        "owned": "S",
+                        "kind": "shareholding",
+                        "share": "1",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  }
+                ],
+                "entityRecordIds": [
+                  [
+                    "H"
+                  ],
+                  [
+                    "S"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "ownershipEvidence": [
+          {
+            "id": "hs",
+            "owner": "H",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [
+          {
+            "owner": "H",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "hs"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "declaredShares": null
+          }
+        ],
+        "unresolvedNodes": [
+          {
+            "entityId": "H",
+            "declaredIncomingShare": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "unattributedShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "reason": "no_declared_owners"
+          }
+        ],
+        "beneficialOwners": [],
+        "beneficialOwnerOutcome": "undetermined",
+        "arithmeticUnattributedShare": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "stale-owner-day31",
+      "inputSha256": "474c9f46df90e16e225b7f8c6f6a7fd9e08ca5df951d96abf712a0083426edc0",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "474c9f46df90e16e225b7f8c6f6a7fd9e08ca5df951d96abf712a0083426edc0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "474c9f46df90e16e225b7f8c6f6a7fd9e08ca5df951d96abf712a0083426edc0",
+        "freshGraphConfigurationSha256": "a62c8593cfb0bd707d4545043c886dc1e92bdd6d00d777c428bd554b662ae5d1",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "incomplete_unattributed",
+        "reviewCoverageStatus": "incomplete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "ownership_incomplete_unattributed",
+          "stale_chain_evidence"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2025-12-31",
+            "maxAgeDays": 30,
+            "ageDays": 31,
+            "status": "stale",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 0,
+            "stale": 1,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 31,
+            "newestAgeDays": 31,
+            "staleRecordIds": [
+              "P"
+            ],
+            "excludedEdges": 1,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 0,
+            "subjectChainFreshShare": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [
+          {
+            "edgeId": "ps",
+            "kind": "shareholding",
+            "owner": "P",
+            "owned": "S",
+            "staleRecords": [
+              "P"
+            ],
+            "reason": "references_stale_record",
+            "relevantToSubjectChain": true
+          }
+        ],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [],
+        "owners": [],
+        "ownershipEvidence": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "references_stale_record"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [],
+        "unresolvedNodes": [
+          {
+            "entityId": "S",
+            "declaredIncomingShare": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "unattributedShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "reason": "no_declared_owners"
+          }
+        ],
+        "beneficialOwners": [],
+        "beneficialOwnerOutcome": "undetermined",
+        "arithmeticUnattributedShare": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "stale-subject",
+      "inputSha256": "0d97cfde960c6667ff13789b1b81f027bd2266bfb4434d076a3a51bc59f6d8df",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "0d97cfde960c6667ff13789b1b81f027bd2266bfb4434d076a3a51bc59f6d8df",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "0d97cfde960c6667ff13789b1b81f027bd2266bfb4434d076a3a51bc59f6d8df",
+        "freshGraphConfigurationSha256": null,
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "undetermined_subject_stale",
+        "reviewCoverageStatus": "undetermined",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "ownership_undetermined_subject_stale",
+          "stale_chain_evidence"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2025-12-31",
+            "maxAgeDays": 30,
+            "ageDays": 31,
+            "status": "stale",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 0,
+            "stale": 1,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 31,
+            "newestAgeDays": 31,
+            "staleRecordIds": [
+              "S"
+            ],
+            "excludedEdges": 1,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 0,
+            "subjectChainFreshShare": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [
+          {
+            "edgeId": "ps",
+            "kind": "shareholding",
+            "owner": "P",
+            "owned": "S",
+            "staleRecords": [
+              "S"
+            ],
+            "reason": "references_stale_record",
+            "relevantToSubjectChain": true
+          }
+        ],
+        "withheld": null,
+        "relevantEntities": [],
+        "competingMatches": [],
+        "owners": [],
+        "ownershipEvidence": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "references_stale_record"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [],
+        "unresolvedNodes": [],
+        "beneficialOwners": [],
+        "beneficialOwnerOutcome": "undetermined",
+        "arithmeticUnattributedShare": null,
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "fresh-owner-day30",
+      "inputSha256": "13995b73735d5a44acd227ad4661b989b56dbcc1754228c16b63bd5271954887",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "13995b73735d5a44acd227ad4661b989b56dbcc1754228c16b63bd5271954887",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "13995b73735d5a44acd227ad4661b989b56dbcc1754228c16b63bd5271954887",
+        "freshGraphConfigurationSha256": "817cae7b6565a19150596dfd7e59e38e5a25f9da79a64e2ee7a9fa1f9b95351f",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "complete",
+        "reviewCoverageStatus": "complete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "memberRecordIds": [
+              "P"
+            ],
+            "normalisedNames": [
+              "alex stone"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [],
+            "sourceIds": [
+              "onboarding-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [],
+        "owners": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "status": "computed",
+            "declaredDirectShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "effectiveEconomicInterest": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "paths": [
+              {
+                "entities": [
+                  "P",
+                  "S"
+                ],
+                "share": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "hops": [
+                  {
+                    "ownerEntityId": "P",
+                    "ownedEntityId": "S",
+                    "declaredShare": {
+                      "numerator": "1",
+                      "denominator": "1"
+                    },
+                    "evidence": [
+                      {
+                        "id": "ps",
+                        "owner": "P",
+                        "owned": "S",
+                        "kind": "shareholding",
+                        "share": "1",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  }
+                ],
+                "entityRecordIds": [
+                  [
+                    "P"
+                  ],
+                  [
+                    "S"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "ownershipEvidence": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [
+          {
+            "owner": "P",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "ps"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "declaredShares": null
+          }
+        ],
+        "unresolvedNodes": [],
+        "beneficialOwners": [
+          {
+            "entityId": "P",
+            "effectiveOwnership": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "flag": "meets_threshold"
+          }
+        ],
+        "beneficialOwnerOutcome": "identified",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "future-owner-and-report",
+      "inputSha256": "aa943e3234ceec0955b51517931471a06983e5530d09abb14baac7593870a91d",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "aa943e3234ceec0955b51517931471a06983e5530d09abb14baac7593870a91d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "aa943e3234ceec0955b51517931471a06983e5530d09abb14baac7593870a91d",
+        "freshGraphConfigurationSha256": "20b7c567650da1672c5d6deb1f4366c45181cf3622a1ee9ede669e7f5750d84a",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "incomplete_unattributed",
+        "reviewCoverageStatus": "incomplete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "ownership_incomplete_unattributed"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-02-01",
+            "maxAgeDays": 30,
+            "ageDays": null,
+            "status": "withheld_after_cutoff",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 0,
+            "stale": 0,
+            "withheldAfterCutoff": 1,
+            "freshShare": null,
+            "oldestAgeDays": null,
+            "newestAgeDays": null,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 0,
+            "subjectChainFresh": 0,
+            "subjectChainFreshShare": null
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [],
+        "withheld": {
+          "records": [
+            "P"
+          ],
+          "edges": [
+            {
+              "edgeId": "ps",
+              "reason": "observed_after_cutoff"
+            }
+          ],
+          "recordCount": 1,
+          "edgeCount": 1
+        },
+        "relevantEntities": [
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [],
+        "owners": [],
+        "ownershipEvidence": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-02-01",
+            "availability": "withheld_after_cutoff"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [],
+        "unresolvedNodes": [
+          {
+            "entityId": "S",
+            "declaredIncomingShare": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "unattributedShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "reason": "no_declared_owners"
+          }
+        ],
+        "beneficialOwners": [],
+        "beneficialOwnerOutcome": "undetermined",
+        "arithmeticUnattributedShare": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "excluded-conflict-zero-numeric-exposure",
+      "inputSha256": "f5c640de0c13901b8f0065e00b95d88f656305a49247ae3b789ac4076dc0819f",
+      "observed": {
+        "model": "GF-M15",
+        "modelVersion": "kyb-review-trace-1.0.0",
+        "configurationSha256": "f5c640de0c13901b8f0065e00b95d88f656305a49247ae3b789ac4076dc0819f",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "producerVersions": {
+          "graph": "kyb-graph-1.0.0",
+          "freshness": "kyb-source-freshness-1.0.0"
+        },
+        "freshnessConfigurationSha256": "f5c640de0c13901b8f0065e00b95d88f656305a49247ae3b789ac4076dc0819f",
+        "freshGraphConfigurationSha256": "817cae7b6565a19150596dfd7e59e38e5a25f9da79a64e2ee7a9fa1f9b95351f",
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "subjectRecordId": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "numericCoverageStatus": "incomplete_stale_evidence_excluded",
+        "reviewCoverageStatus": "incomplete",
+        "coverageMeaning": "enumerated supplied ownership paths and unresolved identity evidence; not verified KYB",
+        "blockingReasons": [
+          "ownership_incomplete_stale_evidence_excluded",
+          "stale_chain_evidence"
+        ],
+        "reviewStatus": "unreviewed",
+        "overallKYBAssessment": "not_assessed",
+        "registryOperatingState": "not_available_in_record_schema",
+        "screeningStatus": "not_assessed",
+        "sourceFreshness": [
+          {
+            "recordId": "P",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Alex Stone",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "Q",
+            "type": "person",
+            "registry": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2025-12-31",
+            "maxAgeDays": 30,
+            "ageDays": 31,
+            "status": "stale",
+            "declaredName": "Blair Winters",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": null
+          },
+          {
+            "recordId": "S",
+            "type": "organisation",
+            "registry": "REG",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "maxAgeDays": 30,
+            "ageDays": 30,
+            "status": "fresh",
+            "declaredName": "Zenith Trading",
+            "declaredJurisdiction": "SYN",
+            "declaredRegistryId": "S"
+          }
+        ],
+        "freshnessByRegistry": [
+          {
+            "registry": null,
+            "maxAgeDays": 30,
+            "records": 2,
+            "fresh": 1,
+            "stale": 1,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "oldestAgeDays": 31,
+            "newestAgeDays": 30,
+            "staleRecordIds": [
+              "Q"
+            ],
+            "excludedEdges": 1,
+            "subjectChainRecords": 2,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          },
+          {
+            "registry": "REG",
+            "maxAgeDays": 30,
+            "records": 1,
+            "fresh": 1,
+            "stale": 0,
+            "withheldAfterCutoff": 0,
+            "freshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "oldestAgeDays": 30,
+            "newestAgeDays": 30,
+            "staleRecordIds": [],
+            "excludedEdges": 0,
+            "subjectChainRecords": 1,
+            "subjectChainFresh": 1,
+            "subjectChainFreshShare": {
+              "numerator": "1",
+              "denominator": "1"
+            }
+          }
+        ],
+        "excludedEdges": [
+          {
+            "edgeId": "qs",
+            "kind": "shareholding",
+            "owner": "Q",
+            "owned": "S",
+            "staleRecords": [
+              "Q"
+            ],
+            "reason": "references_stale_record",
+            "relevantToSubjectChain": true
+          }
+        ],
+        "withheld": {
+          "records": [],
+          "edges": [],
+          "recordCount": 0,
+          "edgeCount": 0
+        },
+        "relevantEntities": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "memberRecordIds": [
+              "P"
+            ],
+            "normalisedNames": [
+              "alex stone"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [],
+            "sourceIds": [
+              "onboarding-fixture"
+            ],
+            "mergeEvidence": []
+          },
+          {
+            "entityId": "S",
+            "type": "organisation",
+            "memberRecordIds": [
+              "S"
+            ],
+            "normalisedNames": [
+              "zenith trading"
+            ],
+            "jurisdictions": [
+              "SYN"
+            ],
+            "identifiers": [
+              {
+                "registry": "REG",
+                "registryId": "S"
+              }
+            ],
+            "sourceIds": [
+              "registry-fixture"
+            ],
+            "mergeEvidence": []
+          }
+        ],
+        "competingMatches": [],
+        "owners": [
+          {
+            "entityId": "P",
+            "type": "person",
+            "status": "computed",
+            "declaredDirectShare": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "effectiveEconomicInterest": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "paths": [
+              {
+                "entities": [
+                  "P",
+                  "S"
+                ],
+                "share": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "hops": [
+                  {
+                    "ownerEntityId": "P",
+                    "ownedEntityId": "S",
+                    "declaredShare": {
+                      "numerator": "1",
+                      "denominator": "1"
+                    },
+                    "evidence": [
+                      {
+                        "id": "ps",
+                        "owner": "P",
+                        "owned": "S",
+                        "kind": "shareholding",
+                        "share": "1",
+                        "sourceId": "registry-fixture",
+                        "observedDate": "2026-01-01"
+                      }
+                    ]
+                  }
+                ],
+                "entityRecordIds": [
+                  [
+                    "P"
+                  ],
+                  [
+                    "S"
+                  ]
+                ]
+              }
+            ]
+          }
+        ],
+        "ownershipEvidence": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "included_in_fresh_graph"
+          },
+          {
+            "id": "qs",
+            "owner": "Q",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.4",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "availability": "references_stale_record"
+          }
+        ],
+        "cycles": [],
+        "consolidatedEdges": [
+          {
+            "owner": "P",
+            "owned": "S",
+            "evidenceEdgeIds": [
+              "ps"
+            ],
+            "status": "consistent",
+            "share": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "declaredShares": null
+          }
+        ],
+        "unresolvedNodes": [],
+        "beneficialOwners": [
+          {
+            "entityId": "P",
+            "effectiveOwnership": {
+              "numerator": "1",
+              "denominator": "1"
+            },
+            "flag": "meets_threshold"
+          }
+        ],
+        "beneficialOwnerOutcome": "identified_coverage_incomplete",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "unresolvedIdentityExposureShare": null,
+        "controlIndicators": [],
+        "controlAssessment": "not_assessed",
+        "edgeFreshnessPolicy": "not_defined_cutoff_only",
+        "units": {
+          "shares": "exact fractions of subject equity; not voting/control or identity probabilities",
+          "sourceAge": "calendar days at asOfDate; freshness applies to records only"
+        },
+        "limitations": [
+          "Caller-declared synthetic evidence only; no registry lookup, identity authentication or screening is performed. Match scores are declared token rules, not calibrated probabilities. Legal ownership, indirect economic interest and control are reported separately; no legal conclusion is drawn. Maximum ages are caller-declared synthetic policy, not any registry's or jurisdiction's requirement. Freshness is judged per registry record only; edges have no separate age policy beyond their slice-1 cutoff. Labels are caller-supplied and describe those fixtures only.",
+          "Reviewer coverage is not registry, legal or screening approval.",
+          "Match scores are declared token rules, not calibrated confidence.",
+          "No human review or authorization is performed by this local projection."
+        ]
+      },
+      "issues": []
+    },
+    {
+      "caseId": "unsupported-legal-registry-status",
+      "inputSha256": "57d16b36f4b60d954c8d94281205c28051d76bf4d820492ec8282afee50ec903",
+      "observed": {
+        "error": {
+          "code": "INPUT_FIELDS",
+          "field": "records"
+        }
+      },
+      "issues": []
+    },
+    {
+      "caseId": "missing-freshness-policy",
+      "inputSha256": "93cc891e5c352682bd4b72e3dd5f0e10279b62441cc06fba15cab205db8dc4fe",
+      "observed": {
+        "error": {
+          "code": "MISSING_FRESHNESS_POLICY",
+          "field": "freshnessPolicy.None"
+        }
+      },
+      "issues": []
+    }
+  ]
+}

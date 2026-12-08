@@ -109,3 +109,48 @@ and enforcement are unmeasured.
 
 Keep #128 open. Synthetic source assertions are not verified registry facts.
 There is no FZKML or live execution work in this patch.
+
+## Executed evidence
+
+Qualifying source `17fff7b1413383a2923e183c3a859fa0ec4784bb`, protocol/input
+commit `8e47ac82c564b00d842d7b00f229f4b03ca4c881`. Local Python **3.12.14**,
+macOS (exact platform/runtime/commands in the receipt). The canonical counted
+worker collected and passed **68 tests**, zero failures/skips: 14 new producer
+checks + 8 new evaluation checks + original 13 graph/11 control-review/11
+freshness/11 registered-study checks. Counts are distinct tests, not totals
+across repeated runs.
+
+All **13/13** expected readbacks matched: **11** computed packets and **2** typed
+input refusals. All six declared zero-error criteria passed. All **15** mutated
+source/configuration/coverage/approval readbacks were rejected. On the two
+explicit identity-ambiguity cases, numeric coverage alone was complete while
+reviewer coverage remained incomplete. No unresolved case was displayed with
+complete reviewer coverage. This is a conformance diagnostic, not an accuracy
+estimate or human review result.
+
+The record-age 30-day boundary was fresh; 31-day evidence was excluded. Cycle
+interests remained null, missing beneficial owners retained 100% arithmetic
+unattributed exposure, and stale conflicting evidence retained incomplete
+coverage even where fresh-only arithmetic exposure was zero. A two-hop nested
+path preserved 60% indirect P and 40% direct Q with exact hop citations.
+
+Qualifying files under `results/gfm15-review-trace/attempt-1/` (SHA-256 of bytes):
+
+| File | Digest |
+|---|---|
+| `result.json` | `becd5396a20f4e3c168f7fde61b1f61fc37fec2b3053c5dd0272a13206653a14` |
+| `receipt.json` | `141b028b4beeb24e29b272c6a524ab0a34522763114d17375c9646e9811494ae` |
+
+The receipt also supplies a canonical compact-JSON digest for its result;
+that hash is intentionally distinct from pretty-printed file-byte hashes.
+Twenty-one committed source/input/test/collector/dependency-lock files were
+checked both against their file digests and exact recorded Git source. The
+full deterministic report was replayed and matched the archived result.
+
+The first uncommitted development output remains under `development-attempt-1/`
+as nonqualifying provenance; its earlier packet lacked the later explicit
+ownership-evidence availability table. It is not attributed to the committed
+source or silently replaced. Original #640 development and final report hashes
+remain `cc71d05411f6e0f54033e531d6eee2949d77d81dba2bfb3145d7875a8aa0b517`
+and `1ee8f946becbb78a6a10ca4f84f35a1888426fcd731cad77a8b4d66d09387a82`.
+No existing attempt, holdout, threshold or accepted result was rewritten.
