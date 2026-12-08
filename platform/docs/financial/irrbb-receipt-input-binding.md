@@ -118,3 +118,18 @@ where suitable permitted observations exist, and complete shared workspace
 availability are not established by this bounded consumer patch. Supplied NMD
 assumptions are not estimated or approved behavior; no optionality, dynamic
 balance sheet, independent-index basis model or production acceptance is added.
+
+## Recorded local result
+
+Committed source `9e9cca11ee14d71ac1eea5f706c67f4503d2a51b` passed 334 web
+checks (19 new ALM cases; zero failed/skipped), 21 CI-runner checks, type checking
+and focused ESLint. Chromium 151.0.7922.34 passed the declared consumer cases at
+1440/1024/390 with zero page errors. See
+[evidence index](evidence/irrbb-receipt-input-binding-2026-12-08/verification.json)
+for exact source/study hashes, commands, logs and screenshot identities.
+
+Local execution used Node 24.22.3, Python 3.12.14 and the available pnpm 11.25.0
+fallback with dependency auto-install disabled while reusing locked dependencies;
+the repository declares pnpm 10.33.3. This records local outcomes, not a hosted
+check or production/authorized-run outcome. The canonical CI command shape is
+unchanged and its collection assertions passed.
