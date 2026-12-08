@@ -8,10 +8,11 @@ import {
   EXPORT_LABEL,
   exportState,
   PEOPLE,
+  reportingMethodology,
   RISK_FIGURES,
-  riskGroups,
   SOURCE_CHANGE,
   SOURCES,
+  sourceChanged,
   startDraft,
   TEMPLATES,
   totalRefusal,
@@ -50,7 +51,9 @@ export function ReportBuilder() {
   const shown = attempted ? issues : [];
   const invalid = (field: string) => shown.some((i) => i.field === field);
   const state = exportState(draft, preview, changes);
-  const lastChange = [...changes].reverse().find((c) => c.template === draft.template);
+  const lastChange = changes.findLast((c) => sourceChanged(draft, c));
+  const file = preview ? draftFile(preview, changes) : null;
+  const shownFile = state === "ready" || state === "stale" ? file : null;
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const toggle = <T,>(list: readonly T[], item: T, on: boolean) => (on ? [...list, item] : list.filter((x) => x !== item));
 
@@ -78,15 +81,13 @@ export function ReportBuilder() {
     moveFocus("note");
   }
   function download() {
-    if (!preview || state !== "ready") return;
-    const blob = new Blob([JSON.stringify(draftFile(draft, preview), null, 2)], { type: "application/json" });
+    if (!file || state !== "ready") return;
+    const blob = new Blob([JSON.stringify(file, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = Object.assign(document.createElement("a"), { href: url, download: `${draft.template}-report-preview.json` });
     a.click();
     URL.revokeObjectURL(url);
   }
-
-  const shownPreview = preview && state !== "not_generated" && state !== "blocked" ? preview.draft : null;
 
   return (
     <section className="card col" aria-labelledby="rb-h" data-testid="report-builder" style={{ gap: 14 }}>
@@ -96,7 +97,7 @@ export function ReportBuilder() {
       </div>
       <p className="sm mu">
         Start from who the report is for and what it may cite. Sources are pinned to the versions shown. Nothing is sent,
-        scheduled or published; figures are demo fixture records.
+        scheduled or published. This builder has no saved report to retrieve from GeFi. Its JSON is a local file; figures are demo fixture records.
       </p>
 
       <fieldset className="col" style={{ border: 0, padding: 0, margin: 0, gap: 6 }}>
@@ -120,7 +121,7 @@ export function ReportBuilder() {
           <input className="btn" style={{ textAlign: "left" }} value={draft.purpose} maxLength={200} placeholder="For example: brief the credit committee on readiness" onChange={(e) => set({ purpose: e.target.value })} aria-invalid={invalid("purpose") || undefined} />
         </label>
         <fieldset className="col" style={{ border: 0, padding: 0, margin: 0, gap: 6 }} aria-invalid={invalid("visibility") || undefined}>
-          <legend className="sm b" style={{ marginBottom: 4 }}>Who can open it</legend>
+          <legend className="sm b" style={{ marginBottom: 4 }}>Intended visibility</legend>
           {VISIBILITY.map((v) => (
             <label key={v.id} className="row sm" style={{ gap: 8, flexWrap: "nowrap", alignItems: "flex-start" }}>
               <input type="radio" name="rb-visibility" value={v.id} checked={draft.visibility === v.id} onChange={() => set({ visibility: v.id })} style={{ marginTop: 3, flexShrink: 0 }} />
@@ -158,7 +159,7 @@ export function ReportBuilder() {
         })}
         <dl className="kvs sm" style={{ marginTop: 6 }}>
           <dt>Reporting period</dt><dd>{template.period}</dd>
-          <dt>Methodology</dt><dd>{template.methodology}</dd>
+          <dt>Methodology</dt><dd>{reportingMethodology(draft)}</dd>
         </dl>
       </fieldset>
 
@@ -185,46 +186,48 @@ export function ReportBuilder() {
       )}
 
       <div className="acts" role="group" aria-label="Report actions">
-        <button type="button" className="btn p" onClick={generate}>{preview ? "Generate preview again" : "Generate preview"}</button>
+        <button type="button" className="btn p" onClick={generate}>{lastChange ? "Generate historical preview" : preview ? "Generate preview again" : "Generate preview"}</button>
         <button type="button" className="btn" onClick={simulateChange}>Simulate a source change</button>
         {state === "ready" && <button type="button" className="btn" onClick={download}>Download preview (JSON)</button>}
       </div>
       <p className="sm" data-testid="rb-export" data-state={state}>
         <b>File:</b> <span className={`chip ${TONE[state]}`}>{EXPORT_LABEL[state]}</span>
+        {state === "ready" && file?.sourceStatus === "historical" && " · historical sources"}
         {state !== "ready" && " · no download is offered."}
       </p>
       <p ref={noteRef} tabIndex={-1} role="status" className="sm" data-testid="rb-note">{note}</p>
 
-      {shownPreview && (
+      {shownFile && (
         <article className="card col" style={{ background: "#0B0E1A", gap: 8 }} data-testid="rb-preview" data-stale={state === "stale"} aria-labelledby="rb-preview-h">
           {state === "stale" && lastChange && (
             <p className="call wa sm" data-testid="rb-stale">
-              <span><b>Stale.</b> {lastChange.message} Figures below are kept readable and marked superseded. Generate the preview again before downloading.</span>
+              <span><b>Stale.</b> {lastChange.message} Figures below are kept readable and marked superseded. Generate a historical preview to download the original pinned versions with this warning.</span>
             </p>
           )}
-          <h3 id="rb-preview-h" ref={previewRef} tabIndex={-1} className="b">{shownPreview.title}{state === "stale" ? " · superseded" : ""}</h3>
+          <h3 id="rb-preview-h" ref={previewRef} tabIndex={-1} className="b">{shownFile.title}{state === "stale" ? " · superseded" : shownFile.sourceStatus === "historical" ? " · historical sources" : ""}</h3>
+          {shownFile.sourceWarnings.map((warning) => <p className="sm" key={warning}>{warning}</p>)}
           <dl className="kvs sm">
-            <dt>Purpose</dt><dd>{shownPreview.purpose}</dd>
-            <dt>Who can open it</dt>
-            <dd>{VISIBILITY.find((v) => v.id === shownPreview.visibility)!.label}{shownPreview.visibility === "named" ? `: ${shownPreview.recipients.join(", ")}` : ""} · not sent</dd>
-            <dt>Period</dt><dd>{TEMPLATES[shownPreview.template].period}</dd>
-            <dt>Methodology</dt><dd>{TEMPLATES[shownPreview.template].methodology}</dd>
+            <dt>Purpose</dt><dd>{shownFile.purpose}</dd>
+            <dt>Intended visibility</dt>
+            <dd>{VISIBILITY.find((v) => v.id === shownFile.audience.visibility)!.label}{shownFile.audience.visibility === "named" ? `: ${shownFile.audience.recipients.join(", ")}` : ""} · not sent</dd>
+            <dt>Period</dt><dd>{shownFile.period}</dd>
+            <dt>Methodology</dt><dd>{shownFile.methodology}</dd>
             <dt>Sources</dt>
-            <dd><ul style={{ margin: 0, paddingLeft: 18 }}>{shownPreview.sources.map((id) => <li key={id}><span className="mono">{id}</span> · {SOURCES[id].kind} · {SOURCES[id].version}</li>)}</ul></dd>
-            <dt>Labels</dt><dd>Demo fixture data · simulated compute · not reviewed · no proof</dd>
+            <dd><ul style={{ margin: 0, paddingLeft: 18 }}>{shownFile.sources.map((source) => <li key={source.id}><span className="mono">{source.id}</span> · {source.kind} · {source.version}</li>)}</ul></dd>
+            <dt>Labels</dt><dd>{shownFile.labels.join(" · ")}</dd>
           </dl>
-          {riskGroups(shownPreview.risk).map((g) => (
+          {shownFile.riskFigures.map((g) => (
             <div key={g.basis} className="col" style={{ gap: 4 }}>
-              <p className="xs mu" style={{ margin: 0 }}>{g.basis} · historical, 250 days · each figure stands alone, no total</p>
+              <p className="xs mu" style={{ margin: 0 }}>{g.basis} · each figure stands alone, no total</p>
               <div className="tw" role="region" aria-label={`Risk figures, ${g.basis}`} tabIndex={0}>
               <table className="tbl fit sm" data-basis={g.basis}>
                 <thead><tr><th scope="col">Figure · scope</th><th scope="col" className="r">USD</th></tr></thead>
-                <tbody>{g.figures.map((f) => <tr key={f.id}><th scope="row" style={{ whiteSpace: "normal" }}>{f.label}<span className="xs mu" style={{ display: "block" }}>{f.scope}</span></th><td className="r mono">{usd(f.value)}</td></tr>)}</tbody>
+                <tbody>{g.figures.map((f) => <tr key={f.id}><th scope="row" style={{ whiteSpace: "normal" }}>{f.label}<span className="xs mu" style={{ display: "block" }}>{f.scope} · {f.method}</span></th><td className="r mono">{usd(f.valueUsd)}</td></tr>)}</tbody>
               </table>
               </div>
             </div>
           ))}
-          <p className="xs mu">Redaction: no borrower-level or account-level personal data included.</p>
+          <p className="xs mu">Redaction: {shownFile.redaction}</p>
         </article>
       )}
     </section>
