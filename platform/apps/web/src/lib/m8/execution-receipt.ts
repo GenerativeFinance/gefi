@@ -1,8 +1,9 @@
 import { bytesDigest, canonical, immutable } from "@gefi/schemas/domain/common";
-import report from "../../../../../evaluation/results/gfm73-paper-transfer-v1.json";
-import protocol from "../../../../../evaluation/protocols/gfm73-paper-transfer-v1.json";
-import worked from "../../../../../services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json";
-import reference from "../../../../../evaluation/fixtures/gfm73-execution-reader-v1.json";
+// Local byte-identical public copies survive the existing web-only Docker context.
+import report from "./execution-receipt-assets/report.json";
+import protocol from "./execution-receipt-assets/protocol.json";
+import worked from "./execution-receipt-assets/worked.json";
+import reference from "./execution-receipt-assets/reference.json";
 
 // A read-only projection of existing public artifacts, not an admission adapter.
 // Pin the complete parsed artifacts; raw-file checksums are retained separately.

@@ -5,6 +5,18 @@ import { createHash } from "node:crypto";
 import { checkExecutionEvidence, executionSources, selectExecutionRecord, exactRatio } from "./execution-receipt.ts";
 
 const clone = value => JSON.parse(JSON.stringify(value));
+test("web-only build assets retain the exact original bytes without external build-context imports", () => {
+  for (const [index, name] of ["report", "protocol", "worked"].entries()) {
+    const source = executionSources.reference.sources[index];
+    const bundled = readFileSync(new URL(`./execution-receipt-assets/${name}.json`, import.meta.url));
+    assert.equal(createHash("sha256").update(bundled).digest("hex"), source.sha256);
+    assert.deepEqual(bundled, readFileSync(new URL(`../../../../../${source.path}`, import.meta.url)));
+  }
+  assert.deepEqual(readFileSync(new URL("./execution-receipt-assets/reference.json", import.meta.url)),
+    readFileSync(new URL("../../../../../evaluation/fixtures/gfm73-execution-reader-v1.json", import.meta.url)));
+  const imports = readFileSync(new URL("./execution-receipt.ts", import.meta.url), "utf8");
+  assert.doesNotMatch(imports, /from ["']\.\.\//);
+});
 test("all twelve retained learned rows keep parent quantities, horizon and exact policy identity together", async () => {
   const evidence = await checkExecutionEvidence(clone(executionSources));
   for (const expected of executionSources.reference.expected) {

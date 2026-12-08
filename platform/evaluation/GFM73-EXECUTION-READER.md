@@ -125,3 +125,31 @@ were made. The created tab was closed and viewport override reset.
 Hosted CI and exact-head Pages deployment are distinct from this local browser
 evidence; their actual status is recorded on the PR. No hosted-preview acceptance
 is inferred from a local build or an assigned preview URL.
+
+## Web build-context correction
+
+The first hosted container run exposed a real packaging failure:
+[job147788048233](https://github.com/GenerativeFinance/gefi/actions/runs/48153920803/job/147788048233)
+failed at Next compilation. Dockerfile.web copies web, packages, contracts and
+domain examples, excluding evaluation and producer directories. The original
+reader imports escaped that build context.
+
+Four exact public artifact copies now live in web's `execution-receipt-assets`.
+Original files are untouched. The additional focused regression compares every
+copied byte against its original, checks recorded SHA-256 values and prevents
+reader imports from escaping the app. No Dockerfile, shared workflow, source
+score, simulation, UI rendering or numerical mapping changed. Final local
+**17/17 focused and 407/407 whole-web tests** pass. Final `build:pages` and
+type/lint checks pass; the 99-check readback output is byte-identical to the
+previously retained file. `packaging.json` records the failure and correction.
+Browser evidence above describes the earlier UI/mapping revision; no browser
+rerun of this asset-only transport correction is claimed.
+
+No local Docker executable is available. A clean host build with only the
+Dockerfile's copied directories is a separate diagnostic, not container smoke;
+its actual result and the new hosted container run are reported on the PR.
+The separate financial lane fails declaration discovery on main's raw #773
+input (`declaration_invalid:trade-document-review-1.0.0-input.json:kind`), with
+4 declaration tests / 3 passed / 1 failed, then financial numerical Python/TS
+blocked / 0 collected. Its missing summary is downstream; the owner handoff was
+updated without weakening discovery or changing the unrelated fixture.
