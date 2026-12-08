@@ -1,0 +1,31 @@
+test_final_mark_rates_are_not_applied_backwards (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_final_mark_rates_are_not_applied_backwards) ... ok
+test_fixing_date_direction_value_and_reporting_precision_refused (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_fixing_date_direction_value_and_reporting_precision_refused) ... ok
+test_frozen_cash_references_against_real_producer (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_frozen_cash_references_against_real_producer) ... ok
+test_half_even_signed_and_exact_day_count_boundaries (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_half_even_signed_and_exact_day_count_boundaries) ... ok
+test_hedged_illustration_is_not_promoted_to_realized_settlement (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_hedged_illustration_is_not_promoted_to_realized_settlement) ... ok
+test_immutability_and_chronological_marks (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_immutability_and_chronological_marks) ... ok
+test_maturity_conversion_reconciles_mark_time_interest_fx (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_maturity_conversion_reconciles_mark_time_interest_fx) ... ok
+test_missing_fixings_and_truncated_accrual_are_unavailable_not_zero (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_missing_fixings_and_truncated_accrual_are_unavailable_not_zero) ... ok
+test_negative_rates_are_signed_accrual_and_funding_credit (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_negative_rates_are_signed_accrual_and_funding_credit) ... ok
+test_positive_negative_zero_differentials_keep_funding_and_fees (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_positive_negative_zero_differentials_keep_funding_and_fees) ... ok
+test_reporting_currency_is_not_a_currency_label_change (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_reporting_currency_is_not_a_currency_label_change) ... ok
+test_wide_minor_amount_survives_json_without_binary_float (test_gfm56_settlement_readback.CarrySettlementReadbackTests.test_wide_minor_amount_survives_json_without_binary_float) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.063s
+
+OK
+platform/evaluation/tests test_gfm56_settlement_readback.py 0 {'collected': 12, 'passed': 12, 'failed': 0, 'skipped': 0}
+test_exact_day_counts_and_cip_forward (test_carry_trade.CarryTradeTests.test_exact_day_counts_and_cip_forward) ... ok
+test_expected_carry_separates_deposit_and_funding (test_carry_trade.CarryTradeTests.test_expected_carry_separates_deposit_and_funding) ... ok
+test_hedged_case_pays_basis_and_cost_not_free (test_carry_trade.CarryTradeTests.test_hedged_case_pays_basis_and_cost_not_free) ... ok
+test_independent_versioned_reference_outputs (test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs) ... ok
+test_preregistered_stress_scenarios_and_tail (test_carry_trade.CarryTradeTests.test_preregistered_stress_scenarios_and_tail) ... ok
+test_realised_path_currency_conversion_identity (test_carry_trade.CarryTradeTests.test_realised_path_currency_conversion_identity) ... ok
+test_stale_quote_leverage_bound_invalid_and_proof (test_carry_trade.CarryTradeTests.test_stale_quote_leverage_bound_invalid_and_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.003s
+
+OK
+platform/services/quant-engine/tests test_carry_trade.py 0 {'collected': 7, 'passed': 7, 'failed': 0, 'skipped': 0}
