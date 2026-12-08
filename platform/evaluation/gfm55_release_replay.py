@@ -376,6 +376,25 @@ def load_registered():
     return spec, json.loads(FIXTURE.read_bytes())
 
 
+def diagnose(path):
+    """Post-observation description of retained bytes; no new producer call."""
+    report = json.loads(path.read_bytes())
+    number = lambda v: F(int(v["numerator"]), int(v["denominator"]))
+    rows = []
+    for row in report["rows"]:
+        observed = [F(str(v)) for v in row["kernelOutput"]["events"][0]["positions"].values()]
+        exact = [number(v) for v in row["independentReference"]["positions"].values()]
+        simple = [number(v) for v in row["independentReference"]["simpleSurpriseMatched"].values()]
+        rows.append({"event": row["event"]["id"], "observedVsSimple": rank_corr(observed, simple),
+                     "exactVsSimple": row["rankAgreementWithSimple"], "exactRankIC": row["independentReference"]["informationCoefficient"],
+                     "observedRankIC": row["kernelOutput"]["events"][0]["informationCoefficient"],
+                     "observedVsExactRank": rank_corr(observed, exact)})
+    keys = ("observedVsSimple", "exactVsSimple", "exactRankIC", "observedRankIC", "observedVsExactRank")
+    return {"scope": "post_observation_diagnostic_of_retained_attempt_no_new_scoring_or_tuning",
+            "sourceAttemptSha256": sha(path.read_bytes()), "rows": rows,
+            "summary": {key: sum(r[key] for r in rows if r[key] is not None) / sum(r[key] is not None for r in rows) for key in keys}}
+
+
 def main():
     target = Path(sys.argv[1])
     if target.exists():
@@ -411,4 +430,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:2] == ["--diagnose"]:
+        print(json.dumps(diagnose(Path(sys.argv[2])), indent=2, allow_nan=False))
+    else:
+        main()

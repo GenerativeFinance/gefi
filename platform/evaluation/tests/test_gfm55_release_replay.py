@@ -2,7 +2,7 @@ from copy import deepcopy
 from fractions import Fraction as F
 import unittest
 
-from gfm55_release_replay import (canonical, evaluate, financial_row, load_registered, oracle, produce,
+from gfm55_release_replay import (canonical, diagnose, evaluate, financial_row, load_registered, oracle, produce,
                                  project, rank_corr, rehash, sha, source_reference)
 
 
@@ -114,6 +114,28 @@ class MacroReleaseReplayTests(unittest.TestCase):
         self.assertEqual(row["coverage"], 0)
         self.assertEqual(row["inputsUsed"], [])
         self.assertTrue(all(v == 0 for v in row["positions"].values()))
+
+    def test_retained_attempt_keeps_rank_tie_failure_and_frozen_source_identity(self):
+        # Post-observation regression: preserve the negative result rather than
+        # changing the registered tolerance, population or accepted producer.
+        import json
+        from pathlib import Path
+        path = Path(__file__).resolve().parents[1] / "results/gfm55-release-replay/attempt-1.json"
+        attempt = json.loads(path.read_bytes())
+        self.assertEqual(attempt["status"], "failed")
+        self.assertEqual(attempt["sourceRevision"], "44d3a7371ad999cbfd231fdca0746cf433418d3b")
+        failures = [c for c in attempt["checks"] if not c["matches"]]
+        self.assertEqual([c["path"] for c in failures], ["2028-07-12.informationCoefficient"])
+        event = next(e for e in self.data["events"] if e["id"] == "2028-07-12")
+        observed, ref = produce(project(self.data, event))["events"][0], oracle(self.data, event)
+        self.assertEqual(ref["positions"]["rates"], ref["positions"]["equity"])
+        self.assertNotEqual(observed["positions"]["rates"], observed["positions"]["equity"])
+        self.assertAlmostEqual(observed["informationCoefficient"], .6, delta=1e-12)
+        self.assertAlmostEqual(ref["informationCoefficient"], .7378647873726218, delta=1e-12)
+        self.assertEqual(attempt["retainedReferenceAdmissionReplay"]["status"], "passed")
+        diagnostic = json.loads((path.parent / "rank-diagnostic.json").read_bytes())
+        self.assertEqual(diagnose(path), diagnostic)
+        self.assertEqual(diagnostic["sourceAttemptSha256"], sha(path.read_bytes()))
 
 
 if __name__ == "__main__":
