@@ -105,7 +105,30 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
   async read(p:Principal,draftId:string){const meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:read',async(s,a)=>{const r=owned(s,draftId,'draft'),body=r.body as unknown as SavedDraft;await current(s,a,body,'review');return {id:r.id,digest:r.sha256,...structuredClone(body),status:await status(s,r)};});},
   async revise(p:Principal,draftId:string,raw:unknown){const plan=CitationPlan.parse(raw),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:write',async(s,a)=>{const parent=owned(s,draftId,'draft'),body=parent.body as unknown as SavedDraft,rows=await current(s,a,body,'draft'),policy=policies[body.capability];if(!policy)throw new Error('unsupported_capability');const specific=policy.validate(body.context,rows,plan),next=save(s,p,body.context,'draft',{...body,sources:rows,plan,draft:assembleGroundedDraft(rows,plan),specific,parentDraftId:parent.id});return {id:next.id,digest:next.sha256,status:'draft'};});},
   async review(p:Principal,draftId:string,input:{decision:'approve'|'reject';reason:string}){const decision=z.object({decision:z.enum(['approve','reject']),reason:z.string().min(1).max(2048)}).strict().parse(input),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:review',async(s,a)=>{const r=owned(s,draftId,'draft');if(r.createdBy===p.userId)throw new AccessError(403,'independent_reviewer_required');const body=r.body as unknown as SavedDraft;await current(s,a,body,'review');if(decision.decision==='approve'&&Array.isArray(body.specific.approvalBlockedReasons)&&body.specific.approvalBlockedReasons.length)throw new Error('unresolved_evidence_gaps');save(s,p,body.context,'review',{draftId:r.id,draftDigest:r.sha256,...decision});return {id:r.id,status:await status(s,r)};});},
-  async export(p:Principal,draftId:string,recipientSubject:string,approvedOnly=true){const meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:export',async(s,a)=>{const r=owned(s,draftId,'draft'),body=r.body as unknown as SavedDraft;await current(s,a,body,'export');const recipient=currentPrincipal(s,recipientSubject,tenantId),recipientAdmission=options.resolveAdmission(s,recipient,r.projectId);if(recipientAdmission.subjectId!==recipient.userId)throw new AccessError(403,'recipient_access_required');authorize(recipientAdmission,{tenantId,projectId:r.projectId},'drafts:read');await current(s,recipientAdmission,body,'export');const approval=await status(s,r);if(approvedOnly&&approval!=='approved')throw new Error('approved_revision_required');return {id:r.id,digest:r.sha256,status:approval,watermark:approval==='approved'?'REVIEWED':'DRAFT',draft:body.draft,specific:body.specific,period:body.context.period,distribution:'not_performed'};});},
+  async export(p:Principal,draftId:string,recipientSubject:string,approvedOnly=true){
+   const meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));
+   return tx(p,meta.projectId,'drafts:export',async(s,a)=>{
+    const r=owned(s,draftId,'draft'),body=r.body as unknown as SavedDraft;
+    await current(s,a,body,'export');
+    const recipient=currentPrincipal(s,recipientSubject,tenantId);
+    const recipientAdmission=options.resolveAdmission(s,recipient,r.projectId);
+    if(recipientAdmission.subjectId!==recipient.userId)throw new AccessError(403,'recipient_access_required');
+    try{authorize(recipientAdmission,{tenantId,projectId:r.projectId},'drafts:read');}
+    catch{throw new AccessError(403,'recipient_access_required');}
+    await current(s,recipientAdmission,body,'export');
+    const approval=await status(s,r);
+    if(approvedOnly&&approval!=='approved')throw new Error('approved_revision_required');
+    // Historical review belongs to this exact revision. Disclose successor IDs
+    // without silently exporting their content or inheriting parent approval.
+    const supersededByDraftIds=s.groundedRecords.filter(row=>row.kind==='draft'&&
+      row.organizationId===tenantId&&row.projectId===r.projectId&&row.modelId===r.modelId&&
+      row.body.parentDraftId===r.id&&hash(row.body)===row.sha256).map(row=>row.id).sort();
+    return {id:r.id,digest:r.sha256,status:approval,watermark:approval==='approved'?'REVIEWED':'DRAFT',
+      exportScope:{tenantId,projectId:r.projectId,modelId:r.modelId,recipientSubject:recipient.subject},
+      revision:{parentDraftId:body.parentDraftId,supersededByDraftIds,state:supersededByDraftIds.length?'superseded':'no_recorded_successor'},
+      draft:body.draft,specific:body.specific,period:body.context.period,distribution:'not_performed'};
+   });
+  },
   async history(p:Principal,projectId:string){
    return tx(p,projectId,'drafts:read',async(s,a)=>s.groundedRecords
     .filter(r=>r.organizationId===tenantId&&r.projectId===projectId&&r.kind==='attempt')

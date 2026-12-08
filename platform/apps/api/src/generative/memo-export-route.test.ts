@@ -1,5 +1,8 @@
 import { createHash } from "node:crypto";
-import { expect, it } from "vitest";
+import { serve } from "@hono/node-server";
+import { afterAll, expect, it } from "vitest";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createMemoryStore, memoryRepository } from "@gefi/db";
 import { createApp } from "../index.js";
 import type { ApiSecurity } from "../authorization.js";
@@ -14,6 +17,12 @@ const tenant = "memo-export-fixture", project = "memo-project";
 const modelId = "00000000-0000-4000-8000-000000000077";
 const subjects = { author: "github|1401", reviewer: "github|1402", recipient: "github|1403", outsider: "github|1404" };
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+
+const observations: { file: string; status: number; sha256: string; headers: Record<string, string> }[] = [];
+const evidenceDir = process.env.GEFI_MEMO_EXPORT_EVIDENCE;
+afterAll(() => {
+  if (evidenceDir) writeFileSync(join(evidenceDir, "downloads.json"), JSON.stringify(observations, null, 2) + "\n", { flag: "wx" });
+});
 
 async function fixture({ provider = true, backend = true } = {}) {
   const state = createMemoryStore(), stamp = new Date("2026-12-01T00:00:00Z");
@@ -61,13 +70,22 @@ async function fixture({ provider = true, backend = true } = {}) {
     expect(response.status).toBe(200);
     return response.json();
   }
-  const download = (id: string, approvedOnly = false, recipientSubject = subjects.recipient, actor = "author") =>
-    request(`drafts/${id}/exports`, { recipientSubject, approvedOnly }, actor);
+  const download = async (id: string, approvedOnly = false, recipientSubject = subjects.recipient, actor = "author") => {
+    const response = await request(`drafts/${id}/exports`, { recipientSubject, approvedOnly }, actor);
+    if (evidenceDir) {
+      mkdirSync(evidenceDir, { recursive: true });
+      const bytes = new Uint8Array(await response.clone().arrayBuffer());
+      const file = `export-${String(observations.length + 1).padStart(2, "0")}-${response.status}.json`;
+      writeFileSync(join(evidenceDir, file), bytes, { flag: "wx" });
+      observations.push({ file, status: response.status, sha256: sha(bytes), headers: Object.fromEntries(response.headers) });
+    }
+    return response;
+  };
   async function approve(id: string) {
     const response = await request(`drafts/${id}/reviews`, { decision: "approve", reason: "Executed independent synthetic fixture review; no professional judgment claim." }, "reviewer");
     expect(response.status).toBe(200);
   }
-  return { state, sources, request, generate, download, approve, plan, correct: () => put("financials", "14"),
+  return { app, state, sources, request, generate, download, approve, plan, correct: () => put("financials", "14"),
     revokeRecipient: () => { recipientAllowed = false; }, revokeSource: () => { sourceAllowed = false; }, plannerCalls: () => plannerCalls };
 }
 
@@ -79,7 +97,7 @@ it("downloads exact selected revision with recipient/model/project scope and an 
   const artifact = JSON.parse(Buffer.from(bytes).toString("utf8"));
   expect(artifact).toMatchObject({ id: selected.draftId, digest: selected.draftDigest,
     exportScope: { tenantId: tenant, projectId: project, modelId, recipientSubject: subjects.recipient },
-    revision: { parentDraftId: null, supersededByDraftIds: [], state: "current" }, distribution: "not_performed" });
+    revision: { parentDraftId: null, supersededByDraftIds: [], state: "no_recorded_successor" }, distribution: "not_performed" });
   expect(response.headers.get("content-disposition")).toBe(`attachment; filename="gefi-document-${selected.draftId}-${selected.draftDigest}.json"`);
   expect(response.headers.get("content-type")).toMatch(/^application\/json/);
   expect(response.headers.get("x-content-sha256")).toBe(sha(bytes));
@@ -111,7 +129,7 @@ it("superseded reviewed revision stays attributable and its child never inherits
     revision: { parentDraftId: null, supersededByDraftIds: [revision.id], state: "superseded" } });
   const current = await (await f.download(revision.id)).json();
   expect(current).toMatchObject({ id: revision.id, digest: revision.digest, status: "draft", watermark: "DRAFT",
-    revision: { parentDraftId: original.draftId, supersededByDraftIds: [], state: "current" } });
+    revision: { parentDraftId: original.draftId, supersededByDraftIds: [], state: "no_recorded_successor" } });
   expect((await f.download(revision.id, true)).status).toBe(409);
   expect(f.state.groundedRecords.find(row => row.id === original.draftId)).toEqual(originalRow);
 });
@@ -174,3 +192,56 @@ it("reports an unconfigured backend as unavailable without an attachment", async
   expect(response.headers.has("content-disposition")).toBe(false);
   expect(f.state.groundedRecords).toEqual([]);
 });
+
+
+it("the same revision exported for two permitted recipients has distinct scoped bytes", async () => {
+  const f = await fixture(), selected = await f.generate();
+  const first = await f.download(selected.draftId);
+  const second = await f.download(selected.draftId, false, subjects.reviewer);
+  expect(first.status).toBe(200);
+  expect(second.status).toBe(200);
+  expect(first.headers.get("x-content-sha256")).not.toBe(second.headers.get("x-content-sha256"));
+  const a = await first.json(), b = await second.json();
+  expect(a.exportScope.recipientSubject).toBe(subjects.recipient);
+  expect(b.exportScope.recipientSubject).toBe(subjects.reviewer);
+  expect([a.id, a.digest, a.draft]).toEqual([b.id, b.digest, b.draft]);
+});
+
+it("rejects client-supplied export scope and approval claims instead of embedding them", async () => {
+  const f = await fixture(), selected = await f.generate();
+  const response = await f.request(`drafts/${selected.draftId}/exports`, {
+    recipientSubject: subjects.recipient, approvedOnly: false, status: "approved",
+    exportScope: { projectId: "foreign" },
+  });
+  expect(response.status).toBe(400);
+  expect(await response.json()).toEqual({ error: "invalid_grounded_input" });
+  expect(response.headers.has("content-disposition")).toBe(false);
+});
+
+
+it("downloads the selected draft through the real HTTP API and existing web proxy", async () => {
+  const f = await fixture(), selected = await f.generate();
+  const { forwardControlRequest } = await import(new URL("../../../web/src/lib/control-proxy.ts", import.meta.url).href);
+  const server = serve({ fetch: f.app.fetch, hostname: "127.0.0.1", port: 0 });
+  try {
+    await new Promise<void>((resolve, reject) => { server.once("listening", resolve); server.once("error", reject); });
+    const address = server.address();
+    if (!address || typeof address === "string") throw new Error("test_http_address_unavailable");
+    const path = ["v1", "generative", "drafts", selected.draftId, "exports"];
+    const response = await forwardControlRequest(new Request(`http://web.test/api/control/${path.join("/")}`, {
+      method: "POST", headers: { authorization: "Bearer gho_author", "content-type": "application/json" },
+      body: JSON.stringify({ recipientSubject: subjects.recipient, approvedOnly: false }),
+    }), path, { GEFI_MODE: "demo", API_INTERNAL_URL: `http://127.0.0.1:${address.port}` });
+    expect(response.status).toBe(200);
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    expect(response.headers.get("x-content-sha256")).toBe(sha(bytes));
+    expect(response.headers.get("content-disposition")).toBe(`attachment; filename="gefi-document-${selected.draftId}-${selected.draftDigest}.json"`);
+    expect(JSON.parse(Buffer.from(bytes).toString("utf8"))).toMatchObject({ id: selected.draftId, digest: selected.draftDigest,
+      exportScope: { tenantId: tenant, projectId: project, modelId, recipientSubject: subjects.recipient }, status: "draft", watermark: "DRAFT" });
+    if (evidenceDir) {
+      const file = "http-proxy-download-200.json";
+      writeFileSync(join(evidenceDir, file), bytes, { flag: "wx" });
+      observations.push({ file, status: response.status, sha256: sha(bytes), headers: Object.fromEntries(response.headers) });
+    }
+  } finally { await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); }
+}, 20_000);

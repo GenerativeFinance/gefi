@@ -25,7 +25,9 @@ No original evaluation protocol, study outcome or receipt is altered.
   Review does not establish a final credit/committee or provider-quality approval.
 - A revised child is a distinct draft and never inherits parent approval.
   A reviewed parent retains its exact per-revision approval and original content,
-  while the export explicitly lists child revisions and `superseded` state. It
+  while the export explicitly lists child revisions and `superseded` state. A leaf
+  reports `no_recorded_successor`, not an assertion of globally latest/current
+  model output. It
   may be retrieved as history only while its sources remain currently authorized
   and unchanged. This is not a claim that the superseded revision is current.
 - Corrected source bytes invalidate the old export. Regeneration binds corrected
@@ -38,8 +40,9 @@ No original evaluation protocol, study outcome or receipt is altered.
   attempt, no draft and no manufactured approval; exporting does not invoke it.
 
 The tests use the full `createApp` route middleware, trusted **test** identity
-adapter, actual grounding/source verification and normal service transactions.
-They do not claim real GitHub authentication, PostgreSQL durability, network
+adapter, actual grounding/source verification and normal service transactions. A separate composed case downloads through an
+actual loopback Node HTTP API and the existing web control-proxy function.
+They do not claim real GitHub authentication, PostgreSQL durability, deployed
 transport, an authorized deployed provider, PDF/DOCX rendering, or a complete
 workspace/browser journey. JSON is the supported artifact format for this slice.
 Recipient metadata records the export-time authorization check, not continuing
@@ -57,13 +60,18 @@ pnpm --dir platform/apps/api typecheck
 
 Test populations are fixed conformance cases, not a new language-quality score.
 The initial regression and final results are retained with their source revisions.
+Loopback permission is required for the composed HTTP case and existing HTTP API
+tests; a denied listener is a failed gate, never silently skipped.
 
 ## Remaining acceptance gates
 
 #189 stays open. The owner must configure an approved planner identity/permitted
 corpus, authorize source admission and production runtime, validate the durable
 boundary and shared result admission, and connect the selected-revision artifact
-through the supported workspace consumer. Independent permitted document quality,
+through the supported workspace consumer. The bounded control-proxy correction preserves
+  an attachment filename only for the successful selected-draft export with JSON
+  media type and valid byte-digest metadata. A complete browser workspace journey
+  is unverified and remains product-owner integration work. Independent permitted document quality,
 professional-review measurements, threshold-stack adoption and broader scheduled
 validation remain outside this assignment. JSON attachment support does not
 complete the catalogue's requested DOCX/PDF export formats.
