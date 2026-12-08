@@ -123,10 +123,79 @@ time are unmeasured. Earlier batch latency is not relabeled as per-transaction.
 |---|---|---|
 | Versioned schema/units/missing policy | Existing producer/profile pins; exact reason/default/timing/amount semantics | Approved full declaration, event/availability binding and calibrated risk/review policy |
 | Authorized model/config/snapshot/provenance | Frozen authored inputs and complete source/edge/result identity | Trusted source rights/snapshot/model/run/artifact admission and real entity confidence |
-| Distinct GF-M10 validation | Independent paired mechanics, time/identity/referral probes; failed AP preserved | Permitted delayed adjudications, true disconnected holdout, new/established empirical comparison, calibration |
+| Distinct GF-M10 validation | Independent paired mechanics, time/identity/referral probes; failed AP preserved | Permitted delayed adjudications, independent future holdout, new/established empirical comparison, calibration |
 | Shared per-attempt evidence | Existing criterion/metric/state shape and append-only diagnostics | Durable shared attempt/retry/result integration |
 | Counted PR/broader CI | Existing canonical focused collector | Hosted checks and any justified registered broader experiment |
 | Shared product view | Inspectable reasons/source-edge changes and unlabelled workload | S03 authorized workspace, real unavailable/uncalibrated states and recovery |
 
 Keep #123 open. No FZKML, shared API/CI/UI change, real-data fraud finding,
 calibrated risk, automatic escalation or model performance improvement is claimed.
+
+
+## Actual executed outcome
+
+Qualifying implementation `d1820673c207b4b050499e1a0a456c20ce104f07`, preregistration
+`2da8b9983ea6a8e879de3944a3ccb8a6dc69bc73`. Local Python **3.12.14** on macOS;
+exact runtime and commands are in the receipt. The canonical worker collected
+and passed **56 distinct tests**, zero failures/skips:14 new,11 graph,11 curves,
+11 graph-latency/isolation and9 original-study tests. Repeated runs are not
+added to that total.
+
+All **15/15** expected panel outcomes matched:13 computed panels ×4 targets
+(52 paired target readbacks), plus two exact typed refusals. All five declared
+zero-error conformance criteria passed, with no source-edge cutoff leaks,
+feature/point discrepancy or budget-ledger mismatch. The full deterministic
+report replayed exactly, and20 named source/input/test/collector/lock files were
+verified against hashes and recorded Git source.
+
+Base-panel reviewer workload (two labelled positive/fraud examples, two labelled
+negative/legitimate examples, all synthetic):
+
+| Review budget | Graph TP /FP /unknown | Amount TP /FP /unknown | Graph labelled-fraud value capture | Amount capture |
+|---|---|---|---|---|
+| 1 | 0 /1 /0 | 1 /0 /0 | 0 | 50/51 |
+| 2 | 1 /1 /0 | 2 /0 /0 | 1/51 | 1 |
+| 3 | 2 /1 /0 | 2 /1 /0 | 1 | 1 |
+| 4 | 2 /2 /0 | 2 /2 /0 | 1 | 1 |
+
+At budget1 the unmodified graph rule reviews the legitimate household first.
+Removing its account link or separating its devices moves the mule example to
+the first position (TP1/FP0). Moving H3's device edge to exactly09:00 or09:00:01
+removes the same3 shared-device points, leaving H score2. Moving all old history
+to January leaves the graph ranking unchanged: no recency feature was implied.
+
+Changing B's current amount10000→1 leaves graph ranks/alerts unchanged. At budget2,
+graph labelled-fraud value capture changes1/51→200/201 **only because the value
+denominator changed**; this is not a model improvement. Increasing M's five
+historical amounts100→10000 changes outflow500→50000, not its4 rule points.
+Changing five distinct payees to one preserves five payments/outflow500 but
+removes the one fan-out point. These are attributable arithmetic/rule effects,
+not empirical explanations of why fraud occurs.
+
+The admitted TRAIN bridge produces the explicit path TRAIN→HD→H. Cutoff-equal
+and one-second-future bridges are excluded at09:00 but are connected under the
+later09:30 probe. B and C remain genuine unseen-default branches before their
+payments; this verifies code behavior, not a new-versus-established population
+performance result. The panel's ordinary slice-one temporal component-leakage
+field can mark H/M's own pre-split history as reused; it is not the external
+TRAIN separation probe and is not represented as a new disjoint holdout.
+
+With B's label delayed to exactly evaluationEnd, budget3 has3 reviews but only
+TP1/FP1 plus one unlabelled review. Labelled-fraud value capture becomes1 on the
+observed label subset; it does not clear or adjudicate the unlabelled payment.
+The future `availableAt` input remains rejected because event time is the only
+supported edge timestamp; the source-availability owner gate remains explicit.
+
+| Artifact under `results/gfm10-development-trace/attempt-1/` | SHA-256 of file bytes |
+|---|---|
+| `result.json` | `0ff742f08a8508fd7600bc3bb70c8b339515ad9776f10a6765783222077e80fb` |
+| `receipt.json` | `9173d27187520d97028500b93809c3eca588dfa5c70e27d21cdbf214dc07edb3` |
+
+The receipt's canonical compact-JSON result digest is separate from pretty-
+printed file-byte hashes. Original development/final report byte hashes remain
+`9dd433c71166871dce5908e9c69f804c7e1faaa05ff362ef0c1bb0b179fbc0c6`
+and `cc3471f885f248e164d58cc7a685ff4620d713f9e08e6148322a45a8e7125075`.
+Final graph AP stays0.07916042871166547, amount AP0.42182701938902745; registered
+primary difference−0.3587918810607768, interval[−0.42410784494362824,
+−0.27812767904090424], status **failed**. No original threshold, seed, criterion,
+producer, observation or final output was rewritten.
