@@ -17,6 +17,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 
 <p><Link className="btn p" href={`/evaluation/evidence${value("run") ? `?run=${encodeURIComponent(value("run")!)}` : ""}`}>Evidence and checks for the selected run</Link></p>
 <p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
+<p><Link className="btn" href="/evaluation/calendar-reference">Inspect calendar contracts and exit limits</Link></p>
 <p><Link className="btn" href="/scenarios/observed">Compare recorded cash scenarios</Link></p>
 <FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
