@@ -127,7 +127,7 @@ async function checkPreRun(width) {
   await page.keyboard.press("Space");
   assert.match(await reason.innerText(), expected);
 
-  const proof = page.getByLabel("Require proof for classifier training");
+  const proof = page.getByTestId("federation-readiness").getByLabel("Require proof for classifier training");
   await proof.press("Space");
   assert.match(await reason.innerText(), /Required classifier verification is unsupported/);
   await proof.press("Space");
