@@ -40,6 +40,9 @@ export default async function DefinitionPage({ params }: Props) {
     <StatePanel title="Executable version unavailable" tone="warning">
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
     </StatePanel>
+    {model.experimentId === "GF-M45" && (
+      <Link className="btn" href={`/models/${model.slug}/compare`}>Compare recorded development assumptions</Link>
+    )}
     <section className="card col" aria-labelledby="distribution-heading">
       <h2 id="distribution-heading">Distribution</h2>
       <dl className="kvs"><dt>Deployment</dt><dd>Unavailable</dd><dt>Marketplace listing</dt><dd>Unavailable</dd></dl>
