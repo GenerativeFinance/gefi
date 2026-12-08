@@ -80,6 +80,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <tr><td>Costs paid (cumulative)</td><td className="r num">$84,120</td><td className="r num">—</td></tr>
 </tbody></table></div>
 <p className="xs mu2" style={{marginTop: "8px"}}>Evidence about one defined historical simulation — not a forecast and not proof of real execution.</p>
+<p className="xs"><Link href="/evaluation/momentum-reference">Inspect the separate #796 synthetic momentum adjustment and delisting evidence</Link> · not evidence for BT-0031.</p>
 </section>
 <section className="card nar" id="gen" aria-labelledby="h-gen">
 <div className="ch"><h3 id="h-gen">EVAL-0452 · MDL-0015 v0.2</h3><span className="chip pri">Generative</span></div>
