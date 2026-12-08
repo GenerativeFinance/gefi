@@ -55,10 +55,10 @@
     "interval": "close t to close t+1; exposure signal available at closed t for lag1",
     "roll": "outgoing same-day close ends incoming roll bar return; incoming close bases following return; no cross-contract mark gap P&L",
     "trades": "roll at close t: close old weight[t-1] in front, open new weight[t] in deferred; never use a later quote",
-    "fees": "fixed5bps per unit notional traded. Producer charges abs(new-old); separate physical-ledger overlay charges abs(old)+abs(new) on roll, avoiding duplicate charging of sign flips. Charges booked in following interval, matching producer. No terminal liquidation.",
-    "sizing": "pre-interval net equity times exposure divided by held-contract start price and fixed multiplier10; fractional paper contracts; no integer lot/margin claim"
+    "fees": "Producer normalized account charges5bps*abs(new-old) exposure. Separate fixed-one-contract futures cash ledger charges5bps times actual traded price*multiplier*contracts: same-contract abs(new-old), on roll abs(old)*frontPrice + abs(new)*deferredPrice. Fee booked at start of following interval, no terminal liquidation. These are distinct sizing accounts, never numerically equated.",
+    "sizing": "Producer: long/short unit equity exposure as accepted. Independent money ledger: each signed unit signal maps to exactly1 futures contract, multiplier10 USD/price-point, initial cash100000 USD; daily variation-margin P&L, cash fees, no exchange of contract principal, no margin/interest model. Contract count is fixed policy; price notional may change across rolls."
   },
-  "attribution": "fixed-order telescope: change held-contract returns at nominal positions, then candidate positions, then physical-roll-cost impact; report all deltas vs nominal; not a unique economic attribution",
+  "attribution": "Fixed-order exact USD telescope vs nominal: change same-contract price movements at nominal contract positions, then candidate positions, then subtract cash-fee difference. All terms sum to net cash P&L delta. Producer normalized return deltas are reported separately, not equated to fixed-contract cash returns.",
   "metrics": [
     "gross/net compounded return",
     "USD gross P&L/cost/net P&L/cash identity",
@@ -72,8 +72,9 @@
     "independentPositionAndReturnMismatches": 0,
     "exactCashOrAttributionResiduals": "0",
     "roundedProducerTolerance": "0.0000000000005",
-    "parallelControlProducerAndOverlayReturnDifferences": "0",
-    "holdoutWrites": 0
+    "parallelControlProducerAndOverlayReturnDifferences": "not applicable: overlay removed before any execution; fixed-contract USD sizing differs from unit equity exposure",
+    "holdoutWrites": 0,
+    "parallelControlProducerReturnDifferences": "0"
   },
   "contextOnly": {
     "pr": 803,
@@ -91,6 +92,7 @@
     "Short momentum window3 is a new hand-auditable development setting, not a replacement for #803 momentum250 nomination.",
     "5bps is an invented flat paper cost; no measured financing, borrow, margin, capacity, latency or fills.",
     "All rolls precede authored expiry; no real exchange/delivery calendar.",
-    "No shared registry/admission/activation or execution claim."
+    "No shared registry/admission/activation or execution claim.",
+    "Parallel2x contract-price controls must preserve normalized producer returns; one-contract USD P&L can differ because contract notional changes. Do not call that a P&L identity failure or a free roll gain."
   ]
 }
