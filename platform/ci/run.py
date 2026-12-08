@@ -63,7 +63,7 @@ POSTGRES_WITH_RESTORE = {
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
-                           "gfm-replay", "gfm-admission-bundle")
+                           "gfm-replay", "gfm-admission-bundle", "gfm-research-handoff")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
 
@@ -278,13 +278,19 @@ def typescript():
     value = node_test_counts(output, replay_suite)
     checks.append({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
                    "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"})
+    # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
+    review_suite = "review.test.mts"
+    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                            "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
+    value = node_test_counts(output, review_suite)
+    checks.append({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=()):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None):
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
     worker = """import fnmatch, json, sys, unittest
@@ -310,7 +316,7 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
+        code, _ = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
                            *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
         try:
             value = json.loads(report.read_text())
@@ -325,13 +331,17 @@ def python_tests():
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
-        # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml and
-        # pinned privacy-accountant suites stay in their own native/durable tiers because they need those artifacts.
+        # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
+        # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
         ("python-contribution-evaluation-tests", ROOT / "services/fl-coordinator/contribution-evaluation/tests", "test_*.py",
          (ROOT / "services/fl-coordinator/contribution-evaluation",)),
         ("python-secure-aggregation-transport-tests", ROOT / "services/secure-aggregation/isolated-transport/tests", "test_*.py",
          (ROOT / "services/secure-aggregation/isolated-transport",)),
+        # Packet bridge validation, strict mTLS handshakes (#596) and the v2 candidate gate's refusals. Standard library
+        # and the openssl CLI only; the native candidate itself is not built here, and its absence is a tested refusal.
+        ("python-secure-aggregation-packet-tests", ROOT / "services/secure-aggregation/packet-transport/tests", "test_*.py",
+         (ROOT / "services/secure-aggregation/packet-transport",)),
         # GF-M61..M68 numerical invariants (relative-value and trading-research
         # producers). Arithmetic checks only; not predictive or investment evidence.
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
@@ -345,6 +355,18 @@ def python_tests():
         # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
         # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.
         ("python-valuation-model-tests", ROOT / "services/quant-engine/declaration-tests", "test_m[12][90]_*_declaration.py", (ROOT / "services/quant-engine",)),
+        # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
+        ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
+         (ROOT / "services/zk-verifier/conformance-tests",)),
+    )
+    # The privacy accountant and the OpenDP mechanism each pin CPython 3.11 and their own hash-locked wheels, so each
+    # runs under the interpreter of its own environment, named by an environment variable. A missing interpreter is
+    # blocked, never skipped, so Required fails rather than passing without them.
+    pinned = (
+        ("python-privacy-accountant-tests", ROOT / "services/privacy-accountant/tests", "CI_ACCOUNTANT_PYTHON",
+         (ROOT / "services/privacy-accountant",)),
+        ("python-privacy-mechanism-tests", ROOT / "services/privacy-accountant/mechanism/tests", "CI_MECHANISM_PYTHON",
+         (ROOT / "services/privacy-accountant/mechanism",)),
     )
     checks = []
     for name, folder, pattern, *extra in groups:
@@ -352,6 +374,13 @@ def python_tests():
             checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
             continue
         code, value = run_python_suite(folder, pattern, *extra)
+        checks.append({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value})
+    for name, folder, variable, paths in pinned:
+        python = os.environ.get(variable)
+        if not folder.is_dir() or not python or not Path(python).is_file():
+            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"})
+            continue
+        code, value = run_python_suite(folder, "test_*.py", paths, python=python)
         checks.append({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value})
     return write_report("python", checks)
 
@@ -504,9 +533,17 @@ def financial():
     checks = [{"name": "financial-owner-evidence-tests", "status": test_status(code, value),
                "exit_code": code, "counts": value}]
     tsx = ["pnpm", "--filter", "@gefi/api", "exec", "tsx"]
+    # The ENG-28 snapshot handoff (#426) commits its split, units and manifest but not its 5.9 MB records file, which
+    # its producer regenerates deterministically (standard library, about five seconds; the file is gitignored). The
+    # handoff suite checks the regenerated rows against the committed manifest, so it runs here instead of skipping.
+    handoff = {**os.environ, "PYTHONPATH": os.pathsep.join(str(ROOT / p) for p in ("evaluation", "services/quant-engine"))}
+    code, _ = execute([sys.executable, "evaluation/eng28_handoff.py"], env=handoff)
+    checks.append({"name": "eng28-handoff-regenerate", "status": "passed" if code == 0 else "failed", "exit_code": code,
+                   "counts": None})
     for name in FINANCIAL_HELPER_SUITES:
         suite = f"{name}.test.mts"
-        code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"])
+        env = {**os.environ, "ENG28_HANDOFF_ROOT": str(ROOT)} if name == "gfm-research-handoff" else None
+        code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"], env=env)
         value = node_test_counts(output, suite)
         checks.append({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
 

@@ -1,0 +1,659 @@
+{
+  "sourceReportSha256": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c",
+  "method": "Decimal.ln at60digits from retained INPUT prices, never model-produced expected values",
+  "positiveTolerance": "1e-12",
+  "nonpositiveTolerance": "exact tagged unavailable",
+  "checks": [
+    {
+      "call": 1,
+      "curve": "entryCurve",
+      "near": "70",
+      "far": "72",
+      "expiryGapDays": 59,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.174277459200748432209789214128704565142420079461103948959812",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.17427745920074783,
+        "reason": null
+      },
+      "absoluteDifference": "6.02209789214128704565142420079461103948959812E-16",
+      "passed": true
+    },
+    {
+      "call": 1,
+      "curve": "exitCurve",
+      "near": "143/2",
+      "far": "74",
+      "expiryGapDays": 59,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.212613387780268488589865194276841090335552811432892691368856",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.2126133877802687,
+        "reason": null
+      },
+      "absoluteDifference": "2.11410134805723158909664447188567107308631144E-16",
+      "passed": true
+    },
+    {
+      "call": 3,
+      "curve": "entryCurve",
+      "near": "70",
+      "far": "72",
+      "expiryGapDays": 59,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.174277459200748432209789214128704565142420079461103948959812",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.17427745920074783,
+        "reason": null
+      },
+      "absoluteDifference": "6.02209789214128704565142420079461103948959812E-16",
+      "passed": true
+    },
+    {
+      "call": 3,
+      "curve": "exitCurve",
+      "near": "71",
+      "far": "147/2",
+      "expiryGapDays": 59,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.214085053386077684129345516792393087569541100156142715934715",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.2140850533860774,
+        "reason": null
+      },
+      "absoluteDifference": "2.84129345516792393087569541100156142715934715E-16",
+      "passed": true
+    },
+    {
+      "call": 4,
+      "curve": "entryCurve",
+      "near": "74",
+      "far": "147/2",
+      "expiryGapDays": 28,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "-0.0883780624879731422415126571680008816870539713968327778561207",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": -0.08837806248797368,
+        "reason": null
+      },
+      "absoluteDifference": "5.377584873428319991183129460286031672221438793E-16",
+      "passed": true
+    },
+    {
+      "call": 4,
+      "curve": "exitCurve",
+      "near": "149/2",
+      "far": "74",
+      "expiryGapDays": 28,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "-0.0877829195068067283322125650734595910295544316521240608818768",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": -0.08778291950680661,
+        "reason": null
+      },
+      "absoluteDifference": "1.183322125650734595910295544316521240608818768E-16",
+      "passed": true
+    },
+    {
+      "call": 6,
+      "curve": "entryCurve",
+      "near": "100",
+      "far": "102",
+      "expiryGapDays": 62,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.116579983275896697653235635694542636851316379703053104780227",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.1165799832758968,
+        "reason": null
+      },
+      "absoluteDifference": "1.02346764364305457363148683620296946895219773E-16",
+      "passed": true
+    },
+    {
+      "call": 6,
+      "curve": "exitCurve",
+      "near": "100",
+      "far": "102",
+      "expiryGapDays": 62,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.116579983275896697653235635694542636851316379703053104780227",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.1165799832758968,
+        "reason": null
+      },
+      "absoluteDifference": "1.02346764364305457363148683620296946895219773E-16",
+      "passed": true
+    },
+    {
+      "call": 8,
+      "curve": "entryCurve",
+      "near": "100",
+      "far": "102",
+      "expiryGapDays": 62,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.116579983275896697653235635694542636851316379703053104780227",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.1165799832758968,
+        "reason": null
+      },
+      "absoluteDifference": "1.02346764364305457363148683620296946895219773E-16",
+      "passed": true
+    },
+    {
+      "call": 8,
+      "curve": "exitCurve",
+      "near": "100",
+      "far": "102",
+      "expiryGapDays": 62,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.116579983275896697653235635694542636851316379703053104780227",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.1165799832758968,
+        "reason": null
+      },
+      "absoluteDifference": "1.02346764364305457363148683620296946895219773E-16",
+      "passed": true
+    },
+    {
+      "call": 9,
+      "curve": "entryCurve",
+      "near": "104",
+      "far": "102",
+      "expiryGapDays": 31,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "-0.228632301220712189798636059206358637516443378108436637238481",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": -0.2286323012207127,
+        "reason": null
+      },
+      "absoluteDifference": "5.10201363940793641362483556621891563362761519E-16",
+      "passed": true
+    },
+    {
+      "call": 9,
+      "curve": "exitCurve",
+      "near": "104",
+      "far": "102",
+      "expiryGapDays": 31,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "-0.228632301220712189798636059206358637516443378108436637238481",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": -0.2286323012207127,
+        "reason": null
+      },
+      "absoluteDifference": "5.10201363940793641362483556621891563362761519E-16",
+      "passed": true
+    },
+    {
+      "call": 11,
+      "curve": "entryCurve",
+      "near": "70",
+      "far": "72",
+      "expiryGapDays": 59,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.174277459200748432209789214128704565142420079461103948959812",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.17427745920074783,
+        "reason": null
+      },
+      "absoluteDifference": "6.02209789214128704565142420079461103948959812E-16",
+      "passed": true
+    },
+    {
+      "call": 11,
+      "curve": "exitCurve",
+      "near": "74",
+      "far": "70",
+      "expiryGapDays": 59,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "-0.343779587652642866129220541392527543714371164589811821094902",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": -0.3437795876526429,
+        "reason": null
+      },
+      "absoluteDifference": "3.3870779458607472456285628835410188178905098E-17",
+      "passed": true
+    },
+    {
+      "call": 13,
+      "curve": "entryCurve",
+      "near": "70",
+      "far": "72",
+      "expiryGapDays": 59,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.174277459200748432209789214128704565142420079461103948959812",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.17427745920074783,
+        "reason": null
+      },
+      "absoluteDifference": "6.02209789214128704565142420079461103948959812E-16",
+      "passed": true
+    },
+    {
+      "call": 13,
+      "curve": "exitCurve",
+      "near": "73",
+      "far": "71",
+      "expiryGapDays": 59,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "-0.171856625408180225989302179623908356999819595402991832425588",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": -0.17185662540818022,
+        "reason": null
+      },
+      "absoluteDifference": "5.989302179623908356999819595402991832425588E-18",
+      "passed": true
+    },
+    {
+      "call": 14,
+      "curve": "entryCurve",
+      "near": "74",
+      "far": "71",
+      "expiryGapDays": 28,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "-0.539485853551493976656919281837686316208587003868704929290039",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": -0.5394858535514944,
+        "reason": null
+      },
+      "absoluteDifference": "4.23343080718162313683791412996131295070709961E-16",
+      "passed": true
+    },
+    {
+      "call": 14,
+      "curve": "exitCurve",
+      "near": "72",
+      "far": "70",
+      "expiryGapDays": 28,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "-0.367227503315862767870627272628341762264385167435897606736768",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": -0.36722750331586296,
+        "reason": null
+      },
+      "absoluteDifference": "1.92129372727371658237735614832564102393263232E-16",
+      "passed": true
+    },
+    {
+      "call": 16,
+      "curve": "entryCurve",
+      "near": "40",
+      "far": "42",
+      "expiryGapDays": 61,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.291941146259716083915764877728772137572301434617829174829967",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.2919411462597164,
+        "reason": null
+      },
+      "absoluteDifference": "3.16084235122271227862427698565382170825170033E-16",
+      "passed": true
+    },
+    {
+      "call": 16,
+      "curve": "exitCurve",
+      "near": "43",
+      "far": "47",
+      "expiryGapDays": 61,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.532226760590509829869827493370643209311044684518263042183951",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.5322267605905096,
+        "reason": null
+      },
+      "absoluteDifference": "2.29869827493370643209311044684518263042183951E-16",
+      "passed": true
+    },
+    {
+      "call": 18,
+      "curve": "entryCurve",
+      "near": "40",
+      "far": "42",
+      "expiryGapDays": 61,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.291941146259716083915764877728772137572301434617829174829967",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.2919411462597164,
+        "reason": null
+      },
+      "absoluteDifference": "3.16084235122271227862427698565382170825170033E-16",
+      "passed": true
+    },
+    {
+      "call": 18,
+      "curve": "exitCurve",
+      "near": "42",
+      "far": "45",
+      "expiryGapDays": 61,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.412826198241594750619642498611234786198115943843278964582866",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.41282619824159456,
+        "reason": null
+      },
+      "absoluteDifference": "1.90619642498611234786198115943843278964582866E-16",
+      "passed": true
+    },
+    {
+      "call": 19,
+      "curve": "entryCurve",
+      "near": "45",
+      "far": "45",
+      "expiryGapDays": 30,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.0,
+        "reason": null
+      },
+      "absoluteDifference": "0.0",
+      "passed": true
+    },
+    {
+      "call": 19,
+      "curve": "exitCurve",
+      "near": "46",
+      "far": "47",
+      "expiryGapDays": 30,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.261658830188390303596416217462912438934402309304318617821228",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.2616588301883915,
+        "reason": null
+      },
+      "absoluteDifference": "1.196403583782537087561065597690695681382178772E-15",
+      "passed": true
+    },
+    {
+      "call": 22,
+      "curve": "entryCurve",
+      "near": "-2",
+      "far": "1",
+      "expiryGapDays": 62,
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "absoluteDifference": null,
+      "passed": true
+    },
+    {
+      "call": 22,
+      "curve": "exitCurve",
+      "near": "1",
+      "far": "2",
+      "expiryGapDays": 62,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "4.08062453071580706350467297310055560237996046841118012506529",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 4.080624530715807,
+        "reason": null
+      },
+      "absoluteDifference": "6.350467297310055560237996046841118012506529E-17",
+      "passed": true
+    },
+    {
+      "call": 24,
+      "curve": "entryCurve",
+      "near": "-2",
+      "far": "1",
+      "expiryGapDays": 62,
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "absoluteDifference": null,
+      "passed": true
+    },
+    {
+      "call": 24,
+      "curve": "exitCurve",
+      "near": "-1",
+      "far": "1",
+      "expiryGapDays": 62,
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "absoluteDifference": null,
+      "passed": true
+    },
+    {
+      "call": 25,
+      "curve": "entryCurve",
+      "near": "0",
+      "far": "1",
+      "expiryGapDays": 31,
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "absoluteDifference": null,
+      "passed": true
+    },
+    {
+      "call": 25,
+      "curve": "exitCurve",
+      "near": "-2",
+      "far": "2",
+      "expiryGapDays": 31,
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "absoluteDifference": null,
+      "passed": true
+    },
+    {
+      "call": 27,
+      "curve": "entryCurve",
+      "near": "50",
+      "far": "52",
+      "expiryGapDays": 61,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.234681316408978248168169299155061659799858364966407020504374",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.23468131640897846,
+        "reason": null
+      },
+      "absoluteDifference": "2.11831830700844938340200141635033592979495626E-16",
+      "passed": true
+    },
+    {
+      "call": 27,
+      "curve": "exitCurve",
+      "near": "52",
+      "far": "54",
+      "expiryGapDays": 61,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.225823273995724024278375310271965712910193638310522695122785",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.22582327399572452,
+        "reason": null
+      },
+      "absoluteDifference": "4.95721624689728034287089806361689477304877215E-16",
+      "passed": true
+    },
+    {
+      "call": 28,
+      "curve": "entryCurve",
+      "near": "50",
+      "far": "52",
+      "expiryGapDays": 61,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.234681316408978248168169299155061659799858364966407020504374",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.23468131640897846,
+        "reason": null
+      },
+      "absoluteDifference": "2.11831830700844938340200141635033592979495626E-16",
+      "passed": true
+    },
+    {
+      "call": 28,
+      "curve": "exitCurve",
+      "near": "51",
+      "far": "53",
+      "expiryGapDays": 61,
+      "expected": {
+        "status": "available",
+        "decimal60Value": "0.230167090199107587088304733527754401563339780549082424031320",
+        "reason": null
+      },
+      "observed": {
+        "status": "available",
+        "value": 0.23016709019910805,
+        "reason": null
+      },
+      "absoluteDifference": "4.62911695266472245598436660219450917575968680E-16",
+      "passed": true
+    }
+  ],
+  "environment": {
+    "python": "3.9.6 (default, Nov 11 2024, 03:15:38) \n[Clang 16.0.0 (clang-1600.0.26.6)]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "command": "python3: independent Decimal60 readback over final-attempt-1.json producer INPUTS; no producer invocation"
+}

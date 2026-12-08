@@ -1,0 +1,3143 @@
+{
+  "studyId": "GF-M65-PAPER-QUOTING-V1",
+  "attemptId": "paired-quote-fixtures-001",
+  "registrationCommit": "232fbc64ce98761bc9dbce3b092e82ac043b1d7a",
+  "protocolSha256": "e05b1e9ca45fb4400d783eb29e5b2352e15a2106de430942a486e4a7d7872362",
+  "declarationSha256": "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
+  "dataClass": "public_synthetic_hand_constructed",
+  "empiricalStatus": "not_run",
+  "unmeasured": [
+    "empirical execution quality and profitability",
+    "calibrated fill probabilities and market impact",
+    "exchange queues and live latency"
+  ],
+  "status": "passed",
+  "criterionOutcomes": {
+    "pairedRuns": "passed",
+    "auditMismatches": "passed",
+    "touchBoundaryContrast": "passed",
+    "delayedSelfCrossRefusal": "passed",
+    "saturationRefusal": "passed",
+    "invalidPriceRefusal": "passed",
+    "instantControlNoFill": "passed",
+    "postHorizonUncoveredMarkout": "passed"
+  },
+  "measured": {
+    "pairedRuns": 10,
+    "auditMismatches": 0,
+    "touchBoundaryContrast": 1,
+    "delayedSelfCrossRefusal": 1,
+    "saturationRefusal": 1,
+    "invalidPriceRefusal": 1,
+    "instantControlNoFill": 1,
+    "postHorizonUncoveredMarkout": 1
+  },
+  "runs": {
+    "delayed-price-jump": {
+      "touch": {
+        "observed": {
+          "id": "touch",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "value": 2.0
+          },
+          "fillPolicy": "touch",
+          "finalCash": {
+            "exact": {
+              "numerator": "2023",
+              "denominator": "20"
+            },
+            "value": 101.15
+          },
+          "finalInventory": -1,
+          "finalMid": {
+            "exact": {
+              "numerator": "107",
+              "denominator": "1"
+            },
+            "value": 107.0
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "-117",
+                "denominator": "20"
+              },
+              "value": -5.85
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "-77",
+                "denominator": "20"
+              },
+              "value": -3.85
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "-2",
+                "denominator": "1"
+              },
+              "value": -2.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "value": 2.0
+            },
+            "markoutsUnavailable": 0
+          },
+          "fillRate": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "6"
+            },
+            "value": 0.16666666666666666
+          },
+          "tail": {
+            "maxAbsInventory": 1,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "117",
+                "denominator": "20"
+              },
+              "value": 5.85
+            }
+          },
+          "fills": [
+            {
+              "quoteId": "touch-q2",
+              "eventSeq": 3,
+              "time": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2023",
+                  "denominator": "20"
+                },
+                "value": 101.15
+              },
+              "quantity": 1,
+              "midAtFill": {
+                "exact": {
+                  "numerator": "105",
+                  "denominator": "1"
+                },
+                "value": 105.0
+              }
+            }
+          ],
+          "quotes": [
+            {
+              "id": "touch-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1977",
+                  "denominator": "20"
+                },
+                "value": 98.85
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            },
+            {
+              "id": "touch-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2023",
+                  "denominator": "20"
+                },
+                "value": 101.15
+              },
+              "size": 1,
+              "unfilled": 0,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "filled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              }
+            },
+            {
+              "id": "touch-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1039",
+                  "denominator": "10"
+                },
+                "value": 103.9
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 105.0,
+              "optimalSpread": 2.1907704227514233,
+              "state": "rejected_self_cross",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "touch-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1061",
+                  "denominator": "10"
+                },
+                "value": 106.1
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 105.0,
+              "optimalSpread": 2.1907704227514233,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              }
+            },
+            {
+              "id": "touch-q5",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "419",
+                  "denominator": "4"
+                },
+                "value": 104.75
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "reservationPrice": 105.8,
+              "optimalSpread": 2.090770422751423,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "touch-q6",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2137",
+                  "denominator": "20"
+                },
+                "value": 106.85
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "reservationPrice": 105.8,
+              "optimalSpread": 2.090770422751423,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              }
+            },
+            {
+              "id": "touch-q7",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "2133",
+                  "denominator": "20"
+                },
+                "value": 106.65
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              },
+              "reservationPrice": 107.6,
+              "optimalSpread": 1.8907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "touch-q8",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2171",
+                  "denominator": "20"
+                },
+                "value": 108.55
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              },
+              "reservationPrice": 107.6,
+              "optimalSpread": 1.8907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 1,
+            "cancelled": 2,
+            "unfilled_at_end": 3,
+            "suppressed_inventory_limit": 1,
+            "rejected_invalid_price": 0,
+            "rejected_self_cross": 1
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 3,
+            "received": 1,
+            "filled": 1,
+            "unfilled": 0,
+            "outcome": "filled",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 4,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "price_not_eligible",
+            "quotesExpiredBeforeTrade": [
+              "touch-q1"
+            ]
+          }
+        ],
+        "auditMismatches": []
+      },
+      "through": {
+        "observed": {
+          "id": "through",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "value": 2.0
+          },
+          "fillPolicy": "through",
+          "finalCash": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "finalInventory": 0,
+          "finalMid": {
+            "exact": {
+              "numerator": "107",
+              "denominator": "1"
+            },
+            "value": 107.0
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "markoutsUnavailable": 0
+          },
+          "fillRate": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "tail": {
+            "maxAbsInventory": 0,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            }
+          },
+          "fills": [],
+          "quotes": [
+            {
+              "id": "through-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1977",
+                  "denominator": "20"
+                },
+                "value": 98.85
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            },
+            {
+              "id": "through-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2023",
+                  "denominator": "20"
+                },
+                "value": 101.15
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            },
+            {
+              "id": "through-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1039",
+                  "denominator": "10"
+                },
+                "value": 103.9
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 105.0,
+              "optimalSpread": 2.1907704227514233,
+              "state": "rejected_self_cross",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "through-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1061",
+                  "denominator": "10"
+                },
+                "value": 106.1
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 105.0,
+              "optimalSpread": 2.1907704227514233,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "through-q5",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "2121",
+                  "denominator": "20"
+                },
+                "value": 106.05
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              },
+              "reservationPrice": 107.0,
+              "optimalSpread": 1.8907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "through-q6",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2159",
+                  "denominator": "20"
+                },
+                "value": 107.95
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              },
+              "reservationPrice": 107.0,
+              "optimalSpread": 1.8907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 0,
+            "cancelled": 2,
+            "unfilled_at_end": 3,
+            "suppressed_inventory_limit": 0,
+            "rejected_invalid_price": 0,
+            "rejected_self_cross": 1
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 3,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "strict_through_at_touch",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 4,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "price_not_eligible",
+            "quotesExpiredBeforeTrade": [
+              "through-q1",
+              "through-q2"
+            ]
+          }
+        ],
+        "auditMismatches": []
+      }
+    },
+    "instant-cancel-control": {
+      "touch": {
+        "observed": {
+          "id": "touch",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "fillPolicy": "touch",
+          "finalCash": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "finalInventory": 0,
+          "finalMid": {
+            "exact": {
+              "numerator": "107",
+              "denominator": "1"
+            },
+            "value": 107.0
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "markoutsUnavailable": 0
+          },
+          "fillRate": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "tail": {
+            "maxAbsInventory": 0,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            }
+          },
+          "fills": [],
+          "quotes": [
+            {
+              "id": "touch-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1977",
+                  "denominator": "20"
+                },
+                "value": 98.85
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "touch-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2023",
+                  "denominator": "20"
+                },
+                "value": 101.15
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "touch-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1039",
+                  "denominator": "10"
+                },
+                "value": 103.9
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 105.0,
+              "optimalSpread": 2.1907704227514233,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              }
+            },
+            {
+              "id": "touch-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1061",
+                  "denominator": "10"
+                },
+                "value": 106.1
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 105.0,
+              "optimalSpread": 2.1907704227514233,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              }
+            },
+            {
+              "id": "touch-q5",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "2121",
+                  "denominator": "20"
+                },
+                "value": 106.05
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              },
+              "reservationPrice": 107.0,
+              "optimalSpread": 1.8907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "touch-q6",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2159",
+                  "denominator": "20"
+                },
+                "value": 107.95
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              },
+              "reservationPrice": 107.0,
+              "optimalSpread": 1.8907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 0,
+            "cancelled": 4,
+            "unfilled_at_end": 2,
+            "suppressed_inventory_limit": 0,
+            "rejected_invalid_price": 0,
+            "rejected_self_cross": 0
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 3,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "price_not_eligible",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 4,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "price_not_eligible",
+            "quotesExpiredBeforeTrade": []
+          }
+        ],
+        "auditMismatches": []
+      },
+      "through": {
+        "observed": {
+          "id": "through",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "fillPolicy": "through",
+          "finalCash": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "finalInventory": 0,
+          "finalMid": {
+            "exact": {
+              "numerator": "107",
+              "denominator": "1"
+            },
+            "value": 107.0
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "markoutsUnavailable": 0
+          },
+          "fillRate": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "tail": {
+            "maxAbsInventory": 0,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            }
+          },
+          "fills": [],
+          "quotes": [
+            {
+              "id": "through-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1977",
+                  "denominator": "20"
+                },
+                "value": 98.85
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "through-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2023",
+                  "denominator": "20"
+                },
+                "value": 101.15
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "through-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1039",
+                  "denominator": "10"
+                },
+                "value": 103.9
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 105.0,
+              "optimalSpread": 2.1907704227514233,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              }
+            },
+            {
+              "id": "through-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1061",
+                  "denominator": "10"
+                },
+                "value": 106.1
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 105.0,
+              "optimalSpread": 2.1907704227514233,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              }
+            },
+            {
+              "id": "through-q5",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "2121",
+                  "denominator": "20"
+                },
+                "value": 106.05
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              },
+              "reservationPrice": 107.0,
+              "optimalSpread": 1.8907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "through-q6",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2159",
+                  "denominator": "20"
+                },
+                "value": 107.95
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              },
+              "reservationPrice": 107.0,
+              "optimalSpread": 1.8907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 0,
+            "cancelled": 4,
+            "unfilled_at_end": 2,
+            "suppressed_inventory_limit": 0,
+            "rejected_invalid_price": 0,
+            "rejected_self_cross": 0
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 3,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "price_not_eligible",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 4,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "price_not_eligible",
+            "quotesExpiredBeforeTrade": []
+          }
+        ],
+        "auditMismatches": []
+      }
+    },
+    "one-sided-saturation": {
+      "touch": {
+        "observed": {
+          "id": "touch",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "value": 2.0
+          },
+          "fillPolicy": "touch",
+          "finalCash": {
+            "exact": {
+              "numerator": "-3937",
+              "denominator": "20"
+            },
+            "value": -196.85
+          },
+          "finalInventory": 2,
+          "finalMid": {
+            "exact": {
+              "numerator": "95",
+              "denominator": "1"
+            },
+            "value": 95.0
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "-137",
+                "denominator": "20"
+              },
+              "value": -6.85
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "63",
+                "denominator": "20"
+              },
+              "value": 3.15
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "-10",
+                "denominator": "1"
+              },
+              "value": -10.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "markoutsUnavailable": 0
+          },
+          "fillRate": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "7"
+            },
+            "value": 0.2857142857142857
+          },
+          "tail": {
+            "maxAbsInventory": 2,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "12",
+                "denominator": "1"
+              },
+              "value": 12.0
+            }
+          },
+          "fills": [
+            {
+              "quoteId": "touch-q1",
+              "eventSeq": 2,
+              "time": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1977",
+                  "denominator": "20"
+                },
+                "value": 98.85
+              },
+              "quantity": 1,
+              "midAtFill": {
+                "exact": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "value": 100.0
+              }
+            },
+            {
+              "quoteId": "touch-q3",
+              "eventSeq": 3,
+              "time": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "98",
+                  "denominator": "1"
+                },
+                "value": 98.0
+              },
+              "quantity": 1,
+              "midAtFill": {
+                "exact": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "value": 100.0
+              }
+            }
+          ],
+          "quotes": [
+            {
+              "id": "touch-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1977",
+                  "denominator": "20"
+                },
+                "value": 98.85
+              },
+              "size": 1,
+              "unfilled": 0,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "filled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "touch-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2023",
+                  "denominator": "20"
+                },
+                "value": 101.15
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            },
+            {
+              "id": "touch-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "98",
+                  "denominator": "1"
+                },
+                "value": 98.0
+              },
+              "size": 1,
+              "unfilled": 0,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 99.1,
+              "optimalSpread": 2.1907704227514233,
+              "state": "filled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              }
+            },
+            {
+              "id": "touch-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "501",
+                  "denominator": "5"
+                },
+                "value": 100.2
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 99.1,
+              "optimalSpread": 2.1907704227514233,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              }
+            },
+            {
+              "id": "touch-q5",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1947",
+                  "denominator": "20"
+                },
+                "value": 97.35
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "reservationPrice": 98.4,
+              "optimalSpread": 2.090770422751423,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              }
+            },
+            {
+              "id": "touch-q6",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1989",
+                  "denominator": "20"
+                },
+                "value": 99.45
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "reservationPrice": 98.4,
+              "optimalSpread": 2.090770422751423,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "touch-q7",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "921",
+                  "denominator": "10"
+                },
+                "value": 92.1
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "1"
+                },
+                "value": 5.0
+              },
+              "reservationPrice": 93.0,
+              "optimalSpread": 1.7907704227514234,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "1"
+                },
+                "value": 5.0
+              }
+            },
+            {
+              "id": "touch-q8",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "939",
+                  "denominator": "10"
+                },
+                "value": 93.9
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "1"
+                },
+                "value": 5.0
+              },
+              "reservationPrice": 93.0,
+              "optimalSpread": 1.7907704227514234,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "touch-q9",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1867",
+                  "denominator": "20"
+                },
+                "value": 93.35
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "6",
+                  "denominator": "1"
+                },
+                "value": 6.0
+              },
+              "reservationPrice": 94.2,
+              "optimalSpread": 1.6907704227514233,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "6",
+                  "denominator": "1"
+                },
+                "value": 6.0
+              }
+            },
+            {
+              "id": "touch-q10",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1901",
+                  "denominator": "20"
+                },
+                "value": 95.05
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "6",
+                  "denominator": "1"
+                },
+                "value": 6.0
+              },
+              "reservationPrice": 94.2,
+              "optimalSpread": 1.6907704227514233,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 2,
+            "cancelled": 2,
+            "unfilled_at_end": 3,
+            "suppressed_inventory_limit": 3,
+            "rejected_invalid_price": 0,
+            "rejected_self_cross": 0
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 2,
+            "received": 1,
+            "filled": 1,
+            "unfilled": 0,
+            "outcome": "filled",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 3,
+            "received": 2,
+            "filled": 1,
+            "unfilled": 1,
+            "outcome": "eligible_quantity_exhausted",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 4,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "no_live_quote_on_side",
+            "quotesExpiredBeforeTrade": [
+              "touch-q2"
+            ]
+          },
+          {
+            "eventSeq": 5,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "no_live_quote_on_side",
+            "quotesExpiredBeforeTrade": [
+              "touch-q4"
+            ]
+          }
+        ],
+        "auditMismatches": []
+      },
+      "through": {
+        "observed": {
+          "id": "through",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "value": 2.0
+          },
+          "fillPolicy": "through",
+          "finalCash": {
+            "exact": {
+              "numerator": "-197",
+              "denominator": "1"
+            },
+            "value": -197.0
+          },
+          "finalInventory": 2,
+          "finalMid": {
+            "exact": {
+              "numerator": "95",
+              "denominator": "1"
+            },
+            "value": 95.0
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "-7",
+                "denominator": "1"
+              },
+              "value": -7.0
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "3",
+                "denominator": "1"
+              },
+              "value": 3.0
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "-10",
+                "denominator": "1"
+              },
+              "value": -10.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "6",
+                "denominator": "1"
+              },
+              "value": 6.0
+            },
+            "markoutsUnavailable": 0
+          },
+          "fillRate": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "7"
+            },
+            "value": 0.2857142857142857
+          },
+          "tail": {
+            "maxAbsInventory": 2,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "12",
+                "denominator": "1"
+              },
+              "value": 12.0
+            }
+          },
+          "fills": [
+            {
+              "quoteId": "through-q1",
+              "eventSeq": 3,
+              "time": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1977",
+                  "denominator": "20"
+                },
+                "value": 98.85
+              },
+              "quantity": 1,
+              "midAtFill": {
+                "exact": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "value": 100.0
+              }
+            },
+            {
+              "quoteId": "through-q3",
+              "eventSeq": 4,
+              "time": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              },
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1963",
+                  "denominator": "20"
+                },
+                "value": 98.15
+              },
+              "quantity": 1,
+              "midAtFill": {
+                "exact": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "value": 100.0
+              }
+            }
+          ],
+          "quotes": [
+            {
+              "id": "through-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1977",
+                  "denominator": "20"
+                },
+                "value": 98.85
+              },
+              "size": 1,
+              "unfilled": 0,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "filled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              }
+            },
+            {
+              "id": "through-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "2023",
+                  "denominator": "20"
+                },
+                "value": 101.15
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 2.2907704227514234,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "value": 4.0
+              }
+            },
+            {
+              "id": "through-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1963",
+                  "denominator": "20"
+                },
+                "value": 98.15
+              },
+              "size": 1,
+              "unfilled": 0,
+              "postedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "reservationPrice": 99.2,
+              "optimalSpread": 2.090770422751423,
+              "state": "filled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            },
+            {
+              "id": "through-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "401",
+                  "denominator": "4"
+                },
+                "value": 100.25
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "reservationPrice": 99.2,
+              "optimalSpread": 2.090770422751423,
+              "state": "cancelled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "1"
+                },
+                "value": 5.0
+              }
+            },
+            {
+              "id": "through-q5",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "488",
+                  "denominator": "5"
+                },
+                "value": 97.6
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              },
+              "reservationPrice": 98.6,
+              "optimalSpread": 1.9907704227514236,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            },
+            {
+              "id": "through-q6",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "498",
+                  "denominator": "5"
+                },
+                "value": 99.6
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              },
+              "reservationPrice": 98.6,
+              "optimalSpread": 1.9907704227514236,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "through-q7",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "921",
+                  "denominator": "10"
+                },
+                "value": 92.1
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "1"
+                },
+                "value": 5.0
+              },
+              "reservationPrice": 93.0,
+              "optimalSpread": 1.7907704227514234,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "1"
+                },
+                "value": 5.0
+              }
+            },
+            {
+              "id": "through-q8",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "939",
+                  "denominator": "10"
+                },
+                "value": 93.9
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "1"
+                },
+                "value": 5.0
+              },
+              "reservationPrice": 93.0,
+              "optimalSpread": 1.7907704227514234,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "through-q9",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1867",
+                  "denominator": "20"
+                },
+                "value": 93.35
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "6",
+                  "denominator": "1"
+                },
+                "value": 6.0
+              },
+              "reservationPrice": 94.2,
+              "optimalSpread": 1.6907704227514233,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "6",
+                  "denominator": "1"
+                },
+                "value": 6.0
+              }
+            },
+            {
+              "id": "through-q10",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1901",
+                  "denominator": "20"
+                },
+                "value": 95.05
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "6",
+                  "denominator": "1"
+                },
+                "value": 6.0
+              },
+              "reservationPrice": 94.2,
+              "optimalSpread": 1.6907704227514233,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 2,
+            "cancelled": 2,
+            "unfilled_at_end": 3,
+            "suppressed_inventory_limit": 3,
+            "rejected_invalid_price": 0,
+            "rejected_self_cross": 0
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 2,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "strict_through_at_touch",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 3,
+            "received": 2,
+            "filled": 1,
+            "unfilled": 1,
+            "outcome": "eligible_quantity_exhausted",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 4,
+            "received": 1,
+            "filled": 1,
+            "unfilled": 0,
+            "outcome": "filled",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 5,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "no_live_quote_on_side",
+            "quotesExpiredBeforeTrade": [
+              "through-q2"
+            ]
+          }
+        ],
+        "auditMismatches": []
+      }
+    },
+    "post-horizon-stale-fill": {
+      "touch": {
+        "observed": {
+          "id": "touch",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "value": 2.0
+          },
+          "fillPolicy": "touch",
+          "finalCash": {
+            "exact": {
+              "numerator": "403",
+              "denominator": "4"
+            },
+            "value": 100.75
+          },
+          "finalInventory": -1,
+          "finalMid": {
+            "exact": {
+              "numerator": "103",
+              "denominator": "1"
+            },
+            "value": 103.0
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "-9",
+                "denominator": "4"
+              },
+              "value": -2.25
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "-13",
+                "denominator": "4"
+              },
+              "value": -3.25
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "value": 1.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "markoutsUnavailable": 1
+          },
+          "fillRate": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "3"
+            },
+            "value": 0.3333333333333333
+          },
+          "tail": {
+            "maxAbsInventory": 1,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "13",
+                "denominator": "4"
+              },
+              "value": 3.25
+            }
+          },
+          "fills": [
+            {
+              "quoteId": "touch-q2",
+              "eventSeq": 3,
+              "time": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "403",
+                  "denominator": "4"
+                },
+                "value": 100.75
+              },
+              "quantity": 1,
+              "midAtFill": {
+                "exact": {
+                  "numerator": "104",
+                  "denominator": "1"
+                },
+                "value": 104.0
+              }
+            }
+          ],
+          "quotes": [
+            {
+              "id": "touch-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "397",
+                  "denominator": "4"
+                },
+                "value": 99.25
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 1.4907704227514234,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "touch-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "403",
+                  "denominator": "4"
+                },
+                "value": 100.75
+              },
+              "size": 1,
+              "unfilled": 0,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 1.4907704227514234,
+              "state": "filled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              }
+            },
+            {
+              "id": "touch-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1033",
+                  "denominator": "10"
+                },
+                "value": 103.3
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 104.0,
+              "optimalSpread": 1.3907704227514235,
+              "state": "rejected_self_cross",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "touch-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1047",
+                  "denominator": "10"
+                },
+                "value": 104.7
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 104.0,
+              "optimalSpread": 1.3907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 1,
+            "cancelled": 0,
+            "unfilled_at_end": 2,
+            "suppressed_inventory_limit": 0,
+            "rejected_invalid_price": 0,
+            "rejected_self_cross": 1
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 3,
+            "received": 1,
+            "filled": 1,
+            "unfilled": 0,
+            "outcome": "filled",
+            "quotesExpiredBeforeTrade": []
+          }
+        ],
+        "auditMismatches": []
+      },
+      "through": {
+        "observed": {
+          "id": "through",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "value": 2.0
+          },
+          "fillPolicy": "through",
+          "finalCash": {
+            "exact": {
+              "numerator": "403",
+              "denominator": "4"
+            },
+            "value": 100.75
+          },
+          "finalInventory": -1,
+          "finalMid": {
+            "exact": {
+              "numerator": "103",
+              "denominator": "1"
+            },
+            "value": 103.0
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "-9",
+                "denominator": "4"
+              },
+              "value": -2.25
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "-13",
+                "denominator": "4"
+              },
+              "value": -3.25
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "value": 1.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "markoutsUnavailable": 1
+          },
+          "fillRate": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "3"
+            },
+            "value": 0.3333333333333333
+          },
+          "tail": {
+            "maxAbsInventory": 1,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "13",
+                "denominator": "4"
+              },
+              "value": 3.25
+            }
+          },
+          "fills": [
+            {
+              "quoteId": "through-q2",
+              "eventSeq": 3,
+              "time": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "403",
+                  "denominator": "4"
+                },
+                "value": 100.75
+              },
+              "quantity": 1,
+              "midAtFill": {
+                "exact": {
+                  "numerator": "104",
+                  "denominator": "1"
+                },
+                "value": 104.0
+              }
+            }
+          ],
+          "quotes": [
+            {
+              "id": "through-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "397",
+                  "denominator": "4"
+                },
+                "value": 99.25
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 1.4907704227514234,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            },
+            {
+              "id": "through-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "403",
+                  "denominator": "4"
+                },
+                "value": 100.75
+              },
+              "size": 1,
+              "unfilled": 0,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": 100.0,
+              "optimalSpread": 1.4907704227514234,
+              "state": "filled",
+              "endedAt": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              }
+            },
+            {
+              "id": "through-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "1033",
+                  "denominator": "10"
+                },
+                "value": 103.3
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 104.0,
+              "optimalSpread": 1.3907704227514235,
+              "state": "rejected_self_cross",
+              "endedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              }
+            },
+            {
+              "id": "through-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "1047",
+                  "denominator": "10"
+                },
+                "value": 104.7
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "reservationPrice": 104.0,
+              "optimalSpread": 1.3907704227514235,
+              "state": "unfilled_at_end",
+              "endedAt": null
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 1,
+            "cancelled": 0,
+            "unfilled_at_end": 2,
+            "suppressed_inventory_limit": 0,
+            "rejected_invalid_price": 0,
+            "rejected_self_cross": 1
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 3,
+            "received": 1,
+            "filled": 1,
+            "unfilled": 0,
+            "outcome": "filled",
+            "quotesExpiredBeforeTrade": []
+          }
+        ],
+        "auditMismatches": []
+      }
+    },
+    "all-quotes-refused": {
+      "touch": {
+        "observed": {
+          "id": "touch",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "value": 2.0
+          },
+          "fillPolicy": "touch",
+          "finalCash": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "finalInventory": 2,
+          "finalMid": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "value": 0.01
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "markoutsUnavailable": 0
+          },
+          "fillRate": null,
+          "tail": {
+            "maxAbsInventory": 2,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            }
+          },
+          "fills": [],
+          "quotes": [
+            {
+              "id": "touch-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "-157",
+                  "denominator": "50"
+                },
+                "value": -3.14
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": -1.99,
+              "optimalSpread": 2.2907704227514234,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              }
+            },
+            {
+              "id": "touch-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "-21",
+                  "denominator": "25"
+                },
+                "value": -0.84
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": -1.99,
+              "optimalSpread": 2.2907704227514234,
+              "state": "rejected_invalid_price",
+              "endedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              }
+            },
+            {
+              "id": "touch-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "-239",
+                  "denominator": "100"
+                },
+                "value": -2.39
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              },
+              "reservationPrice": -1.3900000000000001,
+              "optimalSpread": 1.9907704227514236,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            },
+            {
+              "id": "touch-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "-39",
+                  "denominator": "100"
+                },
+                "value": -0.39
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              },
+              "reservationPrice": -1.3900000000000001,
+              "optimalSpread": 1.9907704227514236,
+              "state": "rejected_invalid_price",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 0,
+            "cancelled": 0,
+            "unfilled_at_end": 0,
+            "suppressed_inventory_limit": 2,
+            "rejected_invalid_price": 2,
+            "rejected_self_cross": 0
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 2,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "no_live_quote_on_side",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 3,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "no_live_quote_on_side",
+            "quotesExpiredBeforeTrade": []
+          }
+        ],
+        "auditMismatches": []
+      },
+      "through": {
+        "observed": {
+          "id": "through",
+          "cancelLatencySeconds": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "value": 2.0
+          },
+          "fillPolicy": "through",
+          "finalCash": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "finalInventory": 2,
+          "finalMid": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "100"
+            },
+            "value": 0.01
+          },
+          "cashConservationResidual": {
+            "exact": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "value": 0.0
+          },
+          "inventoryConservationResidual": 0,
+          "pnl": {
+            "total": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "spreadCapture": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "inventory": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "adverseSelectionCost": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            },
+            "markoutsUnavailable": 0
+          },
+          "fillRate": null,
+          "tail": {
+            "maxAbsInventory": 2,
+            "maxMarkToMidDrawdown": {
+              "exact": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "value": 0.0
+            }
+          },
+          "fills": [],
+          "quotes": [
+            {
+              "id": "through-q1",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "-157",
+                  "denominator": "50"
+                },
+                "value": -3.14
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": -1.99,
+              "optimalSpread": 2.2907704227514234,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              }
+            },
+            {
+              "id": "through-q2",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "-21",
+                  "denominator": "25"
+                },
+                "value": -0.84
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              },
+              "reservationPrice": -1.99,
+              "optimalSpread": 2.2907704227514234,
+              "state": "rejected_invalid_price",
+              "endedAt": {
+                "exact": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "value": 0.0
+              }
+            },
+            {
+              "id": "through-q3",
+              "side": "bid",
+              "price": {
+                "exact": {
+                  "numerator": "-239",
+                  "denominator": "100"
+                },
+                "value": -2.39
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              },
+              "reservationPrice": -1.3900000000000001,
+              "optimalSpread": 1.9907704227514236,
+              "state": "suppressed_inventory_limit",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            },
+            {
+              "id": "through-q4",
+              "side": "ask",
+              "price": {
+                "exact": {
+                  "numerator": "-39",
+                  "denominator": "100"
+                },
+                "value": -0.39
+              },
+              "size": 1,
+              "unfilled": 1,
+              "postedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              },
+              "reservationPrice": -1.3900000000000001,
+              "optimalSpread": 1.9907704227514236,
+              "state": "rejected_invalid_price",
+              "endedAt": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "value": 3.0
+              }
+            }
+          ],
+          "quoteStateCounts": {
+            "filled": 0,
+            "cancelled": 0,
+            "unfilled_at_end": 0,
+            "suppressed_inventory_limit": 2,
+            "rejected_invalid_price": 2,
+            "rejected_self_cross": 0
+          }
+        },
+        "tradeOutcomes": [
+          {
+            "eventSeq": 2,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "no_live_quote_on_side",
+            "quotesExpiredBeforeTrade": []
+          },
+          {
+            "eventSeq": 3,
+            "received": 1,
+            "filled": 0,
+            "unfilled": 1,
+            "outcome": "no_live_quote_on_side",
+            "quotesExpiredBeforeTrade": []
+          }
+        ],
+        "auditMismatches": []
+      }
+    }
+  },
+  "outputSha256ByCase": {
+    "delayed-price-jump": "f46e95cfc76bfa8d4e0534d588c8e945650ea6afbb96c68db44018d35ac8f9fc",
+    "instant-cancel-control": "58031d3547f50c7cc47b635ec1553ac89203779d56a47797469ec645d5869e8e",
+    "one-sided-saturation": "bcc76a7f096200e79789b2b951af6835ed0f0ce8e96e71761d5e059d1900d3cf",
+    "post-horizon-stale-fill": "c7e52641b64b5a145bdad1067931518c2ffe57ed6d6fe2a397d853498a2b64e6",
+    "all-quotes-refused": "dc1ee35dfad48f4f3440bf6b41c4b5fd44dd4080d0f01d5aa377bfbb464e8b90"
+  }
+}
