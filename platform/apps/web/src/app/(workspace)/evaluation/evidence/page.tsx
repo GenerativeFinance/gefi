@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
+import { RecordedMetric } from "@/components/m8/recorded-metric";
 import { EvaluationSelectedRun } from "@/components/m8/evaluation-selected-run";
 import evidence from "@/lib/m8/evaluation-evidence.json";
 
@@ -188,9 +189,6 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
         </section>
         {evidence.supplemental.map((item) => {
           const key = item.experimentId.toLowerCase();
-          const value = (c: (typeof item.criteria)[number]) => c.interval
-            ? `${fixed(c.value ?? 0, 0)} (${c.interval.level * 100}% interval ${fixed(c.interval.lower, 0)} to ${fixed(c.interval.upper, 0)})`
-            : c.unit === "share of deals" && c.value !== null ? percent(c.value) : c.value === null ? "not recorded" : c.value.toLocaleString("en-US");
           return (
             <section key={item.experimentId} className="card col" aria-labelledby={`${key}-heading`} data-testid={`${key}-study`} style={{ minWidth: 0 }}>
               <h3 id={`${key}-heading`}>{item.experimentId} supplemental study · #{item.issue} · {item.stage} attempt {item.attempt}</h3>
@@ -206,10 +204,14 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
               <div className="tw" tabIndex={0} role="region" aria-label={`${item.experimentId} criteria`}>
                 <table className="tbl">
                   <caption className="xs mu" style={{ textAlign: "left", padding: "8px 12px" }}>Registered criteria and the final attempt&apos;s recorded values</caption>
-                  <thead><tr><th scope="col">Criterion</th><th scope="col">Rule</th><th scope="col" className="r">Recorded</th><th scope="col">Unit</th><th scope="col">Outcome</th></tr></thead>
+                  <thead><tr><th scope="col">Criterion</th><th scope="col">Rule</th><th scope="col">Recorded value and population</th><th scope="col">Outcome</th></tr></thead>
                   <tbody>{item.criteria.map((c) => (
-                    <tr key={c.id}><th scope="row">{c.id}</th><td>{c.operator === "interval_below_zero" ? "model − baseline interval below 0" : operator(c.operator, c.threshold)}</td>
-                      <td className="r">{value(c)}{c.denominator !== null ? ` / ${c.denominator.toLocaleString("en-US")}` : ""}</td><td>{c.unit}</td>
+                    <tr key={c.id}><th scope="row">{c.id}</th>
+                      <td>{c.operator === "interval_below_zero" ? "model − baseline interval below 0" : operator(c.operator, c.threshold)} {c.unit}</td>
+                      <td>
+                        <RecordedMetric metric={c} />
+                        {c.interval && <span> ({percent(c.interval.level)} interval {fixed(c.interval.lower, 0)} to {fixed(c.interval.upper, 0)} {c.unit})</span>}
+                      </td>
                       <td><span className={`chip ${c.status === "passed" ? "ok" : "bad"}`}>{c.status}</span></td></tr>
                   ))}</tbody>
                 </table>

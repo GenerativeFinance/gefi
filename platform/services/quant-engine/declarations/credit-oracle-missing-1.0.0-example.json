@@ -1,0 +1,150 @@
+{
+  "input": {
+    "applicant": {
+      "decisionDate": "2024-06-01",
+      "features": {
+        "delinquencies": {
+          "observedAt": "2024-05-01",
+          "sourceId": "bureau-x",
+          "value": "2"
+        },
+        "dti": {
+          "observedAt": "2024-05-01",
+          "sourceId": "bureau-x",
+          "value": "0.5"
+        },
+        "tradelines": null
+      },
+      "id": "app-1",
+      "lenderId": "lender-a"
+    },
+    "currency": "USD",
+    "ead": {
+      "amountMinor": "1000000",
+      "sourceId": "ccf-v2",
+      "status": "estimated"
+    },
+    "lgd": {
+      "sourceId": "policy-lgd-v1",
+      "status": "assumed",
+      "value": "0.45"
+    },
+    "minorDigits": 2,
+    "policy": {
+      "approveBelowPd": "0.05",
+      "declineAtOrAbovePd": "0.3",
+      "thinFileFeature": "tradelines",
+      "thinFileMinimum": "3"
+    },
+    "requestedAssurance": "none",
+    "scorecard": {
+      "defaultDefinition": "dpd90-12m",
+      "features": [
+        {
+          "coefficient": "3",
+          "name": "dti",
+          "postOutcome": false,
+          "reference": "0.3",
+          "required": true
+        },
+        {
+          "coefficient": "0.5",
+          "name": "delinquencies",
+          "postOutcome": false,
+          "reference": "0",
+          "required": true
+        },
+        {
+          "coefficient": "-0.1",
+          "name": "tradelines",
+          "postOutcome": false,
+          "reference": "5",
+          "required": false
+        }
+      ],
+      "horizonMonths": 12,
+      "id": "retail-pd",
+      "intercept": "-4",
+      "version": "1.0.0"
+    }
+  },
+  "output": {
+    "applicantId": "app-1",
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "completed",
+    "configurationSha256": "8aafd0ada7cd7cd596ea38c48a921f7d3e5bf7eb68306708c6b964d86c38d4ba",
+    "currency": "USD",
+    "decisionDate": "2024-06-01",
+    "escalations": [
+      "THIN_FILE",
+      "GREY_BAND_PD"
+    ],
+    "expectedLossMinor": "53641",
+    "experimentScope": "unregistered_missingness_controls_supplement",
+    "experimentStatus": "not_run",
+    "exposureAtDefault": {
+      "amountMinor": "1000000",
+      "sourceId": "ccf-v2",
+      "status": "estimated"
+    },
+    "featureProvenance": {
+      "delinquencies": {
+        "observedAt": "2024-05-01",
+        "sourceId": "bureau-x",
+        "status": "observed"
+      },
+      "dti": {
+        "observedAt": "2024-05-01",
+        "sourceId": "bureau-x",
+        "status": "observed"
+      },
+      "tradelines": {
+        "status": "missing_reference_imputed"
+      }
+    },
+    "lenderId": "lender-a",
+    "limitations": [
+      "scorecard coefficients are caller-supplied, not trained here",
+      "no fairness or underwriting-correctness claim",
+      "federated training is a proposed deployment mode only"
+    ],
+    "logOdds": "-2.000000000000",
+    "lossGivenDefault": {
+      "sourceId": "policy-lgd-v1",
+      "status": "assumed",
+      "value": "0.450000000000"
+    },
+    "missingRequired": [],
+    "missingnessPolicy": "optional_null_equivalent_to_absence_at_declared_reference",
+    "model": "GF-M06",
+    "modelVersion": "credit-oracle-missing-1.0.0",
+    "normalization": {
+      "computationInputSha256": "4180e48abbfdbc2fb29b999184f15b76a2face5b1a193323dfe02b388a458812",
+      "optionalNullToAbsent": [
+        "tradelines"
+      ]
+    },
+    "policyCandidate": "manual_escalation",
+    "probabilityOfDefault": "0.119202922022",
+    "reasonCodes": [
+      {
+        "feature": "delinquencies",
+        "logOddsContribution": "1.000000000000"
+      },
+      {
+        "feature": "dti",
+        "logOddsContribution": "0.600000000000"
+      }
+    ],
+    "recommendationStatus": "reviewer_decision_required",
+    "scorecard": {
+      "defaultDefinition": "dpd90-12m",
+      "horizonMonths": 12,
+      "id": "retail-pd",
+      "version": "1.0.0"
+    },
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "upstreamModelVersion": "credit-oracle-1.0.0"
+  },
+  "scope": "Observed authored synthetic null-optional worked example, not independent oracle or authorized service result."
+}

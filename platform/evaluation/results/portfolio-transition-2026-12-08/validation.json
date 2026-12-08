@@ -1,0 +1,126 @@
+{
+  "scope": "synthetic_retained_transition_conformance_not_production_execution",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "registeredPlanRevision": "d0041c29",
+  "testedRevision": "85dbc3f9f11c2abd69a512bc504d0d46d741d79c",
+  "sourcePins": {
+    "platform/apps/web/src/components/m8/portfolio-allocation-transition.tsx": {
+      "sha256": "68a58529aee93aadc5caa5aa2f2bebc02180d526f0b206eaa4c2c0d5c760df36",
+      "bytes": 7103
+    },
+    "platform/apps/web/src/components/m8/portfolio-allocation-transition.module.css": {
+      "sha256": "157e52019897e85ea6b4308d3d98d4796e33af1a479737390c140a2a328f0ccf",
+      "bytes": 983
+    },
+    "platform/apps/web/src/components/m8/portfolio-workspace.tsx": {
+      "sha256": "89e04a969ec8b3b2f8dad48597da5dc51f1b0976b15e0bc4dff524a3638867c7",
+      "bytes": 13975
+    },
+    "platform/apps/web/src/lib/m8/portfolio-transition.ts": {
+      "sha256": "8538ca4bd5d53df4a76207af044edcc446c7c7e331ebc0ab15d47e5cbfdb100e",
+      "bytes": 5309
+    },
+    "platform/apps/web/src/lib/m8/portfolio-transition.test.mjs": {
+      "sha256": "2a9e679507be4209212f96e860b8f9bb9540257496908090383f1ab98cba824c",
+      "bytes": 5141
+    },
+    "platform/apps/web/src/lib/m8/portfolio-transition.json": {
+      "sha256": "ced37b5c1a87a3b1ab9b092ba2662584feabbf51ab8c7b41beb2405fa9196a44",
+      "bytes": 27772
+    },
+    "platform/apps/web/scripts/portfolio-transition-browser-check.mjs": {
+      "sha256": "c8b0fde9b46491e24e02dcb70522f794ddb475c52715653adceecbdb14323298",
+      "bytes": 5126
+    },
+    "platform/evaluation/portfolio_transition.py": {
+      "sha256": "88ff6ed40b458e97b4c152dbe106ff86fc54bb95831b56fd1a7974c970aa15f2",
+      "bytes": 3525
+    },
+    "platform/evaluation/tests/test_portfolio_transition.py": {
+      "sha256": "20bbcf71f2a2d1da4384500203d2d33b2732c3205ac49969005f4ae2bc305724",
+      "bytes": 1457
+    },
+    "platform/evaluation/fixtures/portfolio-transition-v1.json": {
+      "sha256": "767054413777435e5dd59062fe23afba2166871a5cc4f00478ca32f4b4a6d2d9",
+      "bytes": 1966
+    },
+    "platform/services/quant-engine/gefi_quant/portfolio_optimiser.py": {
+      "sha256": "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3",
+      "bytes": 3648
+    },
+    "platform/services/quant-engine/gefi_quant/portfolio_math.py": {
+      "sha256": "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc",
+      "bytes": 6890
+    },
+    "platform/services/quant-engine/declarations/portfolio-optimiser-1.0.0.json": {
+      "sha256": "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
+      "bytes": 17338
+    },
+    "platform/services/quant-engine/tests/reference_studies/portfolio-2026-12-03-inputs.json": {
+      "sha256": "8b1cb4b96d90d23da52422d462c4a215e140dfe65a5e95dcf747d524aac5a2ab",
+      "bytes": 20034
+    },
+    "platform/services/quant-engine/tests/reference_studies/portfolio-2026-12-03-observed.json": {
+      "sha256": "d8e790cf061c73cd5742235358548a5a1706eb8179adc922cc696f3722dd0574",
+      "bytes": 56463
+    },
+    "platform/evaluation/protocols/gfm02-min-variance-v1.json": {
+      "sha256": "87da55dc5e33f811ccc4c29d3f7459e3d7c81ad276127b54879a061aefd61e7a",
+      "bytes": 9572
+    },
+    "platform/evaluation/results/gfm02-min-variance/development-attempt-1.json": {
+      "sha256": "d7dec39116d5dcaba1eefc88454e772c6a4b2efd1809fd3ae71cb54e188c4bfb",
+      "bytes": 10578
+    },
+    "platform/evaluation/results/gfm02-min-variance/final-attempt-1.json": {
+      "sha256": "ad9d5bed23ae15146e6d496f834b9d98b4d05ce56dc37b8d93b0ac239202f9e0",
+      "bytes": 10572
+    }
+  },
+  "environment": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "pnpm": "11.25.0",
+    "declaredPnpm": "10.33.3",
+    "vitest": "not_used_web_Node_test_runner",
+    "browser": "158.0.8127.108",
+    "mode": "GEFI_MODE=demo; local production build; no API activated"
+  },
+  "checks": {
+    "web": {
+      "collected": 325,
+      "passed": 325,
+      "skips": 0,
+      "newTransitionMethods": 10
+    },
+    "pythonTransition": {
+      "collected": 3,
+      "passed": 3
+    },
+    "originalProducer": {
+      "collected": 8,
+      "passed": 8
+    },
+    "originalExperimentDevelopmentTests": {
+      "collected": 11,
+      "passed": 11
+    },
+    "typecheck": "passed",
+    "focusedLint": "passed",
+    "productionBuild": "passed_after_authorized_font_network",
+    "browser": "15 named success/recovery groups across1440/1024/390; zero page errors; actual mobile horizontal scroll asserted"
+  },
+  "retainedFailures": [
+    "New Python retention assertion initially looked for nonexistent root status, then contract.status, raising KeyError. Replaced with exact frozen final archive SHA-256 check; no study/archive changes.",
+    "Initial production build failed DNS lookup for existing Google Fonts in sandbox; raw log retained. Authorized network build passed.",
+    "Port3237 was occupied; unrelated process left alone. Tested isolated server3347."
+  ],
+  "limitations": [
+    "No statistical holdout was generated or scored. #679 study/protocol/development/final bytes unchanged.",
+    "Starting allocations are supplied reference values, not actual account holdings.",
+    "Turnover notional at fixed supplied capital, not buy-plus-sell traded notional, executed lots or fees.",
+    "Costs unsupported/null in all cases, including zero turnover.",
+    "Project-authorized runtime/readback/activation and durable receipts are S01/#901 integration gates. No API or database changed."
+  ]
+}
