@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { RecordedMetric } from "@/components/m8/recorded-metric";
+import { OptionsResearchEvidence } from "@/components/m8/options-research-evidence";
 import { EvaluationSelectedRun } from "@/components/m8/evaluation-selected-run";
 import evidence from "@/lib/m8/evaluation-evidence.json";
 
@@ -55,6 +56,7 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
 
       <section className="col" aria-labelledby="published-heading" style={{ gap: 16, minWidth: 0 }}>
         <h2 id="published-heading">Published study evidence · not computed from your run</h2>
+        <OptionsResearchEvidence study={params.optionsStudy} attempt={params.optionsAttempt} runId={runId} />
 
         <section className="card col" aria-labelledby="m38-heading" data-testid="study-gf-m38" style={{ minWidth: 0 }}>
           <h3 id="m38-heading">{experiment.experimentId} startup runway · reference study {study.study}</h3>
