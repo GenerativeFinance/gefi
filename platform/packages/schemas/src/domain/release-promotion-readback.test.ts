@@ -31,7 +31,7 @@ it("retains the recorded promotion and the failed smoke observed after it", asyn
 });
 
 it.each([
-  ["absent", async () => undefined],
+  ["absent", async (): Promise<undefined> => undefined],
   ["transport error", async () => { throw new Error("private transport diagnostic"); }],
 ] as const)("retains the promotion but makes no observation claim when readback is %s", async (_, read) => {
   expect(await assessPromotionReadback(promotion, actor, read, now)).toEqual({
