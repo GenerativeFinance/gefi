@@ -44,7 +44,8 @@ No quantities are summed across units or revision cutoffs. A unit mismatch
 with #731's barrel draws keeps the observed amount/unit and withholds the
 estimate. An absent period is not manufactured as zero. A recorded zero stays
 zero. Contradictory coverage, unsafe numeric draws, duplicate identities,
-impossible weeks and partition/version mismatches refuse inspection. Decimal
+impossible weeks, disagreement with the recorded origin Monday and
+partition/version mismatches refuse inspection. Decimal
 observations above JavaScript's safe integer range retain all twelve decimal
 places through BigInt handling. Nonterminating roster fractions use the
 producer's twelve-place half-even convention.
@@ -84,7 +85,8 @@ deterministic study checks are included in those four evaluation tests.
 
 ## Actual browser evidence and unfinished checks
 
-Normal connected Chrome, production Next server with `GEFI_MODE=demo` at
+Normal connected Chrome on source `79c54a93` (before the subsequent additional
+origin/period consistency guard), production Next server with `GEFI_MODE=demo` at
 `http://127.0.0.1:4318/evidence/experiment#commodity-flow`:
 
 - At **1440×1000**, keyboard Enter opened #731; focus moved to its result

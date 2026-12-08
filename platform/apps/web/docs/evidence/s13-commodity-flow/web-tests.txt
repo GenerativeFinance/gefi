@@ -2,688 +2,688 @@
 > @gefi/web@0.1.0 test
 > node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs
 
-(node:17856) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12348) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ the three queues are separate and every case names exact resources and a scope (12.443875ms)
-✔ moderation: reason required, appeal by the author only, decided by a different moderator (0.70325ms)
-✔ security: a stale case refuses writes until the latest state is read; the directory can fail and recover (0.281833ms)
-✔ support: access is explained not granted, claims are routed, deletion is never performed (0.297625ms)
-✔ no successful message claims a delivered notice, completed deletion or applied suspension (0.822416ms)
-(node:17856) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/admin-casework.ts is not specified and it doesn't parse as CommonJS.
+(node:12348) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/admin-casework.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17857) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ the three queues are separate and every case names exact resources and a scope (2.676584ms)
+✔ moderation: reason required, appeal by the author only, decided by a different moderator (3.37375ms)
+✔ security: a stale case refuses writes until the latest state is read; the directory can fail and recover (0.275708ms)
+✔ support: access is explained not granted, claims are routed, deletion is never performed (0.713792ms)
+✔ no successful message claims a delivered notice, completed deletion or applied suspension (1.147292ms)
+(node:12349) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ retained result context survives loss of current execution availability and uses recorded units (1.466792ms)
-✔ historical run selection rejects crossed project/model/scenario/version bindings (0.559334ms)
-✔ exact minor units keep sign, grouping and currency without floating point (0.229709ms)
-✔ browser digest matches node and every recorded identity must agree (9.236958ms)
-✔ owner refusals map to actionable recovery states (0.441583ms)
-✔ a refused decision asks for current authority without asserting that read access was revoked (0.17675ms)
-✔ review projection rejects an unknown status (0.494041ms)
-✔ RFC 6901 pointers resolve escapes, arrays and misses (0.715375ms)
-✔ first-shortfall citations are checked against the verified bytes, field by field (7.165334ms)
-✔ not-reached explanations and current revisions parse; recorded values are shown as stored (11.008375ms)
-✔ currency entry converts decimal text exactly within the recorded-assumption contract (0.59ms)
-✔ recalculation uses current scenario bindings and preserves the verified historical input (4.166958ms)
-✔ zero and signed periodic bindings remain distinct and respect the current cash ranges (1.44325ms)
-✔ privacy answers: recorded facts, browser checks and explicit unknowns (2.584542ms)
-✔ privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields (0.293208ms)
-✔ supporting evidence is checked against the verified bytes, run, manifest and dataset snapshots (1.346625ms)
-(node:17857) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/authorized-cash.ts is not specified and it doesn't parse as CommonJS.
+✔ retained result context survives loss of current execution availability and uses recorded units (15.231125ms)
+✔ historical run selection rejects crossed project/model/scenario/version bindings (0.728084ms)
+✔ exact minor units keep sign, grouping and currency without floating point (0.274458ms)
+✔ browser digest matches node and every recorded identity must agree (10.485625ms)
+✔ owner refusals map to actionable recovery states (0.455208ms)
+✔ a refused decision asks for current authority without asserting that read access was revoked (0.230791ms)
+✔ review projection rejects an unknown status (0.265584ms)
+✔ RFC 6901 pointers resolve escapes, arrays and misses (4.770042ms)
+✔ first-shortfall citations are checked against the verified bytes, field by field (27.376875ms)
+✔ not-reached explanations and current revisions parse; recorded values are shown as stored (2.232292ms)
+✔ currency entry converts decimal text exactly within the recorded-assumption contract (0.266791ms)
+✔ recalculation uses current scenario bindings and preserves the verified historical input (1.734833ms)
+✔ zero and signed periodic bindings remain distinct and respect the current cash ranges (1.186833ms)
+✔ privacy answers: recorded facts, browser checks and explicit unknowns (5.753084ms)
+✔ privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields (2.131208ms)
+✔ supporting evidence is checked against the verified bytes, run, manifest and dataset snapshots (3.112ms)
+(node:12349) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/authorized-cash.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17858) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12350) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ every capability points at a real route and a real evidence script (4.133542ms)
-✔ observations are tied to a known capability, a commit and a command (0.516416ms)
-✔ a capability without an observation reports none rather than a default pass (0.238708ms)
-(node:17858) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
+✔ every capability points at a real route and a real evidence script (2.26825ms)
+✔ observations are tied to a known capability, a commit and a command (0.46575ms)
+✔ a capability without an observation reports none rather than a default pass (0.2115ms)
+(node:12350) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17859) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12351) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17859) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/cash-policy.ts is not specified and it doesn't parse as CommonJS.
+(node:12351) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/cash-policy.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ accepted domain digest binds actual permitted uses without implying training executed (31.899625ms)
-✔ substituted tenant, project, dataset, provider or snapshot does not disclose terms (10.253ms)
-✔ tampered permitted uses and forged policy digest fail the accepted digest check (1.315583ms)
-✔ a valid changed policy cannot replace the historical bound version (15.682541ms)
-✔ matching revoked, expired, retention-ended and future policies remain restricted (5.337042ms)
-✔ missing and malformed metadata stay unavailable, then a fresh valid read recovers (1.5905ms)
-(node:17860) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ accepted domain digest binds actual permitted uses without implying training executed (38.183ms)
+✔ substituted tenant, project, dataset, provider or snapshot does not disclose terms (29.964166ms)
+✔ tampered permitted uses and forged policy digest fail the accepted digest check (9.795583ms)
+✔ a valid changed policy cannot replace the historical bound version (7.399125ms)
+✔ matching revoked, expired, retention-ended and future policies remain restricted (17.08025ms)
+✔ missing and malformed metadata stay unavailable, then a fresh valid read recovers (3.905833ms)
+(node:12352) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ reproduced only when the owner passes AND the digest equals the browser-verified receipt (2.562792ms)
-✔ in-progress, blocked, failed, mismatched and re-run receipts never read as reproduced (0.249042ms)
-✔ unknown reasons are shown verbatim rather than guessed (0.051042ms)
-✔ errors without a receipt: lost answers retry with the same key; refusals do not (0.115875ms)
-✔ replayCall keeps receipts on 202/422/503, rejects other statuses and malformed bodies (21.008875ms)
-(node:17860) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/cash-replay.ts is not specified and it doesn't parse as CommonJS.
+✔ reproduced only when the owner passes AND the digest equals the browser-verified receipt (9.752875ms)
+✔ in-progress, blocked, failed, mismatched and re-run receipts never read as reproduced (1.728375ms)
+✔ unknown reasons are shown verbatim rather than guessed (0.093125ms)
+✔ errors without a receipt: lost answers retry with the same key; refusals do not (0.146625ms)
+✔ replayCall keeps receipts on 202/422/503, rejects other statuses and malformed bodies (30.06275ms)
+(node:12352) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/cash-replay.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17861) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12353) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17861) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+(node:12353) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ declared currency scales zero through six preserve exact tiny and large signed amounts (1.93725ms)
-(node:17862) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ declared currency scales zero through six preserve exact tiny and large signed amounts (1.16225ms)
+(node:12354) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ a full link round-trips and partial links keep order (3.268417ms)
-✔ the requested run survives empty/loading result data and supersedes the previous result (0.572542ms)
-✔ malformed parts are refused before any request (0.393208ms)
-✔ unlisted parts get a specific recovery that withholds content (0.262834ms)
-(node:17862) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/cash-review-link.ts is not specified and it doesn't parse as CommonJS.
+(node:12354) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/cash-review-link.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17863) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ a full link round-trips and partial links keep order (1.492375ms)
+✔ the requested run survives empty/loading result data and supersedes the previous result (0.517208ms)
+✔ malformed parts are refused before any request (0.533792ms)
+✔ unlisted parts get a specific recovery that withholds content (0.140875ms)
+(node:12355) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (2.081792ms)
-✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.308125ms)
-✔ a run from another project is not accepted as the source (0.184833ms)
-✔ invitation errors are per field and in on-screen order (49.29725ms)
-✔ expiry converts the chosen timezone to an exact UTC instant (0.890417ms)
-✔ revoked, expired, no access and offline each block, naming the project (0.14975ms)
-✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (0.3895ms)
-✔ editor state parsing tolerates missing or corrupt storage (0.121291ms)
-(node:17863) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
+✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (1.213542ms)
+✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.136583ms)
+✔ a run from another project is not accepted as the source (3.782458ms)
+✔ invitation errors are per field and in on-screen order (66.179ms)
+✔ expiry converts the chosen timezone to an exact UTC instant (2.516833ms)
+✔ revoked, expired, no access and offline each block, naming the project (0.288292ms)
+✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (1.102917ms)
+✔ editor state parsing tolerates missing or corrupt storage (0.299042ms)
+(node:12355) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17864) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12356) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ retained #731 48 lane-weeks keep observed and missing quantities separate (9.856833ms)
-✔ estimates cannot increase displayed observed coverage (0.783833ms)
-✔ absent periods remain absent and reset recovers the original rows (4.170833ms)
-✔ true zero observed, missing and total values survive serialization (1.629292ms)
-✔ mismatched units preserve observed cargo and withhold the barrel estimate (1.448167ms)
-✔ missing roster or draws are unsupported, not zero (2.616ms)
-✔ #826 exact snapshot keeps revision cutoffs, missing roster and denied output separate (12.497916ms)
-✔ reject contradictory coverage, duplicate cells, and impossible ISO weeks (45.092167ms)
-✔ reject lineage version, partition, denied-output and roster mismatch (3.214125ms)
-✔ observed decimal quantities above JavaScript safe integer remain exact (0.830125ms)
-(node:17864) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/commodity-flow.ts is not specified and it doesn't parse as CommonJS.
+✔ retained #731 48 lane-weeks keep observed and missing quantities separate (16.613709ms)
+✔ estimates cannot increase displayed observed coverage (3.592292ms)
+✔ absent periods remain absent and reset recovers the original rows (6.255666ms)
+✔ true zero observed, missing and total values survive serialization (2.161167ms)
+✔ mismatched units preserve observed cargo and withhold the barrel estimate (1.605167ms)
+✔ missing roster or draws are unsupported, not zero (2.9475ms)
+✔ #826 exact snapshot keeps revision cutoffs, missing roster and denied output separate (4.130667ms)
+✔ reject contradictory coverage, duplicate cells, and impossible ISO weeks (48.50375ms)
+✔ reject lineage version, partition, denied-output and roster mismatch (3.205ms)
+✔ observed decimal quantities above JavaScript safe integer remain exact (3.479042ms)
+(node:12356) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/commodity-flow.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17865) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12357) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ a shortfall in one run names its first negative month and the inputs that differ (1.825625ms)
-✔ swapping the runs keeps the same facts with the roles exchanged (0.335209ms)
-✔ comparing a run with itself is stated, not shown as a zero difference (0.28125ms)
-(node:17865) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
+✔ a shortfall in one run names its first negative month and the inputs that differ (1.869209ms)
+✔ swapping the runs keeps the same facts with the roles exchanged (0.333417ms)
+✔ comparing a run with itself is stated, not shown as a zero difference (0.136ms)
+(node:12357) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17866) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12358) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ financial navigation preserves both exact identities without carrying unrelated query data (1.211167ms)
-✔ nonfinancial routes and absent run identity never acquire a financial context (0.224875ms)
-✔ unknown object identities survive for explicit recovery rather than becoming another run (0.248708ms)
-(node:17866) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
+✔ financial navigation preserves both exact identities without carrying unrelated query data (0.94325ms)
+✔ nonfinancial routes and absent run identity never acquire a financial context (0.212167ms)
+✔ unknown object identities survive for explicit recovery rather than becoming another run (1.040834ms)
+(node:12358) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17867) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12360) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ metadata compatibility never establishes execution or an actual grant (1.186875ms)
-✔ metadata registration validates temporal availability, schema and required lineage (6.237834ms)
-✔ valid metadata is a separate immutable pending record, never an approved dataset (4.355208ms)
-✔ malformed, oversized and mismatched evidence stays distinct (0.304292ms)
-✔ forged verified fields cannot become a successful verification result (0.235458ms)
-(node:17867) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+✔ metadata compatibility never establishes execution or an actual grant (1.636875ms)
+✔ metadata registration validates temporal availability, schema and required lineage (3.526334ms)
+✔ valid metadata is a separate immutable pending record, never an approved dataset (7.500125ms)
+✔ malformed, oversized and mismatched evidence stays distinct (0.461125ms)
+✔ forged verified fields cannot become a successful verification result (0.410875ms)
+(node:12360) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17868) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12361) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17868) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/dataset-versions.ts is not specified and it doesn't parse as CommonJS.
+(node:12361) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/dataset-versions.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ every catalogue record satisfies the shared contracts and its digests reproduce (25.74225ms)
-✔ DS-0102 v3 answers the five questions from recorded terms and never claims current authorization (1.59875ms)
-✔ journey: a corrected version replaces an earlier one (0.251833ms)
-✔ journey: permission expires after a completed run (0.162208ms)
-✔ journey: a schema mismatch prevents a new calculation (0.156ms)
-✔ journey: a predecessor is inaccessible to the current project (0.180167ms)
-✔ metadata drafts state what is retained and that no raw records are read (1.789ms)
-(node:17869) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ every catalogue record satisfies the shared contracts and its digests reproduce (29.470041ms)
+✔ DS-0102 v3 answers the five questions from recorded terms and never claims current authorization (2.267917ms)
+✔ journey: a corrected version replaces an earlier one (0.713209ms)
+✔ journey: permission expires after a completed run (0.47725ms)
+✔ journey: a schema mismatch prevents a new calculation (0.610666ms)
+✔ journey: a predecessor is inaccessible to the current project (0.247583ms)
+✔ metadata drafts state what is retained and that no raw records are read (4.684041ms)
+(node:12362) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ a trial for the runnable cash model opens the research workspace and nothing else (48.888667ms)
-✔ entitlement and execution are independent: a licensed version with no runtime cannot run (0.588917ms)
-✔ pause stops use without moving the end date; cancel keeps use until the end (0.821375ms)
-✔ reaching the end expires the entitlement and a second trial is refused (1.233583ms)
-✔ actions outside the current state are refused with the state named (0.190459ms)
-✔ no paid state is reachable and capital is never allocated (25.442208ms)
-(node:17869) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/demo-licence.ts is not specified and it doesn't parse as CommonJS.
+✔ a trial for the runnable cash model opens the research workspace and nothing else (30.458625ms)
+✔ entitlement and execution are independent: a licensed version with no runtime cannot run (3.661959ms)
+✔ pause stops use without moving the end date; cancel keeps use until the end (1.591458ms)
+✔ reaching the end expires the entitlement and a second trial is refused (3.1145ms)
+✔ actions outside the current state are refused with the state named (0.355833ms)
+✔ no paid state is reachable and capital is never allocated (5.890125ms)
+(node:12362) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/demo-licence.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17870) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12363) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (0.872875ms)
-✔ reason validation preserves bounds and rejects unknown state/operation (1.246084ms)
-✔ pause simulation binds exact context and never acknowledges a service action (0.71525ms)
-✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.559584ms)
-✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (1.48825ms)
-✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (0.287084ms)
-✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (0.269ms)
-(node:17870) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
+✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (1.69075ms)
+✔ reason validation preserves bounds and rejects unknown state/operation (0.168167ms)
+✔ pause simulation binds exact context and never acknowledges a service action (0.175625ms)
+✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.179792ms)
+✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (0.768209ms)
+✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (0.298792ms)
+✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (0.298458ms)
+(node:12363) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17871) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12365) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ the committed extract equals what the recorded evidence files produce (1.276667ms)
-✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.1355ms)
-✔ a check whose recorded value differs, or is absent, does not match (0.579584ms)
-✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (0.233125ms)
-✔ recorded results parse with their units and refuse an unrecognised line (0.847583ms)
-✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.121583ms)
-✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.135625ms)
-(node:17871) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+✔ the committed extract equals what the recorded evidence files produce (2.90125ms)
+✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.429541ms)
+✔ a check whose recorded value differs, or is absent, does not match (3.105792ms)
+✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (1.183291ms)
+✔ recorded results parse with their units and refuse an unrecognised line (0.788167ms)
+✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.870209ms)
+✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.180042ms)
+(node:12365) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17872) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12366) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (3.116917ms)
-✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (0.162958ms)
-✔ each fixed story has a unique identity, bounded round count and four independent lanes (0.219458ms)
-✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (0.80475ms)
-✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.116958ms)
-✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.117375ms)
-✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (0.077166ms)
-✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.063125ms)
-(node:17872) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (3.823875ms)
+✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (4.853708ms)
+✔ each fixed story has a unique identity, bounded round count and four independent lanes (2.124875ms)
+✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (3.553667ms)
+✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.372084ms)
+✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.421125ms)
+✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (15.495166ms)
+✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.262416ms)
+(node:12366) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17873) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12371) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (1.246583ms)
-✔ each participant keeps its exact version, first failing condition, recovery and owner (0.210917ms)
-✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (0.773542ms)
-✔ requiring proof adds a separate unsupported-verification blocker (0.205917ms)
-✔ the policy separates participant-local inputs from what the coordinator receives (0.280125ms)
-(node:17873) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
+✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (1.21625ms)
+✔ each participant keeps its exact version, first failing condition, recovery and owner (0.169875ms)
+✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (1.375083ms)
+✔ requiring proof adds a separate unsupported-verification blocker (0.183833ms)
+✔ the policy separates participant-local inputs from what the coordinator receives (0.266875ms)
+(node:12371) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17874) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12375) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (1.365583ms)
-✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.385083ms)
-✔ C-01 reconciliation holds for both runs (0.379334ms)
-✔ PF-01 totals are derived from holdings (0.859292ms)
-✔ EVAL-0440 default count matches its rate (0.058208ms)
-(node:17874) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (1.079875ms)
+✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.1825ms)
+✔ C-01 reconciliation holds for both runs (0.241167ms)
+✔ PF-01 totals are derived from holdings (1.330375ms)
+✔ EVAL-0440 default count matches its rate (0.086208ms)
+(node:12375) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17875) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12376) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ the example brief is valid and reviews with formatted USD and plain labels (41.466083ms)
-✔ an empty rights field and an invalid budget each get a field-specific message, in form order (4.531167ms)
-✔ amounts parse exactly into cents and respect the demo limit (0.886958ms)
-✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (3.375084ms)
-(node:17875) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
+✔ the example brief is valid and reviews with formatted USD and plain labels (45.24775ms)
+✔ an empty rights field and an invalid budget each get a field-specific message, in form order (0.339666ms)
+✔ amounts parse exactly into cents and respect the demo limit (0.764333ms)
+✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (1.166833ms)
+(node:12376) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17877) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12378) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ sponsorship amounts are derived from milestones and pledges, and the identities hold (0.921125ms)
-✔ an identity fails when a fixture claims more paid than committed (0.433542ms)
-✔ a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles (0.221167ms)
-✔ platform totals ignore the filter; a filtered empty list still reports the platform count (0.196291ms)
-✔ sponsor → contributor → reviewer with a change request ends accepted, never paid (25.59275ms)
-✔ refusals keep the status and say why: wrong role, ineligible, already claimed, deadline, unreachable artifact (0.414541ms)
-✔ a dispute needs a different reviewer, and only the claimant may submit or dispute (0.130667ms)
-✔ withdrawn and deadline-passed fixtures expose no actions (0.220875ms)
-✔ change requests name the selected bounty's actual acceptance, not another task (0.504125ms)
-✔ the declared one-request limit refuses another request without losing submissions or preventing dispute recovery (0.98475ms)
-(node:17877) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/funding-programme.ts is not specified and it doesn't parse as CommonJS.
+✔ sponsorship amounts are derived from milestones and pledges, and the identities hold (1.090125ms)
+✔ an identity fails when a fixture claims more paid than committed (0.135166ms)
+✔ a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles (0.83125ms)
+✔ platform totals ignore the filter; a filtered empty list still reports the platform count (0.482083ms)
+✔ sponsor → contributor → reviewer with a change request ends accepted, never paid (79.714958ms)
+✔ refusals keep the status and say why: wrong role, ineligible, already claimed, deadline, unreachable artifact (0.712ms)
+✔ a dispute needs a different reviewer, and only the claimant may submit or dispute (0.374958ms)
+✔ withdrawn and deadline-passed fixtures expose no actions (0.449ms)
+✔ change requests name the selected bounty's actual acceptance, not another task (0.642625ms)
+✔ the declared one-request limit refuses another request without losing submissions or preventing dispute recovery (0.427791ms)
+(node:12378) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/funding-programme.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17878) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12379) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ forms follow the record state; stale, blocked and rejected close every action (1.678917ms)
-✔ requests carry exactly the owner API's fields and refuse blank reasons locally (1.80975ms)
-✔ only a confirmed 2xx body is recorded; each refusal code is named (2.609875ms)
-(node:17878) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-actions.ts is not specified and it doesn't parse as CommonJS.
+✔ forms follow the record state; stale, blocked and rejected close every action (2.218125ms)
+✔ requests carry exactly the owner API's fields and refuse blank reasons locally (1.208041ms)
+✔ only a confirmed 2xx body is recorded; each refusal code is named (2.622375ms)
+(node:12379) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-actions.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17879) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12380) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17879) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
+✔ missing permission to independently authorized research; policy change retains original decision (2.178709ms)
+✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.335333ms)
+✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.277ms)
+(node:12380) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ missing permission to independently authorized research; policy change retains original decision (0.866875ms)
-✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.089625ms)
-✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.101125ms)
-(node:17880) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12383) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (0.797125ms)
-✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.089375ms)
-(node:17880) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
+✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (1.59925ms)
+✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.266084ms)
+(node:12383) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17881) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12386) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ release requests carry the owner fields; retire and rollback need a target (18.853084ms)
-✔ one key per attempt: the same details reuse it, changed details get a new one (0.477667ms)
-✔ authorization outcomes: only a current 202 is authorized; blocked, stale replay and refusals are named (3.152584ms)
-✔ execution outcomes: deployed only on a recorded completion with a reference (1.031959ms)
-✔ execution is offered for a current unexecuted authorization or to continue an unknown outcome (0.095583ms)
-(node:17881) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-release-actions.ts is not specified and it doesn't parse as CommonJS.
+✔ release requests carry the owner fields; retire and rollback need a target (2.580208ms)
+✔ one key per attempt: the same details reuse it, changed details get a new one (0.246792ms)
+✔ authorization outcomes: only a current 202 is authorized; blocked, stale replay and refusals are named (2.319708ms)
+✔ execution outcomes: deployed only on a recorded completion with a reference (1.069083ms)
+✔ execution is offered for a current unexecuted authorization or to continue an unknown outcome (0.109375ms)
+(node:12386) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-release-actions.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17882) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12387) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17882) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-review.ts is not specified and it doesn't parse as CommonJS.
+(node:12387) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/governance-review.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ current evidence and release state remain separate from submitted scope and retained decisions (12.433459ms)
-✔ reader rejects cross-review releases, contradictory current grants and independent-authority violations (8.600958ms)
-✔ scope tampering, version mismatch, foreign event and self-review cannot be presented as bound evidence (1.243834ms)
-✔ older responses retain unknown current evidence and unknown release authorization (0.828708ms)
-(node:17883) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ current evidence and release state remain separate from submitted scope and retained decisions (28.647375ms)
+✔ reader rejects cross-review releases, contradictory current grants and independent-authority violations (47.675916ms)
+✔ scope tampering, version mismatch, foreign event and self-review cannot be presented as bound evidence (33.262125ms)
+✔ older responses retain unknown current evidence and unknown release authorization (7.252083ms)
+(node:12388) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ bytes, seconds and cost are readable and null stays 'Not measured' (0.831458ms)
-✔ the next step and actor follow each recorded example (0.514667ms)
-✔ an overrun hidden by rounding is still reported exactly (0.2275ms)
-(node:17883) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
+✔ bytes, seconds and cost are readable and null stays 'Not measured' (1.087291ms)
+✔ the next step and actor follow each recorded example (0.549917ms)
+✔ an overrun hidden by rounding is still reported exactly (0.238208ms)
+(node:12388) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17884) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12389) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ documentation search matches all terms across real reading content and recovers from empty results (2.134917ms)
-✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (0.807625ms)
-✔ displaying user zones preserves the instant across day rollover and DST (21.793291ms)
-(node:17884) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
+✔ documentation search matches all terms across real reading content and recovers from empty results (0.982042ms)
+✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (0.356209ms)
+✔ displaying user zones preserves the instant across day rollover and DST (19.98175ms)
+(node:12389) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17885) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12390) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ an origin round-trips through help, example and return links with the same identity (0.933625ms)
-✔ without an origin the example link carries no return context (0.095291ms)
-✔ malformed or unknown origin fields are ignored, not guessed (0.07375ms)
-✔ an expired session run is reported as lost; a lost comparison is reported separately (0.066916ms)
-(node:17885) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
+✔ an origin round-trips through help, example and return links with the same identity (1.092625ms)
+✔ without an origin the example link carries no return context (0.09975ms)
+✔ malformed or unknown origin fields are ignored, not guessed (0.074208ms)
+✔ an expired session run is reported as lost; a lost comparison is reported separately (0.057959ms)
+(node:12390) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17886) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12391) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ withdrawal blocks only the exact model/version and preserves the published evidence (1.445ms)
-✔ redrafting or a refused review cannot erase withdrawal; exact independent publication can (0.467667ms)
-✔ unauthorized withdrawal cannot block discovery and repeated cycles keep one version entry (0.126083ms)
-✔ publishing another version does not reopen the withdrawn version (0.091958ms)
-✔ each version's states come from its own records (0.206875ms)
-✔ v0.5 passes once the unsupported claim is removed and the condition disclosed (0.163167ms)
-✔ publisher → reviewer → published → withdrawn, with refusals that change nothing (0.3195ms)
-(node:17886) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/listing-publication.ts is not specified and it doesn't parse as CommonJS.
+✔ withdrawal blocks only the exact model/version and preserves the published evidence (1.495083ms)
+✔ redrafting or a refused review cannot erase withdrawal; exact independent publication can (1.366583ms)
+✔ unauthorized withdrawal cannot block discovery and repeated cycles keep one version entry (0.146ms)
+✔ publishing another version does not reopen the withdrawn version (0.094125ms)
+✔ each version's states come from its own records (0.162583ms)
+✔ v0.5 passes once the unsupported claim is removed and the condition disclosed (0.147791ms)
+✔ publisher → reviewer → published → withdrawn, with refusals that change nothing (0.177208ms)
+(node:12391) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/listing-publication.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17887) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12392) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ every demo descriptor has exactly one listing with a question (0.853125ms)
-✔ only connected capabilities describe an output without marking it planned (0.127875ms)
-✔ an expired entitlement is a dated demo record, separate from price (0.07525ms)
-✔ filters and selection round-trip through the URL (6.9725ms)
-✔ unknown URL values fall back to defaults (0.134041ms)
-✔ facets are orthogonal: one value per descriptor, and no facet repeats model class (0.425792ms)
-✔ each option's count is exactly what choosing it returns, given the other filters (0.564333ms)
-✔ lending and runtime filters combine (0.077458ms)
-(node:17887) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+✔ every demo descriptor has exactly one listing with a question (2.043958ms)
+✔ only connected capabilities describe an output without marking it planned (0.386833ms)
+✔ an expired entitlement is a dated demo record, separate from price (0.194958ms)
+✔ filters and selection round-trip through the URL (17.679167ms)
+✔ unknown URL values fall back to defaults (0.493125ms)
+✔ facets are orthogonal: one value per descriptor, and no facet repeats model class (1.397167ms)
+✔ each option's count is exactly what choosing it returns, given the other filters (2.413875ms)
+✔ lending and runtime filters combine (0.271166ms)
+(node:12392) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17888) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12393) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ stored fractions display as percentages with two decimals (2.195916ms)
-✔ an analyst types 3 and the stored fraction is exactly 0.03 (0.594917ms)
-✔ money keeps sign and currency and rounds only for display (24.005917ms)
-✔ cards, chart and table come from the same rows (0.6055ms)
-✔ metric states stay distinct; only zero and measured read as numbers (0.227542ms)
-✔ table amounts drop the currency the heading names, nothing else (0.626833ms)
-✔ one money convention: shared formatters write a true minus and never a hyphen (#96) (5.981084ms)
-(node:17888) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/metric-display.ts is not specified and it doesn't parse as CommonJS.
+✔ stored fractions display as percentages with two decimals (3.568875ms)
+✔ an analyst types 3 and the stored fraction is exactly 0.03 (0.796833ms)
+✔ money keeps sign and currency and rounds only for display (109.327041ms)
+✔ cards, chart and table come from the same rows (1.1555ms)
+✔ metric states stay distinct; only zero and measured read as numbers (0.646042ms)
+✔ table amounts drop the currency the heading names, nothing else (1.024833ms)
+✔ one money convention: shared formatters write a true minus and never a hyphen (#96) (2.011625ms)
+(node:12393) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/metric-display.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17889) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12395) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ an active activation is the only available state (1.687542ms)
-✔ revoked and superseded activations explain why they grant nothing (0.366416ms)
-✔ the redacted view without evidence:read still parses and shows no evidence (0.064083ms)
-✔ recorded GF-M38 owner responses parse, including revoked and superseded activations (5.302916ms)
-✔ metrics keep unit and population (0.120125ms)
-✔ activation evidence cannot attach to another version, definition or capability (1.489375ms)
-✔ recorded null and zero metrics remain distinct; invalid intervals are withheld (1.172084ms)
-(node:17889) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-activation.ts is not specified and it doesn't parse as CommonJS.
+✔ an active activation is the only available state (3.512417ms)
+✔ revoked and superseded activations explain why they grant nothing (0.847417ms)
+✔ the redacted view without evidence:read still parses and shows no evidence (1.011833ms)
+✔ recorded GF-M38 owner responses parse, including revoked and superseded activations (10.415167ms)
+✔ metrics keep unit and population (0.154083ms)
+✔ activation evidence cannot attach to another version, definition or capability (3.525ms)
+✔ recorded null and zero metrics remain distinct; invalid intervals are withheld (1.095833ms)
+(node:12395) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-activation.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17890) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12396) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ persisted and unknown sources cannot fall back to fixtures (7.126625ms)
-✔ registry filters are jointly scoped, searchable and deterministically sorted (0.418708ms)
-✔ blank, non-finite, unsupported rates and margin cannot create a run (0.424792ms)
-✔ zero and negative-growth supported inputs remain valid without NaN (5.269ms)
-✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (0.569333ms)
-✔ explanation and downloadable report reference the same actual run values and scope (5.249458ms)
-✔ extreme finite inputs cannot publish imprecise monetary outputs (0.168083ms)
-✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (0.407583ms)
-✔ empty, zero, invalid and fractional percentages (0.279667ms)
-✔ review, comparison and export read rates the same way (0.212417ms)
-✔ an unsubmitted review draft is exported only by explicit choice (4.233583ms)
-✔ swapping base and comparison runs reverses the signed closing difference (1.045542ms)
-(node:17890) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+✔ persisted and unknown sources cannot fall back to fixtures (61.835833ms)
+✔ registry filters are jointly scoped, searchable and deterministically sorted (1.7385ms)
+✔ blank, non-finite, unsupported rates and margin cannot create a run (1.041875ms)
+✔ zero and negative-growth supported inputs remain valid without NaN (6.704375ms)
+✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (0.528208ms)
+✔ explanation and downloadable report reference the same actual run values and scope (7.644ms)
+✔ extreme finite inputs cannot publish imprecise monetary outputs (0.344959ms)
+✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (0.706833ms)
+✔ empty, zero, invalid and fractional percentages (0.302375ms)
+✔ review, comparison and export read rates the same way (4.898083ms)
+✔ an unsubmitted review draft is exported only by explicit choice (32.295167ms)
+✔ swapping base and comparison runs reverses the signed closing difference (1.004542ms)
+(node:12396) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17891) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12397) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17891) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
+✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (1.242583ms)
+✔ draft deduplication is independent of field order and preserves exact source scope (13.351375ms)
+✔ guide search matches title or task and an empty query keeps every guide (1.0905ms)
+✔ a selection excluded by the filter is outside the results, never a result (12.497958ms)
+(node:12397) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (1.481ms)
-✔ draft deduplication is independent of field order and preserves exact source scope (17.684125ms)
-✔ guide search matches title or task and an empty query keeps every guide (1.618583ms)
-✔ a selection excluded by the filter is outside the results, never a result (28.310625ms)
-(node:17892) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12398) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17892) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
+✔ local page search supports case, whitespace, multiple terms and recovery (1.935042ms)
+✔ every shared destination resolves to an existing route and anchor (63.4885ms)
+✔ known breadcrumb parents resolve to pages without fabricated hierarchy (0.365292ms)
+(node:12398) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ local page search supports case, whitespace, multiple terms and recovery (2.113834ms)
-✔ every shared destination resolves to an existing route and anchor (4.060208ms)
-✔ known breadcrumb parents resolve to pages without fabricated hierarchy (0.143125ms)
-(node:17893) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12399) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ period deltas require identical units, numerics, and UTC period boundaries (15.063584ms)
-(node:17893) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
+✔ period deltas require identical units, numerics, and UTC period boundaries (0.712667ms)
+(node:12399) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17894) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12404) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ every selected deployment state round-trips to review and evidence without invented run or artifact (4.1985ms)
-✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (0.426917ms)
-✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (0.196125ms)
-(node:17894) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
+✔ every selected deployment state round-trips to review and evidence without invented run or artifact (1.70075ms)
+✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (0.318166ms)
+✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (0.220334ms)
+(node:12404) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17895) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12406) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17895) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
+✔ the count states what it covers and what it does not (0.903042ms)
+✔ a case with a mismatch is not counted as fully matched (0.106042ms)
+✔ a criterion that applies to fewer cases says so (0.070875ms)
+✔ availability labels are independent (0.671709ms)
+✔ studies with different units or period basis are incompatible (0.191459ms)
+✔ a match flag without values is an evidence-blocked metadata record (0.663125ms)
+(node:12406) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ the count states what it covers and what it does not (0.833042ms)
-✔ a case with a mismatch is not counted as fully matched (0.111334ms)
-✔ a criterion that applies to fewer cases says so (0.35425ms)
-✔ availability labels are independent (1.185792ms)
-✔ studies with different units or period basis are incompatible (0.528083ms)
-✔ a match flag without values is an evidence-blocked metadata record (0.398666ms)
-(node:17896) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12408) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ minor-unit presentation keeps zero, negative cents and amounts beyond Number precision exact (1.347208ms)
-✔ invalid amounts and unknown currencies do not silently become money (0.174292ms)
-✔ period rows retain a mismatch and missing observation without inventing a date or zero (1.427708ms)
-✔ dates, missing crossings, invalid leap dates and unbounded static status remain distinct (1.641083ms)
-✔ a missing NAV is never reconstructed from cash and holdings (0.101666ms)
-✔ rational multiples remain exact and undefined denominators never become infinity (0.1155ms)
-✔ all recorded cases remain immutable and unavailable artifact bytes are not synthesized (1.415959ms)
-(node:17896) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/owner-evaluation-values.ts is not specified and it doesn't parse as CommonJS.
+✔ minor-unit presentation keeps zero, negative cents and amounts beyond Number precision exact (0.60475ms)
+✔ invalid amounts and unknown currencies do not silently become money (0.088584ms)
+✔ period rows retain a mismatch and missing observation without inventing a date or zero (0.634208ms)
+✔ dates, missing crossings, invalid leap dates and unbounded static status remain distinct (2.051875ms)
+✔ a missing NAV is never reconstructed from cash and holdings (0.584ms)
+✔ rational multiples remain exact and undefined denominators never become infinity (1.720459ms)
+✔ all recorded cases remain immutable and unavailable artifact bytes are not synthesized (2.9115ms)
+(node:12408) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/owner-evaluation-values.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17897) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12409) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (5.983125ms)
-✔ invalid or unaffordable sizes produce no sample receipt (0.832416ms)
-(node:17897) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
+(node:12409) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17898) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (2.115375ms)
+✔ invalid or unaffordable sizes produce no sample receipt (0.192667ms)
+(node:12410) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (2.572125ms)
-✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (0.7005ms)
-✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.743416ms)
-✔ insufficient cash blocks with the cash figures instead of trimming orders (0.285625ms)
-✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.284625ms)
-✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (1.457708ms)
-✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (0.329125ms)
-(node:17898) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (1.213833ms)
+✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (0.482333ms)
+✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.462959ms)
+✔ insufficient cash blocks with the cash figures instead of trimming orders (0.137208ms)
+✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.343125ms)
+✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (0.73675ms)
+✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (0.274333ms)
+(node:12410) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17899) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12411) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ a valid registry and version parse; the request is scoped to the project and version (25.2435ms)
-✔ each HTTP failure keeps its own meaning (0.602583ms)
-✔ a 200 that breaks the contract is malformed, not shown (1.348667ms)
-✔ a version answered under another id is refused (0.501958ms)
-✔ a network failure is unavailable, while an abort propagates so a stale read is dropped (0.245708ms)
-✔ identifiers that cannot be addressed are rejected before any request (0.199916ms)
-✔ execution is not inferred from a legacy response's active activation or available cash (0.245833ms)
-✔ available execution retains the exact declaration and measured runtime environment without mutating input (0.586708ms)
-✔ revoked, superseded and mismatched activation claims cannot render available execution (0.869625ms)
-✔ every declaration identity field must match; missing or malformed execution never claims availability (0.730708ms)
-✔ actual service blocks remain distinct from unauthorized reads and preserve unknown reasons (1.29625ms)
-(node:17899) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/project-model-registry.ts is not specified and it doesn't parse as CommonJS.
+✔ a valid registry and version parse; the request is scoped to the project and version (37.178042ms)
+✔ each HTTP failure keeps its own meaning (1.277792ms)
+✔ a 200 that breaks the contract is malformed, not shown (1.528583ms)
+✔ a version answered under another id is refused (95.494833ms)
+✔ a network failure is unavailable, while an abort propagates so a stale read is dropped (0.390167ms)
+✔ identifiers that cannot be addressed are rejected before any request (11.84175ms)
+✔ execution is not inferred from a legacy response's active activation or available cash (0.932208ms)
+✔ available execution retains the exact declaration and measured runtime environment without mutating input (19.905459ms)
+✔ revoked, superseded and mismatched activation claims cannot render available execution (21.045333ms)
+✔ every declaration identity field must match; missing or malformed execution never claims availability (22.651167ms)
+✔ actual service blocks remain distinct from unauthorized reads and preserve unknown reasons (6.332792ms)
+(node:12411) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/project-model-registry.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17900) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12413) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ a model-evidence report needs a purpose, then generates and exports with pinned versions (11.655917ms)
-✔ editing after generation means the file no longer exists until generated again (0.11875ms)
-✔ a missing source blocks the portfolio report until it is removed (0.149166ms)
-✔ a source change after generation makes the preview stale; regenerating clears it (0.076083ms)
-✔ visibility: public is refused, named needs people (0.086917ms)
-✔ VaR figures are grouped by horizon and confidence and never totalled (0.175166ms)
-(node:17900) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/report-builder.ts is not specified and it doesn't parse as CommonJS.
+✔ a model-evidence report needs a purpose, then generates and exports with pinned versions (2.419167ms)
+✔ editing after generation means the file no longer exists until generated again (0.2745ms)
+✔ a missing source blocks the portfolio report until it is removed (0.351ms)
+✔ a source change after generation makes the preview stale; regenerating clears it (0.217292ms)
+✔ visibility: public is refused, named needs people (0.221833ms)
+✔ VaR figures are grouped by horizon and confidence and never totalled (0.412875ms)
+(node:12413) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/report-builder.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17901) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12414) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17901) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+✔ a comparison report names both runs, the direction and the inputs that differ (57.727167ms)
+✔ swapping the runs reverses direction and sign but not the magnitude (0.853416ms)
+✔ required fields match for the demo runs; assumption snapshots are recorded, not blocking (0.454167ms)
+✔ a run over a different horizon is not compared and no difference is exported (0.751125ms)
+✔ a run in another currency is not compared (0.367875ms)
+✔ the same run twice is refused, and a single-run file has no comparison (1.086292ms)
+(node:12414) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ a comparison report names both runs, the direction and the inputs that differ (17.895292ms)
-✔ swapping the runs reverses direction and sign but not the magnitude (0.611042ms)
-✔ required fields match for the demo runs; assumption snapshots are recorded, not blocking (0.451542ms)
-✔ a run over a different horizon is not compared and no difference is exported (0.798542ms)
-✔ a run in another currency is not compared (0.401583ms)
-✔ the same run twice is refused, and a single-run file has no comparison (0.619625ms)
-(node:17902) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12415) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ demo fixtures alone offer no local run (0.65475ms)
-✔ the most recent local run is offered, not the first (0.349292ms)
-✔ the 3% growth case summarizes to USD −927,715 and links to its own report (45.055334ms)
-✔ positive amounts carry no sign (0.26325ms)
-(node:17902) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+✔ demo fixtures alone offer no local run (1.393833ms)
+✔ the most recent local run is offered, not the first (6.993125ms)
+✔ the 3% growth case summarizes to USD −927,715 and links to its own report (54.085125ms)
+✔ positive amounts carry no sign (0.197958ms)
+(node:12415) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17903) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12416) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ minor units format exactly, beyond the safe integer range (3.840334ms)
-✔ periods, growth and runway read as a finance lead would say them (0.266292ms)
-✔ the conclusion comes from the fixture's own result (0.321875ms)
-✔ the report states what it contains, ending with provenance (0.272084ms)
-✔ zero and threshold equality never become strict inequalities in report prose (0.214375ms)
-(node:17903) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+✔ minor units format exactly, beyond the safe integer range (1.454541ms)
+✔ periods, growth and runway read as a finance lead would say them (0.470375ms)
+✔ the conclusion comes from the fixture's own result (0.581125ms)
+✔ the report states what it contains, ending with provenance (0.086708ms)
+✔ zero and threshold equality never become strict inequalities in report prose (1.357625ms)
+(node:12416) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17904) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12417) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ the 3% export reopens to USD −927,715, 20 months and its own run (70.28375ms)
-✔ a comparison file reproduces the base side and the recorded delta (1.714666ms)
-✔ an edited file is reopened but reported as not reproduced (3.805792ms)
-✔ foreign or broken files are refused with a next step (2.61575ms)
-✔ draft inclusion is reported as recorded (1.426ms)
-(node:17904) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+✔ the 3% export reopens to USD −927,715, 20 months and its own run (42.517916ms)
+✔ a comparison file reproduces the base side and the recorded delta (1.757084ms)
+✔ an edited file is reopened but reported as not reproduced (10.178ms)
+✔ foreign or broken files are refused with a next step (31.32125ms)
+✔ draft inclusion is reported as recorded (2.256833ms)
+(node:12417) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17905) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12418) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ the downside run carries a critical liquidity finding citing its first negative month (43.328583ms)
-✔ the baseline has no shortfall finding and its percentages read as percentages (0.242083ms)
-✔ a conditional approval is blocked until each critical finding is named (0.604416ms)
-✔ a decision on another run of the model is kept and reported, not reused (0.157625ms)
-✔ findings give unassigned next-action roles without inventing a resolution or reviewer (0.371541ms)
-✔ a reconciliation mismatch requires action, rather than inheriting the passing browser status (0.529458ms)
-✔ monthly finding checks the fixed horizon, finite values and strict USD 0.50 tolerance (0.578041ms)
-(node:17905) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+✔ the downside run carries a critical liquidity finding citing its first negative month (73.09575ms)
+✔ the baseline has no shortfall finding and its percentages read as percentages (0.40525ms)
+✔ a conditional approval is blocked until each critical finding is named (0.6565ms)
+✔ a decision on another run of the model is kept and reported, not reused (0.572041ms)
+✔ findings give unassigned next-action roles without inventing a resolution or reviewer (0.946291ms)
+✔ a reconciliation mismatch requires action, rather than inheriting the passing browser status (0.569042ms)
+✔ monthly finding checks the fixed horizon, finite values and strict USD 0.50 tolerance (0.351ms)
+(node:12418) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17906) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12419) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17906) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts is not specified and it doesn't parse as CommonJS.
+(node:12419) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ supplied worked bytes and both full input digests verify, preserving not_run scope (23.929083ms)
-✔ complete comparison validation never mutates either input or paths (4.125541ms)
-✔ matching input/history/seed and producer identity cannot be silently reassigned (12.7825ms)
-✔ incomplete, missing, negative and invalid int64 cash records are refused (12.72475ms)
-✔ independent exact cash, nearest-rank and crossing recomputation catch corrupt outputs (10.287167ms)
-✔ calendar cutoffs, reporting boundaries and each input/output condition are bound (9.611458ms)
-✔ rank convention includes zero and negative observations without Number conversion (0.134333ms)
-✔ altered, truncated or reformatted wire bytes fail before publishing any result (1.258959ms)
-(node:17907) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ supplied worked bytes and both full input digests verify, preserving not_run scope (14.610542ms)
+✔ complete comparison validation never mutates either input or paths (4.022167ms)
+✔ matching input/history/seed and producer identity cannot be silently reassigned (10.393167ms)
+✔ incomplete, missing, negative and invalid int64 cash records are refused (11.344125ms)
+✔ independent exact cash, nearest-rank and crossing recomputation catch corrupt outputs (7.752042ms)
+✔ calendar cutoffs, reporting boundaries and each input/output condition are bound (8.625584ms)
+✔ rank convention includes zero and negative observations without Number conversion (0.157375ms)
+✔ altered, truncated or reformatted wire bytes fail before publishing any result (1.889542ms)
+(node:12420) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ the browser artifact preserves the exact int64 seed and every source value with checked digests (9.230333ms)
-✔ 18 exact monetary identities and three nearest-rank quantiles reconcile independently from flows (10.573167ms)
-✔ incomplete, malformed, mismatched, stale-cutoff and non-reconciling records are unavailable (3.103584ms)
-✔ chart geometry refuses unsafe integer conversion while exact money display remains available (0.116875ms)
-✔ request configuration refuses invalid counts, seeds, data/task and assurance without mutation (0.256666ms)
-✔ registered model/baseline comparison keeps unit, method, population and signed minor-unit delta (0.937667ms)
-(node:17907) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/scenario-reference.ts is not specified and it doesn't parse as CommonJS.
+✔ the browser artifact preserves the exact int64 seed and every source value with checked digests (12.471083ms)
+✔ 18 exact monetary identities and three nearest-rank quantiles reconcile independently from flows (12.562667ms)
+✔ incomplete, malformed, mismatched, stale-cutoff and non-reconciling records are unavailable (4.608375ms)
+✔ chart geometry refuses unsafe integer conversion while exact money display remains available (0.177458ms)
+✔ request configuration refuses invalid counts, seeds, data/task and assurance without mutation (0.302834ms)
+✔ registered model/baseline comparison keeps unit, method, population and signed minor-unit delta (0.805167ms)
+(node:12420) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/m8/scenario-reference.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17908) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12424) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ workspace table wrappers are named, focusable regions (24.657959ms)
-✔ deferred entries still exist, so the list cannot silently go stale (0.272583ms)
-(node:17909) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ workspace table wrappers are named, focusable regions (36.724458ms)
+✔ deferred entries still exist, so the list cannot silently go stale (0.509334ms)
+(node:12425) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ Credit Oracle public summary does not claim real partner-lender training (1.016792ms)
-✔ Credit Oracle research route is discoverable from the model and resources (0.226125ms)
-✔ Credit Oracle method preserves synthetic and inconclusive evidence labels (0.278208ms)
-(node:17910) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ Credit Oracle public summary does not claim real partner-lender training (0.525292ms)
+✔ Credit Oracle research route is discoverable from the model and resources (0.133375ms)
+✔ Credit Oracle method preserves synthetic and inconclusive evidence labels (0.451625ms)
+(node:12426) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ public inventory keeps all 92 definitions with one availability each (1.056625ms)
-✔ the only runnable entry is the cash-flow & runway calculation (0.20675ms)
-✔ facet counts are derived from the same filtered list (12.588541ms)
-(node:17910) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
+✔ public inventory keeps all 92 definitions with one availability each (2.558917ms)
+✔ the only runnable entry is the cash-flow & runway calculation (0.40125ms)
+✔ facet counts are derived from the same filtered list (25.7145ms)
+(node:12426) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17911) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12427) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ every registry entry has an owner, a dated status and a meanwhile step (1.191375ms)
-✔ pages reference only registered facts, and every registered fact is shown somewhere (1.263208ms)
-✔ no raw placeholders or internal review notes on public pages (1.1735ms)
-✔ the legal page lists every open item and never presents an unpublished policy as a version (0.264ms)
-(node:17911) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
+✔ every registry entry has an owner, a dated status and a meanwhile step (0.803667ms)
+✔ pages reference only registered facts, and every registered fact is shown somewhere (1.799208ms)
+✔ no raw placeholders or internal review notes on public pages (1.31175ms)
+✔ the legal page lists every open item and never presents an unpublished policy as a version (0.237416ms)
+(node:12427) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17912) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12428) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ public pages link to internal routes (0.849584ms)
-✔ every internal public link opens a defined page (1.017667ms)
-✔ the landing page and workspace shell link to each other (0.23925ms)
-(node:17913) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+✔ public pages link to internal routes (0.438458ms)
+✔ every internal public link opens a defined page (2.431792ms)
+✔ the landing page and workspace shell link to each other (0.259166ms)
+(node:12429) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-(node:17913) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/public-metadata.ts is not specified and it doesn't parse as CommonJS.
+✔ public and social identities use the production origin and retain the page meaning (0.915125ms)
+✔ rejects hosts, private query values, fragments and path normalization tricks (0.973334ms)
+✔ canonicalizes all current public template families without query parameters (0.116ms)
+✔ every catalogue identity has a supported canonical path, including aliases (0.313167ms)
+✔ omitted descriptions remain unavailable rather than fabricated (0.103916ms)
+(node:12429) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/public-metadata.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-✔ public and social identities use the production origin and retain the page meaning (2.013125ms)
-✔ rejects hosts, private query values, fragments and path normalization tricks (0.389042ms)
-✔ canonicalizes all current public template families without query parameters (0.109958ms)
-✔ every catalogue identity has a supported canonical path, including aliases (0.393333ms)
-✔ omitted descriptions remain unavailable rather than fabricated (0.079042ms)
-(node:17914) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12431) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ published guides have unique canonical slugs and substantive sourced articles (0.554375ms)
-✔ guide search is case-insensitive and searches article content (1.184041ms)
-✔ public route and index provide working discoverability without announcing new executable models (0.521ms)
-✔ worked runway comparison delta is scenario minus baseline (0.07475ms)
-(node:17914) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/resource-guides.ts is not specified and it doesn't parse as CommonJS.
+✔ published guides have unique canonical slugs and substantive sourced articles (7.877208ms)
+✔ guide search is case-insensitive and searches article content (2.031417ms)
+✔ public route and index provide working discoverability without announcing new executable models (0.465542ms)
+✔ worked runway comparison delta is scenario minus baseline (0.08ms)
+(node:12431) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/resource-guides.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17915) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12432) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ the three sample runs give the published results (1.872875ms)
-✔ each check is evaluated and fails on a broken run (1.059959ms)
-✔ the monthly table has one row per month and a column per scenario (0.124791ms)
-✔ no page hard-codes the check count or the hero results (0.544708ms)
-(node:17915) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/runway-example.ts is not specified and it doesn't parse as CommonJS.
+✔ the three sample runs give the published results (0.447916ms)
+✔ each check is evaluated and fails on a broken run (0.648625ms)
+✔ the monthly table has one row per month and a column per scenario (0.113875ms)
+✔ no page hard-codes the check count or the hero results (1.54625ms)
+(node:12432) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/runway-example.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17916) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12433) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ public three-percent input binds the result, explanation and export once (18.184041ms)
-✔ public baseline preserves the existing sample and formatted money inputs (0.700083ms)
-✔ decimal percentage text uses the shared exact conversion (0.166ms)
-✔ invalid, missing and out-of-range public values cannot produce a run (0.220625ms)
-✔ zero and negative growth stay distinct and each monthly balance reconciles (0.25025ms)
-(node:17916) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/runway-inputs.ts is not specified and it doesn't parse as CommonJS.
+✔ public three-percent input binds the result, explanation and export once (26.1575ms)
+✔ public baseline preserves the existing sample and formatted money inputs (0.56925ms)
+✔ decimal percentage text uses the shared exact conversion (0.155ms)
+✔ invalid, missing and out-of-range public values cannot produce a run (0.320083ms)
+✔ zero and negative growth stay distinct and each monthly balance reconciles (0.594125ms)
+(node:12433) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/runway-inputs.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17917) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12434) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ five banking use cases map to real reviewed model identities (1.276042ms)
-✔ banking references are HTTPS sources, not arbitrary or untrusted uploads (0.254792ms)
-(node:17917) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
+✔ five banking use cases map to real reviewed model identities (0.943291ms)
+✔ banking references are HTTPS sources, not arbitrary or untrusted uploads (0.130334ms)
+(node:12434) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:17918) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(node:12435) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
 (Use `node --trace-deprecation ...` to show where the warning was created)
-✔ each use case has a unique canonical route, category and decision context (1.029916ms)
-✔ each model link resolves to a real public model; only runway points to a runnable model (0.511917ms)
-✔ navigation links to the directory while keeping the existing runnable route (0.330041ms)
-(node:17918) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
+✔ each use case has a unique canonical route, category and decision context (2.727417ms)
+✔ each model link resolves to a real public model; only runway points to a runnable model (1.165833ms)
+✔ navigation links to the directory while keeping the existing runnable route (0.352667ms)
+(node:12435) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
 To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-118-observed-estimated-consumer/platform/apps/web/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
@@ -694,4 +694,4 @@ To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Docum
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 1794.437709
+ℹ duration_ms 2941.768583

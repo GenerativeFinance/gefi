@@ -16,13 +16,25 @@ const cell = z.object({
   estimate: quantity.nullable(),
 }).passthrough();
 const count = z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER);
+const monday = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
+  const date = new Date(value + "T00:00:00Z");
+  return !Number.isNaN(date.valueOf()) && date.toISOString().slice(0, 10) === value && date.getUTCDay() === 1;
+});
+function isoWeek(start: string) {
+  const thursday = new Date(start + "T00:00:00Z");
+  thursday.setUTCDate(thursday.getUTCDate() + 3);
+  const year = thursday.toISOString().slice(0, 4);
+  const first = new Date(year + "-01-01T00:00:00Z");
+  const number = Math.ceil(((thursday.valueOf() - first.valueOf()) / 86400000 + 1) / 7);
+  return `${year}-W${String(number).padStart(2, "0")}`;
+}
 const study = z.object({
   experimentId: z.literal("GF-M05-MQ"), stage: z.enum(["development", "final"]),
   sourceRevision: z.string().regex(/^[a-f0-9]{40}$/),
   protocolSha256: z.string().regex(/^[a-f0-9]{64}$/),
   consumerTestFixture: z.object({ kind: name, scope: name }).optional(),
   observations: z.array(z.object({
-    origin: z.object({ port: name, reportedCount: count }),
+    origin: z.object({ port: name, reportedCount: count, weekStart: monday }),
     knownManifestCount: count.positive().nullable(), asOfObserved: cell,
     samples: z.object({ conditional: z.array(z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER)).max(10000).nullable() }),
   })).min(1).max(1000),
@@ -89,13 +101,14 @@ export function inspectCommodityFlow(raw: unknown): FlowView {
       identity: `Protocol ${report.protocolSha256} · source ${report.sourceRevision}`,
       rows: report.observations.map((item) => {
         const c = item.asOfObserved;
+        if (isoWeek(item.origin.weekStart) !== c.week) throw new Error("Study origin and observed period disagree.");
         const observed = exact(c.observedQuantity);
         const measured = coverage(c, item.origin.reportedCount, item.knownManifestCount ?? undefined);
         const values = item.samples.conditional;
         let reason = "Conditional median of retained synthetic total draws; missing volume excludes observed cargo.";
         let total: bigint | null = null;
         if (c.unit !== "barrels") reason = "Unsupported estimate — study draws are barrels; observed unit differs.";
-        else if (item.knownManifestCount === null || c.coverage === null || c.estimate === null)
+        else if (item.knownManifestCount === null || item.origin.reportedCount === 0 || c.coverage === null || c.estimate === null)
           reason = "Unsupported estimate — measured roster or eligible observed-flow estimate unavailable.";
         else if (!values?.length) reason = "Unsupported estimate — no conditional draws recorded.";
         else {
@@ -105,7 +118,7 @@ export function inspectCommodityFlow(raw: unknown): FlowView {
           total = BigInt(sorted[Math.ceil(sorted.length / 2) - 1]) * scale;
         }
         return { id: `${item.origin.port}/${c.week}/${c.cargoClass}`, port: item.origin.port,
-          period: c.week, cutoff: "Study origin; see retained artifact for receipt cutoff", unit: c.unit,
+          period: c.week, cutoff: `Origin week starts ${item.origin.weekStart}; receipt cutoff is in the study protocol`, unit: c.unit,
           observed: decimal(observed), missing: total === null ? null : decimal(total - observed),
           total: total === null ? null : decimal(total), coverage: measured, availability: reason };
       }),
