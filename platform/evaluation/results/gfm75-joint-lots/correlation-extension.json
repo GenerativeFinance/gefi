@@ -1,0 +1,23 @@
+{
+  "scope": "additional_correlated_numeric_conformance_no_model_or_holdout_change",
+  "sourceRevision": "eceba1661bd81ef2586fb110254a77ab387caac4",
+  "producerUnchangedFrom": "06c730b1",
+  "numericalMethods": 13,
+  "unchangedStrategyMethods": 37,
+  "strategyPassed": 50,
+  "declarationPassed": 6,
+  "newFailures": 0,
+  "skipped": 0,
+  "independentSmallOracleCases": 30,
+  "correlationCases": "PSD covariance with off-diagonal -0.02,0,+0.02 and unequal .04/.09 diagonals; actual input order and matrix reorder checked",
+  "unequalCovarianceHandVariance": "0.0015",
+  "retainedPriorEvidence": "qualification.json",
+  "maximumDomainObservation": "maximum-domain-observation.json at its recorded8d2d520b source; not remeasured",
+  "producerSha256": "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
+  "currentNumericalTestSha256": "5870a7ae19449a614b77749c90f35e7909af6c8cec234d9e4569ce0daf686cd0",
+  "artifactSha256": {
+    "correlated-shared-probe.json": "b90c322d1bc29dfc8810e6c922d58e81f00f6e563db7f3ddebac2324f5e6a26d",
+    "correlated-declaration-tests.txt": "bd48d827ea8745946b6b18a50cb7cc6732a81bac45ba785ebc008dd185f98fe4",
+    "correlated-strategy-tests.txt": "8aaa571e700bc1193354d19a9cff205019367f309a0582cb5db658e4eafbfb0a"
+  }
+}

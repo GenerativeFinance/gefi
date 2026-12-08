@@ -7,6 +7,8 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ValuationHistory } from "./valuation-history";
+import { RunwayRunPanel } from "./runway-run-panel";
+import { runwayDefinitionId, runwayVersionId } from "@/lib/m8/runway-run";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
 import {
   FAILURE_MESSAGES,
@@ -43,6 +45,7 @@ export function ProjectModelRegistry() {
   const params = useSearchParams();
   const projectId = params.get("project");
   const versionId = params.get("version");
+  const historicalReceipt = params.get("runwayReceipt");
 
   const [access, setAccess] = useState<AccessLoad>({ kind: "loading" });
   const [registry, setRegistry] = useState<Load<ProjectRegistry>>({ kind: "idle" });
@@ -166,6 +169,8 @@ export function ProjectModelRegistry() {
   const historyRequested = params.get("history") === "1" || ["model", "scenario", "run", "after"].some(key => params.has(key));
   const valuationVersion = detail?.execution &&
     (detail.execution.status === "available" || detail.execution.reason !== "valuation_version_unsupported");
+  const runwaySelected = !!session && !!detail &&
+    detail.version.id === runwayVersionId && detail.version.definitionId === runwayDefinitionId;
   const definitionOf = (id: string) => list?.definitions.find((d) => d.id === id);
 
   return (
@@ -263,6 +268,7 @@ export function ProjectModelRegistry() {
                 <h3 className="font-semibold">{execution.title}</h3>
                 <p className="text-sm">{execution.detail}</p>
                 {detail.execution?.status === "blocked" && <p className="break-words text-sm">Service reason: <code>{detail.execution.reason}</code></p>}
+                {!runwaySelected && <p className="text-sm">No financial result is loaded here. Inspect the retained receipt for this version in its result workflow.</p>}
                 {detail.execution?.status === "available" && <details className="text-sm">
                   <summary className="cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300">Inspect the execution binding</summary>
                   <dl className="space-y-1 break-all pt-2">
@@ -274,6 +280,11 @@ export function ProjectModelRegistry() {
                 </details>}
                 <button type="button" className={button} onClick={retry}>Recheck execution and access</button>
               </section>
+              {runwaySelected && projectId && (
+                <RunwayRunPanel key={JSON.stringify([session.userId, projectId, versionId, historicalReceipt])}
+                  tenantId={session.organizationId} projectId={projectId} pathname={pathname}
+                  historicalReceipt={historicalReceipt} canRun={detail.execution?.status === "available"} />
+              )}
               <dl className="grid gap-2 text-sm sm:grid-cols-[max-content_1fr] sm:gap-x-4">
                 <dt className="font-semibold">Capabilities declared</dt><dd>{detail.version.capabilities.join(", ")}</dd>
                 <dt className="font-semibold">Engine</dt><dd className="break-all font-mono text-xs">{detail.version.engine.id} · sha256:{detail.version.engine.sha256}</dd>

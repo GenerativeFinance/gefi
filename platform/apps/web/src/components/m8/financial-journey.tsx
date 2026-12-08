@@ -398,7 +398,12 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                       setDraft({ ...draft, [assumption.id]: event.target.value })
                     }
                     aria-invalid={!!errors[assumption.id]}
-                    aria-describedby={`help-${assumption.id} read-${assumption.id}`}
+                    aria-describedby={`help-${assumption.id}${
+                      isPercent(assumption.unit) &&
+                      Number.isFinite(parsePercent(draft[assumption.id] ?? ""))
+                        ? ` read-${assumption.id}`
+                        : ""
+                    }`}
                   />
                   {isPercent(assumption.unit) && (
                     <span aria-hidden="true" className="sm">%</span>

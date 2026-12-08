@@ -10,7 +10,9 @@ import contextlib
 import io
 
 import run
-from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artifact_passed
+from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artifact_passed, required_lanes
+
+PR_LANES = required_lanes("pr")
 
 
 def passing_reports(lanes):
@@ -187,7 +189,7 @@ class RunnerTests(unittest.TestCase):
                 run.RESULTS = original
 
     def test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision(self):
-        jobs = {lane: {"result": "success"} for lane in BASE_LANES}
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
         self.assertTrue(all(c["status"] == "passed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
         omitted_replay = passing_reports(jobs)
         omitted_replay["typescript"]["checks"] = [
@@ -210,6 +212,23 @@ class RunnerTests(unittest.TestCase):
         jobs["rust"]["result"] = "failure"
         self.assertTrue(any(c["status"] == "failed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
 
+    def test_pull_requests_and_main_pushes_require_financial_conformance(self):
+        # #617 merged green and #624 then broke the financial tier, because the financial job ran only on a
+        # manual dispatch. The "pr" tier (pull requests and pushes to main) now requires it like a base lane.
+        self.assertEqual(PR_LANES, (*BASE_LANES, "financial"))
+        self.assertEqual(required_lanes("financial"), (*BASE_LANES, "financial"))
+        self.assertEqual(required_lanes("research"), (*BASE_LANES, "research"))
+        self.assertEqual(required_lanes("genuine"), BASE_LANES)
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
+        self.assertTrue(all(c["status"] == "passed" for c in assess(passing_reports(PR_LANES), jobs, "candidate", "same-source", "pr")))
+        for result in ("skipped", "failure", "cancelled"):
+            with self.subTest(job=result):
+                failed = dict(jobs, financial={"result": result})
+                checks = assess(passing_reports(PR_LANES), failed, "candidate", "same-source", "pr")
+                self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
+        checks = assess(passing_reports(BASE_LANES), jobs, "candidate", "same-source", "pr")
+        self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
+
     def test_only_selected_profile_requires_a_successful_counted_receipt(self):
         for tier in ("financial", "research"):
             lanes = (*BASE_LANES, tier)
@@ -227,12 +246,12 @@ class RunnerTests(unittest.TestCase):
                 mutate(data)
                 with self.subTest(tier=tier, report=data.get(tier)):
                     self.assertEqual(assess(data, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
-                    self.assertEqual(len(assess(data, jobs, "candidate", "same-source", "pr")), len(BASE_LANES))
+                    self.assertEqual([c["name"] for c in assess(data, jobs, "candidate", "same-source", "pr")], list(PR_LANES))
             jobs[tier]["result"] = "cancelled"
             self.assertEqual(assess(receipt, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
 
     def test_required_python_lanes_reject_each_missing_or_empty_new_suite(self):
-        jobs = {lane: {"result": "success"} for lane in BASE_LANES}
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
         suite_names = ("python-quant-engine-tests", "python-fl-mechanism-tests",
                        "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests")
         for name in suite_names:

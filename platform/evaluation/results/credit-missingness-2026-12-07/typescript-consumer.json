@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "node": "v26.8.1",
+  "checks": 432,
+  "cases": 36,
+  "scope": "shared_checker_and_credit_identity_consumer_not_registry_admission",
+  "declaration": {
+    "file": "credit-oracle-missing-1.0.0.json",
+    "sha256": "141624e25bc0a8e8620bbe0e111bc2f7157b350c30ab175cadedb610b2a08975",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M06",
+    "modelDefinitionId": "model-credit-oracle",
+    "version": "credit-oracle-missing-1.0.0",
+    "modelVersionId": "credit-oracle-missing-1_0_0",
+    "producer": {
+      "module": "gefi_quant.credit_oracle_missing",
+      "path": "services/quant-engine/gefi_quant/credit_oracle_missing.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "separate_producer",
+    "admittedModelVersionId": "credit-oracle-1_0_0",
+    "revision": null,
+    "verifiedFiles": 9
+  }
+}
