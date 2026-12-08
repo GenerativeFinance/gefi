@@ -28,12 +28,18 @@ pnpm --filter @gefi/api exec tsx ../../ci/assess-gfm38-distribution.mts > /tmp/g
 cmp /tmp/gfm38-assessment.json compliance/evidence/gfm38-package/assessment.json
 ```
 
-The command re-verifies the envelope, report receipt and producer source, reads
-each member of the actual tar and writes the observed inventory and both
-assessments. The complete tar has one finding,
-`exact_component_rights_unresolved_or_prohibited`. Removing the notice while
-keeping the inventory's notice record adds
-`declared_file_absent_from_artifact` and the component-specific
-`required_license_notice_or_attribution_missing`. These are observed blocked
-outcomes. The rights owner must record a current decision for this exact tar
-digest and the intended publication use before eligibility can be reconsidered.
+The command re-verifies the envelope, report receipt and producer source. It
+declares the expected paths, lengths and digests from the pinned envelope and
+source notice, then scans the actual tar independently. The complete tar has
+one finding, `exact_component_rights_unresolved_or_prohibited`.
+
+Two deliberately incorrect archives exercise the assembly check:
+
+| Assembly fixture | Observed finding |
+| --- | --- |
+| The valid notice stays in the staging directory but the tar omits it. | `declared_file_absent_from_artifact` and the component-specific `required_license_notice_or_attribution_missing` |
+| Both paths and lengths match, but assembly changes the envelope's trailing newline to a space. | `uninventoried_or_changed_packaged_file` |
+
+The rights owner must record a current content decision for the complete
+tar's exact digest and `publish_evidence` use before publication eligibility
+can be reconsidered.

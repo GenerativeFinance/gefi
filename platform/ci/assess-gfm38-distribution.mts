@@ -56,6 +56,9 @@ async function archive(name: string, paths: string[]): Promise<PackageScan> {
 try {
   writeFileSync(join(directory, evidenceName), retained);
   writeFileSync(join(directory, noticeName), notice);
+  // Declare expected members from verified source bytes, independently of the tar scan.
+  const evidenceDigest = await bytesDigest(retained);
+  const noticeDigest = await bytesDigest(notice);
   const candidate = await archive("gfm38.tar", [evidenceName, noticeName]);
   const inventory: ComponentInventory = {
     schemaVersion: DOMAIN_VERSION,
@@ -66,22 +69,45 @@ try {
     components: [{
       id: componentId, name: "GF-M38 synthetic experiment admission", kind: "public_evidence",
       version: bundle.experimentVersion, scope,
-      source: { repository: sourceRepository, revision: retainedAt, artifactDigest: await bytesDigest(retained), path: sourcePath },
+      source: { repository: sourceRepository, revision: retainedAt, artifactDigest: evidenceDigest, path: sourcePath },
       payloadPaths: [evidenceName], embeddedIn: null, softwareLicenseExpression: null,
-      requiredTexts: [{ path: noticeName, sha256: await bytesDigest(notice), role: "notice" }],
+      requiredTexts: [{ path: noticeName, sha256: noticeDigest, role: "notice" }],
       intendedUses: ["publish_evidence"], rightsDecisionId: null, datasetPolicyDigest: null,
       limitations: ["Contains a synthetic result envelope. Publication requires a separate candidate-bound content decision."],
     }],
-    files: candidate.files.map((file) => ({ ...file, componentIds: [componentId] })),
+    files: [
+      { path: evidenceName, sha256: evidenceDigest, bytes: retained.length, componentIds: [componentId] },
+      { path: noticeName, sha256: noticeDigest, bytes: notice.length, componentIds: [componentId] },
+    ],
   };
-  const result = await assessDistribution(inventory, { scan: async () => candidate }, rights, new Date().toISOString(), admission);
-  const missing = await archive("without-notice.tar", [evidenceName]);
-  const missingInventory = { ...inventory, candidate: { ...inventory.candidate, sha256: missing.artifactDigest, bytes: missing.artifactBytes } };
-  const withoutNotice = await assessDistribution(missingInventory, { scan: async () => missing }, rights, new Date().toISOString(), admission);
+  const now = new Date().toISOString();
+  // Bind each negative fixture to its own tar identity so the test isolates member validation.
+  const assessVariant = (scan: PackageScan) => assessDistribution({
+    ...inventory,
+    candidate: { ...inventory.candidate, sha256: scan.artifactDigest, bytes: scan.artifactBytes },
+  }, { scan: async () => scan }, rights, now, admission);
+
+  const result = await assessDistribution(inventory, { scan: async () => candidate }, rights, now, admission);
+  const withoutNotice = await assessVariant(await archive("without-notice.tar", [evidenceName]));
+
+  // Simulate an assembly step rewriting the admission envelope while keeping both paths and member lengths.
+  const changed = Buffer.from(retained);
+  const last = changed.length - 1;
+  if (changed[last] !== 0x0a) throw new Error("expected_retained_json_trailing_newline");
+  changed[last] = 0x20;
+  writeFileSync(join(directory, evidenceName), changed);
+  const changedPayload = await assessVariant(await archive("changed-payload.tar", [evidenceName, noticeName]));
+
   if (result.status !== "blocked" || result.failures.length !== 1 ||
       result.failures[0].reason !== "exact_component_rights_unresolved_or_prohibited" ||
       !withoutNotice.failures.some((failure) => failure.componentId === componentId &&
-        failure.reason === "required_license_notice_or_attribution_missing")) throw new Error("unexpected_gfm38_assessment");
+        failure.reason === "required_license_notice_or_attribution_missing") ||
+      !withoutNotice.failures.some((failure) => failure.reason === "declared_file_absent_from_artifact")) {
+    throw new Error("unexpected_gfm38_assessment");
+  }
+  if (!changedPayload.failures.some((failure) => failure.reason === "uninventoried_or_changed_packaged_file")) {
+    throw new Error("gfm38_changed_payload_not_detected");
+  }
   console.log(JSON.stringify({
     inventory,
     retainedReport: { sourceRevision: evidenceRevision, producerPath, producerVersion: bundle.producer.version,
@@ -89,6 +115,7 @@ try {
       reportBytes: bundle.report.bytes, receiptId: bundle.receipt.id },
     result,
     withoutNotice,
+    changedPayload,
   }, null, 2));
 } finally {
   rmSync(directory, { recursive: true, force: true });
