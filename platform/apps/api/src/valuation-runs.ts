@@ -20,7 +20,7 @@ export const ValuationRequest = z.object({
 }).strict();
 const moneyContext = z.object({ currency: z.string(), minorDigits: z.number() });
 const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
-  computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) }).passthrough();
+  computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
