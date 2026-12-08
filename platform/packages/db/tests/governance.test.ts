@@ -420,8 +420,9 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             const retryStamp = retryTime.toISOString();
             await repo.transaction(org, async state => {
                 const first = state.experimentResults.find(row => row.id === 'research:result')!;
+                const firstResult = ExperimentResult.parse(first.result);
                 const retry = ExperimentResult.parse({
-                    ...first.result, id: 'result-2', attemptId: 'attempt-2', parentAttemptId: 'attempt',
+                    ...firstResult, id: 'result-2', attemptId: 'attempt-2', parentAttemptId: 'attempt',
                     wire: { schemaVersion: 'gefi.contracts.v1', runId: 'review-run', status: 'failed', sourceRevision: source },
                     startedAt: retryStamp, completedAt: retryStamp, processExitCode: 1, artifacts: [],
                     metrics: [{ id: 'reconciled', value: 0, unit: 'boolean', interval: null, denominator: null }],
