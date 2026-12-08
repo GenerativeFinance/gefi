@@ -77,3 +77,39 @@ conformance, not a newly scored quantitative holdout, admitted experiment or
 professional investment recommendation. Broader model evidence, permitted
 operating inputs, actual authorized runs, complete workspace activation/failure
 journey and individual stakeholder identity remain open criteria.
+
+## Recorded display acceptance
+
+Source `948d3ac068ed36d1ac5b59e07af3a546fbea4e68` passes 348 normal web tests
+(33 new display cases; zero failures/skips), typecheck, focused lint and the
+browser interaction gate with zero page errors. Actual Chromium 151.0.7922.34
+checks cover 1440/1024/390, including regional table keyboard scrolling. The
+[retained evidence index](evidence/growth-equity-display-2026-12-08/verification.json)
+contains exact commands, source/reference hashes, screenshots and failed attempts.
+
+The screenshots came from the final UI revision, before a subsequent
+keyboard-modality harness correction. Their UI files are byte-identical to the
+qualifying source; the successful interaction replay disabled screenshots, rather
+than beginning another visual-polish cycle. The first missing label and later
+harness failure remain explicit in the archive. Mechanical scanning found no
+deterministic issues; it is not a full accessibility or design certification.
+
+Observed values remain exactly those in #825: mixed primary/seller funding
+100/100 with company closing cash150; preference shortfall pays primary50 and
+secondary0; bridge base/upside/downside investor distributions200/358/0. All are
+USD minor units, not dollars. Wide seller proceeds180143985094819860 retain
+every digit. The view formats these as USD amounts with the raw minor units
+visible. It does not reprice an exit or recompute a waterfall.
+
+| Original #142 criterion | Scope observed here / remaining owner gate |
+| --- | --- |
+| Declared schema/units/horizon/limitations | Recorded version/units/dates/limitations displayed; full reviewed declaration remains with the owner. |
+| Authorized provenance and artifacts | Exact pinned public report and selected configuration/output digests; no authorization, live run or admitted project receipt asserted. |
+| GF-M29 collected study | Existing original study/#825 preserved; these 33 display cases are not a replacement financial experiment. |
+| Shared attempt envelope and retries | No competing envelope; actual result/attempt/receipt adoption remains S01 work. |
+| CI and broader validation | Existing normal web entry collects tests; browser package gate executed locally. Shared CI promotion and broader operating evidence remain separate. |
+| Shared UI availability/failure | Bounded reference view and unavailable states verified; actual authorized financial run, access-loss recovery and complete model-result workflow remain open. |
+
+Local Node24.22.3 and TypeScript5.9.3 were used. The available pnpm11.25.0
+fallback reused dependencies with auto-install disabled; declared pnpm10.33.3
+and hosted execution remain separately identified. No merge or closure is claimed.
