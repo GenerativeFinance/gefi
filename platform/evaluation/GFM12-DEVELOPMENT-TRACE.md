@@ -228,3 +228,19 @@ without changing images, labels, thresholds, methods or workload calculations.
 Its new execution is retained in `attempt-2`; strict replay must use each
 attempt's pinned source. The current-source archived-payload command targets
 attempt-2. No original result or first attempt was rewritten.
+
+Current qualifying metadata-provenance source:
+`7d2dc98c681b31125d9079956ab24f406149c47e`. Attempt2 passed the same63 distinct
+focused tests, zero failures/skips. Its60 payloads are byte-identical to attempt1;
+all pair, distance, referral and workload observations are unchanged. Strict
+current-source replay from attempt2 payloads and20 source-file identities passed.
+The two executions are not120 independent images or126 distinct tests.
+
+| Current artifact | SHA-256 of file bytes |
+|---|---|
+| `attempt-2/result.json` | `d3d964a024618a992e629d1e4c76484796237bc5f66a9f57ebaeedfa5dcba965` |
+| `attempt-2/receipt.json` | `fcfb4f2e9ba483947f1af9570d872ed99769912157f1fffc9550223b9bf0af56` |
+
+The original source/profile and new encoded-versus-sidecar metadata facts remain
+separately attributable through both receipts. All original #629 outcomes,
+seeds and outputs remain unchanged and failed.
