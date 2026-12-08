@@ -11,6 +11,9 @@ execution. Local inspection neither admits an attempt nor grants source rights.
   Both original reports are unchanged. The final artifact SHA-256 is
   `b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc`.
   Its recorded executing source is `bb9498753b8f9ada226dd467158493ebbb7ea130`.
+  The web app ships a byte-identical display copy in its own fixtures directory;
+  its Docker context deliberately excludes the evaluation archive. A digest
+  assertion verifies the shipped copy before display tests.
 - Open #826 exact head: `afece1c7b997d0d60df6f30970e215c17c90454f`.
   Its complete synthetic `attempt-1.json` is copied byte-for-byte only as a
   consumer fixture (`src/lib/m8/fixtures/gfm05-source-vintage.json`), SHA-256
@@ -104,6 +107,16 @@ origin/period consistency guard), production Next server with `GEFI_MODE=demo` a
   loaded. **Browser zero/unit-error upload recovery, 1024/390 layouts and
   hosted Pages interaction remain unverified**, despite passing logic tests.
   No alternate browser automation was run.
+
+Hosted source `9710a42a` exposed a real packaging failure in the
+[container clean-build job](https://github.com/GenerativeFinance/gefi/actions/runs/48037269620/job/147377135437):
+the web image excluded `platform/evaluation`, so its page import of the
+archived study could not resolve. The correction ships a byte-identical
+web-owned display fixture and imports it locally. Both fixture digests are
+checked in the collected consumer tests. Local tests/typecheck/lint/build
+passed again. Docker itself is not installed locally; the actual container
+correction requires the subsequent hosted run. No Docker or workflow files
+were changed, and the original failure remains in GitHub.
 
 `zero.json`, `mismatched-units.json`, `invalid-coverage.json` are minimal
 synthetic **consumer mutations**, explicitly labeled not scored study

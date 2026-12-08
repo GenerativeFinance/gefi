@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { inspectCommodityFlow, selectFlowRows } from "./commodity-flow.ts";
 
-const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
-const study = read("../../../../../evaluation/results/gfm05-missing-quantity/final-attempt-1.json");
+const studyPath = new URL("./fixtures/gfm05-missing-quantity-final.json", import.meta.url);
+const study = JSON.parse(readFileSync(studyPath));
 const lineagePath = new URL("./fixtures/gfm05-source-vintage.json", import.meta.url);
 const lineage = JSON.parse(readFileSync(lineagePath));
 const one = () => ({ ...structuredClone(study), observations: [structuredClone(study.observations[0])] });
 
 test("retained #731 48 lane-weeks keep observed and missing quantities separate", () => {
+  assert.equal(createHash("sha256").update(readFileSync(studyPath)).digest("hex"), "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc");
   const before = JSON.stringify(study);
   const view = inspectCommodityFlow(study);
   assert.equal(view.rows.length, 48);

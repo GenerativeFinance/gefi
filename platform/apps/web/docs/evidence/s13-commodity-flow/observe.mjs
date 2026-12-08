@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { inspectCommodityFlow, selectFlowRows } from "../../../src/lib/m8/commodity-flow.ts";
-const studyPath = new URL("../../../../../evaluation/results/gfm05-missing-quantity/final-attempt-1.json", import.meta.url);
+const studyPath = new URL("../../../src/lib/m8/fixtures/gfm05-missing-quantity-final.json", import.meta.url);
 const lineagePath = new URL("../../../src/lib/m8/fixtures/gfm05-source-vintage.json", import.meta.url);
 const read = (url) => JSON.parse(readFileSync(url));
 const study = inspectCommodityFlow(read(studyPath));

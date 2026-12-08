@@ -5,8 +5,13 @@
    ▲ Next.js 15.5.29
 
    Creating an optimized production build ...
- ✓ Compiled successfully in 4.5s
+ ✓ Compiled successfully in 3.5s
    Linting and checking validity of types ...
+
+./src/lib/m8/commodity-flow.test.mjs
+7:7  Warning: 'read' is assigned a value but never used.  @typescript-eslint/no-unused-vars
+
+info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
    Collecting page data ...
    Generating static pages (0/163) ...
    Generating static pages (40/163) 
