@@ -25,14 +25,15 @@ export default async function GrowthEquityReference({ searchParams }: {
     <p className="call wa" role="status">Synthetic reference evidence from PR #825 · not an admitted project result. This reference viewer does not execute an authorized project run. No predictive return or investment approval is implied.</p>
     <p><Link className="btn" href="/evaluation">Back to evaluation</Link> <Link className="btn" href="/workspace/models">Check project model availability</Link></p>
     <Form action={path} className="card row" aria-label="Select growth-equity reference">
-      <label className={`col ${styles.selector}`}>Reference scenario or unavailable state
-        <select key={selected} name="case" className="btn" defaultValue={choices.some(c => c.id === selected) ? selected : ""}>
+      <div className={`col ${styles.selector}`}>
+        <label htmlFor="growth-reference-case">Reference scenario or unavailable state</label>
+        <select id="growth-reference-case" key={selected} name="case" className="btn" defaultValue={choices.some(c => c.id === selected) ? selected : ""}>
           {!choices.some(c => c.id === selected) && <option value="" disabled>Choose a recorded scenario</option>}
           {["Financing references", "Exit bridge references", "Unavailable states"].map(group => <optgroup key={group} label={group}>
             {choices.filter(c => c.group === group).map(c => <option key={c.id} value={c.id}>{c.label}</option>)}
           </optgroup>)}
         </select>
-      </label>
+      </div>
       <button className="btn p">Open recorded scenario</button>
     </Form>
     {view.status === "unavailable" ? <StatePanel title="Scenario result unavailable" tone="warning">{view.reason}</StatePanel> : <section className="col" aria-label="Selected growth-equity scenario" data-case={view.id}>
