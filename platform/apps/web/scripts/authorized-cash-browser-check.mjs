@@ -71,7 +71,7 @@ try {
 
     // Pending approval at download time.
     const downloadButton = region().getByRole("button", { name: "Download approved bytes" });
-    await downloadButton.focus();
+    await region().getByRole("button", { name: "Check approval for export" }).focus();
     await page.keyboard.press("Enter");
     const alert = page.getByRole("alert").filter({ hasText: "Approval pending" });
     await alert.waitFor();
@@ -275,7 +275,7 @@ try {
     await region.getByLabel("Reason for review").fill("Recalculated burn plan");
     await region.getByLabel("Reason for review").press("Enter");
     await region.getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
-    await region.getByRole("button", { name: "Download approved bytes" }).click();
+    await region.getByRole("button", { name: "Check approval for export" }).click();
     await page.getByRole("alert").filter({ hasText: "Approval pending" }).waitFor();
     journey.push(`recalculated ${recalculated.runId} at v2 (opened from the stale run's link): current, "${laterStatement}"; review requested, download → Approval pending, no file`);
     await context.close();

@@ -1,0 +1,49 @@
+{
+  "studyId": "GF-M61-MERGER-AVAILABILITY-V1",
+  "attemptId": "synthetic-availability-001",
+  "dataClass": "public_synthetic_hand_constructed",
+  "split": "Seven invented deals; one registered signal cutoff per deal; no training or threshold selection. Terminal labels are scored only after their publication and through 2027-09-01 inclusive. Delayed and repriced are lifecycle cohorts, never binary outcome labels. Keep unresolved and pre-announcement cases in the report.",
+  "labelCutoff": "2027-09-01",
+  "informationCutoff": "Only terms, deadlines, market marks and supplied forecasts published on or before the signal cutoff may enter features. Events use public availability dates. Future terminal outcomes are excluded from producer input; a deal already publicly resolved at signal time is suspended. The earlier-deal base rate requires terminal availability strictly before the forecast date; same-date releases are excluded without trustworthy intraday ordering.",
+  "producer": {
+    "version": "merger-arbitrage-spread-1.0.0",
+    "declarationPr": 730,
+    "declarationHead": "2fef6a805ea18e43814181f0db9a089ee23f9196",
+    "declarationSha256": "f4d49c5d115cc8c3b21a662e3c5a97c6f973365b783b47a4927985bede2c0f89",
+    "filesSha256": {
+      "merger_arbitrage.py": "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
+      "merger_outcome_eval.py": "b47322e003626aafb6497ee040c90849d93249279382b13e68b4155a1818977f",
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    },
+    "legacyInputsSha256": "d5254dc6ccc8c8782218816b17eea21bdf6fd731d023262665a98578c741b7f1",
+    "legacyObservedSha256": "2b7fad0715008be9f06f1b3111aae1c6107cf07e2cb7f98ef0c6a45248d6fb30"
+  },
+  "baselines": {"staticCloseProbability": "0.50", "staticSensitivity": ["0.25", "0.50", "0.75"], "walkForwardPrior": {"completions": "1", "terminations": "1"}},
+  "scenarioAssumptions": {"currency": "USD", "minorDigits": 2, "fixedCostPerShare": "0.20", "discountFactor": "0.99", "maxQuoteAgeDays": 3, "maxTermsAgeDays": 365},
+  "metrics": {
+    "brier": "Exact mean squared probability error on the identical resolved and signal-eligible denominator. Score the frozen caller forecast, fixed-probability sensitivity and past-public-label Beta-Binomial baseline. Report group counts and missing labels; no superiority threshold or calibrated probability claim.",
+    "spreadAndLoss": "Per target share, cash plus acquirer price times ratio minus entry. Close and failure payoffs use declared discount and cost. Expected payoff at each fixed probability decomposes into gross spread minus probability-weighted consideration-to-failure haircut, discount drag and fixed cost. Settlement values are evaluation-only and distinct from scenario marks.",
+    "availability": "Require zero signal changes when future releases and terminal labels are perturbed. Check the public amendment boundary in both directions and ensure same-day terminal labels do not enter the walk-forward base rate."
+  },
+  "criteria": {"population": 7, "signalCount": 6, "scoredLabels": 5, "retainedUnscored": 2, "futureInformationMismatches": 0, "spreadAndScenarioMismatches": 0, "brierMismatches": 0, "sameDayBaselineCount": 0, "publicationBoundaryChecks": 3},
+  "computeBounds": {"wallSeconds": 20, "cases": 7, "network": "none"},
+  "unmeasured": ["empirical completion calibration and forecasting skill", "investable or hedged returns", "borrow, market impact, financing and executable costs"],
+  "rowFormats": {
+    "terms": ["id", "effectiveDate", "publishedDate", "cashPerShare", "exchangeRatio"],
+    "schedule": ["publishedDate", "expectedCloseDate", "outsideDate"],
+    "market": ["publishedDate", "quoteDate", "targetPrice", "acquirerPrice"],
+    "forecast": ["publishedDate", "probability"],
+    "terminal": ["status", "effectiveDate", "publishedDate", "settledValuePerShare"]
+  },
+  "deals": [
+    {"id": "completed", "cohort": "completed", "cutoff": "2027-02-01", "terms": [["v1", "2027-01-05", "2027-01-06", "20", "0.5"]], "schedule": [["2027-01-06", "2027-02-28", "2027-05-31"]], "market": ["2027-02-01", "2027-02-01", "48", "60"], "failureValue": "38", "forecast": ["2027-02-01", "0.80"], "terminal": ["completed", "2027-02-28", "2027-03-01", "51"]},
+    {"id": "withdrawn", "cohort": "withdrawn", "cutoff": "2027-03-01", "terms": [["v1", "2027-01-09", "2027-01-10", "18", "0.6"]], "schedule": [["2027-01-10", "2027-04-30", "2027-06-30"]], "market": ["2027-03-01", "2027-03-01", "47", "56"], "failureValue": "35", "forecast": ["2027-03-01", "0.70"], "terminal": ["withdrawn", "2027-03-30", "2027-04-01", "36"]},
+    {"id": "delayed-completed", "cohort": "delayed", "cutoff": "2027-03-20", "terms": [["v1", "2027-01-12", "2027-01-12", "16", "0.5"]], "schedule": [["2027-01-12", "2027-05-15", "2027-06-30"], ["2027-03-18", "2027-07-10", "2027-08-31"]], "market": ["2027-03-20", "2027-03-20", "45", "64"], "failureValue": "36", "forecast": ["2027-03-20", "0.60"], "terminal": ["completed", "2027-07-14", "2027-07-15", "49"]},
+    {"id": "repriced-completed", "cohort": "repriced", "cutoff": "2027-05-10", "terms": [["v1", "2027-04-01", "2027-04-01", "20", "0.5"], ["v2", "2027-05-02", "2027-05-10", "16", "0.5"]], "schedule": [["2027-04-01", "2027-06-30", "2027-08-31"]], "market": ["2027-05-10", "2027-05-10", "44", "60"], "failureValue": "34", "forecast": ["2027-05-10", "0.55"], "terminal": ["completed", "2027-06-30", "2027-07-01", "47"]},
+    {"id": "repriced-withdrawn", "cohort": "repriced", "cutoff": "2027-06-05", "terms": [["v1", "2027-05-01", "2027-05-01", "20", "0.5"], ["v2", "2027-06-01", "2027-06-10", "14", "0.5"]], "schedule": [["2027-05-01", "2027-07-31", "2027-09-30"]], "market": ["2027-06-05", "2027-06-05", "46", "60"], "failureValue": "33", "forecast": ["2027-06-05", "0.45"], "terminal": ["withdrawn", "2027-07-30", "2027-08-01", "32"]},
+    {"id": "delayed-unresolved", "cohort": "delayed", "cutoff": "2027-06-25", "terms": [["v1", "2027-05-15", "2027-05-15", "22", "0.5"]], "schedule": [["2027-05-15", "2027-08-01", "2027-08-31"], ["2027-06-22", "2027-09-30", "2027-11-30"]], "market": ["2027-06-25", "2027-06-25", "43", "50"], "failureValue": "33", "forecast": ["2027-06-25", "0.65"], "terminal": ["completed", "2027-09-30", "2027-10-01", "48"]},
+    {"id": "pre-public-announcement", "cohort": "completed", "cutoff": "2027-05-02", "terms": [["v1", "2027-05-01", "2027-05-05", "20", "0.5"]], "schedule": [["2027-05-05", "2027-07-31", "2027-09-30"]], "market": ["2027-05-02", "2027-05-02", "42", "60"], "failureValue": "34", "forecast": null, "terminal": ["completed", "2027-07-28", "2027-08-01", "50"]}
+  ]
+}

@@ -1,0 +1,23 @@
+test_hand_reconciled_schedules (test_debt.DebtTests.test_hand_reconciled_schedules) ... ok
+test_independent_year_fractions_and_reset_interest (test_debt.DebtTests.test_independent_year_fractions_and_reset_interest) ... ok
+test_interest_fees_do_not_become_principal_and_undefined_cost_is_explicit (test_debt.DebtTests.test_interest_fees_do_not_become_principal_and_undefined_cost_is_explicit) ... ok
+test_linked_periods_and_stop_on_unfunded_contractual_payments (test_debt.DebtTests.test_linked_periods_and_stop_on_unfunded_contractual_payments) ... ok
+test_missing_ambiguous_and_unsupported_contract_clauses (test_debt.DebtTests.test_missing_ambiguous_and_unsupported_contract_clauses) ... ok
+test_principal_and_cash_invariants_with_capacity_exhaustion (test_debt.DebtTests.test_principal_and_cash_invariants_with_capacity_exhaustion) ... ok
+test_versioned_reference_study_replays (test_debt.DebtTests.test_versioned_reference_study_replays) ... ok
+test_cap_excess_is_cash_pay_and_bridge_opens_the_existing_operating_engine (test_debt_construction.DebtConstructionTests.test_cap_excess_is_cash_pay_and_bridge_opens_the_existing_operating_engine) ... ok
+test_capitalizes_at_period_end_and_compounds_only_in_the_next_period (test_debt_construction.DebtConstructionTests.test_capitalizes_at_period_end_and_compounds_only_in_the_next_period) ... ok
+test_combined_unfunded_capex_and_cash_coupon_stop_the_path (test_debt_construction.DebtConstructionTests.test_combined_unfunded_capex_and_cash_coupon_stop_the_path) ... ok
+test_fails_closed_on_missing_terms_gaps_maturity_and_proof (test_debt_construction.DebtConstructionTests.test_fails_closed_on_missing_terms_gaps_maturity_and_proof) ... ok
+test_half_even_interest_at_positive_ties (test_debt_construction.DebtConstructionTests.test_half_even_interest_at_positive_ties) ... ok
+test_seeded_independent_decimal_and_balance_reconciliations (test_debt_construction.DebtConstructionTests.test_seeded_independent_decimal_and_balance_reconciliations) ... ok
+test_cash_shortfall_distinguishes_arrears_from_reserve_gap (test_debt_result_contract.DebtResultContractTests.test_cash_shortfall_distinguishes_arrears_from_reserve_gap) ... ok
+test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest (test_debt_result_contract.DebtResultContractTests.test_construction_reconciles_pinned_cash_paid_capitalized_and_unpaid_interest) ... ok
+test_exhaustion_reports_denied_draw_and_zero_commitment (test_debt_result_contract.DebtResultContractTests.test_exhaustion_reports_denied_draw_and_zero_commitment) ... ok
+test_floating_reset_repayments_and_next_period_opening (test_debt_result_contract.DebtResultContractTests.test_floating_reset_repayments_and_next_period_opening) ... ok
+test_negative_reference_applies_floor_before_spread (test_debt_result_contract.DebtResultContractTests.test_negative_reference_applies_floor_before_spread) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.014s
+
+OK

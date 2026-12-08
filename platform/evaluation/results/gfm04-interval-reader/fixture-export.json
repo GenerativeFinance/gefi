@@ -1,0 +1,634 @@
+{
+  "acceptedAudit": {
+    "admission": "not_admitted",
+    "cells": [
+      {
+        "coverageUncertaintyInterval": null,
+        "explicitSampleSizeField": null,
+        "horizonMonths": 1,
+        "missingDerivedFromRetainedScoreRows": 0,
+        "predictiveBandEndpoints": "not_explicitly_recorded_raw_draws_retained",
+        "recordedSummary": {
+          "coverage80": 0.7833333333333333,
+          "crpsBp": 16.812984664351852,
+          "rmseBp": 35.14043255283008,
+          "widthBp": 83.61666666666666
+        },
+        "sampleSizeDerivedFromRetainedScoreRows": 60,
+        "tenorMonths": 12
+      },
+      {
+        "horizonMonths": 3,
+        "missingDerivedFromRetainedScoreRows": null,
+        "reason": "horizon_not_evaluated_do_not_infer_zero_or_reuse_horizon1",
+        "recordedSummary": null,
+        "sampleSizeDerivedFromRetainedScoreRows": null,
+        "tenorMonths": 12
+      },
+      {
+        "coverageUncertaintyInterval": null,
+        "explicitSampleSizeField": null,
+        "horizonMonths": 1,
+        "missingDerivedFromRetainedScoreRows": 0,
+        "predictiveBandEndpoints": "not_explicitly_recorded_raw_draws_retained",
+        "recordedSummary": {
+          "coverage80": 0.8,
+          "crpsBp": 14.893721064814816,
+          "rmseBp": 31.042444061853978,
+          "widthBp": 72.68333333333334
+        },
+        "sampleSizeDerivedFromRetainedScoreRows": 60,
+        "tenorMonths": 60
+      },
+      {
+        "horizonMonths": 3,
+        "missingDerivedFromRetainedScoreRows": null,
+        "reason": "horizon_not_evaluated_do_not_infer_zero_or_reuse_horizon1",
+        "recordedSummary": null,
+        "sampleSizeDerivedFromRetainedScoreRows": null,
+        "tenorMonths": 60
+      },
+      {
+        "coverageUncertaintyInterval": null,
+        "explicitSampleSizeField": null,
+        "horizonMonths": 1,
+        "missingDerivedFromRetainedScoreRows": 0,
+        "predictiveBandEndpoints": "not_explicitly_recorded_raw_draws_retained",
+        "recordedSummary": {
+          "coverage80": 0.8166666666666667,
+          "crpsBp": 14.349558738425925,
+          "rmseBp": 30.802056208420026,
+          "widthBp": 67.7
+        },
+        "sampleSizeDerivedFromRetainedScoreRows": 60,
+        "tenorMonths": 120
+      },
+      {
+        "horizonMonths": 3,
+        "missingDerivedFromRetainedScoreRows": null,
+        "reason": "horizon_not_evaluated_do_not_infer_zero_or_reuse_horizon1",
+        "recordedSummary": null,
+        "sampleSizeDerivedFromRetainedScoreRows": null,
+        "tenorMonths": 120
+      }
+    ],
+    "empiricalStatus": "not_run",
+    "missingFields": [
+      "A second evaluated horizon and its frozen origin/target population",
+      "Shared per-tenor/per-horizon coverage, scored denominator, missing/abstention counts and reasons",
+      "Explicit origin/tenor/horizon predictive lower/upper endpoints, nominal level and rate unit (raw draws alone are not explicit bands)",
+      "Coverage-estimate uncertainty intervals, if required; predictive bands are not coverage confidence intervals",
+      "Authorized shared result/manifest/attempt/receipt binding, source snapshot/current rights and execution times"
+    ],
+    "newForecastScores": 0,
+    "retainedStatus": "passed",
+    "sharedContractMetricIds": [
+      "curve-domain-violations",
+      "joint-energy-difference"
+    ],
+    "source": {
+      "pinnedArtifacts": {
+        "protocols/gfm04-joint-scenarios-v1.json": "0b16194e6641bb53c4611f38acb48a443b860384527aaae51bfbe48bdce40b64",
+        "results/gfm04-joint-scenarios/development-attempt-1.json": "4c497cb19117589b9e1395c1140b5a42f80f7aa45345a7aa5467e874eb3ca20e",
+        "results/gfm04-joint-scenarios/final-attempt-1.json": "211affd618ff9f7e98d2990ed65993c54d21dda599909680c0ca3fb638b90d19"
+      },
+      "pr729Head": "09d5cb3d13d9a3b3b11c655f287e11a50a9e0646",
+      "pr829Head": "d4d7ff95b24ff951fdaa8abba95aae1106f0eca4"
+    }
+  },
+  "completedAt": "2026-12-08T04:47:20.625257Z",
+  "fixture": {
+    "cells": [
+      {
+        "expected": {
+          "coverage": 0.75,
+          "covered": 3,
+          "missing": 1,
+          "sampleSize": 4
+        },
+        "horizonMonths": 1,
+        "lower": -40,
+        "nominalCoverage": 0.8,
+        "observations": [
+          {
+            "actual": -40,
+            "id": "t12-h1-o0",
+            "missingReason": null
+          },
+          {
+            "actual": -30,
+            "id": "t12-h1-o1",
+            "missingReason": null
+          },
+          {
+            "actual": -20,
+            "id": "t12-h1-o2",
+            "missingReason": null
+          },
+          {
+            "actual": -19,
+            "id": "t12-h1-o3",
+            "missingReason": null
+          },
+          {
+            "actual": null,
+            "id": "t12-h1-o4",
+            "missingReason": "synthetic_missing_target"
+          }
+        ],
+        "point": -30,
+        "tenorMonths": 12,
+        "unit": "basis points",
+        "upper": -20
+      },
+      {
+        "expected": {
+          "coverage": 0.6,
+          "covered": 3,
+          "missing": 1,
+          "sampleSize": 5
+        },
+        "horizonMonths": 1,
+        "lower": 0,
+        "nominalCoverage": 0.8,
+        "observations": [
+          {
+            "actual": 0,
+            "id": "t60-h1-o0",
+            "missingReason": null
+          },
+          {
+            "actual": 0.25,
+            "id": "t60-h1-o1",
+            "missingReason": null
+          },
+          {
+            "actual": 0.5,
+            "id": "t60-h1-o2",
+            "missingReason": null
+          },
+          {
+            "actual": 0.6,
+            "id": "t60-h1-o3",
+            "missingReason": null
+          },
+          {
+            "actual": 0.7,
+            "id": "t60-h1-o4",
+            "missingReason": null
+          },
+          {
+            "actual": null,
+            "id": "t60-h1-o5",
+            "missingReason": "synthetic_missing_target"
+          }
+        ],
+        "point": 0.25,
+        "tenorMonths": 60,
+        "unit": "percent",
+        "upper": 0.5
+      },
+      {
+        "expected": {
+          "coverage": 0.5,
+          "covered": 1,
+          "missing": 1,
+          "sampleSize": 2
+        },
+        "horizonMonths": 1,
+        "lower": 0,
+        "nominalCoverage": 0.8,
+        "observations": [
+          {
+            "actual": 0,
+            "id": "t120-h1-o0",
+            "missingReason": null
+          },
+          {
+            "actual": 1,
+            "id": "t120-h1-o1",
+            "missingReason": null
+          },
+          {
+            "actual": null,
+            "id": "t120-h1-o2",
+            "missingReason": "synthetic_missing_target"
+          }
+        ],
+        "point": 0,
+        "tenorMonths": 120,
+        "unit": "basis points",
+        "upper": 0
+      },
+      {
+        "expected": {
+          "coverage": 1,
+          "covered": 3,
+          "missing": 2,
+          "sampleSize": 3
+        },
+        "horizonMonths": 3,
+        "lower": -10,
+        "nominalCoverage": 0.8,
+        "observations": [
+          {
+            "actual": -10,
+            "id": "t12-h3-o0",
+            "missingReason": null
+          },
+          {
+            "actual": 0,
+            "id": "t12-h3-o1",
+            "missingReason": null
+          },
+          {
+            "actual": 10,
+            "id": "t12-h3-o2",
+            "missingReason": null
+          },
+          {
+            "actual": null,
+            "id": "t12-h3-o3",
+            "missingReason": "synthetic_missing_target"
+          },
+          {
+            "actual": null,
+            "id": "t12-h3-o4",
+            "missingReason": "synthetic_missing_target"
+          }
+        ],
+        "point": 0,
+        "tenorMonths": 12,
+        "unit": "basis points",
+        "upper": 10
+      },
+      {
+        "expected": {
+          "coverage": 1,
+          "covered": 1,
+          "missing": 2,
+          "sampleSize": 1
+        },
+        "horizonMonths": 3,
+        "lower": -0.25,
+        "nominalCoverage": 0.8,
+        "observations": [
+          {
+            "actual": -0.25,
+            "id": "t60-h3-o0",
+            "missingReason": null
+          },
+          {
+            "actual": null,
+            "id": "t60-h3-o1",
+            "missingReason": "synthetic_missing_target"
+          },
+          {
+            "actual": null,
+            "id": "t60-h3-o2",
+            "missingReason": "synthetic_missing_target"
+          }
+        ],
+        "point": -0.125,
+        "tenorMonths": 60,
+        "unit": "percent",
+        "upper": 0
+      },
+      {
+        "expected": {
+          "coverage": null,
+          "covered": 0,
+          "missing": 2,
+          "sampleSize": 0
+        },
+        "horizonMonths": 3,
+        "lower": -10,
+        "nominalCoverage": 0.8,
+        "observations": [
+          {
+            "actual": null,
+            "id": "t120-h3-o0",
+            "missingReason": "synthetic_missing_target"
+          },
+          {
+            "actual": null,
+            "id": "t120-h3-o1",
+            "missingReason": "synthetic_missing_target"
+          }
+        ],
+        "point": 0,
+        "tenorMonths": 120,
+        "unit": "basis points",
+        "upper": 10
+      }
+    ],
+    "coverageRule": "Inclusive lower <= actual <= upper; null targets excluded from sampleSize and counted as missing. No observed targets means coverage:null and sampleSize:0, never coverage:0.",
+    "criteria": [
+      {
+        "description": "Authored reader fixture control only; not forecast or empirical acceptance.",
+        "id": "reader-control",
+        "metricId": "reader-control",
+        "operator": "eq",
+        "threshold": 0,
+        "unit": "serialization_errors"
+      }
+    ],
+    "horizonsMonths": [
+      1,
+      3
+    ],
+    "id": "gfm04-interval-reader-fixture-v1",
+    "intervalMeaning": "Supplied central point and nominal80% predictive band in each cell; not an uncertainty interval for coverage.",
+    "scope": "authored_synthetic_reader_fixture_not_forecast_scoring",
+    "tenorsMonths": [
+      12,
+      60,
+      120
+    ],
+    "unitsRule": "Values retain each cell unit. Percent and basis points are not converted or pooled."
+  },
+  "fixtureSha256": "03a44c32945f97a1cc7e80aaee67d9561bcdc1725b10679eb09b815f35c9f23f",
+  "metrics": [
+    {
+      "denominator": null,
+      "id": "reader-control",
+      "interval": null,
+      "unit": "serialization_errors",
+      "value": 0
+    },
+    {
+      "denominator": null,
+      "id": "predictive-band80-tenor12m-horizon1m",
+      "interval": [
+        -40,
+        -20
+      ],
+      "unit": "basis points",
+      "value": -30
+    },
+    {
+      "denominator": 4,
+      "id": "observed-coverage80-tenor12m-horizon1m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.75
+    },
+    {
+      "denominator": null,
+      "id": "sample-size-tenor12m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 4
+    },
+    {
+      "denominator": null,
+      "id": "missing-targets-tenor12m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "denominator": null,
+      "id": "covered-targets-tenor12m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 3
+    },
+    {
+      "denominator": null,
+      "id": "nominal-coverage-tenor12m-horizon1m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.8
+    },
+    {
+      "denominator": null,
+      "id": "predictive-band80-tenor60m-horizon1m",
+      "interval": [
+        0,
+        0.5
+      ],
+      "unit": "percent",
+      "value": 0.25
+    },
+    {
+      "denominator": 5,
+      "id": "observed-coverage80-tenor60m-horizon1m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.6
+    },
+    {
+      "denominator": null,
+      "id": "sample-size-tenor60m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 5
+    },
+    {
+      "denominator": null,
+      "id": "missing-targets-tenor60m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "denominator": null,
+      "id": "covered-targets-tenor60m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 3
+    },
+    {
+      "denominator": null,
+      "id": "nominal-coverage-tenor60m-horizon1m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.8
+    },
+    {
+      "denominator": null,
+      "id": "predictive-band80-tenor120m-horizon1m",
+      "interval": [
+        0,
+        0
+      ],
+      "unit": "basis points",
+      "value": 0
+    },
+    {
+      "denominator": 2,
+      "id": "observed-coverage80-tenor120m-horizon1m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.5
+    },
+    {
+      "denominator": null,
+      "id": "sample-size-tenor120m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "denominator": null,
+      "id": "missing-targets-tenor120m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "denominator": null,
+      "id": "covered-targets-tenor120m-horizon1m",
+      "interval": null,
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "denominator": null,
+      "id": "nominal-coverage-tenor120m-horizon1m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.8
+    },
+    {
+      "denominator": null,
+      "id": "predictive-band80-tenor12m-horizon3m",
+      "interval": [
+        -10,
+        10
+      ],
+      "unit": "basis points",
+      "value": 0
+    },
+    {
+      "denominator": 3,
+      "id": "observed-coverage80-tenor12m-horizon3m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 1
+    },
+    {
+      "denominator": null,
+      "id": "sample-size-tenor12m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 3
+    },
+    {
+      "denominator": null,
+      "id": "missing-targets-tenor12m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "denominator": null,
+      "id": "covered-targets-tenor12m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 3
+    },
+    {
+      "denominator": null,
+      "id": "nominal-coverage-tenor12m-horizon3m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.8
+    },
+    {
+      "denominator": null,
+      "id": "predictive-band80-tenor60m-horizon3m",
+      "interval": [
+        -0.25,
+        0
+      ],
+      "unit": "percent",
+      "value": -0.125
+    },
+    {
+      "denominator": 1,
+      "id": "observed-coverage80-tenor60m-horizon3m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 1
+    },
+    {
+      "denominator": null,
+      "id": "sample-size-tenor60m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "denominator": null,
+      "id": "missing-targets-tenor60m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "denominator": null,
+      "id": "covered-targets-tenor60m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 1
+    },
+    {
+      "denominator": null,
+      "id": "nominal-coverage-tenor60m-horizon3m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.8
+    },
+    {
+      "denominator": null,
+      "id": "predictive-band80-tenor120m-horizon3m",
+      "interval": [
+        -10,
+        10
+      ],
+      "unit": "basis points",
+      "value": 0
+    },
+    {
+      "denominator": null,
+      "id": "observed-coverage80-tenor120m-horizon3m",
+      "interval": null,
+      "unit": "proportion",
+      "value": null
+    },
+    {
+      "denominator": null,
+      "id": "sample-size-tenor120m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "denominator": null,
+      "id": "missing-targets-tenor120m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 2
+    },
+    {
+      "denominator": null,
+      "id": "covered-targets-tenor120m-horizon3m",
+      "interval": null,
+      "unit": "observations",
+      "value": 0
+    },
+    {
+      "denominator": null,
+      "id": "nominal-coverage-tenor120m-horizon3m",
+      "interval": null,
+      "unit": "proportion",
+      "value": 0.8
+    }
+  ],
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "scope": "authored_synthetic_reader_fixture_not_forecast_scoring",
+  "startedAt": "2026-12-08T04:47:20.621622Z"
+}

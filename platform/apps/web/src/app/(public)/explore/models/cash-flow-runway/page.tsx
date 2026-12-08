@@ -62,7 +62,7 @@ export default function CashFlowRunwayPage() {
 </div>
 </section>
 
-<section className="sec" id="try" aria-labelledby="tryh">
+<section className="sec" id="try" aria-labelledby="tryh" tabIndex={-1}>
 <RunwayTry />
 </section>
 

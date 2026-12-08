@@ -22,6 +22,7 @@ import {
   type RunSnapshot,
 } from "@/lib/m8/model-workspace";
 import { ReportDownload } from "./report-download";
+import { RemediationDraft } from "./remediation-draft";
 import {
   checkDecision,
   earlierDecisions,
@@ -155,18 +156,21 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   const major = findings.filter((f) => f.severity === "major").length;
   const previousDecisions =
     view === "reviews" ? earlierDecisions(run.id, decisions, runs) : [];
-  const carriedCompare = compare ? compare.id : undefined;
+  const carriedCompare = compare?.id;
+  // A requested comparator can outlive its browser-memory result. Keep its
+  // identity across navigation so each view can explain the unavailable result.
+  const requestedCompare = carriedCompare ?? compareId;
   // While the reader is inside the worked example, every journey link keeps the way back to their own analysis.
   const exampleOrigin = origin && origin.run !== run.id ? origin : undefined;
   const carry = exampleOrigin ? `&${originParams(exampleOrigin)}` : "";
   const href = (target: View) =>
-    `${VIEW_PATH[target]}?${journeyQuery(run.id, carriedCompare)}${carry}`;
+    `${VIEW_PATH[target]}?${journeyQuery(run.id, requestedCompare)}${carry}`;
   const go = (nextRun: string, nextCompare?: string) =>
     router.push(`${VIEW_PATH[view]}?${journeyQuery(nextRun, nextCompare)}${carry}`);
   const help = (metric?: Metric) =>
     exampleOrigin
       ? helpHref({ ...exampleOrigin, ...(metric ? { metric } : {}) })
-      : helpHref({ run: run.id, compare: carriedCompare, view, ...(metric ? { metric } : {}) });
+      : helpHref({ run: run.id, compare: requestedCompare, view, ...(metric ? { metric } : {}) });
   const exampleStatus = exampleOrigin ? originStatus(exampleOrigin, runs.map((item) => item.id)) : undefined;
   const otherThan = (id: string) =>
     runs.find((item) => item.id !== id)?.id;
@@ -398,7 +402,12 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                       setDraft({ ...draft, [assumption.id]: event.target.value })
                     }
                     aria-invalid={!!errors[assumption.id]}
-                    aria-describedby={`help-${assumption.id} read-${assumption.id}`}
+                    aria-describedby={`help-${assumption.id}${
+                      isPercent(assumption.unit) &&
+                      Number.isFinite(parsePercent(draft[assumption.id] ?? ""))
+                        ? ` read-${assumption.id}`
+                        : ""
+                    }`}
                   />
                   {isPercent(assumption.unit) && (
                     <span aria-hidden="true" className="sm">%</span>
@@ -665,7 +674,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               </thead>
               <tbody>
                 {run.assumptions.map((a) => (
-                  <tr key={a.id}>
+                  <tr key={a.id} id={`snapshot-${a.id}`} tabIndex={-1}>
                     <th scope="row">
                       <Link
                         href={`${href("builder")}#draft-${a.id}`}
@@ -695,6 +704,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           {view === "reviews" && (
             <ReviewFindings
               findings={findings}
+              run={run}
               citationHref={(f) => `${href(f.citation.view)}#${f.citation.anchor}`}
             />
           )}
@@ -884,8 +894,10 @@ const SEVERITY_CHIP = { critical: "bad", major: "wa", note: "inf" } as const;
 function ReviewFindings({
   findings,
   citationHref,
+  run,
 }: {
   findings: readonly Finding[];
+  run: RunSnapshot;
   citationHref: (finding: Finding) => string;
 }) {
   return (
@@ -901,44 +913,58 @@ function ReviewFindings({
         does not resolve a finding or record an approval.
       </StatePanel>
       <ol className="col" data-testid="review-findings" style={{ listStyle: "none", padding: 0, gap: 12 }}>
-        {findings.map((finding) => (
-          <li
-            key={finding.id}
-            id={`finding-${finding.id}`}
-            tabIndex={-1}
-            className="card col"
-            aria-labelledby={`finding-${finding.id}-title`}
-          >
-            <h4 className="sm b" id={`finding-${finding.id}-title`}>
-              {finding.id} ·{" "}
-              <span className={`chip ${SEVERITY_CHIP[finding.severity]}`}>
-                {SEVERITY_LABEL[finding.severity]}
-              </span>{" "}
-              {finding.category}
-            </h4>
-            <p className="sm">{finding.statement}</p>
-            <dl className="kvs sm">
-              <dt>Status</dt>
-              <dd>{finding.status === "open"
-                ? "Open · needs human review"
-                : "No arithmetic action required · browser check only"}</dd>
-              <dt>Owner</dt>
-              <dd>Unassigned · suggested role: {finding.suggestedRole}</dd>
-              <dt>Financial implication</dt>
-              <dd>{finding.implication}</dd>
-              <dt>Cited source</dt>
-              <dd>
-                <Link href={citationHref(finding)}>{finding.citation.label}</Link>
-              </dd>
-              <dt>Statement from</dt>
-              <dd>{finding.origin}</dd>
-              <dt>Remediation</dt>
-              <dd>{finding.remediation}</dd>
-              <dt>Remaining uncertainty</dt>
-              <dd>{finding.uncertainty}</dd>
-            </dl>
-          </li>
-        ))}
+        {findings.map((finding) => {
+          const anchor = finding.citation.anchor;
+          const snapshotAnchor = anchor.startsWith("draft-") ? anchor.replace("draft-", "snapshot-") : null;
+          const binding = [run.id, run.modelId, run.modelVersion, run.assumptionVersion, finding.id, finding.citation.label,
+            finding.citation.view, anchor];
+
+          return (
+            <li
+              key={finding.id}
+              id={`finding-${finding.id}`}
+              tabIndex={-1}
+              className="card col"
+              aria-labelledby={`finding-${finding.id}-title`}
+            >
+              <h4 className="sm b" id={`finding-${finding.id}-title`}>
+                {finding.id} ·{" "}
+                <span className={`chip ${SEVERITY_CHIP[finding.severity]}`}>
+                  {SEVERITY_LABEL[finding.severity]}
+                </span>{" "}
+                {finding.category}
+              </h4>
+              <p className="sm">{finding.statement}</p>
+              <dl className="kvs sm">
+                <dt>Status</dt>
+                <dd>{finding.status === "open"
+                  ? "Open · needs human review"
+                  : "No arithmetic action required · browser check only"}</dd>
+                <dt>Owner</dt>
+                <dd>Unassigned · suggested role: {finding.suggestedRole}</dd>
+                <dt>Financial implication</dt>
+                <dd>{finding.implication}</dd>
+                <dt>Cited source</dt>
+                <dd>
+                  <Link href={citationHref(finding)}>{finding.citation.label}</Link>
+                </dd>
+                <dt>Statement from</dt>
+                <dd>{finding.origin}</dd>
+                <dt>Remediation</dt>
+                <dd>{finding.remediation}</dd>
+                <dt>Remaining uncertainty</dt>
+                <dd>{finding.uncertainty}</dd>
+              </dl>
+              {finding.status === "open" && (
+                <RemediationDraft key={JSON.stringify(binding)} binding={binding} proposal={finding.remediation}
+                  artifact={`${run.id} · ${run.modelId} v${run.modelVersion} · ${run.assumptionVersion}`}
+                  source={snapshotAnchor
+                    ? <FocusLink target={snapshotAnchor}>Frozen {finding.citation.label} assumption</FocusLink>
+                    : finding.citation.label} />
+              )}
+            </li>
+          );
+        })}
       </ol>
     </section>
   );

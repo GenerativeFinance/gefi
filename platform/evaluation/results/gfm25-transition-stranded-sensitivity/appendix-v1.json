@@ -1,0 +1,778 @@
+{
+  "id": "gfm25-transition-stranded-sensitivity",
+  "version": 1,
+  "scope": "Public synthetic, deterministic sensitivity appendix. No holdout, fitting, or forecast-accuracy measurement.",
+  "units": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "dates": "ISO [start,end)"
+  },
+  "status": "passed",
+  "planSha256": "9adee840c3d92fe7972202d60231b509941cc553c9f2dfb8c172ee5c42578c36",
+  "runnerSha256": "3a6c35718a028a51a78d4313cbee0e3053f0ac80d78954378cb3b915ba66f275",
+  "producer": {
+    "version": "spin-off-1.0.0",
+    "modelVersionId": "spin-off-1_0_0",
+    "module": "gefi_quant.spin_off",
+    "entry": "gefi_quant.spin_off.spin_off",
+    "path": "services/quant-engine/gefi_quant/spin_off.py",
+    "sha256": "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/waterfall.py",
+        "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      }
+    ]
+  },
+  "historicalEvidence": {
+    "version": "v1",
+    "profile": "spin-off-2026-12-04",
+    "protocol": {
+      "path": "evaluation/gfm_protocols/GF-M25.json",
+      "sha256": "8c6acf7adc6333cdcd529a5253eb72fc6fb1a34669133379646084145b1688bf"
+    },
+    "inputs": {
+      "path": "services/quant-engine/tests/reference_studies/spin-off-2026-12-04-inputs.json",
+      "sha256": "9feec00b016096e2d4ef22ffbf5c4e4b61ecf53d24e1aaa9d547e39f58d88a00"
+    },
+    "observations": {
+      "path": "services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+      "sha256": "1b8cbdf28267ec50d07fdf9c0b0061fc44501f078949b8493dcfbb9dd3ece76f"
+    },
+    "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+  },
+  "environment": {
+    "python": "3.12.16",
+    "implementation": "CPython"
+  },
+  "cases": [
+    {
+      "id": "reference-separation",
+      "frozenCase": "reference-separation",
+      "compareTo": null,
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2027-01-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "days": 365
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-40",
+        "combinedClosingCashMinor": "360",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": null,
+      "computationStatus": "computed",
+      "matchesFrozenOutput": true,
+      "failedChecks": []
+    },
+    {
+      "id": "shortened-transition",
+      "frozenCase": "shortened-transition",
+      "compareTo": "reference-separation",
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2026-07-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-07-01",
+          "days": 181
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 181,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "10",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "235",
+        "spinClosingCashMinor": "125",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 181,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "10",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "235",
+        "spinClosingCashMinor": "125",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-40",
+        "combinedClosingCashMinor": "360",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "-10",
+        "parentStrandedCostMinor": "0",
+        "parentClosingCashMinor": "-10",
+        "spinClosingCashMinor": "10",
+        "combinedClosingCashMinor": "0",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "computationStatus": "computed",
+      "matchesFrozenOutput": true,
+      "failedChecks": []
+    },
+    {
+      "id": "spin-funding-deficit",
+      "frozenCase": "spin-funding-deficit",
+      "compareTo": null,
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2027-01-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "days": 365
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "-155",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "155"
+      },
+      "observed": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "-155",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "155"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "100",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-410",
+        "combinedClosingCashMinor": "90",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": null,
+      "computationStatus": "blocked_funding",
+      "matchesFrozenOutput": true,
+      "failedChecks": []
+    },
+    {
+      "id": "liquidity-stress-baseline",
+      "frozenCase": "spin-funding-deficit",
+      "compareTo": null,
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2027-01-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "days": 365
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "15",
+        "spinClosingCashMinor": "-155",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "155"
+      },
+      "observed": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "15",
+        "spinClosingCashMinor": "-155",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "155"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "-130",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-410",
+        "combinedClosingCashMinor": "-140",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": null,
+      "computationStatus": "blocked_funding",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    },
+    {
+      "id": "transition-ends-march",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2026-03-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-03-01",
+          "days": 59
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 59,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "3",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "228",
+        "spinClosingCashMinor": "132",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 59,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "3",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "228",
+        "spinClosingCashMinor": "132",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-40",
+        "combinedClosingCashMinor": "360",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "-17",
+        "parentStrandedCostMinor": "0",
+        "parentClosingCashMinor": "-17",
+        "spinClosingCashMinor": "17",
+        "combinedClosingCashMinor": "0",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "computationStatus": "computed",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    },
+    {
+      "id": "transition-tail-outside-horizon",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2027-04-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "days": 365
+        },
+        "afterHorizon": {
+          "start": "2027-01-01",
+          "endExclusive": "2027-04-01",
+          "days": 90
+        },
+        "outsideHorizonFeeMinor": null,
+        "outsideHorizonFeeStatus": "unavailable_no_fee_input"
+      },
+      "expected": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 90,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 90,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-40",
+        "combinedClosingCashMinor": "360",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "0",
+        "parentStrandedCostMinor": "0",
+        "parentClosingCashMinor": "0",
+        "spinClosingCashMinor": "0",
+        "combinedClosingCashMinor": "0",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "computationStatus": "computed",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    },
+    {
+      "id": "transition-starts-at-horizon-end",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "timing": {
+        "serviceStart": "2027-01-01",
+        "serviceEndExclusive": "2027-04-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": null,
+        "afterHorizon": {
+          "start": "2027-01-01",
+          "endExclusive": "2027-04-01",
+          "days": 90
+        },
+        "outsideHorizonFeeMinor": null,
+        "outsideHorizonFeeStatus": "unavailable_no_fee_input"
+      },
+      "expected": {
+        "inHorizonDays": 0,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 90,
+        "transitionFeeMinor": "0",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "225",
+        "spinClosingCashMinor": "135",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 0,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 90,
+        "transitionFeeMinor": "0",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "225",
+        "spinClosingCashMinor": "135",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-40",
+        "combinedClosingCashMinor": "360",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "-20",
+        "parentStrandedCostMinor": "0",
+        "parentClosingCashMinor": "-20",
+        "spinClosingCashMinor": "20",
+        "combinedClosingCashMinor": "0",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "computationStatus": "computed",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    },
+    {
+      "id": "transition-ends-at-horizon-start",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "timing": {
+        "serviceStart": "2025-12-01",
+        "serviceEndExclusive": "2026-01-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": {
+          "start": "2025-12-01",
+          "endExclusive": "2026-01-01",
+          "days": 31
+        },
+        "inHorizon": null,
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": null,
+        "outsideHorizonFeeStatus": "unavailable_no_fee_input"
+      },
+      "expected": {
+        "inHorizonDays": 0,
+        "beforeHorizonDays": 31,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "0",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "225",
+        "spinClosingCashMinor": "135",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 0,
+        "beforeHorizonDays": 31,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "0",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "225",
+        "spinClosingCashMinor": "135",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-40",
+        "combinedClosingCashMinor": "360",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "-20",
+        "parentStrandedCostMinor": "0",
+        "parentClosingCashMinor": "-20",
+        "spinClosingCashMinor": "20",
+        "combinedClosingCashMinor": "0",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "computationStatus": "computed",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    },
+    {
+      "id": "stranded-reclassification",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2027-01-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "days": 365
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "25",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "25",
+        "parentClosingCashMinor": "245",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-40",
+        "combinedClosingCashMinor": "360",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "0",
+        "parentStrandedCostMinor": "15",
+        "parentClosingCashMinor": "0",
+        "spinClosingCashMinor": "0",
+        "combinedClosingCashMinor": "0",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "computationStatus": "computed",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    },
+    {
+      "id": "stranded-cost-retained",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2027-01-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "days": 365
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "20",
+        "parentClosingCashMinor": "235",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "20",
+        "parentClosingCashMinor": "235",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-50",
+        "combinedClosingCashMinor": "350",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "0",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "-10",
+        "spinClosingCashMinor": "0",
+        "combinedClosingCashMinor": "-10",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "computationStatus": "computed",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    },
+    {
+      "id": "stranded-cost-released",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2027-01-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "days": 365
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "0",
+        "parentClosingCashMinor": "255",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "observed": {
+        "inHorizonDays": 365,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "20",
+        "parentStrandedCostMinor": "0",
+        "parentClosingCashMinor": "255",
+        "spinClosingCashMinor": "115",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "0",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-30",
+        "combinedClosingCashMinor": "370",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "0",
+        "parentStrandedCostMinor": "-10",
+        "parentClosingCashMinor": "10",
+        "spinClosingCashMinor": "0",
+        "combinedClosingCashMinor": "10",
+        "parentFundingGapMinor": "0",
+        "spinFundingGapMinor": "0"
+      },
+      "computationStatus": "computed",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    },
+    {
+      "id": "liquidity-stress-short-and-retained",
+      "frozenCase": "spin-funding-deficit",
+      "compareTo": "liquidity-stress-baseline",
+      "timing": {
+        "serviceStart": "2026-01-01",
+        "serviceEndExclusive": "2026-03-01",
+        "forecastStart": "2026-01-01",
+        "forecastEndExclusive": "2027-01-01",
+        "beforeHorizon": null,
+        "inHorizon": {
+          "start": "2026-01-01",
+          "endExclusive": "2026-03-01",
+          "days": 59
+        },
+        "afterHorizon": null,
+        "outsideHorizonFeeMinor": "0",
+        "outsideHorizonFeeStatus": "no_service_outside_horizon"
+      },
+      "expected": {
+        "inHorizonDays": 59,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "3",
+        "parentStrandedCostMinor": "20",
+        "parentClosingCashMinor": "-12",
+        "spinClosingCashMinor": "-138",
+        "parentFundingGapMinor": "12",
+        "spinFundingGapMinor": "138"
+      },
+      "observed": {
+        "inHorizonDays": 59,
+        "beforeHorizonDays": 0,
+        "afterHorizonDays": 0,
+        "transitionFeeMinor": "3",
+        "parentStrandedCostMinor": "20",
+        "parentClosingCashMinor": "-12",
+        "spinClosingCashMinor": "-138",
+        "parentFundingGapMinor": "12",
+        "spinFundingGapMinor": "138"
+      },
+      "cashBridge": {
+        "combinedOpeningCashMinor": "-130",
+        "unseparatedOperatingCashMinor": "400",
+        "documentedSeparationAdjustmentMinor": "-420",
+        "combinedClosingCashMinor": "-150",
+        "combinedCashResidualMinor": "0"
+      },
+      "deltaMinor": {
+        "transitionFeeMinor": "-17",
+        "parentStrandedCostMinor": "10",
+        "parentClosingCashMinor": "-27",
+        "spinClosingCashMinor": "17",
+        "combinedClosingCashMinor": "-10",
+        "parentFundingGapMinor": "12",
+        "spinFundingGapMinor": "-17"
+      },
+      "computationStatus": "blocked_funding",
+      "matchesFrozenOutput": null,
+      "failedChecks": []
+    }
+  ]
+}
