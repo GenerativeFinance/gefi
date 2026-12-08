@@ -63,6 +63,8 @@ unused-`dashes` warning. Next production build passes including type checking. T
 failed downloading Google Fonts; the network-enabled build passed. The first Python environment lacked
 jsonschema; the qualified existing validation environment passed all11. These are environment failures,
 not passing attempts, and their logs are retained with the verification record.
+The readback checker at `8695bd8147ed24ee82a2864a7e1ec363dc101157` passes **25/25 complete expected/observed
+comparisons**. Its later commit adds only the checker/documentation; the browser-tested application is unchanged.
 
 The normal in-app browser exercised the production demo at1440/1024/390: exact minor/major-unit values,
 both named assumption anchor links with heading focus after Enter, disclosure via keyboard, source identities,

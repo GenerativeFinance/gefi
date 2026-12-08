@@ -1,0 +1,68 @@
+{
+  "sourceRevision": "f170d708ffb7bab699f9fee83869c42fa2abff8b",
+  "route": "/evaluation/evidence#spin-off-assumptions",
+  "scope": "local_production_demo_not_hosted_or_authorized_execution",
+  "observations": [
+    {
+      "width": 1440,
+      "allocation": {
+        "focus": "spin-off-allocation-assumption",
+        "hash": "#spin-off-allocation-assumption"
+      },
+      "release": {
+        "focus": "spin-off-release-assumption",
+        "hash": "#spin-off-release-assumption"
+      },
+      "detailsKeyboard": true,
+      "noPageOverflow": true,
+      "scope": "Spin-Off · allocation rises while stranded cost falls\n\nTwo retained public synthetic records illustrate separate accounting assumptions. This comparison is not a new scenario run, a project result or an approved separation decision.\n\nExact USD minor units, with 2 decimal digits\nMeasure\tUsage reference\tCost-release scenario\nParent historical allocation\t33 minor units (USD 0.33)\t60 minor units (USD 0.60)\nStranded within Parent forecast cost\t10 minor units (USD 0.10)\t0 minor units (USD 0.00)\nParent forecast pool cost\t70 minor units (USD 0.70)\t60 minor units (USD 0.60)\nEliminated forecast pool cost\t10 minor units (USD 0.10)\t20 minor units (USD 0.20)\nParent closing cash\t245 minor units (USD 2.45)\t255 minor units (USD 2.55)\nSpinCo closing cash\t115 minor units (USD 1.15)\t115 minor units (USD 1.15)\nCombined closing cash\t360 minor units (USD 3.60)\t370 minor units (USD 3.70)\n\nParent allocation increases by 27 minor units (USD 0.27) while stranded cost falls by 10 minor units (USD 0.10). Read the historical allocation assumption separately from the standalone cost-release assumption.\n\nAssumption 1 · historical allocation driver\n\npools[0].basis changes from usage weights 1:2 to revenue weights 600:400. The same 100-minor-unit IT pool allocates 33/67 versus 60/40 to Parent/SpinCo. The retained revenue reference still closes at 245/115 minor units, just like the usage reference. Allocation alone creates no cash saving.\n\nRetained allocation inputs and outputs · /cases/1/input/pools/0 and /cases/0/input/pools/0.\n\nAssumption 2 · actual standalone cost release\n\nThe named stranded-cost-released assumption changes parentCostMinor from 70 to 60, eliminatedMinor from 10 to 20, and parentStrandedSubsetMinor from 10 to 0. Parent cash rises by 10 minor units (USD 0.10) because its actual modeled cost falls. Stranded cost is already a subset of Parent cost; deducting it again would double count.\n\nThe transition fee stays 20 minor units (USD 0.20). SpinCo cash stays 115 minor units (USD 1.15). Combined cash rises from 360 to 370 minor units with a retained zero cash residual.\n\nDecision to review: substantiate the explicit cost release, rather than treating a historical allocation change as evidence of future spending. No reviewer approval or activation is recorded here.\n\nNamed release assumption · /cases/10/itPool. Unchanged retained release result · /cases/10/observed.\n\nResult identities and measured scope",
+      "sourceLinks": [
+        "https://github.com/GenerativeFinance/gefi/blob/209dbde2054a62e0e4e741f6fc237f3af53fa164/platform/services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+        "https://github.com/GenerativeFinance/gefi/blob/786a82668618a2517a55514574ac2155c38feca9/platform/evaluation/protocols/gfm25-transition-stranded-sensitivity-v1.json",
+        "https://github.com/GenerativeFinance/gefi/blob/786a82668618a2517a55514574ac2155c38feca9/platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json"
+      ],
+      "screenshot": "width-1440.jpg"
+    },
+    {
+      "width": 1024,
+      "allocation": {
+        "focus": "spin-off-allocation-assumption",
+        "hash": "#spin-off-allocation-assumption"
+      },
+      "release": {
+        "focus": "spin-off-release-assumption",
+        "hash": "#spin-off-release-assumption"
+      },
+      "detailsKeyboard": true,
+      "noPageOverflow": true,
+      "scope": "Spin-Off · allocation rises while stranded cost falls\n\nTwo retained public synthetic records illustrate separate accounting assumptions. This comparison is not a new scenario run, a project result or an approved separation decision.\n\nExact USD minor units, with 2 decimal digits\nMeasure\tUsage reference\tCost-release scenario\nParent historical allocation\t33 minor units (USD 0.33)\t60 minor units (USD 0.60)\nStranded within Parent forecast cost\t10 minor units (USD 0.10)\t0 minor units (USD 0.00)\nParent forecast pool cost\t70 minor units (USD 0.70)\t60 minor units (USD 0.60)\nEliminated forecast pool cost\t10 minor units (USD 0.10)\t20 minor units (USD 0.20)\nParent closing cash\t245 minor units (USD 2.45)\t255 minor units (USD 2.55)\nSpinCo closing cash\t115 minor units (USD 1.15)\t115 minor units (USD 1.15)\nCombined closing cash\t360 minor units (USD 3.60)\t370 minor units (USD 3.70)\n\nParent allocation increases by 27 minor units (USD 0.27) while stranded cost falls by 10 minor units (USD 0.10). Read the historical allocation assumption separately from the standalone cost-release assumption.\n\nAssumption 1 · historical allocation driver\n\npools[0].basis changes from usage weights 1:2 to revenue weights 600:400. The same 100-minor-unit IT pool allocates 33/67 versus 60/40 to Parent/SpinCo. The retained revenue reference still closes at 245/115 minor units, just like the usage reference. Allocation alone creates no cash saving.\n\nRetained allocation inputs and outputs · /cases/1/input/pools/0 and /cases/0/input/pools/0.\n\nAssumption 2 · actual standalone cost release\n\nThe named stranded-cost-released assumption changes parentCostMinor from 70 to 60, eliminatedMinor from 10 to 20, and parentStrandedSubsetMinor from 10 to 0. Parent cash rises by 10 minor units (USD 0.10) because its actual modeled cost falls. Stranded cost is already a subset of Parent cost; deducting it again would double count.\n\nThe transition fee stays 20 minor units (USD 0.20). SpinCo cash stays 115 minor units (USD 1.15). Combined cash rises from 360 to 370 minor units with a retained zero cash residual.\n\nDecision to review: substantiate the explicit cost release, rather than treating a historical allocation change as evidence of future spending. No reviewer approval or activation is recorded here.\n\nNamed release assumption · /cases/10/itPool. Unchanged retained release result · /cases/10/observed.\n\nResult identities and measured scope",
+      "sourceLinks": [
+        "https://github.com/GenerativeFinance/gefi/blob/209dbde2054a62e0e4e741f6fc237f3af53fa164/platform/services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+        "https://github.com/GenerativeFinance/gefi/blob/786a82668618a2517a55514574ac2155c38feca9/platform/evaluation/protocols/gfm25-transition-stranded-sensitivity-v1.json",
+        "https://github.com/GenerativeFinance/gefi/blob/786a82668618a2517a55514574ac2155c38feca9/platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json"
+      ],
+      "screenshot": "width-1024.jpg"
+    },
+    {
+      "width": 390,
+      "allocation": {
+        "focus": "spin-off-allocation-assumption",
+        "hash": "#spin-off-allocation-assumption"
+      },
+      "release": {
+        "focus": "spin-off-release-assumption",
+        "hash": "#spin-off-release-assumption"
+      },
+      "detailsKeyboard": true,
+      "noPageOverflow": true,
+      "scope": "Spin-Off · allocation rises while stranded cost falls\n\nTwo retained public synthetic records illustrate separate accounting assumptions. This comparison is not a new scenario run, a project result or an approved separation decision.\n\nExact USD minor units, with 2 decimal digits\nMeasure\tUsage reference\tCost-release scenario\nParent historical allocation\t33 minor units (USD 0.33)\t60 minor units (USD 0.60)\nStranded within Parent forecast cost\t10 minor units (USD 0.10)\t0 minor units (USD 0.00)\nParent forecast pool cost\t70 minor units (USD 0.70)\t60 minor units (USD 0.60)\nEliminated forecast pool cost\t10 minor units (USD 0.10)\t20 minor units (USD 0.20)\nParent closing cash\t245 minor units (USD 2.45)\t255 minor units (USD 2.55)\nSpinCo closing cash\t115 minor units (USD 1.15)\t115 minor units (USD 1.15)\nCombined closing cash\t360 minor units (USD 3.60)\t370 minor units (USD 3.70)\n\nParent allocation increases by 27 minor units (USD 0.27) while stranded cost falls by 10 minor units (USD 0.10). Read the historical allocation assumption separately from the standalone cost-release assumption.\n\nAssumption 1 · historical allocation driver\n\npools[0].basis changes from usage weights 1:2 to revenue weights 600:400. The same 100-minor-unit IT pool allocates 33/67 versus 60/40 to Parent/SpinCo. The retained revenue reference still closes at 245/115 minor units, just like the usage reference. Allocation alone creates no cash saving.\n\nRetained allocation inputs and outputs · /cases/1/input/pools/0 and /cases/0/input/pools/0.\n\nAssumption 2 · actual standalone cost release\n\nThe named stranded-cost-released assumption changes parentCostMinor from 70 to 60, eliminatedMinor from 10 to 20, and parentStrandedSubsetMinor from 10 to 0. Parent cash rises by 10 minor units (USD 0.10) because its actual modeled cost falls. Stranded cost is already a subset of Parent cost; deducting it again would double count.\n\nThe transition fee stays 20 minor units (USD 0.20). SpinCo cash stays 115 minor units (USD 1.15). Combined cash rises from 360 to 370 minor units with a retained zero cash residual.\n\nDecision to review: substantiate the explicit cost release, rather than treating a historical allocation change as evidence of future spending. No reviewer approval or activation is recorded here.\n\nNamed release assumption · /cases/10/itPool. Unchanged retained release result · /cases/10/observed.\n\nResult identities and measured scope",
+      "sourceLinks": [
+        "https://github.com/GenerativeFinance/gefi/blob/209dbde2054a62e0e4e741f6fc237f3af53fa164/platform/services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+        "https://github.com/GenerativeFinance/gefi/blob/786a82668618a2517a55514574ac2155c38feca9/platform/evaluation/protocols/gfm25-transition-stranded-sensitivity-v1.json",
+        "https://github.com/GenerativeFinance/gefi/blob/786a82668618a2517a55514574ac2155c38feca9/platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json"
+      ],
+      "screenshot": "width-390.jpg"
+    }
+  ],
+  "consoleErrors": []
+}
