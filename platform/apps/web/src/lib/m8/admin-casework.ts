@@ -22,6 +22,15 @@ export const PERMISSION_LABEL: Record<Permission, string> = {
   handle_support: "Handle support requests",
 };
 
+export const SUPPORT_CASE_ID = "SUP-0118";
+export const SUPPORT_TAB_KEY = "gefi.admin.support-case.v1";
+
+export function supportCaseSelection(value: string | string[] | undefined) {
+  return value === undefined ? "queues" : value === SUPPORT_CASE_ID ? "support" : "unavailable";
+}
+
+export type CaseSelection = ReturnType<typeof supportCaseSelection>;
+
 export type Resource = { id: string; label: string; href?: string };
 export type TimelineEntry = { at: string; text: string };
 
@@ -160,7 +169,7 @@ export const INITIAL_CASES: readonly AdminCase[] = [
     scope: "Affects PRJ-011 viewer access only. 0 running jobs; 1 open discussion.",
   },
   {
-    id: "SUP-0118",
+    id: SUPPORT_CASE_ID,
     queue: "support",
     title: "“I can't open FR-118”",
     priority: "Normal",
@@ -211,7 +220,7 @@ export function availableActions(c: AdminCase): ActionType[] {
     case "SEC-0004":
       if (c.status !== "open") return [];
       return c.seenVersion < c.version ? ["review_latest", "contain", "false_positive"] : ["contain", "false_positive"];
-    case "SUP-0118":
+    case SUPPORT_CASE_ID:
       return c.status === "open" ? ["explain_access", "escalate_owner"] : [];
     case "SUP-0120":
       return c.status === "open" ? ["route_claim_review"] : [];
@@ -245,7 +254,7 @@ export const OUTCOME_LABEL: Record<Outcome, string> = {
   not_now: "Refused · not available in this state",
 };
 
-export type LogEntry = { seq: number; caseId: string; actor: string; action: ActionType; outcome: Outcome; message: string };
+export type LogEntry = { seq: number; caseId: string; actorId: string; actor: string; action: ActionType; outcome: Outcome; message: string };
 
 export type CaseworkState = { cases: Record<string, AdminCase>; log: LogEntry[]; directoryAvailable: boolean };
 
@@ -264,6 +273,29 @@ export function lastFor(state: CaseworkState, caseId: string): LogEntry | undefi
   return undefined;
 }
 
+function isSupportResponse(action: unknown): action is "explain_access" | "escalate_owner" {
+  return action === "explain_access" || action === "escalate_owner";
+}
+
+/** Store only a demo perspective and the completed response to this one case. */
+export function saveSupportTab(state: CaseworkState, actorId: string): string {
+  const done = state.log.find(entry => entry.caseId === SUPPORT_CASE_ID && entry.outcome === "done" && isSupportResponse(entry.action));
+  return JSON.stringify({ actorId, response: done ? { actorId: done.actorId, action: done.action } : null });
+}
+
+export function readSupportTab(raw: string | null) {
+  const initial = startCasework();
+  let data: { actorId?: unknown; response?: { actorId?: unknown; action?: unknown } } | null;
+  try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
+  const perspective = data?.actorId;
+  const actorId = ACTORS.find(actor => actor.id === perspective)?.id ?? "kenji";
+  const response = data?.response;
+  const responder = ACTORS.find(actor => actor.id === response?.actorId && actor.permissions.includes("handle_support"));
+  const state = responder && isSupportResponse(response?.action)
+    ? act(initial, responder.id, SUPPORT_CASE_ID, { type: response.action })
+    : initial;
+  return { state, actorId };
+}
 
 export function act(
   state: CaseworkState,
@@ -277,7 +309,7 @@ export function act(
   const record = (outcome: Outcome, message: string, next?: AdminCase): CaseworkState => ({
     ...state,
     cases: next ? { ...state.cases, [caseId]: next } : state.cases,
-    log: [...state.log, { seq: state.log.length + 1, caseId, actor: actor?.name ?? actorId, action: action.type, outcome, message }],
+    log: [...state.log, { seq: state.log.length + 1, caseId, actorId, actor: actor?.name ?? actorId, action: action.type, outcome, message }],
   });
   if (!actor || !current) throw new Error(`Unknown actor or case: ${actorId} ${caseId}`);
   if (!availableActions(current).includes(action.type)) {
