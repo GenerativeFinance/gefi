@@ -136,6 +136,35 @@ class PurgedReversalReplayTests(unittest.TestCase):
         self.assertEqual(r['details']['overall']['costSum'],0)
         self.assertEqual(r['details']['overall']['grossSum'],0)
 
+    def test_retained_attempt_binds_source_projection_and_purged_population(self):
+        import json
+        from pathlib import Path
+        from gfm54_purged_replay import FIXTURE, PROTOCOL, sha
+        path=Path(__file__).resolve().parents[1]/'results/gfm54-purged-replay/attempt-1.json'
+        report=json.loads(path.read_bytes())
+        self.assertEqual(sha(path.read_bytes()),'d0ece3b0bf9ca2dedbddf6157b30749deec8636bfd03c521687b9abeefc7e244')
+        self.assertEqual(report['sourceRevision'],'9d1a71984de67b16184ae8afb463264abb9d26bb')
+        self.assertEqual(report['fixtureSha256'],sha(FIXTURE.read_bytes()))
+        self.assertEqual(report['protocolSha256'],sha(PROTOCOL.read_bytes()))
+        self.assertEqual(report['status'],'passed')
+        self.assertEqual(report['admission'],'not_admitted')
+        self.assertEqual(report['fullModelExperimentStatus'],'not_run')
+        self.assertEqual(len(report['checks']),43987)
+        self.assertTrue(all(c['matches'] for c in report['checks']))
+        self.assertEqual(report['shiftedSourceControl']['refusal'],'shifted_source')
+        self.assertEqual(len(report['replays']),8)
+        for replay in report['replays']:
+            panel=next(p for p in self.data['panels'] if p['id']==replay['panel'])
+            rebuilt=[feature_projection(panel,t,4) for t in range(len(panel['rows']))]
+            self.assertEqual(sha(canonical(rebuilt)),replay['featureInputSha256'])
+            kept,removed,test=independent_purge(replay['fold'],3,6)
+            self.assertEqual((kept,removed,test),(replay['keptTrainBars'],replay['removedTrainBars'],replay['testBars']))
+            for method in replay['methods'].values():
+                for trial in method['trials'].values():
+                    self.assertEqual(sha(canonical(trial['input'])),trial['requestSha256'])
+                    self.assertEqual(trial['output']['modelVersion'],'reversal-detector-1.0.0')
+        self.assertEqual(report['retainedReferenceAdmissionReplay']['status'],'passed')
+
 
 if __name__=='__main__':
     unittest.main()
