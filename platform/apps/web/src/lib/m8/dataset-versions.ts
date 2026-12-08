@@ -5,8 +5,8 @@
  *  - the RECORDED policy: the DataPolicy whose digest is bound into a snapshot when the snapshot was created,
  *    evaluated here with the shared `evaluateUse` at a stated date;
  *  - CURRENT authorization for this project and intended use: a server decision (the API's `admitUse`, which
- *    reads the current policy version, the caller's project grant and the server clock). No HTTP contract
- *    exposes it to this app yet, so it is always reported as unavailable, with the missing inputs named.
+ *    reads the current policy version, the caller's project grant and the server clock). The owner API
+ *    exposes this decision for an authorized snapshot. This synthetic catalogue does not call it.
  */
 import { evaluateUse, type DataPolicy, type Dataset, type SnapshotBody } from "@gefi/schemas/domain/datasets";
 import catalogue from "./dataset-versions-example.json" with { type: "json" };
@@ -60,6 +60,12 @@ export const missingFields = (v: CatalogueVersion) =>
   TASK.requiredFields.filter((name) => !v.dataset.fields.some((f) => f.name === name));
 export const latestReadable = (datasetId: string) => versionsOf(datasetId).filter(readable).at(-1);
 
+export function comparisonFor(selected: CatalogueVersion, requested?: string) {
+  if (!readable(selected)) return undefined;
+  const candidates = versionsOf(selected.dataset.id).filter((version) => version.key !== selected.key && readable(version));
+  return requested ? candidates.find((version) => version.key === requested) : candidates.at(-1);
+}
+
 /** The recorded policy evaluated with the shared rule at `at` (an ISO timestamp). */
 export function recordedDecision(v: CatalogueVersion, at: string) {
   const p = v.recordedPolicy;
@@ -94,9 +100,11 @@ export function currentAuthorization(v: CatalogueVersion) {
     status: "unavailable" as const,
     request: { project: PROJECT_LABEL, snapshotId: v.snapshot.body.id, use: TASK.intendedUse, output: TASK.intendedOutput },
     missing: [
-      "A current-use endpoint. The API's admitUse decision exists in the service, but no HTTP contract exposes it to this app yet (Session 01).",
+      "A connected project session. The owner API can check an exact snapshot and intended output; this demo does not call it.",
       `Your signed-in project grant: datasets:read for ${PROJECT_LABEL}.`,
-      `The current policy version for ${v.dataset.id}. Only recorded policy v${v.recordedPolicy.version} (bound at snapshot creation) is available here.`,
+      readable(v)
+        ? `The current policy for ${v.dataset.id}. This demo shows only the policy recorded at snapshot creation.`
+        : "The selected snapshot is outside this demo project's readable scope.",
       "A server evaluation time. A browser clock does not authorize use.",
     ],
   };
@@ -237,7 +245,7 @@ export function draftReadiness(draft: DatasetVersion) {
       { step: "Register the dataset with typed fields", contract: "Repository register(); no HTTP route" },
       { step: "Record a versioned rights policy", contract: "Repository policy(); no HTTP route" },
       { step: "Create a snapshot bound to the schema and policy digests", contract: "Repository snapshot(); no HTTP route" },
-      { step: "Obtain current authorization for this project and use", contract: "Repository admitUse(); no HTTP route" },
+      { step: "Obtain current authorization for this project and use", contract: "Owner API dataset detail with snapshot, use and output; this draft is not connected" },
     ],
   };
 }

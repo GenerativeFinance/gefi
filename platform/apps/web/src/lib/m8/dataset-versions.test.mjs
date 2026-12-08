@@ -5,7 +5,7 @@ import { Dataset, DataPolicy, SnapshotBody } from "@gefi/schemas/domain/datasets
 import { digest } from "@gefi/schemas/domain/common";
 import {
   VERSIONS, RESULTS, TASK, versionByKey, recordedDecision, permittedOutputs, currentAuthorization, inputStatus,
-  nextAction, compareVersions, resultLineage, catalogueMetadata, draftReadiness,
+  nextAction, comparisonFor, compareVersions, resultLineage, catalogueMetadata, draftReadiness,
 } from "./dataset-versions.ts";
 import { createMetadataDraft } from "./data-workspace.ts";
 
@@ -27,7 +27,7 @@ test("every catalogue record satisfies the shared contracts and its digests repr
   }
 });
 
-test("DS-0102 v3 answers the five questions from recorded terms and never claims current authorization", () => {
+test("DS-0102 v3 answers from recorded terms and never claims current authorization", () => {
   const v = versionByKey("DS-0102@3");
   assert.equal(v.snapshot.body.parentSnapshotId, "DS-0102-v2");
   assert.deepEqual(permittedOutputs(v), ["aggregate_metrics"]);
@@ -35,7 +35,7 @@ test("DS-0102 v3 answers the five questions from recorded terms and never claims
   const current = currentAuthorization(v);
   assert.equal(current.status, "unavailable");
   assert.equal(current.missing.length, 4);
-  assert.match(current.missing[0], /no HTTP contract/);
+  assert.match(current.missing[0], /owner API can check an exact snapshot.*this demo does not call it/);
   const status = inputStatus(v, TODAY);
   assert.deepEqual(status.blockers, []);
   assert.match(status.verdict, /^Not decided/);
@@ -95,6 +95,16 @@ test("metadata drafts state what is retained and that no raw records are read", 
   const r = draftReadiness(made.dataset);
   assert.equal(r.readsRawRecords, false);
   assert.equal(r.retained.length, 8);
-  assert.ok(r.steps.every((s) => /no HTTP route/.test(s.contract)));
+  assert.ok(r.steps.slice(0, -1).every((s) => /no HTTP route/.test(s.contract)));
+  assert.match(r.steps.at(-1).contract, /Owner API dataset detail.*this draft is not connected/);
   assert.equal(TASK.intendedOutput, "aggregate_metrics");
+});
+
+test("selected-version comparison stays inside the readable dataset and does not substitute an unavailable request", () => {
+  const selected = versionByKey("DS-0120@2");
+  assert.equal(comparisonFor(selected, "DS-0120@1"), undefined);
+  assert.equal(comparisonFor(selected, "DS-0102@3"), undefined);
+  assert.equal(comparisonFor(versionByKey("DS-0102@3"), "DS-0102@2").key, "DS-0102@2");
+  assert.equal(comparisonFor(versionByKey("DS-0120@1"), selected.key), undefined);
+  assert.match(currentAuthorization(versionByKey("DS-0120@1")).missing[2], /outside this demo project's readable scope/);
 });
