@@ -1,0 +1,170 @@
+{
+  "experimentId": "GF-M55-CALENDAR",
+  "experimentVersion": "release-calendar-paper-v1",
+  "issue": 167,
+  "scope": "public_authored_synthetic_release_calendar_not_empirical_market_performance",
+  "fullModelExperimentStatus": "not_run",
+  "registeredAt": "2026-12-08",
+  "registration": "First commit of exact protocol and fixture bytes before scoring. No fitted parameters or model selection; preserve all outcomes.",
+  "population": {
+    "path": "platform/evaluation/fixtures/gfm55-release-replay-v1.json",
+    "sha256": "6cd4019b5c223ad1de0432f99f290debbeb6f59238950b516d6390810411b994",
+    "events": 18,
+    "assets": 4,
+    "series": 4,
+    "releaseRecords": 72,
+    "consensusRecords": 36,
+    "partition": "three chronological six-event paper folds: expansion Jan-Mar2028, inflation-stress Apr-Jun2028, reversal Jul-Sep2028; all mappings fixed before execution",
+    "outcomes": "18 authored four-asset return windows,8 calendar days from trade; labels are scoring-only inputs and must not affect signals",
+    "availability": "UTC timestamps including first publication, revision publication and receipt/availability. Signals at12:00UTC on12th/24th; implementation2 calendar days later. No holiday/exchange fill claims."
+  },
+  "producer": {
+    "module": "gefi_quant.macro_signal",
+    "entry": "macro_signal",
+    "version": "macro-signal-1.0.0",
+    "sourcePins": {
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "macro_signal.py": "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb",
+      "strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  },
+  "referenceAdmission": {
+    "pr": 411,
+    "head": "03fcbf6ab4fa3113c8e1aae96e87047da008c59b",
+    "profile": "macro-signal-2026-12-04",
+    "fixtureSha256": "9f9f0667e4bb96c907dd6223f923746604de6b59cf451870348561414f9c4961",
+    "archiveSha256": "3cac4280ff453abc2477842e70336487731366db89e7010113b7b7be4ef8e112",
+    "rule": "No changes to existing kernel, owner claim, reference plans, adapter or receipts. Rerun accepted three-case reference as-is."
+  },
+  "projection": {
+    "rule": "At each cutoff pass only releases whose publishedAt AND availableAt <= signalAt; a period is unusable until its true first release is available. Consensus snapshot/availability must both strictly precede first publication. Preserve actual publication date in kernel fields, never shift dates to simulate intraday availability.",
+    "kernelCalls": "Independent single-event calls to accepted date-only kernel. Do not replay an old signal using a later-expanded release prefix, which could admit same-day post-cutoff releases.",
+    "limits": "Reject conflicting same-day vintages or same-day consensus before invoking date-only kernel; no sub-day semantics are falsely attributed to the kernel.",
+    "provenance": "Each used first/latest release and consensus is reconstructed independently from complete source rows, source IDs, publication/receipt times, values and SHA-256. Hashes establish identity, not source authenticity or permission.",
+    "missing": "Keep kernel maxStalenessDays40 rule; no future fill or revision replaces first-release surprise. Missing series remain excluded with coverage.",
+    "forwardLabels": "Only scoring uses the fixed forwardReturns. Mutating outcome labels must leave features/theme scores/positions unchanged."
+  },
+  "accounting": {
+    "model": "Use kernel positions and theme attribution; maintain previous target positions across events within each fold. Kernels one-event raw cost is an initial-position illustration, not persistent cross-event turnover.",
+    "turnover": "sum(abs(target-current)) in fixed-initial-capital exposure units; current initially0 in each fold. Terminal unwind=sum(abs(last target)), charged at final returnEndAt of each fold.",
+    "costPerUnitTurnover": "0.001",
+    "return": "gross=sum(position*given forward window return); net=gross-cost*(rebalance+terminal unwind). No compounding, between-window return, financing or observed fills are inferred.",
+    "themes": "Report gross theme attribution; report execution costs separately so sum(themes)-cost=net.",
+    "assetExposures": "Fixed fixture values, model gross cap1. Net/factor neutrality is not presumed."
+  },
+  "baselines": {
+    "unchangedExposure": "Fixed .25 each asset; initial entry and terminal unwind charged once per fold.",
+    "simpleSurpriseNative": "Exact kernel policy: sign(first inflation surprise)*inflation exposure vector; no cap in existing kernel, gross3 when nonzero. Report separately with its actual gross/turnover/cost.",
+    "simpleSurpriseMatched": "Same signal vector rescaled only if gross>model maxGross1; same clocks, fee, initial/terminal conventions. This is an evaluation baseline, not a kernel change.",
+    "idle": "Zero exposure, zero cost and zero PnL."
+  },
+  "metrics": [
+    "per-event and fold rank IC to authored asset returns, with average ties and null for constant ranks",
+    "rank agreement against native/matched simple-surprise baselines, plus exact oracle rank/position agreement",
+    "gross/net exposure, turnover, rebalance/terminal costs and additive PnL for all methods",
+    "per-theme gross attribution and separate fee reconciliation",
+    "per-event release/consensus provenance and reconstructable projected kernel request digests",
+    "first versus latest-vintage differences, excluded future/unreceived releases, stale coverage",
+    "fold-level and whole-paper totals; no significance, probability-weighted expected return or empirical utility claim"
+  ],
+  "criteria": [
+    {
+      "id": "availability-errors",
+      "metricId": "availability-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "No source publication or receipt after signal; consensus strictly before first release"
+    },
+    {
+      "id": "provenance-errors",
+      "metricId": "provenance-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Used sources and request projection reconstruct from immutable source rows"
+    },
+    {
+      "id": "signal-errors",
+      "metricId": "signal-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Independent rational surprises/themes/capped positions/ranks agree"
+    },
+    {
+      "id": "ledger-errors",
+      "metricId": "ledger-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Persistent exposure, turnover, costs, gross/net PnL and theme attribution reconcile"
+    },
+    {
+      "id": "canary-errors",
+      "metricId": "canary-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Future releases and labels cannot change signals; naive date-only availability leak is detected"
+    },
+    {
+      "id": "timing-mutation-errors",
+      "metricId": "timing-mutation-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Fixed clocks, nonoverlapping label windows and input immutability hold"
+    }
+  ],
+  "numericTolerance": {
+    "moneyAndExposureAbsolute": 1e-10,
+    "rankCorrelationAbsolute": 1e-10,
+    "sourceIdsDatesHashes": "exact",
+    "manualRationalReferences": "exact in oracle; float producer within registered1e-10"
+  },
+  "canaries": [
+    "change not-yet-available release values to999 and rehash only copied source records; projected feature digest/signal unchanged",
+    "change future return labels, preserving clocks; theme/position/input-used identity unchanged",
+    "naive date-only replay of full release catalogue must use at least one unavailable source; record it as a caught negative control, not a valid method",
+    "alter a selected source hash/value; independent provenance reconstruction refuses",
+    "late consensus availability and lag mismatch are explicit refusals"
+  ],
+  "manualFirstEvent": {
+    "coverage": "0.5",
+    "positions": {
+      "usd": "0.225",
+      "rates": "-0.225",
+      "equity": "0.075",
+      "gold": "0.0375"
+    },
+    "grossReturn": "0.0073125",
+    "turnover": "0.5625",
+    "cost": "0.0005625",
+    "netReturn": "0.00675",
+    "themeAttribution": {
+      "growth": "0.0046875",
+      "inflation": "0.002625",
+      "policy": "0"
+    },
+    "informationCoefficient": "0.8"
+  },
+  "computeBounds": {
+    "wallSeconds": 90,
+    "network": "none",
+    "gpuCount": 0,
+    "events": 18,
+    "maxReleaseRecords": 72,
+    "maxConsensusRecords": 36
+  },
+  "attemptPolicy": "Clean committed source only, exact source/fixture/protocol pins; append attempt-N.json and never overwrite. Retain failed criteria and actual per-event observations. Discovery remains not_admitted.",
+  "unmeasured": [
+    "permitted historical economic/market data and consensus availability",
+    "empirical predictive performance or calibrated uncertainty",
+    "real holiday calendars, latency, fills, borrow/funding and impact",
+    "positioning consensus or federation",
+    "authorized durable execution/result admission and shared UI availability"
+  ]
+}

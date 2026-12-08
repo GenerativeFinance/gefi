@@ -8,7 +8,7 @@ from gefi_quant.trade_document_review import review_documents, MAX_INPUT_BYTES
 ROOT = Path(__file__).resolve().parents[1]
 
 def example():
-    return json.loads((ROOT / 'declarations/trade-document-review-1.0.0-input.json').read_text())
+    return json.loads((ROOT / 'tests/reference_studies/trade-document-review-1.0.0-input.json').read_text())
 
 def field(c, doc, name, value=None, confidence=None):
     for row in c['documents'][doc]['pages'][0]['lines']:

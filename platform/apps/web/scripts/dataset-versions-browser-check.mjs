@@ -147,9 +147,12 @@ try {
     await page.goto(base + "/data");
     await page.getByText(/Reads raw records:/).first().waitFor();
     for (const [label, value] of [["Dataset name", "Session 11 draft ledger"], ["Metadata owner", "Demo custodian"],
-      ["Schema column names, comma-separated", "amount,loan_status_12m"], ["Location description", "Participant-local"],
-      ["Rights / license reference", "Pending review"]])
+      ["Typed schema (name:type:unit, comma-separated)", "amount:number:USD,loan_status_12m:string:status"], ["Location description", "Participant-local"],
+      ["Rights / license reference", "Pending review"], ["Artifact origin reference", "provider-batch-1130"],
+      ["Proposed publication time (ISO UTC)", "2026-12-03T00:00:00Z"]])
       await page.getByLabel(label, { exact: true }).fill(value);
+    await page.getByLabel("Proposed storage boundary", { exact: true }).selectOption("participant_local");
+    await page.getByLabel("Requested purpose", { exact: true }).selectOption("evaluation");
     await page.getByRole("button", { name: "Keep unregistered metadata draft" }).click();
     await page.getByRole("link", { name: /LOCAL-DATA-[a-f0-9-]+ v1 · Session 11 draft ledger/ }).click();
     await page.getByRole("heading", { name: "This draft is not a usable dataset version" }).waitFor();

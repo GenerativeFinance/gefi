@@ -217,28 +217,33 @@ export function catalogueMetadata(): DatasetVersion[] {
 
 /** Everything a metadata draft does and does not do, and the contract steps before it could be used. */
 export function draftReadiness(draft: DatasetVersion) {
+  const proposal = draft.proposal;
   return {
     retained: [
       ["Dataset name", draft.name],
       ["Metadata owner", draft.owner],
-      ["Schema column names", draft.columns.join(", ")],
+      ["Typed schema", proposal?.fields.map(({ name, type, unit }) => `${name}:${type}:${unit}`).join(", ") ?? "Unavailable"],
       ["Currency", draft.currency],
       ["Event time (UTC)", draft.eventTime],
       ["Availability time (UTC)", draft.availableTime],
       ["Location description", draft.location],
       ["Rights / license reference", draft.license],
     ] as const,
+    proposalDetails: [
+      ["Artifact origin reference", proposal?.artifactOrigin ?? "Unavailable"],
+      ["Proposed storage boundary", proposal?.storageBoundary.replaceAll("_", " ") ?? "Unavailable"],
+      ["Proposed publication time (UTC)", proposal?.publicationTime ?? "Unavailable"],
+      ["Requested purpose", proposal?.requestedPurpose.replaceAll("_", " ") ?? "Unavailable"],
+    ] as const,
     readsRawRecords: false,
     sessionLocal: [
       `Identifier ${draft.id} and version 1 are generated in this browser tab.`,
       "The draft lives in tab memory only. Refreshing or closing the tab discards it.",
-      "Status 'pending review, not connected' is set locally. No reviewer or connector has seen it.",
+      "Status: pending local review. This proposal is unsubmitted and unpublished.",
     ],
     missingForContract: [
-      "A type and unit for each column (the shared Dataset contract requires them)",
       "A provider identity from a verified provider enrollment",
-      "A storage boundary (participant-local or tenant)",
-      "A project scope to register into",
+      "An authorized project scope and verified source artifact",
     ],
     steps: [
       { step: "Provider enrollment grants you permission to register for this provider", contract: "Service rule only (approveProvider); no HTTP route" },
