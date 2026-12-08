@@ -1,0 +1,97 @@
+# GF-M73 retained execution readback
+
+Refs #185. Base main `3ce79cc8330aeb5c4dd954d3d1f8653c2fcf797a` contains
+#755 (`87958dd7d8326da6dafc786bcc7587faa7e4e529`) and #810
+(`28b46b39bd7a98b88e134168ce97634790652815`). No overlapping open #185
+consumer PR was found. Component claims: #57 comment7529789364 and
+#185 comment7529791970.
+
+The canonical web evidence reader previously had no model-specific mapping
+from the retained paper comparison to its parent order and policy export.
+`/evidence/experiment` now links visibly to `/evidence/execution`. The reader
+binds the whole report, protocol and policy export before displaying any row.
+It does not fit, score, simulate, admit evidence or send API requests.
+
+## Quantities and identities
+
+Each of twelve retained learned-policy rows carries the parent quantity,
+executed shares, unfilled shares, planned horizon, policy version/source/export
+and same-scenario/simulator TWAP record together. Full original ratios remain
+strings; no monetary or bps conversion to floating point occurs.
+
+All parents request ten shares. Executed quantities for linear/displayed-book:
+deep-flat 10/10; shallow-rally 10/7; latency-selloff 10/10; no-liquidity 0/0;
+participation-squeeze 7/7; outage-recovery 5/5. Every row reconciles
+`parent = executed + unfilled` and its bucket fills. A delayed row proposes
+15 child shares against one ten-share parent; repeated intent is not paid-in
+inventory or a second order. Its original expired intent remains in #810.
+
+The protocol's information cutoff specifies two 250 ms buckets. The reader
+attributes its 500 ms planned horizon to that exact pinned prose and structured
+bucket count. Absolute start/end timestamps and exchange calendars are absent.
+The learned policy is `execution-completion-policy-1.0.0`, seed17, source
+`87958dd7d8326da6dafc786bcc7587faa7e4e529`, worked-byte SHA-256
+`8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a`.
+
+An independent interrupted **reader fixture** has ten requested, two executed
+and eight open shares after one of two planned buckets. It has no benchmark,
+shortfall, outcome or admitted attempt. It is not attributed to an actual
+producer run. Missing/mismatched sources withhold the entire projection;
+a missing selected row clears the previous quantities and benchmark. Source
+validation responses are discarded after a source switch. Restore returns
+focus to the selected-result heading.
+
+## Frozen expectations and actual verification
+
+Reference commit `615865bd` preceded implementation. Its explicit expected
+quantities and interrupted-case arithmetic are in
+`fixtures/gfm73-execution-reader-v1.json`. This is deterministic synthetic
+reader validation, not a new statistical evaluation or final holdout.
+Original #720 failed attempts, #755 objective and #810 comparisons are untouched.
+
+Run from `platform/apps/web` with Node24.22.3 and locked pnpm10.33.3:
+
+```sh
+node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/execution-receipt.test.mjs
+node --import ./scripts/ts-extension-hook.mjs scripts/execution-receipt-readback.mjs > /tmp/gfm73-readback.json
+npm test
+npm run typecheck
+npm run lint
+npm run build:pages
+```
+
+Actual: 16/16 focused, 406/406 whole-web, zero failures/skips; typecheck and
+production Pages package/dry run passed. ESLint has zero errors and one existing
+unrelated unused `dashes` warning in `state-contrast-browser-check.mjs`.
+`results/gfm73-execution-reader/readback.json` retains all thirteen projections
+and 99 complete expected/observed checks, all passing, including original-file
+byte hashes. Whole-object canonical JSON hashes are checked before projection;
+original byte checksums are separate and explicitly labeled.
+
+Run from `platform` with CPython3.12.16:
+
+```sh
+python evaluation/execution_paper_transfer.py --verify evaluation/results/gfm73-paper-transfer-v1.json
+PYTHONPATH=evaluation python -m unittest discover -s evaluation/tests -p 'test_execution_paper_transfer.py'
+```
+
+Actual: 36 rows, zero reconciliation mismatches, zero executed constraint
+violations, six all-missing-liquidity rows. Five focused evaluation tests passed.
+The verification path imports no producer and does not retrain/rescore #720.
+
+## Remaining acceptance
+
+Synthetic #810 comparison remains `passed`; uncertainty remains
+`unmeasured_synthetic_design`; empirical GF-M73 remains `not_run`. Arithmetic
+or successful readback is not evidence of profitability or market performance.
+
+Shared `ExperimentResult`, `Attempt`, manifest and output-receipt contracts were
+inspected, not modified. These native artifacts have no admitted authorized
+project manifest, dataset/version rights, worker environment binding or shared
+attempt/output receipt. Readback is explicitly `not_admitted`. Existing owners
+must supply that current-authorized integration; no parallel registry or ledger
+was created. Permitted timestamped order-book/execution data, reviewed costs,
+independent regimes and the registered empirical study remain external gates.
+#185 stays open. No live trading or excluded-system changes.
+
+Browser and hosted check evidence will be recorded on the published candidate.

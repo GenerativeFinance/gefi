@@ -26,6 +26,7 @@ export default function ExperimentEvidencePage() {
         </div>
       </div>
       <ExperimentReceiptReader example={example} />
+      <p><Link className="btn" href="/evidence/execution">Inspect retained paper execution quantities</Link></p>
       <Link className="btn" href="/evidence">
         Back to evidence
       </Link>
