@@ -5,7 +5,7 @@ const path = z.object({ receiptsMinor: z.array(minor), paymentsMinor: z.array(mi
 const recordSchema = z.object({
   note: z.string(),
   input: z.object({ seed: z.string().regex(/^(0|[1-9][0-9]{0,18})$/).pipe(z.string().refine(s => BigInt(s) < (1n << 63n))), method: z.literal("seasonal_ar_bootstrap"), currency: z.literal("USD"), minorDigits: z.literal(2), origin: month, openingCashMinor: minor, condition: z.array(z.boolean()), paths: z.number().int().min(1).max(5000), minHistoryMonths: z.number().int().min(13).max(240), historyMonths: z.number().int().min(1).max(240), historyFirst: month, historyLast: month }).passthrough(),
-  output: z.object({ model: z.literal("ENG-28"), modelVersion: z.literal("cashflow-generator-1.3.0"), configurationSha256: z.string().regex(/^[a-f0-9]{64}$/), experimentStatus: z.literal("not_run"), assurance: z.literal("unsupported_complete_workload"), sourceIdentityStatus: z.literal("caller_declared_not_registry_verified"), method: z.literal("seasonal_ar_bootstrap"), currency: z.literal("USD"), minorDigits: z.literal(2), origin: month, horizonMonths: z.array(month).min(1).max(24), condition: z.array(z.boolean()), staticRunway: z.object({ status: z.literal("unbounded"), numerator: z.null(), denominator: z.null(), unit: z.literal("months") }), computationStatus: z.literal("computed"), pathLabel: z.literal("generated_synthetic_scenario"), paths: z.array(path).min(1).max(5000), cumulativeNetMinorQuantiles: z.object({ "0.05": minor, "0.5": minor, "0.95": minor }), limitations: z.array(z.string()), projectedZeroCash: z.object({ pathsCrossing: z.number().int().min(0), paths: z.number().int().min(1), definition: z.string() }).passthrough() }).passthrough(),
+  output: z.object({ model: z.literal("ENG-28"), modelVersion: z.literal("cashflow-generator-1.3.0"), configurationSha256: z.string().regex(/^[a-f0-9]{64}$/), experimentStatus: z.literal("not_run"), assurance: z.literal("unsupported_complete_workload"), sourceIdentityStatus: z.literal("caller_declared_not_registry_verified"), method: z.literal("seasonal_ar_bootstrap"), currency: z.literal("USD"), minorDigits: z.literal(2), origin: month, horizonMonths: z.array(month).min(1).max(24), condition: z.array(z.boolean()), staticRunway: z.object({ status: z.literal("unbounded"), numerator: z.null(), denominator: z.null(), unit: z.literal("months") }), computationStatus: z.literal("computed"), pathLabel: z.literal("generated_synthetic_scenario"), paths: z.array(path).max(5000), cumulativeNetMinorQuantiles: z.object({ "0.05": minor, "0.5": minor, "0.95": minor }), limitations: z.array(z.string()), projectedZeroCash: z.object({ pathsCrossing: z.number().int().min(0), paths: z.number().int().min(1), definition: z.string() }).passthrough() }).passthrough(),
   realised: z.object({ cumulativeNetMinor: z.number().int().refine(Number.isSafeInteger), zeroCashCrossing: z.boolean() }),
 }).passthrough();
 export type ScenarioReference = z.infer<typeof recordSchema>;
@@ -16,12 +16,18 @@ export function decodeScenarioRecord(raw: string): ScenarioReference {
   const { input, output } = record;
   const n = output.horizonMonths.length;
   const origin = Number(input.origin.slice(0, 4)) * 12 + Number(input.origin.slice(5)) - 1;
-  if (!Number(input.origin.slice(0, 4)) || input.origin !== output.origin || input.paths !== output.paths.length || input.condition.length !== n || output.condition.length !== n || JSON.stringify(input.condition) !== JSON.stringify(output.condition)) throw new Error("Reference scope is inconsistent; no partial output is shown.");
+  if (input.paths !== output.paths.length) {
+    throw new Error(`Incomplete reference path set: found ${output.paths.length} of ${input.paths} declared paths. Distribution withheld.`);
+  }
+  if (input.condition.length !== n || output.condition.length !== n) {
+    throw new Error(`Incomplete reference window: found ${n} reporting months for ${input.condition.length} requested months. Distribution withheld.`);
+  }
+  if (!Number(input.origin.slice(0, 4)) || input.origin !== output.origin || JSON.stringify(input.condition) !== JSON.stringify(output.condition)) throw new Error("Reference scope is inconsistent; no partial output is shown.");
   if (output.horizonMonths.some((m, i) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1 !== origin + i)) throw new Error("Reference reporting months are inconsistent.");
   const monthIndex = (m: string) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1;
   if (monthIndex(input.historyLast) !== origin - 1 || monthIndex(input.historyLast) - monthIndex(input.historyFirst) + 1 !== input.historyMonths || input.historyMonths < input.minHistoryMonths) throw new Error("Reference history-summary cutoff is inconsistent; complete history is still not attached.");
   for (const trajectory of output.paths) {
-    if ([trajectory.receiptsMinor, trajectory.paymentsMinor, trajectory.closingCashMinor].some(a => a.length !== n)) throw new Error("Incomplete reference path; quantiles withheld.");
+    if ([trajectory.receiptsMinor, trajectory.paymentsMinor, trajectory.closingCashMinor].some(a => a.length !== n)) throw new Error(`Incomplete reference path: every path must cover all ${n} reporting months. Distribution withheld.`);
     let cash = BigInt(input.openingCashMinor);
     for (let i = 0; i < n; i++) {
       const receipts = BigInt(trajectory.receiptsMinor[i]), payments = BigInt(trajectory.paymentsMinor[i]);
@@ -42,6 +48,38 @@ export function scenarioMoney(value: string | bigint): string {
   const v = BigInt(value), abs = v < 0n ? -v : v;
   return `${v < 0n ? "−" : ""}${(abs / 100n).toLocaleString("en-US")}.${(abs % 100n).toString().padStart(2, "0")} USD`;
 }
+export function referenceDistribution(record: ScenarioReference) {
+  const { horizonMonths, paths } = record.output;
+  const firstMonth = horizonMonths[0];
+  const lastMonth = horizonMonths[horizonMonths.length - 1];
+  const endings = paths.map(path => BigInt(path.closingCashMinor[path.closingCashMinor.length - 1]));
+  let low = endings[0];
+  let high = endings[0];
+  for (const ending of endings) {
+    if (ending < low) low = ending;
+    if (ending > high) high = ending;
+  }
+  const pathWord = paths.length === 1 ? "path" : "paths";
+  const periodWord = horizonMonths.length === 1 ? "period" : "periods";
+  const window = firstMonth === lastMonth ? firstMonth : `${firstMonth} to ${lastMonth}`;
+  let ending = `In ${lastMonth}, closing cash ranges from ${scenarioMoney(low)} to ${scenarioMoney(high)} across the retained paths.`;
+  if (paths.length === 1) ending = `The retained path ends at ${scenarioMoney(low)}.`;
+  else if (low === high) {
+    ending = `All ${paths.length} paths end at ${scenarioMoney(low)}.`;
+    if (horizonMonths.length > 1) {
+      const differs = paths.some(path => path.closingCashMinor.some((cash, month) =>
+        BigInt(cash) !== BigInt(paths[0].closingCashMinor[month])));
+      ending += differs
+        ? " Closing cash differs earlier in the window."
+        : " Closing cash also matches in each earlier month.";
+    }
+  }
+  return {
+    firstMonth, lastMonth, pathCount: paths.length, ending,
+    scope: `${paths.length} retained synthetic ${pathWord} · ${horizonMonths.length} monthly ${periodWord} · ${window}`,
+  };
+}
+
 /** Chart coordinates are approximate; tables retain exact integer minor units. Unsafe geometry is unavailable. */
 export function referenceChartValues(record: ScenarioReference): number[][] | null {
   const values = record.output.paths.map(p => p.closingCashMinor.map(BigInt));
