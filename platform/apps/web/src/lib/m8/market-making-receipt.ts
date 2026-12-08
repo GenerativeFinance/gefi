@@ -66,6 +66,79 @@ export function makingExact(f:Ratio){const [n,d]=pair(f);let r=(n<0n?-n:n)%d;con
 }
 const refused = (s:string) => s==="suppressed_inventory_limit"||s==="rejected_invalid_price"||s==="rejected_self_cross";
 
+type CancellationEvidence = {
+  variant:string; configurationSha256:string;
+  input:{events:{seq:number;time:string;type:"mid"|"trade"}[];horizonSeconds:string;variants:{id:string;cancelLatencySeconds:string}[]};
+  observed:{quotes:Pick<NonNullable<MakingRecord["observed"]>["quotes"][number],"id"|"size"|"unfilled"|"postedAt"|"state"|"endedAt">[];
+    fills:Pick<NonNullable<MakingRecord["observed"]>["fills"][number],"quoteId"|"eventSeq"|"time"|"quantity">[]}|null;
+};
+const compareClock=(a:Ratio,b:Ratio)=>{const [n,d]=pair(a),[m,e]=pair(b);return n*e<m*d?-1:n*e>m*d?1:0;};
+const addClock=(a:Ratio,b:Ratio):Ratio=>{const [n,d]=pair(a),[m,e]=pair(b);return {numerator:(n*e+m*d).toString(),denominator:(d*e).toString()};};
+
+/** Temporal readback only: requests are reconstructed, never asserted as native acknowledgements.
+ * Call after the pinned archive reader. Independent tests may supply explicitly unadmitted fragments.
+ * No quote generation, price eligibility, fill allocation or financial scoring occurs here. */
+export function makingQuoteCancellation(r:CancellationEvidence,quoteId:string){
+  try{
+    if(!r.observed)throw new Error("No simulated quote ledger is available.");
+    const v=r.observed, matches=v.quotes.filter(q=>q.id===quoteId);
+    if(matches.length!==1)throw new Error("The selected quote is missing or ambiguous.");
+    const q=matches[0], ownFills=v.fills.filter(f=>f.quoteId===quoteId);
+    if(refused(q.state)){
+      if(ownFills.length)throw new Error("A refused proposal cannot have a fill.");
+      return {state:"not_posted" as const,quoteId,reason:"A refused proposal has no live cancellation interval."};
+    }
+    const events=r.input.events.map(e=>({...e,clock:clock(e.time)}));
+    if(!events.length || events.some((e,i)=>!Number.isSafeInteger(e.seq) || i>0 && (e.seq<=events[i-1].seq || compareClock(e.clock,events[i-1].clock)<=0)))
+      throw new Error("Strictly ordered, unique retained event clocks are required for cancellation reconstruction.");
+    const variants=r.input.variants.filter(x=>x.id===r.variant);
+    if(variants.length!==1)throw new Error("Cancellation latency identity is missing or ambiguous.");
+    const latency=clock(variants[0].cancelLatencySeconds),horizon=clock(r.input.horizonSeconds),created=q.postedAt.exact;
+    if(compareClock(latency,clock("0"))<0)throw new Error("Cancellation latency cannot be negative.");
+    const creation=events.filter(e=>same(e.clock,created));
+    if(creation.length!==1 || compareClock(created,horizon)>=0)throw new Error("Quote creation is not bound to a pre-horizon input event.");
+    for(const f of v.fills){
+      const e=events.find(e=>e.seq===f.eventSeq);
+      if(!e || e.type!=="trade" || !same(e.clock,f.time.exact) || !Number.isSafeInteger(f.quantity) || f.quantity<=0
+        || !v.quotes.some(x=>x.id===f.quoteId && !refused(x.state)))
+        throw new Error("A retained fill lacks its exact trade event or quantity.");
+    }
+    if(creation[0].type!=="mid" && !v.fills.some(f=>f.eventSeq===creation[0].seq))throw new Error("Creation lacks its retained refresh trigger.");
+    const end=q.endedAt?.exact??null,tapeEnd=events.at(-1)!.clock;
+    if(q.state==="unfilled_at_end" ? end!==null : end===null)throw new Error("Terminal clock is missing or contradicts the retained quote state.");
+    if(end && (compareClock(end,created)<0 || compareClock(end,tapeEnd)>0))throw new Error("Terminal clock is outside the observed lifetime.");
+    if(!Number.isSafeInteger(q.size)||!Number.isSafeInteger(q.unfilled)||q.size<=0||q.unfilled<0 || q.state!=="filled" && q.unfilled===0
+      || ownFills.reduce((n,f)=>n+f.quantity,0)!==q.size-q.unfilled)
+      throw new Error("Retained fill quantities do not reconcile to remaining quote size.");
+    const ordered=ownFills.slice().sort((a,b)=>a.eventSeq-b.eventSeq);
+    const finalFill=q.state==="filled"?ordered.at(-1)??null:null;
+    if(q.state==="filled" && (q.unfilled!==0 || !finalFill || !end || !same(finalFill.time.exact,end)))
+      throw new Error("Filled terminal state lacks its final fill.");
+    // Full fills are removed before the same event's refresh. Partial fills remain
+    // cancellable; later refreshes never replace the first scheduled deadline.
+    const request=events.find(e=>e.seq>creation[0].seq && compareClock(e.clock,horizon)<0
+      && (!finalFill || e.seq<finalFill.eventSeq) && (e.type==="mid" || v.fills.some(f=>f.eventSeq===e.seq)));
+    const scheduled=request?addClock(request.clock,latency):null;
+    if(q.state==="cancelled" && (!scheduled || !end || !same(scheduled,end)))throw new Error("Effective cancellation differs from the first request plus latency.");
+    if(q.state==="unfilled_at_end" && scheduled && compareClock(scheduled,tapeEnd)<=0)throw new Error("An observed expiry cannot remain pending at tape end.");
+    for(const f of ordered)if(compareClock(f.time.exact,created)<0 || scheduled && compareClock(f.time.exact,scheduled)>=0 || end && compareClock(f.time.exact,end)>0)
+      throw new Error("A fill is outside the live interval; expiry precedes trades at the deadline.");
+    function stateAt(time:Ratio){
+      if(compareClock(time,created)<0)return "not_created";
+      if(end && compareClock(end,time)<=0)return q.state==="filled"?"filled":"cancelled";
+      if(compareClock(time,tapeEnd)>0)return "unobserved_tape_ends_before_horizon";
+      return request && compareClock(request.clock,time)<=0?"pending_cancellation":"live_no_cancellation_request";
+    }
+    return {state:"traceable" as const,quoteId,configurationSha256:r.configurationSha256,timeUnit:"seconds" as const,
+      createdAt:created,creationEventSeq:creation[0].seq,
+      request:request?{time:request.clock,eventSeq:request.seq,evidence:"reconstructed_from_retained_input_and_fills" as const}:null,
+      scheduledEffectiveAt:scheduled,effectiveCancellationAt:q.state==="cancelled"?end:null,terminalFillAt:finalFill?.time.exact??null,
+      terminalEvidence:"retained_simulator_quote_state_not_exchange_acknowledgement" as const,
+      observedThrough:tapeEnd,atHorizon:stateAt(horizon),atTapeEnd:stateAt(tapeEnd),
+      fills:ordered.map(f=>({eventSeq:f.eventSeq,time:f.time.exact,quantity:f.quantity,withinLiveInterval:true as const}))};
+  }catch(e){return {state:"unavailable" as const,quoteId,reason:e instanceof Error?e.message:"Cancellation evidence unavailable."};}
+}
+
 /** A retained model-specific read projection. This never creates or authorizes a shared run receipt. */
 export function makingReceiptView(a:MakingArchive,id:string){
   const r=a.records.find(r=>r.id===id);
@@ -86,7 +159,8 @@ export function makingReceiptView(a:MakingArchive,id:string){
         classification:refused(q.state)?"quote_policy_refusal":"posted_quote",inventoryAtDecision:inventory,inventoryLimit:r.input.inventoryLimit!,
         trigger:filledNow?"inventory_event_refresh":e.type==="mid"?"market_event_refresh":"event_refresh",
         previousProposal:previous?{id:previous.id,price:previous.price.exact}:null,
-        changedPrice:previous?!same(q.price.exact,previous.price.exact):false};
+        changedPrice:previous?!same(q.price.exact,previous.price.exact):false,
+        cancellation:makingQuoteCancellation(r,q.id)};
     });
     const trades=r.input.events.filter(e=>e.type==="trade").map(e=>{
       const archived=r.tradeOutcomes?.find(t=>t.eventSeq===e.seq)??null;
