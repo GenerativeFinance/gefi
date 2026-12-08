@@ -1,0 +1,264 @@
+{
+  "format": "gfm55-theme-exposure-v1",
+  "scope": "authored_synthetic_exposure_readback_no_predictive_evaluation",
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/macro_signal.py": "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb",
+    "platform/services/quant-engine/gefi_quant/strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/tests/reference_studies/macro-signal-2026-12-04-inputs.json": "9f9f0667e4bb96c907dd6223f923746604de6b59cf451870348561414f9c4961",
+    "platform/services/quant-engine/tests/reference_studies/macro-signal-2026-12-04-observed.json": "3cac4280ff453abc2477842e70336487731366db89e7010113b7b7be4ef8e112"
+  },
+  "kernelCase": "two_event_replay",
+  "definition": {
+    "id": "synthetic-macro-theme-map",
+    "version": "v1",
+    "effectiveFrom": "2026-01-01",
+    "effectiveThrough": "2026-01-31",
+    "themes": [
+      "growth",
+      "inflation"
+    ],
+    "constituents": [
+      {
+        "id": "usd-US",
+        "assetId": "usd",
+        "issuerId": "SYN-A",
+        "countryId": "US",
+        "weight": "0.5",
+        "loadings": {
+          "growth": "0",
+          "inflation": "1.5"
+        }
+      },
+      {
+        "id": "usd-CA",
+        "assetId": "usd",
+        "issuerId": "SYN-B",
+        "countryId": "CA",
+        "weight": "0.5",
+        "loadings": {
+          "growth": "1",
+          "inflation": "0.5"
+        }
+      },
+      {
+        "id": "bonds-DE",
+        "assetId": "bonds",
+        "issuerId": "SYN-C",
+        "countryId": "DE",
+        "weight": "1",
+        "loadings": {
+          "growth": "-0.5",
+          "inflation": "-1"
+        }
+      },
+      {
+        "id": "equities-US",
+        "assetId": "equities",
+        "issuerId": "SYN-D",
+        "countryId": "US",
+        "weight": "1",
+        "loadings": {
+          "growth": "1",
+          "inflation": "0"
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "base",
+      "eventId": "jan",
+      "variant": "base",
+      "expected": {
+        "positions": {
+          "usd": "1/4",
+          "bonds": "-1/4",
+          "equities": "1/10"
+        },
+        "gross": "3/5",
+        "net": "1/10",
+        "themes": {
+          "growth": {
+            "knownPartial": "7/20",
+            "full": "7/20"
+          },
+          "inflation": {
+            "knownPartial": "1/2",
+            "full": "1/2"
+          }
+        },
+        "nativeThemes": {
+          "growth": "7/20",
+          "inflation": "1/2"
+        },
+        "unresolvedActiveGross": "0",
+        "countryNet": {
+          "US": "9/40",
+          "CA": "1/8",
+          "DE": "-1/4"
+        },
+        "status": "passed"
+      }
+    },
+    {
+      "id": "zero-inflation",
+      "eventId": "jan",
+      "variant": "zero_inflation",
+      "expected": {
+        "positions": {
+          "usd": "1/20",
+          "bonds": "-1/20",
+          "equities": "1/10"
+        },
+        "gross": "1/5",
+        "net": "1/10",
+        "themes": {
+          "growth": {
+            "knownPartial": "3/20",
+            "full": "3/20"
+          },
+          "inflation": {
+            "knownPartial": "0",
+            "full": "0"
+          }
+        },
+        "nativeThemes": {
+          "growth": "3/20",
+          "inflation": "0"
+        },
+        "unresolvedActiveGross": "0",
+        "countryNet": {
+          "US": "1/8",
+          "CA": "1/40",
+          "DE": "-1/20"
+        },
+        "status": "passed"
+      }
+    },
+    {
+      "id": "zero-book",
+      "eventId": "jan",
+      "variant": "zero_book",
+      "expected": {
+        "positions": {
+          "usd": "0",
+          "bonds": "0",
+          "equities": "0"
+        },
+        "gross": "0",
+        "net": "0",
+        "themes": {
+          "growth": {
+            "knownPartial": "0",
+            "full": "0"
+          },
+          "inflation": {
+            "knownPartial": "0",
+            "full": "0"
+          }
+        },
+        "nativeThemes": {
+          "growth": "0",
+          "inflation": "0"
+        },
+        "unresolvedActiveGross": "0",
+        "countryNet": {
+          "US": "0",
+          "CA": "0",
+          "DE": "0"
+        },
+        "status": "passed"
+      }
+    },
+    {
+      "id": "revised",
+      "eventId": "feb",
+      "variant": "revision_v2",
+      "expected": {
+        "positions": {
+          "usd": "-1/5",
+          "bonds": "3/20",
+          "equities": "-1/10"
+        },
+        "gross": "9/20",
+        "net": "-3/20",
+        "themes": {
+          "growth": {
+            "knownPartial": "-3/8",
+            "full": "-3/8"
+          },
+          "inflation": {
+            "knownPartial": "-7/20",
+            "full": "-7/20"
+          }
+        },
+        "nativeThemes": {
+          "growth": "-3/8",
+          "inflation": "-7/20"
+        },
+        "unresolvedActiveGross": "0",
+        "countryNet": {
+          "US": "-1/5",
+          "CA": "-1/10",
+          "DE": "3/20"
+        },
+        "status": "passed"
+      }
+    },
+    {
+      "id": "unresolved",
+      "eventId": "jan",
+      "variant": "unresolved_CA",
+      "expected": {
+        "positions": {
+          "usd": "1/4",
+          "bonds": "-1/4",
+          "equities": "1/10"
+        },
+        "gross": "3/5",
+        "net": "1/10",
+        "themes": {
+          "growth": {
+            "knownPartial": "9/40",
+            "full": null
+          },
+          "inflation": {
+            "knownPartial": "7/16",
+            "full": null
+          }
+        },
+        "nativeThemes": {
+          "growth": "7/20",
+          "inflation": "1/2"
+        },
+        "unresolvedActiveGross": "1/8",
+        "countryNet": {
+          "US": "9/40",
+          "DE": "-1/4"
+        },
+        "status": "inconclusive"
+      }
+    }
+  ],
+  "math": "position*nonnegative constituent weight*declared theme loading; per-asset weights sum exactly1. Group capital and theme quantities are different units. All exact references are independently authored rational identities.",
+  "nativeFloatTolerance": "0.000000000001",
+  "unresolvedPolicy": "No renormalization. Unknown active constituent IDs/loadings preserve unresolved allocation; full lookthrough totals unavailable when active loading missing, known partial separate. Native aggregate asset-mapping exposure remains separately labeled.",
+  "priorReplay": {
+    "pr": 865,
+    "head": "97831d78a341c56b558f3a60078321b1d47c4b4e",
+    "executed": false,
+    "pins": {
+      "platform/evaluation/protocols/gfm55-release-replay-v1.json": "da20923c19de6cb4060f9af9b171b36923f964d0b1f9b8c687c0ba5f4b15c856",
+      "platform/evaluation/fixtures/gfm55-release-replay-v1.json": "6cd4019b5c223ad1de0432f99f290debbeb6f59238950b516d6390810411b994",
+      "platform/evaluation/results/gfm55-release-replay/attempt-1.json": "1226ef8e46cfd09bfb5acc0c6fe411f10c0c1bc67881ecb72e905c710b5f172d"
+    }
+  },
+  "limits": [
+    "No vintage selection/release-calendar replay or reference-admission modification",
+    "No empirical or calibrated factor claim",
+    "No registry/store/route/authorization issuer or production activation",
+    "No current use permission is inferred from saved bytes"
+  ]
+}
