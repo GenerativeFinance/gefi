@@ -48,10 +48,10 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
   const repo = postgresRepository(database);
   const reopened = postgresRepository(database);
   const org = randomUUID(), user = randomUUID(), model = randomUUID();
-  const subject = `github|debt-fixture-${user}`;
+  const subject = `github|${BigInt("0x" + user.replaceAll("-", ""))}`;
   const project = `debt-fixture-${org}`;
   const scope = { tenantId: org, projectId: project };
-  const headers = { Authorization: "Bearer debt-synthetic-fixture", "Content-Type": "application/json" };
+  const headers = { Authorization: "Bearer gho_debtSyntheticFixture", "Content-Type": "application/json" };
   const security: ApiSecurity = { mode: "authenticated", audience: "debt-fixture", verifyIdentity: async request => {
     if (request.headers.get("authorization") !== headers.Authorization) return { active: false };
     return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject,
@@ -121,8 +121,9 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
     expect(unavailableConstruction.status).toBe(404);
     expect(await unavailableConstruction.json()).toEqual({ error: "not_found" });
     expect(supportsValuationVersion(candidateId)).toBe(false);
-    expect(await sql`select (select count(*)::int from domain_run_attempts where organization_id=${org}) as attempts,
-      (select count(*)::int from domain_run_outputs where organization_id=${org}) as receipts`).toEqual(beforeCounts);
+    const afterCounts = await sql`select (select count(*)::int from domain_run_attempts where organization_id=${org}) as attempts,
+      (select count(*)::int from domain_run_outputs where organization_id=${org}) as receipts`;
+    expect(afterCounts).toEqual(beforeCounts);
     const after = await second.request(uri, { headers });
     expect(after.status).toBe(200);
     expect(await after.text()).toBe(originalBytes);
@@ -137,7 +138,7 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
         admittedEvidence: false, newServiceReceipt: null, registryAppendError: "model_version_evidence_unavailable",
         runStatus: unavailableConstruction.status, runError: "not_found", stage: "model_registry_lookup", executionBegan: false },
       v1Run: { status: unavailableV1.status, error: "valuation_version_unsupported", stage: "execution_eligibility", executionBegan: false },
-      beforeCounts, afterCounts: beforeCounts, limits: ["Repository reopen is not PostgreSQL restart or restore.",
+      beforeCounts, afterCounts, limits: ["Repository reopen is not PostgreSQL restart or restore.",
         "Fixture identity verifier and permitted invented inputs; no production identity or deployed execution claim."] };
     if (process.env.TEST_DEBT_OBSERVATION) writeFileSync(process.env.TEST_DEBT_OBSERVATION, JSON.stringify(record, null, 2) + "\n");
   } finally { await Promise.all([repo.close(), reopened.close(), sql.end()]); }
