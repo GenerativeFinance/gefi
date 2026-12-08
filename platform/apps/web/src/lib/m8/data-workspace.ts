@@ -1,3 +1,16 @@
+import { Dataset, DataUse, type DataPolicy } from "@gefi/schemas/domain/datasets";
+
+type MetadataProposal = Readonly<{
+  fields: readonly Readonly<Dataset["fields"][number]>[];
+  artifactOrigin: string;
+  storageBoundary: Dataset["storageBoundary"];
+  publicationTime: string;
+  requestedPurpose: DataPolicy["permittedUses"][number];
+}>;
+
+export const proposalPurposes = DataUse.options;
+export const proposalStorageBoundaries = Dataset.shape.storageBoundary.options;
+
 export type DatasetVersion = Readonly<{
   id: string;
   version: number;
@@ -14,6 +27,7 @@ export type DatasetVersion = Readonly<{
   source: "demo_fixture" | "local_metadata_draft";
   location: string;
   license: string;
+  proposal?: MetadataProposal;
 }>;
 export const DATASETS: readonly DatasetVersion[] = [
   {
@@ -122,6 +136,10 @@ export type MetadataDraftInput = {
   columns: string;
   eventTime: string;
   availableTime: string;
+  publicationTime: string;
+  artifactOrigin: string;
+  storageBoundary: string;
+  requestedPurpose: string;
   location: string;
   license: string;
 };
@@ -134,16 +152,16 @@ export function createMetadataDraft(
   for (const key of [
     "name",
     "owner",
-    "columns",
+    "artifactOrigin",
     "location",
     "license",
   ] as const)
-    if (!input[key].trim() || input[key].length > 256)
+    if (typeof input[key] !== "string" || !input[key].trim() || input[key].length > 256)
       errors[key] =
         "Enter between 1 and 256 characters; do not include credentials or raw records.";
   if (!["USD", "EUR"].includes(input.currency))
     errors.currency = "Choose a supported metadata currency.";
-  for (const key of ["eventTime", "availableTime"] as const)
+  for (const key of ["eventTime", "availableTime", "publicationTime"] as const)
     if (
       !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(input[key]) ||
       !Number.isFinite(Date.parse(input[key])) ||
@@ -154,19 +172,25 @@ export function createMetadataDraft(
   if (Date.parse(input.availableTime) < Date.parse(input.eventTime))
     errors.availableTime =
       "Availability cannot precede the event time in this metadata example.";
-  const columns = input.columns
-    .split(",")
-    .map((column) => column.trim())
-    .filter(Boolean);
-  if (
-    columns.length === 0 ||
-    columns.length > 32 ||
-    columns.some((column) => !/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(column)) ||
-    new Set(columns).size !== columns.length
-  )
-    errors.columns =
-      "Use up to 32 unique column names, letters/digits/underscores, starting with a letter.";
-  if (Object.keys(errors).length) return { ok: false, errors };
+  if (!errors.publicationTime && !errors.availableTime && Date.parse(input.publicationTime) < Date.parse(input.availableTime))
+    errors.publicationTime = "Proposed publication cannot precede source availability.";
+  const rawFields = typeof input.columns === "string" && input.columns.length <= 256
+    ? input.columns.split(",") : [];
+  const fields = Dataset.shape.fields.safeParse(rawFields.map((entry) => {
+    const parts = entry.split(":").map((part) => part.trim());
+    const [name, type, unit] = parts;
+    return parts.length === 3 ? { name, type, unit } : null;
+  }));
+  if (!fields.success || rawFields.length > 32 ||
+      new Set(fields.data.map((field) => field.name)).size !== rawFields.length)
+    errors.columns = "Enter up to 32 unique fields as name:type:unit. Supported types are number, string, boolean and timestamp.";
+  const storageBoundary = Dataset.shape.storageBoundary.safeParse(input.storageBoundary);
+  if (!storageBoundary.success) errors.storageBoundary = "Choose where the proposed source would be stored.";
+  const requestedPurpose = DataUse.safeParse(input.requestedPurpose);
+  if (!requestedPurpose.success) errors.requestedPurpose = "Choose a proposed use for review.";
+  if (Object.keys(errors).length || !fields.success || !storageBoundary.success || !requestedPurpose.success) {
+    return { ok: false, errors };
+  }
   return {
     ok: true,
     dataset: Object.freeze({
@@ -175,7 +199,7 @@ export function createMetadataDraft(
       name: input.name.trim(),
       owner: input.owner.trim(),
       currency: input.currency as "USD" | "EUR",
-      columns: Object.freeze(columns),
+      columns: Object.freeze(fields.data.map((field) => field.name)),
       eventTime: input.eventTime,
       availableTime: input.availableTime,
       location: input.location.trim(),
@@ -184,6 +208,13 @@ export function createMetadataDraft(
       purpose: "pending_review",
       rights: "unreviewed",
       source: "local_metadata_draft",
+      proposal: Object.freeze({
+        fields: Object.freeze(fields.data.map((field) => Object.freeze(field))),
+        artifactOrigin: input.artifactOrigin.trim(),
+        storageBoundary: storageBoundary.data,
+        publicationTime: input.publicationTime,
+        requestedPurpose: requestedPurpose.data,
+      }),
     }),
   };
 }
@@ -252,5 +283,6 @@ export function metadataIdentity(dataset: DatasetVersion) {
     dataset.availableTime,
     dataset.location,
     dataset.license,
+    dataset.proposal,
   ]);
 }

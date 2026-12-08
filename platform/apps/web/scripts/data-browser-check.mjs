@@ -11,6 +11,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage();
 const errors = [];
 const checks = [];
+const providerOnly = process.argv.includes("--provider-only");
 page.on("pageerror", (error) => errors.push(String(error)));
 page.on("dialog", (dialog) => dialog.accept());
 try {
@@ -30,11 +31,46 @@ try {
     for (const [label, value] of [
       ["Dataset name", "Example metadata " + "LongName".repeat(25)],
       ["Metadata owner", "Demo custodian"],
-      ["Schema column names, comma-separated", "amount,loan_status_12m"],
+      ["Typed schema (name:type:unit, comma-separated)", "amount:number:USD,loan_status_12m:string:status"],
       ["Location description", "Illustrative local source"],
       ["Rights / license reference", "Pending custodian approval"],
+      ["Artifact origin reference", "provider-batch-1130"],
+      ["Proposed publication time (ISO UTC)", "2026-12-03T00:00:00Z"],
     ])
       await region.getByLabel(label, { exact: true }).fill(value);
+    await region.getByLabel("Proposed storage boundary", { exact: true }).selectOption("participant_local");
+    await region.getByLabel("Requested purpose", { exact: true }).selectOption("evaluation");
+    const save = region.getByRole("button", { name: "Keep unregistered metadata draft" });
+    const submit = region.getByRole("button", { name: "Submit to provider review · unavailable" });
+    const writes = [];
+    const watchWrites = (request) => { if (request.method() === "POST" && new URL(request.url()).pathname.startsWith("/api/")) writes.push(request.url()); };
+    page.on("request", watchWrites);
+    assert.equal(await submit.isDisabled(), true);
+    for (const [id, bad, good] of [
+      ["meta-columns", "amount:number", "amount:number:USD,loan_status_12m:string:status"],
+      ["meta-artifactOrigin", "", "provider-batch-1130"],
+      ["meta-publicationTime", "2026-11-30T12:00:00Z", "2026-12-03T00:00:00Z"],
+    ]) {
+      const field = page.locator(`#${id}`);
+      await field.fill(bad);
+      await save.focus();
+      await page.keyboard.press("Enter");
+      await region.getByRole("alert").filter({ hasText: "Correct the marked metadata fields." }).waitFor();
+      assert.equal(await field.getAttribute("aria-invalid"), "true");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), id);
+      assert.equal(await region.getByRole("link", { name: /LOCAL-DATA-/ }).count(), 0);
+      await field.fill(good);
+    }
+    const purpose = region.getByLabel("Requested purpose", { exact: true });
+    await purpose.selectOption("");
+    await save.focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#meta-purpose:focus").waitFor();
+    assert.equal(await purpose.getAttribute("aria-invalid"), "true");
+    await purpose.selectOption("evaluation");
+    await save.focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await submit.evaluate((element) => element === document.activeElement), false);
     await region
       .getByRole("button", { name: "Keep unregistered metadata draft" })
       .click();
@@ -55,6 +91,26 @@ try {
     await page.waitForURL(/LOCAL-DATA-/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "long dataset name reflows");
     const localKey = new URL(page.url()).searchParams.get("dataset");
+    const pending = region.getByRole("region", { name: "This draft is not a usable dataset version" });
+    await pending.waitFor();
+    const summary = await pending.innerText();
+    assert.match(summary, /amount:number:USD, loan_status_12m:string:status/);
+    assert.match(summary, /provider-batch-1130/);
+    assert.match(summary, /Proposed publication time \(UTC\)\s+2026-12-03T00:00:00Z/);
+    assert.match(summary, /Requested purpose\s+evaluation/);
+    assert.match(summary, /pending local review.*unsubmitted and unpublished/);
+    assert.deepEqual(writes, [], "provider draft and unavailable submission make no API writes");
+    page.off("request", watchWrites);
+    if (providerOnly) {
+      await page.reload();
+      await page.getByRole("heading", { name: "Dataset version unavailable in this session" }).waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("dataset"), localKey);
+      checks.push({ width, proposal: "Malformed fields rejected, valid proposal kept only in the tab",
+        publication: "Unsubmitted and unpublished after the proposed date",
+        reload: "The exact local proposal expired on refresh" });
+      continue;
+    }
+
     await region
       .getByRole("link", { name: "Federation readiness", exact: true })
       .click();
@@ -165,8 +221,8 @@ try {
   );
   console.log(
     JSON.stringify({
-      journeys: 3,
-      widths: [1440, 1024, 390],
+      journeys: checks.length,
+      widths: checks.map(({ width }) => width),
       pageErrors: errors.length,
       evidence: output,
     }),
