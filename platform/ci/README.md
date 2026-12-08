@@ -8,8 +8,12 @@ workflows retain their own triggers and checks.
 
 - Platform / TypeScript: counted schemas, DB, API, calc, tools, web fixtures and
   real PostgreSQL checks, plus typecheck, lint and build.
-- Platform / Python: counted CI-runner, wire-contract, simulation-boundary and
-  evaluation suites.
+- Platform / Python: counted CI-runner, wire-contract, simulation-boundary,
+  secure-aggregation transport (isolated and Packet strict mTLS), verifier
+  wire-measurement and evaluation suites. The privacy accountant and its
+  OpenDP mechanism run under their own CPython 3.11 hash-locked environments,
+  named by `CI_ACCOUNTANT_PYTHON` and `CI_MECHANISM_PYTHON`; without them
+  those two suites are blocked and the lane fails.
 - Platform / Rust: locked SecAgg, verifier and service-contract tests plus clippy.
 - Platform / Live contracts: builds/starts the real Rust verifier on an ephemeral
   local port, waits for readiness, runs the existing TypeScript HTTP integration,
@@ -80,7 +84,8 @@ read-only uv-cache installation failure is retained separately, not hidden.
 
 The `financial` tier (every pull request and push to main, or a manual
 `financial` dispatch) counts the Python owner-evidence tests and both
-TypeScript admission suites individually, then runs the calc and quant
+TypeScript admission suites individually (after regenerating the ENG-28
+snapshot handoff, whose suite reads it), then runs the calc and quant
 conformance suites and writes their owner fixture reports. The normalized
 receipt records all five counts and the candidate identity. Run the same
 gate from `platform/` after a frozen install:

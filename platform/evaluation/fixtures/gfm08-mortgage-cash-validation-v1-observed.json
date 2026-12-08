@@ -1,0 +1,264 @@
+{
+  "fixtureSha256": "40d8bab15c6210d355b9a16f478aa1fe2cad2fa20405db0dbebf9e689d0f8bde",
+  "output": {
+    "assurance": "unsupported_complete_workload",
+    "byHorizon": {
+      "1": {
+        "brierDefault": "0.003333333333",
+        "brierPrepay": "0.090000000000",
+        "censoredBeforeHorizon": 1,
+        "included": 3,
+        "meanPredictedDefault": "0.033333333333",
+        "meanPredictedPrepay": "0.233333333333",
+        "observedDefault": "0.000000000000",
+        "observedPrepay": "0.333333333333"
+      },
+      "3": {
+        "brierDefault": "0.086666666667",
+        "brierPrepay": "0.070000000000",
+        "censoredBeforeHorizon": 1,
+        "included": 3,
+        "meanPredictedDefault": "0.200000000000",
+        "meanPredictedPrepay": "0.300000000000",
+        "observedDefault": "0.333333333333",
+        "observedPrepay": "0.333333333333"
+      }
+    },
+    "cashFlowBiasMinor": "10.000000000000",
+    "cashFlowMaeMinor": "20.000000000000",
+    "cashFlowMatched": 2,
+    "cashFlowScope": "observed months with matching caller-declared scenario identities",
+    "cashFlowUnmatchedExcluded": 1,
+    "currency": "USD",
+    "evaluationVersion": "mortgage-cash-validation-1.0.0",
+    "evidenceStatus": "caller_supplied_rows_not_registered_dataset",
+    "experimentStatus": "not_run",
+    "holdoutMembership": {
+      "future": 1,
+      "servicer": 1,
+      "vintage": 1,
+      "vintage+servicer": 1
+    },
+    "integratedBrier": {
+      "default": "0.045000000000",
+      "method": "unweighted mean over declared horizons, complete-case; IPCW not implemented",
+      "prepay": "0.080000000000"
+    },
+    "minorDigits": 2,
+    "model": "GF-M08",
+    "registrationId": "m08-worked",
+    "rightCensoredTestLoans": 1,
+    "testLoans": 4
+  },
+  "projection": {
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "completed",
+    "configurationSha256": "f229175727b9a7e7d5b6ec6173518901322c4347fdde9f90ae2a21224f42d9c6",
+    "currency": "USD",
+    "experimentStatus": "not_run",
+    "limitations": [
+      "hazard coefficients are caller-supplied, not estimated here",
+      "no recovery lag, modification or cure states",
+      "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+    ],
+    "loanId": "one",
+    "model": "GF-M08",
+    "modelVersion": "mortgage-hazard-1.0.0",
+    "periods": [
+      {
+        "cashFlowsMinor": {
+          "defaultedBalance": "40000",
+          "interest": "800",
+          "loss": "10000",
+          "prepaidPrincipal": "40000",
+          "recovery": "30000",
+          "scheduledPrincipal": "13201"
+        },
+        "cumulativeDefault": "0.333333333333",
+        "cumulativePrepay": "0.333333333333",
+        "defaultHazard": "0.333333333333",
+        "expectedSurvivingBalanceMinor": "26799",
+        "investorCashMinor": "84001",
+        "loanAgeMonths": 11,
+        "ltv": "0.600000000000",
+        "month": 1,
+        "prepayHazard": "0.333333333333",
+        "survival": "0.333333333333"
+      },
+      {
+        "cashFlowsMinor": {
+          "defaultedBalance": "8933",
+          "interest": "179",
+          "loss": "2233",
+          "prepaidPrincipal": "8933",
+          "recovery": "6700",
+          "scheduledPrincipal": "4444"
+        },
+        "cumulativeDefault": "0.444444444444",
+        "cumulativePrepay": "0.444444444444",
+        "defaultHazard": "0.333333333333",
+        "expectedSurvivingBalanceMinor": "4489",
+        "investorCashMinor": "20256",
+        "loanAgeMonths": 12,
+        "ltv": "0.401985000000",
+        "month": 2,
+        "prepayHazard": "0.333333333333",
+        "survival": "0.111111111111"
+      },
+      {
+        "cashFlowsMinor": {
+          "defaultedBalance": "1496",
+          "interest": "30",
+          "loss": "374",
+          "prepaidPrincipal": "1496",
+          "recovery": "1122",
+          "scheduledPrincipal": "1496"
+        },
+        "cumulativeDefault": "0.481481481481",
+        "cumulativePrepay": "0.481481481481",
+        "defaultHazard": "0.333333333333",
+        "expectedSurvivingBalanceMinor": "0",
+        "investorCashMinor": "4145",
+        "loanAgeMonths": 13,
+        "ltv": "0.201990000000",
+        "month": 3,
+        "prepayHazard": "0.333333333333",
+        "survival": "0.037037037037"
+      }
+    ],
+    "scenario": {
+      "hpiShockPercent": "0",
+      "id": "base",
+      "incentivePercentagePoints": "6.000000000000",
+      "marketRatePercent": "6.000000000000",
+      "rateShockBp": 0
+    },
+    "scheduledPaymentMinor": "40803",
+    "servicerId": "s",
+    "servicingActions": "reviewer_decision_required",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "terminal": {
+      "cumulativeDefault": "0.481481481481",
+      "cumulativePrepay": "0.481481481481",
+      "massConserved": true,
+      "survival": "0.037037037037",
+      "survivorsMatured": true
+    },
+    "totalsMinor": {
+      "defaultedBalance": "50429",
+      "interest": "1009",
+      "loss": "12607",
+      "prepaidPrincipal": "50429",
+      "recovery": "37822",
+      "scheduledPrincipal": "19142"
+    },
+    "vintage": "2021"
+  },
+  "python": "3.12.14",
+  "rateShockProjection": {
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "completed",
+    "configurationSha256": "b037c1505973578bad42083531ee43d6fb53e51b4a28972b563a7bdf01d35285",
+    "currency": "USD",
+    "experimentStatus": "not_run",
+    "limitations": [
+      "hazard coefficients are caller-supplied, not estimated here",
+      "no recovery lag, modification or cure states",
+      "per-period minor-unit rounding is presentation only; identities are checked on exact values"
+    ],
+    "loanId": "one",
+    "model": "GF-M08",
+    "modelVersion": "mortgage-hazard-1.0.0",
+    "periods": [
+      {
+        "cashFlowsMinor": {
+          "defaultedBalance": "12781",
+          "interest": "1072",
+          "loss": "3195",
+          "prepaidPrincipal": "94438",
+          "recovery": "9586",
+          "scheduledPrincipal": "4218"
+        },
+        "cumulativeDefault": "0.106506978919",
+        "cumulativePrepay": "0.786986042162",
+        "defaultHazard": "0.106506978919",
+        "expectedSurvivingBalanceMinor": "8563",
+        "investorCashMinor": "109314",
+        "loanAgeMonths": 11,
+        "ltv": "0.600000000000",
+        "month": 1,
+        "prepayHazard": "0.786986042162",
+        "survival": "0.106506978919"
+      },
+      {
+        "cashFlowsMinor": {
+          "defaultedBalance": "912",
+          "interest": "77",
+          "loss": "228",
+          "prepaidPrincipal": "6739",
+          "recovery": "684",
+          "scheduledPrincipal": "454"
+        },
+        "cumulativeDefault": "0.117850715478",
+        "cumulativePrepay": "0.870805547964",
+        "defaultHazard": "0.106506978919",
+        "expectedSurvivingBalanceMinor": "458",
+        "investorCashMinor": "7953",
+        "loanAgeMonths": 12,
+        "ltv": "0.401985000000",
+        "month": 2,
+        "prepayHazard": "0.786986042162",
+        "survival": "0.011343736558"
+      },
+      {
+        "cashFlowsMinor": {
+          "defaultedBalance": "49",
+          "interest": "4",
+          "loss": "12",
+          "prepaidPrincipal": "361",
+          "recovery": "37",
+          "scheduledPrincipal": "49"
+        },
+        "cumulativeDefault": "0.119058902588",
+        "cumulativePrepay": "0.879732910301",
+        "defaultHazard": "0.106506978919",
+        "expectedSurvivingBalanceMinor": "0",
+        "investorCashMinor": "450",
+        "loanAgeMonths": 13,
+        "ltv": "0.201990000000",
+        "month": 3,
+        "prepayHazard": "0.786986042162",
+        "survival": "0.001208187111"
+      }
+    ],
+    "scenario": {
+      "hpiShockPercent": "0",
+      "id": "base",
+      "incentivePercentagePoints": "8.000000000000",
+      "marketRatePercent": "4.000000000000",
+      "rateShockBp": -200
+    },
+    "scheduledPaymentMinor": "40803",
+    "servicerId": "s",
+    "servicingActions": "reviewer_decision_required",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "terminal": {
+      "cumulativeDefault": "0.119058902588",
+      "cumulativePrepay": "0.879732910301",
+      "massConserved": true,
+      "survival": "0.001208187111",
+      "survivorsMatured": true
+    },
+    "totalsMinor": {
+      "defaultedBalance": "13742",
+      "interest": "1153",
+      "loss": "3435",
+      "prepaidPrincipal": "101538",
+      "recovery": "10306",
+      "scheduledPrincipal": "4721"
+    },
+    "vintage": "2021"
+  },
+  "scope": "hand-worked synthetic fixture",
+  "sourceRevision": "90ff5df7c410cc467657a977e5ee8edd8cbcd23d"
+}
