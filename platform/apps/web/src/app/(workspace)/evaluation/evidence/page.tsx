@@ -1,12 +1,23 @@
+import Form from "next/form";
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { EvaluationSelectedRun } from "@/components/m8/evaluation-selected-run";
 import evidence from "@/lib/m8/evaluation-evidence.json";
+import { filterPublishedStudies, studyFilterOptions } from "@/lib/m8/evaluation-evidence-list";
 
 export const metadata = { title: "Evaluation evidence — GeFi" };
 const REPO = "https://github.com/GenerativeFinance/gefi/blob/main/";
 const { study, experiment } = evidence.runway;
 const generator = evidence.generator;
+const path = "/evaluation/evidence";
+const filterLabels = { family: "Model family", outcome: "Recorded outcome", period: "Forecast origin year" } as const;
+const filterNames = Object.keys(filterLabels) as (keyof typeof filterLabels)[];
+
+function StudyPeriod({ family, origins }: { family: string; origins: readonly string[] }) {
+  return <p className="xs mu">{family} · {origins.length
+    ? `Forecast origins: ${origins.join(", ")}`
+    : "No dated forecast origins"}</p>;
+}
 
 const fixed = (value: number, digits = 3) => (value < 0 ? "−" : "") + Math.abs(value).toFixed(digits);
 const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
@@ -32,6 +43,11 @@ const operator = (op: string, threshold: unknown) =>
 export default async function EvaluationEvidence({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const params = await searchParams;
   const runId = typeof params.run === "string" ? params.run : undefined;
+  const { filters, invalid, matches, total } = filterPublishedStudies(params);
+  const included = new Map(matches.map((study) => [study.id, study]));
+  const runway = included.get(experiment.experimentId);
+  const cashGenerator = included.get(generator.experimentId);
+  const reset = runId ? { pathname: path, query: { run: runId } } : path;
   return (
     <Shell project="Atlas Runway Plan" active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation", "Evidence"]}
       axes={[
@@ -55,13 +71,36 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
       <section className="col" aria-labelledby="published-heading" style={{ gap: 16, minWidth: 0 }}>
         <h2 id="published-heading">Published study evidence · not computed from your run</h2>
 
-        <section className="card col" aria-labelledby="m38-heading" data-testid="study-gf-m38" style={{ minWidth: 0 }}>
+        <Form action={path} className="card col" aria-label="Filter published studies">
+          {runId && <input type="hidden" name="run" value={runId} />}
+          <div className="row" style={{ flexWrap: "wrap", alignItems: "end", gap: 10 }}>
+            {filterNames.map((name) => (
+              <label className="col sm" key={name}>
+                {filterLabels[name]}
+                <select className="btn" name={name} key={filters[name]} defaultValue={filters[name]}>
+                  <option value="">Any</option>
+                  {studyFilterOptions[name].map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
+            ))}
+            <button className="btn p" type="submit">Apply filters</button>
+            <Link className="btn" href={reset}>Clear filters</Link>
+          </div>
+          <p className="xs mu">Year matches any recorded forecast origin. Studies without dated origins have their own option.</p>
+        </Form>
+
+        {invalid && <p className="sm">Unrecognized or repeated filter values were ignored.</p>}
+        <p role="status" className="sm">Showing {matches.length} of {total} published studies</p>
+        {!matches.length && <p className="sm">No published studies match these filters. Change or clear a filter to see more.</p>}
+
+        {runway && <section data-study-id={runway.id} className="card col" aria-labelledby="m38-heading" data-testid="study-gf-m38" style={{ minWidth: 0 }}>
           <h3 id="m38-heading">{experiment.experimentId} startup runway · reference study {study.study}</h3>
           <p className="sm" data-testid="m38-outcome">
             <span className="chip ok">{experiment.status}</span> {study.matched} of {study.total} hand-derived checks match the recorded
             engine output across {study.cases.length} cases; every registered invariant is exactly 0.
           </p>
           <p className="sm" data-testid="m38-limitation"><b>Limitation:</b> {study.limitations.join(". ")}. {experiment.dataRights}.</p>
+          <StudyPeriod family={runway.family} origins={runway.originMonths} />
           <dl className="kvs xs">
             <dt>Baseline</dt><dd>{experiment.baseline.kind}: {experiment.baseline.source}</dd>
             <dt>Population</dt><dd>{experiment.population}; grid: {experiment.perturbationGrid}</dd>
@@ -108,9 +147,9 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
             {[study.source.inputs, study.source.observed, experiment.source.protocol, experiment.source.results].map((file) => <Source key={file.path} file={file} />)}
           </ul>
           <p className="xs"><Link href="/evaluation/runway-reference">Inspect the recorded numerical cases</Link></p>
-        </section>
+        </section>}
 
-        <section className="card col" aria-labelledby="eng28-heading" data-testid="study-eng-28" style={{ minWidth: 0 }}>
+        {cashGenerator && <section data-study-id={cashGenerator.id} className="card col" aria-labelledby="eng28-heading" data-testid="study-eng-28" style={{ minWidth: 0 }}>
           <h3 id="eng28-heading">{generator.experimentId} cash-flow generator · {generator.generator} · {generator.stage} attempt {generator.attempt}</h3>
           <p className="sm" data-testid="eng28-outcome">
             <span className="chip ok">{generator.status}</span> On the {generator.horizonMonths}-month cumulative net operating cash flow, the
@@ -119,6 +158,7 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
             Negative favours the generator.
           </p>
           <p className="sm" data-testid="eng28-limitation"><b>Limitation:</b> {generator.claimsScope} {generator.dataRights}.</p>
+          <StudyPeriod family={cashGenerator.family} origins={cashGenerator.originMonths} />
           <dl className="kvs xs">
             <dt>Population</dt>
             <dd>{generator.population.units} scored units from {generator.population.entities} entities at {generator.population.origins.length} origins
@@ -185,19 +225,22 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
           <ul className="col" aria-label="ENG-28 sources" style={{ margin: 0, paddingLeft: 18 }}>
             {Object.values(generator.source).map((file) => <Source key={file.path} file={file} />)}
           </ul>
-        </section>
+        </section>}
         {evidence.supplemental.map((item) => {
+          const study = included.get(item.experimentId);
+          if (!study) return null;
           const key = item.experimentId.toLowerCase();
           const value = (c: (typeof item.criteria)[number]) => c.interval
             ? `${fixed(c.value ?? 0, 0)} (${c.interval.level * 100}% interval ${fixed(c.interval.lower, 0)} to ${fixed(c.interval.upper, 0)})`
             : c.unit === "share of deals" && c.value !== null ? percent(c.value) : c.value === null ? "not recorded" : c.value.toLocaleString("en-US");
           return (
-            <section key={item.experimentId} className="card col" aria-labelledby={`${key}-heading`} data-testid={`${key}-study`} style={{ minWidth: 0 }}>
+            <section key={item.experimentId} data-study-id={study.id} className="card col" aria-labelledby={`${key}-heading`} data-testid={`${key}-study`} style={{ minWidth: 0 }}>
               <h3 id={`${key}-heading`}>{item.experimentId} supplemental study · #{item.issue} · {item.stage} attempt {item.attempt}</h3>
               <p className="sm">
                 <span className={`chip ${item.status === "passed" ? "ok" : "bad"}`}>{item.status}</span> {item.question}
               </p>
               <p className="sm" data-testid={`${key}-scope`}><b>Scope:</b> {item.scope} This is a registered study of a declared synthetic population, not an authorized run or a capability release.</p>
+              <StudyPeriod family={study.family} origins={study.originMonths} />
               <dl className="kvs sm">
                 <dt>Model</dt><dd><code>{item.producer.module}</code> {item.producer.version}</dd>
                 <dt>Registered</dt><dd>{item.protocolId} {item.protocolVersion} · {item.registeredAt} · protocol commit <code>{item.protocolCommit.slice(0, 7)}</code> · clean tree {item.treeDirty ? "no" : "yes"}</dd>

@@ -280,6 +280,8 @@ export function supplementalStudy(protocol: Obj, final: Obj, attempts: Obj[], so
     attempt: final.attempt as number,
     treeDirty: final.treeDirty === true,
     status: final.decision.status as string,
+    originMonths: [...new Set(((final.units ?? []) as Obj[]).flatMap(({ origin }) =>
+      typeof origin === "string" && /^\d{4}-\d{2}-\d{2}$/.test(origin) ? [origin.slice(0, 7)] : []))].sort(),
     // GF-M49-FA declares claimsScope; GF-M50-SC states its scope in the sentence after its status rule.
     scope: (protocol.claimsScope as string | undefined) ?? statusRule.slice(statusRule.indexOf("The study")),
     statusRule,
