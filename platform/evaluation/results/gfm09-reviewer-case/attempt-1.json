@@ -1,0 +1,1169 @@
+{
+  "protocol": "gfm09-reviewer-case-v1",
+  "protocolSha256": "8e30485791db52131d3a460675cb58cc1da971cfeba32b0a57cacddac1d0a82e",
+  "dependencyHead": "d2c88a1754cb30c8439f6bb85be991a71f01eb5e",
+  "status": "failed",
+  "fixtureSha256": "3edf4be0900990fb5f2c737634e3662dbacb4f4c5c145bd62ae5f57d97ae18ed",
+  "checksMatched": 35,
+  "checksScored": 36,
+  "observation": {
+    "identity": {
+      "suggestions": {
+        "aurora-alias__aurora-main": {
+          "label": "same_supplier",
+          "matchedOn": [
+            "taxId"
+          ],
+          "conflicts": [],
+          "reviewState": "unreviewed",
+          "mergeAction": "none"
+        },
+        "harbor-east__harbor-west": {
+          "label": "different_supplier",
+          "matchedOn": [
+            "nameCountry"
+          ],
+          "conflicts": [
+            "conflicting_tax_ids"
+          ],
+          "reviewState": "unreviewed",
+          "mergeAction": "none"
+        }
+      },
+      "counts": {
+        "candidates": 2,
+        "labelled": 2,
+        "mergesApplied": 0,
+        "casesRecorded": 0
+      },
+      "nameBaselinePairs": [],
+      "counterfactual": {
+        "confirmedPairs": [
+          "label-aurora"
+        ],
+        "originalReattribution": [],
+        "confirmedReattribution": [
+          "alias-material"
+        ],
+        "recordedVendorId": "aurora-alias",
+        "canonicalVendorId": "aurora-main"
+      }
+    },
+    "portfolio": {
+      "excludedNotApprovedVendors": [
+        "aurora-alias"
+      ],
+      "approvedSpendMinor": "10000",
+      "withheld": {
+        "evidenceObservedAfterAsOf": 1,
+        "incidentsReportedAfterAsOf": 1
+      },
+      "case": {
+        "status": "open",
+        "reasons": [
+          "score_delta_at_or_above_threshold"
+        ],
+        "openedOn": "2026-11-20",
+        "priorAsOf": "2026-10-28",
+        "priorRuleVersion": "review-rule-3",
+        "ruleVersion": "review-rule-3",
+        "priorScore": {
+          "numerator": "3",
+          "denominator": "20"
+        },
+        "proposedScore": {
+          "numerator": "9",
+          "denominator": "20"
+        },
+        "delta": {
+          "numerator": "3",
+          "denominator": "10"
+        }
+      },
+      "caseId": "VR-c20feb2d2d52eeec",
+      "incidentSourceIds": [
+        "main-material"
+      ],
+      "selectedFinancial": {
+        "status": "current",
+        "evidenceId": "fin-current",
+        "source": "synthetic-financial",
+        "observedOn": "2026-10-16",
+        "ageDays": 35
+      },
+      "staleCyber": {
+        "status": "expired",
+        "ageDays": 111,
+        "observedOn": "2026-08-01",
+        "evidenceId": "cyber-expired",
+        "score": null,
+        "contribution": null
+      },
+      "coverageAndBounds": {
+        "coverage": {
+          "numerator": "3",
+          "denominator": "4"
+        },
+        "lower": {
+          "numerator": "27",
+          "denominator": "80"
+        },
+        "upper": {
+          "numerator": "47",
+          "denominator": "80"
+        }
+      },
+      "contributions": {
+        "financial": {
+          "numerator": "1",
+          "denominator": "15"
+        },
+        "operational": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "cyber": null,
+        "concentration": {
+          "numerator": "1",
+          "denominator": "12"
+        }
+      },
+      "contributionSum": {
+        "numerator": "9",
+        "denominator": "20"
+      },
+      "held": {
+        "scoreState": "held_pending_case",
+        "publishedScore": {
+          "numerator": "3",
+          "denominator": "20"
+        }
+      },
+      "compositeScore": {
+        "numerator": "9",
+        "denominator": "20"
+      },
+      "incidentCounts": {
+        "material": 1,
+        "minor": 0
+      },
+      "actions": [
+        "risk_review",
+        "evidence_refresh:cyber",
+        "identity_review"
+      ]
+    },
+    "unscored": {
+      "case": {
+        "status": "open",
+        "reasons": [
+          "composite_not_computable"
+        ],
+        "openedOn": "2026-11-20",
+        "priorAsOf": "2026-10-28",
+        "priorRuleVersion": "cyber-only-1",
+        "ruleVersion": "cyber-only-1",
+        "priorScore": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "proposedScore": null,
+        "delta": null
+      },
+      "caseId": "VR-b162c0df6d1d32f2",
+      "explanation": {
+        "reason": "no_current_positive_weight",
+        "currentWeight": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "candidateScore": null,
+        "publishedScore": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "nonCurrentComponents": [
+          "financial",
+          "cyber"
+        ]
+      }
+    },
+    "sources": {
+      "aurora-alias": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-04-r1",
+        "observedOn": "2026-10-04",
+        "availableOn": "2026-10-05"
+      },
+      "aurora-main": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-01-r3",
+        "observedOn": "2026-10-01",
+        "availableOn": "2026-10-02"
+      },
+      "label-aurora": {
+        "sourceId": "synthetic-identity-adjudication",
+        "sourceVersion": "fixture-label-v1",
+        "observedOn": "2026-11-14",
+        "availableOn": "2026-11-14"
+      },
+      "harbor-east": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-09-20-r4",
+        "observedOn": "2026-09-20",
+        "availableOn": "2026-09-21"
+      },
+      "harbor-west": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-09-23-r2",
+        "observedOn": "2026-09-23",
+        "availableOn": "2026-09-24"
+      },
+      "label-harbor": {
+        "sourceId": "synthetic-identity-adjudication",
+        "sourceVersion": "fixture-label-v1",
+        "observedOn": "2026-11-14",
+        "availableOn": "2026-11-14"
+      },
+      "alias-material": {
+        "sourceId": "synthetic-incident-log",
+        "sourceVersion": "2026-11-09-r1",
+        "observedOn": "2026-11-08",
+        "availableOn": "2026-11-09"
+      },
+      "prior-aurora-main": {
+        "sourceId": "synthetic-prior-score",
+        "sourceVersion": "2026-10-28-r1",
+        "observedOn": "2026-10-28",
+        "availableOn": "2026-10-28"
+      },
+      "fin-current": {
+        "sourceId": "synthetic-financial",
+        "sourceVersion": "2026-10-16-r2",
+        "observedOn": "2026-10-16",
+        "availableOn": "2026-10-16"
+      },
+      "cyber-expired": {
+        "sourceId": "synthetic-cyber",
+        "sourceVersion": "2026-08-01-r1",
+        "observedOn": "2026-08-01",
+        "availableOn": "2026-08-01"
+      },
+      "main-material": {
+        "sourceId": "synthetic-incident-log",
+        "sourceVersion": "2026-11-06-r1",
+        "observedOn": "2026-11-04",
+        "availableOn": "2026-11-06"
+      },
+      "boreal-cache": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-05-r2",
+        "observedOn": "2026-10-05",
+        "availableOn": "2026-10-06"
+      },
+      "prior-boreal-cache": {
+        "sourceId": "synthetic-prior-score",
+        "sourceVersion": "2026-10-28-r2",
+        "observedOn": "2026-10-28",
+        "availableOn": "2026-10-28"
+      },
+      "boreal-stale": {
+        "sourceId": "synthetic-cyber",
+        "sourceVersion": "2026-08-01-r5",
+        "observedOn": "2026-08-01",
+        "availableOn": "2026-08-01"
+      }
+    },
+    "sourceRecordIds": [
+      "alias-material",
+      "aurora-alias",
+      "aurora-main",
+      "boreal-cache",
+      "boreal-stale",
+      "cyber-expired",
+      "fin-current",
+      "harbor-east",
+      "harbor-west",
+      "label-aurora",
+      "label-harbor",
+      "main-material",
+      "prior-aurora-main",
+      "prior-boreal-cache"
+    ],
+    "historical": {
+      "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356",
+      "status": "inconclusive"
+    },
+    "producerOutputs": {
+      "identity": {
+        "version": "vendor-identity-review-1.0.0",
+        "configurationSha256": "f764c900fabcf2835f722128648f570d2694fa56c1d89fe74dba654354401fca",
+        "outputSha256": "6435692f4bc62939a98b17d01c4a475b2bbb1e89d26df0c7a5ffb75c7c9f58d8"
+      },
+      "portfolio": {
+        "version": "vendor-risk-1.0.0",
+        "configurationSha256": "6aab21cccfae3c4eb111114c33446f454a97889f65354aff11895d25e7c709e6",
+        "outputSha256": "50c2d74857302bb971bfd60795a2022a854ce1204a28bf0487a2c51ae6451283"
+      },
+      "unscored": {
+        "version": "vendor-risk-1.0.0",
+        "configurationSha256": "1f69a129f82e6f503407d1ee6f7ac9aea1c070b3c825368c54ff1a690454dfb1",
+        "outputSha256": "d3dad40588ebc22d4f598b0cfeddbe9acbca1854f9026ab27c8f1db6953d305a"
+      },
+      "aliasReplay": {
+        "version": "vendor-identity-eval-1.0.0",
+        "configurationSha256": "6b57fd6488801a29784638079a359707ad96c642057e8125ca6ffe35c7a6d0f8",
+        "outputSha256": "d3319e075df469238c5473db80d7110999f69e74b18edeef8a4f458c05bd236f"
+      }
+    }
+  },
+  "checks": [
+    {
+      "id": "merge-proposal",
+      "path": [
+        "identity",
+        "suggestions",
+        "aurora-alias__aurora-main"
+      ],
+      "expected": {
+        "label": "same_supplier",
+        "matchedOn": [
+          "taxId"
+        ],
+        "conflicts": [],
+        "reviewState": "unreviewed",
+        "mergeAction": "none"
+      },
+      "observed": {
+        "label": "same_supplier",
+        "matchedOn": [
+          "taxId"
+        ],
+        "conflicts": [],
+        "reviewState": "unreviewed",
+        "mergeAction": "none"
+      },
+      "matches": true
+    },
+    {
+      "id": "conflicting-identity",
+      "path": [
+        "identity",
+        "suggestions",
+        "harbor-east__harbor-west"
+      ],
+      "expected": {
+        "label": "different_supplier",
+        "matchedOn": [
+          "nameCountry"
+        ],
+        "conflicts": [
+          "conflicting_tax_ids"
+        ],
+        "reviewState": "unreviewed",
+        "mergeAction": "none"
+      },
+      "observed": {
+        "label": "different_supplier",
+        "matchedOn": [
+          "nameCountry"
+        ],
+        "conflicts": [
+          "conflicting_tax_ids"
+        ],
+        "reviewState": "unreviewed",
+        "mergeAction": "none"
+      },
+      "matches": true
+    },
+    {
+      "id": "identity-counts",
+      "path": [
+        "identity",
+        "counts"
+      ],
+      "expected": {
+        "candidates": 2,
+        "labelled": 2,
+        "mergesApplied": 0,
+        "casesRecorded": 0
+      },
+      "observed": {
+        "candidates": 2,
+        "labelled": 2,
+        "mergesApplied": 0,
+        "casesRecorded": 0
+      },
+      "matches": true
+    },
+    {
+      "id": "name-baseline",
+      "path": [
+        "identity",
+        "nameBaselinePairs"
+      ],
+      "expected": [
+        [
+          "harbor-east",
+          "harbor-west"
+        ]
+      ],
+      "observed": [],
+      "matches": false
+    },
+    {
+      "id": "alias-attribution",
+      "path": [
+        "identity",
+        "counterfactual"
+      ],
+      "expected": {
+        "confirmedPairs": [
+          "label-aurora"
+        ],
+        "originalReattribution": [],
+        "confirmedReattribution": [
+          "alias-material"
+        ],
+        "recordedVendorId": "aurora-alias",
+        "canonicalVendorId": "aurora-main"
+      },
+      "observed": {
+        "confirmedPairs": [
+          "label-aurora"
+        ],
+        "originalReattribution": [],
+        "confirmedReattribution": [
+          "alias-material"
+        ],
+        "recordedVendorId": "aurora-alias",
+        "canonicalVendorId": "aurora-main"
+      },
+      "matches": true
+    },
+    {
+      "id": "approval-separation",
+      "path": [
+        "portfolio",
+        "excludedNotApprovedVendors"
+      ],
+      "expected": [
+        "aurora-alias"
+      ],
+      "observed": [
+        "aurora-alias"
+      ],
+      "matches": true
+    },
+    {
+      "id": "approved-spend",
+      "path": [
+        "portfolio",
+        "approvedSpendMinor"
+      ],
+      "expected": "10000",
+      "observed": "10000",
+      "matches": true
+    },
+    {
+      "id": "latest-evidence",
+      "path": [
+        "portfolio",
+        "selectedFinancial"
+      ],
+      "expected": {
+        "status": "current",
+        "evidenceId": "fin-current",
+        "source": "synthetic-financial",
+        "observedOn": "2026-10-16",
+        "ageDays": 35
+      },
+      "observed": {
+        "status": "current",
+        "evidenceId": "fin-current",
+        "source": "synthetic-financial",
+        "observedOn": "2026-10-16",
+        "ageDays": 35
+      },
+      "matches": true
+    },
+    {
+      "id": "stale-component",
+      "path": [
+        "portfolio",
+        "staleCyber"
+      ],
+      "expected": {
+        "status": "expired",
+        "ageDays": 111,
+        "observedOn": "2026-08-01",
+        "evidenceId": "cyber-expired",
+        "score": null,
+        "contribution": null
+      },
+      "observed": {
+        "status": "expired",
+        "ageDays": 111,
+        "observedOn": "2026-08-01",
+        "evidenceId": "cyber-expired",
+        "score": null,
+        "contribution": null
+      },
+      "matches": true
+    },
+    {
+      "id": "cutoff",
+      "path": [
+        "portfolio",
+        "withheld"
+      ],
+      "expected": {
+        "evidenceObservedAfterAsOf": 1,
+        "incidentsReportedAfterAsOf": 1
+      },
+      "observed": {
+        "evidenceObservedAfterAsOf": 1,
+        "incidentsReportedAfterAsOf": 1
+      },
+      "matches": true
+    },
+    {
+      "id": "incident-use",
+      "path": [
+        "portfolio",
+        "incidentCounts"
+      ],
+      "expected": {
+        "material": 1,
+        "minor": 0
+      },
+      "observed": {
+        "material": 1,
+        "minor": 0
+      },
+      "matches": true
+    },
+    {
+      "id": "exact-contributions",
+      "path": [
+        "portfolio",
+        "contributions"
+      ],
+      "expected": {
+        "financial": {
+          "numerator": "1",
+          "denominator": "15"
+        },
+        "operational": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "cyber": null,
+        "concentration": {
+          "numerator": "1",
+          "denominator": "12"
+        }
+      },
+      "observed": {
+        "financial": {
+          "numerator": "1",
+          "denominator": "15"
+        },
+        "operational": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "cyber": null,
+        "concentration": {
+          "numerator": "1",
+          "denominator": "12"
+        }
+      },
+      "matches": true
+    },
+    {
+      "id": "exact-total",
+      "path": [
+        "portfolio",
+        "compositeScore"
+      ],
+      "expected": {
+        "numerator": "9",
+        "denominator": "20"
+      },
+      "observed": {
+        "numerator": "9",
+        "denominator": "20"
+      },
+      "matches": true
+    },
+    {
+      "id": "independent-sum",
+      "path": [
+        "portfolio",
+        "contributionSum"
+      ],
+      "expected": {
+        "numerator": "9",
+        "denominator": "20"
+      },
+      "observed": {
+        "numerator": "9",
+        "denominator": "20"
+      },
+      "matches": true
+    },
+    {
+      "id": "coverage-and-bounds",
+      "path": [
+        "portfolio",
+        "coverageAndBounds"
+      ],
+      "expected": {
+        "coverage": {
+          "numerator": "3",
+          "denominator": "4"
+        },
+        "lower": {
+          "numerator": "27",
+          "denominator": "80"
+        },
+        "upper": {
+          "numerator": "47",
+          "denominator": "80"
+        }
+      },
+      "observed": {
+        "coverage": {
+          "numerator": "3",
+          "denominator": "4"
+        },
+        "lower": {
+          "numerator": "27",
+          "denominator": "80"
+        },
+        "upper": {
+          "numerator": "47",
+          "denominator": "80"
+        }
+      },
+      "matches": true
+    },
+    {
+      "id": "material-case",
+      "path": [
+        "portfolio",
+        "case"
+      ],
+      "expected": {
+        "status": "open",
+        "reasons": [
+          "score_delta_at_or_above_threshold"
+        ],
+        "openedOn": "2026-11-20",
+        "priorAsOf": "2026-10-28",
+        "priorRuleVersion": "review-rule-3",
+        "ruleVersion": "review-rule-3",
+        "priorScore": {
+          "numerator": "3",
+          "denominator": "20"
+        },
+        "proposedScore": {
+          "numerator": "9",
+          "denominator": "20"
+        },
+        "delta": {
+          "numerator": "3",
+          "denominator": "10"
+        }
+      },
+      "observed": {
+        "status": "open",
+        "reasons": [
+          "score_delta_at_or_above_threshold"
+        ],
+        "openedOn": "2026-11-20",
+        "priorAsOf": "2026-10-28",
+        "priorRuleVersion": "review-rule-3",
+        "ruleVersion": "review-rule-3",
+        "priorScore": {
+          "numerator": "3",
+          "denominator": "20"
+        },
+        "proposedScore": {
+          "numerator": "9",
+          "denominator": "20"
+        },
+        "delta": {
+          "numerator": "3",
+          "denominator": "10"
+        }
+      },
+      "matches": true
+    },
+    {
+      "id": "held-score",
+      "path": [
+        "portfolio",
+        "held"
+      ],
+      "expected": {
+        "scoreState": "held_pending_case",
+        "publishedScore": {
+          "numerator": "3",
+          "denominator": "20"
+        }
+      },
+      "observed": {
+        "scoreState": "held_pending_case",
+        "publishedScore": {
+          "numerator": "3",
+          "denominator": "20"
+        }
+      },
+      "matches": true
+    },
+    {
+      "id": "unscored-case",
+      "path": [
+        "unscored",
+        "case"
+      ],
+      "expected": {
+        "status": "open",
+        "reasons": [
+          "composite_not_computable"
+        ],
+        "openedOn": "2026-11-20",
+        "priorAsOf": "2026-10-28",
+        "priorRuleVersion": "cyber-only-1",
+        "ruleVersion": "cyber-only-1",
+        "priorScore": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "proposedScore": null,
+        "delta": null
+      },
+      "observed": {
+        "status": "open",
+        "reasons": [
+          "composite_not_computable"
+        ],
+        "openedOn": "2026-11-20",
+        "priorAsOf": "2026-10-28",
+        "priorRuleVersion": "cyber-only-1",
+        "ruleVersion": "cyber-only-1",
+        "priorScore": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "proposedScore": null,
+        "delta": null
+      },
+      "matches": true
+    },
+    {
+      "id": "unscored-reason",
+      "path": [
+        "unscored",
+        "explanation"
+      ],
+      "expected": {
+        "reason": "no_current_positive_weight",
+        "currentWeight": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "candidateScore": null,
+        "publishedScore": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "nonCurrentComponents": [
+          "financial",
+          "cyber"
+        ]
+      },
+      "observed": {
+        "reason": "no_current_positive_weight",
+        "currentWeight": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "candidateScore": null,
+        "publishedScore": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "nonCurrentComponents": [
+          "financial",
+          "cyber"
+        ]
+      },
+      "matches": true
+    },
+    {
+      "id": "review-reasons",
+      "path": [
+        "portfolio",
+        "actions"
+      ],
+      "expected": [
+        "risk_review",
+        "evidence_refresh:cyber",
+        "identity_review"
+      ],
+      "observed": [
+        "risk_review",
+        "evidence_refresh:cyber",
+        "identity_review"
+      ],
+      "matches": true
+    },
+    {
+      "id": "original-record",
+      "path": [
+        "historical"
+      ],
+      "expected": {
+        "status": "inconclusive",
+        "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356"
+      },
+      "observed": {
+        "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356",
+        "status": "inconclusive"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-aurora-main",
+      "path": [
+        "sources",
+        "aurora-main"
+      ],
+      "expected": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-01-r3",
+        "observedOn": "2026-10-01",
+        "availableOn": "2026-10-02"
+      },
+      "observed": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-01-r3",
+        "observedOn": "2026-10-01",
+        "availableOn": "2026-10-02"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-aurora-alias",
+      "path": [
+        "sources",
+        "aurora-alias"
+      ],
+      "expected": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-04-r1",
+        "observedOn": "2026-10-04",
+        "availableOn": "2026-10-05"
+      },
+      "observed": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-04-r1",
+        "observedOn": "2026-10-04",
+        "availableOn": "2026-10-05"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-harbor-east",
+      "path": [
+        "sources",
+        "harbor-east"
+      ],
+      "expected": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-09-20-r4",
+        "observedOn": "2026-09-20",
+        "availableOn": "2026-09-21"
+      },
+      "observed": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-09-20-r4",
+        "observedOn": "2026-09-20",
+        "availableOn": "2026-09-21"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-harbor-west",
+      "path": [
+        "sources",
+        "harbor-west"
+      ],
+      "expected": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-09-23-r2",
+        "observedOn": "2026-09-23",
+        "availableOn": "2026-09-24"
+      },
+      "observed": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-09-23-r2",
+        "observedOn": "2026-09-23",
+        "availableOn": "2026-09-24"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-fin-current",
+      "path": [
+        "sources",
+        "fin-current"
+      ],
+      "expected": {
+        "sourceId": "synthetic-financial",
+        "sourceVersion": "2026-10-16-r2",
+        "observedOn": "2026-10-16",
+        "availableOn": "2026-10-16"
+      },
+      "observed": {
+        "sourceId": "synthetic-financial",
+        "sourceVersion": "2026-10-16-r2",
+        "observedOn": "2026-10-16",
+        "availableOn": "2026-10-16"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-cyber-expired",
+      "path": [
+        "sources",
+        "cyber-expired"
+      ],
+      "expected": {
+        "sourceId": "synthetic-cyber",
+        "sourceVersion": "2026-08-01-r1",
+        "observedOn": "2026-08-01",
+        "availableOn": "2026-08-01"
+      },
+      "observed": {
+        "sourceId": "synthetic-cyber",
+        "sourceVersion": "2026-08-01-r1",
+        "observedOn": "2026-08-01",
+        "availableOn": "2026-08-01"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-main-material",
+      "path": [
+        "sources",
+        "main-material"
+      ],
+      "expected": {
+        "sourceId": "synthetic-incident-log",
+        "sourceVersion": "2026-11-06-r1",
+        "observedOn": "2026-11-04",
+        "availableOn": "2026-11-06"
+      },
+      "observed": {
+        "sourceId": "synthetic-incident-log",
+        "sourceVersion": "2026-11-06-r1",
+        "observedOn": "2026-11-04",
+        "availableOn": "2026-11-06"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-alias-material",
+      "path": [
+        "sources",
+        "alias-material"
+      ],
+      "expected": {
+        "sourceId": "synthetic-incident-log",
+        "sourceVersion": "2026-11-09-r1",
+        "observedOn": "2026-11-08",
+        "availableOn": "2026-11-09"
+      },
+      "observed": {
+        "sourceId": "synthetic-incident-log",
+        "sourceVersion": "2026-11-09-r1",
+        "observedOn": "2026-11-08",
+        "availableOn": "2026-11-09"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-prior-aurora-main",
+      "path": [
+        "sources",
+        "prior-aurora-main"
+      ],
+      "expected": {
+        "sourceId": "synthetic-prior-score",
+        "sourceVersion": "2026-10-28-r1",
+        "observedOn": "2026-10-28",
+        "availableOn": "2026-10-28"
+      },
+      "observed": {
+        "sourceId": "synthetic-prior-score",
+        "sourceVersion": "2026-10-28-r1",
+        "observedOn": "2026-10-28",
+        "availableOn": "2026-10-28"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-boreal-cache",
+      "path": [
+        "sources",
+        "boreal-cache"
+      ],
+      "expected": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-05-r2",
+        "observedOn": "2026-10-05",
+        "availableOn": "2026-10-06"
+      },
+      "observed": {
+        "sourceId": "synthetic-vendor-registry",
+        "sourceVersion": "2026-10-05-r2",
+        "observedOn": "2026-10-05",
+        "availableOn": "2026-10-06"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-boreal-stale",
+      "path": [
+        "sources",
+        "boreal-stale"
+      ],
+      "expected": {
+        "sourceId": "synthetic-cyber",
+        "sourceVersion": "2026-08-01-r5",
+        "observedOn": "2026-08-01",
+        "availableOn": "2026-08-01"
+      },
+      "observed": {
+        "sourceId": "synthetic-cyber",
+        "sourceVersion": "2026-08-01-r5",
+        "observedOn": "2026-08-01",
+        "availableOn": "2026-08-01"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-prior-boreal-cache",
+      "path": [
+        "sources",
+        "prior-boreal-cache"
+      ],
+      "expected": {
+        "sourceId": "synthetic-prior-score",
+        "sourceVersion": "2026-10-28-r2",
+        "observedOn": "2026-10-28",
+        "availableOn": "2026-10-28"
+      },
+      "observed": {
+        "sourceId": "synthetic-prior-score",
+        "sourceVersion": "2026-10-28-r2",
+        "observedOn": "2026-10-28",
+        "availableOn": "2026-10-28"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-label-aurora",
+      "path": [
+        "sources",
+        "label-aurora"
+      ],
+      "expected": {
+        "sourceId": "synthetic-identity-adjudication",
+        "sourceVersion": "fixture-label-v1",
+        "observedOn": "2026-11-14",
+        "availableOn": "2026-11-14"
+      },
+      "observed": {
+        "sourceId": "synthetic-identity-adjudication",
+        "sourceVersion": "fixture-label-v1",
+        "observedOn": "2026-11-14",
+        "availableOn": "2026-11-14"
+      },
+      "matches": true
+    },
+    {
+      "id": "source-label-harbor",
+      "path": [
+        "sources",
+        "label-harbor"
+      ],
+      "expected": {
+        "sourceId": "synthetic-identity-adjudication",
+        "sourceVersion": "fixture-label-v1",
+        "observedOn": "2026-11-14",
+        "availableOn": "2026-11-14"
+      },
+      "observed": {
+        "sourceId": "synthetic-identity-adjudication",
+        "sourceVersion": "fixture-label-v1",
+        "observedOn": "2026-11-14",
+        "availableOn": "2026-11-14"
+      },
+      "matches": true
+    },
+    {
+      "id": "point-in-time-source-inventory",
+      "path": [
+        "sourceRecordIds"
+      ],
+      "expected": [
+        "alias-material",
+        "aurora-alias",
+        "aurora-main",
+        "boreal-cache",
+        "boreal-stale",
+        "cyber-expired",
+        "fin-current",
+        "harbor-east",
+        "harbor-west",
+        "label-aurora",
+        "label-harbor",
+        "main-material",
+        "prior-aurora-main",
+        "prior-boreal-cache"
+      ],
+      "observed": [
+        "alias-material",
+        "aurora-alias",
+        "aurora-main",
+        "boreal-cache",
+        "boreal-stale",
+        "cyber-expired",
+        "fin-current",
+        "harbor-east",
+        "harbor-west",
+        "label-aurora",
+        "label-harbor",
+        "main-material",
+        "prior-aurora-main",
+        "prior-boreal-cache"
+      ],
+      "matches": true
+    }
+  ],
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Darwin",
+    "machine": "arm64"
+  },
+  "unavailable": [
+    "operational reviewer decisions or time",
+    "new incident accuracy or detection delay",
+    "representative identity or source coverage"
+  ]
+}
