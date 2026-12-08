@@ -1,0 +1,488 @@
+{
+  "scope": "post_observation_description_of_retained_attempt_no_new_scoring_or_tuning",
+  "sourceAttemptSha256": "6f8529f2a7ee15ed2d4e5bdf8fd97a70569e5efd12128e793fa47fefa55a0714",
+  "sourceRevision": "314306c1d064416831d4ac47bbbddfe991f699c9",
+  "note": "Borrow-checked paper return is still a synthetic diagnostic, not authorized or real execution. Unavailable borrow remains null, with raw calculations separately retained.",
+  "windows": [
+    {
+      "panel": "reverting",
+      "window": "origin-48",
+      "selected": {
+        "holdingDates": 4,
+        "lookbackDates": 4
+      },
+      "innerScores": [
+        "-0.000176105712",
+        "0.006234430553"
+      ],
+      "rawDiagnosticNetReturn": "0.001489972405",
+      "borrowCheckedPaperReturn": "0.001489972405",
+      "borrowExecutionStatus": "passed_supplied_boolean_checks",
+      "borrowFailureCount": 0,
+      "nativeMeanRankIC": 0.229603729604,
+      "completeHorizonMeanRankIC": 0.23076923076939998,
+      "completeHorizonICCount": 5,
+      "censoredRebalances": 1,
+      "turnover": "9.669507733457",
+      "transactionRateSum": "0.004834753867",
+      "borrowRateSum": "0.001100000000",
+      "transactionCash": "0.004841760564",
+      "borrowCash": "0.001101440766",
+      "grossCash": "0.007433173735",
+      "blockedShorts": 3,
+      "maxAbsDatedNetExposure": "0.000000000000",
+      "styleExposureStatus": "unavailable_missing_loadings",
+      "trainingHalfLife": {
+        "beta": -0.276505561861,
+        "halfLifeDates": 2.141574,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 540,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -9.280161,
+        "tStatisticThreshold": "-2"
+      },
+      "postWindowHalfLife": {
+        "beta": -0.266849947638,
+        "halfLifeDates": 2.233042,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 828,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -11.166066,
+        "tStatisticThreshold": "-2"
+      },
+      "fixedCandidateNetReturn": "-0.001630990814",
+      "breakEvenTradingCost": {
+        "atBorrowFeeBpsPerDate": 1,
+        "breakEvenBps": 6.538256,
+        "method": "float_bisection_monotone_in_cost",
+        "status": "computed",
+        "toleranceBps": "1e-6"
+      }
+    },
+    {
+      "panel": "reverting",
+      "window": "origin-72",
+      "selected": {
+        "holdingDates": 4,
+        "lookbackDates": 4
+      },
+      "innerScores": [
+        "-0.003727932729",
+        "-0.002280275356"
+      ],
+      "rawDiagnosticNetReturn": "-0.061690187969",
+      "borrowCheckedPaperReturn": "-0.061690187969",
+      "borrowExecutionStatus": "passed_supplied_boolean_checks",
+      "borrowFailureCount": 0,
+      "nativeMeanRankIC": -0.139160839161,
+      "completeHorizonMeanRankIC": -0.1779020979022,
+      "completeHorizonICCount": 5,
+      "censoredRebalances": 1,
+      "turnover": "8.443676153921",
+      "transactionRateSum": "0.004221838077",
+      "borrowRateSum": "0.001100000000",
+      "transactionCash": "0.004007885713",
+      "borrowCash": "0.001039120027",
+      "grossCash": "-0.056643182228",
+      "blockedShorts": 3,
+      "maxAbsDatedNetExposure": "0.088124616549",
+      "styleExposureStatus": "unavailable_missing_loadings",
+      "trainingHalfLife": {
+        "beta": -0.266849947638,
+        "halfLifeDates": 2.233042,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 828,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -11.166066,
+        "tStatisticThreshold": "-2"
+      },
+      "postWindowHalfLife": {
+        "beta": -0.274328283526,
+        "halfLifeDates": 2.161643,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 1094,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -12.959684,
+        "tStatisticThreshold": "-2"
+      },
+      "fixedCandidateNetReturn": "0.010277520751",
+      "breakEvenTradingCost": {
+        "atBorrowFeeBpsPerDate": 1,
+        "breakEvenBps": null,
+        "status": "no_positive_return_before_costs"
+      }
+    },
+    {
+      "panel": "persistent",
+      "window": "origin-48",
+      "selected": {
+        "holdingDates": 4,
+        "lookbackDates": 4
+      },
+      "innerScores": [
+        "-0.014688957918",
+        "-0.014630478357"
+      ],
+      "rawDiagnosticNetReturn": "-0.022690129523",
+      "borrowCheckedPaperReturn": "-0.022690129523",
+      "borrowExecutionStatus": "passed_supplied_boolean_checks",
+      "borrowFailureCount": 0,
+      "nativeMeanRankIC": -0.937062937063,
+      "completeHorizonMeanRankIC": -0.9328671328672,
+      "completeHorizonICCount": 5,
+      "censoredRebalances": 1,
+      "turnover": "1.138617053713",
+      "transactionRateSum": "0.000569308527",
+      "borrowRateSum": "0.001100000000",
+      "transactionCash": "0.000568448263",
+      "borrowCash": "0.001087768506",
+      "grossCash": "-0.021033912754",
+      "blockedShorts": 6,
+      "maxAbsDatedNetExposure": "0.000000000000",
+      "styleExposureStatus": "unavailable_missing_loadings",
+      "trainingHalfLife": {
+        "beta": 0.033159542324,
+        "halfLifeDates": null,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 540,
+        "status": "flagged_unsupported_stationarity",
+        "tStatistic": 39.717154,
+        "tStatisticThreshold": "-2"
+      },
+      "postWindowHalfLife": {
+        "beta": 0.021794433921,
+        "halfLifeDates": null,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 828,
+        "status": "flagged_unsupported_stationarity",
+        "tStatistic": 49.654263,
+        "tStatisticThreshold": "-2"
+      },
+      "fixedCandidateNetReturn": "-0.022706030326",
+      "breakEvenTradingCost": {
+        "atBorrowFeeBpsPerDate": 1,
+        "breakEvenBps": null,
+        "status": "no_positive_return_before_costs"
+      }
+    },
+    {
+      "panel": "persistent",
+      "window": "origin-72",
+      "selected": {
+        "holdingDates": 4,
+        "lookbackDates": 4
+      },
+      "innerScores": [
+        "-0.014737897642",
+        "-0.014710788887"
+      ],
+      "rawDiagnosticNetReturn": "0.076491558015",
+      "borrowCheckedPaperReturn": "0.076491558015",
+      "borrowExecutionStatus": "passed_supplied_boolean_checks",
+      "borrowFailureCount": 0,
+      "nativeMeanRankIC": -0.900466200466,
+      "completeHorizonMeanRankIC": -0.8823776223774,
+      "completeHorizonICCount": 5,
+      "censoredRebalances": 1,
+      "turnover": "1.422443520395",
+      "transactionRateSum": "0.000711221760",
+      "borrowRateSum": "0.001050544617",
+      "transactionCash": "0.000730819649",
+      "borrowCash": "0.001137879850",
+      "grossCash": "0.078360257515",
+      "blockedShorts": 6,
+      "maxAbsDatedNetExposure": "0.164851275608",
+      "styleExposureStatus": "unavailable_missing_loadings",
+      "trainingHalfLife": {
+        "beta": 0.021794433921,
+        "halfLifeDates": null,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 828,
+        "status": "flagged_unsupported_stationarity",
+        "tStatistic": 49.654263,
+        "tStatisticThreshold": "-2"
+      },
+      "postWindowHalfLife": {
+        "beta": 0.016133177959,
+        "halfLifeDates": null,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 1094,
+        "status": "flagged_unsupported_stationarity",
+        "tStatistic": 53.845638,
+        "tStatisticThreshold": "-2"
+      },
+      "fixedCandidateNetReturn": "0.078418418603",
+      "breakEvenTradingCost": {
+        "atBorrowFeeBpsPerDate": 1,
+        "breakEvenBps": 512.615582,
+        "method": "float_bisection_monotone_in_cost",
+        "status": "computed",
+        "toleranceBps": "1e-6"
+      }
+    },
+    {
+      "panel": "regime-switch",
+      "window": "origin-48",
+      "selected": {
+        "holdingDates": 4,
+        "lookbackDates": 2
+      },
+      "innerScores": [
+        "0.000000843710",
+        "-0.000527659533"
+      ],
+      "rawDiagnosticNetReturn": "-0.025276686669",
+      "borrowCheckedPaperReturn": "-0.025276686669",
+      "borrowExecutionStatus": "passed_supplied_boolean_checks",
+      "borrowFailureCount": 0,
+      "nativeMeanRankIC": -0.559440559441,
+      "completeHorizonMeanRankIC": -0.483916083916,
+      "completeHorizonICCount": 5,
+      "censoredRebalances": 1,
+      "turnover": "4.306064182462",
+      "transactionRateSum": "0.002153032091",
+      "borrowRateSum": "0.001100000000",
+      "transactionCash": "0.002159344141",
+      "borrowCash": "0.001093626035",
+      "grossCash": "-0.022023716493",
+      "blockedShorts": 5,
+      "maxAbsDatedNetExposure": "0.000000000000",
+      "styleExposureStatus": "unavailable_missing_loadings",
+      "trainingHalfLife": {
+        "beta": -0.256568404873,
+        "halfLifeDates": 2.337934,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 540,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -8.863796,
+        "tStatisticThreshold": "-2"
+      },
+      "postWindowHalfLife": {
+        "beta": 0.002393021562,
+        "halfLifeDates": null,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 828,
+        "status": "flagged_unsupported_stationarity",
+        "tStatistic": 0.20583,
+        "tStatisticThreshold": "-2"
+      },
+      "fixedCandidateNetReturn": "-0.025276686669",
+      "breakEvenTradingCost": {
+        "atBorrowFeeBpsPerDate": 1,
+        "breakEvenBps": null,
+        "status": "no_positive_return_before_costs"
+      }
+    },
+    {
+      "panel": "regime-switch",
+      "window": "origin-72",
+      "selected": {
+        "holdingDates": 4,
+        "lookbackDates": 2
+      },
+      "innerScores": [
+        "-0.027867161167",
+        "-0.027886068316"
+      ],
+      "rawDiagnosticNetReturn": "0.054785098349",
+      "borrowCheckedPaperReturn": "0.054785098349",
+      "borrowExecutionStatus": "passed_supplied_boolean_checks",
+      "borrowFailureCount": 0,
+      "nativeMeanRankIC": -0.914568764569,
+      "completeHorizonMeanRankIC": -0.9011188811187999,
+      "completeHorizonICCount": 5,
+      "censoredRebalances": 1,
+      "turnover": "1.448800810010",
+      "transactionRateSum": "0.000724400405",
+      "borrowRateSum": "0.001051061073",
+      "transactionCash": "0.000743571280",
+      "borrowCash": "0.001126728839",
+      "grossCash": "0.056655398468",
+      "blockedShorts": 6,
+      "maxAbsDatedNetExposure": "0.163129756352",
+      "styleExposureStatus": "unavailable_missing_loadings",
+      "trainingHalfLife": {
+        "beta": 0.002393021562,
+        "halfLifeDates": null,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 828,
+        "status": "flagged_unsupported_stationarity",
+        "tStatistic": 0.20583,
+        "tStatisticThreshold": "-2"
+      },
+      "postWindowHalfLife": {
+        "beta": 0.025749166606,
+        "halfLifeDates": null,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 1094,
+        "status": "flagged_unsupported_stationarity",
+        "tStatistic": 6.757157,
+        "tStatisticThreshold": "-2"
+      },
+      "fixedCandidateNetReturn": "0.054785098349",
+      "breakEvenTradingCost": {
+        "atBorrowFeeBpsPerDate": 1,
+        "breakEvenBps": 367.867548,
+        "method": "float_bisection_monotone_in_cost",
+        "status": "computed",
+        "toleranceBps": "1e-6"
+      }
+    },
+    {
+      "panel": "borrow-stress",
+      "window": "origin-48",
+      "selected": {
+        "holdingDates": 4,
+        "lookbackDates": 4
+      },
+      "innerScores": [
+        "0.002561242537",
+        "0.006824071811"
+      ],
+      "rawDiagnosticNetReturn": "0.003816958053",
+      "borrowCheckedPaperReturn": null,
+      "borrowExecutionStatus": "unavailable",
+      "borrowFailureCount": 4,
+      "nativeMeanRankIC": 0.203962703963,
+      "completeHorizonMeanRankIC": 0.332867132867,
+      "completeHorizonICCount": 5,
+      "censoredRebalances": 1,
+      "turnover": "9.550550578151",
+      "transactionRateSum": "0.004775275289",
+      "borrowRateSum": "0.001100000000",
+      "transactionCash": "0.004783928143",
+      "borrowCash": "0.001101093276",
+      "grossCash": "0.009701979472",
+      "blockedShorts": 4,
+      "maxAbsDatedNetExposure": "0.000000000000",
+      "styleExposureStatus": "unavailable_missing_loadings",
+      "trainingHalfLife": {
+        "beta": -0.192295502871,
+        "halfLifeDates": 3.245694,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 540,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -7.537452,
+        "tStatisticThreshold": "-2"
+      },
+      "postWindowHalfLife": {
+        "beta": -0.21732296478,
+        "halfLifeDates": 2.828766,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 828,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -9.96803,
+        "tStatisticThreshold": "-2"
+      },
+      "fixedCandidateNetReturn": "-0.008097061115",
+      "breakEvenTradingCost": {
+        "atBorrowFeeBpsPerDate": 1,
+        "breakEvenBps": 8.984392,
+        "method": "float_bisection_monotone_in_cost",
+        "status": "computed",
+        "toleranceBps": "1e-6"
+      }
+    },
+    {
+      "panel": "borrow-stress",
+      "window": "origin-72",
+      "selected": {
+        "holdingDates": 4,
+        "lookbackDates": 4
+      },
+      "innerScores": [
+        "-0.003667566974",
+        "0.003513302201"
+      ],
+      "rawDiagnosticNetReturn": "0.030231607010",
+      "borrowCheckedPaperReturn": null,
+      "borrowExecutionStatus": "unavailable",
+      "borrowFailureCount": 6,
+      "nativeMeanRankIC": 0.248951048951,
+      "completeHorizonMeanRankIC": 0.3078321678322,
+      "completeHorizonICCount": 5,
+      "censoredRebalances": 1,
+      "turnover": "9.704315586459",
+      "transactionRateSum": "0.004852157793",
+      "borrowRateSum": "0.001092191461",
+      "transactionCash": "0.004953041585",
+      "borrowCash": "0.001115230795",
+      "grossCash": "0.036299879390",
+      "blockedShorts": 4,
+      "maxAbsDatedNetExposure": "0.026028461699",
+      "styleExposureStatus": "unavailable_missing_loadings",
+      "trainingHalfLife": {
+        "beta": -0.21732296478,
+        "halfLifeDates": 2.828766,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 828,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -9.96803,
+        "tStatisticThreshold": "-2"
+      },
+      "postWindowHalfLife": {
+        "beta": -0.197012032021,
+        "halfLifeDates": 3.159061,
+        "method": "pooled_ar1_on_group_relative_log_level",
+        "observations": 1094,
+        "status": "estimated_conditional_on_declared_threshold",
+        "tStatistic": -10.855661,
+        "tStatisticThreshold": "-2"
+      },
+      "fixedCandidateNetReturn": "0.042838080043",
+      "breakEvenTradingCost": {
+        "atBorrowFeeBpsPerDate": 1,
+        "breakEvenBps": 35.586425,
+        "method": "float_bisection_monotone_in_cost",
+        "status": "computed",
+        "toleranceBps": "1e-6"
+      }
+    }
+  ],
+  "halfLifeInstability": [
+    {
+      "panel": "reverting",
+      "statuses": [
+        "estimated_conditional_on_declared_threshold",
+        "estimated_conditional_on_declared_threshold",
+        "estimated_conditional_on_declared_threshold",
+        "estimated_conditional_on_declared_threshold"
+      ],
+      "unstable": false,
+      "estimatedRatio": 1.042710641798976
+    },
+    {
+      "panel": "persistent",
+      "statuses": [
+        "flagged_unsupported_stationarity",
+        "flagged_unsupported_stationarity",
+        "flagged_unsupported_stationarity",
+        "flagged_unsupported_stationarity"
+      ],
+      "unstable": false,
+      "estimatedRatio": null
+    },
+    {
+      "panel": "regime-switch",
+      "statuses": [
+        "estimated_conditional_on_declared_threshold",
+        "flagged_unsupported_stationarity",
+        "flagged_unsupported_stationarity",
+        "flagged_unsupported_stationarity"
+      ],
+      "unstable": true,
+      "estimatedRatio": null
+    },
+    {
+      "panel": "borrow-stress",
+      "statuses": [
+        "estimated_conditional_on_declared_threshold",
+        "estimated_conditional_on_declared_threshold",
+        "estimated_conditional_on_declared_threshold",
+        "estimated_conditional_on_declared_threshold"
+      ],
+      "unstable": false,
+      "estimatedRatio": 1.1473886493262433
+    }
+  ]
+}
