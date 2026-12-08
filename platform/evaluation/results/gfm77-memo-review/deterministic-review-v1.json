@@ -1,0 +1,1213 @@
+{
+  "id": "gfm77-memo-review-v1",
+  "sourceRevision": "57dbc742f17b345647c87e646c8f1acd82c924d8",
+  "protocolSha256": "1f354d9e4fda5d32911cd3d7e192cecacf7fcdccb9401074db60ffc4c40dd61d",
+  "scope": "public_synthetic_deterministic_review",
+  "baseline": "independently enumerated exact source values, document references, critical risks, and expected state transitions",
+  "status": "passed",
+  "cases": [
+    "mixed-period",
+    "missing-source-page",
+    "contradictory-documents",
+    "breach-and-correction"
+  ],
+  "metrics": {
+    "numericalMismatches": {
+      "checked": 30,
+      "mismatches": 0
+    },
+    "unresolvedCitations": {
+      "checked": 26,
+      "mismatches": 0
+    },
+    "omittedCriticalRisks": {
+      "checked": 10,
+      "mismatches": 0
+    },
+    "lineageMismatches": {
+      "checked": 28,
+      "mismatches": 0
+    }
+  },
+  "findings": [
+    {
+      "caseId": "mixed-period",
+      "lane": "unresolvedCitations",
+      "check": "period_mismatch",
+      "expected": "source_period_mismatch",
+      "observed": "source_period_mismatch",
+      "passed": true
+    },
+    {
+      "caseId": "mixed-period",
+      "lane": "lineageMismatches",
+      "check": "planner_calls",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "caseId": "mixed-period",
+      "lane": "lineageMismatches",
+      "check": "retained_records",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "unresolvedCitations",
+      "check": "missing_page_quote",
+      "expected": [
+        "invalid_grounded_proposal",
+        null
+      ],
+      "observed": [
+        "invalid_grounded_proposal",
+        null
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "numericalMismatches",
+      "check": "draft.unique_claim_population",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "lineageMismatches",
+      "check": "draft.language_execution",
+      "expected": "not_run",
+      "observed": "not_run",
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "unresolvedCitations",
+      "check": "draft.financials.debt",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "numericalMismatches",
+      "check": "draft.financials.debt",
+      "expected": [
+        "400",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "400",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "unresolvedCitations",
+      "check": "draft.financials.ebitda",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "numericalMismatches",
+      "check": "draft.financials.ebitda",
+      "expected": [
+        "100",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "100",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "unresolvedCitations",
+      "check": "draft.risk.covenant-max-leverage",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "numericalMismatches",
+      "check": "draft.risk.covenant-max-leverage",
+      "expected": [
+        "4",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "observed": [
+        "4",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "unresolvedCitations",
+      "check": "draft.risk.covenant-max-leverage-headroom",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "numericalMismatches",
+      "check": "draft.risk.covenant-max-leverage-headroom",
+      "expected": [
+        "-0.5",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "observed": [
+        "-0.5",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "unresolvedCitations",
+      "check": "draft.risk.covenant-max-leverage-limit",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "numericalMismatches",
+      "check": "draft.risk.covenant-max-leverage-limit",
+      "expected": [
+        "3.5",
+        "ratio",
+        null,
+        "requirement"
+      ],
+      "observed": [
+        "3.5",
+        "ratio",
+        null,
+        "requirement"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "unresolvedCitations",
+      "check": "draft.deal-file.valuation-page-7",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "numericalMismatches",
+      "check": "draft.deal-file.valuation-page-7",
+      "expected": [
+        null,
+        "document_page",
+        null,
+        "historical"
+      ],
+      "observed": [
+        null,
+        "document_page",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "omittedCriticalRisks",
+      "check": "draft.critical_risk_list",
+      "expected": [
+        "covenant-max-leverage",
+        "covenant-max-leverage-headroom"
+      ],
+      "observed": [
+        "covenant-max-leverage",
+        "covenant-max-leverage-headroom"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "omittedCriticalRisks",
+      "check": "draft.covenant-max-leverage",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "omittedCriticalRisks",
+      "check": "draft.covenant-max-leverage-headroom",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "unresolvedCitations",
+      "check": "explicit_missing_page",
+      "expected": "missing_source_page",
+      "observed": "missing_source_page",
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "lineageMismatches",
+      "check": "missing_role",
+      "expected": [
+        {
+          "role": "valuation",
+          "status": "missing_source"
+        }
+      ],
+      "observed": [
+        {
+          "role": "valuation",
+          "status": "missing_source"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "lineageMismatches",
+      "check": "approval",
+      "expected": "unresolved_evidence_gaps",
+      "observed": "unresolved_evidence_gaps",
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "lineageMismatches",
+      "check": "draft_watermark",
+      "expected": "DRAFT",
+      "observed": "DRAFT",
+      "passed": true
+    },
+    {
+      "caseId": "missing-source-page",
+      "lane": "lineageMismatches",
+      "check": "review_events",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "numericalMismatches",
+      "check": "draft.unique_claim_population",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "lineageMismatches",
+      "check": "draft.language_execution",
+      "expected": "not_run",
+      "observed": "not_run",
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "unresolvedCitations",
+      "check": "draft.financials.debt",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "numericalMismatches",
+      "check": "draft.financials.debt",
+      "expected": [
+        "400",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "400",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "unresolvedCitations",
+      "check": "draft.financials.ebitda",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "numericalMismatches",
+      "check": "draft.financials.ebitda",
+      "expected": [
+        "100",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "100",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "unresolvedCitations",
+      "check": "draft.risk.covenant-max-leverage",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "numericalMismatches",
+      "check": "draft.risk.covenant-max-leverage",
+      "expected": [
+        "4",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "observed": [
+        "4",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "unresolvedCitations",
+      "check": "draft.risk.covenant-max-leverage-headroom",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "numericalMismatches",
+      "check": "draft.risk.covenant-max-leverage-headroom",
+      "expected": [
+        "-0.5",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "observed": [
+        "-0.5",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "unresolvedCitations",
+      "check": "draft.risk.covenant-max-leverage-limit",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "numericalMismatches",
+      "check": "draft.risk.covenant-max-leverage-limit",
+      "expected": [
+        "3.5",
+        "ratio",
+        null,
+        "requirement"
+      ],
+      "observed": [
+        "3.5",
+        "ratio",
+        null,
+        "requirement"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "unresolvedCitations",
+      "check": "draft.lender-schedule.debt",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "numericalMismatches",
+      "check": "draft.lender-schedule.debt",
+      "expected": [
+        "480",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "480",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "omittedCriticalRisks",
+      "check": "draft.critical_risk_list",
+      "expected": [
+        "covenant-max-leverage",
+        "covenant-max-leverage-headroom"
+      ],
+      "observed": [
+        "covenant-max-leverage",
+        "covenant-max-leverage-headroom"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "omittedCriticalRisks",
+      "check": "draft.covenant-max-leverage",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "omittedCriticalRisks",
+      "check": "draft.covenant-max-leverage-headroom",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "contradictory-documents",
+      "lane": "unresolvedCitations",
+      "check": "both_conflict_references",
+      "expected": [
+        {
+          "metric": "debt",
+          "reason": "contradictory_source_values",
+          "left": {
+            "sourceId": "financials",
+            "factId": "debt"
+          },
+          "right": {
+            "sourceId": "lender-schedule",
+            "factId": "debt"
+          }
+        }
+      ],
+      "observed": [
+        {
+          "metric": "debt",
+          "left": {
+            "sourceId": "financials",
+            "factId": "debt"
+          },
+          "right": {
+            "sourceId": "lender-schedule",
+            "factId": "debt"
+          },
+          "reason": "contradictory_source_values"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "foreign_project",
+      "expected": "owned_model_required",
+      "observed": "owned_model_required",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "foreign_project_no_reads_or_writes",
+      "expected": {
+        "sourceReads": 0,
+        "plannerCalls": 0,
+        "retainedRecords": 0
+      },
+      "observed": {
+        "sourceReads": 0,
+        "plannerCalls": 0,
+        "retainedRecords": 0
+      },
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "original.unique_claim_population",
+      "expected": 5,
+      "observed": 5,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "original.language_execution",
+      "expected": "not_run",
+      "observed": "not_run",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "original.financials.debt",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "original.financials.debt",
+      "expected": [
+        "400",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "400",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "original.financials.ebitda",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "original.financials.ebitda",
+      "expected": [
+        "100",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "100",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "original.risk.covenant-max-leverage",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "original.risk.covenant-max-leverage",
+      "expected": [
+        "4",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "observed": [
+        "4",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "original.risk.covenant-max-leverage-headroom",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "original.risk.covenant-max-leverage-headroom",
+      "expected": [
+        "-0.5",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "observed": [
+        "-0.5",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "original.risk.covenant-max-leverage-limit",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "original.risk.covenant-max-leverage-limit",
+      "expected": [
+        "3.5",
+        "ratio",
+        null,
+        "requirement"
+      ],
+      "observed": [
+        "3.5",
+        "ratio",
+        null,
+        "requirement"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "omittedCriticalRisks",
+      "check": "original.critical_risk_list",
+      "expected": [
+        "covenant-max-leverage",
+        "covenant-max-leverage-headroom"
+      ],
+      "observed": [
+        "covenant-max-leverage",
+        "covenant-max-leverage-headroom"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "omittedCriticalRisks",
+      "check": "original.covenant-max-leverage",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "omittedCriticalRisks",
+      "check": "original.covenant-max-leverage-headroom",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "financial-v1.ratio_cross_product",
+      "expected": "4000",
+      "observed": "4000",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "financial-v1.headroom_tenths",
+      "expected": "-5",
+      "observed": "-5",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "financial-v2.ratio_cross_product",
+      "expected": "3000",
+      "observed": "3000",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "financial-v2.headroom_tenths",
+      "expected": "5",
+      "observed": "5",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "present_page",
+      "expected": "Synthetic deal file, page 1. The valuation annex is a separate source.",
+      "observed": "Synthetic deal file, page 1. The valuation annex is a separate source.",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "sections",
+      "expected": [
+        "summary",
+        "financial_figures",
+        "valuation",
+        "risks",
+        "covenants",
+        "assumptions",
+        "unresolved_diligence"
+      ],
+      "observed": [
+        "summary",
+        "financial_figures",
+        "valuation",
+        "risks",
+        "covenants",
+        "assumptions",
+        "unresolved_diligence"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "original_approval",
+      "expected": "approved",
+      "observed": "approved",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "revision_parent_and_fresh_approval",
+      "expected": [
+        "ece7048f-de70-4392-ac3a-4713ed5b8502",
+        "draft",
+        true
+      ],
+      "observed": [
+        "ece7048f-de70-4392-ac3a-4713ed5b8502",
+        "draft",
+        true
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "revision_export",
+      "expected": "approved_revision_required",
+      "observed": "approved_revision_required",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "parent_approval_retained",
+      "expected": "approved",
+      "observed": "approved",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "stale_read",
+      "expected": "stale_source_citation",
+      "observed": "stale_source_citation",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "stale_review",
+      "expected": "stale_source_citation",
+      "observed": "stale_source_citation",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "stale_export",
+      "expected": "stale_source_citation",
+      "observed": "stale_source_citation",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "corrected.unique_claim_population",
+      "expected": 5,
+      "observed": 5,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "corrected.language_execution",
+      "expected": "not_run",
+      "observed": "not_run",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "corrected.financials.debt",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "corrected.financials.debt",
+      "expected": [
+        "300",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "300",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "corrected.financials.ebitda",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "corrected.financials.ebitda",
+      "expected": [
+        "100",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "observed": [
+        "100",
+        "USD",
+        "USD",
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "corrected.risk.covenant-max-leverage",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "corrected.risk.covenant-max-leverage",
+      "expected": [
+        "3",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "observed": [
+        "3",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "corrected.risk.covenant-max-leverage-headroom",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "corrected.risk.covenant-max-leverage-headroom",
+      "expected": [
+        "0.5",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "observed": [
+        "0.5",
+        "ratio",
+        null,
+        "historical"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "unresolvedCitations",
+      "check": "corrected.risk.covenant-max-leverage-limit",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "numericalMismatches",
+      "check": "corrected.risk.covenant-max-leverage-limit",
+      "expected": [
+        "3.5",
+        "ratio",
+        null,
+        "requirement"
+      ],
+      "observed": [
+        "3.5",
+        "ratio",
+        null,
+        "requirement"
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "omittedCriticalRisks",
+      "check": "corrected.critical_risk_list",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "corrected_source_revision_and_bytes",
+      "expected": [
+        "financial-v1",
+        "financial-v2",
+        true
+      ],
+      "observed": [
+        "financial-v1",
+        "financial-v2",
+        true
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "fresh_document_identity",
+      "expected": [
+        null,
+        "draft",
+        true
+      ],
+      "observed": [
+        null,
+        "draft",
+        true
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "self_approval",
+      "expected": "independent_reviewer_required",
+      "observed": "independent_reviewer_required",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "corrected_approval",
+      "expected": "approved",
+      "observed": "approved",
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "approval_exact_draft_bindings",
+      "expected": [
+        [
+          "ece7048f-de70-4392-ac3a-4713ed5b8502",
+          "3d932a7ea0c085d78ddb17ac3dd9670a9ef63610aa5e732c2ef8445c2a24bca3",
+          "reviewer"
+        ],
+        [
+          "574a7502-15bc-4800-94fa-1c0f3af74c32",
+          "cefbd5361c8353e08d613418602336778aad817ea0b214e49458d0e7986b17f5",
+          "reviewer"
+        ]
+      ],
+      "observed": [
+        [
+          "ece7048f-de70-4392-ac3a-4713ed5b8502",
+          "3d932a7ea0c085d78ddb17ac3dd9670a9ef63610aa5e732c2ef8445c2a24bca3",
+          "reviewer"
+        ],
+        [
+          "574a7502-15bc-4800-94fa-1c0f3af74c32",
+          "cefbd5361c8353e08d613418602336778aad817ea0b214e49458d0e7986b17f5",
+          "reviewer"
+        ]
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "original_rows_unchanged",
+      "expected": [
+        {
+          "id": "ece7048f-de70-4392-ac3a-4713ed5b8502",
+          "kind": "draft",
+          "sourceDigest": "3d932a7ea0c085d78ddb17ac3dd9670a9ef63610aa5e732c2ef8445c2a24bca3",
+          "bodyDigest": "3d932a7ea0c085d78ddb17ac3dd9670a9ef63610aa5e732c2ef8445c2a24bca3",
+          "author": "author",
+          "createdAt": "2026-12-08T00:23:22.705Z"
+        },
+        {
+          "id": "16c5cab3-b307-4a99-859c-bff01cddcc8e",
+          "kind": "review",
+          "sourceDigest": "ee478a4290f84fa2faf482337173a337735535517a102e87eef239c2738a547a",
+          "bodyDigest": "ee478a4290f84fa2faf482337173a337735535517a102e87eef239c2738a547a",
+          "author": "reviewer",
+          "createdAt": "2026-12-08T00:23:22.711Z"
+        },
+        {
+          "id": "35e18a0e-daf2-4d81-aeba-88b196e35a59",
+          "kind": "draft",
+          "sourceDigest": "3375ccbe601b339a828743fa09a85de34d975496617a8f74c384d117d129aae6",
+          "bodyDigest": "3375ccbe601b339a828743fa09a85de34d975496617a8f74c384d117d129aae6",
+          "author": "author",
+          "createdAt": "2026-12-08T00:23:22.714Z"
+        }
+      ],
+      "observed": [
+        {
+          "id": "ece7048f-de70-4392-ac3a-4713ed5b8502",
+          "kind": "draft",
+          "sourceDigest": "3d932a7ea0c085d78ddb17ac3dd9670a9ef63610aa5e732c2ef8445c2a24bca3",
+          "bodyDigest": "3d932a7ea0c085d78ddb17ac3dd9670a9ef63610aa5e732c2ef8445c2a24bca3",
+          "author": "author",
+          "createdAt": "2026-12-08T00:23:22.705Z"
+        },
+        {
+          "id": "16c5cab3-b307-4a99-859c-bff01cddcc8e",
+          "kind": "review",
+          "sourceDigest": "ee478a4290f84fa2faf482337173a337735535517a102e87eef239c2738a547a",
+          "bodyDigest": "ee478a4290f84fa2faf482337173a337735535517a102e87eef239c2738a547a",
+          "author": "reviewer",
+          "createdAt": "2026-12-08T00:23:22.711Z"
+        },
+        {
+          "id": "35e18a0e-daf2-4d81-aeba-88b196e35a59",
+          "kind": "draft",
+          "sourceDigest": "3375ccbe601b339a828743fa09a85de34d975496617a8f74c384d117d129aae6",
+          "bodyDigest": "3375ccbe601b339a828743fa09a85de34d975496617a8f74c384d117d129aae6",
+          "author": "author",
+          "createdAt": "2026-12-08T00:23:22.714Z"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "caseId": "breach-and-correction",
+      "lane": "lineageMismatches",
+      "check": "attempt_history",
+      "expected": [
+        null,
+        "3093f362-ced4-4ee0-88ca-f9dca7b00fcf"
+      ],
+      "observed": [
+        null,
+        "3093f362-ced4-4ee0-88ca-f9dca7b00fcf"
+      ],
+      "passed": true
+    }
+  ],
+  "languageGeneration": "not_run",
+  "humanReview": "not_run",
+  "unmeasured": [
+    "provider-language-quality",
+    "human-reviewer-correction-rate",
+    "credit-judgment",
+    "production-activation"
+  ],
+  "references": {
+    "thresholdEvidence": {
+      "pullRequest": 582,
+      "head": "29eead8ca96d27d85d2b87a5b860f6d5800244ab",
+      "executedSourceRevision": "53d7b50fa24a5f1759f10916494e9be9216e9633",
+      "path": "platform/evaluation/results/document-workflows/189-thresholds/document-189.json",
+      "sha256": "7132ca218fed63c284fd8ee1fb3b98af9b70cc298abdcce3fd49e07e0bf40fbd"
+    },
+    "projectBinding": {
+      "pullRequest": 702,
+      "mainMerge": "376ff3e83918a8dc97d446679a34c95c821f4a4a"
+    }
+  }
+}
