@@ -1,0 +1,51 @@
+{
+  "scope": "public_synthetic_numerical_validation_not_activation_or_policy_approval",
+  "sourceRevision": "ef1dd1c6eabfbd0f2612f92fc8cbb24eafdf2312",
+  "recordedAt": "2026-12-07T22:31:52.373358+00:00",
+  "retainedReadbacks": 8,
+  "format": "existing valuation_result artifact wrapper and parameters.configuration identity",
+  "supersedesFormatOnly": "Initial raw-output/declarationSha256 format at9a76f126 remains archived under readbacks/; no financial input/output, old source or registered outcome changed.",
+  "checks": [
+    {
+      "command": "TEST_ECL_PYTHON=/private/tmp/s03-phaseb-python/bin/python TEST_ECL_EVIDENCE_DIR=<new absolute directory> node_modules/.bin/vitest run src/model-results/ecl-readback.test.ts --reporter=verbose",
+      "cwd": "platform/apps/api",
+      "exitCode": 0,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "log": "focused-typescript-current.log"
+    },
+    {
+      "command": "node_modules/.bin/tsc --noEmit",
+      "cwd": "platform/apps/api",
+      "exitCode": 0,
+      "log": "typecheck-current.log"
+    },
+    {
+      "command": "TEST_ECL_PYTHON=/private/tmp/s03-phaseb-python/bin/python node_modules/.bin/vitest run",
+      "cwd": "platform/apps/api",
+      "exitCode": 0,
+      "passed": 148,
+      "failed": 0,
+      "skipped": 1,
+      "log": "api-suite-current.log"
+    }
+  ],
+  "logs": {
+    "focused-typescript-current.log": {
+      "sha256": "9915ee9d36d66809343207ea20bec252f09f35050174116e6bae76616a0a532d",
+      "bytes": 1835
+    },
+    "typecheck-current.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "api-suite-current.log": {
+      "sha256": "5fbeafc51ad1614de8757c75071eda14b783732e7b1588871338593e43a86cf5",
+      "bytes": 324
+    }
+  },
+  "verification": "All eight actual wrapper hashes/sizes, inner outputs, run/attempt/manifest/modelVersion identities and three reader-source hashes match.",
+  "reusedUnchangedPythonEvidence": "validation.json retains22existing Python methods and registered-synthetic-replay.json; producer, exporter, declarations, fixtures and evaluation inputs did not change in the format alignment.",
+  "integrationGate": "Approved ECL source/runtime allowlist and authorized durable activation/receipt composition remain S01 work; latest inspected mainb113e112 excludes ecl-1_0_0. Reviewed policy and permitted realized data remain external prerequisites."
+}
