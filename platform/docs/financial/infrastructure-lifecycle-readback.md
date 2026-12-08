@@ -113,3 +113,11 @@ integrity/retry paths. Screenshots, commands/counts and logs are in the
 [verification index](evidence/infrastructure-lifecycle-2026-12-08/verification.json).
 Node24.22.3/Next15.5.29 and available pnpm11.25.0 fallback were used; repository
 pnpm10.33.3 remains declared. Dependency reuse disabled automatic install only.
+## Run-metadata continuation
+
+The [run-metadata handoff](infrastructure-run-metadata.md) adds a separate
+metadata-only reader for the existing indexed adapter. It pins supplied
+concession/publication facts to the selected configuration and receipt, rejects
+later-source relabelling and declares approved source/asset-life context
+unavailable. The lifecycle view, amounts, tariffs and maintenance below remain
+unchanged; its earlier browser/evaluation evidence is preserved.
