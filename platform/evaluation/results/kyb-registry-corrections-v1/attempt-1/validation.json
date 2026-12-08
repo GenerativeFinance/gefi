@@ -1,0 +1,104 @@
+{
+  "scope": "synthetic_temporal_conformance_not_matching_quality_or_human_review",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "priorPrHead": "72d3015ebebbf968d8ac8d69df2bae47c863f568",
+  "registeredPlanRevision": "8a3c5530",
+  "testedRevision": "0b925b8b8f8d0e40ddaa275f36d028af2a80f62e",
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/kyb_registry_correction.py": {
+      "sha256": "a700ae003ea22b001e7ffce64f5a235b3ee903381ffa65bfa954b3cc8602aca1",
+      "bytes": 7591
+    },
+    "platform/services/quant-engine/tests/test_kyb_registry_correction.py": {
+      "sha256": "10b04d29ad14c7c90551b4eda063f7ca73ac12a88aff955e82b1f79b2a1f050a",
+      "bytes": 7659
+    },
+    "platform/evaluation/kyb_registry_corrections.py": {
+      "sha256": "69de731f82cdd8c0468f1cd6bc0eb84e2af3537fa10c07953fcc5c06d4f47585",
+      "bytes": 5358
+    },
+    "platform/evaluation/tests/test_kyb_registry_corrections.py": {
+      "sha256": "1affa00f587212bde9253e276d96f83ebe59fb43a3aa26a6c63092deef8439bd",
+      "bytes": 1469
+    },
+    "platform/evaluation/fixtures/kyb-registry-corrections-v1.json": {
+      "sha256": "79193ce7fd3d847b1f515e80e9bb52ef0a2d4681ddd84b471d23c43325db7793",
+      "bytes": 16376
+    },
+    "platform/evaluation/protocols/kyb-registry-corrections-v1.json": {
+      "sha256": "caf1b7896fa974b6c7a4356490c0b97ed8efe3e33e67e7be43e74d3703888a70",
+      "bytes": 1681
+    },
+    "platform/services/quant-engine/gefi_quant/kyb_review_trace.py": {
+      "sha256": "cb4db15b4c86549b95e0d966f7a37ad7413f1dba4ad911caa39cf3905d8ac78a",
+      "bytes": 7949
+    },
+    "platform/services/quant-engine/gefi_quant/kyb_graph.py": {
+      "sha256": "3c2e9c1b21f2c31a85140c9fe69f1dbc5d1b1a99d5718cdee7e9914cbf60f359",
+      "bytes": 27083
+    },
+    "platform/services/quant-engine/gefi_quant/kyb_source_freshness.py": {
+      "sha256": "2be054e1092a8065be86adff9af258d0636dbcb400042cdb0a1e764fc5ab785f",
+      "bytes": 15468
+    },
+    "platform/services/quant-engine/gefi_quant/kyb_review_metrics.py": {
+      "sha256": "29f17706b24a364ad6e924e23ecbc023815607652565aae42738298961a88caf",
+      "bytes": 27805
+    },
+    "platform/services/quant-engine/gefi_quant/reference_common.py": {
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "bytes": 2098
+    },
+    "platform/evaluation/results/gfm15-kyb-entity-resolution/development-attempt-1.json": {
+      "sha256": "cc71d05411f6e0f54033e531d6eee2949d77d81dba2bfb3145d7875a8aa0b517",
+      "bytes": 13339
+    },
+    "platform/evaluation/results/gfm15-kyb-entity-resolution/final-attempt-1.json": {
+      "sha256": "1ee8f946becbb78a6a10ca4f84f35a1888426fcd731cad77a8b4d66d09387a82",
+      "bytes": 13335
+    },
+    "platform/evaluation/results/gfm15-review-trace/attempt-1/result.json": {
+      "sha256": "becd5396a20f4e3c168f7fde61b1f61fc37fec2b3053c5dd0272a13206653a14",
+      "bytes": 115287
+    },
+    "platform/evaluation/results/gfm15-review-trace/attempt-1/receipt.json": {
+      "sha256": "141b028b4beeb24e29b272c6a524ab0a34522763114d17375c9646e9811494ae",
+      "bytes": 23085
+    },
+    "platform/ci/run.py": {
+      "sha256": "b7d633df2c02ea299106c457d1ed8142ce3fa54aab3549fa750e5a9f1b494636",
+      "bytes": 30179
+    }
+  },
+  "checks": {
+    "quant": {
+      "collected": 61,
+      "passed": 61,
+      "failed": 0,
+      "skipped": 0
+    },
+    "evaluation": {
+      "collected": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "newMethods": 14,
+    "preservedMethods": 57,
+    "registeredMatchingQualityStudyRerun": false,
+    "browser": "not_run_no_UI_change"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "runtime": "macOS-26.5.2-arm64-arm-64bit",
+    "node": "not_used",
+    "cpuRssCost": "not_measured"
+  },
+  "limitations": [
+    "Two existing record anchors only; link/split behavior uses unchanged resolver and reviewer projection.",
+    "Source revision/effective/availability assertions are supplied synthetic fixtures, not authenticated registry facts.",
+    "Investigation annotations are synthetic follow-up references; packets remain unreviewed. No actual human review, approval or transfer is inferred.",
+    "No persistent version ledger, current authorization, production sourcing, API/DB/UI/CI change.",
+    "Original #640/#858 reports remain byte-identical; no matching-quality final/train/threshold rerun or empirical population."
+  ]
+}
