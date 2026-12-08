@@ -3,12 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { baselineDraft } from "@/lib/m8/model-workspace";
 import {
   workspaceAccess,
   type WorkspaceAccess,
 } from "@/lib/m8/workspace-access";
 
 import { currentWorkspaceSelection, workspaceProjectHint, workspaceProjectHref, type WorkspaceSelection as Selection } from "@/lib/m8/workspace-project-link";
+import { useWorkspace } from "./workspace-provider";
 type AccessState =
   | { kind: "loading" | "signed_out" | "denied" | "unavailable" }
   | {
@@ -28,11 +30,14 @@ const accessMessages = {
     "The workspace access service is unavailable. Try checking again.",
 };
 
-export function WorkspaceAccessPanel() {
-  return <Suspense fallback={<p role="status">Checking workspace access…</p>}><WorkspaceAccessReader /></Suspense>;
+export function WorkspaceAccessPanel({ confirmAssumptionDiscard = false }: { confirmAssumptionDiscard?: boolean }) {
+  return <Suspense fallback={<p role="status">Checking workspace access…</p>}>
+    <WorkspaceAccessReader confirmAssumptionDiscard={confirmAssumptionDiscard} />
+  </Suspense>;
 }
 
-function WorkspaceAccessReader() {
+function WorkspaceAccessReader({ confirmAssumptionDiscard }: { confirmAssumptionDiscard: boolean }) {
+  const { hasEditedAssumptions, setDraft } = useWorkspace();
   const router = useRouter();
   const pathname = usePathname();
   const query = useSearchParams().toString();
@@ -43,6 +48,8 @@ function WorkspaceAccessReader() {
   const requested = useRef<Selection | null>(null);
   const retryButton = useRef<HTMLButtonElement>(null);
   const projectPicker = useRef<HTMLSelectElement>(null);
+  const switchDialog = useRef<HTMLDialogElement>(null);
+  const [switchTarget, setSwitchTarget] = useState<Selection | null>(null);
   const focusAfterCheck = useRef<"retry" | "picker" | null>(null);
 
   const checkAccess = useCallback(
@@ -135,6 +142,32 @@ function WorkspaceAccessReader() {
     }
   }, [state.kind, ready, hasProjects]);
 
+  function selectProject(projectId: string) {
+    if (!ready || (projectId && !ready.access.projectIds.includes(projectId))) return;
+    const { organizationId, userId } = ready.access;
+    if (document.activeElement === projectPicker.current) focusAfterCheck.current = "picker";
+    pending.current?.abort();
+    setState({ kind: "loading" });
+    requested.current = projectId ? { organizationId, userId, projectId } : null;
+    const href = projectId ? `${pathname}?${new URLSearchParams({ project: projectId })}` : pathname;
+    if (projectId === (hint.kind === "project" ? hint.projectId : null)) void checkAccess();
+    else router.push(href, { scroll: false });
+  }
+
+  function dismissSwitch() {
+    switchDialog.current?.close();
+    setSwitchTarget(null);
+    (projectPicker.current?.disabled ? retryButton.current : projectPicker.current)?.focus();
+  }
+
+  function confirmSwitch() {
+    dismissSwitch();
+    if (!switchTarget || !ready || switchTarget.organizationId !== ready.access.organizationId ||
+        switchTarget.userId !== ready.access.userId || !ready.access.projectIds.includes(switchTarget.projectId)) return;
+    setDraft(baselineDraft());
+    selectProject(switchTarget.projectId);
+  }
+
   let message: string;
   if (!ready) message = accessMessages[state.kind === "ready" ? "loading" : state.kind];
   else if (hint.kind === "invalid") message = "The project link is invalid or ambiguous.";
@@ -210,18 +243,16 @@ function WorkspaceAccessReader() {
           disabled={!ready?.access.projectIds.length}
           value={ready?.selection?.projectId ?? ""}
           onChange={(event) => {
-            if (!ready) return;
             const projectId = event.currentTarget.value;
-            if (projectId && !ready.access.projectIds.includes(projectId))
+            if (!ready) return;
+            if (confirmAssumptionDiscard && hasEditedAssumptions && projectId && projectId !== ready.selection?.projectId &&
+                ready.access.projectIds.includes(projectId)) {
+              const { organizationId, userId } = ready.access;
+              setSwitchTarget({ organizationId, userId, projectId });
+              switchDialog.current?.showModal();
               return;
-            const { organizationId, userId } = ready.access;
-            if (document.activeElement === event.currentTarget) focusAfterCheck.current = "picker";
-            pending.current?.abort();
-            setState({ kind: "loading" });
-            requested.current = projectId ? { organizationId, userId, projectId } : null;
-            const href = projectId ? `${pathname}?${new URLSearchParams({ project: projectId })}` : pathname;
-            if (projectId === (hint.kind === "project" ? hint.projectId : null)) void checkAccess();
-            else router.push(href, { scroll: false });
+            }
+            selectProject(projectId);
           }}
         >
           <option value="">Select a project</option>
@@ -232,6 +263,28 @@ function WorkspaceAccessReader() {
           ))}
         </select>
       </div>
+      {confirmAssumptionDiscard && (
+        <dialog
+          ref={switchDialog}
+          aria-labelledby="project-switch-title"
+          aria-describedby="project-switch-description"
+          className="m-auto w-11/12 max-w-md rounded-lg border border-slate-500 bg-slate-950 p-5 text-slate-100 backdrop:bg-black/70"
+          onCancel={(event) => {
+            event.preventDefault();
+            dismissSwitch();
+          }}
+        >
+          <h3 id="project-switch-title" className="text-lg font-semibold">Discard unsaved assumptions?</h3>
+          <p id="project-switch-description" className="my-3 break-words text-sm">
+            The Atlas Runway Plan demo has unsaved assumption edits in this tab. Discard those edits before switching to{" "}
+            <span className="break-all">{switchTarget?.projectId}</span>, or return to the project picker and keep editing.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <button type="button" className="rounded-md border border-slate-500 px-3 py-2 text-sm" onClick={dismissSwitch}>Keep assumptions</button>
+            <button type="button" className="rounded-md border border-cyan-400 px-3 py-2 text-sm" onClick={confirmSwitch}>Discard assumptions and switch</button>
+          </div>
+        </dialog>
+      )}
     </div>
   );
 }

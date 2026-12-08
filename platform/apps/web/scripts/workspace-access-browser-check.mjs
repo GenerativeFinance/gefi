@@ -194,6 +194,89 @@ try {
   const shown = (pattern) => status.filter({ hasText: pattern }).waitFor();
   const options = () => select.locator("option").allTextContents();
 
+  const switches = [];
+  token = "first";
+  projects = ["alpha", "beta"];
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    const builder = `${base}/models/builder`;
+    const access = `${base}/workspace/access`;
+    const alpha = `${access}?project=alpha`;
+    const beta = `${access}?project=beta`;
+    const draftGrowth = page.locator("#draft-A-03");
+    const prompt = page.getByRole("dialog", { name: "Discard unsaved assumptions?" });
+    const keep = prompt.getByRole("button", { name: "Keep assumptions" });
+    const openProjects = page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link", { name: "Projects" });
+    async function history(direction, url) {
+      await page[direction]();
+      await page.waitForURL(url);
+    }
+
+    await page.goto(builder);
+    const originalGrowth = await draftGrowth.inputValue();
+    assert.equal(originalGrowth, "6");
+    const navigationToggle = page.getByRole("button", { name: "Workspace navigation" });
+    if (await navigationToggle.isVisible()) await navigationToggle.press("Enter");
+    await openProjects.press("Enter");
+    await page.waitForURL(access);
+    await shown(/Choose an authorized project/);
+    await select.press("a");
+    await shown(/Active project alpha/);
+    await history("goBack", access);
+    await history("goBack", builder);
+    await draftGrowth.fill("3.125");
+    await history("goForward", access);
+    await history("goForward", alpha);
+    await shown(/Active project alpha/);
+
+    // The existing shell takes the analyst to the authorized picker. The draft remains in the
+    // same browser tab until the analyst makes a deliberate project switch.
+    await select.press("b");
+    await prompt.waitFor({ timeout: 5000 });
+    assert.equal(await keep.evaluate((node) => node === document.activeElement), true);
+    assert.equal(page.url(), alpha);
+    assert.equal(await select.inputValue(), "alpha");
+    assert.match(await prompt.innerText(), /Atlas Runway Plan.*beta/s);
+    await page.keyboard.press("Escape");
+    await prompt.waitFor({ state: "hidden" });
+    await page.locator("#authorized-project:focus-visible").waitFor();
+    assert.equal(await select.inputValue(), "alpha");
+    await select.press("b");
+    await keep.press("Enter");
+    await prompt.waitFor({ state: "hidden" });
+    await page.locator("#authorized-project:focus-visible").waitFor();
+
+    await history("goBack", access);
+    await history("goBack", builder);
+    assert.equal(await draftGrowth.inputValue(), "3.125", "cancel preserves the unsaved Atlas edit");
+    await history("goForward", access);
+    await history("goForward", alpha);
+    await shown(/Active project alpha/);
+    await select.press("b");
+    await prompt.getByRole("button", { name: "Discard assumptions and switch" }).press("Enter");
+    await page.waitForURL(beta);
+    await shown(/Active project beta/);
+    await page.locator("#authorized-project:focus-visible").waitFor();
+    await page.getByRole("link", { name: "Inspect project model versions" }).press("Enter");
+    await page.waitForURL("**/workspace/models?project=beta");
+    await page.getByRole("heading", { name: "Model versions · beta" }).waitFor();
+    await page.getByTestId("registry-empty").waitFor();
+    assert.equal(await draftGrowth.count(), 0, "authorized project exposes no demo draft");
+    assert.equal(await page.getByText("3.125", { exact: true }).count(), 0);
+    await history("goBack", beta);
+    await history("goBack", alpha);
+    await history("goBack", access);
+    await history("goBack", builder);
+    assert.equal(await draftGrowth.inputValue(), originalGrowth, "discarded inputs stay cleared when reopening the builder");
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    switches.push(width);
+    console.log(`Project switching and draft isolation passed at ${width}px.`);
+  }
+  console.log(`Workspace project switch: confirmed both cancel paths, focus restoration and draft isolation at ${switches.join(", ")}px.`);
+  projects = firstProjects;
+  token = null;
+  calls.length = 0;
+
   await page.goto(`${base}/workspace`);
   await page.getByRole("link", { name: "Open authorized workspace" }).click();
   await shown(/current browser session is required/);
