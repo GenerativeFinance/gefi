@@ -7,10 +7,7 @@ export default function WorkspaceAccessPage() {
   return (
     <section className="max-w-3xl space-y-6">
       <h1 className="text-3xl font-semibold">Authorized workspace</h1>
-      <WorkspaceAccessPanel />
-      <Link className="block text-cyan-300 underline" href="/workspace/models">
-        Open the model versions of an authorized project
-      </Link>
+      <WorkspaceAccessPanel confirmAssumptionDiscard />
       <Link className="text-cyan-300 underline" href="/explore/models">
         Browse the public model catalogue
       </Link>
