@@ -1,0 +1,372 @@
+{
+  "issue": 159,
+  "existingPR": 793,
+  "priorPRHead": "28865aa6303ba7e11b8769f9acfce5238745c6f6",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "mainMergeCommit": "b1dcdb8025be8ba73f6523fbc50065d960c61303",
+  "planCommit": "32c7a1935c7c93c021be80ec107a1711ba0a0535",
+  "testedSourceRevision": "bcb0df8ae98b78ffb4cd2170ebfcfcfa65e3d3f1",
+  "scope": "Synthetic reference receipt context and browser reopening only, not project activation or accounting policy",
+  "counts": {
+    "web": {
+      "passed": 331,
+      "new": 9,
+      "originalPRCases": 7,
+      "skipped": 0,
+      "failed": 0
+    },
+    "pythonNew": {
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0
+    },
+    "pythonDeclaration": {
+      "passed": 6,
+      "skipped": 0,
+      "failed": 0
+    },
+    "pythonProducer": {
+      "passed": 4,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "checks": {
+    "webTypecheck": "passed",
+    "lint": "passed with one existing unrelated warning",
+    "productionBuild": "passed",
+    "browser": {
+      "environment": "Local Chrome / Next production, public reference fixtures only",
+      "results": [
+        {
+          "width": 1440,
+          "success": true,
+          "original": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4",
+            "residual": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee",
+            "context-receipt": "receipt-base-receipt"
+          },
+          "rate": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "8eb49ddc3178558578e31720c232ae18485c1de67be4ad6c689f5e596b5ebcda",
+            "residual": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee",
+            "context-receipt": "receipt-rate-receipt"
+          },
+          "residual": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4",
+            "residual": "97746448d4b5c6a69feb0e008188470c8b299304f2181048adf4c1011c996b33",
+            "context-receipt": "receipt-residual-receipt"
+          },
+          "historyReopenAndReload": true,
+          "legacyUnavailable": true,
+          "originalCasesRetained": true,
+          "keyboardDisclosureAndReopen": true,
+          "overflow": 0
+        },
+        {
+          "width": 1024,
+          "success": true,
+          "original": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4",
+            "residual": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee",
+            "context-receipt": "receipt-base-receipt"
+          },
+          "rate": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "8eb49ddc3178558578e31720c232ae18485c1de67be4ad6c689f5e596b5ebcda",
+            "residual": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee",
+            "context-receipt": "receipt-rate-receipt"
+          },
+          "residual": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4",
+            "residual": "97746448d4b5c6a69feb0e008188470c8b299304f2181048adf4c1011c996b33",
+            "context-receipt": "receipt-residual-receipt"
+          },
+          "historyReopenAndReload": true,
+          "legacyUnavailable": true,
+          "originalCasesRetained": true,
+          "keyboardDisclosureAndReopen": true,
+          "overflow": 0
+        },
+        {
+          "width": 390,
+          "success": true,
+          "original": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4",
+            "residual": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee",
+            "context-receipt": "receipt-base-receipt"
+          },
+          "rate": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "8eb49ddc3178558578e31720c232ae18485c1de67be4ad6c689f5e596b5ebcda",
+            "residual": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee",
+            "context-receipt": "receipt-rate-receipt"
+          },
+          "residual": {
+            "horizon": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+            "discount": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4",
+            "residual": "97746448d4b5c6a69feb0e008188470c8b299304f2181048adf4c1011c996b33",
+            "context-receipt": "receipt-residual-receipt"
+          },
+          "historyReopenAndReload": true,
+          "legacyUnavailable": true,
+          "originalCasesRetained": true,
+          "keyboardDisclosureAndReopen": true,
+          "overflow": 0
+        }
+      ],
+      "errors": [],
+      "limitations": [
+        "Native select popup not tested; selectOption chooses cases; actual keyboard disclosure/link actions executed",
+        "No authorized project history/deployed identity/runtime acceptance"
+      ]
+    },
+    "originalCostFunctionAnd7Tests": "byte-identical to original #793"
+  },
+  "softwareFiles": {
+    "platform/apps/web/scripts/lease-buy-context-browser-check.mjs": {
+      "sha256": "3f4c54d2f2187742c0f9c9bd392230b2fa17fa5d70bd8a1938ac76abd87b4ebe",
+      "bytes": 5810
+    },
+    "platform/apps/web/scripts/lease-buy-result-browser-check.mjs": {
+      "sha256": "148348a81a904b6d07ea2436245f42eb90b185d961fb874d6f191fb07867d82c",
+      "bytes": 3031
+    },
+    "platform/apps/web/src/app/(workspace)/models/[slug]/page.tsx": {
+      "sha256": "d39323ac86dd54674a969af578a3ba4ce9125a081978f83cf16f50ae25ad89ee",
+      "bytes": 3744
+    },
+    "platform/apps/web/src/components/m8/lease-buy-receipt-context.tsx": {
+      "sha256": "a46c9a4368595568a1e89adb6700959ec6c3a4236ae1c6c039d9cb57e6ece693",
+      "bytes": 3347
+    },
+    "platform/apps/web/src/components/m8/lease-buy-result.tsx": {
+      "sha256": "2cf41b73cb17896ba35d5aed227c5a5ff2961553b30756b7d01c9885fe0984b9",
+      "bytes": 5250
+    },
+    "platform/apps/web/src/lib/m8/lease-buy-cases.ts": {
+      "sha256": "38d0755e53a5d78ac04178b88c155b6f0a3f6d8c597c7e769e163c74e7aea15c",
+      "bytes": 1803
+    },
+    "platform/apps/web/src/lib/m8/lease-buy-receipt.test.mjs": {
+      "sha256": "aa46217f10bcaac1efb99d3a134154565c00b190c2b2ffa1e3e150229ac6f907",
+      "bytes": 6420
+    },
+    "platform/apps/web/src/lib/m8/lease-buy-receipt.ts": {
+      "sha256": "b837af9df4b9cfffc83a288dbfa47820c9884b3c92ce4cbdd613ace09e678bb8",
+      "bytes": 5542
+    },
+    "platform/apps/web/src/lib/m8/lease-buy-reference-receipts.ts": {
+      "sha256": "bfa210640d95bc003727e590855e25c385804fbbe5530d8534e7e07600708a14",
+      "bytes": 3887
+    },
+    "platform/apps/web/src/lib/m8/lease-buy-result.test.mjs": {
+      "sha256": "4b79358b11fcc3e909d4ec543818d2f268bac67d26c93253ce86e2cd3bd9056c",
+      "bytes": 4956
+    },
+    "platform/apps/web/src/lib/m8/lease-buy-result.ts": {
+      "sha256": "8505f1a765cba128c80b64b731fbeac48fcb88fc7d2f0ca9ce11cf3912a93c34",
+      "bytes": 5550
+    },
+    "platform/evaluation/fixtures/lease-buy-receipt-context-v1.json": {
+      "sha256": "39be9ef7d69c5a04a54267e7380c325135f7cf58c8157d93be9d4a77fec0b27c",
+      "bytes": 12711
+    },
+    "platform/evaluation/tests/test_lease_buy_receipt_context.py": {
+      "sha256": "378ee59cf11281bd1a1ec2e292fb5dae739301d78634c7d491c3909fddb0227c",
+      "bytes": 2636
+    }
+  },
+  "unchangedOwnerFiles": {
+    "platform/docs/financial/examples/lease-buy-worked-example.json": {
+      "sha256": "3cfecffab239c75638989c47dd833d4a2eed54c7578408d6bcf6f5841b44d22a",
+      "bytes": 2796,
+      "unchangedFromMain": true
+    },
+    "platform/evaluation/gfm_protocols/GF-M47.json": {
+      "sha256": "290465be2bf3006c880bb0e0efb3746170aa7e60f5af54fccbea0f002549197a",
+      "bytes": 7059,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/declarations/lease-buy-1.0.0.json": {
+      "sha256": "a3a45407448b5b6938d6bee27200213a5b60827944284944633d8e81f556d57b",
+      "bytes": 12233,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/gefi_quant/lease_buy.py": {
+      "sha256": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+      "bytes": 6490,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-inputs.json": {
+      "sha256": "a7e96916739e54250b6646bb81ea5756cec8bd6ce42960ecb8423acf2dbb4ad0",
+      "bytes": 13113,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json": {
+      "sha256": "6efa5ad8a56843f370e3abbd46cdb36057eece650bc679be7cf8b6f3e53bed49",
+      "bytes": 24200,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-tests.txt": {
+      "sha256": "897fa3672792324111123accb40f0418f92c8a7bd0b852d71cabe20460dbf81b",
+      "bytes": 634,
+      "unchangedFromMain": true
+    }
+  },
+  "referenceReceipts": [
+    {
+      "id": "receipt-base",
+      "manifestId": "18c2ad230df763da3722c60a6d3247ca790e389ab1b5a06cac749f710a3ff13c",
+      "receiptId": "receipt-base-receipt",
+      "artifactSha256": "cb3416c2b1b3fc059dbdbae5c11fd4998b1d63923b3c536335fc39dd761fd0a6",
+      "inputRevision": "3c154258b5efaca8bee84a3db09f84d2cd1afda98498fcff1e22422b21fb75a7",
+      "horizonRevision": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+      "discountRevision": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4",
+      "residualRevision": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee"
+    },
+    {
+      "id": "receipt-rate",
+      "manifestId": "134f2ed69fae02f3cc4fe5638174efa862fcb77cee3b855eff2625fbfbfbb598",
+      "receiptId": "receipt-rate-receipt",
+      "artifactSha256": "a841fd017e0301f60e1205f483f6942b5752d12531d605ee602432fa1d0fedb8",
+      "inputRevision": "fff635be6072b403f0e60ddce2fb3107488163eff06fca9667ea829e6b38a68e",
+      "horizonRevision": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+      "discountRevision": "8eb49ddc3178558578e31720c232ae18485c1de67be4ad6c689f5e596b5ebcda",
+      "residualRevision": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee"
+    },
+    {
+      "id": "receipt-residual",
+      "manifestId": "d01d7cb6caadda9bae108fee3aa48423ae5af02129ab5e97a30c8aca27d529bf",
+      "receiptId": "receipt-residual-receipt",
+      "artifactSha256": "4eba7276d6ebab19436fb9e248388e7db2a7fedd54a1dbf768eb7c1623373ac1",
+      "inputRevision": "8f2b4e5ad68a05540704eb647a9881d8af85c852eac6037a2a736d4cec2c5218",
+      "horizonRevision": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93",
+      "discountRevision": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4",
+      "residualRevision": "97746448d4b5c6a69feb0e008188470c8b299304f2181048adf4c1011c996b33"
+    },
+    {
+      "id": "receipt-grid",
+      "manifestId": "f0e091d4e406de18ca47ae6229b680d2390728a1c684c18c9ff4311917d9a772",
+      "receiptId": "receipt-grid-receipt",
+      "artifactSha256": "d8f2b68f68de973a860d36c5f026a438876f9954754decf0baa3ba0ecfd7eccf",
+      "inputRevision": "92bb1bde159a7a896063fd17c5455c37fe11cf65fd8e185ce0a80c9f9a2d5de2",
+      "horizonRevision": "0be1c82ddc3f70f411f9820db248c1f33f0cdecfa433b9bedd04192822b7b3cb",
+      "discountRevision": "fee369da6bbafb8268834040c9aa496ec40299d49d106418bc917ffe8c56a648",
+      "residualRevision": "bcee260d77f6b5bb27bc4e120e1f6f266bb967598eab9252a9af87f984d015fc"
+    }
+  ],
+  "fixtureInputsSha256": "39be9ef7d69c5a04a54267e7380c325135f7cf58c8157d93be9d4a77fec0b27c",
+  "referenceReceiptsArchiveSha256": "77084af1f91c800615c3e3d0486e5c479bdee3f7d32f07eb00f65c0d8dcdfb85",
+  "legacyArtifact": {
+    "bytes": 1486,
+    "sha256": "51fd93a433b81d7a2417a632893f5d4d0e8ff4a40ea53130a024e659f091883c",
+    "context": "unavailable; original manifest/receipt not supplied, no current assumptions attached"
+  },
+  "developmentCorrections": [
+    "Synthetic shared-manifest fixture initially omitted required policy hashes; existing schema refused it. Added explicitly synthetic policy digest, no shared schema edits.",
+    "Typecheck caught overly narrow missing-context message type; widened display message only.",
+    "JSX lint caught apostrophe and static internal-anchor usage; used proper text and Link with reset state."
+  ],
+  "toolchain": {
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "pnpmActual": "11.25.0",
+    "pnpmDeclared": "10.33.3",
+    "python": "3.12.14",
+    "playwright": "1.63.0",
+    "chrome": "158.0.8127.108"
+  },
+  "ownerHistoryHeads": {
+    "736": "ea06e681221ef5339beecc0c5e12e13bcc71fe0a",
+    "770": "25875b2340b04911ae3f2983e3b5a7d699c07827"
+  },
+  "remainingGates": [
+    "S01/S02 current-authorized history-to-full-manifest/input context port; existing projection omits assumptions/full manifest",
+    "Promote absent lease adapter and owner history to main; current activation and grants remain external",
+    "Approved accounting/financing/tax/optionality and model-level original acceptance criteria remain outside this slice",
+    "Hosted required checks, deployed tenant/preview/current access, native popup and screen-reader acceptance"
+  ],
+  "limitations": [
+    "Reference manifests, attempts, receipts, policy and engine/environment scaffolding are synthetic; not issued/adopted project records",
+    "Typed context reader requires independent expected identity/current owner authority, not user-declared receipt ownership",
+    "Content-addressed numerical assumption revisions are not approved accounting-policy versions",
+    "Reference URL selection is not a durable project history ledger",
+    "Original GF-M47 experiment retained; no new held-out statistical or real-data inference"
+  ],
+  "evidenceFiles": {
+    "browser/browser.json": {
+      "sha256": "a356ec68b21d9f8243fbd556cb4531582064d5ada2b08dc214a40eb175cf3f13",
+      "bytes": 4095
+    },
+    "browser/grid-1024.png": {
+      "sha256": "5f1a3e553908964886bba53ca19ab1c8feb57967ad8592b0cf7e365b5e11121c",
+      "bytes": 340989
+    },
+    "browser/grid-1440.png": {
+      "sha256": "8331a28ceea60ba518785aad7d06670e60e63764749b94c4905664bfae64c35b",
+      "bytes": 382396
+    },
+    "browser/grid-390.png": {
+      "sha256": "9a7fad016ffd6b3640582ba19e902b2a6f86f3a72dad9069e2a38419f0d8a1f2",
+      "bytes": 318926
+    },
+    "browser/legacy-1024.png": {
+      "sha256": "05d3255ef295ab2615a051a97f2989ff7a7f40cc7faf3cc4414e8c8093ea7aef",
+      "bytes": 256328
+    },
+    "browser/legacy-1440.png": {
+      "sha256": "1097fa9cb45158262d0c25ec41274a650de1a7bf49a7e0a17b11c0eb6299e7b8",
+      "bytes": 297513
+    },
+    "browser/legacy-390.png": {
+      "sha256": "ee879b1656c913f2e9a6b1f7e3abf6f899aa4b303eacb60ca49af8964ea337d1",
+      "bytes": 232740
+    },
+    "browser-tests.txt": {
+      "sha256": "a9c949be63cc72078f9063fe5e601b3a6e94420ac469f9e1d12b5ab40aba2fe7",
+      "bytes": 128
+    },
+    "build.txt": {
+      "sha256": "874c0657f7565ab812592735a6da33708d3d5fcbbe93a1742e72b00ffd13205f",
+      "bytes": 6584
+    },
+    "focused-lint.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "lint.txt": {
+      "sha256": "66de6ed17a16aa4ee5d071ef50e6e86854dcf90c9db9938ac2408ae01afafb00",
+      "bytes": 314
+    },
+    "python-context.txt": {
+      "sha256": "4bc69d1e808308bd41e2db6b5af0ed1bfd9b87afe9a27cd26de8a5d134c6d14d",
+      "bytes": 796
+    },
+    "python-declaration.txt": {
+      "sha256": "8a86fa8faf17e0289fb4a5a5681f6948a95ca0dece6a166e4a32c273ba2a7474",
+      "bytes": 1154
+    },
+    "python-producer.txt": {
+      "sha256": "b5644387f850a2b6d931c27003bba745a4b6d6c3e763c8995db5b20e8d051cc0",
+      "bytes": 634
+    },
+    "reference-receipts.json": {
+      "sha256": "77084af1f91c800615c3e3d0486e5c479bdee3f7d32f07eb00f65c0d8dcdfb85",
+      "bytes": 38332
+    },
+    "typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    },
+    "web-tests.txt": {
+      "sha256": "6bf8e01f4f7f9663890b3d4b9ee15b89511d4b2223a5ba872420ff5b03f0031f",
+      "bytes": 69400
+    }
+  }
+}
