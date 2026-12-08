@@ -1,0 +1,110 @@
+{
+  "id": "gfm25-transition-stranded-sensitivity",
+  "version": 1,
+  "issue": 138,
+  "scope": "Public synthetic, deterministic sensitivity appendix. No holdout, fitting, or forecast-accuracy measurement.",
+  "baselineProfile": "spin-off-2026-12-04",
+  "declarationSha256": "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
+  "units": { "currency": "USD", "minorDigits": 2, "dates": "ISO [start,end)" },
+  "scoringRule": "Exact equality for every predeclared observation, zero independent combined cash residual, and byte-identical repeated output. Funding gap is max(0, -entity closing cash) at the modeled period end.",
+  "timingRule": "Report calendar days before, within and after the modeled window. Outside-horizon fees are unavailable whenever outside days exist because those periods have no fee inputs.",
+  "expectedColumns": [
+    "inHorizonDays", "beforeHorizonDays", "afterHorizonDays", "transitionFeeMinor",
+    "parentStrandedCostMinor", "parentClosingCashMinor", "spinClosingCashMinor",
+    "parentFundingGapMinor", "spinFundingGapMinor"
+  ],
+  "cases": [
+    {
+      "id": "reference-separation",
+      "frozenCase": "reference-separation",
+      "reference": "365 of 365 days; full fee 20. Parent 600-300-70-5+20=245. SpinCo 400-200-20-30-15-20=115.",
+      "expected": [365, 0, 0, "20", "10", "245", "115", "0", "0"]
+    },
+    {
+      "id": "shortened-transition",
+      "frozenCase": "shortened-transition",
+      "compareTo": "reference-separation",
+      "reference": "Frozen July 1 case: 181 days gives fee 10. Parent 225+10=235. SpinCo 135-10=125.",
+      "expected": [181, 0, 0, "10", "10", "235", "125", "0", "0"]
+    },
+    {
+      "id": "spin-funding-deficit",
+      "frozenCase": "spin-funding-deficit",
+      "reference": "Frozen SpinCo new cost 400 and opening cash 100. Before fee, SpinCo closes -135; fee 20 makes -155, requiring 155.",
+      "expected": [365, 0, 0, "20", "10", "245", "-155", "0", "155"]
+    },
+    {
+      "id": "liquidity-stress-baseline",
+      "frozenCase": "spin-funding-deficit",
+      "parentOpeningCashMinor": "-230",
+      "reference": "Synthetic Parent opening cash stress held fixed in the paired run: -230+245=15, leaving no Parent gap. SpinCo still requires 155.",
+      "expected": [365, 0, 0, "20", "10", "15", "-155", "0", "155"]
+    },
+    {
+      "id": "transition-ends-march",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "transitionWindow": ["2026-01-01", "2026-03-01"],
+      "reference": "31+28=59 priced days. 20*59/365 rounds to 3. Parent 225+3=228; SpinCo 135-3=132.",
+      "expected": [59, 0, 0, "3", "10", "228", "132", "0", "0"]
+    },
+    {
+      "id": "transition-tail-outside-horizon",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "transitionWindow": ["2026-01-01", "2027-04-01"],
+      "reference": "In-horizon fee remains 20. The January through March tail (31+28+31=90 days) has no quoted fee in the input horizon.",
+      "expected": [365, 0, 90, "20", "10", "245", "115", "0", "0"]
+    },
+    {
+      "id": "transition-starts-at-horizon-end",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "transitionWindow": ["2027-01-01", "2027-04-01"],
+      "reference": "The first service day equals the exclusive forecast end. No in-horizon fee; all 90 service days are after the horizon. Closing 225/135.",
+      "expected": [0, 0, 90, "0", "10", "225", "135", "0", "0"]
+    },
+    {
+      "id": "transition-ends-at-horizon-start",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "transitionWindow": ["2025-12-01", "2026-01-01"],
+      "reference": "The service ends at the inclusive forecast start. All 31 service days precede the horizon. No in-horizon fee; closing 225/135.",
+      "expected": [0, 31, 0, "0", "10", "225", "135", "0", "0"]
+    },
+    {
+      "id": "stranded-reclassification",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "itPool": { "parentCostMinor": "70", "eliminatedMinor": "10", "parentStrandedSubsetMinor": "25" },
+      "reference": "Reclassify 15 within Parent's existing cost of 70. Neither entity incurs incremental cash cost. Closing remains 245/115.",
+      "expected": [365, 0, 0, "20", "25", "245", "115", "0", "0"]
+    },
+    {
+      "id": "stranded-cost-retained",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "itPool": { "parentCostMinor": "80", "eliminatedMinor": "0", "parentStrandedSubsetMinor": "20" },
+      "reference": "Parent retains the 10 formerly eliminated. 80+20+0=100 pool cost. Parent cash -10 to 235; SpinCo 115; combined 350.",
+      "expected": [365, 0, 0, "20", "20", "235", "115", "0", "0"]
+    },
+    {
+      "id": "stranded-cost-released",
+      "frozenCase": "reference-separation",
+      "compareTo": "reference-separation",
+      "itPool": { "parentCostMinor": "60", "eliminatedMinor": "20", "parentStrandedSubsetMinor": "0" },
+      "reference": "Eliminate the original 10 stranded cost. 60+20+20=100 pool cost. Parent cash +10 to 255; SpinCo 115; combined 370.",
+      "expected": [365, 0, 0, "20", "0", "255", "115", "0", "0"]
+    },
+    {
+      "id": "liquidity-stress-short-and-retained",
+      "frozenCase": "spin-funding-deficit",
+      "compareTo": "liquidity-stress-baseline",
+      "parentOpeningCashMinor": "-230",
+      "transitionWindow": ["2026-01-01", "2026-03-01"],
+      "itPool": { "parentCostMinor": "80", "eliminatedMinor": "0", "parentStrandedSubsetMinor": "20" },
+      "reference": "Parent 15-17 less fee income-10 retained cost=-12; SpinCo -155+17=-138. Gaps change 0 to 12 and 155 to 138. Combined closing cash falls by 10.",
+      "expected": [59, 0, 0, "3", "20", "-12", "-138", "12", "138"]
+    }
+  ]
+}

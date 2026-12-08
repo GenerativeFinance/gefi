@@ -155,18 +155,21 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
   const major = findings.filter((f) => f.severity === "major").length;
   const previousDecisions =
     view === "reviews" ? earlierDecisions(run.id, decisions, runs) : [];
-  const carriedCompare = compare ? compare.id : undefined;
+  const carriedCompare = compare?.id;
+  // A requested comparator can outlive its browser-memory result. Keep its
+  // identity across navigation so each view can explain the unavailable result.
+  const requestedCompare = carriedCompare ?? compareId;
   // While the reader is inside the worked example, every journey link keeps the way back to their own analysis.
   const exampleOrigin = origin && origin.run !== run.id ? origin : undefined;
   const carry = exampleOrigin ? `&${originParams(exampleOrigin)}` : "";
   const href = (target: View) =>
-    `${VIEW_PATH[target]}?${journeyQuery(run.id, carriedCompare)}${carry}`;
+    `${VIEW_PATH[target]}?${journeyQuery(run.id, requestedCompare)}${carry}`;
   const go = (nextRun: string, nextCompare?: string) =>
     router.push(`${VIEW_PATH[view]}?${journeyQuery(nextRun, nextCompare)}${carry}`);
   const help = (metric?: Metric) =>
     exampleOrigin
       ? helpHref({ ...exampleOrigin, ...(metric ? { metric } : {}) })
-      : helpHref({ run: run.id, compare: carriedCompare, view, ...(metric ? { metric } : {}) });
+      : helpHref({ run: run.id, compare: requestedCompare, view, ...(metric ? { metric } : {}) });
   const exampleStatus = exampleOrigin ? originStatus(exampleOrigin, runs.map((item) => item.id)) : undefined;
   const otherThan = (id: string) =>
     runs.find((item) => item.id !== id)?.id;
@@ -398,7 +401,12 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
                       setDraft({ ...draft, [assumption.id]: event.target.value })
                     }
                     aria-invalid={!!errors[assumption.id]}
-                    aria-describedby={`help-${assumption.id} read-${assumption.id}`}
+                    aria-describedby={`help-${assumption.id}${
+                      isPercent(assumption.unit) &&
+                      Number.isFinite(parsePercent(draft[assumption.id] ?? ""))
+                        ? ` read-${assumption.id}`
+                        : ""
+                    }`}
                   />
                   {isPercent(assumption.unit) && (
                     <span aria-hidden="true" className="sm">%</span>

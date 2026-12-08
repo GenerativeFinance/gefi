@@ -1,0 +1,69 @@
+{
+  "scope": "public_synthetic_draft_readback",
+  "retainedAttemptSha256": "886a461b1c776c8710c458341d8ea381ec8e96d633eee64a3a4b4f88304acb43",
+  "historicalAnchorOnReorderedDraft": "document_and_page_binding_mismatch",
+  "reviewerDecision": "unavailable_no_durable_review_record",
+  "observations": {
+    "equivalent-units": {
+      "draftSha256": "83f73882454425abad0ef7e3801e563c92c3b80aea2ea2db658cd61b67723414",
+      "modelVersion": "trade-document-review-1.0.0",
+      "reviewState": "draft",
+      "exportApproval": "not_recorded",
+      "documentStatus": "no_discrepancy_detected",
+      "citation": {
+        "bbox": [
+          "0.39000000",
+          "0.67000000",
+          "0.78000000",
+          "0.73000000"
+        ],
+        "declaredArtifactSha256": "6fbd3b02c0e7353596707b95f1f1b9783f10bb72c66ab6d4d5394d2154dc3d0f",
+        "declaredPageSha256": "9e2d285cd12995000188896b00617e6670eafc2536744481906601fbf1fb1b60",
+        "documentId": "lantern-bill",
+        "field": "quantity",
+        "manifestPage": 2,
+        "receivedPage": 2
+      },
+      "fieldStatus": "eligible_for_reconciliation",
+      "unresolvedLocations": []
+    },
+    "swapped-bill-pages": {
+      "draftSha256": "b025767a52861d36aee97c92d9fcb4f9a64611b8686b1de4b13428e934ec30a5",
+      "modelVersion": "trade-document-review-1.0.0",
+      "reviewState": "draft",
+      "exportApproval": "not_recorded",
+      "documentStatus": "review_required",
+      "citation": {
+        "bbox": [
+          "0.39000000",
+          "0.67000000",
+          "0.78000000",
+          "0.73000000"
+        ],
+        "declaredArtifactSha256": "3bcc142e8d98532d13fa4963c20cf2b0ad73aa84182c6c67be93c13d89cefffb",
+        "declaredPageSha256": "d8a2b1fb28a353786071993f6e79e44164c5e2ca9e89d6dd7db94e6d81691be5",
+        "documentId": "lantern-bill",
+        "field": "quantity",
+        "manifestPage": 2,
+        "receivedPage": 1
+      },
+      "fieldStatus": "review_required",
+      "unresolvedLocations": []
+    },
+    "simulated-degraded-extraction": {
+      "draftSha256": "4da9fd271aebe214c2f53cf486df5b2913b902a4552e79768edb0d287b4cb0c0",
+      "modelVersion": "trade-document-review-1.0.0",
+      "reviewState": "draft",
+      "exportApproval": "not_recorded",
+      "documentStatus": "review_required",
+      "citation": null,
+      "fieldStatus": "review_required",
+      "unresolvedLocations": [
+        {
+          "reason": "value_box_unavailable",
+          "receivedPage": 2
+        }
+      ]
+    }
+  }
+}

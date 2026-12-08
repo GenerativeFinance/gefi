@@ -53,6 +53,7 @@ export function ReportBuilder() {
   const lastChange = [...changes].reverse().find((c) => c.template === draft.template);
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const toggle = <T,>(list: readonly T[], item: T, on: boolean) => (on ? [...list, item] : list.filter((x) => x !== item));
+  const recipientSources = state === "ready" || state === "stale" ? preview?.draft.sources : undefined;
 
   function chooseTemplate(id: TemplateId) {
     setDraft(startDraft(id));
@@ -120,11 +121,11 @@ export function ReportBuilder() {
           <input className="btn" style={{ textAlign: "left" }} value={draft.purpose} maxLength={200} placeholder="For example: brief the credit committee on readiness" onChange={(e) => set({ purpose: e.target.value })} aria-invalid={invalid("purpose") || undefined} />
         </label>
         <fieldset className="col" style={{ border: 0, padding: 0, margin: 0, gap: 6 }} aria-invalid={invalid("visibility") || undefined}>
-          <legend className="sm b" style={{ marginBottom: 4 }}>Who can open it</legend>
+          <legend className="sm b" style={{ marginBottom: 4 }}>Intended visibility</legend>
           {VISIBILITY.map((v) => (
             <label key={v.id} className="row sm" style={{ gap: 8, flexWrap: "nowrap", alignItems: "flex-start" }}>
               <input type="radio" name="rb-visibility" value={v.id} checked={draft.visibility === v.id} onChange={() => set({ visibility: v.id })} style={{ marginTop: 3, flexShrink: 0 }} />
-              <span>{v.label}{!v.supported && <span className="chip" style={{ marginLeft: 6 }}>Not available</span>}<span className="xs mu" style={{ display: "block" }}>{v.detail}</span></span>
+              <span>{v.label}{!v.supported && <span className="chip" style={{ marginLeft: 6 }}>Not available</span>}<span className="xs mu" style={{ display: "block" }}>{v.id === "named" ? "Record who the local preview is intended for." : v.detail}</span></span>
             </label>
           ))}
         </fieldset>
@@ -138,6 +139,26 @@ export function ReportBuilder() {
               </label>
             ))}
           </fieldset>
+        )}
+        {draft.visibility === "named" && (
+          <section className="call col" aria-labelledby="rb-handoff-h" style={{ gap: 6 }}>
+            <h4 id="rb-handoff-h" className="sm b">Named-recipient handoff</h4>
+            <dl className="kvs sm">
+              <dt>Intended recipients</dt>
+              <dd>{draft.recipients.length ? draft.recipients.join(", ") : "None selected"}</dd>
+              <dt>Preview source versions</dt>
+              <dd>{recipientSources ? (
+                <>
+                  {state === "stale" ? <span>Superseded preview</span> : null}
+                  <ul style={{ margin: 0, paddingLeft: 18 }}>
+                    {recipientSources.map((id) => <li key={id}>{id} · {SOURCES[id].version}</li>)}
+                  </ul>
+                </>
+              ) : "No preview for the current draft"}</dd>
+              <dt>Authorized report version</dt><dd>Unavailable in this local builder</dd>
+              <dt>Delivery</dt><dd>Unavailable · local preview or JSON download only</dd>
+            </dl>
+          </section>
         )}
       </div>
 

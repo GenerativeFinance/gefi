@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { act, availableActions, failing, INITIAL_DRAFT, newListingUseRestriction, publicationChecks, startPublication } from "./listing-publication.ts";
+import {
+  act, availableActions, CLAIMS, claimText, failing, INITIAL_DRAFT, newListingUseRestriction,
+  publicationChecks, snapshotOf, startPublication, versionOf,
+} from "./listing-publication.ts";
 
 const keys = (draft) => failing(draft).map((c) => c.key);
 
@@ -75,6 +78,11 @@ test("each version's states come from its own records", () => {
   assert.match(v6.find((c) => c.key === "runtime").detail, /Unsupported runtime: GPU runtime \(planned\)/);
   // v0.6's evaluation claim is unsupported because the evaluation is of another version.
   assert.match(v6.find((c) => c.key === "claims").detail, /no evaluation of this version/);
+  const evaluationClaim = CLAIMS.find((claim) => claim.basis === "evaluation");
+  assert.doesNotMatch(claimText(evaluationClaim, versionOf("0.6")), /0\.781|EVAL-0440/);
+  const draft = { ...INITIAL_DRAFT, version: "0.6", claims: ["C-1", "C-2"], disclosed: true };
+  assert.equal(snapshotOf(draft).evaluation, null);
+  assert.deepEqual(keys(draft), ["review", "evaluation", "runtime", "claims"]);
 });
 
 test("v0.5 passes once the unsupported claim is removed and the condition disclosed", () => {
@@ -85,6 +93,22 @@ test("v0.5 passes once the unsupported claim is removed and the condition disclo
   assert.deepEqual(keys({ ...fixed, claims: [] }), ["claims"]);
   // Expiry is a date comparison: the 0.4 grant was in force on its last day.
   assert.ok(!failing({ ...fixed, version: "0.4" }, "2026-11-30").some((c) => c.key === "permission"));
+});
+
+test("approval refuses an expired grant while preserving the exact submission for review", () => {
+  const draft = { version: "0.5", claims: ["C-1", "C-2"], disclosed: true };
+  const ready = act(startPublication(), "priya", { type: "edit", draft });
+  const submitted = act(ready, "priya", { type: "submit" }, "2027-06-30");
+  assert.equal(submitted.status, "in_review");
+  const refused = act(submitted, "tomas", { type: "approve" }, "2027-07-01");
+  assert.equal(refused.status, "in_review");
+  assert.equal(refused.published, undefined);
+  assert.strictEqual(refused.submitted, submitted.submitted);
+  assert.equal(refused.log.at(-1).done, false);
+  assert.match(refused.log.at(-1).message, /Not published: Expired permission: GR-0044 for DS-0112 ended 30 Jun 2027/);
+  assert.equal(act(submitted, "tomas", { type: "approve" }, "2027-06-30").status, "published");
+  assert.equal(act(refused, "tomas", { type: "request_changes", reason: "Renew the grant." }, "2027-07-01").status,
+    "changes_requested");
 });
 
 test("publisher → reviewer → published → withdrawn, with refusals that change nothing", () => {
