@@ -1,0 +1,130 @@
+{
+  "scope": "public_synthetic_SA_context_conformance_not_regulatory_approval",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "registeredPlanRevision": "f719bb3b9029dcf24ed2bcc205ec33d3bd10f2c4",
+  "testedRevision": "6966c61ddd3216c39cb243428f05b225a13e4965",
+  "sourcePins": {
+    "platform/apps/api/src/model-results/basel-context.ts": {
+      "sha256": "a52b03fa4773153a815718075a93b4db10007fa7fddcde3aa12f515014cfdf03",
+      "bytes": 9047
+    },
+    "platform/apps/api/src/model-results/basel-context.test.ts": {
+      "sha256": "f9de31c4c475ffd81cf21caeffe16aba5737d223966f740e781f781b723b4a7c",
+      "bytes": 17212
+    },
+    "platform/evaluation/basel_context_reference.py": {
+      "sha256": "df72421e99422bf917cde06490d97c3008470050f85dd7d78648cefa78445141",
+      "bytes": 3954
+    },
+    "platform/evaluation/tests/test_basel_context_reference.py": {
+      "sha256": "a83ab85741a430a0588c1b51196518f9faa04b7c8014f23faf5ec6e76ac2e3b7",
+      "bytes": 2127
+    },
+    "platform/evaluation/fixtures/basel-context-input-v1.json": {
+      "sha256": "1a0ea4629b72a3aecb2c6f50f670915eee40f3e5bbffed6134c904facb537440",
+      "bytes": 2148
+    },
+    "platform/docs/financial/basel-context-reconciliation.md": {
+      "sha256": "fe190a3e8ec4cd65e2383a687c2cd36cb596a1dc8f23496984907698e935403b",
+      "bytes": 3806
+    },
+    "platform/services/quant-engine/gefi_quant/basel_rwa.py": {
+      "sha256": "86e27bdb07bc2ad3267942c0aa526e56ba482645ac938ac3dc9377efe1e6dc0e",
+      "bytes": 14445
+    },
+    "platform/services/quant-engine/gefi_quant/aggregate_capital.py": {
+      "sha256": "b223418a9847688634b156ae07a27d65728b16a3163343620d09094358e72085",
+      "bytes": 5803
+    },
+    "platform/packages/schemas/src/domain/common.ts": {
+      "sha256": "82e20343edc13e626ad510d972a0205871eecdbb20cc5aaa4c9317c660a1c291",
+      "bytes": 3571
+    },
+    "platform/packages/schemas/src/domain/manifests.ts": {
+      "sha256": "7780fd4fe61caecb969fa646ab7130331d3358a3c474089fb66e71efd7f44046",
+      "bytes": 6401
+    },
+    "platform/packages/schemas/src/domain/evidence.ts": {
+      "sha256": "72a1f88d31c58696ff5a6c2a8b2333fa4c92fb2e9898cc503556e287f9f4a50d",
+      "bytes": 12373
+    },
+    "platform/services/quant-engine/tests/reference_studies/basel-rwa-2026-12-04-inputs.json": {
+      "sha256": "288b9ea7720b9c24f93b7a18d25642ae2f5a5c36bc70b9b5c802a000ea7ac655",
+      "bytes": 65967
+    },
+    "platform/services/quant-engine/tests/reference_studies/basel-rwa-2026-12-04-observed.json": {
+      "sha256": "ebcdd269d40018402514d7ac94971ea5a1f651d07e240e16abe2246c8d41ba9c",
+      "bytes": 124667
+    }
+  },
+  "environment": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "pnpm": "11.25.0",
+    "declaredPnpm": "10.33.3",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "dependencyUse": "existing installed workspace dependencies; verify-deps-before-run=false; no lockfile or CI edits"
+  },
+  "checks": {
+    "apiVitest": {
+      "collected": 21,
+      "passed": 21,
+      "exitCode": 0
+    },
+    "pythonContext": {
+      "collected": 3,
+      "passed": 3,
+      "exitCode": 0
+    },
+    "pythonOriginalBasel": {
+      "collected": 6,
+      "passed": 6,
+      "exitCode": 0
+    },
+    "pythonOriginalAggregate": {
+      "collected": 7,
+      "passed": 7,
+      "exitCode": 0
+    },
+    "apiTypecheck": {
+      "exitCode": 0
+    }
+  },
+  "observations": {
+    "archived": {
+      "currency": "EUR",
+      "reportingDate": "2026-06-30",
+      "creditRwaMinor": "78",
+      "aggregateDenominatorMinor": {
+        "numerator": "78",
+        "denominator": "1"
+      },
+      "cet1HeadroomMinor": {
+        "numerator": "677",
+        "denominator": "50"
+      }
+    },
+    "later-policy": {
+      "currency": "EUR",
+      "reportingDate": "2026-08-01",
+      "creditRwaMinor": "114",
+      "aggregateDenominatorMinor": {
+        "numerator": "114",
+        "denominator": "1"
+      },
+      "cet1HeadroomMinor": {
+        "numerator": "209",
+        "denominator": "20"
+      }
+    }
+  },
+  "limitations": [
+    "Positive SA-only book-level EUR; no per-exposure FX or source-currency inference.",
+    "Both credit and aggregate packs supplied and unreviewed; references/coverage forwarded unchanged.",
+    "Manifest ceilings are declared test reference budgets, not measured CPU/RSS enforcement.",
+    "Real Python subprocesses and shared in-memory reference repositories; no production authorized route, registry activation, database or downstream output admission.",
+    "No statistical holdout, predictive score, legal/institutional validation or historical GF-M84 re-admission.",
+    "#756 controls version remains a separate unmerged candidate; no input-control/coverage arithmetic/general reader edits."
+  ]
+}

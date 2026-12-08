@@ -1,0 +1,518 @@
+{
+  "manifest": {
+    "manifestId": "135e48d3ec38bdfce59ca8aac7fe132c8d34d7f4a7752bd9ff8e446edb13d207",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic-basel-tenant",
+        "projectId": "synthetic-basel-project"
+      },
+      "modelDefinitionId": "model-basel-rwa-capital-calculator",
+      "modelVersionId": "basel-rwa-1_0_0",
+      "sourceRevision": "6966c61ddd3216c39cb243428f05b225a13e4965",
+      "sourceDigest": "844f4eaae7816f38254efe662fcb35d2118ce33ed503850b77fc34dcb7125bf4",
+      "environmentDigest": "9c4cba3aa579c6f59bb85302a4c77348d6bd3873fca170454aa0301c7be2a518",
+      "engine": {
+        "id": "gefi_quant-basel-rwa",
+        "sha256": "86e27bdb07bc2ad3267942c0aa526e56ba482645ac938ac3dc9377efe1e6dc0e",
+        "mediaType": "text/x-python",
+        "bytes": 14445
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "basel-rwa-1_0_0",
+      "parameters": {
+        "scope": "synthetic_capital_context",
+        "input": {
+          "approvals": [],
+          "capital": {
+            "at1Minor": "3",
+            "cet1GrossMinor": "20",
+            "deductions": [
+              {
+                "amountMinor": "1",
+                "id": "deduction"
+              }
+            ],
+            "tier2Minor": "2"
+          },
+          "currency": "EUR",
+          "exposures": [
+            {
+              "approach": "sa",
+              "collateral": [
+                {
+                  "currencyMismatch": false,
+                  "type": "eligible",
+                  "valueMinor": "20"
+                }
+              ],
+              "defaulted": false,
+              "exposureClass": "corporate",
+              "grade": "obligor",
+              "guarantee": {
+                "coveredMinor": "30",
+                "guarantorClass": "sovereign",
+                "guarantorGrade": "guarantor"
+              },
+              "id": "exposure",
+              "ltv": null,
+              "offBalance": [
+                {
+                  "amountMinor": "40",
+                  "type": "commitment"
+                }
+              ],
+              "onBalanceMinor": "100",
+              "pd": null
+            }
+          ],
+          "minorDigits": 2,
+          "reportingDate": "2026-08-01",
+          "requestedAssurance": "none",
+          "rulePack": {
+            "capitalMinimums": {
+              "cet1": "0.045",
+              "tier1": "0.06",
+              "total": "0.08"
+            },
+            "ccf": {
+              "commitment": "0.5"
+            },
+            "collateralHaircuts": {
+              "eligible": "0.1"
+            },
+            "defaultedRiskWeight": "1",
+            "effectiveFrom": "2026-07-01",
+            "effectiveUntil": "2027-01-01",
+            "fxHaircut": "0.05",
+            "id": "synthetic-controls-pack",
+            "irbFoundationCorporate": {
+              "lgdSeniorUnsecured": "0.45",
+              "maturityYears": "2.5",
+              "pdFloor": "0.0003",
+              "scalingFactor": "1"
+            },
+            "jurisdiction": "research-only",
+            "ltvBands": [
+              {
+                "maxLtv": null,
+                "riskWeight": "1"
+              }
+            ],
+            "references": {},
+            "saRiskWeights": {
+              "corporate": {
+                "obligor": "1.5"
+              },
+              "sovereign": {
+                "guarantor": "0.2"
+              }
+            },
+            "version": "research-2"
+          }
+        }
+      },
+      "policies": [
+        "16a72f88720d36029c4f3726373f02e41e6523c220ad95331c81782bf557569f"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 268435456,
+        "wallSeconds": 15,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "later-policy-attempt",
+    "runId": "later-policy-run",
+    "manifestId": "135e48d3ec38bdfce59ca8aac7fe132c8d34d7f4a7752bd9ff8e446edb13d207",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-08T07:10:28.161Z"
+  },
+  "receipt": {
+    "id": "later-policy-credit-receipt",
+    "scope": {
+      "tenantId": "synthetic-basel-tenant",
+      "projectId": "synthetic-basel-project"
+    },
+    "runId": "later-policy-run",
+    "attemptId": "later-policy-attempt",
+    "manifestId": "135e48d3ec38bdfce59ca8aac7fe132c8d34d7f4a7752bd9ff8e446edb13d207",
+    "modelVersionId": "basel-rwa-1_0_0",
+    "artifact": {
+      "id": "later-policy-artifact",
+      "sha256": "71b20492255acea998c68bd593e4750cee038d8083e765719d66506031e4d0d1",
+      "bytes": 2618,
+      "mediaType": "application/json"
+    },
+    "createdAt": "2026-12-08T07:10:28.162Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "later-policy-result",
+    "experimentId": "basel-context-conformance",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic-basel-tenant",
+      "projectId": "synthetic-basel-project"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "later-policy-run",
+      "status": "passed",
+      "sourceRevision": "6966c61ddd3216c39cb243428f05b225a13e4965"
+    },
+    "attemptId": "later-policy-attempt",
+    "parentAttemptId": null,
+    "manifestId": "135e48d3ec38bdfce59ca8aac7fe132c8d34d7f4a7752bd9ff8e446edb13d207",
+    "environmentDigest": "9c4cba3aa579c6f59bb85302a4c77348d6bd3873fca170454aa0301c7be2a518",
+    "dataVersions": [],
+    "configurationDigest": "72f49504993338b8232e4fd56bde3d472aeff02efe31be43b121ecfe65bde482",
+    "criteriaDigest": "4ff45108331a89e99485fa038786786c5b2a399fcac8d34f78b6bb38ee8dff85",
+    "metrics": [
+      {
+        "id": "producer-output",
+        "value": 1,
+        "unit": "outputs",
+        "denominator": 1,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "valuation_result",
+        "receiptId": "later-policy-credit-receipt"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-08T07:10:28.161Z",
+    "completedAt": "2026-12-08T07:10:28.162Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Synthetic in-memory reference admission only; no regulatory review, registry activation, durable service or historical GF-M84 re-admission."
+    ]
+  },
+  "artifactContent": "{\"attemptId\":\"later-policy-attempt\",\"manifestId\":\"135e48d3ec38bdfce59ca8aac7fe132c8d34d7f4a7752bd9ff8e446edb13d207\",\"modelVersionId\":\"basel-rwa-1_0_0\",\"output\":{\"allocationResidualMinor\":\"0\",\"approachAuthorisations\":[],\"assurance\":\"unsupported_complete_workload\",\"capitalBridgeMinor\":{\"at1\":\"3\",\"cet1\":\"19\",\"cet1Gross\":\"20\",\"deductions\":[{\"amountMinor\":\"1\",\"id\":\"deduction\"}],\"tier1\":\"22\",\"tier2\":\"2\",\"total\":\"24\"},\"capitalRatios\":{\"cet1\":{\"denominatorRwaMinor\":\"114\",\"meetsMinimum\":true,\"minimum\":{\"denominator\":\"200\",\"numerator\":\"9\"},\"numeratorMinor\":\"19\",\"ratio\":{\"denominator\":\"6\",\"numerator\":\"1\"},\"status\":\"computed\"},\"tier1\":{\"denominatorRwaMinor\":\"114\",\"meetsMinimum\":true,\"minimum\":{\"denominator\":\"50\",\"numerator\":\"3\"},\"numeratorMinor\":\"22\",\"ratio\":{\"denominator\":\"57\",\"numerator\":\"11\"},\"status\":\"computed\"},\"total\":{\"denominatorRwaMinor\":\"114\",\"meetsMinimum\":true,\"minimum\":{\"denominator\":\"25\",\"numerator\":\"2\"},\"numeratorMinor\":\"24\",\"ratio\":{\"denominator\":\"19\",\"numerator\":\"4\"},\"status\":\"computed\"}},\"comparativeScenarios\":\"analytical_only\",\"computationStatus\":\"computed\",\"configurationSha256\":\"cf477537661611ced222052c7d343c13fe4bab3a522efc3e9d4dcc4ab0638925\",\"currency\":\"EUR\",\"dataExceptions\":[],\"experimentStatus\":\"not_run\",\"exposures\":[{\"approach\":\"sa\",\"coveredByGuarantee\":{\"denominator\":\"1\",\"numerator\":\"30\"},\"eadMinor\":\"120\",\"exposureAfterCollateral\":{\"denominator\":\"1\",\"numerator\":\"102\"},\"exposureClass\":\"corporate\",\"guarantorRiskWeight\":{\"denominator\":\"5\",\"numerator\":\"1\"},\"id\":\"exposure\",\"obligorRiskWeight\":{\"denominator\":\"2\",\"numerator\":\"3\"},\"rwaExact\":{\"denominator\":\"1\",\"numerator\":\"114\"},\"rwaMinor\":\"114\"}],\"minorDigits\":2,\"model\":\"GF-M84\",\"modelVersion\":\"basel-rwa-1.0.0\",\"regulatoryStatus\":\"rule_pack_supplied_not_reviewed\",\"rulePack\":{\"effectiveFrom\":\"2026-07-01\",\"effectiveUntil\":\"2027-01-01\",\"id\":\"synthetic-controls-pack\",\"jurisdiction\":\"research-only\",\"sha256\":\"d49e851138499a0a5fe0701c4b3eba6f25cbbed39413296f38e9da3c211f9ddc\",\"version\":\"research-2\"},\"rwaByClassMinor\":{\"corporate\":\"114\"},\"sourceIdentityStatus\":\"caller_declared_not_registry_verified\",\"sourceReferences\":{\"citations\":{},\"completeness\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"missing\":[\"capitalMinimums.cet1\",\"capitalMinimums.tier1\",\"capitalMinimums.total\",\"ccf.commitment\",\"collateralHaircuts.eligible\",\"saRiskWeights.corporate\",\"saRiskWeights.sovereign\"],\"rulesUsed\":[\"capitalMinimums.cet1\",\"capitalMinimums.tier1\",\"capitalMinimums.total\",\"ccf.commitment\",\"collateralHaircuts.eligible\",\"saRiskWeights.corporate\",\"saRiskWeights.sovereign\"]},\"totalRwaMinor\":\"114\",\"unresolvedClassifications\":[]},\"runId\":\"later-policy-run\"}",
+  "read": {
+    "context": {
+      "currency": "EUR",
+      "minorDigits": 2,
+      "reportingDate": "2026-08-01",
+      "exposureCurrencyById": {
+        "exposure": "EUR"
+      },
+      "monetaryConvention": "declared_book_currency_minor_units_no_per_exposure_FX",
+      "source": {
+        "scope": {
+          "tenantId": "synthetic-basel-tenant",
+          "projectId": "synthetic-basel-project"
+        },
+        "resultId": "later-policy-result",
+        "runId": "later-policy-run",
+        "attemptId": "later-policy-attempt",
+        "manifestId": "135e48d3ec38bdfce59ca8aac7fe132c8d34d7f4a7752bd9ff8e446edb13d207",
+        "receiptId": "later-policy-credit-receipt",
+        "artifactSha256": "71b20492255acea998c68bd593e4750cee038d8083e765719d66506031e4d0d1",
+        "modelVersionId": "basel-rwa-1_0_0"
+      },
+      "exposureRule": {
+        "id": "synthetic-controls-pack",
+        "version": "research-2",
+        "jurisdiction": "research-only",
+        "effectiveFrom": "2026-07-01",
+        "effectiveUntil": "2027-01-01",
+        "contextDigest": "16a72f88720d36029c4f3726373f02e41e6523c220ad95331c81782bf557569f",
+        "producerRulePackSha256": "d49e851138499a0a5fe0701c4b3eba6f25cbbed39413296f38e9da3c211f9ddc"
+      },
+      "aggregatePolicy": {
+        "id": "synthetic-aggregate-policy",
+        "version": "research-2",
+        "jurisdiction": "research-only",
+        "effectiveFrom": "2026-07-01",
+        "effectiveUntil": "2027-01-01",
+        "sourceId": "synthetic-policy-research-2",
+        "contextDigest": "21aa64449556d7f22e93707a349bbb01e1e019b78f55c42f1da91751325eb7e1"
+      },
+      "currentExposurePolicyRelation": "not_assessed",
+      "currentAggregatePolicyRelation": "not_assessed",
+      "regulatoryReview": "reviewed_effective_jurisdiction_and_eligibility_pack_required"
+    },
+    "creditOutput": {
+      "allocationResidualMinor": "0",
+      "approachAuthorisations": [],
+      "assurance": "unsupported_complete_workload",
+      "capitalBridgeMinor": {
+        "at1": "3",
+        "cet1": "19",
+        "cet1Gross": "20",
+        "deductions": [
+          {
+            "amountMinor": "1",
+            "id": "deduction"
+          }
+        ],
+        "tier1": "22",
+        "tier2": "2",
+        "total": "24"
+      },
+      "capitalRatios": {
+        "cet1": {
+          "denominatorRwaMinor": "114",
+          "meetsMinimum": true,
+          "minimum": {
+            "denominator": "200",
+            "numerator": "9"
+          },
+          "numeratorMinor": "19",
+          "ratio": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "status": "computed"
+        },
+        "tier1": {
+          "denominatorRwaMinor": "114",
+          "meetsMinimum": true,
+          "minimum": {
+            "denominator": "50",
+            "numerator": "3"
+          },
+          "numeratorMinor": "22",
+          "ratio": {
+            "denominator": "57",
+            "numerator": "11"
+          },
+          "status": "computed"
+        },
+        "total": {
+          "denominatorRwaMinor": "114",
+          "meetsMinimum": true,
+          "minimum": {
+            "denominator": "25",
+            "numerator": "2"
+          },
+          "numeratorMinor": "24",
+          "ratio": {
+            "denominator": "19",
+            "numerator": "4"
+          },
+          "status": "computed"
+        }
+      },
+      "comparativeScenarios": "analytical_only",
+      "computationStatus": "computed",
+      "configurationSha256": "cf477537661611ced222052c7d343c13fe4bab3a522efc3e9d4dcc4ab0638925",
+      "currency": "EUR",
+      "dataExceptions": [],
+      "experimentStatus": "not_run",
+      "exposures": [
+        {
+          "approach": "sa",
+          "coveredByGuarantee": {
+            "denominator": "1",
+            "numerator": "30"
+          },
+          "eadMinor": "120",
+          "exposureAfterCollateral": {
+            "denominator": "1",
+            "numerator": "102"
+          },
+          "exposureClass": "corporate",
+          "guarantorRiskWeight": {
+            "denominator": "5",
+            "numerator": "1"
+          },
+          "id": "exposure",
+          "obligorRiskWeight": {
+            "denominator": "2",
+            "numerator": "3"
+          },
+          "rwaExact": {
+            "denominator": "1",
+            "numerator": "114"
+          },
+          "rwaMinor": "114"
+        }
+      ],
+      "minorDigits": 2,
+      "model": "GF-M84",
+      "modelVersion": "basel-rwa-1.0.0",
+      "regulatoryStatus": "rule_pack_supplied_not_reviewed",
+      "rulePack": {
+        "effectiveFrom": "2026-07-01",
+        "effectiveUntil": "2027-01-01",
+        "id": "synthetic-controls-pack",
+        "jurisdiction": "research-only",
+        "sha256": "d49e851138499a0a5fe0701c4b3eba6f25cbbed39413296f38e9da3c211f9ddc",
+        "version": "research-2"
+      },
+      "rwaByClassMinor": {
+        "corporate": "114"
+      },
+      "sourceIdentityStatus": "caller_declared_not_registry_verified",
+      "sourceReferences": {
+        "citations": {},
+        "completeness": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "missing": [
+          "capitalMinimums.cet1",
+          "capitalMinimums.tier1",
+          "capitalMinimums.total",
+          "ccf.commitment",
+          "collateralHaircuts.eligible",
+          "saRiskWeights.corporate",
+          "saRiskWeights.sovereign"
+        ],
+        "rulesUsed": [
+          "capitalMinimums.cet1",
+          "capitalMinimums.tier1",
+          "capitalMinimums.total",
+          "ccf.commitment",
+          "collateralHaircuts.eligible",
+          "saRiskWeights.corporate",
+          "saRiskWeights.sovereign"
+        ]
+      },
+      "totalRwaMinor": "114",
+      "unresolvedClassifications": []
+    },
+    "aggregateOutput": {
+      "model": "GF-M84",
+      "modelVersion": "aggregate-capital-1.0.0",
+      "configurationSha256": "e8ecac62b63f5c52117f84c21be8eee1ebbfb3959de1f2154e6eca80204e9f4c",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "sourceIdentityStatus": "caller_declared_not_registry_verified",
+      "currency": "EUR",
+      "minorDigits": 2,
+      "reportingDate": "2026-08-01",
+      "regulatoryStatus": "research_assumptions_unreviewed",
+      "policyIdentity": {
+        "id": "synthetic-aggregate-policy",
+        "version": "research-2",
+        "jurisdiction": "research-only",
+        "sourceId": "synthetic-policy-research-2",
+        "effectiveFrom": "2026-07-01",
+        "effectiveUntil": "2027-01-01"
+      },
+      "riskSourceIds": {
+        "credit": "later-policy-credit-receipt",
+        "market": "explicit-no-market",
+        "operational": "explicit-no-operational",
+        "cva": "explicit-no-cva",
+        "other": "explicit-no-other"
+      },
+      "preFloorRwaMinor": "114",
+      "standardizedRwaMinor": "114",
+      "floorFactor": {
+        "numerator": "11",
+        "denominator": "20"
+      },
+      "floorRwaMinor": {
+        "numerator": "627",
+        "denominator": "10"
+      },
+      "rwaDenominatorMinor": {
+        "numerator": "114",
+        "denominator": "1"
+      },
+      "floorUpliftMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "bufferAssumptions": {
+        "conservation": {
+          "rate": {
+            "numerator": "3",
+            "denominator": "100"
+          },
+          "sourceId": "illustrative-buffer-research-2"
+        }
+      },
+      "combinedBufferRate": {
+        "numerator": "3",
+        "denominator": "100"
+      },
+      "capitalTiers": {
+        "cet1": {
+          "eligibleCapitalMinor": "19",
+          "capitalRatio": {
+            "numerator": "1",
+            "denominator": "6"
+          },
+          "minimumRate": {
+            "numerator": "9",
+            "denominator": "200"
+          },
+          "minimumPlusBuffersRate": {
+            "numerator": "3",
+            "denominator": "40"
+          },
+          "headroomMinor": {
+            "numerator": "209",
+            "denominator": "20"
+          }
+        },
+        "tier1": {
+          "eligibleCapitalMinor": "22",
+          "capitalRatio": {
+            "numerator": "11",
+            "denominator": "57"
+          },
+          "minimumRate": {
+            "numerator": "3",
+            "denominator": "50"
+          },
+          "minimumPlusBuffersRate": {
+            "numerator": "9",
+            "denominator": "100"
+          },
+          "headroomMinor": {
+            "numerator": "587",
+            "denominator": "50"
+          }
+        },
+        "total": {
+          "eligibleCapitalMinor": "24",
+          "capitalRatio": {
+            "numerator": "4",
+            "denominator": "19"
+          },
+          "minimumRate": {
+            "numerator": "2",
+            "denominator": "25"
+          },
+          "minimumPlusBuffersRate": {
+            "numerator": "11",
+            "denominator": "100"
+          },
+          "headroomMinor": {
+            "numerator": "573",
+            "denominator": "50"
+          }
+        }
+      },
+      "ratioStatus": "calculated",
+      "bindingBufferTiers": [
+        "cet1"
+      ],
+      "bufferHeadroomMinor": {
+        "numerator": "209",
+        "denominator": "20"
+      }
+    }
+  }
+}
