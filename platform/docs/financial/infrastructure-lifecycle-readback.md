@@ -99,3 +99,17 @@ S01 owns declaration/activation and durable permission/result operations. S03 ma
 consume the bounded reference view, but it must not become the tenant result
 fallback. Financial readback/covenant/debt checks stay with #809; indexed tariff
 rules stay with #717/current tariff owner. #155 remains open.
+
+## Executed evidence
+
+At source `64440b76df7a1b7ec23b2e3c5e05113d82db32b5`: all322 web tests
+(including7 new),7 new Python methods,5 registered project-group methods,
+16 unchanged producer methods and6 exact-#809 compatibility methods passed;
+zero failed/skipped. Typecheck passed; lint passed with one existing unused
+variable warning in `state-contrast-browser-check.mjs`. Exact artifact replay
+matched retained bytes on Python3.12.14. Browser checks passed1440/1024/390,
+zero page overflow/errors, exact receipt identity, all case switches and503/
+integrity/retry paths. Screenshots, commands/counts and logs are in the
+[verification index](evidence/infrastructure-lifecycle-2026-12-08/verification.json).
+Node24.22.3/Next15.5.29 and available pnpm11.25.0 fallback were used; repository
+pnpm10.33.3 remains declared. Dependency reuse disabled automatic install only.
