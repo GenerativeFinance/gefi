@@ -1,0 +1,610 @@
+[
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "outcome"
+    ],
+    "before": "resident",
+    "after": "insufficient_information",
+    "rejected": true,
+    "issueFields": [
+      "outcome"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "residentJurisdiction"
+    ],
+    "before": "AA",
+    "after": "BB",
+    "rejected": true,
+    "issueFields": [
+      "residentJurisdiction"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "decisiveRule"
+    ],
+    "before": "day_count:AA",
+    "after": "day_count:BB",
+    "rejected": true,
+    "issueFields": [
+      "decisiveRule"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "trace",
+      0,
+      "countedDays"
+    ],
+    "before": 183,
+    "after": 182,
+    "rejected": true,
+    "issueFields": [
+      "day_count:AA.countedDays"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "trace",
+      0,
+      "factsUsed"
+    ],
+    "before": [
+      "s0"
+    ],
+    "after": [
+      "invented-source"
+    ],
+    "rejected": true,
+    "issueFields": [
+      "day_count:AA.factsUsed"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "factsUsed"
+    ],
+    "before": [
+      "s0"
+    ],
+    "after": [
+      "invented-source"
+    ],
+    "rejected": true,
+    "issueFields": [
+      "factsUsed"
+    ]
+  },
+  {
+    "caseId": "both-homes-vital-BB",
+    "producer": "v1",
+    "path": [
+      "trace",
+      3,
+      "value"
+    ],
+    "before": "BB",
+    "after": "AA",
+    "rejected": true,
+    "issueFields": [
+      "tie_breaker:centre_of_vital_interests.value"
+    ]
+  },
+  {
+    "caseId": "decisive-gap",
+    "producer": "v1",
+    "path": [
+      "missingFacts",
+      0,
+      "unaccountedRanges",
+      0,
+      "start"
+    ],
+    "before": "2026-01-05",
+    "after": "2026-01-06",
+    "rejected": true,
+    "issueFields": [
+      "missingFacts"
+    ]
+  },
+  {
+    "caseId": "future-home-withheld",
+    "producer": "v1",
+    "path": [
+      "missingFacts",
+      0,
+      "reason"
+    ],
+    "before": "recorded_after_as_of_date",
+    "after": "observed_absent",
+    "rejected": true,
+    "issueFields": [
+      "missingFacts"
+    ]
+  },
+  {
+    "caseId": "future-home-withheld",
+    "producer": "v1",
+    "path": [
+      "withheldFactIds"
+    ],
+    "before": [
+      "ph"
+    ],
+    "after": [],
+    "rejected": true,
+    "issueFields": [
+      "withheldFactIds"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "ruleSet",
+      "version"
+    ],
+    "before": "hypothetical-v1",
+    "after": "wrong-version",
+    "rejected": true,
+    "issueFields": [
+      "ruleSet.version"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "ruleSet",
+      "effectiveFrom"
+    ],
+    "before": "1800-01-01",
+    "after": "2026-01-01",
+    "rejected": true,
+    "issueFields": [
+      "ruleSet.effectiveFrom"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "ruleSet",
+      "effectiveTo"
+    ],
+    "before": "2100-12-31",
+    "after": null,
+    "rejected": true,
+    "issueFields": [
+      "ruleSet.effectiveTo"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "ruleSet",
+      "thresholdDays",
+      "AA"
+    ],
+    "before": 183,
+    "after": 184,
+    "rejected": true,
+    "issueFields": [
+      "ruleSet.thresholdDays"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "configurationSha256"
+    ],
+    "before": "373a6f6d630e4daa232d6b46c86f101eedb66edc842397e17df24b806bd5bb27",
+    "after": "0000000000000000000000000000000000000000000000000000000000000000",
+    "rejected": true,
+    "issueFields": [
+      "configurationSha256"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "asOfDate"
+    ],
+    "before": "2027-01-15",
+    "after": "2027-01-16",
+    "rejected": true,
+    "issueFields": [
+      "asOfDate"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "period",
+      "end"
+    ],
+    "before": "2026-12-31",
+    "after": "2026-12-30",
+    "rejected": true,
+    "issueFields": [
+      "period"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "reportability"
+    ],
+    "before": "not_assessed",
+    "after": "reportable",
+    "rejected": true,
+    "issueFields": [
+      "reportability"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "experimentStatus"
+    ],
+    "before": "not_run",
+    "after": "passed",
+    "rejected": true,
+    "issueFields": [
+      "experimentStatus"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v1",
+    "path": [
+      "modelVersion"
+    ],
+    "before": "tax-residency-1.0.0",
+    "after": "unknown",
+    "rejected": true,
+    "issueFields": [
+      "modelVersion"
+    ]
+  },
+  {
+    "caseId": "both-homes-vital-BB",
+    "producer": "v1",
+    "path": [
+      "trace"
+    ],
+    "mutation": "swap tie-breaker order",
+    "rejected": true,
+    "issueFields": [
+      "trace.orderAndResults",
+      "tie_breaker:permanent_home.value",
+      "tie_breaker:permanent_home.factsUsed",
+      "tie_breaker:centre_of_vital_interests.value",
+      "tie_breaker:centre_of_vital_interests.factsUsed"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "outcome"
+    ],
+    "before": "resident",
+    "after": "insufficient_information",
+    "rejected": true,
+    "issueFields": [
+      "outcome"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "residentJurisdiction"
+    ],
+    "before": "AA",
+    "after": "BB",
+    "rejected": true,
+    "issueFields": [
+      "residentJurisdiction"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "decisiveRule"
+    ],
+    "before": "day_count:AA",
+    "after": "day_count:BB",
+    "rejected": true,
+    "issueFields": [
+      "decisiveRule"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "trace",
+      0,
+      "countedDays"
+    ],
+    "before": 183,
+    "after": 182,
+    "rejected": true,
+    "issueFields": [
+      "day_count:AA.countedDays"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "trace",
+      0,
+      "factsUsed"
+    ],
+    "before": [
+      "s0"
+    ],
+    "after": [
+      "invented-source"
+    ],
+    "rejected": true,
+    "issueFields": [
+      "day_count:AA.factsUsed"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "factsUsed"
+    ],
+    "before": [
+      "s0"
+    ],
+    "after": [
+      "invented-source"
+    ],
+    "rejected": true,
+    "issueFields": [
+      "factsUsed"
+    ]
+  },
+  {
+    "caseId": "both-homes-vital-BB",
+    "producer": "v2",
+    "path": [
+      "trace",
+      3,
+      "value"
+    ],
+    "before": "BB",
+    "after": "AA",
+    "rejected": true,
+    "issueFields": [
+      "tie_breaker:centre_of_vital_interests.value"
+    ]
+  },
+  {
+    "caseId": "decisive-gap",
+    "producer": "v2",
+    "path": [
+      "missingFacts",
+      0,
+      "unaccountedRanges",
+      0,
+      "start"
+    ],
+    "before": "2026-01-05",
+    "after": "2026-01-06",
+    "rejected": true,
+    "issueFields": [
+      "missingFacts"
+    ]
+  },
+  {
+    "caseId": "future-home-withheld",
+    "producer": "v2",
+    "path": [
+      "missingFacts",
+      0,
+      "reason"
+    ],
+    "before": "recorded_after_as_of_date",
+    "after": "observed_absent",
+    "rejected": true,
+    "issueFields": [
+      "missingFacts"
+    ]
+  },
+  {
+    "caseId": "future-home-withheld",
+    "producer": "v2",
+    "path": [
+      "withheldFactIds"
+    ],
+    "before": [
+      "ph"
+    ],
+    "after": [],
+    "rejected": true,
+    "issueFields": [
+      "withheldFactIds"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "ruleSet",
+      "version"
+    ],
+    "before": "hypothetical-v1",
+    "after": "wrong-version",
+    "rejected": true,
+    "issueFields": [
+      "ruleSet.version"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "ruleSet",
+      "effectiveFrom"
+    ],
+    "before": "1800-01-01",
+    "after": "2026-01-01",
+    "rejected": true,
+    "issueFields": [
+      "ruleSet.effectiveFrom"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "ruleSet",
+      "effectiveTo"
+    ],
+    "before": "2100-12-31",
+    "after": null,
+    "rejected": true,
+    "issueFields": [
+      "ruleSet.effectiveTo"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "ruleSet",
+      "thresholdDays",
+      "AA"
+    ],
+    "before": 183,
+    "after": 184,
+    "rejected": true,
+    "issueFields": [
+      "ruleSet.thresholdDays"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "configurationSha256"
+    ],
+    "before": "3ae76555d834fb977057356a194d1a8389b7647ec312262611ba99eccbb25c9b",
+    "after": "0000000000000000000000000000000000000000000000000000000000000000",
+    "rejected": true,
+    "issueFields": [
+      "configurationSha256"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "asOfDate"
+    ],
+    "before": "2027-01-15",
+    "after": "2027-01-16",
+    "rejected": true,
+    "issueFields": [
+      "asOfDate"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "period",
+      "end"
+    ],
+    "before": "2026-12-31",
+    "after": "2026-12-30",
+    "rejected": true,
+    "issueFields": [
+      "period"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "reportability"
+    ],
+    "before": "not_assessed",
+    "after": "reportable",
+    "rejected": true,
+    "issueFields": [
+      "reportability"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "experimentStatus"
+    ],
+    "before": "not_run",
+    "after": "passed",
+    "rejected": true,
+    "issueFields": [
+      "experimentStatus"
+    ]
+  },
+  {
+    "caseId": "threshold-183",
+    "producer": "v2",
+    "path": [
+      "modelVersion"
+    ],
+    "before": "tax-residency-tests-1.0.0",
+    "after": "unknown",
+    "rejected": true,
+    "issueFields": [
+      "modelVersion"
+    ]
+  },
+  {
+    "caseId": "both-homes-vital-BB",
+    "producer": "v2",
+    "path": [
+      "trace"
+    ],
+    "mutation": "swap tie-breaker order",
+    "rejected": true,
+    "issueFields": [
+      "trace.orderAndResults",
+      "tie_breaker:permanent_home.value",
+      "tie_breaker:permanent_home.factsUsed",
+      "tie_breaker:centre_of_vital_interests.value",
+      "tie_breaker:centre_of_vital_interests.factsUsed"
+    ]
+  }
+]

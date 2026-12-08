@@ -85,3 +85,42 @@ peak child RSS or enforced resource claim is inferred from elapsed time.
 certification, or issue closure follows. Keep #129 open. Existing catalogue
 claims and original study statuses are not promoted by this study. FZKML and
 live execution are outside this patch.
+
+## Executed outcome
+
+Qualifying source: `c6130e3021361f7b62b2570cb297a6f23c6c1f2c`.
+Python **3.12.14**, local macOS process (exact platform string and commands in
+`results/gfm16-boundary-matrix/attempt-1/receipt.json`). All **47** focused tests
+were collected and passed by the canonical worker: 14 new, plus the preserved
+12/10/11 tax suites. No failures or skips. This is local counted evidence;
+hosted checks are assessed separately on the PR revision.
+
+All **72/72** producer calls matched their expected readback: **54** computed
+results (27 cases × two versions) and **18** expected input rejections (nine ×
+two). All **12/12** expected abstentions matched (six cases × two), including
+named missing facts/reasons and exact date ranges where applicable. All **42**
+corrupted-result controls were rejected. The day-count-only baseline matched
+**18/27** expected result labels and abstained **0/27** times. These are fixed
+matrix counts, not population accuracy estimates or a claim of improvement
+against tax law. The additional unresolved mutual-agreement case retains its
+own state rather than becoming a residency conclusion.
+
+Retained qualifying artifacts (SHA-256 of file bytes):
+
+| Artifact under `results/gfm16-boundary-matrix/attempt-1/` | SHA-256 |
+|---|---|
+| `result.json` | `496a36eceacfe6227bbc735a4564d020dae67cd96356ecba4db8c638f921e4e6` |
+| `negative-controls.json` | `63c85531de44fceb0347657c870a8f408d9d72b2406b901d00513cf63c0d3765` |
+| `receipt.json` | `ec9f7a464d0973d08f2010a8578b8913f3eb3af03e2454dafd8e9487bcaf9ae3` |
+
+Protocol bytes: `ce468ac969af61f562aa5844dbeb4ba06cf53a046faab097b3089e6fad41d681`.
+Fixture bytes: `12870e9ffafd0036990ff5836198fdf601e1a9b9b97b4d549c3e664bd2da2e0b`.
+`reportCanonicalSha256` in the receipt hashes sorted compact JSON; the table
+above hashes the archived pretty-printed bytes. Both identities are explicit.
+
+The first development replay is also retained under `development-attempt-1/`.
+Its outputs match, but exact uncommitted source contents were not archived at
+execution, so it is explicitly **nonqualifying** evidence. The committed-source
+attempt replaces it for qualification without rewriting it. The recorder
+appends source/receipt history; it does not alter the original model's
+`not_run` status or any previous study outcome.
