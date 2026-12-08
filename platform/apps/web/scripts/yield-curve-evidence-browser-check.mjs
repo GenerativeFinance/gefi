@@ -16,6 +16,8 @@ try {
     await page.goto(`${base}/evaluation/evidence?run=missing-yield-run#yield-curve-explanation`);
     const panel = page.getByTestId("yield-curve-evidence");
     await panel.waitFor();
+    assert.equal(await page.getByText("This run is not in this browser session", { exact: true }).isVisible(), true);
+    assert.equal(await page.getByTestId("selected-run").count(), 0);
     await panel.scrollIntoViewIfNeeded();
     const text = await panel.innerText();
     for (const message of ["invented inputs, not your selected project run", "12, 60, 120 months (1, 5 and 10 years)",
@@ -43,7 +45,7 @@ try {
       await grid.press("ArrowRight"); await page.waitForTimeout(150);
       const changed = await grid.evaluate(element => element.scrollLeft);
       assert.ok(changed > 0);
-      await grid.press("Home");
+      await grid.evaluate(element => { element.scrollLeft = 0; });
     }
     const summary = panel.locator("summary");
     await summary.focus(); await summary.press("Enter");
@@ -60,8 +62,15 @@ try {
     assert.ok(size.document <= size.inner + 1, JSON.stringify(size));
     assert.deepEqual(errors, []);
     await panel.screenshot({ path: `${out}/yield-evidence-${width}.png` });
+    const publishedScores = await grid.innerText();
+    await page.goto(`${base}/evaluation/evidence?run=RUN-2292#yield-curve-explanation`);
+    assert.ok((await page.getByTestId("selected-run").innerText()).includes("RUN-2292"));
+    assert.equal(await page.getByRole("region", { name: "Recorded synthetic yield-curve forecast scores", exact: true }).innerText(), publishedScores);
+    await page.reload();
+    assert.equal(await page.getByRole("region", { name: "Recorded synthetic yield-curve forecast scores", exact: true }).innerText(), publishedScores);
     observations.push({ width, exactUnitsAndHorizon: true, recordedScores: true, energyVersusPointError: true,
       unavailableEmpiricalAndProjectExecution: true, keyboardDisclosureAndSourceLinks: true,
+      missingSelectedRunNotReplacedByPublishedEvidence: true, publishedScoresStableOnRunChangeAndReload: true,
       horizontalTableKeyboardScroll: scroll.content > scroll.width ? "passed" : "not_needed", ...size, pageErrors: errors });
     if (width === 1024) {
       // Browser zoom-equivalent CSS viewport at 200%; no device-scale-only claim.

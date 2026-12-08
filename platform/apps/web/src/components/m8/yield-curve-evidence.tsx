@@ -40,7 +40,7 @@ export function YieldCurveEvidence() {
     </div>
     <p className="sm" data-testid="yield-quality-scope">
       The retained study <b>{evidence.status}</b> its registered joint-distribution criterion. Energy score assesses the joint scenario distribution;
-      point RMSE assesses point-forecast errors at each tenor. Here the joint scenarios have lower energy score but higher point RMSE than the unchanged curve at all three scored tenors.
+      point RMSE (root mean squared error) assesses point-forecast errors at each tenor. Here the joint scenarios have lower energy score but higher point RMSE than the unchanged curve at all three scored tenors.
       This pass is limited to the declared synthetic population; it does not establish market forecasting quality.
     </p>
     <p className="sm mu" data-testid="yield-unavailable">
@@ -55,7 +55,7 @@ export function YieldCurveEvidence() {
           <a href={source.url}>{source.label}</a><br />SHA-256 <code>{source.sha256}</code>
         </li>)}
       </ul>
-      <p className="xs mu">Commit-pinned public records. Forecast measurement source: <code>{evidence.measurementSource}</code>. Qualification inputs are invented conformance cases; the empirical market forecast remains unmeasured.</p>
+      <p className="xs mu">Commit-pinned public records. Forecast measurement source: <code>{evidence.measurementSource}</code>. The linked timing and repricing fixtures are invented conformance cases. The separate public-source availability audit is not an empirical forecast evaluation.</p>
     </details>
   </section>;
 }
