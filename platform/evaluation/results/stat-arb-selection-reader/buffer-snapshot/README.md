@@ -1,0 +1,7 @@
+# Verified-byte snapshot fix — Refs #169
+
+Source `4625157122291f94b8709d4e008577d0a8dfd728`, clean before/after execution. Normal web test entry343/343 includes13 reader regressions; typecheck/focused lint pass. Full method/output/command/environment evidence is in execution.json and logs. The new mapped output is byte-identical to ../readback.json; its exact SHA is recorded instead of duplicating the1MB file.
+
+Actual pre-fix focused regression:12passed/1failed (`0.99 !== 0.10`). A caller mutated the protocol alpha buffer after the read started, while WebCrypto was pending. The old reader parsed that changed buffer under the original verified digest. The failure is retained in before-focused.txt. Post-fix13/13 focused results are in after-focused.txt. The reader now size-checks, copies bytes/expected digest, hashes and parses the same private snapshot. Source bytes never become a changed alpha under the original protocol identity.
+
+This is a reader integrity fix. No archived candidate score, fit, null draw, threshold, protocol, research attempt or ledger was executed/modified. All35 original archive/source pins remain unchanged. Original consumer source43eeca64 evidence remains historical; its reader-source digests are verified against that Git revision, while this record pins the corrected source. The five shared discovery tests are reused from the immediately preceding publication: shared source/metadata bytes did not change. Hosted checks for the new head are reported separately on #834.

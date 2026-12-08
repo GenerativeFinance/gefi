@@ -1,0 +1,46 @@
+(node:11252) [DEP0205] DeprecationWarning: `module.register()` is deprecated. Use `module.registerHooks()` instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+(node:11252) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-169-nested-selection-study/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-169-nested-selection-study/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ exact #834 bytes transfer through the existing evaluation reader without score recomputation (26.539541ms)
+✔ formation family m is16/14;470 repeated hypotheses never becomes a global correction denominator (11.2005ms)
+✔ all six correction identities, alpha, null limitation and selection lists remain distinct (10.1145ms)
+✔ per-window intervals stay unavailable; native sample sizes/std/coverage do not become pooled confidence bands (10.612583ms)
+✔ missing result preserves declared population/windows and returns unavailable rather than a passed empty report (0.626709ms)
+✔ zero-eligible structural window is explicit and never a zero-risk, zero-return or precise estimate (18.448917ms)
+✔ zero selected pairs with16 eligible candidates is not an empty eligible universe (21.970917ms)
+✔ no-position measured-zero baseline differs from missing data and an empty eligible family (10.174083ms)
+✔ mismatched protocol/version/producer and byte digests refuse readback (32.754709ms)
+✔ foreign/duplicate windows, candidate IDs, correction-family counts and selection membership are refused (92.606625ms)
+✔ missing per-window sample count or falsely complete truncated coverage cannot become measured certainty (44.87925ms)
+✔ archives and failed/passed discovery wrappers remain immutable and retain their separate outcomes (24.075375ms)
+✖ async byte verification parses the same immutable protocol snapshot it hashed (11.349917ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 516.402167
+
+✖ failing tests:
+
+test at src/lib/m8/stat-arb-selection-readable.test.mjs:172:1
+✖ async byte verification parses the same immutable protocol snapshot it hashed (11.349917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '0.99' !== '0.10'
+  
+      at TestContext.<anonymous> (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-169-nested-selection-study/platform/apps/web/src/lib/m8/stat-arb-selection-readable.test.mjs:180:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0.99',
+    expected: '0.10',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
