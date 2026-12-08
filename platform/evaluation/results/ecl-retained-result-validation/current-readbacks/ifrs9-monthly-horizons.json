@@ -1,0 +1,545 @@
+{
+  "scope": "public_synthetic_numerical_readback_not_activation",
+  "manifest": {
+    "manifestId": "9b5649784ab2c0bcfe2a96a69fb8b333e11ae576372f2b80e544d33bf5b8c289",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic-ecl-tenant",
+        "projectId": "synthetic-ecl-project"
+      },
+      "modelDefinitionId": "model-cecl-ifrs9-ecl-engine",
+      "modelVersionId": "ecl-1_0_0",
+      "sourceRevision": "ef1dd1c6eabfbd0f2612f92fc8cbb24eafdf2312",
+      "sourceDigest": "fecf107b295f7c3310990835bd5fddec850865bc1ac20bc925df9c148b885efd",
+      "environmentDigest": "338568b031e1ae0fdb91045245e346304439211f8ca4084792cc62701c3faabf",
+      "engine": {
+        "id": "gefi_quant-ecl",
+        "sha256": "1beeeb12d1ea0ebafe87112d7abe4f74cfa13bda6759cb5a9c17769cf21d0820",
+        "mediaType": "text/x-python",
+        "bytes": 11650
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "ecl-1_0_0",
+      "parameters": {
+        "scope": "synthetic_ecl_serialization_control",
+        "input": {
+          "currency": "EUR",
+          "exposures": [
+            {
+              "creditImpaired": false,
+              "daysPastDue": 0,
+              "eadMinor": [
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100"
+              ],
+              "eirPpm": 0,
+              "id": "loan-a",
+              "lgd": {
+                "base": [
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5"
+                ]
+              },
+              "marginalPd": {
+                "base": [
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001"
+                ]
+              },
+              "originationLifetimePd": null,
+              "stage": 1
+            },
+            {
+              "creditImpaired": false,
+              "daysPastDue": 0,
+              "eadMinor": [
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100"
+              ],
+              "eirPpm": 0,
+              "id": "loan-b",
+              "lgd": {
+                "base": [
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5"
+                ]
+              },
+              "marginalPd": {
+                "base": [
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001"
+                ]
+              },
+              "originationLifetimePd": null,
+              "stage": 2
+            },
+            {
+              "creditImpaired": true,
+              "daysPastDue": 0,
+              "eadMinor": [
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100",
+                "100"
+              ],
+              "eirPpm": 0,
+              "id": "loan-c",
+              "lgd": {
+                "base": [
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5",
+                  "0.5"
+                ]
+              },
+              "marginalPd": {
+                "base": [
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001",
+                  "0.001"
+                ]
+              },
+              "originationLifetimePd": null,
+              "stage": 3
+            }
+          ],
+          "framework": "ifrs9",
+          "minorDigits": 2,
+          "periodsPerYear": 12,
+          "policy": {
+            "dpdBackstop": 30,
+            "sicrLifetimePdRatio": "2",
+            "stageAssignment": "supplied"
+          },
+          "priorAllowances": [],
+          "reportingDate": "2026-12-31",
+          "requestedAssurance": "none",
+          "scenarios": [
+            {
+              "id": "base",
+              "weight": "1"
+            }
+          ]
+        },
+        "configuration": {
+          "id": "ecl-1_0_0-declaration",
+          "sha256": "e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525",
+          "bytes": 27955,
+          "mediaType": "application/json"
+        }
+      },
+      "policies": [
+        "e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 268435456,
+        "wallSeconds": 15,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "readback-attempt-ifrs9-monthly-horizons",
+    "runId": "readback-run-ifrs9-monthly-horizons",
+    "manifestId": "9b5649784ab2c0bcfe2a96a69fb8b333e11ae576372f2b80e544d33bf5b8c289",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-07T22:30:43.736758Z"
+  },
+  "receipt": {
+    "id": "readback-receipt-ifrs9-monthly-horizons",
+    "scope": {
+      "tenantId": "synthetic-ecl-tenant",
+      "projectId": "synthetic-ecl-project"
+    },
+    "runId": "readback-run-ifrs9-monthly-horizons",
+    "attemptId": "readback-attempt-ifrs9-monthly-horizons",
+    "manifestId": "9b5649784ab2c0bcfe2a96a69fb8b333e11ae576372f2b80e544d33bf5b8c289",
+    "modelVersionId": "ecl-1_0_0",
+    "artifact": {
+      "id": "readback-artifact-ifrs9-monthly-horizons",
+      "sha256": "eba6dff11d107c01f3274b2e4bd1866411714de8ab9bfb03d345979df9af593f",
+      "bytes": 1975,
+      "mediaType": "application/json"
+    },
+    "createdAt": "2026-12-07T22:30:43.745841Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "readback-result-ifrs9-monthly-horizons",
+    "experimentId": "ecl-output-readback",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic-ecl-tenant",
+      "projectId": "synthetic-ecl-project"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "readback-run-ifrs9-monthly-horizons",
+      "status": "passed",
+      "sourceRevision": "ef1dd1c6eabfbd0f2612f92fc8cbb24eafdf2312"
+    },
+    "attemptId": "readback-attempt-ifrs9-monthly-horizons",
+    "parentAttemptId": null,
+    "manifestId": "9b5649784ab2c0bcfe2a96a69fb8b333e11ae576372f2b80e544d33bf5b8c289",
+    "environmentDigest": "338568b031e1ae0fdb91045245e346304439211f8ca4084792cc62701c3faabf",
+    "dataVersions": [],
+    "configurationDigest": "b7b182a6c31d4af67821089cd2c9f32061d2dc9731030845340188e0c40eace7",
+    "criteriaDigest": "64afdfb512791ad91c8715b6c5da4fdfd0191e63adf4a9fa9f8fd08202d18d57",
+    "metrics": [
+      {
+        "id": "producer-output",
+        "value": 1,
+        "unit": "outputs",
+        "denominator": 1,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "valuation_result",
+        "receiptId": "readback-receipt-ifrs9-monthly-horizons"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-07T22:30:43.736758Z",
+    "completedAt": "2026-12-07T22:30:43.745841Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Public synthetic consumer-test attempt only; not GF-M81 v1 re-admission, calibration, policy review or authorized production activation."
+    ]
+  },
+  "artifactContent": "{\"attemptId\":\"readback-attempt-ifrs9-monthly-horizons\",\"manifestId\":\"9b5649784ab2c0bcfe2a96a69fb8b333e11ae576372f2b80e544d33bf5b8c289\",\"modelVersionId\":\"ecl-1_0_0\",\"output\":{\"accountingPolicyCompliance\":\"not_established\",\"allowanceMinor\":\"52\",\"assurance\":\"unsupported_complete_workload\",\"bridge\":{\"closingMinor\":\"52\",\"movements\":{\"new_exposures\":\"52\"},\"openingMinor\":\"0\",\"residualMinor\":\"0\"},\"calibration\":\"supplied_pd_lgd_not_validated\",\"computationStatus\":\"computed\",\"configurationSha256\":\"8841b8eafc01645b23b006285b330036b8b5800eda31e88b927967f9148d2359\",\"currency\":\"EUR\",\"exactWeightedEcl\":{\"denominator\":\"5\",\"numerator\":\"259\"},\"experimentStatus\":\"not_run\",\"exposures\":[{\"allowanceMinor\":\"1\",\"horizonPeriods\":12,\"id\":\"loan-a\",\"measurement\":\"twelve_month\",\"scenarioEcl\":{\"base\":{\"denominator\":\"5\",\"numerator\":\"3\"}},\"stage\":1,\"stageReasons\":[\"supplied_stage\"],\"weightedEcl\":{\"denominator\":\"5\",\"numerator\":\"3\"},\"weightedLifetimePd\":{\"denominator\":\"125\",\"numerator\":\"3\"}},{\"allowanceMinor\":\"1\",\"horizonPeriods\":24,\"id\":\"loan-b\",\"measurement\":\"lifetime\",\"scenarioEcl\":{\"base\":{\"denominator\":\"5\",\"numerator\":\"6\"}},\"stage\":2,\"stageReasons\":[\"supplied_stage\"],\"weightedEcl\":{\"denominator\":\"5\",\"numerator\":\"6\"},\"weightedLifetimePd\":{\"denominator\":\"125\",\"numerator\":\"3\"}},{\"allowanceMinor\":\"50\",\"horizonPeriods\":0,\"id\":\"loan-c\",\"measurement\":\"lifetime_credit_impaired\",\"scenarioEcl\":{\"base\":{\"denominator\":\"1\",\"numerator\":\"50\"}},\"stage\":3,\"stageReasons\":[\"supplied_stage\"],\"weightedEcl\":{\"denominator\":\"1\",\"numerator\":\"50\"},\"weightedLifetimePd\":{\"denominator\":\"125\",\"numerator\":\"3\"}}],\"framework\":\"ifrs9\",\"minorDigits\":2,\"model\":\"GF-M81\",\"modelVersion\":\"ecl-1.0.0\",\"postingRoundingResidual\":{\"denominator\":\"5\",\"numerator\":\"1\"},\"reportingDate\":\"2026-12-31\",\"scenarioOnlyEcl\":{\"base\":{\"denominator\":\"5\",\"numerator\":\"259\"}},\"sourceIdentityStatus\":\"caller_declared_not_registry_verified\",\"stageAllowancesMinor\":{\"1\":\"1\",\"2\":\"1\",\"3\":\"50\"}},\"runId\":\"readback-run-ifrs9-monthly-horizons\"}",
+  "readback": {
+    "resultId": "readback-result-ifrs9-monthly-horizons",
+    "runId": "readback-run-ifrs9-monthly-horizons",
+    "attemptId": "readback-attempt-ifrs9-monthly-horizons",
+    "manifestId": "9b5649784ab2c0bcfe2a96a69fb8b333e11ae576372f2b80e544d33bf5b8c289",
+    "receiptId": "readback-receipt-ifrs9-monthly-horizons",
+    "artifactSha256": "eba6dff11d107c01f3274b2e4bd1866411714de8ab9bfb03d345979df9af593f",
+    "framework": "ifrs9",
+    "modelVersionId": "ecl-1_0_0",
+    "output": {
+      "accountingPolicyCompliance": "not_established",
+      "allowanceMinor": "52",
+      "assurance": "unsupported_complete_workload",
+      "bridge": {
+        "closingMinor": "52",
+        "movements": {
+          "new_exposures": "52"
+        },
+        "openingMinor": "0",
+        "residualMinor": "0"
+      },
+      "calibration": "supplied_pd_lgd_not_validated",
+      "computationStatus": "computed",
+      "configurationSha256": "8841b8eafc01645b23b006285b330036b8b5800eda31e88b927967f9148d2359",
+      "currency": "EUR",
+      "exactWeightedEcl": {
+        "denominator": "5",
+        "numerator": "259"
+      },
+      "experimentStatus": "not_run",
+      "exposures": [
+        {
+          "allowanceMinor": "1",
+          "horizonPeriods": 12,
+          "id": "loan-a",
+          "measurement": "twelve_month",
+          "scenarioEcl": {
+            "base": {
+              "denominator": "5",
+              "numerator": "3"
+            }
+          },
+          "stage": 1,
+          "stageReasons": [
+            "supplied_stage"
+          ],
+          "weightedEcl": {
+            "denominator": "5",
+            "numerator": "3"
+          },
+          "weightedLifetimePd": {
+            "denominator": "125",
+            "numerator": "3"
+          }
+        },
+        {
+          "allowanceMinor": "1",
+          "horizonPeriods": 24,
+          "id": "loan-b",
+          "measurement": "lifetime",
+          "scenarioEcl": {
+            "base": {
+              "denominator": "5",
+              "numerator": "6"
+            }
+          },
+          "stage": 2,
+          "stageReasons": [
+            "supplied_stage"
+          ],
+          "weightedEcl": {
+            "denominator": "5",
+            "numerator": "6"
+          },
+          "weightedLifetimePd": {
+            "denominator": "125",
+            "numerator": "3"
+          }
+        },
+        {
+          "allowanceMinor": "50",
+          "horizonPeriods": 0,
+          "id": "loan-c",
+          "measurement": "lifetime_credit_impaired",
+          "scenarioEcl": {
+            "base": {
+              "denominator": "1",
+              "numerator": "50"
+            }
+          },
+          "stage": 3,
+          "stageReasons": [
+            "supplied_stage"
+          ],
+          "weightedEcl": {
+            "denominator": "1",
+            "numerator": "50"
+          },
+          "weightedLifetimePd": {
+            "denominator": "125",
+            "numerator": "3"
+          }
+        }
+      ],
+      "framework": "ifrs9",
+      "minorDigits": 2,
+      "model": "GF-M81",
+      "modelVersion": "ecl-1.0.0",
+      "postingRoundingResidual": {
+        "denominator": "5",
+        "numerator": "1"
+      },
+      "reportingDate": "2026-12-31",
+      "scenarioOnlyEcl": {
+        "base": {
+          "denominator": "5",
+          "numerator": "259"
+        }
+      },
+      "sourceIdentityStatus": "caller_declared_not_registry_verified",
+      "stageAllowancesMinor": {
+        "1": "1",
+        "2": "1",
+        "3": "50"
+      }
+    },
+    "scope": "synthetic_numerical_validation_not_policy_approval"
+  }
+}

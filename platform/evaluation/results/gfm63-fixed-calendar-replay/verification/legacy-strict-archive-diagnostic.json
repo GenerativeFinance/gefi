@@ -1,0 +1,40 @@
+{
+  "strictArchiveStatus": "failed",
+  "canonicalOwnerStatus": "passed",
+  "mainRevision": "9060ef91c7dd89ef9a58b521e2fccd7cdfaf033c",
+  "cleanMainCurrentEquality": true,
+  "differences": [
+    {
+      "path": ".7.observed.modelLegValuesPerUnit.near",
+      "expected": 3.56705917296798,
+      "observed": 3.567059172967994,
+      "absoluteDifference": 1.4210854715202004e-14
+    },
+    {
+      "path": ".7.observed.modelPositionValue",
+      "expected": 147.58437119215057,
+      "observed": 147.5843711921492,
+      "absoluteDifference": 1.3642420526593924e-12
+    },
+    {
+      "path": ".7.observed.observedMinusModelPositionValue",
+      "expected": 2.41562880784943,
+      "observed": 2.415628807850794,
+      "absoluteDifference": 1.3642420526593924e-12
+    },
+    {
+      "path": ".7.observed.sensitivities.thetaPerCalendarDay",
+      "expected": 0.7223035829724722,
+      "observed": 0.7223035829738365,
+      "absoluteDifference": 1.3642420526593924e-12
+    },
+    {
+      "path": ".7.observed.sensitivities.vegaPerVolPoint",
+      "expected": 7.3575041580681955,
+      "observed": 7.357504157994299,
+      "absoluteDifference": 7.389644451905042e-11
+    }
+  ],
+  "explanation": "Existing s06_model_references.FLOAT_DIAGNOSTICS already includes calendar-spread and uses all independent checks without exact complete float archive equality. No policy/test/source/archive changed.",
+  "originalArchiveSha256": "3af0cc6947cc00ff05731eee2140c400c1c1b85e9cc1ab2865bbe1f7b5dfee27"
+}
