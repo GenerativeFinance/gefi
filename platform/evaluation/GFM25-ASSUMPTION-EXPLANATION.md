@@ -65,6 +65,11 @@ jsonschema; the qualified existing validation environment passed all11. These ar
 not passing attempts, and their logs are retained with the verification record.
 The readback checker at `8695bd8147ed24ee82a2864a7e1ec363dc101157` passes **25/25 complete expected/observed
 comparisons**. Its later commit adds only the checker/documentation; the browser-tested application is unchanged.
+After main advanced, clean integration source `8a4323304040ddbad3ef3f86d396248cb3a6a9f7` merges
+`8ff9ab76ee1520882232de18c9179b89ba06f41b` without conflicts and passes **468/468 web tests**, the same
+**6/6 focused checks**, standalone typecheck and lint (zero errors/one existing warning). The explanation
+component, typed reader and pinned data remain byte-identical to the browser-tested application. This is a
+fresh integration test, not a new browser run; the separate record is `integration-main-8ff9.json`.
 
 The normal in-app browser exercised the production demo at1440/1024/390: exact minor/major-unit values,
 both named assumption anchor links with heading focus after Enter, disclosure via keyboard, source identities,
