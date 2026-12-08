@@ -105,3 +105,26 @@ Source commitment policy, actual financial statements/terms, empirical accuracy
 and deployed consumer acceptance remain exact integration requirements. No
 changes to #807's original mapping or #707/GF-M38 producers, declarations,
 studies, protocols or alerts are part of this slice.
+
+## Executed evidence
+
+At source `fb939d979666dd2ba77b5cd6f44767aeeb110f7a`:321/321 web methods
+(including6 new),12/12 startup evaluation methods (including6 new),4/4 private-
+market declarations and11/11 startup numerical methods pass, zero failures/skips.
+Typecheck, lint and normal production build pass (one existing unrelated lint
+warning). Actual Chrome/Next demo1440/1024/390 checks pass with zero overflow/
+page errors; minimum/funding dates, pending/outside funding, no-deficit scope,
+source digests, keyboard submit/disclosure/table scroll, Back/Forward and invalid/
+ambiguous selection/recovery were exercised. Native select-popup arrow behavior
+remains unverified in headless macOS; production/session authorization is not
+claimed for this public reference.
+
+The original GF-M31 replay remains passed:7 criteria,19 expectations,6 reference
+cases/12 executions, zero cash/statement residuals. Exact JSON SHA256
+`539c648231d417ec7b147fbfa54c66ab414629092fb06547b6526b34e6eac36a`, matching #807's
+prior report. The original mapping/unit-economics tests and every quant producer,
+declaration, study/protocol are unchanged. Full logs/screenshots/commands and
+actual source/count identities are retained in the
+[verification index](evidence/startup-funding-comparison-2026-12-08/verification.json).
+Python3.12.14/Node24.22.3/Next15.5.29 used the pnpm11.25.0 fallback with dependency
+reuse; the repository still declares pnpm10.33.3. Hosted checks remain separate.
