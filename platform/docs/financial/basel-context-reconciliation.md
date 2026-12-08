@@ -1,6 +1,7 @@
 # Basel currency and effective-rule context at reconciliation
 
-Refs #196. Fixed conformance plan committed before calculation on8December2026.
+Refs #196. Fixed conformance plan committed before calculation on 8 December 2026
+at `f719bb3b9029dcf24ed2bcc205ec33d3bd10f2c4`.
 Scope: model-specific TypeScript handoff between an already-authorized admitted
 credit result and the unchanged #700 aggregate-capital numerical entry. No new
 API route, general evidence reader, input-control or coverage algorithm. #756
