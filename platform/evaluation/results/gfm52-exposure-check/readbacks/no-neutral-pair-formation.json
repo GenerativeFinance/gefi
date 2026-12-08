@@ -1,0 +1,278 @@
+{
+  "manifest": {
+    "manifestId": "db690d34e4a0b4f702e496ce727e7c88807c5dec04a12a1badc30dc1d9615c3b",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "modelDefinitionId": "model-cross-sectional-mean-reversion",
+      "modelVersionId": "reversion-exposure-fixture-v1",
+      "sourceRevision": "a095c142390356400d623fb5e160b98cf312681b",
+      "sourceDigest": "bf5e811ce1eed98a2de18cd6c1e6f0e7635153307561b00db30d72a9f1b371f7",
+      "environmentDigest": "c1faf73816c161bf805f83f21cbb249c217b28c50a893d29eda57911bff14656",
+      "engine": {
+        "id": "reversion-exposure-reference",
+        "sha256": "bf5e811ce1eed98a2de18cd6c1e6f0e7635153307561b00db30d72a9f1b371f7",
+        "mediaType": "application/json",
+        "bytes": 43129
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "reversion-exposure-check-v1",
+      "parameters": {
+        "scope": "authored synthetic output/consumer references; no rank or return study",
+        "case": "no-neutral-pair",
+        "stage": "formation",
+        "exactProfile": {
+          "weights": {},
+          "gross": "0",
+          "net": "0",
+          "groups": {},
+          "factors": {
+            "market": {
+              "contributions": {},
+              "knownPartial": "0",
+              "full": "0",
+              "missing": []
+            },
+            "style": {
+              "contributions": {},
+              "knownPartial": "0",
+              "full": "0",
+              "missing": []
+            }
+          },
+          "maxAbsWeight": "0",
+          "maxGrossShare": null,
+          "hhiGross": null,
+          "residualPresent": false,
+          "factorEvidenceComplete": true,
+          "state": "no_active_portfolio",
+          "positiveGrossNeutralityImpossibleWithRetainedSide": false
+        },
+        "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+        "fixtureSha256": "bf5e811ce1eed98a2de18cd6c1e6f0e7635153307561b00db30d72a9f1b371f7",
+        "formationDate": "2027-04-06",
+        "tradeDate": "2027-04-07",
+        "constraintScope": "formation reference"
+      },
+      "policies": [
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "ceilings": {
+        "cpuSeconds": 1,
+        "memoryBytes": 1024,
+        "wallSeconds": 10,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M52-EXPOSURE-CHECK",
+    "version": "v1",
+    "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+    },
+    "manifestId": "db690d34e4a0b4f702e496ce727e7c88807c5dec04a12a1badc30dc1d9615c3b",
+    "criteria": [
+      {
+        "id": "no-residual",
+        "metricId": "residual-exposure-present",
+        "unit": "exact_policy_flag",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Exact net/group/supplied-factor residuals are zero."
+      },
+      {
+        "id": "active-portfolio",
+        "metricId": "active-portfolio",
+        "unit": "positive_gross_flag",
+        "operator": "eq",
+        "threshold": 1,
+        "description": "A nonempty positive-gross portfolio exists; an empty book is not an active neutral strategy."
+      },
+      {
+        "id": "full-evidence",
+        "metricId": "full-factor-evidence",
+        "unit": "evidence_flag",
+        "operator": "eq",
+        "threshold": 1,
+        "description": "All declared factor loadings are supplied."
+      }
+    ],
+    "requiredArtifactRoles": [
+      "exposure-reference"
+    ],
+    "requiredSuite": false
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "exposure-result-no-neutral-pair-formation",
+    "experimentId": "GF-M52-EXPOSURE-CHECK",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+    },
+    "manifestId": "db690d34e4a0b4f702e496ce727e7c88807c5dec04a12a1badc30dc1d9615c3b",
+    "attemptId": "exposure-attempt-no-neutral-pair-formation",
+    "parentAttemptId": null,
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "exposure-run-no-neutral-pair-formation",
+      "sourceRevision": "a095c142390356400d623fb5e160b98cf312681b",
+      "status": "blocked",
+      "reason": "No active portfolio: no neutral long/short pair. Zero gross is not an active neutral strategy."
+    },
+    "environmentDigest": "c1faf73816c161bf805f83f21cbb249c217b28c50a893d29eda57911bff14656",
+    "dataVersions": [],
+    "configurationDigest": "1db5a8d954a61f65c7ea5898145cf3f6ea35b56ece61bd625b771ca661fd07da",
+    "criteriaDigest": "348eabe9bbb7eea06239a024a8507f5e6119272333b5dd36edf18092aa26feb6",
+    "metrics": [
+      {
+        "id": "residual-exposure-present",
+        "value": 0,
+        "unit": "exact_policy_flag",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "active-portfolio",
+        "value": 0,
+        "unit": "positive_gross_flag",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "full-factor-evidence",
+        "value": 1,
+        "unit": "evidence_flag",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "gross-exposure",
+        "value": 0,
+        "unit": "fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "net-residual-exposure",
+        "value": 0,
+        "unit": "signed_fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "max-name-weight",
+        "value": 0,
+        "unit": "fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "max-name-share-of-gross",
+        "value": null,
+        "unit": "fraction_remaining_gross",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "name-concentration-HHI",
+        "value": null,
+        "unit": "sum_squared_gross_shares",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "factor-residual-market",
+        "value": 0,
+        "unit": "signed_loading_weight",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "known-partial-market",
+        "value": 0,
+        "unit": "signed_loading_weight",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "factor-residual-style",
+        "value": 0,
+        "unit": "signed_loading_weight",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "known-partial-style",
+        "value": 0,
+        "unit": "signed_loading_weight",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "exposure-reference",
+        "receiptId": "exposure-receipt-no-neutral-pair-formation"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-08T11:09:29.986119Z",
+    "completedAt": "2026-12-08T11:09:29.990455Z",
+    "states": {
+      "computation": "blocked",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Synthetic output-policy checks only; not the GF-M52 rank/return study, calibration or empirical validation.",
+      "Clipping and trade-time exclusions are hypothetical diagnostic positions, not a producer optimization or authorized portfolio.",
+      "Failed means a requested neutrality diagnostic is unmet, not that the accepted producer's group-balancing arithmetic failed.",
+      "Metrics use double projections of exact rational references; classifications and exact residual strings never use rounded metrics.",
+      "Synthetic in-memory transport only: no durable admission, source authorization, activation or executable portfolio.",
+      "Exact remaining-gross share=null; HHI=null",
+      "market: exact full=0; known partial=0; missing=none",
+      "style: exact full=0; known partial=0; missing=none"
+    ]
+  },
+  "attempt": {
+    "id": "exposure-attempt-no-neutral-pair-formation",
+    "runId": "exposure-run-no-neutral-pair-formation",
+    "manifestId": "db690d34e4a0b4f702e496ce727e7c88807c5dec04a12a1badc30dc1d9615c3b",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-08T11:09:29.986119Z"
+  },
+  "receipts": [
+    {
+      "id": "exposure-receipt-no-neutral-pair-formation",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "runId": "exposure-run-no-neutral-pair-formation",
+      "attemptId": "exposure-attempt-no-neutral-pair-formation",
+      "manifestId": "db690d34e4a0b4f702e496ce727e7c88807c5dec04a12a1badc30dc1d9615c3b",
+      "modelVersionId": "reversion-exposure-fixture-v1",
+      "artifact": {
+        "id": "exposure-artifact-no-neutral-pair-formation",
+        "sha256": "0944be35e254cffee38e15be1a01e0408ea9b03bd1712420a9f2e68235d33399",
+        "mediaType": "application/json",
+        "bytes": 2290
+      },
+      "createdAt": "2026-12-08T11:09:29.990455Z"
+    }
+  ]
+}
