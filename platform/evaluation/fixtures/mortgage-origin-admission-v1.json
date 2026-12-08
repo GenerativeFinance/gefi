@@ -1,0 +1,199 @@
+{
+  "kind": "synthetic_shared_contract_reproduction_not_actual_study_admission",
+  "fixtureClock": {
+    "registeredAt": "2026-12-08T00:00:00Z",
+    "evaluationStartedAt": "2026-12-08T00:01:00Z",
+    "now": "2026-12-08T00:02:00Z",
+    "scope": "Fictional contract test clock, never historical study timestamps."
+  },
+  "asOf": "2024-07-01T00:00:00Z",
+  "records": [
+    {
+      "id": "fit-a",
+      "eventTime": "2023-11-30T00:00:00Z",
+      "availableAt": "2023-12-05T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "validate-a",
+      "eventTime": "2023-12-31T00:00:00Z",
+      "availableAt": "2024-01-05T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "a-ltv",
+      "eventTime": "2024-04-30T00:00:00Z",
+      "availableAt": "2024-05-01T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "b-ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "c-ltv",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "a-apr",
+      "eventTime": "2024-04-30T00:00:00Z",
+      "availableAt": "2024-05-01T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "b-feb",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "c-feb",
+      "eventTime": "2024-02-29T00:00:00Z",
+      "availableAt": "2024-03-01T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "a-may",
+      "eventTime": "2024-05-31T00:00:00Z",
+      "availableAt": "2024-06-05T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "b-mar",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-05T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    },
+    {
+      "id": "c-mar",
+      "eventTime": "2024-03-31T00:00:00Z",
+      "availableAt": "2024-04-05T00:00:00Z",
+      "vintageId": "synthetic-v1"
+    }
+  ],
+  "holdout": {
+    "kind": "cohorts",
+    "cutoff": "2024-01-15T00:00:00Z",
+    "entities": {
+      "fit-servicer": [
+        "fit-a",
+        "validate-a",
+        "a-ltv",
+        "a-apr",
+        "a-may",
+        "b-ltv",
+        "b-feb",
+        "b-mar"
+      ],
+      "held-servicer": [
+        "c-ltv",
+        "c-feb",
+        "c-mar"
+      ]
+    },
+    "cohorts": [
+      {
+        "id": "later-vintage",
+        "rule": "time",
+        "records": [
+          "b-mar"
+        ]
+      },
+      {
+        "id": "held-servicer",
+        "rule": "entity",
+        "records": [
+          "c-mar"
+        ]
+      },
+      {
+        "id": "future-origin",
+        "rule": "time",
+        "records": [
+          "a-may"
+        ]
+      }
+    ]
+  },
+  "train": [
+    "fit-a"
+  ],
+  "validation": [
+    "validate-a"
+  ],
+  "test": [
+    "b-mar",
+    "c-mar",
+    "a-may"
+  ],
+  "context": [
+    "a-ltv",
+    "b-ltv",
+    "c-ltv",
+    "a-apr",
+    "b-feb",
+    "c-feb"
+  ],
+  "origins": [
+    {
+      "unitId": "future-a",
+      "entity": "fit-servicer",
+      "stage": "final",
+      "originAt": "2024-05-01T00:00:00Z",
+      "history": [
+        "a-ltv",
+        "a-apr"
+      ],
+      "targets": [
+        "a-may"
+      ]
+    },
+    {
+      "unitId": "later-b",
+      "entity": "fit-servicer",
+      "stage": "final",
+      "originAt": "2024-03-01T00:00:00Z",
+      "history": [
+        "b-ltv",
+        "b-feb"
+      ],
+      "targets": [
+        "b-mar"
+      ]
+    },
+    {
+      "unitId": "held-c",
+      "entity": "held-servicer",
+      "stage": "final",
+      "originAt": "2024-03-01T00:00:00Z",
+      "history": [
+        "c-ltv",
+        "c-feb"
+      ],
+      "targets": [
+        "c-mar"
+      ]
+    }
+  ],
+  "excluded": [],
+  "priorTestEvaluations": [],
+  "proposal": {
+    "profile": "cohort-origins-v1",
+    "status": "owner_proposal_not_implemented",
+    "fieldChange": "One optional profile discriminator; keep existing context, origins and cohorts shapes.",
+    "rules": [
+      "Allow context with cohorts only in this new profile; preserve every record partition and all rights/snapshot/reuse checks.",
+      "Infer exactly one cohort per origin from its target records; reject targets spanning cohorts or lacking cover.",
+      "Apply entity exclusion only to entity/entity_and_time cohorts, allow time cohorts to share fitting entities explicitly.",
+      "Check history event and availability against its own origin, targets after origin, all target records bounded by snapshot.asOf (existing SnapshotBody rule).",
+      "Entity-only cohorts may originate before global cutoff; timed cohorts preserve their declared time rule.",
+      "Time-cohort conditioning may read same-entity fitting history if declared; held-entity histories remain test/context only.",
+      "Mortgage-specific origination vintage and per-loan identity must be validated/bound by model owner; generic servicer entity metadata cannot prove them.",
+      "No historical startedAt reconstruction, no current-source permission, durable attempt or receipt implied."
+    ]
+  }
+}
