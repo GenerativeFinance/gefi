@@ -1,0 +1,501 @@
+{
+  "id": "irrbb-fixed-floating-replay-v1",
+  "scope": "public_synthetic_arithmetic_not_market_or_behavioral_validation",
+  "cases": [
+    {
+      "id": "run_off-h2",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 4,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          30000,
+          30000,
+          30000,
+          30000
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "curve-up100",
+            "kind": "parallel",
+            "bps": 100
+          },
+          {
+            "id": "tenor-twist",
+            "kind": "tenor",
+            "bps": [
+              0,
+              25,
+              50,
+              100
+            ]
+          },
+          {
+            "id": "unit-up1",
+            "kind": "parallel",
+            "bps": 1
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2,
+          4
+        ],
+        "instruments": [
+          {
+            "id": "fixed-asset",
+            "side": "asset",
+            "kind": "fixed",
+            "notionalMinor": "100000",
+            "maturityPeriods": 4,
+            "amortisation": "bullet",
+            "couponPpm": 60000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 2000,
+            "nmd": null
+          },
+          {
+            "id": "floating-asset",
+            "side": "asset",
+            "kind": "floating",
+            "notionalMinor": "40000",
+            "maturityPeriods": 2,
+            "amortisation": "linear",
+            "couponPpm": 50000,
+            "spreadPpm": 10000,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "floating-liability",
+            "side": "liability",
+            "kind": "floating",
+            "notionalMinor": "80000",
+            "maturityPeriods": 4,
+            "amortisation": "bullet",
+            "couponPpm": 40000,
+            "spreadPpm": 10000,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "fixed-liability",
+            "side": "liability",
+            "kind": "fixed",
+            "notionalMinor": "30000",
+            "maturityPeriods": 1,
+            "amortisation": "bullet",
+            "couponPpm": 20000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 2000,
+            "nmd": null
+          }
+        ]
+      },
+      "basisStress": {
+        "id": "liability-reset-margin-up25",
+        "unit": "annual_nominal_basis_points",
+        "instrumentId": "floating-liability",
+        "bps": 25
+      },
+      "expected": {
+        "baseNiiMinor": "1950",
+        "curveUp100NiiMinor": "1800",
+        "basisOnlyNiiMinor": "1900",
+        "combinedNiiMinor": "1750",
+        "basisNiiDeltaMinor": "-50",
+        "curveNiiDeltaMinor": "-150"
+      },
+      "reference": "Quarterly, cash at period ends: interest on opening principal, then repayment; first floating coupon is supplied and unchanged. Replacements earn only from following period. Full EVE is four-period runoff in every mode/horizon."
+    },
+    {
+      "id": "constant_balance_sheet-h2",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 4,
+        "niiHorizonPeriods": 2,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          30000,
+          30000,
+          30000,
+          30000
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "curve-up100",
+            "kind": "parallel",
+            "bps": 100
+          },
+          {
+            "id": "tenor-twist",
+            "kind": "tenor",
+            "bps": [
+              0,
+              25,
+              50,
+              100
+            ]
+          },
+          {
+            "id": "unit-up1",
+            "kind": "parallel",
+            "bps": 1
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2,
+          4
+        ],
+        "instruments": [
+          {
+            "id": "fixed-asset",
+            "side": "asset",
+            "kind": "fixed",
+            "notionalMinor": "100000",
+            "maturityPeriods": 4,
+            "amortisation": "bullet",
+            "couponPpm": 60000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 2000,
+            "nmd": null
+          },
+          {
+            "id": "floating-asset",
+            "side": "asset",
+            "kind": "floating",
+            "notionalMinor": "40000",
+            "maturityPeriods": 2,
+            "amortisation": "linear",
+            "couponPpm": 50000,
+            "spreadPpm": 10000,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "floating-liability",
+            "side": "liability",
+            "kind": "floating",
+            "notionalMinor": "80000",
+            "maturityPeriods": 4,
+            "amortisation": "bullet",
+            "couponPpm": 40000,
+            "spreadPpm": 10000,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "fixed-liability",
+            "side": "liability",
+            "kind": "fixed",
+            "notionalMinor": "30000",
+            "maturityPeriods": 1,
+            "amortisation": "bullet",
+            "couponPpm": 20000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 2000,
+            "nmd": null
+          }
+        ]
+      },
+      "basisStress": {
+        "id": "liability-reset-margin-up25",
+        "unit": "annual_nominal_basis_points",
+        "instrumentId": "floating-liability",
+        "bps": 25
+      },
+      "expected": {
+        "baseNiiMinor": "1910",
+        "curveUp100NiiMinor": "1735",
+        "basisOnlyNiiMinor": "1860",
+        "combinedNiiMinor": "1685",
+        "basisNiiDeltaMinor": "-50",
+        "curveNiiDeltaMinor": "-175"
+      },
+      "reference": "Quarterly, cash at period ends: interest on opening principal, then repayment; first floating coupon is supplied and unchanged. Replacements earn only from following period. Full EVE is four-period runoff in every mode/horizon."
+    },
+    {
+      "id": "run_off-h1",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 4,
+        "niiHorizonPeriods": 1,
+        "balanceSheetTreatment": "run_off",
+        "baseCurvePpm": [
+          30000,
+          30000,
+          30000,
+          30000
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "curve-up100",
+            "kind": "parallel",
+            "bps": 100
+          },
+          {
+            "id": "tenor-twist",
+            "kind": "tenor",
+            "bps": [
+              0,
+              25,
+              50,
+              100
+            ]
+          },
+          {
+            "id": "unit-up1",
+            "kind": "parallel",
+            "bps": 1
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2,
+          4
+        ],
+        "instruments": [
+          {
+            "id": "fixed-asset",
+            "side": "asset",
+            "kind": "fixed",
+            "notionalMinor": "100000",
+            "maturityPeriods": 4,
+            "amortisation": "bullet",
+            "couponPpm": 60000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 2000,
+            "nmd": null
+          },
+          {
+            "id": "floating-asset",
+            "side": "asset",
+            "kind": "floating",
+            "notionalMinor": "40000",
+            "maturityPeriods": 2,
+            "amortisation": "linear",
+            "couponPpm": 50000,
+            "spreadPpm": 10000,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "floating-liability",
+            "side": "liability",
+            "kind": "floating",
+            "notionalMinor": "80000",
+            "maturityPeriods": 4,
+            "amortisation": "bullet",
+            "couponPpm": 40000,
+            "spreadPpm": 10000,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "fixed-liability",
+            "side": "liability",
+            "kind": "fixed",
+            "notionalMinor": "30000",
+            "maturityPeriods": 1,
+            "amortisation": "bullet",
+            "couponPpm": 20000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 2000,
+            "nmd": null
+          }
+        ]
+      },
+      "basisStress": {
+        "id": "liability-reset-margin-up25",
+        "unit": "annual_nominal_basis_points",
+        "instrumentId": "floating-liability",
+        "bps": 25
+      },
+      "expected": {
+        "baseNiiMinor": "1050",
+        "curveUp100NiiMinor": "1050",
+        "basisOnlyNiiMinor": "1050",
+        "combinedNiiMinor": "1050",
+        "basisNiiDeltaMinor": "0",
+        "curveNiiDeltaMinor": "0"
+      },
+      "reference": "Quarterly, cash at period ends: interest on opening principal, then repayment; first floating coupon is supplied and unchanged. Replacements earn only from following period. Full EVE is four-period runoff in every mode/horizon."
+    },
+    {
+      "id": "constant_balance_sheet-h1",
+      "input": {
+        "requestedAssurance": "none",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periodsPerYear": 4,
+        "niiHorizonPeriods": 1,
+        "balanceSheetTreatment": "constant_balance_sheet",
+        "baseCurvePpm": [
+          30000,
+          30000,
+          30000,
+          30000
+        ],
+        "floorPpm": null,
+        "shocks": [
+          {
+            "id": "curve-up100",
+            "kind": "parallel",
+            "bps": 100
+          },
+          {
+            "id": "tenor-twist",
+            "kind": "tenor",
+            "bps": [
+              0,
+              25,
+              50,
+              100
+            ]
+          },
+          {
+            "id": "unit-up1",
+            "kind": "parallel",
+            "bps": 1
+          }
+        ],
+        "gapBucketsPeriods": [
+          1,
+          2,
+          4
+        ],
+        "instruments": [
+          {
+            "id": "fixed-asset",
+            "side": "asset",
+            "kind": "fixed",
+            "notionalMinor": "100000",
+            "maturityPeriods": 4,
+            "amortisation": "bullet",
+            "couponPpm": 60000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 2000,
+            "nmd": null
+          },
+          {
+            "id": "floating-asset",
+            "side": "asset",
+            "kind": "floating",
+            "notionalMinor": "40000",
+            "maturityPeriods": 2,
+            "amortisation": "linear",
+            "couponPpm": 50000,
+            "spreadPpm": 10000,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "floating-liability",
+            "side": "liability",
+            "kind": "floating",
+            "notionalMinor": "80000",
+            "maturityPeriods": 4,
+            "amortisation": "bullet",
+            "couponPpm": 40000,
+            "spreadPpm": 10000,
+            "replacementSpreadPpm": null,
+            "nmd": null
+          },
+          {
+            "id": "fixed-liability",
+            "side": "liability",
+            "kind": "fixed",
+            "notionalMinor": "30000",
+            "maturityPeriods": 1,
+            "amortisation": "bullet",
+            "couponPpm": 20000,
+            "spreadPpm": null,
+            "replacementSpreadPpm": 2000,
+            "nmd": null
+          }
+        ]
+      },
+      "basisStress": {
+        "id": "liability-reset-margin-up25",
+        "unit": "annual_nominal_basis_points",
+        "instrumentId": "floating-liability",
+        "bps": 25
+      },
+      "expected": {
+        "baseNiiMinor": "1050",
+        "curveUp100NiiMinor": "1050",
+        "basisOnlyNiiMinor": "1050",
+        "combinedNiiMinor": "1050",
+        "basisNiiDeltaMinor": "0",
+        "curveNiiDeltaMinor": "0"
+      },
+      "reference": "Quarterly, cash at period ends: interest on opening principal, then repayment; first floating coupon is supplied and unchanged. Replacements earn only from following period. Full EVE is four-period runoff in every mode/horizon."
+    }
+  ],
+  "handBaseCash": {
+    "fixed-asset": {
+      "interest": [
+        "1500",
+        "1500",
+        "1500",
+        "1500"
+      ],
+      "principal": [
+        "0",
+        "0",
+        "0",
+        "100000"
+      ]
+    },
+    "floating-asset": {
+      "interest": [
+        "500",
+        "200"
+      ],
+      "principal": [
+        "20000",
+        "20000"
+      ]
+    },
+    "floating-liability": {
+      "interest": [
+        "800",
+        "800",
+        "800",
+        "800"
+      ],
+      "principal": [
+        "0",
+        "0",
+        "0",
+        "80000"
+      ]
+    },
+    "fixed-liability": {
+      "interest": [
+        "150"
+      ],
+      "principal": [
+        "30000"
+      ]
+    }
+  },
+  "handRules": [
+    "Base half-year runoff NII=3000+700-1600-150=1950. Constant balance adds200 on replaced asset principal and subtracts240 on replaced liability principal:1910.",
+    "A +100bp annual curve shift is10000ppm, quarterly forward change .0025 on the flat curve. Second-period net original floating exposure is20000-80000=-60000: NII change-150. Replaced net exposure20000-30000=-10000 gives another-25 under constant balance: total-175.",
+    "A +25bp reset-margin shock is2500ppm annual, .000625 quarterly. Floating liability80,000 pays50 more in each period2-4; period1 current coupon unchanged. Basis-only EVE change=-50*(DF2+DF3+DF4), NIIh2 change-50 and NIIh1 change0.",
+    "Reference EVE uses the entire contractual runoff, not the NII horizon. Principal is not NII; NII is not discounted. Curve and basis combined EVE must reprice at the shocked DFs, not assume additivity of separately posted deltas.",
+    "One basis point is100ppm annual. It is not one percent or one quarterly basis point. Source fields named Ppm and bps retain their existing units."
+  ]
+}

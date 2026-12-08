@@ -1,0 +1,74 @@
+{
+  "baseline": "Independent 80-digit Decimal end-period principal/interest cash schedule, periodic discount factors and forward reset rates. Never calls irrbb helpers; checks raw source rational PV/NII at registered numerical tolerance and exact half-even posted totals/deltas. Literal NII/cash and basis-delta anchors do not come from source output.",
+  "controls": [
+    "first floating coupon incorrectly reset",
+    "NII discounted",
+    "principal counted as income",
+    "EVE truncated to NII horizon",
+    "replacement at repayment boundary instead of following period",
+    "basis applied to discount curve",
+    "bps confused with percent/ppm/quarterly rates",
+    "portfolio/per-instrument value or identity substituted",
+    "basis stress targeted at fixed instrument or using unknown units refused"
+  ],
+  "id": "irrbb-fixed-floating-replay-v1",
+  "informationCutoff": "Only committed synthetic book/shocks and pinned retained primary/supplemental evidence.",
+  "issue": 194,
+  "kind": "deterministic_independent_cashflow_reference_not_new_registered_gfm_experiment",
+  "limitations": [
+    "Periodic annual-nominal zero curve and supplied fixed/floating bullet/linear terms only, no actual calendar or day-count convention inferred.",
+    "Basis stress is a paired static floating reset-margin change at unchanged discount curve and locked first coupon, not an independent multi-curve basis model.",
+    "Runoff EVE and specified-horizon runoff/constant-balance NII are distinct; no dynamic management strategy or actual reinvestment trades.",
+    "No NMD positions, empirical deposit/prepayment behavior, embedded option valuation, behavioral-model error or supervisory outlier certification measured.",
+    "Primary six-case/12-execution passed GF-M82 and separate33-case NMD reference/own not_run experiment remain distinct; new replay is not a replacement or promotion."
+  ],
+  "limits": "Four settings, eight producer calls,32 curve rows;120s focused test subprocess timeout. Parent wall/RSS observed; aggregate subprocess memory/cost unavailable.",
+  "metrics": {
+    "acceptedCorruptions": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "controls"
+    },
+    "changedPinnedFiles": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "files"
+    },
+    "handAnchorMismatchCount": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "fields"
+    },
+    "postedMismatchCount": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "fields"
+    },
+    "valuationAndEarningsResidualMax": {
+      "operator": "lte",
+      "threshold": "1e-50",
+      "unit": "USD minor units"
+    }
+  },
+  "ownerBoundary": {
+    "750": "0424b905189479d31e8118e1ab27a3a034557879 exact gap-posting ledger remains separate/open; no gap validation or ledger changes here"
+  },
+  "population": {
+    "curveRows": 32,
+    "pairedProducerExecutions": 8,
+    "path": "platform/evaluation/fixtures/irrbb-fixed-floating-replay-v1.json",
+    "settings": 4,
+    "sha256": "0bed1636b11f1fc8239161b35286d4e586a07108109e44a351e0ad11ef808aa0"
+  },
+  "sourcePins": {
+    "platform/evaluation/gfm_protocols/GF-M82.json": "3fd9b195f5629a7329b71347562e880517159590e55a197d6d0484d7b7f33741",
+    "platform/services/quant-engine/declarations/irrbb-1.0.0.json": "8c30a2799fe67f545da0def004f3e98a81490818414ec18c5f86488e56aa2ce7",
+    "platform/services/quant-engine/gefi_quant/irrbb.py": "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099",
+    "platform/services/quant-engine/tests/reference_studies/irrbb-2026-12-04-inputs.json": "81adacb2af098ab53451431c104405ae08e6692865a94cf97662b815e3a66c9a",
+    "platform/services/quant-engine/tests/reference_studies/irrbb-2026-12-04-observed.json": "73539b833f3dade5dcc254126d154802493b00af5aa3c15dcdaf7c60ee9507b2",
+    "platform/services/quant-engine/tests/reference_studies/irrbb-nmd-stress-2026-12-05-differences.json": "89e4aea14309b80f1598d39a810d9c04d887c1191adb9dce50692d6946e3d0fd",
+    "platform/services/quant-engine/tests/reference_studies/irrbb-nmd-stress-2026-12-05-inputs.json": "b1b64a62fb50711121b5130ac2da7790de834f7dedcc7cf21014f5e17fe7236c",
+    "platform/services/quant-engine/tests/reference_studies/irrbb-nmd-stress-2026-12-05-observed.json": "0393ea302abff2ad89e89f2879993b922e267928ce67213c62ad212dda0d0c75"
+  },
+  "split": "No fit, tuning, statistical holdout or market observations; fixed hand anchors and a preregistered deterministic conformance matrix."
+}
