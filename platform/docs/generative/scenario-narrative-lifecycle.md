@@ -35,10 +35,10 @@ pnpm --dir platform/apps/web test
 pnpm --dir platform/apps/web typecheck
 pnpm --dir platform/apps/web lint
 GEFI_MODE=demo NEXT_PUBLIC_GEFI_MODE=demo pnpm --dir platform/apps/web build
-WEB_TEST_URL=http://127.0.0.1:3278 CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node platform/apps/web/scripts/scenario-narrative-lifecycle-browser-check.mjs
+WEB_TEST_URL=http://127.0.0.1:45671 CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node platform/apps/web/scripts/scenario-narrative-lifecycle-browser-check.mjs
 ```
 
-The fixture exporter creates fresh UUIDs/times per invocation; replay asserts relationships and exact within-run preservation, not equality of newly generated UUIDs. The checked-in route fixture is a retained actual execution for deterministic browser/consumer tests. Never serve it as a private-result fallback.
+The successful browser run used `next dev --hostname 127.0.0.1 --port 45671`; earlier IPv4/IPv6 port collisions are retained. The fixture exporter creates fresh UUIDs/times per invocation; replay asserts relationships and exact within-run preservation, not equality of newly generated UUIDs. The checked-in route fixture is a retained actual execution for deterministic browser/consumer tests. Never serve it as a private-result fallback.
 
 ## Criterion handoff
 
