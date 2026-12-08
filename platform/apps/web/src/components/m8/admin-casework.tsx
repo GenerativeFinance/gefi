@@ -136,7 +136,8 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
           <p className="sm mu">
             {QUEUE_INFO[q].summary}
             {q === "moderation" && (
-              <> Open <Link href="/governance">Governance</Link> for those reviews.</>
+              <> For model approval, <Link href="/reviews/record">open a submitted model review</Link>.
+                For the practice dataset-rights decision, open <Link href="/governance">Governance</Link>.</>
             )}
           </p>
           <div className={styles.cases}>
@@ -222,6 +223,7 @@ function CaseCard({
           {c.timeline.map((t, i) => <li key={i}><span className="mu">{t.at}</span> · {t.text}</li>)}
         </ol>
       </details>
+      <ModerationDecisionDetails c={c} />
       {actions.includes("hide") && (
         <div className="col">
           <label className="sm b" htmlFor={`ac-reason-${c.id}`}>Reason shown to the author</label>
@@ -255,5 +257,24 @@ function CaseCard({
         </button>
       )}
     </article>
+  );
+}
+
+function ModerationDecisionDetails({ c }: { c: AdminCase }) {
+  const decision = c.moderationDecision;
+  if (!decision) return null;
+  return (
+    <dl className="kvs sm" aria-label="Original moderation decision" data-testid={`moderation-decision-${c.id}`}>
+      <dt>Original decision</dt>
+      <dd><code id={`decision-${decision.id}`} tabIndex={-1}>{decision.id}</code> · hide public post <code>{decision.resourceId}</code></dd>
+      <dt>Moderator and reason</dt>
+      <dd>{ACTORS.find(actor => actor.id === decision.moderatorId)?.name ?? decision.moderatorId} · {decision.reason}</dd>
+      {c.appealOf && (
+        <>
+          <dt>{c.status === "appealed" ? "Pending appeal" : "Reviewed appeal"}</dt>
+          <dd><a href={`#decision-${c.appealOf}`}>Original decision {c.appealOf}</a> · {decision.resourceId}</dd>
+        </>
+      )}
+    </dl>
   );
 }
