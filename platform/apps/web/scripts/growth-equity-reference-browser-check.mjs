@@ -5,6 +5,7 @@ const report = JSON.parse(readFileSync(new URL("../src/lib/m8/fixtures/growth-eq
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3246";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s14-142-browser";
 mkdirSync(output, { recursive: true });
+const captureScreenshots = process.env.WEB_TEST_CAPTURE_SCREENSHOTS !== "0";
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const page = await browser.newPage();
 const errors = [];
@@ -37,7 +38,7 @@ try {
     assert.equal(await page.getByTestId("investor-exit").innerText(), "2.00 USD (200 minor units)");
     const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     assert.ok(scroll <= client + 1, `${width}: document overflow ${scroll}/${client}`);
-    await page.screenshot({ path: `${output}/mixed-${width}.png`, fullPage: true });
+    if (captureScreenshots) await page.screenshot({ path: `${output}/mixed-${width}.png`, fullPage: true });
     await choose("mixed-preference-shortfall");
     await assertCase("mixed-preference-shortfall");
     assert.ok((await selected.locator('[data-stakeholder="investorPrimary"]').innerText()).includes("0.50 USD (50 minor units)"));
@@ -52,7 +53,7 @@ try {
     await page.getByRole("heading", { name: "Scenario result unavailable", exact: true }).waitFor();
     assert.equal(await selected.count(), 0);
     assert.equal(await page.getByTestId("output-digest").count(), 0);
-    if (width === 390) await page.screenshot({ path: `${output}/unresolved-${width}.png`, fullPage: true });
+    if (captureScreenshots && width === 390) await page.screenshot({ path: `${output}/unresolved-${width}.png`, fullPage: true });
   }
   await choose("wide-secondary");
   await assertCase("wide-secondary");
@@ -77,10 +78,19 @@ try {
   assert.equal(await page.getByRole("button", { name: "Open recorded scenario", exact: true }).evaluate(el => el === document.activeElement), true);
   await page.keyboard.press("Enter");
   await assertCase("mixed");
-  await page.getByRole("region", { name: "Stakeholder payout table", exact: true }).focus();
+  await page.waitForLoadState("networkidle");
+  const table = page.getByRole("region", { name: "Stakeholder payout table", exact: true });
+  await table.focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  assert.equal(await table.evaluate(el => el === document.activeElement), true);
+  const beforeScroll = await table.evaluate(el => el.scrollLeft);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(() => document.querySelector('[aria-label="Stakeholder payout table"]')?.scrollLeft > 0);
+  assert.ok(await table.evaluate(el => el.scrollLeft) > beforeScroll);
   assert.notEqual(await page.getByRole("region", { name: "Stakeholder payout table", exact: true }).evaluate(el => getComputedStyle(el).outlineStyle), "none");
   assert.deepEqual(errors, []);
-  const summary = { scope: "pinned_synthetic_reference_display_only", widths: [1440,1024,390], browser: browser.version(), pageErrors: errors,
+  const summary = { scope: "pinned_synthetic_reference_display_only", widths: [1440,1024,390], browser: browser.version(), pageErrors: errors, capturedScreenshots: captureScreenshots,
     cases: ["mixed", "mixed-preference-shortfall", "bridge-upside", "issuer-funding-gap", "unresolved-terms-ui-fixture", "wide-secondary", "back-restoration", "rapid-switch", "unknown-selection", "recovery", "keyboard-submit-table-focus"], sourceHead: "f5d37c71b86051d3e88bd628cb90dc1afba2a066" };
   writeFileSync(`${output}/summary.json`, JSON.stringify(summary, null, 2) + "\n");
   console.log(JSON.stringify(summary));
