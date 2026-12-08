@@ -231,6 +231,11 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
             </section>
           );
         })}
+        <section className="card col" aria-labelledby="fx-bridge-heading">
+          <h3 id="fx-bridge-heading">GF-M62 · recorded currency cash bridge</h3>
+          <p>Trace exact synthetic leg debits, output-currency fees, ending cash and unmarked residual exposure from the retained #820 study. No new scan or execution.</p>
+          <Link href="/evaluation/fx-reference">Inspect the recorded FX cash bridge</Link>
+        </section>
       </section>
     </Shell>
   );
