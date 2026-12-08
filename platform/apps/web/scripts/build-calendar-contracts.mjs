@@ -20,6 +20,8 @@ const contract = (v, sourcePointer) => ({
   settlementType: null, lastEligibleExitSession: null, deliveryRestriction: null,
 });
 const ledgerView = (v) => ({ modelVersion: v.modelVersion, configurationSha256: v.configurationSha256,
+  currency: v.currency, underlyingUnit: v.underlyingUnit, minorDigits: v.minorDigits, dayCount: v.dayCount,
+  costs: Object.fromEntries(Object.entries(v.costs).map(([key, value]) => [key, value.exactMajor])),
   entryDate: v.entryDate, exitDate: v.exitDate, entryCurve: v.entryCurve, exitCurve: v.exitCurve,
   summary: v.summary, legs: Object.values(v.legs).map((l) => ({ contractId: l.contractId, quantity: l.quantity,
     underlyingUnits: l.underlyingUnits, grossPnlMajor: l.grossPnlMajor })) });
@@ -39,6 +41,7 @@ export function buildCalendarContracts(read = (path) => readFileSync(resolve(pla
     contracts: [contract(x.input.near, "/input/near"), contract(x.input.far, "/input/far")], retainedStatus: "computed_provisional",
     reason: null, completedNetMajor: x.output.summary.exactNetMajor, completedGrossMajor: x.output.summary.exactGrossMajor,
     completedCostsMajor: x.output.summary.exactCostsMajor, openContracts: null, knownCostsThroughBlockMajor: null,
+    financialEvidence: { minorDigits: x.input.minorDigits, costs: Object.fromEntries(Object.entries(x.output.costs).map(([key, value]) => [key, value.exactMajor])), marks: [], attribution: null },
     ledgerViews: [ledgerView(x.output)] }, ...f.episodes.map((e, i) => {
       const o = r.evaluation.observations.find((v) => v.id === e.id);
       if (!o) throw new Error(`calendar_result_missing:${e.id}`);
@@ -48,9 +51,12 @@ export function buildCalendarContracts(read = (path) => readFileSync(resolve(pla
         retainedStatus: o.status, reason: o.reason ?? null, completedNetMajor: o.strategy?.summary?.netMajor ?? null,
         completedGrossMajor: o.strategy?.summary?.grossMajor ?? null, completedCostsMajor: o.strategy?.summary?.totalCostsMajor ?? null,
         openContracts: o.openContracts ?? null, knownCostsThroughBlockMajor: o.knownCostsThroughBlockMajor ?? null,
+        financialEvidence: { minorDigits: e.minorDigits, costs: o.strategy?.costs ?? null, marks: e.marks,
+          attribution: o.strategy ? { grossMajor: o.strategy.attribution.grossMarkToMidPnl.exact, costsMajor: o.strategy.attribution.totalCost.exact,
+            netMajor: o.strategy.attribution.netPnl.exact, costScope: "crossing_and_fees_only" } : null },
         ledgerViews: (o.strategy?.ledgers ?? (o.partialMarkLedger ? [o.partialMarkLedger] : [])).map(ledgerView) };
     })];
-  const payload = { schema: "gefi.web.calendar-contracts.v1", sources: CALENDAR_SOURCES,
+  const payload = { schema: "gefi.web.calendar-contracts.v2", sources: CALENDAR_SOURCES,
     producerVersion: "futures-calendar-marks-1.0.0", attributionVersion: "calendar-spread-attribution-1.0.0",
     study: { experimentId: r.experimentId, status: r.status, registration: r.registration.commit,
       empiricalStatus: "not_run", admission: r.evaluation.admission, descriptive: r.evaluation.descriptive, rule: p.rule },
