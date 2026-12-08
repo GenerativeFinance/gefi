@@ -3,6 +3,9 @@ import { Shell } from "@/components/m8/shell";
 import { RecordedMetric } from "@/components/m8/recorded-metric";
 import { EvaluationSelectedRun } from "@/components/m8/evaluation-selected-run";
 import evidence from "@/lib/m8/evaluation-evidence.json";
+import { SpinOffAssumptions } from "@/components/m8/spin-off-assumptions";
+import { readSpinOffAssumptions } from "@/lib/m8/spin-off-assumptions";
+import separation from "@/lib/m8/spin-off-assumptions-evidence.json";
 
 export const metadata = { title: "Evaluation evidence — GeFi" };
 const REPO = "https://github.com/GenerativeFinance/gefi/blob/main/";
@@ -55,6 +58,7 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
 
       <section className="col" aria-labelledby="published-heading" style={{ gap: 16, minWidth: 0 }}>
         <h2 id="published-heading">Published study evidence · not computed from your run</h2>
+        <SpinOffAssumptions read={await readSpinOffAssumptions(separation)} />
 
         <section className="card col" aria-labelledby="m38-heading" data-testid="study-gf-m38" style={{ minWidth: 0 }}>
           <h3 id="m38-heading">{experiment.experimentId} startup runway · reference study {study.study}</h3>
