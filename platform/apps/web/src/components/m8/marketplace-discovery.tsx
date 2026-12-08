@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BASELINE, runwayMonths } from "@/lib/m8/fixtures";
-import { MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
+import { demoResearchAvailability, MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
 import { draftSignature, selectionPlacement } from "@/lib/m8/module-workflows";
 import {
   FACETS,
@@ -230,11 +230,10 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
           <dl className="kvs sm">
             <dt>Expected output</dt><dd>{listing.output}</dd>
             <dt>Evidence available</dt><dd>{listing.evidence}</dd>
-            <dt>Usable version</dt>
+            <dt>Research availability</dt>
             <dd>
-              {model.capability === "local_fixture"
-                ? `v${model.version} runs as a bounded local fixture calculator in this demo.`
-                : `None. ${model.reason}.`}{" "}
+              <strong>{demoResearchAvailability(model.capability)}</strong>.{" "}
+              {model.reason}.{" "}
               Review state is a fixture: {model.review.replaceAll("_", " ")}.
             </dd>
           </dl>
