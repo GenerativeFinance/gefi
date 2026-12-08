@@ -1,0 +1,1371 @@
+{
+  "caseCount": 4,
+  "cases": [
+    {
+      "checks": [
+        {
+          "absoluteDifference": 4.263256414560601e-14,
+          "expected": 99.45161008269608,
+          "observed": 99.45161008269612,
+          "passed": true,
+          "path": "value",
+          "tolerance": 1e-08
+        },
+        {
+          "absoluteDifference": null,
+          "expected": 0,
+          "observed": 0.0,
+          "passed": true,
+          "path": "equityComponent",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": 0,
+          "observed": 0.0,
+          "passed": true,
+          "path": "checks.treeDelta",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": null,
+          "observed": null,
+          "passed": true,
+          "path": "hedgeRatioShares",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": null,
+          "observed": null,
+          "passed": true,
+          "path": "pricingResidual",
+          "tolerance": 0
+        }
+      ],
+      "experiment": "GF-M59",
+      "input": {
+        "bond": {
+          "call": null,
+          "conversionRatio": "0",
+          "coupons": [
+            {
+              "amount": "5",
+              "timeYears": "1"
+            },
+            {
+              "amount": "5",
+              "timeYears": "2"
+            },
+            {
+              "amount": "5",
+              "timeYears": "3"
+            },
+            {
+              "amount": "5",
+              "timeYears": "4"
+            },
+            {
+              "amount": "5",
+              "timeYears": "5"
+            }
+          ],
+          "face": "100",
+          "maturityYears": "5",
+          "put": null
+        },
+        "hedge": {
+          "convertibleCostBps": "10",
+          "stockCostBps": "5"
+        },
+        "market": {
+          "creditSpread": "0.02",
+          "dividendYield": "0",
+          "marketPrice": null,
+          "riskFreeRate": "0.03",
+          "spot": "80",
+          "volatility": "0.3"
+        },
+        "model": {
+          "finiteDifferenceBump": "0.05",
+          "steps": 10
+        },
+        "requestedAssurance": "none",
+        "scenarios": [
+          {
+            "elapsedYears": "0",
+            "id": "jump_down",
+            "spreadShiftBps": "0",
+            "stockMove": "-0.2"
+          },
+          {
+            "elapsedYears": "0",
+            "id": "jump_up",
+            "spreadShiftBps": "0",
+            "stockMove": "0.2"
+          },
+          {
+            "elapsedYears": "0",
+            "id": "credit_widening",
+            "spreadShiftBps": "300",
+            "stockMove": "0"
+          },
+          {
+            "elapsedYears": "0.25",
+            "id": "quarter_with_jump_and_widening",
+            "spreadShiftBps": "200",
+            "stockMove": "-0.3"
+          }
+        ],
+        "tolerances": {
+          "continuitySlack": "0.02",
+          "deltaRelative": "0.03",
+          "gammaRelative": "0.05"
+        }
+      },
+      "issue": 171,
+      "output": {
+        "assurance": "unsupported_complete_workload",
+        "checks": {
+          "bondFloor": 99.45161008269608,
+          "continuity": true,
+          "deltaConsistent": true,
+          "finiteDifferenceDelta": 0.0,
+          "finiteDifferenceGamma": 0.0,
+          "gammaConsistent": true,
+          "maxSlope": 0.0,
+          "minSlope": 0.0,
+          "parity": 0.0,
+          "treeDelta": 0.0,
+          "treeGamma": 0.0,
+          "valueAtLeastParity": true
+        },
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "bbb7fdb3a5b7342410b5f51ea576a7c613e3d80d69c597c62a61fff549cb9796",
+        "debtComponent": 99.45161008269612,
+        "equityComponent": 0.0,
+        "experimentStatus": "not_run",
+        "finiteDifference": {
+          "bumpFraction": 0.05,
+          "delta": "central_difference_of_value",
+          "gamma": "central_difference_of_tree_delta"
+        },
+        "hedgeRatioShares": null,
+        "limitations": [
+          "Constant volatility, rate and spread; no stochastic credit, default jump to recovery or dilution",
+          "No accrued-interest, soft-call trigger or call-notice modelling",
+          "Full GF-M59 experiment not_run; complete-workload proof unsupported"
+        ],
+        "method": "tsiveriotis_fernandes_crr_odd_even_averaged",
+        "missingValuePolicy": "null_market_price_omits_pricing_residual; null_call_put_means_absent",
+        "model": "GF-M59",
+        "modelVersion": "convertible-arb-1.0.0",
+        "permittedUse": "research_valuation_and_hedge_analysis_not_execution",
+        "pricingResidual": null,
+        "roundingPolicy": "coupons_discounted_at_r_plus_spread_to_preceding_tree_step; unrounded_float_outputs",
+        "scenarios": [
+          {
+            "convertibleValue": 99.45161008269612,
+            "creditSpread": 0.02,
+            "decomposition": {
+              "credit": 0.0,
+              "equityHedgeError": 0.0,
+              "timeAndCoupon": 0.0,
+              "transactionCosts": -0.09945161008269612
+            },
+            "decompositionResidual": 0.0,
+            "elapsedYears": 0.0,
+            "hedgedPnlAfterCosts": -0.09945161008269612,
+            "hedgedPnlBeforeCosts": 0.0,
+            "id": "jump_down",
+            "stock": 64.0,
+            "stockHedgePnl": 0.0
+          },
+          {
+            "convertibleValue": 99.45161008269612,
+            "creditSpread": 0.02,
+            "decomposition": {
+              "credit": 0.0,
+              "equityHedgeError": 0.0,
+              "timeAndCoupon": 0.0,
+              "transactionCosts": -0.09945161008269612
+            },
+            "decompositionResidual": 0.0,
+            "elapsedYears": 0.0,
+            "hedgedPnlAfterCosts": -0.09945161008269612,
+            "hedgedPnlBeforeCosts": 0.0,
+            "id": "jump_up",
+            "stock": 96.0,
+            "stockHedgePnl": -0.0
+          },
+          {
+            "convertibleValue": 86.82379000120763,
+            "creditSpread": 0.05,
+            "decomposition": {
+              "credit": -12.627820081488494,
+              "equityHedgeError": 0.0,
+              "timeAndCoupon": 0.0,
+              "transactionCosts": -0.09945161008269612
+            },
+            "decompositionResidual": 0.0,
+            "elapsedYears": 0.0,
+            "hedgedPnlAfterCosts": -12.72727169157119,
+            "hedgedPnlBeforeCosts": -12.627820081488494,
+            "id": "credit_widening",
+            "stock": 80.0,
+            "stockHedgePnl": -0.0
+          },
+          {
+            "convertibleValue": 92.43641477357579,
+            "creditSpread": 0.04,
+            "decomposition": {
+              "credit": -8.266142567183522,
+              "equityHedgeError": 0.0,
+              "timeAndCoupon": 1.2509472580631922,
+              "transactionCosts": -0.09945161008269612
+            },
+            "decompositionResidual": 0.0,
+            "elapsedYears": 0.25,
+            "hedgedPnlAfterCosts": -7.114646919203026,
+            "hedgedPnlBeforeCosts": -7.01519530912033,
+            "id": "quarter_with_jump_and_widening",
+            "stock": 56.0,
+            "stockHedgePnl": 0.0
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "steps": [
+          10,
+          11
+        ],
+        "units": {
+          "delta": "bond_value_per_unit_spot",
+          "prices": "currency_per_bond",
+          "rates": "continuous_annual",
+          "spot": "currency_per_share",
+          "time": "years"
+        },
+        "value": 99.45161008269612
+      },
+      "producerVersion": "convertible-arb-1.0.0",
+      "referenceFormula": "Zero conversion, no call/put: remaining coupons5*sum(exp(-.05*t),t1..5)+100exp(-.05*5); equity/delta0, normalised hedge null and null observed market price gives null residual."
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": 2.842170943040401e-14,
+          "expected": 100.0,
+          "observed": 99.99999999999997,
+          "passed": true,
+          "path": "legs.long.dirtyPrice",
+          "tolerance": 1e-08
+        },
+        {
+          "absoluteDifference": 0.0,
+          "expected": 1000000.0,
+          "observed": 1000000.0,
+          "passed": true,
+          "path": "legs.short.face",
+          "tolerance": 1e-08
+        },
+        {
+          "absoluteDifference": 1.1641532182693481e-10,
+          "expected": 300000.0,
+          "observed": 299999.9999999999,
+          "passed": true,
+          "path": "initialMarginDemand",
+          "tolerance": 1e-08
+        },
+        {
+          "absoluteDifference": 4.547473508864641e-13,
+          "expected": -500.0,
+          "observed": -499.99999999999955,
+          "passed": true,
+          "path": "paths.0.marks.0.financingToDate",
+          "tolerance": 1e-08
+        },
+        {
+          "absoluteDifference": 2.7284841053187847e-12,
+          "expected": -6333.333333333333,
+          "observed": -6333.33333333333,
+          "passed": true,
+          "path": "paths.0.decomposition.repoFinancing",
+          "tolerance": 1e-08
+        },
+        {
+          "absoluteDifference": 2.7284841053187847e-12,
+          "expected": -6333.333333333333,
+          "observed": -6333.33333333333,
+          "passed": true,
+          "path": "paths.0.netOutcome",
+          "tolerance": 1e-08
+        }
+      ],
+      "experiment": "GF-M60",
+      "input": {
+        "costs": {
+          "entryBpsOfPrice": "0",
+          "exitBpsOfPrice": "0"
+        },
+        "entry": {
+          "longFace": "1000000",
+          "longHaircut": "0.1",
+          "longYield": "0.06",
+          "repoRate": "0.04",
+          "reverseRepoRate": "0.03",
+          "shortHaircut": "0.2",
+          "shortYield": "0.06",
+          "targetSpreadBps": "2"
+        },
+        "hedgeLotFace": "1000",
+        "long": {
+          "couponRate": "0.06",
+          "dayCount": "30/360",
+          "frequency": 2,
+          "id": "long",
+          "maturity": "2031-05-15"
+        },
+        "paths": [
+          {
+            "id": "funding",
+            "marks": [
+              {
+                "date": "2026-06-14",
+                "longHaircut": "0.5",
+                "longYield": "0.06",
+                "repoRate": "0.1",
+                "reverseRepoRate": "0.02",
+                "shortHaircut": "0.4",
+                "shortYield": "0.06"
+              },
+              {
+                "date": "2026-07-14",
+                "longHaircut": "0.5",
+                "longYield": "0.06",
+                "repoRate": "0.9",
+                "reverseRepoRate": "0.9",
+                "shortHaircut": "0.4",
+                "shortYield": "0.06"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none",
+        "settlement": "2026-05-15",
+        "short": {
+          "couponRate": "0.06",
+          "dayCount": "30/360",
+          "frequency": 2,
+          "id": "short",
+          "maturity": "2031-05-15"
+        }
+      },
+      "issue": 172,
+      "output": {
+        "assurance": "unsupported_complete_workload",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "c1b35b6d3e39a706eb80009c7688e499d566a980f8766473a10fbeec378eaf86",
+        "entryCost": 0.0,
+        "entrySpreadBps": 0.0,
+        "experimentStatus": "not_run",
+        "hedge": {
+          "lotFace": 1000.0,
+          "method": "dv01_neutral_face",
+          "residualDv01": 0.0
+        },
+        "initialMarginDemand": 299999.9999999999,
+        "legs": {
+          "long": {
+            "accruedFraction": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "accruedPer100": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "cashFlowSign": 1,
+            "cleanPrice": 99.99999999999997,
+            "dirtyPrice": 99.99999999999997,
+            "dv01Per100": 0.042651016249337204,
+            "face": 1000000.0,
+            "id": "long",
+            "nextCoupon": "2026-11-15"
+          },
+          "short": {
+            "accruedFraction": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "accruedPer100": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "cashFlowSign": -1,
+            "cleanPrice": 99.99999999999997,
+            "dirtyPrice": 99.99999999999997,
+            "dv01Per100": 0.042651016249337204,
+            "exactHedgeFace": 1000000.0,
+            "face": 1000000.0,
+            "id": "short",
+            "lots": 1000,
+            "nextCoupon": "2026-11-15"
+          }
+        },
+        "limitations": [
+          "Two fixed-coupon bullets; no curve model, optionality, inflation linkage or futures delivery",
+          "Yields per mark are caller-declared; dirty price change already includes accrued interest",
+          "Full GF-M60 experiment not_run; complete-workload proof unsupported"
+        ],
+        "missingValuePolicy": "all_fields_required; no_interpolated_marks",
+        "model": "GF-M60",
+        "modelVersion": "fixed-income-arb-1.0.0",
+        "paths": [
+          {
+            "cashFlows": [],
+            "convergence": "converged",
+            "decomposition": {
+              "couponCarry": 0.0,
+              "dirtyPriceChange": 0.0,
+              "entryCost": -0.0,
+              "exitCost": -0.0,
+              "repoFinancing": -6333.33333333333
+            },
+            "id": "funding",
+            "marks": [
+              {
+                "couponCashToDate": 0.0,
+                "cumulativePnl": -499.99999999999955,
+                "date": "2026-06-14",
+                "dirtyLong": 100.47736090137903,
+                "dirtyShort": 100.47736090137903,
+                "dirtyValueChange": 0.0,
+                "financingToDate": -499.99999999999955,
+                "marginCall": 604296.2481124115,
+                "marginDemand": 904296.2481124114,
+                "residualDv01": 0.0,
+                "spreadBps": 0.0
+              },
+              {
+                "couponCashToDate": 0.0,
+                "cumulativePnl": -6333.33333333333,
+                "date": "2026-07-14",
+                "dirtyLong": 100.9735806095631,
+                "dirtyShort": 100.9735806095631,
+                "dirtyValueChange": 0.0,
+                "financingToDate": -6333.33333333333,
+                "marginCall": 608762.2254860679,
+                "marginDemand": 908762.2254860678,
+                "residualDv01": 0.0,
+                "spreadBps": 0.0
+              }
+            ],
+            "maxAbsResidualDv01": 0.0,
+            "maxDrawdown": 6333.33333333333,
+            "netOutcome": -6333.33333333333,
+            "peakMarginDemand": 908762.2254860678
+          }
+        ],
+        "permittedUse": "research_relative_value_analysis_not_execution",
+        "roundingPolicy": "exact_rational_accrued_interest; hedge_face_rounded_half_even_to_lot",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "targetSpreadBps": 2.0,
+        "units": {
+          "amounts": "currency",
+          "dv01": "currency_per_bp",
+          "prices": "per_100_face",
+          "repo": "ACT/360_simple",
+          "yields": "annual_street_convention"
+        }
+      },
+      "producerVersion": "fixed-income-arb-1.0.0",
+      "referenceFormula": "Identical6% coupon/yield bullets at coupon date: dirty100, equal DV01 -> equal1m faces. Initial margin1m*(.1+.2)=300k. First30days: -900k*.04/12+1m*.03/12=-500. Next30days rates.1/.02 on SAME initial principals: -900k*.1/12+1m*.02/12=-17500/3. Total-19000/3; identical mark changes cancel, no coupon or cost. Mark haircuts change margin, not funded principal."
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "50"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "50"
+          },
+          "passed": true,
+          "path": "spread.considerationPerShare.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "2"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "2"
+          },
+          "passed": true,
+          "path": "spread.spreadPerShare.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "24",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "24",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "spread.spreadPercent.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "576",
+            "numerator": "73"
+          },
+          "observed": {
+            "denominator": "576",
+            "numerator": "73"
+          },
+          "passed": true,
+          "path": "spread.annualisedSpreadToExpectedClose.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "198",
+            "numerator": "173"
+          },
+          "observed": {
+            "denominator": "198",
+            "numerator": "173"
+          },
+          "passed": true,
+          "path": "scenarios.0.breakevenCompletionLevel.exact",
+          "tolerance": 0
+        }
+      ],
+      "experiment": "GF-M61",
+      "input": {
+        "acquirerId": "acq",
+        "currency": "USD",
+        "dealId": "deal-1",
+        "discountFactorToClose": "0.99",
+        "events": [
+          {
+            "date": "2027-01-10",
+            "id": "ann",
+            "kind": "announcement",
+            "sourceId": "8-K-2027-01-10"
+          },
+          {
+            "date": "2027-02-15",
+            "id": "hsr",
+            "kind": "regulatory_filing",
+            "sourceId": "hsr-notice"
+          }
+        ],
+        "expectedCloseDate": "2027-06-29",
+        "failureScenarios": [
+          {
+            "id": "undisturbed",
+            "sourceId": "pre-announcement-close",
+            "targetFailurePrice": "38"
+          }
+        ],
+        "informationCutoff": "2027-03-01",
+        "market": {
+          "acquirerPrice": "60",
+          "quoteDate": "2027-03-01",
+          "sourceId": "close-2027-03-01",
+          "targetPrice": "48"
+        },
+        "maxQuoteAgeDays": 3,
+        "maxTermsAgeDays": 365,
+        "minorDigits": 2,
+        "outcome": {
+          "labelDate": null,
+          "sourceId": null,
+          "status": "pending"
+        },
+        "outsideDate": "2027-12-31",
+        "requestedAssurance": "none",
+        "targetId": "tgt",
+        "termsVersions": [
+          {
+            "cashPerShare": "20",
+            "effectiveDate": "2027-01-10",
+            "id": "v1",
+            "publishedDate": "2027-01-10",
+            "sourceId": "8-K-2027-01-10",
+            "stockConsideration": {
+              "exchangeRatio": "0.5",
+              "type": "fixed_ratio"
+            }
+          }
+        ]
+      },
+      "issue": 173,
+      "output": {
+        "acquirerExposure": {
+          "acquirerPriceUsed": {
+            "exact": {
+              "denominator": "1",
+              "numerator": "60"
+            },
+            "value": 60.0
+          },
+          "acquirerSharesPerTargetShare": {
+            "exact": {
+              "denominator": "2",
+              "numerator": "1"
+            },
+            "value": 0.5
+          },
+          "considerationSensitivityPerAcquirerPriceUnit": {
+            "exact": {
+              "denominator": "2",
+              "numerator": "1"
+            },
+            "value": 0.5
+          },
+          "hedgeInterpretation": "short_acquirer_shares_per_long_target_share_to_neutralise_first_order_stock_consideration"
+        },
+        "activeTermsId": "v1",
+        "annualisationConvention": "simple_ACT/365F_to_expected_close",
+        "artifactType": "merger_arbitrage_spread",
+        "artifactVersion": 1,
+        "assurance": "unsupported_complete_workload",
+        "configurationSha256": "080be9467bcaf0490bd9686f942293425f692ae8e3891802ee43c30ccd414aec",
+        "considerationRegime": "fixed_ratio",
+        "currency": "USD",
+        "dealId": "deal-1",
+        "eventsAfterCutoffExcluded": [],
+        "experimentStatus": "not_run",
+        "futureTermsExcluded": [],
+        "informationCutoff": "2027-03-01",
+        "input": {
+          "acquirerId": "acq",
+          "currency": "USD",
+          "dealId": "deal-1",
+          "discountFactorToClose": "0.99",
+          "events": [
+            {
+              "date": "2027-01-10",
+              "id": "ann",
+              "kind": "announcement",
+              "sourceId": "8-K-2027-01-10"
+            },
+            {
+              "date": "2027-02-15",
+              "id": "hsr",
+              "kind": "regulatory_filing",
+              "sourceId": "hsr-notice"
+            }
+          ],
+          "expectedCloseDate": "2027-06-29",
+          "failureScenarios": [
+            {
+              "id": "undisturbed",
+              "sourceId": "pre-announcement-close",
+              "targetFailurePrice": "38"
+            }
+          ],
+          "informationCutoff": "2027-03-01",
+          "market": {
+            "acquirerPrice": "60",
+            "quoteDate": "2027-03-01",
+            "sourceId": "close-2027-03-01",
+            "targetPrice": "48"
+          },
+          "maxQuoteAgeDays": 3,
+          "maxTermsAgeDays": 365,
+          "minorDigits": 2,
+          "outcome": {
+            "labelDate": null,
+            "sourceId": null,
+            "status": "pending"
+          },
+          "outsideDate": "2027-12-31",
+          "requestedAssurance": "none",
+          "targetId": "tgt",
+          "termsVersions": [
+            {
+              "cashPerShare": "20",
+              "effectiveDate": "2027-01-10",
+              "id": "v1",
+              "publishedDate": "2027-01-10",
+              "sourceId": "8-K-2027-01-10",
+              "stockConsideration": {
+                "exchangeRatio": "0.5",
+                "type": "fixed_ratio"
+              }
+            }
+          ]
+        },
+        "limitations": [
+          "breakeven completion level is conditional on supplied failure value and discount factor; it is not a calibrated probability",
+          "no non-public information; caller declares public sources and their identity is not registry verified",
+          "no execution, borrow availability, dividend, tax or financing cost modelling beyond supplied inputs",
+          "collar support is limited to a fixed-value floating-ratio collar on one acquirer share price"
+        ],
+        "minorDigitsPolicy": "display_context_only_not_posted_cash",
+        "model": "GF-M61",
+        "modelVersion": "merger-arbitrage-spread-1.0.0",
+        "outcome": {
+          "labelDate": null,
+          "status": "pending",
+          "usedInSignal": false,
+          "visibility": "pending"
+        },
+        "permittedUse": "research_signal_only_no_execution",
+        "priceUnit": "currency_per_target_share_unrounded",
+        "scenarios": [
+          {
+            "breakevenCompletionLevel": {
+              "exact": {
+                "denominator": "198",
+                "numerator": "173"
+              },
+              "value": 0.8737373737373737
+            },
+            "breakevenInsideUnitInterval": true,
+            "breakevenInterpretation": "conditional_on_supplied_failure_value_and_discount_not_probability",
+            "downsidePerShare": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "-10"
+              },
+              "value": -10.0
+            },
+            "downsidePercent": {
+              "exact": {
+                "denominator": "24",
+                "numerator": "-5"
+              },
+              "value": -0.20833333333333334
+            },
+            "id": "undisturbed",
+            "sourceId": "pre-announcement-close",
+            "targetFailurePrice": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "38"
+              },
+              "value": 38.0
+            },
+            "upsideToDownsideRatio": {
+              "exact": {
+                "denominator": "5",
+                "numerator": "1"
+              },
+              "value": 0.2
+            }
+          }
+        ],
+        "signalStatus": "computed_provisional",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "spread": {
+          "annualisedSpreadToExpectedClose": {
+            "exact": {
+              "denominator": "576",
+              "numerator": "73"
+            },
+            "value": 0.1267361111111111
+          },
+          "annualisedSpreadToOutsideDate": {
+            "exact": {
+              "denominator": "1464",
+              "numerator": "73"
+            },
+            "value": 0.049863387978142076
+          },
+          "cashPerShare": {
+            "exact": {
+              "denominator": "1",
+              "numerator": "20"
+            },
+            "value": 20.0
+          },
+          "considerationPerShare": {
+            "exact": {
+              "denominator": "1",
+              "numerator": "50"
+            },
+            "value": 50.0
+          },
+          "daysToExpectedClose": 120,
+          "daysToOutsideDate": 305,
+          "spreadPerShare": {
+            "exact": {
+              "denominator": "1",
+              "numerator": "2"
+            },
+            "value": 2.0
+          },
+          "spreadPercent": {
+            "exact": {
+              "denominator": "24",
+              "numerator": "1"
+            },
+            "value": 0.041666666666666664
+          },
+          "stockValuePerShare": {
+            "exact": {
+              "denominator": "1",
+              "numerator": "30"
+            },
+            "value": 30.0
+          },
+          "targetPrice": {
+            "exact": {
+              "denominator": "1",
+              "numerator": "48"
+            },
+            "value": 48.0
+          }
+        },
+        "spreadPercentUnit": "decimal_fraction_of_target_price",
+        "suspensionReasons": [],
+        "timeline": [
+          {
+            "date": "2027-01-10",
+            "id": "ann",
+            "kind": "announcement",
+            "sourceId": "8-K-2027-01-10"
+          },
+          {
+            "date": "2027-02-15",
+            "id": "hsr",
+            "kind": "regulatory_filing",
+            "sourceId": "hsr-notice"
+          }
+        ]
+      },
+      "producerVersion": "merger-arbitrage-spread-1.0.0",
+      "referenceFormula": "20+.5*60=50; 50-48=2; 2/48=1/24;120day simple annualisation365/120 ->73/576. Solve .99*(p*50+(1-p)*38)=48 ->173/198, conditional not calibrated."
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "20",
+            "numerator": "2023"
+          },
+          "observed": {
+            "denominator": "20",
+            "numerator": "2023"
+          },
+          "passed": true,
+          "path": "variants.0.finalCash.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": -1,
+          "observed": -1,
+          "passed": true,
+          "path": "variants.0.finalInventory",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "20",
+            "numerator": "13"
+          },
+          "observed": {
+            "denominator": "20",
+            "numerator": "13"
+          },
+          "passed": true,
+          "path": "variants.0.pnl.total.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "20",
+            "numerator": "23"
+          },
+          "observed": {
+            "denominator": "20",
+            "numerator": "23"
+          },
+          "passed": true,
+          "path": "variants.0.pnl.spreadCapture.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "2",
+            "numerator": "-1"
+          },
+          "observed": {
+            "denominator": "2",
+            "numerator": "-1"
+          },
+          "passed": true,
+          "path": "variants.0.pnl.inventory.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "variants.0.pnl.adverseSelectionCost.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "passed": true,
+          "path": "variants.0.cashConservationResidual.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": 0,
+          "observed": 0,
+          "passed": true,
+          "path": "variants.0.inventoryConservationResidual",
+          "tolerance": 0
+        }
+      ],
+      "experiment": "GF-M65",
+      "input": {
+        "events": [
+          {
+            "price": "100",
+            "seq": 1,
+            "time": "0",
+            "type": "mid"
+          },
+          {
+            "price": "101.2",
+            "quantity": 1,
+            "seq": 2,
+            "side": "buy",
+            "time": "1",
+            "type": "trade"
+          },
+          {
+            "price": "100.5",
+            "seq": 3,
+            "time": "2",
+            "type": "mid"
+          }
+        ],
+        "horizonSeconds": "10",
+        "initialCash": "0",
+        "initialInventory": 0,
+        "instrumentId": "synthetic",
+        "inventoryLimit": 2,
+        "liquidityK": "1.5",
+        "markoutSeconds": "1",
+        "quoteSize": 1,
+        "requestedAssurance": "none",
+        "riskAversion": "0.1",
+        "tickSize": "0.01",
+        "variants": [
+          {
+            "cancelLatencySeconds": "0",
+            "fillPolicy": "touch",
+            "id": "touch"
+          }
+        ],
+        "volatility": "1"
+      },
+      "issue": 177,
+      "output": {
+        "artifactType": "market_making_simulation",
+        "artifactVersion": 1,
+        "assurance": "unsupported_complete_workload",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "45f8fe1f17ea2669c746ac2c1ffedd32923ee6d0914cab3fc1357da64218ffee",
+        "executionStatus": "simulated_no_orders_transmitted",
+        "experimentStatus": "not_run",
+        "input": {
+          "events": [
+            {
+              "price": "100",
+              "seq": 1,
+              "time": "0",
+              "type": "mid"
+            },
+            {
+              "price": "101.2",
+              "quantity": 1,
+              "seq": 2,
+              "side": "buy",
+              "time": "1",
+              "type": "trade"
+            },
+            {
+              "price": "100.5",
+              "seq": 3,
+              "time": "2",
+              "type": "mid"
+            }
+          ],
+          "horizonSeconds": "10",
+          "initialCash": "0",
+          "initialInventory": 0,
+          "instrumentId": "synthetic",
+          "inventoryLimit": 2,
+          "liquidityK": "1.5",
+          "markoutSeconds": "1",
+          "quoteSize": 1,
+          "requestedAssurance": "none",
+          "riskAversion": "0.1",
+          "tickSize": "0.01",
+          "variants": [
+            {
+              "cancelLatencySeconds": "0",
+              "fillPolicy": "touch",
+              "id": "touch"
+            }
+          ],
+          "volatility": "1"
+        },
+        "limitations": [
+          "Avellaneda-Stoikov assumes Brownian mid prices and exponential arrival intensities; replayed events need not satisfy either",
+          "deterministic fill rule; no queue priority, hidden liquidity, partial queue fills or exchange fees",
+          "simulation only: no order is transmitted and no latency guarantee is implied",
+          "volatility and liquidity parameters are supplied assumptions, not estimates"
+        ],
+        "model": "GF-M65",
+        "modelVersion": "avellaneda-stoikov-replay-1.0.0",
+        "permittedUse": "research_simulation_only",
+        "positionUnit": "instrument_units",
+        "priceUnit": "currency_per_unit",
+        "roundingPolicy": "bid_floor_ask_ceiling_to_tick_min_one_tick_spread",
+        "selfCrossPolicy": "reject_new_quote_crossing_any_live_own_quote",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "seconds",
+        "variants": [
+          {
+            "cancelLatencySeconds": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "0"
+              },
+              "value": 0.0
+            },
+            "cashConservationResidual": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "0"
+              },
+              "value": 0.0
+            },
+            "fillPolicy": "touch",
+            "fillRate": {
+              "exact": {
+                "denominator": "6",
+                "numerator": "1"
+              },
+              "value": 0.16666666666666666
+            },
+            "fills": [
+              {
+                "eventSeq": 2,
+                "midAtFill": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "price": {
+                  "exact": {
+                    "denominator": "20",
+                    "numerator": "2023"
+                  },
+                  "value": 101.15
+                },
+                "quantity": 1,
+                "quoteId": "touch-q2",
+                "side": "ask",
+                "time": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                }
+              }
+            ],
+            "finalCash": {
+              "exact": {
+                "denominator": "20",
+                "numerator": "2023"
+              },
+              "value": 101.15
+            },
+            "finalInventory": -1,
+            "finalMid": {
+              "exact": {
+                "denominator": "2",
+                "numerator": "201"
+              },
+              "value": 100.5
+            },
+            "id": "touch",
+            "inventoryConservationResidual": 0,
+            "pnl": {
+              "adverseSelectionCost": {
+                "exact": {
+                  "denominator": "2",
+                  "numerator": "1"
+                },
+                "value": 0.5
+              },
+              "inventory": {
+                "exact": {
+                  "denominator": "2",
+                  "numerator": "-1"
+                },
+                "value": -0.5
+              },
+              "markoutsUnavailable": 0,
+              "spreadCapture": {
+                "exact": {
+                  "denominator": "20",
+                  "numerator": "23"
+                },
+                "value": 1.15
+              },
+              "total": {
+                "exact": {
+                  "denominator": "20",
+                  "numerator": "13"
+                },
+                "value": 0.65
+              }
+            },
+            "quoteStateCounts": {
+              "cancelled": 3,
+              "filled": 1,
+              "rejected_invalid_price": 0,
+              "rejected_self_cross": 0,
+              "suppressed_inventory_limit": 0,
+              "unfilled_at_end": 2
+            },
+            "quotes": [
+              {
+                "endedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "id": "touch-q1",
+                "optimalSpread": 2.2907704227514234,
+                "postedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "price": {
+                  "exact": {
+                    "denominator": "20",
+                    "numerator": "1977"
+                  },
+                  "value": 98.85
+                },
+                "reservationPrice": 100.0,
+                "side": "bid",
+                "size": 1,
+                "state": "cancelled",
+                "unfilled": 1
+              },
+              {
+                "endedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "id": "touch-q2",
+                "optimalSpread": 2.2907704227514234,
+                "postedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "price": {
+                  "exact": {
+                    "denominator": "20",
+                    "numerator": "2023"
+                  },
+                  "value": 101.15
+                },
+                "reservationPrice": 100.0,
+                "side": "ask",
+                "size": 1,
+                "state": "filled",
+                "unfilled": 0
+              },
+              {
+                "endedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "id": "touch-q3",
+                "optimalSpread": 2.1907704227514233,
+                "postedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "price": {
+                  "exact": {
+                    "denominator": "5",
+                    "numerator": "499"
+                  },
+                  "value": 99.8
+                },
+                "reservationPrice": 100.9,
+                "side": "bid",
+                "size": 1,
+                "state": "cancelled",
+                "unfilled": 1
+              },
+              {
+                "endedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "id": "touch-q4",
+                "optimalSpread": 2.1907704227514233,
+                "postedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "price": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "102"
+                  },
+                  "value": 102.0
+                },
+                "reservationPrice": 100.9,
+                "side": "ask",
+                "size": 1,
+                "state": "cancelled",
+                "unfilled": 1
+              },
+              {
+                "endedAt": null,
+                "id": "touch-q5",
+                "optimalSpread": 2.090770422751423,
+                "postedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "price": {
+                  "exact": {
+                    "denominator": "4",
+                    "numerator": "401"
+                  },
+                  "value": 100.25
+                },
+                "reservationPrice": 101.3,
+                "side": "bid",
+                "size": 1,
+                "state": "unfilled_at_end",
+                "unfilled": 1
+              },
+              {
+                "endedAt": null,
+                "id": "touch-q6",
+                "optimalSpread": 2.090770422751423,
+                "postedAt": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "price": {
+                  "exact": {
+                    "denominator": "20",
+                    "numerator": "2047"
+                  },
+                  "value": 102.35
+                },
+                "reservationPrice": 101.3,
+                "side": "ask",
+                "size": 1,
+                "state": "unfilled_at_end",
+                "unfilled": 1
+              }
+            ],
+            "tail": {
+              "maxAbsInventory": 1,
+              "maxMarkToMidDrawdown": {
+                "exact": {
+                  "denominator": "2",
+                  "numerator": "1"
+                },
+                "value": 0.5
+              }
+            }
+          }
+        ]
+      },
+      "producerVersion": "avellaneda-stoikov-replay-1.0.0",
+      "referenceFormula": "AS initial r100, spread1+20log(16/15) => outward ticks98.85/101.15. Buy aggressor fills ask101.15: cash101.15, inventory-1. Final mid100.5 =>PnL.65=spread1.15+inventory(-.5); markout cost.5 is separate, not subtracted again."
+    }
+  ],
+  "checkCount": 24,
+  "scope": "authored public synthetic numerical contract conformance; four full model experiments not_run",
+  "status": "passed"
+}
