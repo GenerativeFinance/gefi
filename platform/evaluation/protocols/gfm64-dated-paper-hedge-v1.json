@@ -31,7 +31,7 @@
     "quantityContracts": "-1",
     "underlyingUnitsPerContract": "100",
     "pricingRateContinuousAnnual": "0.03",
-    "optionMark": "Black-76 forward PV with F = spot × exp(r × remaining ACT/365F years), D = exp(−r × remaining ACT/365F years), and the supplied close's volatility. Inputs to the accepted calculator use 18 decimal places.",
+    "optionMark": "Black-76 forward PV with F = spot × exp(r × remaining ACT/365F years), D = exp(−r × remaining ACT/365F years), and the supplied close's volatility. Derived forward, discount and time inputs use 12 half-even decimal places, the accepted calculator's precision bound.",
     "initialCash": "0",
     "hedgeRule": "Sell the call on entry. Target minus signed position forward PV delta × exp(r × remaining ACT/365F years) cash spot units at entry and the next three closes. Fractional spot units are allowed. Buy back the option and sell any hedge at the final close before expiry.",
     "baseline": "Hold the same short call with no spot trades. Use identical option executions, date grid, starting cash, carry rules, and fees."
