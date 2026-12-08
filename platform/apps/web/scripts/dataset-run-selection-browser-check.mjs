@@ -6,6 +6,7 @@ import { chromium } from "playwright";
 // The #734 PostgreSQL valuation fixture supplies two permitted synthetic real-options snapshots and a participant-local source.
 const base = process.env.WEB_TEST_URL || "http://localhost:3000";
 const authorization = process.env.DATASET_BROWSER_FIXTURE_AUTHORIZATION;
+const deniedAuthorization = process.env.DATASET_BROWSER_DENIED_AUTHORIZATION;
 assert.ok(authorization, "Set DATASET_BROWSER_FIXTURE_AUTHORIZATION for the disposable owner fixture");
 const fixture = JSON.parse(readFileSync(new URL(
   "../../../docs/financial/examples/valuation-api/GF-M20-request.json", import.meta.url,
@@ -48,6 +49,7 @@ try {
       assert.equal(bytes.length, receipt.artifact.bytes);
       assert.equal(createHash("sha256").update(bytes).digest("hex"), receipt.artifact.sha256);
       return { run, manifest: row.manifestId, attempt: row.attemptId, receipt: receipt.id, hash: receipt.artifact.sha256,
+        scope: receipt.scope, definitionId: detail.modelDefinitionId, revision: row.revision.used.modelVersion,
         bytes: bytes.length, assetValue: JSON.parse(bytes).output.underlyingStaticNpvMinor };
     }
 
@@ -62,6 +64,37 @@ try {
     const run = page.getByRole("button", { name: "Run this snapshot" });
     const rows = page.getByRole("region", { name: "Runs recorded in this workspace visit" });
     const runLinks = rows.getByRole("link", { name: /^Open run / });
+
+    function savedRow(opened) {
+      return rows.getByRole("listitem").filter({ has: page.getByRole("link", { name: `Open run ${opened.run}`, exact: true }) });
+    }
+
+    async function checkProvenance(opened, snapshotId, predecessor) {
+      const source = await read(`/datasets/scenario-valuation-input?snapshotId=${snapshotId}&use=derived_artifact&output=derived_artifact`);
+      const saved = savedRow(opened);
+      const button = saved.getByRole("button", { name: "Download dataset provenance" });
+      const pending = page.waitForEvent("download");
+      await button.focus();
+      await page.keyboard.press("Enter");
+      const download = await pending;
+      assert.equal(download.suggestedFilename(), `${opened.run}-dataset-provenance.json`);
+      const bytes = readFileSync(await download.path());
+      assert.deepEqual(JSON.parse(bytes), {
+        schemaVersion: "gefi.domain.v1", kind: "dataset_run_provenance", scope: opened.scope,
+        run: {
+          runId: opened.run, attemptId: opened.attempt, manifestId: opened.manifest, receiptId: opened.receipt,
+          modelDefinitionId: opened.definitionId, modelVersionId: version, workspaceModelId: fixture.modelId,
+          workspaceModelVersion: opened.revision, artifactSha256: opened.hash,
+        },
+        snapshot: {
+          ...source.decision.binding, providerId: source.dataset.providerId, parentSnapshotId: predecessor,
+          asOf: source.snapshot.asOf, interval: source.snapshot.interval,
+        },
+        permittedUse: { use: "derived_artifact", output: "derived_artifact",
+          policyVersion: source.policy.version, expiresAt: source.policy.expiresAt },
+      });
+      return { bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
+    }
 
     async function submit(value) {
       await body.fill(JSON.stringify(value));
@@ -91,6 +124,26 @@ try {
     assert.equal(current.assetValue, Number(corrected.assetValueMinor));
     assert.notEqual(current.manifest, old.manifest);
     assert.deepEqual(await reopen(old.run, "real-options-input-v2"), old);
+    const originalProvenance = await checkProvenance(old, "real-options-input-v2", null);
+    if (deniedAuthorization) {
+      const artifactUrl = base + ownerPath + `/receipts/${current.receipt}/artifact`;
+      await page.route(artifactUrl, route => route.continue({
+        headers: { ...route.request().headers(), authorization: deniedAuthorization },
+      }));
+      const downloads = [];
+      const record = download => downloads.push(download);
+      page.on("download", record);
+      const denied = page.waitForResponse(artifactUrl);
+      const saved = savedRow(current);
+      await saved.getByRole("button", { name: "Download dataset provenance" }).click();
+      assert.equal((await denied).status(), 403);
+      await saved.getByText("Current workspace access was denied.").waitFor();
+      assert.equal(downloads.length, 0);
+      page.off("download", record);
+      await page.unroute(artifactUrl);
+    }
+    const correctedProvenance = await checkProvenance(current, "real-options-input-v3", "real-options-input-v2");
+    assert.notEqual(originalProvenance.sha256, correctedProvenance.sha256);
 
     await snapshot.selectOption("real-options-input-v2");
     await submit(corrected);
@@ -102,7 +155,8 @@ try {
     assert.equal(await body.count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
-    console.log(JSON.stringify({ width, old, current, incompatibleInputRefused: true, participantInputHidden: true }));
+    console.log(JSON.stringify({ width, old, current, originalProvenance, correctedProvenance, deniedExportChecked: Boolean(deniedAuthorization),
+      incompatibleInputRefused: true, participantInputHidden: true }));
     await context.close();
   }
 } finally {

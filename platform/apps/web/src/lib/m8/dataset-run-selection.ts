@@ -202,3 +202,57 @@ export function datasetHistoryLink(context: RunContext, runId?: string) {
   if (runId) query.set("run", runId);
   return `/workspace/models?${query}`;
 }
+
+export async function exportDatasetRunProvenance(run: RunSubmission, signal: AbortSignal, fetcher = fetch):
+  Promise<{ error: string } | { filename: string; json: string }> {
+  const { manifest, attempt, receipt, runId } = run;
+  const { scope, datasets: bindings, modelDefinitionId, modelVersionId, parameters } = manifest.body;
+  const [binding] = bindings;
+  if (!receipt || bindings.length !== 1 || !binding) return { error: "provenance_unavailable" };
+
+  const current = await readRunSnapshotUse(scope, binding.datasetId, binding.snapshotId, signal, fetcher);
+  if (current.kind !== "ok") return { error: current.kind };
+  const { dataset, snapshot, decision, policy } = current.data;
+  if (decision.status !== "permitted" || !policy || runSelectionBlock(current.data)) {
+    return { error: "dataset_use_denied" };
+  }
+  if (canonical(decision.binding) !== canonical(binding)) return { error: "dataset_binding_changed" };
+
+  // The existing artifact route is the final owner authorization for this receipt.
+  try {
+    const url = `${project(scope)}/receipts/${encodeURIComponent(receipt.id)}/artifact`;
+    const response = await fetcher(url, { cache: "no-store", signal });
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      return { error: failureFor(response.status) };
+    }
+    if (response.headers.get("X-Content-SHA256") !== receipt.artifact.sha256) {
+      await response.body?.cancel().catch(() => {});
+      return { error: "malformed" };
+    }
+    const bytes = await response.arrayBuffer();
+    if (bytes.byteLength !== receipt.artifact.bytes || await bytesDigest(new Uint8Array(bytes)) !== receipt.artifact.sha256) {
+      return { error: "malformed" };
+    }
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return { error: "unavailable" };
+  }
+
+  const provenance = {
+    schemaVersion: "gefi.domain.v1",
+    kind: "dataset_run_provenance",
+    scope,
+    run: {
+      runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelDefinitionId, modelVersionId,
+      workspaceModelId: parameters.modelId, workspaceModelVersion: parameters.modelVersion,
+      receiptId: receipt.id, artifactSha256: receipt.artifact.sha256,
+    },
+    snapshot: {
+      ...binding, providerId: dataset.providerId, asOf: snapshot.asOf, interval: snapshot.interval,
+      parentSnapshotId: snapshot.parentSnapshotId,
+    },
+    permittedUse: { use: "derived_artifact", output: decision.permittedOutput, policyVersion: policy.version, expiresAt: policy.expiresAt },
+  };
+  return { filename: `${runId}-dataset-provenance.json`, json: JSON.stringify(provenance, null, 2) + "\n" };
+}

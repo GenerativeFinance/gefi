@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import type { Scope } from "@gefi/schemas/domain/common";
 import {
-  datasetHistoryLink, datasetRunVersions, prepareDatasetRun, readDatasetRunAccess, readDatasetRunModels,
+  datasetHistoryLink, datasetRunVersions, exportDatasetRunProvenance, prepareDatasetRun, readDatasetRunAccess, readDatasetRunModels,
   readRunDatasets, readRunSnapshots, readRunSnapshotUse, runSelectionBlock, submitDatasetRun,
   type RunContext, type RunSubmission, type SnapshotUse,
 } from "@/lib/m8/dataset-run-selection";
@@ -36,6 +36,7 @@ const messages: Record<string, string> = {
   valuation_model_revision_changed: "The workspace model changed. Reopen the current workspace revision before running.",
   input_too_large: "The committed input exceeds the valuation request size limit.",
   control_api_unavailable: "The owner response was interrupted. Retry the unchanged request to reuse its key.",
+  provenance_unavailable: "This run has no downloadable provenance.",
 };
 
 function message(code: string) {
@@ -109,7 +110,7 @@ function ProjectSelection({ scope, recheckAccess }: { scope: Scope; recheckAcces
   const models = useRead(useCallback(signal => readDatasetRunModels(scope, signal), [scope]));
   const [version, setVersion] = useState("");
   const [model, setModel] = useState("");
-  const [saved, setSaved] = useState<{ runId: string; snapshotId: string; status: string; href: string }[]>([]);
+  const [saved, setSaved] = useState<{ run: RunSubmission; href: string }[]>([]);
   const versions = registry.state?.kind === "ok" ? registry.state.data.versions.filter(value => datasetRunVersions.has(value.id)) : [];
   const workspaceModels = models.state?.kind === "ok" ? models.state.data : [];
   const selectedVersion = versions.find(row => row.id === version);
@@ -133,19 +134,63 @@ function ProjectSelection({ scope, recheckAccess }: { scope: Scope; recheckAcces
     {context && <DatasetChoice key={`${version}/${model}/${context.modelVersion}`}
       context={context}
       onSaved={(result) => {
-        const row = { runId: result.runId, snapshotId: result.result.dataVersions[0], status: result.result.wire.status,
-          href: datasetHistoryLink(context, result.runId) };
-        setSaved(before => [row, ...before.filter(item => item.runId !== row.runId)].slice(0, 10));
+        const row = { run: result, href: datasetHistoryLink(context, result.runId) };
+        setSaved(before => [row, ...before.filter(item => item.run.runId !== result.runId)].slice(0, 10));
       }} recheckAccess={recheckAccess} />}
     {saved.length > 0 && <section aria-label="Runs recorded in this workspace visit" className={section}>
       <h2 className="font-semibold">Runs recorded in this visit</h2>
       <ul className="space-y-2">
-        {saved.map(item => <li key={item.runId}>
-          <Link className={link} href={item.href}>Open run {item.runId}</Link>
-          <p>Snapshot used <code className="break-all">{item.snapshotId}</code> · {item.status}</p>
+        {saved.map(({ run, href }) => <li key={run.runId}>
+          <Link className={link} href={href}>Open run {run.runId}</Link>
+          <p>Snapshot used <code className="break-all">{run.result.dataVersions[0]}</code> · {run.result.wire.status}</p>
+          {run.receipt && <ProvenanceDownload run={run} />}
         </li>)}
       </ul>
     </section>}
+  </div>;
+}
+
+function ProvenanceDownload({ run }: { run: RunSubmission }) {
+  const pending = useRef<AbortController>(null);
+  const [state, setState] = useState<{ status: "idle" | "checking" | "downloaded" } | { status: "failed"; code: string }>({ status: "idle" });
+  useEffect(() => () => pending.current?.abort(), []);
+
+  async function download() {
+    if (pending.current) return;
+    const controller = new AbortController();
+    pending.current = controller;
+    setState({ status: "checking" });
+    try {
+      const result = await exportDatasetRunProvenance(run, controller.signal);
+      if (controller.signal.aborted) return;
+      if ("error" in result) {
+        setState({ status: "failed", code: result.error });
+        return;
+      }
+      const url = URL.createObjectURL(new Blob([result.json], { type: "application/json" }));
+      try {
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = result.filename;
+        anchor.click();
+        setState({ status: "downloaded" });
+      } finally {
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch {
+      if (!controller.signal.aborted) setState({ status: "failed", code: "unavailable" });
+    } finally {
+      if (pending.current === controller) pending.current = null;
+    }
+  }
+
+  return <div>
+    <button className={button} type="button" disabled={state.status === "checking"} onClick={download}>
+      Download dataset provenance
+    </button>
+    <p role="status" aria-live="polite">{state.status === "checking" ? "Checking current export access…"
+      : state.status === "downloaded" ? "Dataset provenance downloaded."
+      : state.status === "failed" ? message(state.code) : null}</p>
   </div>;
 }
 

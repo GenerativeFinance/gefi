@@ -4,7 +4,7 @@ import { bytesDigest, canonical } from "@gefi/schemas/domain/common";
 import { buildManifest } from "@gefi/schemas/domain/manifests";
 import worked from "../../../../../docs/financial/examples/valuation-api/GF-M20-response.json" with { type: "json" };
 import {
-  datasetHistoryLink, prepareDatasetRun, readDatasetRunModels, readRunDatasets, readRunSnapshots,
+  datasetHistoryLink, exportDatasetRunProvenance, prepareDatasetRun, readDatasetRunModels, readRunDatasets, readRunSnapshots,
   readRunSnapshotUse, runSelectionBlock, submitDatasetRun,
 } from "./dataset-run-selection.ts";
 
@@ -134,4 +134,68 @@ test("fails closed on cross-project responses, different snapshot bindings, and 
   const result = await submitDatasetRun(context, use, JSON.stringify(originalInput), "key", signal,
     async (_, init) => init.method ? json(substitute, 201) : json(use));
   assert.equal(result.error, "malformed");
+});
+
+test("exports only the exact run and authorized schema, correction lineage and use metadata", async () => {
+  const original = selection("input-v1");
+  const corrected = selection("input-v2", original.snapshot.id);
+  const artifact = "existing derived output";
+  const bytes = new TextEncoder().encode(artifact);
+  const sha256 = await bytesDigest(bytes);
+  for (const [selected, runId] of [[original, hash("1")], [corrected, hash("2")]]) {
+    const run = await boundResponse(runId, "retained-attempt", originalInput, selected.decision.binding);
+    run.receipt.artifact = { ...run.receipt.artifact, sha256, bytes: bytes.length };
+    const requests = [];
+    const result = await exportDatasetRunProvenance(run, signal, async (path, init) => {
+      assert.equal(init.cache, "no-store");
+      requests.push(path);
+      if (path.includes("/datasets/")) return json({ ...selected, rawRecords: ["private value"] });
+      return new Response(bytes, { headers: { "X-Content-SHA256": sha256 } });
+    });
+    const project = `/api/control/v1/projects/${scope.projectId}`;
+    assert.deepEqual(requests, [
+      `${project}/datasets/${dataset.id}?snapshotId=${selected.snapshot.id}&${useBody}`,
+      `${project}/receipts/${run.receipt.id}/artifact`,
+    ]);
+    assert.equal(result.filename, `${runId}-dataset-provenance.json`);
+    assert.deepEqual(JSON.parse(result.json), {
+      schemaVersion: "gefi.domain.v1", kind: "dataset_run_provenance", scope,
+      run: {
+        runId, manifestId: run.manifest.manifestId, attemptId: run.attempt.id, modelDefinitionId, modelVersionId,
+        workspaceModelId: context.modelId, workspaceModelVersion: context.modelVersion,
+        receiptId: run.receipt.id, artifactSha256: sha256,
+      },
+      snapshot: {
+        ...selected.decision.binding, providerId: dataset.providerId, asOf: selected.snapshot.asOf,
+        interval: selected.snapshot.interval, parentSnapshotId: selected.snapshot.parentSnapshotId,
+      },
+      permittedUse: { use: "derived_artifact", output: "derived_artifact", policyVersion: 2, expiresAt: "2099-01-01T00:00:00Z" },
+    });
+  }
+});
+
+test("withholds provenance when policy, scope, owner download authorization or receipt bytes no longer match", async () => {
+  const selected = selection("input-v2", "input-v1");
+  const run = await boundResponse(hash("2"), "retained-attempt", originalInput, selected.decision.binding);
+  const revoked = { ...selected, decision: { status: "blocked", reason: "rights_expired_revoked_or_incompatible" } };
+  const changed = selection("input-v2", "input-v1");
+  changed.policy.policyDigest = changed.decision.binding.policyDigest = hash("f");
+  const local = selection("input-v2", "input-v1");
+  local.dataset.storageBoundary = local.decision.boundary = "participant_local";
+  const foreign = { ...selected, dataset: { ...selected.dataset, scope: { ...scope, projectId: "foreign" } } };
+  for (const [metadata, error] of [[revoked, "dataset_use_denied"], [changed, "dataset_binding_changed"],
+    [local, "dataset_use_denied"], [foreign, "malformed"]]) {
+    const result = await exportDatasetRunProvenance(run, signal, async path => {
+      assert.ok(path.includes("/datasets/"), "a blocked metadata decision must stop before receipt retrieval");
+      return json(metadata);
+    });
+    assert.deepEqual(result, { error });
+  }
+  for (const [reply, error] of [
+    [new Response(null, { status: 403 }), "denied"],
+    [new Response(new Uint8Array(run.receipt.artifact.bytes), { headers: { "X-Content-SHA256": run.receipt.artifact.sha256 } }), "malformed"],
+  ]) {
+    const result = await exportDatasetRunProvenance(run, signal, async path => path.includes("/datasets/") ? json(selected) : reply);
+    assert.deepEqual(result, { error });
+  }
 });
