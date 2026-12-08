@@ -36,6 +36,7 @@ export default async function ModelEntryPage({ params }: Props) {
   const lead = (leads as Record<string, string>)[e.sourceSlug];
   const job = JOBS.find((j) => j.id === e.job);
   const sample = e.availability === "sample";
+  const creditOracle = e.sourceSlug === "credit-oracle";
   const hasWaterfallResearch = e.slug === "waterfall-distribution";
   const workingCapital = e.slug === "working-capital-forecaster";
 
@@ -62,7 +63,9 @@ export default async function ModelEntryPage({ params }: Props) {
           <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
             <SiteIcon name="info" size={16} />
             <span>
-              {sample ? (
+              {creditOracle ? (
+                <><b>You can inspect a synthetic credit evaluation.</b> A public Credit Oracle runner is unavailable.</>
+              ) : sample ? (
                 <><b>This model has a sample evaluation, not a working model.</b> The sample uses fictional data and shows how results would be reported. You can’t run it on your own numbers.</>
               ) : hasWaterfallResearch ? (
                 <><b>Company exit allocation research.</b> Read the method and a worked example using fictional terms. <Link href="#research">Go to the research</Link></>
@@ -99,7 +102,7 @@ export default async function ModelEntryPage({ params }: Props) {
               )}
             </div>
             {workingCapital && <WorkingCapitalResearch />}
-            {sample && (
+            {sample && !creditOracle && (
               <div>
                 <h2 className="h3">The sample</h2>
                 <p style={{ marginTop: 8 }}>
@@ -108,18 +111,13 @@ export default async function ModelEntryPage({ params }: Props) {
                 </p>
               </div>
             )}
-            {e.sourceSlug === "credit-oracle" && (
+            {creditOracle && (
               <div>
                 <h2 className="h3">Research and validation evidence</h2>
                 <p style={{ marginTop: 8 }}>
-                  A synthetic credit experiment found that default rates on later originations
-                  exceeded their predicted probabilities. Its registered final outcome is
-                  inconclusive; no real SME lender data or deployable scoring service has been validated.
-                </p>
-                <p className="sm" style={{ marginTop: 10 }}>
-                  <Link href="/resources/methods/credit-oracle">
-                    Read the 12-month PD methodology, study results and limitations
-                  </Link>
+                  In the synthetic 12-month default study, defaults on later originations exceeded
+                  predicted probabilities. The registered outcome was inconclusive. Performance on
+                  real small-business loans remains unknown.
                 </p>
               </div>
             )}
@@ -128,15 +126,26 @@ export default async function ModelEntryPage({ params }: Props) {
             <div className="card">
               <h2 className="b" style={{ fontSize: 17 }}>What you can do now</h2>
               <div className="stack" style={{ gap: 10, marginTop: 12 }}>
-                {hasWaterfallResearch ? (
-                  <Link className="btn p" href="#waterfall-example">See the worked example</Link>
+                {creditOracle ? (
+                  <>
+                    <Link className="btn p" href="/resources/methods/credit-oracle#study">Read the synthetic credit evaluation</Link>
+                    <Link className="btn" href="/explore/models/cash-flow-runway#try">Run the separate runway calculator</Link>
+                  </>
                 ) : (
-                  <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
+                  <>
+                    {hasWaterfallResearch ? (
+                      <Link className="btn p" href="#waterfall-example">See the worked example</Link>
+                    ) : (
+                      <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
+                    )}
+                    <Link className="btn" href="/contact?topic=model">Tell us you need this</Link>
+                  </>
                 )}
-                <Link className="btn" href="/contact?topic=model">Tell us you need this</Link>
                 <button className="btn" type="button" disabled aria-describedby="run-why">Run · not available</button>
                 <p id="run-why" className="xs mu">
-                  {hasWaterfallResearch
+                  {creditOracle
+                    ? "Credit Oracle cannot score borrower data here."
+                    : hasWaterfallResearch
                     ? "The reference engine is available in the repository. This page has no public runner."
                     : workingCapital
                       ? "Public runs are unavailable for this research specification."
@@ -148,6 +157,9 @@ export default async function ModelEntryPage({ params }: Props) {
               <h2 className="b" style={{ fontSize: 17 }}>Status</h2>
               <dl className="sm" style={{ display: "grid", gridTemplateColumns: "auto 1fr", gap: "6px 12px", marginTop: 10 }}>
                 <dt className="mu">Availability</dt><dd style={{ margin: 0 }}>{AVAILABILITY_LABEL[e.availability]}</dd>
+                {creditOracle && <>
+                  <dt className="mu">Pricing</dt><dd style={{ margin: 0 }}>No confirmed model price. <Link href="/pricing#usage">Read about model pricing</Link>.</dd>
+                </>}
                 <dt className="mu">Output type</dt><dd style={{ margin: 0 }}>{e.output}</dd>
                 <dt className="mu">Family</dt><dd style={{ margin: 0 }}>{e.family}</dd>
                 {def?.wing && <><dt className="mu">Area</dt><dd style={{ margin: 0 }}>{def.wing}</dd></>}
@@ -156,7 +168,7 @@ export default async function ModelEntryPage({ params }: Props) {
             </div>
             <div className="prov">
               <SiteIcon name="lock" size={16} />
-              <span>Reading this page involves no data of yours. <Link href="/privacy">Privacy overview</Link></span>
+              <span>{creditOracle ? "Reading the credit study requires no borrower inputs." : "Reading this page involves no data of yours."} <Link href="/privacy">Privacy overview</Link></span>
             </div>
           </aside>
         </div>
