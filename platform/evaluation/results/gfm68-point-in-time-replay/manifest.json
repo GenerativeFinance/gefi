@@ -1,0 +1,52 @@
+{
+  "admission": "not_admitted",
+  "attempts": [
+    {
+      "arm": "legacy-date-only",
+      "file": "final-attempt-1.json",
+      "sourceRevision": "14f8bd426099612edf0725291d6b5bcae08aacd0",
+      "status": "failed"
+    },
+    {
+      "arm": "availability-guarded",
+      "file": "final-attempt-2.json",
+      "sourceRevision": "7c19980fe710c756188915eda40934be7287cea1",
+      "status": "passed"
+    }
+  ],
+  "experimentId": "GF-M68",
+  "files": {
+    "platform/evaluation/gfm68_point_in_time_experiment.py": {
+      "bytes": 18767,
+      "sha256": "1937b740aa3f481ec54bd62a98334f9b9dc090de1805e21aa3eefe0652234d4d"
+    },
+    "platform/evaluation/protocols/gfm68-point-in-time-replay-v1.json": {
+      "bytes": 13510,
+      "sha256": "e3136d701ec423de50c2f1a0c852ec973b26ab8aaf071929aca330fb2cbcb45e"
+    },
+    "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json": {
+      "bytes": 854871,
+      "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f"
+    },
+    "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json": {
+      "bytes": 730410,
+      "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386"
+    },
+    "platform/evaluation/results/gfm68-point-in-time-replay/inputs.json": {
+      "bytes": 129490,
+      "sha256": "a8cc79388d83588efb1a6b664630e857ea1b8f6ccbe1653b06ba32d8726f915c"
+    },
+    "platform/services/quant-engine/gefi_quant/momentum_point_in_time.py": {
+      "bytes": 6504,
+      "sha256": "46216b3d6d946d709c0aa9cb7c330a2bfc55a1f038c20c1c93122db82d0041c6"
+    }
+  },
+  "populationCommit": "749276460ef724de9b59a279c800fb3d7fa286f9",
+  "protocolCommit": "749276460ef724de9b59a279c800fb3d7fa286f9",
+  "recoveryNote": "Second arm reuses the same preregistered fixtures after observing failures. It is mechanics recovery, not independent post-fix confirmation.",
+  "replayCommands": [
+    "python platform/evaluation/gfm68_point_in_time_experiment.py --replay platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+    "python platform/evaluation/gfm68_point_in_time_experiment.py --replay platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json"
+  ],
+  "scope": "Authored synthetic paper-only replay, no production admission"
+}
