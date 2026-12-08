@@ -98,7 +98,8 @@ it("retains the old publication and concession when a later source candidate is 
 });
 
 it("refuses an old output attached to a changed source even after manifest, envelope, receipt and result hashes are updated",async()=>{
- const f=await fixture(input=>{input.tariffs.index[1].sourceId="same-label-corrected-v2";input.tariffs.index[1].value="161";});
+ // Keep the same sourceId: a label alone must not authorize a corrected value/date.
+ const f=await fixture(input=>{input.tariffs.index[1].value="161";input.tariffs.index[1].availableDate="2027-02-01";});
  await expect(readInfrastructureRunMetadata(f.ports,f.selected)).rejects.toThrow("infrastructure_metadata_input_output_identity");
 });
 it("refuses publication dates substituted inside a consistently rehashed output artifact",async()=>{
