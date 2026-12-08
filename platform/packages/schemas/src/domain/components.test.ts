@@ -45,6 +45,15 @@ it.each(["license", "notice", "attribution"])("refuses an exact but empty requir
     { componentId: "code-1", reason: "required_license_notice_or_attribution_missing" },
   ] });
 });
+it("reports a component's required notice missing when the inventory still claims it is present", async () => {
+  const { inventory, scan, rights, now } = await fixture();
+  scan.files = scan.files.filter((file) => file.path !== "LICENSE");
+  const result = await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher);
+  expect(result).toMatchObject({ status: "blocked", failures: [
+    { componentId: null, reason: "declared_file_absent_from_artifact" },
+    { componentId: "code-1", reason: "required_license_notice_or_attribution_missing" },
+  ] });
+});
 for (const mode of ["missing_notice", "changed_candidate", "extra_private_file", "unknown_license", "missing_rights", "wrong_artifact_rights", "invalid_expiry"])
   it(`blocks ${mode}`, async () => {
     const { inventory, scan, decision, rights, now } = await fixture();
@@ -57,6 +66,13 @@ for (const mode of ["missing_notice", "changed_candidate", "extra_private_file",
     if (mode === "invalid_expiry") decision.expiresAt = "not-a-timestamp";
     expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).status).toBe("blocked");
   });
+it("blocks an exact redistribution decision with unresolved status after the fixture notice passes", async () => {
+  const { inventory, scan, decision, rights, now } = await fixture();
+  rights.decision = () => ({ ...decision, status: "unresolved" });
+  expect(await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).toMatchObject({
+    status: "blocked", failures: [{ componentId: "code-1", reason: "exact_component_rights_unresolved_or_prohibited" }],
+  });
+});
 it("never derives data or model-distribution permission from Apache code metadata", async () => {
   const { inventory, scan, rights, now } = await fixture();
   for (const kind of ["dataset", "model_weights", "private_manuscript", "witness"] as const) {

@@ -1,0 +1,36 @@
+test_hand_metrics (test_credit_oracle.CreditEvaluationTests.test_hand_metrics) ... ok
+test_split_label_and_probability_checks (test_credit_oracle.CreditEvaluationTests.test_split_label_and_probability_checks) ... ok
+test_tied_scores_form_one_threshold (test_credit_oracle.CreditEvaluationTests.test_tied_scores_form_one_threshold) ... ok
+test_full_file_approve_candidate (test_credit_oracle.CreditScoringTests.test_full_file_approve_candidate) ... ok
+test_hand_pd_el_reasons_and_escalation (test_credit_oracle.CreditScoringTests.test_hand_pd_el_reasons_and_escalation) ... ok
+test_leakage_and_input_validation (test_credit_oracle.CreditScoringTests.test_leakage_and_input_validation) ... ok
+test_missing_required_feature_is_unavailable_and_escalated (test_credit_oracle.CreditScoringTests.test_missing_required_feature_is_unavailable_and_escalated) ... ok
+test_concrete_optional_null_bug_and_correction (test_credit_oracle_missing.CreditMissingnessTests.test_concrete_optional_null_bug_and_correction) ... ok
+test_explicit_zero_and_observed_optional_are_never_replaced (test_credit_oracle_missing.CreditMissingnessTests.test_explicit_zero_and_observed_optional_are_never_replaced) ... ok
+test_future_post_default_missing_and_contradictory_inputs_refused (test_credit_oracle_missing.CreditMissingnessTests.test_future_post_default_missing_and_contradictory_inputs_refused) ... ok
+test_independent_70_digit_oracle_grid_and_immutability (test_credit_oracle_missing.CreditMissingnessTests.test_independent_70_digit_oracle_grid_and_immutability) ... ok
+test_monetary_zero_negative_overflow_and_half_even (test_credit_oracle_missing.CreditMissingnessTests.test_monetary_zero_negative_overflow_and_half_even) ... ok
+test_original_input_and_normalized_input_have_distinct_explicit_digests (test_credit_oracle_missing.CreditMissingnessTests.test_original_input_and_normalized_input_have_distinct_explicit_digests) ... ok
+test_required_null_or_absence_stays_unavailable_and_escalated (test_credit_oracle_missing.CreditMissingnessTests.test_required_null_or_absence_stays_unavailable_and_escalated) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.016s
+
+OK
+test_closed_example_source_closure_and_final_identity (test_credit_missing_declaration.CreditMissingDeclarationTests.test_closed_example_source_closure_and_final_identity) ... ok
+test_independent_complete_grid_conforms_and_retains_observations (test_credit_missing_declaration.CreditMissingDeclarationTests.test_independent_complete_grid_conforms_and_retains_observations) ... ok
+test_literal_decimal_points_and_closed_types_are_enforced (test_credit_missing_declaration.CreditMissingDeclarationTests.test_literal_decimal_points_and_closed_types_are_enforced) ... ok
+test_original_contract_double_escape_is_reproduced_not_silently_changed (test_credit_missing_declaration.CreditMissingDeclarationTests.test_original_contract_double_escape_is_reproduced_not_silently_changed) ... FAIL
+
+======================================================================
+FAIL: test_original_contract_double_escape_is_reproduced_not_silently_changed (test_credit_missing_declaration.CreditMissingDeclarationTests.test_original_contract_double_escape_is_reproduced_not_silently_changed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-credit-missingness/platform/evaluation/tests/test_credit_missing_declaration.py", line 50, in test_original_contract_double_escape_is_reproduced_not_silently_changed
+    with self.assertRaises(ValidationError):Draft202012Validator(old['inputSchema']).validate(config())
+AssertionError: ValidationError not raised
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.060s
+
+FAILED (failures=1)
