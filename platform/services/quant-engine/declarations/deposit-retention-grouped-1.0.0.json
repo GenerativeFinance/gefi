@@ -120,6 +120,105 @@
   "modelDefinitionId": "model-deposit-behavior-model",
   "operationScope": "grouped_account_count_retention_and_exact_Greenwood_plugin_variance_only",
   "outputSchema": {
+    "$defs": {
+      "uncertainty": {
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "uncertaintyStatus": {
+                  "const": "unavailable_all_at_risk_events"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "greenwoodSum": {
+                  "const": null
+                },
+                "survival": {
+                  "const": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  }
+                },
+                "variance": {
+                  "const": null
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "uncertaintyStatus": {
+                  "const": "no_events_plugin_zero_not_certainty"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "greenwoodSum": {
+                  "const": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  }
+                },
+                "survival": {
+                  "const": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  }
+                },
+                "variance": {
+                  "const": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "uncertaintyStatus": {
+                  "const": "greenwood_plugin_unvalidated_censoring"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "greenwoodSum": {
+                  "properties": {
+                    "numerator": {
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "type": "object"
+                },
+                "survival": {
+                  "properties": {
+                    "numerator": {
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "type": "object"
+                },
+                "variance": {
+                  "properties": {
+                    "numerator": {
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "additionalProperties": false,
     "properties": {
@@ -220,6 +319,74 @@
       "segments": {
         "items": {
           "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "cohortStatus": {
+                    "const": "no_cohort"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "accounts": {
+                    "properties": {
+                      "customerClosures": {
+                        "const": 0
+                      },
+                      "inCohort": {
+                        "const": 0
+                      },
+                      "internalMigrations": {
+                        "const": 0
+                      },
+                      "openAtCutoff": {
+                        "const": 0
+                      }
+                    }
+                  },
+                  "customerRetention": {
+                    "const": {
+                      "atHorizons": [],
+                      "steps": []
+                    }
+                  },
+                  "migrationAsExitSensitivity": {
+                    "const": {
+                      "atHorizons": [],
+                      "steps": []
+                    }
+                  },
+                  "removalTable": {
+                    "const": []
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "cohortStatus": {
+                    "const": "observed"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "accounts": {
+                    "properties": {
+                      "inCohort": {
+                        "maximum": 50000,
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
           "properties": {
             "accounts": {
               "additionalProperties": false,
@@ -264,7 +431,44 @@
               "properties": {
                 "atHorizons": {
                   "items": {
+                    "$ref": "#/$defs/uncertainty",
                     "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "status": {
+                              "const": "estimated"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "atRisk": {
+                              "maximum": 50000,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "status": {
+                              "const": "beyond_follow_up"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "atRisk": {
+                              "const": 0
+                            }
+                          }
+                        }
+                      }
+                    ],
                     "properties": {
                       "atRisk": {
                         "maximum": 50000,
@@ -375,6 +579,7 @@
                 },
                 "steps": {
                   "items": {
+                    "$ref": "#/$defs/uncertainty",
                     "additionalProperties": false,
                     "properties": {
                       "atRisk": {
@@ -495,7 +700,44 @@
               "properties": {
                 "atHorizons": {
                   "items": {
+                    "$ref": "#/$defs/uncertainty",
                     "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "status": {
+                              "const": "estimated"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "atRisk": {
+                              "maximum": 50000,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "status": {
+                              "const": "beyond_follow_up"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "atRisk": {
+                              "const": 0
+                            }
+                          }
+                        }
+                      }
+                    ],
                     "properties": {
                       "atRisk": {
                         "maximum": 50000,
@@ -606,6 +848,7 @@
                 },
                 "steps": {
                   "items": {
+                    "$ref": "#/$defs/uncertainty",
                     "additionalProperties": false,
                     "properties": {
                       "atRisk": {

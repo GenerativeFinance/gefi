@@ -18,6 +18,16 @@ def const(v):return {'const':v}
 ID={'type':'string','pattern':'^[A-Za-z0-9_-]{1,128}$'}
 DATE={'type':'string','pattern':'^[0-9]{4}-[0-9]{2}-[0-9]{2}$','format':'date'}
 RATIO=obj({'numerator':{'type':'string','pattern':'^(0|[1-9][0-9]*)$'},'denominator':{'type':'string','pattern':'^[1-9][0-9]*$'}})
+ZERO_RATIO=const({'numerator':'0','denominator':'1'})
+ONE_RATIO=const({'numerator':'1','denominator':'1'})
+POSITIVE_RATIO={'properties':{'numerator':{'pattern':'^[1-9][0-9]*$'}}}
+
+
+def when(field, value, properties):
+    return {
+        'if': {'properties': {field: const(value)}},
+        'then': {'properties': properties},
+    }
 
 
 def build():
@@ -26,11 +36,39 @@ def build():
         'segments':arr(ID,1,32),'accounts':arr(account,0,50000)})
     estimate={'survival':RATIO,'greenwoodSum':nullable(RATIO),'variance':nullable(RATIO),'uncertaintyStatus':{'enum':[
         'unavailable_all_at_risk_events','no_events_plugin_zero_not_certainty','greenwood_plugin_unvalidated_censoring']}}
-    curve=obj({'steps':arr(obj({'day':integer(0,36500),'atRisk':integer(1,50000),'events':integer(1,50000),**estimate}),0,36501),
-        'atHorizons':arr(obj({'day':integer(1,36500),'atRisk':integer(0,50000),'status':{'enum':['estimated','beyond_follow_up']},**estimate}),0,16)})
+    uncertainty = {'allOf': [
+        when('uncertaintyStatus', 'unavailable_all_at_risk_events', {
+            'survival': ZERO_RATIO, 'greenwoodSum': const(None), 'variance': const(None),
+        }),
+        when('uncertaintyStatus', 'no_events_plugin_zero_not_certainty', {
+            'survival': ONE_RATIO, 'greenwoodSum': ZERO_RATIO, 'variance': ZERO_RATIO,
+        }),
+        when('uncertaintyStatus', 'greenwood_plugin_unvalidated_censoring', {
+            key: {'type': 'object', **POSITIVE_RATIO} for key in ('survival', 'greenwoodSum', 'variance')
+        }),
+    ]}
+    step = obj({'day':integer(0,36500),'atRisk':integer(1,50000),'events':integer(1,50000),**estimate})
+    horizon = obj({'day':integer(1,36500),'atRisk':integer(0,50000),
+                   'status':{'enum':['estimated','beyond_follow_up']},**estimate})
+    step['$ref'] = horizon['$ref'] = '#/$defs/uncertainty'
+    horizon['allOf'] = [
+        when('status', 'estimated', {'atRisk': integer(1, 50000)}),
+        when('status', 'beyond_follow_up', {'atRisk': const(0)}),
+    ]
+    curve = obj({'steps': arr(step, 0, 36501), 'atHorizons': arr(horizon, 0, 16)})
     counts=obj({k:integer(0,50000) for k in ('inCohort','customerClosures','internalMigrations','openAtCutoff')})
     table=obj({'day':integer(0,36500),'atRisk':integer(1,50000),**{k:integer(0,50000) for k in
         ('customerClosures','internalMigrations','administrativeCensors','totalRemovals','remainingAfterDay')}})
+    segment = obj({'segment':ID,'cohortStatus':{'enum':['observed','no_cohort']},'accounts':counts,'removalTable':arr(table,0,36501),
+                   'customerRetention':curve,'migrationAsExitSensitivity':curve})
+    empty_curve = const({'steps': [], 'atHorizons': []})
+    segment['allOf'] = [
+        when('cohortStatus', 'no_cohort', {
+            'accounts': {'properties': {key: const(0) for key in counts['properties']}},
+            'removalTable': const([]), 'customerRetention': empty_curve, 'migrationAsExitSensitivity': empty_curve,
+        }),
+        when('cohortStatus', 'observed', {'accounts': {'properties': {'inCohort': integer(1, 50000)}}}),
+    ]
     outputs=obj({'model':const('GF-M83'),'modelVersion':const(VERSION),'configurationSha256':{'type':'string','pattern':'^[0-9a-f]{64}$'},
         'cohortId':ID,'sourceId':ID,'informationCutoff':DATE,'sourceIdentityStatus':const('caller_declared_not_registry_verified'),
         'computationStatus':const('computed_research'),'experimentStatus':const('not_run'),'experimentScope':const('unregistered_grouped_retention_supplement'),
@@ -38,11 +76,11 @@ def build():
         'tieConvention':const('events_before_same_age_censor_removals'),'censoringAssumption':const('independent_noninformative_unverified'),
         'forecastAccuracy':const('not_evaluated_no_holdout'),'confidenceIntervals':const('not_computed'),
         'excludedAfterCutoff':obj({k:integer(0,50000) for k in ('accountsOpenedAfterCutoff','accountEvents')}),
-        'segments':arr(obj({'segment':ID,'cohortStatus':{'enum':['observed','no_cohort']},'accounts':counts,'removalTable':arr(table,0,36501),
-            'customerRetention':curve,'migrationAsExitSensitivity':curve}),1,32),
+        'segments':arr(segment,1,32),
         'resourceProfile':obj({'maximumAccounts':const(50000),'maximumObservedAgeDays':const(36500),'maximumExactBits':const(4096),
             'maximumRatioCharacters':const(4000000),'algorithm':const('grouped_age_removals_sorted_once_per_segment')}),
         'limitations':arr({'type':'string','minLength':1},4,4)})
+    outputs['$defs'] = {'uncertainty': uncertainty}
     for s in (inputs,outputs):s['$schema']='https://json-schema.org/draft/2020-12/schema'
     spec=importlib.util.spec_from_file_location('retention_closure',PLATFORM/'ci/import_closure.py');closure=importlib.util.module_from_spec(spec);spec.loader.exec_module(closure)
     def pin(p):return {'path':p.relative_to(PLATFORM).as_posix(),'sha256':sha256(p.read_bytes()).hexdigest()}
