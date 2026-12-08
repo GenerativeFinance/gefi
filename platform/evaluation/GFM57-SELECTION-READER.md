@@ -93,7 +93,7 @@ npm run typecheck
 npm run lint -- src/lib/m8/stat-arb-selection-readable.ts src/lib/m8/evaluation-evidence.ts
 ```
 
-Normal web collection: **342/342**, including **12 new reader regressions**,
+Normal web collection: **343/343**, including **13 new reader regressions**,
 zero failed/skipped. Typecheck and focused lint pass. The first typecheck found
 nine TS18048 nullable-window guard errors; the lookup now uses an explicit
 nullish refusal, retaining the same runtime behavior. No tolerance or assertion
@@ -136,3 +136,15 @@ reviewed statistical/execution assumptions, authorized exact-version activation,
 durable shared result admission/current-authorized artifact retrieval and actual
 workspace exposure/recovery remain with the existing owners. This component
 may be composed into that path; its export alone grants no model availability.
+
+## Verified-byte snapshot correction
+
+A post-publication regression on reader source43eeca64 exposed a mutable-buffer
+race: while protocol SHA verification awaited WebCrypto, changing the caller's
+alpha bytes0.10→0.99 made the reader return0.99 under the original protocol digest.
+The focused suite recorded12passed/1failed; no archive or score changed. The reader
+now copies the input bytes and expected digest before awaiting and parses exactly
+that private verified snapshot. The same regression then returns the original
+alpha0.10. This is a source/readback integrity correction, not statistical tuning.
+Original consumer evidence remains attributed to source43eeca64; new snapshot
+verification/failing log is additive under results/stat-arb-selection-reader/buffer-snapshot/.

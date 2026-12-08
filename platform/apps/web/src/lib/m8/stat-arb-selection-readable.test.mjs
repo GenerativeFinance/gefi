@@ -168,3 +168,15 @@ test("archives and failed/passed discovery wrappers remain immutable and retain 
   assert.ok(Object.isFrozen(result));assert.ok(Object.isFrozen(result.windows));
   assert.deepEqual([sha(protocolBytes),sha(reportBytes)],before);
 });
+
+test("async byte verification parses the same immutable protocol snapshot it hashed", async () => {
+  const bytes=new Uint8Array(protocolBytes);
+  const pending=statArbSelection({bytes,sha256:registration.sha256},archive);
+  const text=new TextDecoder().decode(bytes), start=text.indexOf('"alpha": "0.10"');
+  assert.ok(start>=0);
+  const index=start+'"alpha": "'.length;
+  bytes.set(new TextEncoder().encode('0.99'),index);
+  const value=await pending;
+  assert.equal(value.alpha,"0.10");
+  assert.equal(value.provenance.protocolSha256,registration.sha256);
+});

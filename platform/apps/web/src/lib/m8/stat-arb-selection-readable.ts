@@ -52,9 +52,14 @@ const correction = { all: "none", correlation_top4: "none_correlation_ranking_ba
   bonferroni: "bonferroni", bh: "benjamini_hochberg", by: "benjamini_yekutieli", all_fixed_0_75: "none_fixed_threshold_baseline",
   no_position: "not_applicable_no_position_baseline" } as const;
 async function json(artifact: StatArbArtifact, limit: number) {
-  hash.parse(artifact.sha256);
-  if (artifact.bytes.byteLength > limit || await bytesDigest(artifact.bytes) !== artifact.sha256) fail("artifact_identity");
-  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(artifact.bytes));
+  // Snapshot before awaiting WebCrypto: callers/cache buffers may be mutable.
+  // The verified digest and parsed bytes must describe the same evidence.
+  const input = artifact.bytes, expected = artifact.sha256;
+  hash.parse(expected);
+  if (input.byteLength > limit) fail("artifact_identity");
+  const bytes = new Uint8Array(input);
+  if (await bytesDigest(bytes) !== expected) fail("artifact_identity");
+  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
 }
 
 /** Typed projection of ALREADY retrieved evidence. The expected artifact digests
