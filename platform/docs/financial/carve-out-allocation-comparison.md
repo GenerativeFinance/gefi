@@ -99,3 +99,24 @@ Leave baseline reconciliation, source-mapping approval, shared schema/API/state,
 workspace activation and durable receipt integration with their owners. #139
 remains open. The next ready integration requires the qualifying #704 work on
 main plus project authorization/activation; this comparison is not its fallback.
+
+## Executed checks
+
+Source `29c7d8bf515940ac2c7326e38a4d9d52a87d0a1e`:324/324 web tests
+(including6 new);4/4 new Python,16/16 unchanged producer,7/7 declaration and4/4
+registered transaction methods, zero failures/skips. Typecheck, lint and normal
+Next production build pass; lint retains one existing unrelated warning.
+Original #808 browser checks pass1440/768/390; new comparison checks pass
+1440/1024/390 with zero page overflow/errors. Both policy revisions, independently
+expected amounts/deltas, null unmapped states, unresolved IDs/line amount, input/
+output digest display, keyboard submit/disclosure/table scroll, Back/Forward,
+unknown/ambiguous selection and recovery were exercised. Native select popup
+arrow selection is unverified under macOS headless automation. Local public
+reference evidence does not establish tenant authorization or deployed behavior.
+
+Artifact SHA256 `37134ea16bab20ddd101bb3bf9f6fd948400f198a4f448626374a5086d4414a9`.
+Original receipt SHA256 `3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea`.
+Raw replay is byte-identical on Python3.12.14. Node24.22.3/Next15.5.29 and pnpm11.25.0
+fallback were used; repository pnpm10.33.3 remains declared. Full logs, screenshots,
+commands and source/count identities are in the
+[verification index](evidence/carve-out-policy-comparison-2026-12-08/verification.json).
