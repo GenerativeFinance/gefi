@@ -1,4 +1,7 @@
 import Form from "next/form";
+import Link from "next/link";
+import { CarveOutSourceContext } from "./carve-out-source-context";
+import { carveOutReviewHref, readCarveOutReviewContext } from "@/lib/m8/carve-out-review-context";
 import { CarveOutAllocationComparison } from "./carve-out-allocation-comparison";
 import { Fragment, type ReactNode } from "react";
 import { StatePanel } from "@/components/m8/state-panel";
@@ -30,12 +33,16 @@ function Dates({ start, end }: { start: string; end: string }) {
   return <><time dateTime={start}>{start}</time> to <time dateTime={end}>{end}</time> (exclusive)</>;
 }
 
-export function CarveOutReferenceResult({ observation, comparison, route }: {
+export function CarveOutReferenceResult({ observation, comparison, context, receipt, line, route }: {
   observation?: string | string[];
   comparison?: string | string[];
+  context?: string | string[];
+  receipt?: string | string[];
+  line?: string | string[];
   route: string;
 }) {
   const view = readCarveOutCase(observation);
+  const review=view?readCarveOutReviewContext(view,receipt,line):null;
   return <section className="card col" aria-label="Carve-out reference evidence">
     <h2>Carve-Out Model</h2>
     <p>Public synthetic evidence. Project execution is unavailable from this reference view.</p>
@@ -51,14 +58,17 @@ export function CarveOutReferenceResult({ observation, comparison, route }: {
       </label>
       <button className="btn p">Read case</button>
     </Form>
-    <CarveOutAllocationComparison comparison={comparison} observation={observation} route={route} />
-    {view ? <CarveOutCase view={view} /> : <StatePanel title="Reference case unavailable" tone="warning">
+    {context===undefined&&review?.state!=="unavailable"&&<CarveOutAllocationComparison comparison={comparison} observation={observation} route={route} />}
+    {context!==undefined&&context!=="source"?<StatePanel title="Source context unavailable" tone="warning">The context selection is unknown or ambiguous. Choose the retained case again.</StatePanel>
+    :review?.state==="unavailable"?<StatePanel title="Retained result identity unavailable" tone="warning">{review.reason} Choose the case again to inspect its own recorded result.</StatePanel>
+    :view&&context==="source"?<CarveOutSourceContext view={view} receipt={receipt} line={line} comparison={comparison}/>
+    :view ? <CarveOutCase view={view} comparison={comparison} /> : <StatePanel title="Reference case unavailable" tone="warning">
       Choose a published carve-out case.
     </StatePanel>}
   </section>;
 }
 
-function CarveOutCase({ view }: { view: NonNullable<ReturnType<typeof readCarveOutCase>> }) {
+function CarveOutCase({ view,comparison }: { view: NonNullable<ReturnType<typeof readCarveOutCase>>;comparison?:string|string[] }) {
   const { result, terms, column, separation, allocations, periods } = view;
   const money = (value: string | undefined) => value === undefined
     ? "Unavailable"
@@ -72,8 +82,12 @@ function CarveOutCase({ view }: { view: NonNullable<ReturnType<typeof readCarveO
       ["Currency and precision", `${result.currency} · ${result.minorDigits} decimal places`],
     ]} />
 
-    {result.unmappedLedgerIds.length > 0 && <StatePanel title="Ledger reconciliation blocked" tone="warning">
-      Unmapped ledger lines: {result.unmappedLedgerIds.join(", ")}. Reported, allocated and standalone amounts are unavailable for this case.
+    {result.unmappedLedgerIds.length > 0 && <StatePanel title="Ledger reconciliation blocked" tone="warning" action={{href:carveOutReviewHref(view,comparison,true,result.unmappedLedgerIds[0]),label:"Review the unmapped source line"}}>
+      {result.unmappedLedgerIds.map(id=>{const source=view.input.ledgerLines.find(x=>x.id===id);return <p key={id}>Unmapped line <code>{id}</code>{source?` · ${source.kind} · ${source.amountMinor} minor units (${money(source.amountMinor)})`:" · source metadata unavailable"}.</p>;})}
+      Reported, allocated and standalone amounts are unavailable for this case. Review the original perimeter mapping; no zero amount or successful mapping is substituted.
+    </StatePanel>}
+    {periods?.some(p=>p.transition==="Expired")&&<StatePanel title="Transition term ended before this forecast" tone="warning" action={{href:carveOutReviewHref(view,comparison,true),label:"Review the expired transition context"}}>
+      The retained fee is zero because the supplied transition term has ended. Evidence validity is unavailable: this receipt has no dated evidence-expiry metadata.
     </StatePanel>}
     {result.computationStatus === "blocked_funding" && <StatePanel title="Standalone funding shortfall" tone="warning">
       The recorded amounts below describe the blocked forecast. Funding remains unresolved.
@@ -147,6 +161,7 @@ function CarveOutCase({ view }: { view: NonNullable<ReturnType<typeof readCarveO
 
     <p>Legal applicability, contract sufficiency, and the completeness of the standalone cost base require separate review.</p>
     <p>The recorded case has experiment status <code>{result.experimentStatus}</code>. The registered GF-M26 study is separate.</p>
+    <p><Link href={carveOutReviewHref(view,comparison,true)}>Review source context</Link> · <Link href={carveOutReviewHref(view,comparison)}>Reopen this retained result</Link></p>
     <ul>
       <li><a href={carveOutStudySource}>Frozen synthetic reference receipt</a></li>
       <li><a href="https://github.com/GenerativeFinance/gefi/pull/407">Registered GF-M26 experiment evidence</a></li>
