@@ -133,3 +133,78 @@ Peak RSS, cost, enforced resource bounds and human-review time are unmeasured.
 
 Keep #125 open. No fraud finding, certified insurer performance, new image-model
 activation or FZKML work is delivered.
+
+## Actual executed development results
+
+Qualifying implementation: `e458f49af7843c63098922e9419c45ae03a444f7`.
+Registration/input commit: `599a51d2d816605e1fa15d4f8848d601a8328627`.
+The first full trace was executed only after both were committed. The canonical
+worker passed **63 distinct tests**, zero failures/skips:14 new,13 anomaly,
+12 score,12 image-evaluation and12 original registered-study checks. No test
+counts are accumulated across repeated runs. Local Python3.12.14/macOS,
+Pillow13.0.0, NumPy2.2.6, JPEG codec API6.2, zlib1.3.1.zlib-ng. Actual commands,
+runtime and source identities are retained in the receipt.
+
+The diagnostic's conformance criteria passed. The primary #629 experiment
+still **failed**. All following counts concern the new60-image/54-claim
+synthetic development population only:
+
+| Fixed pHash threshold | Reuse pairs found /210 | Distinct-content false pairs | Review-positive claims referred /36 | Review-negative claims referred /18 | False share of queue |
+|---|---:|---:|---:|---:|---:|
+| 0 (exact pHash bits) | 63 | 8 | 15 | 14 | 14/29 |
+| 2 | 84 | 44 | 22 | 18 | 18/40 |
+| 4 | 90 | 123 | 24 | 18 | 18/42 |
+| 8 | 102 | 562 | 30 | 18 | 18/48 |
+| 16 | 146 | 1093 | 30 | 18 | 18/48 |
+
+At threshold0, false-investigation workload is14/18 negative claims: six benign
+source claims (also containing legitimate same-claim edits), six authorized
+sharing claims and two independent recaptures. At threshold2 it is18/18. These
+are workload counts for this deliberately difficult, small synthetic scene mix,
+not estimates for real insurers. Threshold2 retrieves21 additional labelled
+pairs and adds36 distinct-content false pairs; no threshold was selected.
+The literal byte-equality diagnostic refers6 positive and6 negative claims
+(6/18 false-investigation rate), distinct from the accepted pHash baseline.
+
+Direct transformed-image versus original source traces (six per variant):
+
+| Variant | pHash distance range | Cross-claim source matches at0 /2 /16 |
+|---|---|---|
+| Exact copy | 0 | 6 /6 /6 |
+| JPEG70 | 0–2 | 5 /6 /6 |
+| JPEG40 | 0–2 | 3 /6 /6 |
+| Crop8% | 12–20 | 0 /0 /4 |
+| Rotation3° | 4–16 | 0 /0 /6 |
+| Authorized device-style re-encode | 0–2 | 5 /6 /6 |
+| Independent device-style recapture | 0–6 | 1 /4 /6 |
+| Legitimate brightness edit, same claim | 0 | 0 /0 /0 (not a cross-claim pair) |
+| Missing-hash copy | 0 (computed for trace only) | 0 /0 /0 (supplied hash is null) |
+
+These source-pair counts differ from the full sibling/cross-group pair table.
+Same-claim edits do not create a cross-claim reason by themselves, although the
+source claim can still be referred because another claim reused its image.
+Six missing hashes create six hash abstentions and no reasons on those images.
+Changing device IDs alone leaves screening unchanged; physical-device
+performance remains unmeasured. No localisation output or calibrated score is
+invented from the hash distance.
+
+Every tested image is retained under
+`results/gfm12-development-trace/attempt-1/images/`, with a per-image byte/pixel
+identity and source relationship in `result.json`. Encoded bytes reproduce in
+two fresh local processes and after reversing group order. The complete report
+also replayed exactly from the archived payloads;20 named source/input/test/
+collector/lock files were verified against their hashes and recorded Git source.
+
+| Artifact | SHA-256 of file bytes |
+|---|---|
+| `attempt-1/result.json` | `f447f631af0cf68652545272e1b20220282810cc86d66fc3b258e47363d963be` |
+| `attempt-1/receipt.json` | `137b7f138b0d42956cd8b36234e383988668a6de38215acd2f9e9dce6b005e3e` |
+
+Canonical digest of the image-row-order array of `{fileName,payloadSha256}`:
+`283a1055a95ed8c4e1d11db1225ce40c0a14dc8c83f2aa9e7f9a416f1b6d790a`.
+The receipt's compact-JSON result digest is separate from pretty-printed file
+hashes. Original #629 report byte hashes remain
+`dab5e4ad9c3add967ca828bc896c0cc3e2dd824c64c7a64ce594cd27342b67a9`
+(development) and
+`0fbf184795dc550e7b68b9382af56452ec88a88c5c79be5a3f8a425320ea7fca`
+(final). Their seeds, failed states and outputs remain intact.
