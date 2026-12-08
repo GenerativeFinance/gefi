@@ -39,6 +39,7 @@ export default async function ModelEntryPage({ params }: Props) {
   const creditOracle = e.sourceSlug === "credit-oracle";
   const hasWaterfallResearch = e.slug === "waterfall-distribution";
   const workingCapital = e.slug === "working-capital-forecaster";
+  const strategyConstruction = e.slug === "strategy-construction-engine";
 
   return (
     <>
@@ -52,12 +53,14 @@ export default async function ModelEntryPage({ params }: Props) {
           <h1 className="h1" style={{ fontSize: "clamp(36px, 6vw, 52px)", marginTop: 18 }}>{e.name}</h1>
           {hasWaterfallResearch ? (
             <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>How much does each holder receive when a company is sold?</p>
+          ) : strategyConstruction ? (
+            <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>Research-stage, deterministic construction of provisional portfolio positions from supplied signals, risk inputs and constraints.</p>
           ) : e.question && <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>{e.question}</p>}
           <div className="row" style={{ gap: 8, marginTop: 18 }}>
             <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
             <span className="st out">Not runnable</span>
             {!hasWaterfallResearch && (
-              <span className="st out">{sample ? "Sample evaluation only" : workingCapital ? "Synthetic evidence only" : "Not evaluated"}</span>
+              <span className="st out">{sample ? "Sample evaluation only" : workingCapital ? "Synthetic evidence only" : strategyConstruction ? "Synthetic conformance only" : "Not evaluated"}</span>
             )}
           </div>
           <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
@@ -71,6 +74,8 @@ export default async function ModelEntryPage({ params }: Props) {
                 <><b>Company exit allocation research.</b> Read the method and a worked example using fictional terms. <Link href="#research">Go to the research</Link></>
               ) : workingCapital ? (
                 <><b>This research specification covers a proposed forecast.</b> GeFi has tested its accounting and scheduling components on fictional data. The forecast is unavailable to run here.</>
+              ) : strategyConstruction ? (
+                <><b>This is a research specification, not a validated investment strategy.</b> Synthetic arithmetic tests pass; the registered investment experiment has not been run. No live market data, public runner, complete-workload proof or order execution is established.</>
               ) : (
                 <><b>This is a research specification, not a working model.</b> There is no sample result yet, so none is shown, and no accuracy figure is claimed.</>
               )}
@@ -108,6 +113,14 @@ export default async function ModelEntryPage({ params }: Props) {
                   {" "}— payoffs, CRR lattice, exercise policies, calibration, evidence and limitations.
                 </p>
               )}
+              {strategyConstruction && (
+                <div className="sm" style={{ marginTop: 14 }}>
+                  <Link href="/resources/methods/strategy-construction-engine">
+                    Read the GF-M75 research dossier
+                  </Link>
+                  {" "}— quantitative methods, producer scope, evidence, risks and validation roadmap.
+                </div>
+              )}
             </div>
             {workingCapital && <WorkingCapitalResearch />}
             {sample && !creditOracle && (
@@ -143,6 +156,8 @@ export default async function ModelEntryPage({ params }: Props) {
                   <>
                     {hasWaterfallResearch ? (
                       <Link className="btn p" href="#waterfall-example">See the worked example</Link>
+                    ) : strategyConstruction ? (
+                      <Link className="btn p" href="/resources/methods/strategy-construction-engine">Read the research dossier</Link>
                     ) : (
                       <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
                     )}
