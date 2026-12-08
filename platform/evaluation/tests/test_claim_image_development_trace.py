@@ -71,6 +71,9 @@ class ClaimImageDevelopmentTraceTests(unittest.TestCase):
 
     def test_missing_hash_and_metadata_abstain_without_creating_reasons(self):
         missing={m['id'] for m in self.images if m['perceptualHash'] is None};self.assertEqual(len(missing),6)
+        self.assertTrue(all(not r['encodedExifPresent'] for r in self.report['images']))
+        self.assertEqual(sum(r['suppliedExifPresent'] for r in self.report['images']),54)
+        self.assertTrue(all(r['metadataOrigin']=='authored_sidecar_fixture_not_extracted' for r in self.report['images']))
         for threshold in (0,2,4,8,16):
             r=study.producer.screen_claims(study.config(self.pop,self.images,threshold))
             self.assertEqual(r['abstentionCounts']['hash_missing'],6)

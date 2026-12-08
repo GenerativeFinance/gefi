@@ -87,10 +87,12 @@ def run(pop=None,payload_dir=None):
     available_labels={p for p in labelled if all(i in available for i in p)}
     image_rows=[]
     for m in images:
-        iid=m['id'];raw=pop['payloads'][iid];pixel=Image.open(io.BytesIO(raw)).convert('RGB');truth=pop['truth'][iid];source=truth['sourceImageId']
+        iid=m['id'];raw=pop['payloads'][iid];encoded=Image.open(io.BytesIO(raw));pixel=encoded.convert('RGB');truth=pop['truth'][iid];source=truth['sourceImageId']
         image_rows.append({'imageId':iid,'claimId':m['claimId'],**truth,'fileName':iid+'.jpg','byteSize':len(raw),
                            'payloadSha256':sha256(raw).hexdigest(),'decodedPixelSha256':sha256(pixel.tobytes()).hexdigest(),
-                           'dimensions':list(pixel.size),'computedPerceptualHash':hashes[iid],'suppliedHash':m['perceptualHash'],
+                           'dimensions':list(pixel.size),'encodedExifPresent':bool(encoded.getexif()),
+                           'suppliedExifPresent':m['exifPresent'],'metadataOrigin':'authored_sidecar_fixture_not_extracted',
+                           'computedPerceptualHash':hashes[iid],'suppliedHash':m['perceptualHash'],
                            'sourceBytesEqual':raw==pop['payloads'][source],'hammingDistanceToSource':distance(hashes[iid],hashes[source]),
                            'asOf':pop['spec']['timestamps']['asOf']})
     pair_mismatches=workload_mismatches=missing_reasons=copy_failures=0

@@ -106,7 +106,7 @@ From platform/:
 
 ```sh
 PYTHONPATH=evaluation:services/quant-engine python -m claim_image_development_trace --out /tmp/claim-dev-new.json
-PYTHONPATH=evaluation:services/quant-engine python -m claim_image_development_trace --payload-dir evaluation/results/gfm12-development-trace/attempt-1/images --out /tmp/claim-dev-archived-new.json
+PYTHONPATH=evaluation:services/quant-engine python -m claim_image_development_trace --payload-dir evaluation/results/gfm12-development-trace/attempt-2/images --out /tmp/claim-dev-archived-new.json
 PYTHONPATH=evaluation:services/quant-engine python -m unittest discover -s evaluation/tests -p test_claim_image_development_trace.py -v
 PYTHONPATH=services/quant-engine python -m unittest discover -s services/quant-engine/tests -p 'test_claim*.py' -v
 PYTHONPATH=evaluation:services/quant-engine python -m unittest discover -s evaluation/tests -p test_gfm12_claim_image_experiment.py -v
@@ -208,3 +208,23 @@ hashes. Original #629 report byte hashes remain
 (development) and
 `0fbf184795dc550e7b68b9382af56452ec88a88c5c79be5a3f8a425320ea7fca`
 (final). Their seeds, failed states and outputs remain intact.
+
+
+## Metadata provenance clarification
+
+Capture/modification times and the supplied `exifPresent` flag are authored
+sidecar test inputs, **not extracted camera metadata**. All60 actual encoded
+JPEGs have no embedded EXIF. Fifty-four synthetic sidecars declare EXIF present;
+six deliberately missing-metadata cases declare it absent. Current image rows
+record `encodedExifPresent`, `suppliedExifPresent` and
+`metadataOrigin: authored_sidecar_fixture_not_extracted` separately, so the
+synthetic flag cannot be mistaken for an observed encoded fact. Actual metadata
+extraction/validation is not measured here. Device identifiers are also authored
+sidecars, not authenticated capture hardware.
+
+The first committed-source trace remains in `attempt-1`, with its source and
+hashes above. A follow-up source adds these provenance observations and assertions
+without changing images, labels, thresholds, methods or workload calculations.
+Its new execution is retained in `attempt-2`; strict replay must use each
+attempt's pinned source. The current-source archived-payload command targets
+attempt-2. No original result or first attempt was rewritten.
