@@ -47,6 +47,21 @@ class StatArbSelectionStudyTests(unittest.TestCase):
         self.assertEqual(audit["candidateCountMismatches"], 0)
         self.assertEqual(audit["decimalFitAndMembershipChecks"], 76)
 
+    def test_future_only_audit_preserves_settlement_already_observed_in_training(self):
+        split = self.spec["splits"][2]
+        frozen = freeze(self.panel, split, self.spec)
+        self.assertEqual(len(frozen["inner"]["eligible"]), 16)
+        self.assertEqual(len(frozen["outer"]["eligible"]), 14)
+        audit = audit_freeze(self.panel, split, frozen, self.spec)
+        self.assertEqual(audit["trainingFreezeMismatches"], 0)
+        changed = deepcopy(self.panel)
+        for asset in changed["assets"]:
+            if asset["delistingReturn"] is not None:
+                asset["delistingReturn"] = -.9
+        # Changing a REALIZED validation settlement is legitimately allowed to
+        # change training scores. It cannot be called a future-only canary.
+        self.assertNotEqual(freeze(changed, split, self.spec)["decisions"], frozen["decisions"])
+
     def test_oracle_labels_never_affect_selection_and_inputs_remain_unchanged(self):
         panel = deepcopy(self.panel)
         before = canonical(panel)

@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-169-nested-selection-study/platform/evaluation/stat_arb_selection_study.py", line 466, in <module>
+    main()
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-169-nested-selection-study/platform/evaluation/stat_arb_selection_study.py", line 439, in main
+    report, panels, ledgers = score(spec, retain_fold)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-169-nested-selection-study/platform/evaluation/stat_arb_selection_study.py", line 364, in score
+    audit = audit_freeze(panel, split, frozen, spec)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-169-nested-selection-study/platform/evaluation/stat_arb_selection_study.py", line 304, in audit_freeze
+    raise AssertionError("heldout information changed training")
+AssertionError: heldout information changed training

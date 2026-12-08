@@ -296,8 +296,12 @@ def audit_freeze(panel, split, frozen, spec):
     changed = deepcopy(panel)
     cutoff = split["train"][1]
     for asset in changed["assets"]:
+        # A settlement already realized inside training is historical input,
+        # not future lifecycle metadata. Preserve it in this perturbation.
+        already_delisted = None in asset["prices"][:cutoff]
         asset["prices"][cutoff:] = [None] * (len(asset["prices"]) - cutoff)
-        asset["delistingReturn"] = -.9
+        if not already_delisted:
+            asset["delistingReturn"] = -.9
         asset["borrowAvailable"][cutoff:] = [False] * (len(asset["prices"]) - cutoff)
     changed["market"][cutoff:] = ["123.4567890000"] * (len(changed["market"]) - cutoff)
     if canonical(freeze(changed, split, spec)) != canonical(frozen):
@@ -398,7 +402,8 @@ def score(spec, on_fold=None):
                           "allCandidateHeldoutStability": stability, "arms": arms})
             if on_fold:
                 on_fold(folds[-1])
-    return {"scope": spec["scope"], "studyId": spec["id"], "fullModelExperimentStatus": "not_run",
+    return {"scope": spec["scope"], "studyId": spec["id"], "auditVersion": "selection-audit-1.0.1",
+            "fullModelExperimentStatus": "not_run",
             "mechanicalStatus": "passed", "admissionStatus": "not_admitted", "folds": folds,
             "nullDistributions": {str(end - start): list(null_distribution(end - start, 999, spec["diagnostic"]["nullSeed"]))
                                   for fold in folds for start, end in (fold["freeze"]["inner"]["range"], fold["freeze"]["outer"]["range"])},
