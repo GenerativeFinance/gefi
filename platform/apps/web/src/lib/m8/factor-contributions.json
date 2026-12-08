@@ -1,0 +1,4659 @@
+{
+ "schemaVersion": "gefi.web.factor-contributions.v1",
+ "scope": "public_synthetic_numerical_readback",
+ "sources": {
+  "inputs": {
+   "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-inputs.json",
+   "sha256": "55953d3016c33fb91c3de21c1888dc6e43d5c22a0b10f6ca6536eed978ee1a6c",
+   "bytes": 40195
+  },
+  "observed": {
+   "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+   "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+   "bytes": 115305
+  },
+  "fixture": {
+   "path": "platform/evaluation/fixtures/gfm67-contribution-policy.json",
+   "sha256": "ff3e720e38290f125f433953f9bb7d5e873bb9ca8e93ee96b8465a56f8f0b367",
+   "bytes": 3035
+  },
+  "policy": {
+   "path": "platform/evaluation/results/gfm67-contribution-policy/observed.json",
+   "sha256": "903e48e3460db9d9906dc143c14c86de61290a95c1ec727559471ba159c06397",
+   "bytes": 23739
+  },
+  "protocol": {
+   "path": "platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json",
+   "sha256": "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a",
+   "bytes": 10234
+  },
+  "development": {
+   "path": "platform/evaluation/results/gfm67-ranking-walk-forward/development-attempt-1.json",
+   "sha256": "c99bfb1a6b9a235656e8a5b6570f465f96d1298a7a700bd7620db79d9b6d4c21",
+   "bytes": 64087
+  },
+  "final": {
+   "path": "platform/evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json",
+   "sha256": "68b17292d67744e253ac95bdf869a3ee26c4c27625c062a9c42dfa018a55a0a5",
+   "bytes": 120458
+  },
+  "producer": {
+   "path": "platform/services/quant-engine/gefi_quant/multifactor_ranking.py",
+   "sha256": "b793936470d988da2599e5684b6bb72164ed9993dba2416db7b3b47d799da055",
+   "bytes": 10732
+  },
+  "walkForward": {
+   "path": "platform/services/quant-engine/gefi_quant/ranking_walk_forward.py",
+   "sha256": "11d3706623d565ca98672f765ba036df05d2db0f680659cce74fff41f57c2809",
+   "bytes": 9733
+  }
+ },
+ "records": [
+  {
+   "id": "reference:aligned-factors",
+   "label": "#406 · aligned-factors",
+   "caseId": "aligned-factors",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "value 1..5 and momentum 5..1 (lower better) give identical z = (i-3)/sqrt2; score equals z; E first.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.5"
+     },
+     {
+      "id": "momentum",
+      "direction": "lower_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1",
+     "standardization": "population_zscore",
+     "sectorNeutral": false,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "B",
+      "factor": "momentum",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "configurationSha256": "660dfdf9c575a346ffaf9adc69e23b05b6d05c398a0f9e959dc846c89bdf9307",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "probabilityInterpretation": "none",
+    "computationStatus": "computed_provisional",
+    "ranking": [
+     {
+      "id": "E",
+      "sector": "energy",
+      "score": 1.414213562373095,
+      "contributions": {
+       "value": 0.7071067811865475,
+       "momentum": 0.7071067811865475
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-E-value",
+       "momentum": "filing-E-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "score": 0.7071067811865475,
+      "contributions": {
+       "value": 0.35355339059327373,
+       "momentum": 0.35355339059327373
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-D-value",
+       "momentum": "filing-D-momentum"
+      },
+      "rank": 2
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "score": 0,
+      "contributions": {
+       "value": 0,
+       "momentum": 0
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-C-value",
+       "momentum": "filing-C-momentum"
+      },
+      "rank": 3
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "score": -0.7071067811865475,
+      "contributions": {
+       "value": -0.35355339059327373,
+       "momentum": -0.35355339059327373
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-B-value",
+       "momentum": "filing-B-momentum"
+      },
+      "rank": 4
+     },
+     {
+      "id": "A",
+      "sector": "tech",
+      "score": -1.414213562373095,
+      "contributions": {
+       "value": -0.7071067811865475,
+       "momentum": -0.7071067811865475
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-A-value",
+       "momentum": "filing-A-momentum"
+      },
+      "rank": 5
+     }
+    ],
+    "rankedOrder": [
+     "E",
+     "D",
+     "C",
+     "B",
+     "A"
+    ],
+    "tieGroups": [],
+    "excluded": [],
+    "coverage": {
+     "ranked": 5,
+     "universe": 5,
+     "lookAheadObservationsExcluded": 0,
+     "staleObservationsExcluded": 0
+    },
+    "normalisation": [
+     {
+      "group": "__all__",
+      "factor": "value",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 3,
+      "standardDeviation": 1.4142135623730951,
+      "degenerate": false,
+      "clippedCount": 0
+     },
+     {
+      "group": "__all__",
+      "factor": "momentum",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 3,
+      "standardDeviation": 1.4142135623730951,
+      "degenerate": false,
+      "clippedCount": 0
+     }
+    ],
+    "meanFactorContribution": {
+     "value": 0,
+     "momentum": 0
+    },
+    "sectorMeanScore": {
+     "energy": 0.7071067811865475,
+     "tech": -1.0606601717798212
+    },
+    "permittedUse": "research_screen_only",
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "input": {
+     "asOfDate": "2027-03-01",
+     "universe": [
+      {
+       "id": "A",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "B",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "C",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "D",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "E",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      }
+     ],
+     "factors": [
+      {
+       "id": "value",
+       "direction": "higher_better",
+       "weight": "0.5"
+      },
+      {
+       "id": "momentum",
+       "direction": "lower_better",
+       "weight": "0.5"
+      }
+     ],
+     "weightsApprovedBy": "research-committee-2027-02",
+     "policy": {
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1",
+      "standardization": "population_zscore",
+      "sectorNeutral": false,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "maxObservationAgeDays": 365
+     },
+     "observations": [
+      {
+       "securityId": "A",
+       "factor": "value",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-value"
+      },
+      {
+       "securityId": "B",
+       "factor": "value",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-value"
+      },
+      {
+       "securityId": "C",
+       "factor": "value",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-value"
+      },
+      {
+       "securityId": "D",
+       "factor": "value",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-value"
+      },
+      {
+       "securityId": "E",
+       "factor": "value",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-value"
+      },
+      {
+       "securityId": "A",
+       "factor": "momentum",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-momentum"
+      },
+      {
+       "securityId": "B",
+       "factor": "momentum",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-momentum"
+      },
+      {
+       "securityId": "C",
+       "factor": "momentum",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-momentum"
+      },
+      {
+       "securityId": "D",
+       "factor": "momentum",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-momentum"
+      },
+      {
+       "securityId": "E",
+       "factor": "momentum",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-momentum"
+      }
+     ],
+     "evaluation": null,
+     "requestedAssurance": "none"
+    },
+    "evaluation": null
+   },
+   "configurationSha256": "660dfdf9c575a346ffaf9adc69e23b05b6d05c398a0f9e959dc846c89bdf9307",
+   "outputSha256": "95b9adc9843fa68513533065fa41e99df08d31953785ff01012721f05e2be2ae"
+  },
+  {
+   "id": "reference:offsetting-factors-all-tied",
+   "label": "#406 · offsetting-factors-all-tied",
+   "caseId": "offsetting-factors-all-tied",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "Opposite z values cancel: every score 0, competition rank 1 for all, ordered by id.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.5"
+     },
+     {
+      "id": "momentum",
+      "direction": "higher_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1",
+     "standardization": "population_zscore",
+     "sectorNeutral": false,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "B",
+      "factor": "momentum",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "configurationSha256": "e10b8d3c30713a8ad288388fef325d0227c7bf4765b93b16580ed013e9b91d88",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "probabilityInterpretation": "none",
+    "computationStatus": "computed_provisional",
+    "ranking": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "score": 0,
+      "contributions": {
+       "value": -0.7071067811865475,
+       "momentum": 0.7071067811865475
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-A-value",
+       "momentum": "filing-A-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "score": 0,
+      "contributions": {
+       "value": -0.35355339059327373,
+       "momentum": 0.35355339059327373
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-B-value",
+       "momentum": "filing-B-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "score": 0,
+      "contributions": {
+       "value": 0,
+       "momentum": 0
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-C-value",
+       "momentum": "filing-C-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "score": 0,
+      "contributions": {
+       "value": 0.35355339059327373,
+       "momentum": -0.35355339059327373
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-D-value",
+       "momentum": "filing-D-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "score": 0,
+      "contributions": {
+       "value": 0.7071067811865475,
+       "momentum": -0.7071067811865475
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-E-value",
+       "momentum": "filing-E-momentum"
+      },
+      "rank": 1
+     }
+    ],
+    "rankedOrder": [
+     "A",
+     "B",
+     "C",
+     "D",
+     "E"
+    ],
+    "tieGroups": [
+     [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+     ]
+    ],
+    "excluded": [],
+    "coverage": {
+     "ranked": 5,
+     "universe": 5,
+     "lookAheadObservationsExcluded": 0,
+     "staleObservationsExcluded": 0
+    },
+    "normalisation": [
+     {
+      "group": "__all__",
+      "factor": "value",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 3,
+      "standardDeviation": 1.4142135623730951,
+      "degenerate": false,
+      "clippedCount": 0
+     },
+     {
+      "group": "__all__",
+      "factor": "momentum",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 3,
+      "standardDeviation": 1.4142135623730951,
+      "degenerate": false,
+      "clippedCount": 0
+     }
+    ],
+    "meanFactorContribution": {
+     "value": 0,
+     "momentum": 0
+    },
+    "sectorMeanScore": {
+     "energy": 0,
+     "tech": 0
+    },
+    "permittedUse": "research_screen_only",
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "input": {
+     "asOfDate": "2027-03-01",
+     "universe": [
+      {
+       "id": "A",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "B",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "C",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "D",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "E",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      }
+     ],
+     "factors": [
+      {
+       "id": "value",
+       "direction": "higher_better",
+       "weight": "0.5"
+      },
+      {
+       "id": "momentum",
+       "direction": "higher_better",
+       "weight": "0.5"
+      }
+     ],
+     "weightsApprovedBy": "research-committee-2027-02",
+     "policy": {
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1",
+      "standardization": "population_zscore",
+      "sectorNeutral": false,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "maxObservationAgeDays": 365
+     },
+     "observations": [
+      {
+       "securityId": "A",
+       "factor": "value",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-value"
+      },
+      {
+       "securityId": "B",
+       "factor": "value",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-value"
+      },
+      {
+       "securityId": "C",
+       "factor": "value",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-value"
+      },
+      {
+       "securityId": "D",
+       "factor": "value",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-value"
+      },
+      {
+       "securityId": "E",
+       "factor": "value",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-value"
+      },
+      {
+       "securityId": "A",
+       "factor": "momentum",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-momentum"
+      },
+      {
+       "securityId": "B",
+       "factor": "momentum",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-momentum"
+      },
+      {
+       "securityId": "C",
+       "factor": "momentum",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-momentum"
+      },
+      {
+       "securityId": "D",
+       "factor": "momentum",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-momentum"
+      },
+      {
+       "securityId": "E",
+       "factor": "momentum",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-momentum"
+      }
+     ],
+     "evaluation": null,
+     "requestedAssurance": "none"
+    },
+    "evaluation": null
+   },
+   "configurationSha256": "e10b8d3c30713a8ad288388fef325d0227c7bf4765b93b16580ed013e9b91d88",
+   "outputSha256": "e3eb7005891615cbe40a48462555c70a4c4cfdc5fda313b9ae2db04570c0b575"
+  },
+  {
+   "id": "reference:report-look-ahead-excluded",
+   "label": "#406 · report-look-ahead-excluded",
+   "caseId": "report-look-ahead-excluded",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "Restated A value published after as-of is ignored.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.5"
+     },
+     {
+      "id": "momentum",
+      "direction": "lower_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1",
+     "standardization": "population_zscore",
+     "sectorNeutral": false,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "B",
+      "factor": "momentum",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     },
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "100",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-03-02",
+      "sourceId": "filing-A-value"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "configurationSha256": "42d33b5bf6ed64e421b48737b6cd97709fe9b3f00662475db136c997b1c5db55",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "probabilityInterpretation": "none",
+    "computationStatus": "computed_provisional",
+    "ranking": [
+     {
+      "id": "E",
+      "sector": "energy",
+      "score": 1.414213562373095,
+      "contributions": {
+       "value": 0.7071067811865475,
+       "momentum": 0.7071067811865475
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-E-value",
+       "momentum": "filing-E-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "score": 0.7071067811865475,
+      "contributions": {
+       "value": 0.35355339059327373,
+       "momentum": 0.35355339059327373
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-D-value",
+       "momentum": "filing-D-momentum"
+      },
+      "rank": 2
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "score": 0,
+      "contributions": {
+       "value": 0,
+       "momentum": 0
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-C-value",
+       "momentum": "filing-C-momentum"
+      },
+      "rank": 3
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "score": -0.7071067811865475,
+      "contributions": {
+       "value": -0.35355339059327373,
+       "momentum": -0.35355339059327373
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-B-value",
+       "momentum": "filing-B-momentum"
+      },
+      "rank": 4
+     },
+     {
+      "id": "A",
+      "sector": "tech",
+      "score": -1.414213562373095,
+      "contributions": {
+       "value": -0.7071067811865475,
+       "momentum": -0.7071067811865475
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-A-value",
+       "momentum": "filing-A-momentum"
+      },
+      "rank": 5
+     }
+    ],
+    "rankedOrder": [
+     "E",
+     "D",
+     "C",
+     "B",
+     "A"
+    ],
+    "tieGroups": [],
+    "excluded": [],
+    "coverage": {
+     "ranked": 5,
+     "universe": 5,
+     "lookAheadObservationsExcluded": 1,
+     "staleObservationsExcluded": 0
+    },
+    "normalisation": [
+     {
+      "group": "__all__",
+      "factor": "value",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 3,
+      "standardDeviation": 1.4142135623730951,
+      "degenerate": false,
+      "clippedCount": 0
+     },
+     {
+      "group": "__all__",
+      "factor": "momentum",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 3,
+      "standardDeviation": 1.4142135623730951,
+      "degenerate": false,
+      "clippedCount": 0
+     }
+    ],
+    "meanFactorContribution": {
+     "value": 0,
+     "momentum": 0
+    },
+    "sectorMeanScore": {
+     "energy": 0.7071067811865475,
+     "tech": -1.0606601717798212
+    },
+    "permittedUse": "research_screen_only",
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "input": {
+     "asOfDate": "2027-03-01",
+     "universe": [
+      {
+       "id": "A",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "B",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "C",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "D",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "E",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      }
+     ],
+     "factors": [
+      {
+       "id": "value",
+       "direction": "higher_better",
+       "weight": "0.5"
+      },
+      {
+       "id": "momentum",
+       "direction": "lower_better",
+       "weight": "0.5"
+      }
+     ],
+     "weightsApprovedBy": "research-committee-2027-02",
+     "policy": {
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1",
+      "standardization": "population_zscore",
+      "sectorNeutral": false,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "maxObservationAgeDays": 365
+     },
+     "observations": [
+      {
+       "securityId": "A",
+       "factor": "value",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-value"
+      },
+      {
+       "securityId": "B",
+       "factor": "value",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-value"
+      },
+      {
+       "securityId": "C",
+       "factor": "value",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-value"
+      },
+      {
+       "securityId": "D",
+       "factor": "value",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-value"
+      },
+      {
+       "securityId": "E",
+       "factor": "value",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-value"
+      },
+      {
+       "securityId": "A",
+       "factor": "momentum",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-momentum"
+      },
+      {
+       "securityId": "B",
+       "factor": "momentum",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-momentum"
+      },
+      {
+       "securityId": "C",
+       "factor": "momentum",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-momentum"
+      },
+      {
+       "securityId": "D",
+       "factor": "momentum",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-momentum"
+      },
+      {
+       "securityId": "E",
+       "factor": "momentum",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-momentum"
+      },
+      {
+       "securityId": "A",
+       "factor": "value",
+       "value": "100",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-03-02",
+       "sourceId": "filing-A-value"
+      }
+     ],
+     "evaluation": null,
+     "requestedAssurance": "none"
+    },
+    "evaluation": null
+   },
+   "configurationSha256": "42d33b5bf6ed64e421b48737b6cd97709fe9b3f00662475db136c997b1c5db55",
+   "outputSha256": "3121411f749a82df66cd24738229ae2e32befd571e268d440289f47bceed42f4"
+  },
+  {
+   "id": "reference:missing-factor-renormalised",
+   "label": "#406 · missing-factor-renormalised",
+   "caseId": "missing-factor-renormalised",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "B keeps only value: effective weight 1 on value; momentum z over A,C,D,E (5,3,2,1) is lower-better.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.5"
+     },
+     {
+      "id": "momentum",
+      "direction": "lower_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1",
+     "standardization": "population_zscore",
+     "sectorNeutral": false,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "configurationSha256": "631a4569d29db443f94957c636915eea004f56b51d03c6e87a9e323c0a4b32d3",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "probabilityInterpretation": "none",
+    "computationStatus": "computed_provisional",
+    "ranking": [
+     {
+      "id": "E",
+      "sector": "energy",
+      "score": 1.2987147594965092,
+      "contributions": {
+       "value": 0.7071067811865475,
+       "momentum": 0.5916079783099616
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-E-value",
+       "momentum": "filing-E-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "score": 0.6070996670118287,
+      "contributions": {
+       "value": 0.35355339059327373,
+       "momentum": 0.253546276418555
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-D-value",
+       "momentum": "filing-D-momentum"
+      },
+      "rank": 2
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "score": -0.08451542547285165,
+      "contributions": {
+       "value": 0,
+       "momentum": -0.08451542547285165
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-C-value",
+       "momentum": "filing-C-momentum"
+      },
+      "rank": 3
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "score": -0.7071067811865475,
+      "contributions": {
+       "value": -0.7071067811865475
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "1"
+       }
+      },
+      "coverage": {
+       "available": 1,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-B-value"
+      },
+      "rank": 4
+     },
+     {
+      "id": "A",
+      "sector": "tech",
+      "score": -1.4677456104422124,
+      "contributions": {
+       "value": -0.7071067811865475,
+       "momentum": -0.760638829255665
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-A-value",
+       "momentum": "filing-A-momentum"
+      },
+      "rank": 5
+     }
+    ],
+    "rankedOrder": [
+     "E",
+     "D",
+     "C",
+     "B",
+     "A"
+    ],
+    "tieGroups": [],
+    "excluded": [],
+    "coverage": {
+     "ranked": 5,
+     "universe": 5,
+     "lookAheadObservationsExcluded": 0,
+     "staleObservationsExcluded": 0
+    },
+    "normalisation": [
+     {
+      "group": "__all__",
+      "factor": "value",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 3,
+      "standardDeviation": 1.4142135623730951,
+      "degenerate": false,
+      "clippedCount": 0
+     },
+     {
+      "group": "__all__",
+      "factor": "momentum",
+      "count": 4,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 2.75,
+      "standardDeviation": 1.479019945774904,
+      "degenerate": false,
+      "clippedCount": 0
+     }
+    ],
+    "meanFactorContribution": {
+     "value": -0.07071067811865475,
+     "momentum": -5.551115123125783e-18
+    },
+    "sectorMeanScore": {
+     "energy": 0.6070996670118287,
+     "tech": -1.08742619581438
+    },
+    "permittedUse": "research_screen_only",
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "input": {
+     "asOfDate": "2027-03-01",
+     "universe": [
+      {
+       "id": "A",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "B",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "C",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "D",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "E",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      }
+     ],
+     "factors": [
+      {
+       "id": "value",
+       "direction": "higher_better",
+       "weight": "0.5"
+      },
+      {
+       "id": "momentum",
+       "direction": "lower_better",
+       "weight": "0.5"
+      }
+     ],
+     "weightsApprovedBy": "research-committee-2027-02",
+     "policy": {
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1",
+      "standardization": "population_zscore",
+      "sectorNeutral": false,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "maxObservationAgeDays": 365
+     },
+     "observations": [
+      {
+       "securityId": "A",
+       "factor": "value",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-value"
+      },
+      {
+       "securityId": "B",
+       "factor": "value",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-value"
+      },
+      {
+       "securityId": "C",
+       "factor": "value",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-value"
+      },
+      {
+       "securityId": "D",
+       "factor": "value",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-value"
+      },
+      {
+       "securityId": "E",
+       "factor": "value",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-value"
+      },
+      {
+       "securityId": "A",
+       "factor": "momentum",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-momentum"
+      },
+      {
+       "securityId": "C",
+       "factor": "momentum",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-momentum"
+      },
+      {
+       "securityId": "D",
+       "factor": "momentum",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-momentum"
+      },
+      {
+       "securityId": "E",
+       "factor": "momentum",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-momentum"
+      }
+     ],
+     "evaluation": null,
+     "requestedAssurance": "none"
+    },
+    "evaluation": null
+   },
+   "configurationSha256": "631a4569d29db443f94957c636915eea004f56b51d03c6e87a9e323c0a4b32d3",
+   "outputSha256": "c21a8c1f2f2daf92262bddf8186e4de2ca667e0add532ea236b02e53f4a3c797"
+  },
+  {
+   "id": "reference:missing-factor-excluded",
+   "label": "#406 · missing-factor-excluded",
+   "caseId": "missing-factor-excluded",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "exclude_security drops B.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.5"
+     },
+     {
+      "id": "momentum",
+      "direction": "lower_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1",
+     "standardization": "population_zscore",
+     "sectorNeutral": false,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "exclude_security",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "configurationSha256": "93d323209baf6e9e97858127c2b2443a6b5ae6faddda097d15dc0bd411326c6c",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "probabilityInterpretation": "none",
+    "computationStatus": "computed_provisional",
+    "ranking": [
+     {
+      "id": "E",
+      "sector": "energy",
+      "score": 1.2987147594965092,
+      "contributions": {
+       "value": 0.7071067811865475,
+       "momentum": 0.5916079783099616
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-E-value",
+       "momentum": "filing-E-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "score": 0.6070996670118287,
+      "contributions": {
+       "value": 0.35355339059327373,
+       "momentum": 0.253546276418555
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-D-value",
+       "momentum": "filing-D-momentum"
+      },
+      "rank": 2
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "score": -0.08451542547285165,
+      "contributions": {
+       "value": 0,
+       "momentum": -0.08451542547285165
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-C-value",
+       "momentum": "filing-C-momentum"
+      },
+      "rank": 3
+     },
+     {
+      "id": "A",
+      "sector": "tech",
+      "score": -1.4677456104422124,
+      "contributions": {
+       "value": -0.7071067811865475,
+       "momentum": -0.760638829255665
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-A-value",
+       "momentum": "filing-A-momentum"
+      },
+      "rank": 4
+     }
+    ],
+    "rankedOrder": [
+     "E",
+     "D",
+     "C",
+     "A"
+    ],
+    "tieGroups": [],
+    "excluded": [
+     {
+      "id": "B",
+      "reason": "insufficient_factor_coverage",
+      "availableFactors": [
+       "value"
+      ]
+     }
+    ],
+    "coverage": {
+     "ranked": 4,
+     "universe": 5,
+     "lookAheadObservationsExcluded": 0,
+     "staleObservationsExcluded": 0
+    },
+    "normalisation": [
+     {
+      "group": "__all__",
+      "factor": "value",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 3,
+      "standardDeviation": 1.4142135623730951,
+      "degenerate": false,
+      "clippedCount": 0
+     },
+     {
+      "group": "__all__",
+      "factor": "momentum",
+      "count": 4,
+      "lowerClip": 1,
+      "upperClip": 5,
+      "mean": 2.75,
+      "standardDeviation": 1.479019945774904,
+      "degenerate": false,
+      "clippedCount": 0
+     }
+    ],
+    "meanFactorContribution": {
+     "value": 0.08838834764831843,
+     "momentum": -6.938893903907228e-18
+    },
+    "sectorMeanScore": {
+     "energy": 0.6070996670118287,
+     "tech": -1.4677456104422124
+    },
+    "permittedUse": "research_screen_only",
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "input": {
+     "asOfDate": "2027-03-01",
+     "universe": [
+      {
+       "id": "A",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "B",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "C",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "D",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "E",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      }
+     ],
+     "factors": [
+      {
+       "id": "value",
+       "direction": "higher_better",
+       "weight": "0.5"
+      },
+      {
+       "id": "momentum",
+       "direction": "lower_better",
+       "weight": "0.5"
+      }
+     ],
+     "weightsApprovedBy": "research-committee-2027-02",
+     "policy": {
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1",
+      "standardization": "population_zscore",
+      "sectorNeutral": false,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "exclude_security",
+      "maxObservationAgeDays": 365
+     },
+     "observations": [
+      {
+       "securityId": "A",
+       "factor": "value",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-value"
+      },
+      {
+       "securityId": "B",
+       "factor": "value",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-value"
+      },
+      {
+       "securityId": "C",
+       "factor": "value",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-value"
+      },
+      {
+       "securityId": "D",
+       "factor": "value",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-value"
+      },
+      {
+       "securityId": "E",
+       "factor": "value",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-value"
+      },
+      {
+       "securityId": "A",
+       "factor": "momentum",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-momentum"
+      },
+      {
+       "securityId": "C",
+       "factor": "momentum",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-momentum"
+      },
+      {
+       "securityId": "D",
+       "factor": "momentum",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-momentum"
+      },
+      {
+       "securityId": "E",
+       "factor": "momentum",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-momentum"
+      }
+     ],
+     "evaluation": null,
+     "requestedAssurance": "none"
+    },
+    "evaluation": null
+   },
+   "configurationSha256": "93d323209baf6e9e97858127c2b2443a6b5ae6faddda097d15dc0bd411326c6c",
+   "outputSha256": "cdb31a08ba7b4e0c30fe42cd19381d78791a8f58724f173509e0af124bec4cb3"
+  },
+  {
+   "id": "reference:outlier-winsorised",
+   "label": "#406 · outlier-winsorised",
+   "caseId": "outlier-winsorised",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "Sorted [1,2,3,4,1000]: type-7 q0.75 = 4, so E clipped to 4 and ties D on value.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.5"
+     },
+     {
+      "id": "momentum",
+      "direction": "lower_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "0.75",
+     "standardization": "population_zscore",
+     "sectorNeutral": false,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "1000",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "B",
+      "factor": "momentum",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "configurationSha256": "709bba67e28a3d497313f2237792ce0ad9677c0c86b09850b0300488b2298624",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "probabilityInterpretation": "none",
+    "computationStatus": "computed_provisional",
+    "ranking": [
+     {
+      "id": "E",
+      "sector": "energy",
+      "score": 1.2862393885688164,
+      "contributions": {
+       "value": 0.5144957554275267,
+       "momentum": 0.7717436331412898
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-E-value",
+       "momentum": "filing-E-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "score": 0.8574929257125443,
+      "contributions": {
+       "value": 0.5144957554275267,
+       "momentum": 0.34299717028501764
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-D-value",
+       "momentum": "filing-D-momentum"
+      },
+      "rank": 2
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "score": 0,
+      "contributions": {
+       "value": 0.0857492925712545,
+       "momentum": -0.0857492925712545
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-C-value",
+       "momentum": "filing-C-momentum"
+      },
+      "rank": 3
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "score": -0.8574929257125443,
+      "contributions": {
+       "value": -0.34299717028501764,
+       "momentum": -0.5144957554275267
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-B-value",
+       "momentum": "filing-B-momentum"
+      },
+      "rank": 4
+     },
+     {
+      "id": "A",
+      "sector": "tech",
+      "score": -1.2862393885688164,
+      "contributions": {
+       "value": -0.7717436331412898,
+       "momentum": -0.5144957554275267
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-A-value",
+       "momentum": "filing-A-momentum"
+      },
+      "rank": 5
+     }
+    ],
+    "rankedOrder": [
+     "E",
+     "D",
+     "C",
+     "B",
+     "A"
+    ],
+    "tieGroups": [],
+    "excluded": [],
+    "coverage": {
+     "ranked": 5,
+     "universe": 5,
+     "lookAheadObservationsExcluded": 0,
+     "staleObservationsExcluded": 0
+    },
+    "normalisation": [
+     {
+      "group": "__all__",
+      "factor": "value",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 4,
+      "mean": 2.8,
+      "standardDeviation": 1.16619037896906,
+      "degenerate": false,
+      "clippedCount": 1
+     },
+     {
+      "group": "__all__",
+      "factor": "momentum",
+      "count": 5,
+      "lowerClip": 1,
+      "upperClip": 4,
+      "mean": 2.8,
+      "standardDeviation": 1.16619037896906,
+      "degenerate": false,
+      "clippedCount": 1
+     }
+    ],
+    "meanFactorContribution": {
+     "value": 8.604228440844963e-17,
+     "momentum": -8.604228440844963e-17
+    },
+    "sectorMeanScore": {
+     "energy": 0.7145774380937869,
+     "tech": -1.0718661571406805
+    },
+    "permittedUse": "research_screen_only",
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "input": {
+     "asOfDate": "2027-03-01",
+     "universe": [
+      {
+       "id": "A",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "B",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "C",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "D",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "E",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      }
+     ],
+     "factors": [
+      {
+       "id": "value",
+       "direction": "higher_better",
+       "weight": "0.5"
+      },
+      {
+       "id": "momentum",
+       "direction": "lower_better",
+       "weight": "0.5"
+      }
+     ],
+     "weightsApprovedBy": "research-committee-2027-02",
+     "policy": {
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "0.75",
+      "standardization": "population_zscore",
+      "sectorNeutral": false,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "maxObservationAgeDays": 365
+     },
+     "observations": [
+      {
+       "securityId": "A",
+       "factor": "value",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-value"
+      },
+      {
+       "securityId": "B",
+       "factor": "value",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-value"
+      },
+      {
+       "securityId": "C",
+       "factor": "value",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-value"
+      },
+      {
+       "securityId": "D",
+       "factor": "value",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-value"
+      },
+      {
+       "securityId": "E",
+       "factor": "value",
+       "value": "1000",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-value"
+      },
+      {
+       "securityId": "A",
+       "factor": "momentum",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-momentum"
+      },
+      {
+       "securityId": "B",
+       "factor": "momentum",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-momentum"
+      },
+      {
+       "securityId": "C",
+       "factor": "momentum",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-momentum"
+      },
+      {
+       "securityId": "D",
+       "factor": "momentum",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-momentum"
+      },
+      {
+       "securityId": "E",
+       "factor": "momentum",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-momentum"
+      }
+     ],
+     "evaluation": null,
+     "requestedAssurance": "none"
+    },
+    "evaluation": null
+   },
+   "configurationSha256": "709bba67e28a3d497313f2237792ce0ad9677c0c86b09850b0300488b2298624",
+   "outputSha256": "e9eb0eb94d8bf385f6cdaa77eda14bbd0d20b43df3e5230c342b205fe45fc7cb"
+  },
+  {
+   "id": "reference:sector-neutral",
+   "label": "#406 · sector-neutral",
+   "caseId": "sector-neutral",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "tech A,B: value z -1,+1; energy C,D,E: z -sqrt1.5,0,+sqrt1.5.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.5"
+     },
+     {
+      "id": "momentum",
+      "direction": "lower_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1",
+     "standardization": "population_zscore",
+     "sectorNeutral": true,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "B",
+      "factor": "momentum",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "configurationSha256": "8e3317bed7b3946b11038cf5aea1e06fe9583b9e0b36bb0741ca2bd7aa375c80",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "probabilityInterpretation": "none",
+    "computationStatus": "computed_provisional",
+    "ranking": [
+     {
+      "id": "E",
+      "sector": "energy",
+      "score": 1.224744871391589,
+      "contributions": {
+       "value": 0.6123724356957945,
+       "momentum": 0.6123724356957945
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-E-value",
+       "momentum": "filing-E-momentum"
+      },
+      "rank": 1
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "score": 1,
+      "contributions": {
+       "value": 0.5,
+       "momentum": 0.5
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-B-value",
+       "momentum": "filing-B-momentum"
+      },
+      "rank": 2
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "score": 0,
+      "contributions": {
+       "value": 0,
+       "momentum": 0
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-D-value",
+       "momentum": "filing-D-momentum"
+      },
+      "rank": 3
+     },
+     {
+      "id": "A",
+      "sector": "tech",
+      "score": -1,
+      "contributions": {
+       "value": -0.5,
+       "momentum": -0.5
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-A-value",
+       "momentum": "filing-A-momentum"
+      },
+      "rank": 4
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "score": -1.224744871391589,
+      "contributions": {
+       "value": -0.6123724356957945,
+       "momentum": -0.6123724356957945
+      },
+      "effectiveWeights": {
+       "value": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "momentum": {
+        "numerator": "1",
+        "denominator": "2"
+       }
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "sources": {
+       "value": "filing-C-value",
+       "momentum": "filing-C-momentum"
+      },
+      "rank": 5
+     }
+    ],
+    "rankedOrder": [
+     "E",
+     "B",
+     "D",
+     "A",
+     "C"
+    ],
+    "tieGroups": [],
+    "excluded": [],
+    "coverage": {
+     "ranked": 5,
+     "universe": 5,
+     "lookAheadObservationsExcluded": 0,
+     "staleObservationsExcluded": 0
+    },
+    "normalisation": [
+     {
+      "group": "energy",
+      "factor": "value",
+      "count": 3,
+      "lowerClip": 3,
+      "upperClip": 5,
+      "mean": 4,
+      "standardDeviation": 0.816496580927726,
+      "degenerate": false,
+      "clippedCount": 0
+     },
+     {
+      "group": "energy",
+      "factor": "momentum",
+      "count": 3,
+      "lowerClip": 1,
+      "upperClip": 3,
+      "mean": 2,
+      "standardDeviation": 0.816496580927726,
+      "degenerate": false,
+      "clippedCount": 0
+     },
+     {
+      "group": "tech",
+      "factor": "value",
+      "count": 2,
+      "lowerClip": 1,
+      "upperClip": 2,
+      "mean": 1.5,
+      "standardDeviation": 0.5,
+      "degenerate": false,
+      "clippedCount": 0
+     },
+     {
+      "group": "tech",
+      "factor": "momentum",
+      "count": 2,
+      "lowerClip": 4,
+      "upperClip": 5,
+      "mean": 4.5,
+      "standardDeviation": 0.5,
+      "degenerate": false,
+      "clippedCount": 0
+     }
+    ],
+    "meanFactorContribution": {
+     "value": 0,
+     "momentum": 0
+    },
+    "sectorMeanScore": {
+     "energy": 0,
+     "tech": 0
+    },
+    "permittedUse": "research_screen_only",
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "input": {
+     "asOfDate": "2027-03-01",
+     "universe": [
+      {
+       "id": "A",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "B",
+       "sector": "tech",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "C",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "D",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      },
+      {
+       "id": "E",
+       "sector": "energy",
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null
+      }
+     ],
+     "factors": [
+      {
+       "id": "value",
+       "direction": "higher_better",
+       "weight": "0.5"
+      },
+      {
+       "id": "momentum",
+       "direction": "lower_better",
+       "weight": "0.5"
+      }
+     ],
+     "weightsApprovedBy": "research-committee-2027-02",
+     "policy": {
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1",
+      "standardization": "population_zscore",
+      "sectorNeutral": true,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "maxObservationAgeDays": 365
+     },
+     "observations": [
+      {
+       "securityId": "A",
+       "factor": "value",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-value"
+      },
+      {
+       "securityId": "B",
+       "factor": "value",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-value"
+      },
+      {
+       "securityId": "C",
+       "factor": "value",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-value"
+      },
+      {
+       "securityId": "D",
+       "factor": "value",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-value"
+      },
+      {
+       "securityId": "E",
+       "factor": "value",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-value"
+      },
+      {
+       "securityId": "A",
+       "factor": "momentum",
+       "value": "5",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-A-momentum"
+      },
+      {
+       "securityId": "B",
+       "factor": "momentum",
+       "value": "4",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-B-momentum"
+      },
+      {
+       "securityId": "C",
+       "factor": "momentum",
+       "value": "3",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-C-momentum"
+      },
+      {
+       "securityId": "D",
+       "factor": "momentum",
+       "value": "2",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-D-momentum"
+      },
+      {
+       "securityId": "E",
+       "factor": "momentum",
+       "value": "1",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "sourceId": "filing-E-momentum"
+      }
+     ],
+     "evaluation": null,
+     "requestedAssurance": "none"
+    },
+    "evaluation": null
+   },
+   "configurationSha256": "8e3317bed7b3946b11038cf5aea1e06fe9583b9e0b36bb0741ca2bd7aa375c80",
+   "outputSha256": "55677eb51a4697fb3ae0f2c688aed32884269ba8efdd25d471e1b0f6b0e91777"
+  },
+  {
+   "id": "reference:published-before-period-end",
+   "label": "#406 · published-before-period-end",
+   "caseId": "published-before-period-end",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "Impossible publication date.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.5"
+     },
+     {
+      "id": "momentum",
+      "direction": "lower_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1",
+     "standardization": "population_zscore",
+     "sectorNeutral": false,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2026-12-30",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "B",
+      "factor": "momentum",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "errorCode": "PUBLISHED_BEFORE_PERIOD_END",
+    "field": "observations.publishedDate"
+   },
+   "configurationSha256": "668437966b5ae3736638697acf7d39b583adbdb3705f2b23bc304bec69bb86d6",
+   "outputSha256": "c6d2f7a1c1ca1be135632a708f54f514b80516cd0375b90c992ff23e3c416a34"
+  },
+  {
+   "id": "reference:weights-not-normalised",
+   "label": "#406 · weights-not-normalised",
+   "caseId": "weights-not-normalised",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+    "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+    "bytes": 115305
+   },
+   "reference": "0.6+0.5 != 1.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+     {
+      "id": "A",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "B",
+      "sector": "tech",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "C",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "D",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     },
+     {
+      "id": "E",
+      "sector": "energy",
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null
+     }
+    ],
+    "factors": [
+     {
+      "id": "value",
+      "direction": "higher_better",
+      "weight": "0.6"
+     },
+     {
+      "id": "momentum",
+      "direction": "lower_better",
+      "weight": "0.5"
+     }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02",
+    "policy": {
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1",
+     "standardization": "population_zscore",
+     "sectorNeutral": false,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "maxObservationAgeDays": 365
+    },
+    "observations": [
+     {
+      "securityId": "A",
+      "factor": "value",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-value"
+     },
+     {
+      "securityId": "B",
+      "factor": "value",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-value"
+     },
+     {
+      "securityId": "C",
+      "factor": "value",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-value"
+     },
+     {
+      "securityId": "D",
+      "factor": "value",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-value"
+     },
+     {
+      "securityId": "E",
+      "factor": "value",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-value"
+     },
+     {
+      "securityId": "A",
+      "factor": "momentum",
+      "value": "5",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-A-momentum"
+     },
+     {
+      "securityId": "B",
+      "factor": "momentum",
+      "value": "4",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-B-momentum"
+     },
+     {
+      "securityId": "C",
+      "factor": "momentum",
+      "value": "3",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-C-momentum"
+     },
+     {
+      "securityId": "D",
+      "factor": "momentum",
+      "value": "2",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-D-momentum"
+     },
+     {
+      "securityId": "E",
+      "factor": "momentum",
+      "value": "1",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "sourceId": "filing-E-momentum"
+     }
+    ],
+    "evaluation": null,
+    "requestedAssurance": "none"
+   },
+   "observed": {
+    "errorCode": "WEIGHTS_NOT_NORMALISED",
+    "field": "factors.weight"
+   },
+   "configurationSha256": "8fd12cbc682f3979711a8c654147639fc48b92281b105d0981afb5d15228e28d",
+   "outputSha256": "ff34f376532cf44fd7937ce8cd6fa56c30795a16f6fe15359fc62903e5fd5371"
+  },
+  {
+   "id": "policy:policy-renormalize",
+   "label": "Independent policy control · policy-renormalize",
+   "caseId": "policy-renormalize",
+   "source": {
+    "path": "platform/evaluation/results/gfm67-contribution-policy/observed.json",
+    "sha256": "903e48e3460db9d9906dc143c14c86de61290a95c1ec727559471ba159c06397",
+    "bytes": 23739
+   },
+   "reference": "Independent population: value observations -1,0,+1 have mean0 and population SD sqrt(2/3); quality -1,+1 has mean0 and SD1. A/C scores are -(sqrt(3/2)+1)/2 and +(sqrt(3/2)+1)/2. B has value z0, no quality observation and effective value weight1 under renormalization. Excluding B changes only its eligibility and A's competition rank3->2, not the normalization population or A/C contributions. This deliberately tests normalization before coverage exclusion in producer1.0.0.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "evaluation": null,
+    "factors": [
+     {
+      "direction": "higher_better",
+      "id": "value",
+      "weight": "0.5"
+     },
+     {
+      "direction": "higher_better",
+      "id": "quality",
+      "weight": "0.5"
+     }
+    ],
+    "observations": [
+     {
+      "factor": "value",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "A",
+      "sourceId": "synthetic-A-value",
+      "value": "-1"
+     },
+     {
+      "factor": "value",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "B",
+      "sourceId": "synthetic-B-value",
+      "value": "0"
+     },
+     {
+      "factor": "value",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "C",
+      "sourceId": "synthetic-C-value",
+      "value": "1"
+     },
+     {
+      "factor": "quality",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "A",
+      "sourceId": "synthetic-A-quality",
+      "value": "-1"
+     },
+     {
+      "factor": "quality",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "C",
+      "sourceId": "synthetic-C-quality",
+      "value": "1"
+     }
+    ],
+    "policy": {
+     "maxObservationAgeDays": 365,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "renormalize_available_weights",
+     "sectorNeutral": false,
+     "standardization": "population_zscore",
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1"
+    },
+    "requestedAssurance": "none",
+    "universe": [
+     {
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null,
+      "id": "A",
+      "sector": "synthetic"
+     },
+     {
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null,
+      "id": "B",
+      "sector": "synthetic"
+     },
+     {
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null,
+      "id": "C",
+      "sector": "synthetic"
+     }
+    ],
+    "weightsApprovedBy": "synthetic-fixture-policy-author-not-real-authority"
+   },
+   "observed": {
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "e0dd835dbd37cf28e5b4c0b02efa1deb6347b0d41a20595b7a0700fb019b881a",
+    "coverage": {
+     "lookAheadObservationsExcluded": 0,
+     "ranked": 3,
+     "staleObservationsExcluded": 0,
+     "universe": 3
+    },
+    "evaluation": null,
+    "excluded": [],
+    "experimentStatus": "not_run",
+    "input": {
+     "asOfDate": "2027-03-01",
+     "evaluation": null,
+     "factors": [
+      {
+       "direction": "higher_better",
+       "id": "value",
+       "weight": "0.5"
+      },
+      {
+       "direction": "higher_better",
+       "id": "quality",
+       "weight": "0.5"
+      }
+     ],
+     "observations": [
+      {
+       "factor": "value",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "A",
+       "sourceId": "synthetic-A-value",
+       "value": "-1"
+      },
+      {
+       "factor": "value",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "B",
+       "sourceId": "synthetic-B-value",
+       "value": "0"
+      },
+      {
+       "factor": "value",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "C",
+       "sourceId": "synthetic-C-value",
+       "value": "1"
+      },
+      {
+       "factor": "quality",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "A",
+       "sourceId": "synthetic-A-quality",
+       "value": "-1"
+      },
+      {
+       "factor": "quality",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "C",
+       "sourceId": "synthetic-C-quality",
+       "value": "1"
+      }
+     ],
+     "policy": {
+      "maxObservationAgeDays": 365,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "sectorNeutral": false,
+      "standardization": "population_zscore",
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1"
+     },
+     "requestedAssurance": "none",
+     "universe": [
+      {
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null,
+       "id": "A",
+       "sector": "synthetic"
+      },
+      {
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null,
+       "id": "B",
+       "sector": "synthetic"
+      },
+      {
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null,
+       "id": "C",
+       "sector": "synthetic"
+      }
+     ],
+     "weightsApprovedBy": "synthetic-fixture-policy-author-not-real-authority"
+    },
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "meanFactorContribution": {
+     "quality": 0,
+     "value": 0
+    },
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "normalisation": [
+     {
+      "clippedCount": 0,
+      "count": 3,
+      "degenerate": false,
+      "factor": "value",
+      "group": "__all__",
+      "lowerClip": -1,
+      "mean": 0,
+      "standardDeviation": 0.816496580927726,
+      "upperClip": 1
+     },
+     {
+      "clippedCount": 0,
+      "count": 2,
+      "degenerate": false,
+      "factor": "quality",
+      "group": "__all__",
+      "lowerClip": -1,
+      "mean": 0,
+      "standardDeviation": 1,
+      "upperClip": 1
+     }
+    ],
+    "permittedUse": "research_screen_only",
+    "probabilityInterpretation": "none",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "rankedOrder": [
+     "C",
+     "B",
+     "A"
+    ],
+    "ranking": [
+     {
+      "contributions": {
+       "quality": 0.5,
+       "value": 0.6123724356957945
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "effectiveWeights": {
+       "quality": {
+        "denominator": "2",
+        "numerator": "1"
+       },
+       "value": {
+        "denominator": "2",
+        "numerator": "1"
+       }
+      },
+      "id": "C",
+      "rank": 1,
+      "score": 1.1123724356957945,
+      "sector": "synthetic",
+      "sources": {
+       "quality": "synthetic-C-quality",
+       "value": "synthetic-C-value"
+      }
+     },
+     {
+      "contributions": {
+       "value": 0
+      },
+      "coverage": {
+       "available": 1,
+       "required": 2
+      },
+      "effectiveWeights": {
+       "value": {
+        "denominator": "1",
+        "numerator": "1"
+       }
+      },
+      "id": "B",
+      "rank": 2,
+      "score": 0,
+      "sector": "synthetic",
+      "sources": {
+       "value": "synthetic-B-value"
+      }
+     },
+     {
+      "contributions": {
+       "quality": -0.5,
+       "value": -0.6123724356957945
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "effectiveWeights": {
+       "quality": {
+        "denominator": "2",
+        "numerator": "1"
+       },
+       "value": {
+        "denominator": "2",
+        "numerator": "1"
+       }
+      },
+      "id": "A",
+      "rank": 3,
+      "score": -1.1123724356957945,
+      "sector": "synthetic",
+      "sources": {
+       "quality": "synthetic-A-quality",
+       "value": "synthetic-A-value"
+      }
+     }
+    ],
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "sectorMeanScore": {
+     "synthetic": 0
+    },
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "tieGroups": []
+   },
+   "configurationSha256": "e0dd835dbd37cf28e5b4c0b02efa1deb6347b0d41a20595b7a0700fb019b881a",
+   "outputSha256": "b86cfdfebe743300862cbf0a6a8711754fa235a92eaa25d76f2531e15c888fca"
+  },
+  {
+   "id": "policy:policy-exclude",
+   "label": "Independent policy control · policy-exclude",
+   "caseId": "policy-exclude",
+   "source": {
+    "path": "platform/evaluation/results/gfm67-contribution-policy/observed.json",
+    "sha256": "903e48e3460db9d9906dc143c14c86de61290a95c1ec727559471ba159c06397",
+    "bytes": 23739
+   },
+   "reference": "Independent population: value observations -1,0,+1 have mean0 and population SD sqrt(2/3); quality -1,+1 has mean0 and SD1. A/C scores are -(sqrt(3/2)+1)/2 and +(sqrt(3/2)+1)/2. B has value z0, no quality observation and effective value weight1 under renormalization. Excluding B changes only its eligibility and A's competition rank3->2, not the normalization population or A/C contributions. This deliberately tests normalization before coverage exclusion in producer1.0.0.",
+   "input": {
+    "asOfDate": "2027-03-01",
+    "evaluation": null,
+    "factors": [
+     {
+      "direction": "higher_better",
+      "id": "value",
+      "weight": "0.5"
+     },
+     {
+      "direction": "higher_better",
+      "id": "quality",
+      "weight": "0.5"
+     }
+    ],
+    "observations": [
+     {
+      "factor": "value",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "A",
+      "sourceId": "synthetic-A-value",
+      "value": "-1"
+     },
+     {
+      "factor": "value",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "B",
+      "sourceId": "synthetic-B-value",
+      "value": "0"
+     },
+     {
+      "factor": "value",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "C",
+      "sourceId": "synthetic-C-value",
+      "value": "1"
+     },
+     {
+      "factor": "quality",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "A",
+      "sourceId": "synthetic-A-quality",
+      "value": "-1"
+     },
+     {
+      "factor": "quality",
+      "periodEnd": "2026-12-31",
+      "publishedDate": "2027-02-15",
+      "securityId": "C",
+      "sourceId": "synthetic-C-quality",
+      "value": "1"
+     }
+    ],
+    "policy": {
+     "maxObservationAgeDays": 365,
+     "minimumFactorCoverage": 1,
+     "missingPolicy": "exclude_security",
+     "sectorNeutral": false,
+     "standardization": "population_zscore",
+     "winsorizeLowerQuantile": "0",
+     "winsorizeUpperQuantile": "1"
+    },
+    "requestedAssurance": "none",
+    "universe": [
+     {
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null,
+      "id": "A",
+      "sector": "synthetic"
+     },
+     {
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null,
+      "id": "B",
+      "sector": "synthetic"
+     },
+     {
+      "eligibleFrom": "2020-01-01",
+      "eligibleTo": null,
+      "id": "C",
+      "sector": "synthetic"
+     }
+    ],
+    "weightsApprovedBy": "synthetic-fixture-policy-author-not-real-authority"
+   },
+   "observed": {
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "a5cfd865718fc5c803c7aa5ec5d60ca4d6e5a8da5de75d7ca6b0934df750d62e",
+    "coverage": {
+     "lookAheadObservationsExcluded": 0,
+     "ranked": 2,
+     "staleObservationsExcluded": 0,
+     "universe": 3
+    },
+    "evaluation": null,
+    "excluded": [
+     {
+      "availableFactors": [
+       "value"
+      ],
+      "id": "B",
+      "reason": "insufficient_factor_coverage"
+     }
+    ],
+    "experimentStatus": "not_run",
+    "input": {
+     "asOfDate": "2027-03-01",
+     "evaluation": null,
+     "factors": [
+      {
+       "direction": "higher_better",
+       "id": "value",
+       "weight": "0.5"
+      },
+      {
+       "direction": "higher_better",
+       "id": "quality",
+       "weight": "0.5"
+      }
+     ],
+     "observations": [
+      {
+       "factor": "value",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "A",
+       "sourceId": "synthetic-A-value",
+       "value": "-1"
+      },
+      {
+       "factor": "value",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "B",
+       "sourceId": "synthetic-B-value",
+       "value": "0"
+      },
+      {
+       "factor": "value",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "C",
+       "sourceId": "synthetic-C-value",
+       "value": "1"
+      },
+      {
+       "factor": "quality",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "A",
+       "sourceId": "synthetic-A-quality",
+       "value": "-1"
+      },
+      {
+       "factor": "quality",
+       "periodEnd": "2026-12-31",
+       "publishedDate": "2027-02-15",
+       "securityId": "C",
+       "sourceId": "synthetic-C-quality",
+       "value": "1"
+      }
+     ],
+     "policy": {
+      "maxObservationAgeDays": 365,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "exclude_security",
+      "sectorNeutral": false,
+      "standardization": "population_zscore",
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1"
+     },
+     "requestedAssurance": "none",
+     "universe": [
+      {
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null,
+       "id": "A",
+       "sector": "synthetic"
+      },
+      {
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null,
+       "id": "B",
+       "sector": "synthetic"
+      },
+      {
+       "eligibleFrom": "2020-01-01",
+       "eligibleTo": null,
+       "id": "C",
+       "sector": "synthetic"
+      }
+     ],
+     "weightsApprovedBy": "synthetic-fixture-policy-author-not-real-authority"
+    },
+    "limitations": [
+     "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+     "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+     "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "meanFactorContribution": {
+     "quality": 0,
+     "value": 0
+    },
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "normalisation": [
+     {
+      "clippedCount": 0,
+      "count": 3,
+      "degenerate": false,
+      "factor": "value",
+      "group": "__all__",
+      "lowerClip": -1,
+      "mean": 0,
+      "standardDeviation": 0.816496580927726,
+      "upperClip": 1
+     },
+     {
+      "clippedCount": 0,
+      "count": 2,
+      "degenerate": false,
+      "factor": "quality",
+      "group": "__all__",
+      "lowerClip": -1,
+      "mean": 0,
+      "standardDeviation": 1,
+      "upperClip": 1
+     }
+    ],
+    "permittedUse": "research_screen_only",
+    "probabilityInterpretation": "none",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "rankedOrder": [
+     "C",
+     "A"
+    ],
+    "ranking": [
+     {
+      "contributions": {
+       "quality": 0.5,
+       "value": 0.6123724356957945
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "effectiveWeights": {
+       "quality": {
+        "denominator": "2",
+        "numerator": "1"
+       },
+       "value": {
+        "denominator": "2",
+        "numerator": "1"
+       }
+      },
+      "id": "C",
+      "rank": 1,
+      "score": 1.1123724356957945,
+      "sector": "synthetic",
+      "sources": {
+       "quality": "synthetic-C-quality",
+       "value": "synthetic-C-value"
+      }
+     },
+     {
+      "contributions": {
+       "quality": -0.5,
+       "value": -0.6123724356957945
+      },
+      "coverage": {
+       "available": 2,
+       "required": 2
+      },
+      "effectiveWeights": {
+       "quality": {
+        "denominator": "2",
+        "numerator": "1"
+       },
+       "value": {
+        "denominator": "2",
+        "numerator": "1"
+       }
+      },
+      "id": "A",
+      "rank": 2,
+      "score": -1.1123724356957945,
+      "sector": "synthetic",
+      "sources": {
+       "quality": "synthetic-A-quality",
+       "value": "synthetic-A-value"
+      }
+     }
+    ],
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "sectorMeanScore": {
+     "synthetic": 0
+    },
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "tieGroups": []
+   },
+   "configurationSha256": "a5cfd865718fc5c803c7aa5ec5d60ca4d6e5a8da5de75d7ca6b0934df750d62e",
+   "outputSha256": "a7e20ff68f96f4c80ff588e03faec69df907f1c0a80e8b934ddf626ae5886bb5"
+  }
+ ],
+ "studies": [
+  {
+   "stage": "development",
+   "status": "inconclusive",
+   "source": {
+    "path": "platform/evaluation/results/gfm67-ranking-walk-forward/development-attempt-1.json",
+    "sha256": "c99bfb1a6b9a235656e8a5b6570f465f96d1298a7a700bd7620db79d9b6d4c21",
+    "bytes": 64087
+   },
+   "protocol": {
+    "path": "platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json",
+    "sha256": "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a",
+    "bytes": 10234
+   },
+   "sourceRevision": "ae7cfa4e00f5b16c32c80f5ed461f2ca847f8c73",
+   "protocolCommit": "2a11ad7f461944784566317eb0d1d549aaf46a1d",
+   "windows": 6,
+   "metrics": [
+    {
+     "denominator": 24,
+     "id": "pit-audit-mismatch-count",
+     "interval": null,
+     "unit": "checks",
+     "value": 0
+    },
+    {
+     "denominator": 6,
+     "id": "scored-window-share",
+     "interval": null,
+     "unit": "ratio",
+     "value": 1
+    },
+    {
+     "denominator": 6,
+     "id": "net-spread-advantage",
+     "interval": [
+      -0.004970833333333336,
+      0.032690277777777776
+     ],
+     "unit": "return_ratio",
+     "value": 0.016016666666666665
+    }
+   ],
+   "limitations": [
+    "Synthetic data only. The invented return mechanism rewards its own latent factors.",
+    "No empirical trading performance or actionable trade recommendation.",
+    "No tuning on final windows. Preserve each attempt with its status.",
+    "No overlapping outcome windows. The percentile interval is exploratory on a small declared sample."
+   ],
+   "attribution": "Per-security contributions and full normalization outputs are not retained in this walk-forward report. The #406 cases and independent policy control below are separate populations."
+  },
+  {
+   "stage": "final",
+   "status": "passed",
+   "source": {
+    "path": "platform/evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json",
+    "sha256": "68b17292d67744e253ac95bdf869a3ee26c4c27625c062a9c42dfa018a55a0a5",
+    "bytes": 120458
+   },
+   "protocol": {
+    "path": "platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json",
+    "sha256": "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a",
+    "bytes": 10234
+   },
+   "sourceRevision": "712533194584db07ba0fbb3796cc1360077ed9d1",
+   "protocolCommit": "2a11ad7f461944784566317eb0d1d549aaf46a1d",
+   "windows": 12,
+   "metrics": [
+    {
+     "denominator": 48,
+     "id": "pit-audit-mismatch-count",
+     "interval": null,
+     "unit": "checks",
+     "value": 0
+    },
+    {
+     "denominator": 12,
+     "id": "scored-window-share",
+     "interval": null,
+     "unit": "ratio",
+     "value": 1
+    },
+    {
+     "denominator": 12,
+     "id": "net-spread-advantage",
+     "interval": [
+      0.001997222222222222,
+      0.023419444444444444
+     ],
+     "unit": "return_ratio",
+     "value": 0.011693055555555555
+    }
+   ],
+   "limitations": [
+    "Synthetic data only. The invented return mechanism rewards its own latent factors.",
+    "No empirical trading performance or actionable trade recommendation.",
+    "No tuning on final windows. Preserve each attempt with its status.",
+    "No overlapping outcome windows. The percentile interval is exploratory on a small declared sample."
+   ],
+   "attribution": "Per-security contributions and full normalization outputs are not retained in this walk-forward report. The #406 cases and independent policy control below are separate populations."
+  }
+ ]
+}
