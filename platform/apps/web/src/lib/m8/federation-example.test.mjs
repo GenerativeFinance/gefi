@@ -99,3 +99,40 @@ test("unsupported setup, invented progress and invalid sequence cannot create an
     assert.equal(transitionExample(source, config, "retry", 1), null);
   assert.equal(transitionExample({ ...source, rounds: 10 }, EXAMPLE_CONFIG, "retry", 1), null);
 });
+
+test("dropout restore keeps the attempt and binding, then retry starts a new attempt under the same run", () => {
+  const dropout = freeze(exampleFrame("dropout"));
+  const original = structuredClone(dropout);
+  const config = freeze({ ...EXAMPLE_CONFIG, quorum: 4 });
+  const recovery = transitionExample(dropout, config, "restore", 1);
+  assert.equal(recovery.result.id, dropout.id);
+  assert.deepEqual(recovery.result.binding, dropout.binding);
+  assert.equal(recovery.result.ready, 4);
+  assert.equal(recovery.result.rounds, 7);
+  assert.equal(recovery.checkpoint, null);
+  assert.deepEqual(recovery.result.lanes.slice(1), dropout.lanes.slice(1));
+  const retry = transitionExample(freeze(recovery.result), config, "retry", 2);
+  assert.equal(retry.source, recovery.result);
+  assert.equal(retry.result.id, "SIM-FED-03-RETRY-2");
+  assert.equal(retry.result.binding.runId, "SIM-FED-03");
+  assert.equal(retry.result.binding.modelVersion, "MDL-0012 v0.5");
+  assert.deepEqual(retry.result.binding, dropout.binding);
+  assert.deepEqual(retry.config, config);
+  assert.equal(retry.checkpoint, 4);
+  assert.equal(retry.result.rounds, 4);
+  assert.deepEqual(retry.result.lanes.slice(1).map(({ status }) => status), [
+    "Round 5 not aggregated", "Not integrated for this classifier workload", "Not run",
+  ]);
+  assert.deepEqual(recovery.source, original);
+  assert.equal(recovery.source.ready, 3);
+});
+
+test("only the dropout fixture can restore and an altered restore cannot seed a retry", () => {
+  const dropout = exampleFrame("dropout");
+  for (const state of EXAMPLE_STATES.filter((value) => value !== "dropout"))
+    assert.equal(transitionExample(exampleFrame(state), EXAMPLE_CONFIG, "restore", 1), null, state);
+  const { result } = transitionExample(dropout, EXAMPLE_CONFIG, "restore", 1);
+  assert.equal(transitionExample(result, EXAMPLE_CONFIG, "restore", 2), null);
+  for (const change of [{ ready: 3 }, { binding: { ...result.binding, modelVersion: "MDL-0012 v0.6" } }])
+    assert.equal(transitionExample({ ...result, ...change }, EXAMPLE_CONFIG, "retry", 2), null);
+});
