@@ -1,7 +1,7 @@
 """Frozen synthetic roll-date exercise; never imports or scores the #803 study."""
 from copy import deepcopy
 from datetime import date
-from decimal import Decimal, localcontext
+from decimal import Decimal, ROUND_HALF_EVEN, localcontext
 from fractions import Fraction as F
 from hashlib import sha256
 import argparse
@@ -30,7 +30,8 @@ def rational(value):
 def display(value):
     with localcontext() as ctx:
         ctx.prec = 60
-        return str((Decimal(value.numerator) / Decimal(value.denominator)).quantize(Decimal("0.000000000001")))
+        ctx.rounding = ROUND_HALF_EVEN
+        return format((Decimal(value.numerator) / Decimal(value.denominator)).quantize(Decimal("0.000000000001")), "f")
 
 
 def load():
