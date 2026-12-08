@@ -1,0 +1,203 @@
+{
+  "attemptIds": [
+    "final-seed-7301",
+    "final-seed-7302",
+    "final-seed-7303",
+    "final-seed-7304",
+    "final-seed-7305"
+  ],
+  "baselines": [
+    "TWAP equal shares",
+    "VWAP proportional to forecast volume (not future realized volume)",
+    "arrival front-loaded under forecast cap"
+  ],
+  "computeBound": {
+    "attempts": 5,
+    "buckets": 8,
+    "evaluationCasePolicyRuns": 800,
+    "maxTrainingSteps": 35000,
+    "note": "Both identical training executions are preregistered: one retains the Q table/curve, stress wrapper trains again and must produce identical configuration/schedules. No adaptive retry.",
+    "trainingEpisodesPerExecution": 500,
+    "trainingExecutionsPerAttempt": 2
+  },
+  "costs": {
+    "borrowFunding": 0,
+    "brokerFees": 0,
+    "completionPenaltyBps": 100,
+    "latency": 0,
+    "note": "Zeros are modeling exclusions, not empirical measurements. Unfilled penalty is a declared objective; no financial guarantee.",
+    "spread": 0,
+    "temporaryAndPermanentImpact": "Explicitly in snapshot; simulator horizon-volume denominator uses its full synthetic path, not an observable calibrated execution feature."
+  },
+  "criteria": [
+    {
+      "denominator": "20 cases per attempt",
+      "id": "population-mismatch-count",
+      "metricId": "population-mismatch-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "denominator": "20 cases x4 policies x10 cash/quantity comparisons",
+      "id": "ledger-mismatch-count",
+      "metricId": "ledger-mismatch-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "denominator": "4 policies x2 tail measures",
+      "id": "tail-mismatch-count",
+      "metricId": "tail-mismatch-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "denominator": "20 cases x4 policies x8 buckets",
+      "id": "executed-constraint-violation-count",
+      "metricId": "executed-constraint-violation-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "denominator": "training access identity sets",
+      "id": "training-leakage-count",
+      "metricId": "training-leakage-count",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "denominator": "cases whose input capacity can fill400 shares",
+      "id": "feasible-completion",
+      "metricId": "feasible-completion-rate",
+      "operator": "gte",
+      "threshold": 0.95,
+      "unit": "share"
+    },
+    {
+      "denominator": "same feasible case population, paired equally weighted",
+      "id": "cost-vs-twap",
+      "metricId": "paired-penalised-vs-twap-bps",
+      "operator": "lte",
+      "threshold": 0,
+      "unit": "bps of arrival notional"
+    },
+    {
+      "denominator": "same feasible case population, paired equally weighted",
+      "id": "cost-vs-vwap",
+      "metricId": "paired-penalised-vs-vwap-bps",
+      "operator": "lte",
+      "threshold": 0,
+      "unit": "bps of arrival notional"
+    }
+  ],
+  "dataset": {
+    "counts": {
+      "heldOutDerivedCases": 20,
+      "heldOutMarketClusters": 4,
+      "trainingScenarios": 4
+    },
+    "dependence": "Five derived cases share each market path; all5 policy seeds use the same4 market clusters. Do not treat100 seed/case observations as independent markets.",
+    "generator": "random.Random(18507301),4 training then4 held-out markets; each of8 buckets first draws mid increment randint(-step,step), then volume1000+randint(-100,100). Steps15 train/35 test, starting mid10000 minor. Exact full snapshot committed.",
+    "generatorSeed": 18507301,
+    "heldOutKinds": [
+      "base",
+      "market_shock",
+      "missing_liquidity",
+      "unavailable_all_liquidity",
+      "thin_infeasible"
+    ],
+    "id": "gfm73-authored-synthetic-18507301",
+    "kind": "untrained_synthetic_process",
+    "permittedUse": "Repository numerical/synthetic research and aggregate publication; no market/profitability or production authorization inferred.",
+    "rights": "Authored local synthetic research fixtures; no external records, personal data, licensed quote data or raw market rights are used."
+  },
+  "declaredBeforeExecution": "No final training/scoring before this protocol and input snapshot are committed and published to the issue. Toy development inputs/seed185999 only test measurement mechanics.",
+  "execution": "Buy400 shares vs10000 minor/share,USD2 minor digits; cap.1; forecast1000 each bucket. Held eta.015 linear/.025 square-root,gamma.003. All fills/impact are simulated.",
+  "experimentId": "GF-M73-SYN1",
+  "fullModelExperimentStatus": "not_run",
+  "holdoutPolicy": "All5 exact attempts declared before scoring. No seed selection, candidate tuning or repeated final run; final directory creation and exclusive writes refuse overwrite. A changed candidate needs a new reviewed protocol with holdout ancestry.",
+  "id": "gfm73-synthetic-execution",
+  "independentMeasurement": "Recompute marked impact, executed shortfall, final opportunity cost,100bps incomplete penalty, quantity/capacity constraints and exact rational VaR/ES from raw inputs/executed schedules without producer helpers. Explicit null-to-zero liquidity only.",
+  "inputCanonicalSha256": "ff7cb752be086a7abff83b6b94b5ef47b98eade0ec1f0365297800b3ab4079f6",
+  "issue": 185,
+  "learning": "Frozen500 episodes, alpha.2, epsilon.3,5 remaining bins, actions0/.25/.5/1,8 buckets, final force-remaining-to-forecast-cap. Original unpenalised training reward unchanged.",
+  "learningSeeds": [
+    7301,
+    7302,
+    7303,
+    7304,
+    7305
+  ],
+  "limitations": [
+    "Untrained synthetic scenarios, not measured market or learned generative liquidity.",
+    "Linear and square-root families share the implementation and independently specified parameters; not two independently calibrated market simulators.",
+    "Only buy orders; no orderbook queue, spread, latency, partial-fill uncertainty beyond bucket capacity, inventory financing or live execution.",
+    "Original Q-learning reward has no completion penalty; adverse held-out completion is retained, not tuned away.",
+    "No shared result-envelope/durable API/UI claim; S01/S02 review and integration remain open.",
+    "Full GF-M73 empirical market experiment not_run, workload proof unsupported, all order routing prohibited."
+  ],
+  "populationRule": "Capacity=sum floor(cap*actualVolume) from inputs, null=0. Only cases with capacity>=400 enter completion and paired mean cost criteria; all20 enter cash/constraint checks and equally weighted0.9 VaR/ES. Output-dependent case dropping is forbidden.",
+  "producerVersions": [
+    "execution-policy-1.0.0",
+    "execution-stress-1.0.0",
+    "execution-sim-1.0.0"
+  ],
+  "question": "Does the unchanged tabular policy meet feasible completion and cost criteria against simple schedules across declared held-out impact and liquidity conditions?",
+  "registeredAt": "2026-12-07T15:57:43.313789Z",
+  "registeredBy": "Codex Session S03",
+  "registration": "registered",
+  "registrationAndAdmission": "Uses existing ProtocolLedger for local declared-attempt/holdout identity only. This is not atomic durable admission, tenant authorization or a shared result acceptance.",
+  "scope": "Registered conditional synthetic-simulator study; not market data or full model acceptance.",
+  "sourcePins": [
+    {
+      "path": "platform/evaluation/build_execution_holdout_registration.py",
+      "sha256": "493523ac3d6b3cc7027d653f41bb409abd575c3f33cc1748cdfafcb67409e7fc"
+    },
+    {
+      "path": "platform/evaluation/execution_holdout_study.py",
+      "sha256": "8882d75033e94174d30478f6ed1ce33a7bcf9c7af2d210bc5cf32cfb466b158c"
+    },
+    {
+      "path": "platform/evaluation/harness.py",
+      "sha256": "b5fe928e83e7720d20513f979bdd396c00cc3c584321d3e407e375133643fe12"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/__init__.py",
+      "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/cash.py",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/execution_policy.py",
+      "sha256": "81b2d78f913d9b606ecfc10bee4fa8a05824200a7313ce34ca6bd83d1ec51c81"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/execution_sim.py",
+      "sha256": "fe5b812aab97930b31735801e2165bf4ca76067468bd9828a3899ab9d53537a1"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/execution_stress.py",
+      "sha256": "b458c797298af2e359bdbc268cfd085ef22cb5f896c4a18bc223336b2a1c7450"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/reference_common.py",
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    }
+  ],
+  "split": {
+    "cutoffs": "2020/2021/2022/2023 are explicitly synthetic split labels, not observed market dates. Harness features are fixed forecast volumes; dummy labels bind population only and are never predictive scores.",
+    "heldOut": "20 market-*-kind cases from independently drawn4 paths,2 linear and2 square-root impact families with different eta; no shared training IDs or identical contents.",
+    "training": "4 explicit train-* scenarios, linear impact only. Policy sees forecast volumes, cap and own fills, not future test paths.",
+    "validation": "Empty: no hyperparameter search or model selection in this study."
+  },
+  "statusRule": "Each attempt fails if any registered criterion fails. Study fails if any of5 attempts fails; no winning seed selected. Passing describes only this declared synthetic cohort.",
+  "uncertainty": "Descriptive min/max across5 seeds and by case kind/impact family, with full trajectories. No independent market confidence interval or statistical significance;4 related market clusters only.",
+  "version": "v1"
+}

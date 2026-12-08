@@ -12,7 +12,7 @@ export default function ForecastCashRunwayPage() {
 <section className="sec" style={{paddingTop: "56px"}}>
 <div className="wrap split" style={{gap: "56px", alignItems: "center"}}>
 <div className="a">
-<nav aria-label="Breadcrumb" className="sm"><span>Use cases</span> <span className="mu">/</span> <span aria-current="page">Forecast cash &amp; runway</span></nav>
+<nav aria-label="Breadcrumb" className="sm"><Link href="/use-cases">Use cases</Link> <span className="mu">/</span> <span aria-current="page">Forecast cash &amp; runway</span></nav>
 <h1 className="h1" style={{fontSize: "52px", marginTop: "14px"}}>How long will our cash last?</h1>
 <p className="lead" style={{marginTop: "14px", maxWidth: "620px"}}>For finance leads and analysts at early-stage and growing companies who need to show a board or lender the runway and what would change it.</p>
 <div className="row" style={{marginTop: "24px"}}><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example</Link><Link href="/explore/models/cash-flow-runway">See the worked result</Link></div>
@@ -47,8 +47,8 @@ export default function ForecastCashRunwayPage() {
 <div className="tw" tabIndex={0} role="region" aria-label="Table, scrolls sideways on small screens" style={{marginTop: "14px"}}><table className="tbl"><thead><tr><th scope="col">Model</th><th scope="col">Availability</th><th scope="col">Output</th></tr></thead><tbody>
 <tr><td><Link href="/explore/models/cash-flow-runway">Cash-flow &amp; runway</Link></td><td><span className="st run"><SiteIcon name="check" size={12} />Available to run</span></td><td className="sm">Calculated</td></tr>
 <tr><td><Link href="/explore/models/working-capital-forecaster">Working capital forecaster</Link></td><td><span className="st spec">Research specification</span></td><td className="sm">Calculated + forecast</td></tr>
-<tr><td><Link href="/explore/models/working-capital-forecaster">Debt schedule engine</Link></td><td><span className="st spec">Research specification</span></td><td className="sm">Calculated</td></tr>
-<tr><td><Link href="/explore/models/working-capital-forecaster">Fund cash-flow modeler</Link></td><td><span className="st spec">Research specification</span></td><td className="sm">Calculated</td></tr>
+<tr><td><Link href="/explore/models/debt-schedule-engine">Debt schedule engine</Link></td><td><span className="st spec">Research specification</span></td><td className="sm">Calculated</td></tr>
+<tr><td><Link href="/explore/models/fund-cash-flow-modeler">Fund cash-flow modeler</Link></td><td><span className="st spec">Research specification</span></td><td className="sm">Calculated</td></tr>
 </tbody></table></div>
 <Link href="/explore/models" className="sm" style={{display: "inline-block", marginTop: "10px"}}>All 5 “Forecast cash” models</Link>
 </div>
