@@ -102,3 +102,30 @@ unchanged. S01 owns activation and model/dataset/attempt authorization; S03 owns
 production presentation adoption. Project-specific PPA/default/tax/legal terms,
 calibration, native popup/screen-reader and hosted-preview acceptance remain
 separate gates. #156 stays open; no source fixture is a private-result fallback.
+
+## Executed verification
+
+Source `716946c9c5024b2c5ac87ab488cfec08dd4e174e`:334/334 web methods
+(including6 new),9/9 renewable evaluation methods (including4 new),21/21
+unchanged producer methods and5/5 registered project-group methods pass; zero
+failures/skips. Typecheck, lint and normal production build pass (one existing
+unrelated lint warning). Original8 complete outputs replay exactly.
+
+Existing browser regression records28 passing observations/9 screenshots across
+1440/1024/390, including prior navigation/focus, same-case, bad selection/private
+run refusal,503/retry, byte substitution and late-response isolation. The new
+assumption journey passes those3 widths with zero page overflow/errors, proving
+source field values, candidate separation, unchanged energy/financial text,
+missing-outage unavailable state, case reset and PPA unsupported physical fields.
+Native select-popup arrow behavior remains unverified; disclosure/table keyboard
+focus and browser option changes were exercised. All captures use the exact
+committed source. Hosted/deployed acceptance is separately pending.
+
+The unchanged public manifest SHA256 remains
+`1cb58955a6b8b72128930f1bdd18cb0b87463de7006de0030231bdd971b0af3b`.
+Initial failed binding regression, passing logs, full offline capacity/missing
+probe, both browser reports and screenshots are retained in the
+[verification index](evidence/renewable-assumptions-2026-12-08/verification.json).
+The capacity probe measures energy scaling only; unchanged supplied capex/costs
+establish no expansion-financing viability. Python3.12.14/Node24.22.3/Next15.5.29
+used pnpm11.25.0 fallback/dependency reuse; declared pnpm10.33.3 is unchanged.
