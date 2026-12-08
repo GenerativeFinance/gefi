@@ -151,3 +151,13 @@ null diagnostic value is not an observed covenant definition.
 Local Node 24.22.3, Python 3.12.14, Vitest 4.1.12 and TypeScript 5.9.3 were used.
 The available pnpm 11.25.0 fallback reused dependencies with auto-install disabled;
 the repository declares pnpm 10.33.3. Hosted results remain a separate gate.
+
+## Reference consumer continuation
+
+The [retained scenario consumer](project-scenario-consumer.md) now composes this
+unchanged reader with the original public archive. Evaluation exposes scenario
+selection, exact original configuration reopening, unexecuted moved-phase and
+missing-definition candidates, and explicit unavailable execution. Private
+authorized ports remain unwired. The new evidence is separate from the original
+19-case component evidence above; no historical record or financial result was
+replaced.

@@ -1,0 +1,126 @@
+{
+  "sourceRevision": "8909ffa6da645d6c43b0c30dbe93d6524acc6b60",
+  "origin": "http://127.0.0.1:45682",
+  "mode": "Next production build in GEFI_MODE=demo, real local Chrome through CUA",
+  "scope": "public_synthetic_reference_no_authorized_execution",
+  "observations": [
+    {
+      "width": 1440,
+      "documentScrollWidth": 1440,
+      "retainedOperationStart": "2027-01-01",
+      "candidateOperationStart": "2028-01-01",
+      "runDisabled": true,
+      "normalEvaluationEntry": true,
+      "keyboardTabFocus": "Read selected configuration",
+      "keyboardEnterSubmittedMissingCandidate": true,
+      "missingDefinitionShownAsNotSupplied": true,
+      "settledReopen": {
+        "change": "original",
+        "receipt": "schedule-receipt-base",
+        "candidateShown": false,
+        "retained": "2027-01-01"
+      },
+      "reloadRetained": "2027-01-01",
+      "settledBack": {
+        "change": "missing",
+        "missingDefinitionWarning": true
+      },
+      "settledForward": {
+        "change": "original",
+        "candidateShown": false
+      }
+    },
+    {
+      "width": 1024,
+      "documentScrollWidth": 1024,
+      "retainedOperationStart": "2027-01-01",
+      "candidateOperationStart": "2028-01-01",
+      "runDisabled": true,
+      "normalEvaluationEntry": true,
+      "keyboardEnterSubmission": true,
+      "focusedIdAfterSubmit": "project-result"
+    },
+    {
+      "width": 390,
+      "documentScrollWidth": 390,
+      "retainedOperationStart": "2027-01-01",
+      "candidateOperationStart": "2028-01-01",
+      "runDisabled": true,
+      "keyboardTabFocus": "Read selected configuration",
+      "keyboardEnterSubmission": true,
+      "phaseTable": {
+        "clientWidth": 324,
+        "scrollWidth": 640,
+        "observedScrollLeftAfterArrowRight": 40
+      },
+      "covenantTable": {
+        "clientWidth": 324,
+        "scrollWidth": 640
+      },
+      "missingCandidate": {
+        "retained": "2027-01-01",
+        "warning": true,
+        "notSupplied": true,
+        "documentScrollWidth": 390
+      },
+      "wrongReceipt": {
+        "tables": 0,
+        "downloadLink": false,
+        "alert": "Selection unavailable",
+        "documentScrollWidth": 390
+      },
+      "reset": {
+        "retained": "2027-01-01",
+        "candidateShown": false
+      },
+      "keyboardDisclosureOpened": true,
+      "originalReceiptVisible": true
+    }
+  ],
+  "download": {
+    "path": "/Users/guillaumelauzier/Downloads/project-scenario-reference-v1.json",
+    "bytes": 69013,
+    "sha256": "89eade3eb2b964ff7ac99070793e152f16472df14a7604b3dd8bb54e66c8f107",
+    "modifiedUtc": "2026-12-08T22:31:09.537497+00:00",
+    "observation": "Actual file found at expected browser download destination after the click; both browser observer APIs timed out. File hash matches build archive. No observer API pass claimed."
+  },
+  "retainedFailures": [
+    {
+      "operation": "getByLabel exact select",
+      "actual": "no_matches; DOM label text included options",
+      "recovery": "getByRole combobox used observed accessible name"
+    },
+    {
+      "operation": "press Control+Home on body",
+      "actual": "action_failed; full-page screenshot still captured document top",
+      "recovery": "No product change; full-page captures validated visually"
+    },
+    {
+      "operation": "immediate read after soft navigation",
+      "actual": "old missing-candidate DOM observed before navigation settled",
+      "recovery": "Retried checks waited for candidate warning/hidden state; actual settled history outcomes retained above"
+    },
+    {
+      "operation": "waitForEvent download",
+      "actual": "js execution timed out; kernel reset",
+      "recovery": "No successful observer result claimed"
+    },
+    {
+      "operation": "downloadMedia timeout15000",
+      "actual": "Timed out waiting for download",
+      "recovery": "Expected actual downloaded file independently hashed afterward"
+    },
+    {
+      "operation": "start without explicit GEFI_MODE",
+      "actual": "GEFI_MODE must explicitly be demo or production",
+      "recovery": "Explicit demo/reference mode; no source/security change"
+    }
+  ],
+  "limitations": [
+    "Native select popup and screen reader unverified.",
+    "No private project service request, activation, durable run or lender policy approval.",
+    "Named contractual milestone revisions absent; moved modeled phase boundary only.",
+    "No new quantitative holdout or study result.",
+    "Three screenshots/layouts verified; functional subcases listed per viewport, not claimed uniformly across all sizes."
+  ]
+}
