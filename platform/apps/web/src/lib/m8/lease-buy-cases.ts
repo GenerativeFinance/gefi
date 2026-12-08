@@ -18,4 +18,7 @@ export const leaseBuyCases = [
   { id: "missing", label: "Missing terminal residual assumption", view: leaseBuyResultView(undefined, { ...worked.input, purchaseResidualMinor: undefined }) },
 ] as const;
 
-export type LeaseBuyCase = (typeof leaseBuyCases)[number];
+export type LeaseBuyCase = {
+  id: string; label: string; view: ReturnType<typeof leaseBuyResultView>;
+  context?: import('./lease-buy-receipt').LeaseComparisonContext;
+};
