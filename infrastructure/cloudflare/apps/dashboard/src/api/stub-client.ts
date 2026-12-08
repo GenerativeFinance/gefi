@@ -9,7 +9,7 @@
 import type {
   ApiClient,
   AuditEntry,
-  Contributor,
+  ContributionScore,
   Dataset,
   FederationRound,
   ModelDraft,
@@ -19,6 +19,7 @@ import type {
   ComplianceEvent,
   TickerQuote,
 } from "./client.js";
+import { DECLARED_SAMPLE_COUNTS, EXPERIMENTAL_ALIGNMENT } from "./contribution-evidence.js";
 
 const DELAY = import.meta.env.MODE === "test" ? 0 : 120;
 
@@ -115,16 +116,19 @@ export const stubClient: ApiClient = {
     }));
   },
 
-  async getContributors(roundId: string): Promise<Contributor[]> {
+  async getTenantContributions(tenantId): Promise<ContributionScore[]> {
     await delay(DELAY);
-    const n = parseInt(roundId.slice(-4), 10) % 5 + 3;
-    return Array.from({ length: n }, (_, i) => ({
-      participantId: `node-${String(i + 1).padStart(3, "0")}`,
-      score: parseFloat((0.15 + i * 0.07).toFixed(4)),
-      sampleCount: 1000 + i * 250,
-      reward: parseFloat((0.08 + i * 0.02).toFixed(4)),
-      attestationKind: i === 0 ? "sgx" : i === 1 ? "nitro" : "stub",
-    }));
+    const statuses = { heldOutEvaluation: "not_run", causalModelValue: "not_established",
+      reviewedMethod: null, payoutEligible: false, inputsVerified: false, version: "legacy-worker-0" };
+    return [
+      { tenantId, roundId: "round-0001", score: 0.25, scoreEvidence: {
+        ...statuses, method: DECLARED_SAMPLE_COUNTS, kind: "allocation_proxy",
+      } },
+      { tenantId, roundId: "round-0002", score: -0.08, scoreEvidence: {
+        ...statuses, method: EXPERIMENTAL_ALIGNMENT, kind: "experimental_score",
+      } },
+      { tenantId, roundId: "round-0003", score: 0.73 },
+    ];
   },
 
   async getDatasets(): Promise<Dataset[]> {

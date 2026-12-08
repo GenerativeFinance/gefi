@@ -61,12 +61,11 @@ export interface FederationRound {
   privacyBudgetUsed?: number;
 }
 
-export interface Contributor {
-  participantId: string;
+export interface ContributionScore {
+  tenantId: string;
+  roundId: string;
   score: number;
-  sampleCount: number;
-  reward?: number;
-  attestationKind: string;
+  scoreEvidence?: unknown;
 }
 
 export interface Dataset {
@@ -112,7 +111,7 @@ export interface ApiClient {
   getAuditLog(tenantId?: string, limit?: number): Promise<AuditEntry[]>;
   getAuditEntry(id: string): Promise<AuditEntry>;
   getFederationRounds(limit?: number): Promise<FederationRound[]>;
-  getContributors(roundId: string): Promise<Contributor[]>;
+  getTenantContributions(tenantId: string): Promise<ContributionScore[]>;
   getDatasets(): Promise<Dataset[]>;
   getPlatformMetrics(): Promise<PlatformMetrics>;
   createModelDraft(draft: ModelDraft): Promise<{ id: string }>;

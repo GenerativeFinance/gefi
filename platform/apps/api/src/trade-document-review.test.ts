@@ -13,7 +13,7 @@ let input: Uint8Array;
 beforeAll(async () => {
   const python = process.env.GEFI_TEST_PYTHON ?? execFileSync("python3", ["-c", "import sys;print(sys.executable)"], { encoding: "utf8" }).trim();
   worker = await createTradeReviewWorker(python);
-  input = await readFile(new URL("../../../services/quant-engine/declarations/trade-document-review-1.0.0-input.json", import.meta.url));
+  input = await readFile(new URL("../../../services/quant-engine/tests/reference_studies/trade-document-review-1.0.0-input.json", import.meta.url));
 });
 
 /** Real shared reference repositories plus actual pinned stdlib Python process.

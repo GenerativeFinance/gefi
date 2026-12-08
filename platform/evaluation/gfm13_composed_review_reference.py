@@ -20,7 +20,7 @@ from gefi_quant.trade_doc_recon import FIELD_KINDS
 
 
 def convert(bundle):
-    base=json.loads((ROOT/'services/quant-engine/declarations/trade-document-review-1.0.0-input.json').read_text())
+    base=json.loads((ROOT/'services/quant-engine/tests/reference_studies/trade-document-review-1.0.0-input.json').read_text())
     recon, integrity = bundle['recon'], bundle['integrity']
     out={k:recon[k] for k in ('bundleId','informationCutoff','minConfidence')}
     out['normalization']={k:recon[k] for k in ('currencyMinorDigits','quantityUnits','partySuffixes','requiredDocuments','ruleSet')}
