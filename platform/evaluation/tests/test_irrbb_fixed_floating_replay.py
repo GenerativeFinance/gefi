@@ -29,6 +29,7 @@ def corruptions(observed):
     add('wrong-curve-bp-unit',lambda o:o['results'][1].update(shockedCurvePpm=[30100]*4))
     add('wrong-posted-eve',lambda o:o['results'][0].update(eveMinor='0'))
     add('wrong-posted-delta',lambda o:o['results'][1].update(deltaNiiMinor='-149'))
+    add('delta-from-rounded-levels',lambda o:o['results'][1].update(deltaEveMinor=str(int(o['results'][1]['eveMinor'])-int(o['results'][0]['eveMinor']))))
     add('swapped-instrument',lambda o:o['results'][0]['instruments'][0].update(id='another-asset'))
     add('wrong-configuration',lambda o:o.update(configurationSha256='0'*64))
     add('wrong-producer',lambda o:o.update(modelVersion='irrbb-gap-ledger-1.0.0'))
@@ -126,9 +127,9 @@ class FixedFloatingReplayTests(unittest.TestCase):
             rows=next(r for r in self.replay['pairedResetBasis'] if r['caseId']=='run_off-h2')['rows']
             self.assertEqual(rows[1]['combinedDeltaEveFromOriginalBaseMinor'],posted(combined))
 
-    def test_fourteen_corruptions_fail_the_independent_comparison(self):
+    def test_fifteen_corruptions_fail_the_independent_comparison(self):
         run=self.runs[('run_off-h2','parent')];reference=oracle(run['input']);bad=corruptions(run['observed'])
-        self.assertEqual(len(bad),14)
+        self.assertEqual(len(bad),15)
         for name,out in bad:
             with self.subTest(control=name):
                 self.assertEqual(compare_result(run['input'],out,reference)['status'],'failed')
