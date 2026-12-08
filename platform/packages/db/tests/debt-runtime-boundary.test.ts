@@ -12,7 +12,7 @@ import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
-import { supportsValuationVersion } from "../../../apps/api/src/valuation-producer.js";
+import { supportsValuationVersion, valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import { postgresRepository } from "../src/repository.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { validateRegistry } from "../../schemas/src/domain/models.js";
@@ -58,6 +58,10 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
       aud: "debt-fixture", iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } };
   } };
   try {
+    if (!process.env.TEST_DEBT_PYTHON) throw new Error("TEST_DEBT_PYTHON required for the live runtime diagnostic");
+    const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: process.env.TEST_DEBT_PYTHON });
+    expect(producers?.size).toBeGreaterThan(0);
+    expect(producers?.has(candidateId)).toBe(false);
     await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
     await sql`insert into organizations(id,name,slug) values (${org},'Synthetic debt fixture',${project})`;
     await sql`insert into users(id,email,display_name,identity_subject) values (${user},${user + '@example.test'},'Fixture',${subject})`;
@@ -76,8 +80,8 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
         artifactUri: `/v1/artifacts/${artifact}`, createdAt: stamp });
     });
     const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
-    const app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles);
-    const second = createApp(reopened, org, security, undefined, undefined, undefined, undefined, undefined, bundles);
+    const app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
+    const second = createApp(reopened, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
     const base = `/v1/projects/${project}`;
     const adopted = await app.request(`${base}/model-evidence/admission-bundles`, {
       method: "POST", headers: { ...headers, "X-Content-SHA256": hash(archived) }, body: new Uint8Array(archived),
@@ -131,6 +135,7 @@ if (database) it("retains v1 through the PostgreSQL API while the separate const
     expect(await detail.json()).toMatchObject({ version: { id: "debt-1_0_0", version: "debt-1.0.0" }, evidenceStatus: "bound" });
     const record = { scope: "synthetic_loopback_identity_real_postgresql_hono_request_no_listener",
       sourceRevision: process.env.TEST_DEBT_SOURCE_REVISION ?? null, postgres: (await sql`select version()`)[0].version,
+      configuredRuntime: [...producers!].map(([versionId, producer]) => ({ versionId, environmentDigest: producer.environmentDigest })),
       historical: { originalManifestId: bundle.manifest.manifestId, projectedManifestId: adoption.manifestId,
         attemptId: adoption.attemptId, receiptId: adoption.receipt.id, modelVersionId: bundle.receipt.modelVersionId,
         reportSha256: hash(originalBytes), beforeStatus: before.status, afterStatus: after.status },
