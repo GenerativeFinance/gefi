@@ -28,37 +28,41 @@ type View =
   | null;
 
 function Packet({ record }: { record: ReviewRecord }) {
-  const { review, decisions, effectiveStatus, openFindings, releases } = record;
+  const { review, decisions, effectiveStatus, findings, openFindings, releases } = record;
   const { scope } = review;
   const evidence = scope.observation;
   const current = record.observation;
-  const findings = record.events.filter(e => e.kind === "finding.opened");
+  const currentApproval = effectiveStatus === "approved" && current !== null;
   return (
     <section className="card col" aria-label="Authorized review record" style={{ overflowWrap: "anywhere" }}>
-      <h2>{statuses[effectiveStatus]}</h2>
+      <h2>{effectiveStatus === "approved" && !currentApproval
+        ? "Human approval recorded · current evidence unavailable"
+        : statuses[effectiveStatus]}</h2>
       <dl className="kvs">
         <dt>Intended use</dt><dd>{scope.intendedUse}</dd>
         <dt>Request reason</dt><dd>{review.reason}</dd>
-        <dt>Affected result</dt><dd>Model v{scope.modelVersion} · artifact <code>{review.artifactId}</code>. Project and run identifiers are unavailable in this response.</dd>
-        <dt>Current use</dt><dd>{effectiveStatus === "approved" ? "Review approved for its submitted scope. Inspect the separate authorization and execution records below before using the result." : "Release blocked for this scope. The historical artifact is not a current permission grant."}</dd>
+        <dt>Submitted artifact revision</dt><dd>Model v{scope.modelVersion} · artifact <code>{review.artifactId}</code> · SHA-256 <code>{scope.artifactDigest}</code></dd>
+        <dt>Current use</dt><dd>{currentApproval ? "Review approved for its submitted scope. Inspect the separate authorization and execution records below before using the result." : "This packet does not establish current release permission."}</dd>
         <dt>Who acts next</dt><dd>{reviewNextActor(record)}</dd>
       </dl>
       <h3>Current evidence and blockers</h3>
       <p>The status and current evidence reflect the last service response. Refresh to recheck rights; submitted evidence below remains historical.</p>
       {current ? <ul>
         <li>Evidence adapter: {current.supported ? "available" : "cannot confirm required evidence or permission"}.</li>
-        <li>Manifest: {current.manifestDigest ? "present" : "missing"}.</li>
+        <li>Manifest: {current.manifestDigest ? "digest present" : "missing"}.</li>
         <li>Evaluation: {current.evaluation.status.replaceAll("_", " ")}; proof: {current.proof.status.replaceAll("_", " ")}. These are distinct evidence checks.</li>
         <li>Policy since submission: {current.policyDigest === evidence.policyDigest ? "unchanged in this response" : "changed; the earlier scope does not cover this policy"}.</li>
         <li>Allowed environments: {current.allowedEnvironments.join(", ") || "none"}.</li>
         <li>Dataset permission detail and individual dataset versions: unavailable in this response. No missing permission is inferred from a digest.</li>
       </ul> : <p>Current evidence detail is unavailable. The submitted snapshot is not a current rights check.</p>}
+      <h3>Findings · submitted artifact revision</h3>
       <p>Open blocking findings: {openFindings.length}.</p>
+      <p>Findings and automated evidence cannot record a reviewer decision.</p>
       {findings.map(finding => <article className="card col" key={finding.id}>
-        <h4>{openFindings.includes(finding.id) ? "Open finding" : "Historical finding"}</h4>
+        <h4>{finding.resolved ? "Resolved" : "Open"} {finding.severity} finding</h4>
         <p>{finding.reason}</p>
-        <p>Finding owner: <code>{finding.actorId}</code> · due date not supplied by the service.</p>
-        <p>Closure requires the finding owner’s resolution after author remediation. Finding <code>{finding.id}</code>.</p>
+        <p>Assigned reviewer and finding owner: <code>{finding.actorId}</code> · finding <code>{finding.id}</code>.</p>
+        <p>{finding.resolved ? "Resolution recorded by the finding owner." : "The finding owner records resolution. The author can record remediation."} Source citation and proposed test are unavailable in this response.</p>
       </article>)}
       <h3>Release authorization and execution</h3>
       {releases.length ? releases.map(release => <article className="card col" key={release.id}>
@@ -71,7 +75,7 @@ function Packet({ record }: { record: ReviewRecord }) {
       {decisions.length ? <ol className="col">{decisions.map(decision => <li key={decision.id}>
         <b>{decision.decision === "approve" ? "Approved" : "Rejected"}</b> — {decision.reason}
         <p>Independent assigned reviewer <code>{decision.actorId}</code> · <time dateTime={decision.createdAt}>{decision.createdAt}</time> UTC.</p>
-        {effectiveStatus === "stale" && <p>This earlier decision is retained; it does not approve the changed policy or evidence.</p>}
+        {effectiveStatus === "stale" && <p>This decision applies to the submitted revision only. Review the current artifact and evidence separately.</p>}
       </li>)}</ol> : <p>No recorded decisions for this request.</p>}
       <details className="card col"><summary>Inspect submitted identities and evidence</summary>
         <dl className="kvs">
@@ -96,7 +100,7 @@ function Packet({ record }: { record: ReviewRecord }) {
           <dt>Current dataset SHA-256</dt><dd>{current.datasetDigests.join(", ") || "Unavailable"}</dd>
           <dt>Current evidence identity</dt><dd><code>{current.evidenceIdentity ?? "Unavailable"}</code></dd>
         </dl></>}
-        <p>Project, run and individual dataset version identifiers are unavailable. This reader does not manufacture those bindings.</p>
+        <p>Project and run identifiers, assumption values, formulas, source documents and individual dataset versions are unavailable in this response. The manifest and dataset digests identify submitted evidence.</p>
       </details>
       <details className="card col"><summary>Inspect the audit history · {record.events.length} events</summary><ol className="col">{record.events.map(event => <li key={event.id}><b>{event.kind}</b> · {event.reason}<p><time dateTime={event.createdAt}>{event.createdAt}</time> UTC · actor <code>{event.actorId}</code> · event <code>{event.id}</code></p></li>)}</ol></details>
     </section>
@@ -119,10 +123,26 @@ export function GovernanceReviewReader() {
   const request = useRef<AbortController | null>(null);
   const outcome = useRef<HTMLDivElement>(null);
   const focusNext = useRef(true);
+  // Each selection (a read, or any edit of the Review ID) is a new generation. An action reply
+  // that arrives for an earlier generation was still recorded by the owner, but it must not
+  // re-read or announce into the record now selected, even when the same ID is selected again.
+  const generation = useRef(0);
+  const [selected, setSelected] = useState(0);
+  const select = () => {
+    generation.current += 1;
+    setSelected(generation.current);
+  };
   useEffect(() => {
     if ((view?.phase === "loaded" || view?.phase === "error") && focusNext.current) outcome.current?.focus();
   }, [view]);
   useEffect(() => () => request.current?.abort(), []);
+
+  /** Bind a callback to the selection it was created for; later selections make it a no-op. */
+  function guard<A extends unknown[]>(owner: number, callback: (...args: A) => unknown) {
+    return async (...args: A) => {
+      if (owner === generation.current) await callback(...args);
+    };
+  }
 
   async function read(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -138,6 +158,7 @@ export function GovernanceReviewReader() {
       });
       return;
     }
+    select();
     setNotice(null);
     setView({ phase: "loading" });
     await load(id.data, true);
@@ -209,6 +230,7 @@ export function GovernanceReviewReader() {
             maxLength={36}
             onChange={() => {
               request.current?.abort();
+              select();
               setNotice(null);
               setView(null);
             }}
@@ -234,11 +256,11 @@ export function GovernanceReviewReader() {
       </div>
       {view?.phase === "loaded" && (
         <GovernanceReviewActions
-          key={view.record.review.id}
+          key={selected + ":" + view.record.review.id}
           record={view.record}
-          refresh={() => load(view.record.review.id, false)}
+          refresh={guard(selected, () => load(view.record.review.id, false))}
           notice={notice}
-          onNotice={setNotice}
+          onNotice={guard(selected, setNotice)}
         />
       )}
     </div>

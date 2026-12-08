@@ -28,6 +28,7 @@ try {
     const normalized = async locator => (await locator.innerText()).replace(/\s+/g, " ").trim();
     const expectedIdentity = /GF-M32 · vc-valuation-1\.0\.0 · USD \(2 minor-unit digits\)/;
     await result.getByRole("heading", { name: "Recorded VC valuation results" }).waitFor();
+    assert.match(await normalized(result.getByText(/Public synthetic reference cases/)), /Project receipt readback is unavailable in this view/);
     assert.match(await normalized(identity), expectedIdentity);
     assert.match(await normalized(status), /^Feasible$/);
     assert.match(await normalized(money), /Pre-money USD 5\.00 Investment USD 1\.00 Post-money USD 6\.00.*16\.7% \(1\/6\).*10% \(1\/10\)/);

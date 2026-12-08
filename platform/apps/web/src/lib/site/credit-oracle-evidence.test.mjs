@@ -18,7 +18,10 @@ test("Credit Oracle public summary does not claim real partner-lender training",
 
 test("Credit Oracle research route is discoverable from the model and resources", () => {
   assert.match(catalogue, /e\.sourceSlug === "credit-oracle"/);
-  assert.match(catalogue, /href="\/resources\/methods\/credit-oracle"/);
+  assert.match(catalogue, /href="\/resources\/methods\/credit-oracle#study"/);
+  assert.match(catalogue, /sample && !creditOracle/);
+  assert.match(catalogue, /No confirmed model price/);
+  assert.match(method, /id="study"/);
   assert.match(resources, /href="\/resources\/methods\/credit-oracle"/);
   assert.match(method, /href="\/explore\/models\/credit-oracle"/);
 });

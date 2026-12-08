@@ -1,0 +1,87 @@
+{
+  "id": "synthetic-zero-weight-exit",
+  "scope": "public_synthetic_continuous_proposal_not_trades",
+  "reference": "Identical fully correlated asset risk gives a flat objective; existing declared lexicographic tie chooses (0,1). With supplied starting (.5,.5), delta(-.5,+.5), sum absolute delta1, one-way turnover.5, notional650 USD minor on capital1300. Costs unsupported.",
+  "input": {
+    "market": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "asOfDate": "2026-01-01",
+      "period": {
+        "start": "2026-01-01",
+        "endExclusive": "2026-02-01",
+        "returnType": "simple"
+      },
+      "covarianceAsOfDate": "2025-12-31",
+      "covariancePeriod": {
+        "start": "2026-01-01",
+        "endExclusive": "2026-02-01",
+        "returnType": "simple"
+      },
+      "returnUnit": "decimal_return",
+      "covarianceUnit": "decimal_return_squared",
+      "assetIds": [
+        "a",
+        "b"
+      ],
+      "assetCurrencies": [
+        "USD",
+        "USD"
+      ],
+      "expectedReturns": [
+        "0.1",
+        "0.2"
+      ],
+      "covarianceAssetIds": [
+        "a",
+        "b"
+      ],
+      "covariance": [
+        [
+          "0.04",
+          "0.04"
+        ],
+        [
+          "0.04",
+          "0.04"
+        ]
+      ],
+      "expectedReturnsSourceId": "supplied-mu-v1",
+      "covarianceSourceId": "supplied-cov-v1",
+      "ridge": "0"
+    },
+    "capitalMinor": "1300",
+    "objective": "minimum_variance",
+    "riskAversion": "2",
+    "limits": {
+      "lower": [
+        "0",
+        "0"
+      ],
+      "upper": [
+        "1",
+        "1"
+      ],
+      "groups": [],
+      "currentWeights": [
+        "0.5",
+        "0.5"
+      ],
+      "maxTurnover": "1"
+    },
+    "requestedAssurance": "none"
+  },
+  "expected": {
+    "weights": [
+      "0",
+      "1"
+    ],
+    "delta": [
+      "-0.5",
+      "0.5"
+    ],
+    "oneWayTurnover": "0.5",
+    "grossWeightChange": "1",
+    "oneWayTurnoverMinor": "650"
+  }
+}

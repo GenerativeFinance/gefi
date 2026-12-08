@@ -27,7 +27,7 @@ test("the workspace projection preserves the exact GF-M32 evidence and each froz
     for (const field of ["investmentMinor", "exitMetricMinor", "exitNetDebtMinor", "valuationDate", "exitDate"]) {
       assert.equal(displayed[field], input[field], id);
     }
-    assert.deepEqual(displayed.rounds.map(({ retention, ...terms }) => terms), input.dilutionRounds);
+    assert.deepEqual(displayed.rounds.map(({ date, dilutionPpm }) => ({ date, dilutionPpm })), input.dilutionRounds);
     assert.deepEqual(displayed.rounds.map(round => round.retention),
       observed.dilutionPath?.map(round => round.retention) ?? input.dilutionRounds.map(() => null), id);
     assert.equal(displayed.status, observed.computationStatus ?? "rejected");

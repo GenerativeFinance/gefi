@@ -69,7 +69,8 @@ export function VcValuationResults() {
           {evidence.model} · <code>{evidence.version}</code> · {evidence.currency} ({evidence.minorDigits} minor-unit digits)
         </p>
         <p className="sm" style={{ maxWidth: "72ch" }}>
-          Public synthetic reference cases and a replay of the registered sensitivity grid. Open the project registry to check current execution availability.
+          Public synthetic reference cases and a replay of the registered sensitivity grid. The project registry shows current execution availability.
+          Project receipt readback is unavailable in this view.
         </p>
       </div>
       <div className="col" style={{ gap: 4, maxWidth: 360 }}>
