@@ -9,13 +9,15 @@ import { expect, it } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { createApp } from "../../../apps/api/src/index.js";
-import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
+import { createProvisionedDatasetRepository, resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { verifyManifest, OutputReceipt, Attempt } from "../../schemas/src/domain/manifests.js";
+import { canonical, digest } from "../../schemas/src/domain/common.js";
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { postgresRepository } from "../src/repository.js";
+import { assumptionModelId, buildAssumptionVersions, fixture, selectionTime, selectRunwayAssumptions } from "./fixtures/runway-assumption-versions.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const org = "e4380000-0000-4000-8000-000000000001";
@@ -30,12 +32,47 @@ const subject = "github|8438";
 const token = "Bearer gho_runwayFixture";
 const headers = { Authorization: token, "Content-Type": "application/json" };
 const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
-const permissions = ["models:read", "models:write", "models:activate", "runs:read", "runs:write", "evidence:read", "evidence:write"];
+const permissions = ["models:read", "models:write", "models:activate", "runs:read", "runs:write", "evidence:read", "evidence:write",
+  "datasets:read", "datasets:write"];
 const study = JSON.parse(readFileSync(join(root, "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json"), "utf8"));
-const worked = study.cases.find((entry: { id: string }) => entry.id === "collection-delay-15-days");
+const worked = study.cases.find((entry: { id: string }) => entry.id === fixture.forecastInputCase);
 const request = { modelId: model, modelVersion: 1, input: worked.input, proofRequired: false };
 const database = process.env.TEST_RUNWAY_DATABASE_URL;
 const reader = process.env.TEST_RUNWAY_PHASE === "read";
+
+it("qualifies exact dated runway inputs against two source versions without borrowing later information", async () => {
+  const { versions: [original, corrected] } = await buildAssumptionVersions(scope, worked.input);
+  const selection = async (body: typeof original.body) => {
+    const snapshotDigest = await digest("dataset-snapshot", body);
+    const binding = { datasetId: body.datasetId, snapshotId: body.id, snapshotDigest,
+      schemaDigest: body.schemaDigest, policyDigest: body.policyDigest };
+    const decision = { status: "permitted", boundary: "tenant", permittedOutput: "derived_artifact", binding } as const;
+    return { snapshot: { body, snapshotDigest }, decision };
+  };
+  const first = await selection(original.body);
+  const second = await selection(corrected.body);
+  const v1 = await selectRunwayAssumptions(scope, first.snapshot, first.decision, original.input, selectionTime);
+  const v2 = await selectRunwayAssumptions(scope, second.snapshot, second.decision, corrected.input, selectionTime);
+  expect(v1.binding.snapshotId).toBe(fixture.original.id);
+  expect(v2.binding.snapshotId).toBe(fixture.correction.id);
+  expect(v1.inputSha256).not.toBe(v2.inputSha256);
+  expect(v1.sourceObservedOn).toBe(v2.sourceObservedOn);
+  await expect(selectRunwayAssumptions(scope, first.snapshot, first.decision, corrected.input, selectionTime))
+    .rejects.toThrow("runway_snapshot_input_mismatch");
+  await expect(selectRunwayAssumptions(scope, second.snapshot, second.decision, original.input, selectionTime))
+    .rejects.toThrow("runway_snapshot_input_mismatch");
+  await expect(selectRunwayAssumptions(scope, first.snapshot, second.decision, original.input, selectionTime))
+    .rejects.toThrow("runway_snapshot_identity_mismatch");
+  await expect(selectRunwayAssumptions(scope, second.snapshot, second.decision, corrected.input, new Date("2025-12-30T12:00:00Z")))
+    .rejects.toThrow("runway_snapshot_after_forecast_cutoff");
+  const late = await selection({ ...corrected.body, asOf: "2026-01-02T00:00:00Z" });
+  await expect(selectRunwayAssumptions(scope, late.snapshot, late.decision, corrected.input, new Date("2026-01-03T00:00:00Z")))
+    .rejects.toThrow("runway_snapshot_after_forecast_cutoff");
+  const wrongDay = { ...corrected.input, sourceObservedOn: "2025-12-27" };
+  const wrongRecord = await selection({ ...corrected.body, contentDigest: hash(canonical(wrongDay)) });
+  await expect(selectRunwayAssumptions(scope, wrongRecord.snapshot, wrongRecord.decision, wrongDay, selectionTime))
+    .rejects.toThrow("runway_snapshot_observation_date_mismatch");
+});
 
 if (!database) {
   it("preserves the pinned public GF-M38 calculation and worker contract", () => {
@@ -67,7 +104,8 @@ if (!database) {
           : { active: false },
       };
       const app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
-      const run = (key: string, value = request, path = base) => app.request(`${path}/runs`, {
+      const datasetRepository = createProvisionedDatasetRepository(repo, { organizationId: org, subject }, () => selectionTime);
+      const run = (key: string, value: unknown = request, path = base) => app.request(`${path}/runs`, {
         method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(value),
       });
       const counts = async () => (await sql`select
@@ -81,6 +119,49 @@ if (!database) {
         expect(bytes.length).toBe(receipt.artifact.bytes);
         expect(hash(bytes)).toBe(receipt.artifact.sha256);
         return bytes;
+      }
+      async function verifyAssumptionReadback(phase: "write" | "read") {
+        const saved = JSON.parse(readFileSync(evidencePath + ".assumptions.json", "utf8"));
+        if (phase === "read") expect(process.pid).not.toBe(saved.writerPid);
+        const snapshotIds = [];
+        for (const [index, expected] of [fixture.original, fixture.correction].entries()) {
+          const retained = saved.runs[index];
+          const snapshot = await datasetRepository.resolve(scope, expected.id);
+          expect(snapshot.body.parentSnapshotId).toBe(index === 0 ? null : fixture.original.id);
+          expect(snapshot.body.asOf).toBe(expected.availableAt);
+          const receipt = OutputReceipt.parse(retained.receipt);
+          const bytes = await verifiedBytes(retained.artifactUri, receipt);
+          expect(bytes.equals(readFileSync(`${evidencePath}.assumptions-v${index + 1}.artifact.json`))).toBe(true);
+          const persisted = await repo.transaction(org, async state => ({
+            manifest: await verifyManifest(state.runManifests.find(row => row.id === receipt.manifestId)?.manifest),
+            snapshot: state.artifacts.find(row => row.modelId === assumptionModelId &&
+              row.modelVersion === index + 1 && row.kind === "version_snapshot"),
+            result: state.experimentResults.find(row => row.runId === receipt.runId && row.manifestId === receipt.manifestId)?.result,
+          }));
+          expect(persisted.manifest).toEqual(retained.manifest);
+          expect(persisted.manifest.body.datasets).toEqual([]);
+          expect(persisted.result).toMatchObject({ dataVersions: [] });
+          const binding = retained.selection.binding;
+          expect(binding).toMatchObject({ datasetId: fixture.datasetId, snapshotId: expected.id, snapshotDigest: snapshot.snapshotDigest });
+          const parameters = persisted.manifest.body.parameters;
+          expect(parameters).toMatchObject({ modelVersion: index + 1, modelSnapshotDigest: persisted.snapshot?.sha256,
+            input: { sourceObservedOn: fixture.sourceObservedOn, funding: [{ date: expected.fundingDate }] } });
+          expect(hash(canonical(parameters.input))).toBe(snapshot.body.contentDigest);
+          expect(hash(persisted.snapshot!.content)).toBe(parameters.modelSnapshotDigest);
+          expect(JSON.parse(persisted.snapshot!.content)).toEqual(retained.selection);
+          const artifact = JSON.parse(bytes.toString("utf8"));
+          expect(artifact).toMatchObject({ runId: receipt.runId, attemptId: receipt.attemptId, manifestId: receipt.manifestId,
+            modelVersionId: versionId, output: { dataFreshness: { sourceObservedOn: fixture.sourceObservedOn } } });
+          expect(artifact.output.projection.periods.slice(1).map((period: { closingMinor: string }) => period.closingMinor))
+            .toEqual([expected.februaryClosingMinor, expected.marchClosingMinor]);
+          expect(artifact.output.projection.points.filter((point: { inflowsMinor: string }) => point.inflowsMinor === "50000")
+            .map((point: { date: string }) => point.date)).toEqual([expected.fundingDate]);
+          snapshotIds.push(binding.snapshotId);
+        }
+        expect(snapshotIds).toEqual([fixture.original.id, fixture.correction.id]);
+        if (phase === "read") writeFileSync(evidencePath + ".assumptions-readback.json", JSON.stringify({
+          readerPid: process.pid, writerPid: saved.writerPid, snapshotIds, matchesBothStoredReceipts: true,
+        }, null, 2) + "\n");
       }
       if (reader) {
         const prior = JSON.parse(readFileSync(evidencePath, "utf8"));
@@ -110,6 +191,7 @@ if (!database) {
           bytesEqual: true, wrongProjectReadStatus: 404, wrongProjectRunStatus: 404, revokedGrantReadStatus: 403,
           revokedGrantRunStatus: 404, restoredGrantReadStatus: 200, deniedCountsUnchanged: true,
         }, null, 2) + "\n");
+        await verifyAssumptionReadback("read");
         return;
       }
       await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
@@ -184,6 +266,60 @@ if (!database) {
       writeFileSync(evidencePath, JSON.stringify({
         writerPid: process.pid, artifactUri: created.artifact.uri, evidenceBundleSha256: hash(bundle), manifest, attempt, receipt,
       }, null, 2) + "\n");
+
+      await sql`insert into domain_dataset_provider_grants (organization_id, project_id, user_id, provider_id)
+        values (${org}, ${projectId}, ${user}, ${fixture.providerId})`;
+      const { dataset, policy, versions } = await buildAssumptionVersions(scope, worked.input);
+      await datasetRepository.register(dataset);
+      await datasetRepository.policy(policy);
+      const saved = [];
+      for (const [index, version] of versions.entries()) {
+        const choice = await datasetRepository.snapshot(version.body);
+        const decision = await datasetRepository.admitUse(scope, version.id, "derived_artifact", "derived_artifact");
+        const selection = await selectRunwayAssumptions(scope, choice, decision, version.input, selectionTime);
+        const modelVersion = index + 1;
+        await repo.transaction(org, async state => {
+          const content = canonical(selection);
+          const sha = hash(content);
+          const artifactId = randomUUID();
+          const stamp = new Date();
+          const current = state.models.find(row => row.id === assumptionModelId);
+          if (current) Object.assign(current, { version: modelVersion, contentHash: sha, updatedAt: stamp });
+          else state.models.push({ id: assumptionModelId, organizationId: org, projectId, name: "Runway assumptions fixture",
+            version: modelVersion, status: "draft", contentHash: sha, createdAt: stamp, updatedAt: stamp });
+          state.artifacts.push({ id: artifactId, organizationId: org, modelId: assumptionModelId, modelVersion, kind: "version_snapshot",
+            content, sha256: sha, mediaType: "application/json", createdBy: user, createdAt: stamp });
+          state.modelVersions.push({ id: randomUUID(), modelId: assumptionModelId, version: modelVersion, contentHash: sha,
+            artifactUri: `/v1/artifacts/${artifactId}`, createdAt: stamp });
+        });
+        const submitted = { modelId: assumptionModelId, modelVersion, input: version.input, proofRequired: false };
+        const result = await run(`runway-assumptions-${modelVersion}`, submitted);
+        expect({ status: result.status, body: await result.clone().json() }).toMatchObject({
+          status: 201, body: { result: { wire: { status: "passed" }, dataVersions: [] } },
+        });
+        const recorded = await result.json();
+        const boundManifest = await verifyManifest(recorded.manifest);
+        expect(boundManifest.body.parameters.modelSnapshotDigest).toBe(hash(canonical(selection)));
+        const boundReceipt = OutputReceipt.parse(recorded.receipt);
+        const artifactBytes = await verifiedBytes(recorded.artifact.uri, boundReceipt);
+        writeFileSync(`${evidencePath}.assumptions-v${modelVersion}.artifact.json`, artifactBytes);
+        saved.push({ selection, manifest: boundManifest, receipt: boundReceipt, artifactUri: recorded.artifact.uri });
+      }
+      expect(saved[0].receipt.runId).not.toBe(saved[1].receipt.runId);
+      expect(saved[0].receipt.manifestId).not.toBe(saved[1].receipt.manifestId);
+      expect(saved[0].receipt.artifact.sha256).not.toBe(saved[1].receipt.artifact.sha256);
+      const corrections = { modelId: assumptionModelId, modelVersion: 2, input: versions[1].input, proofRequired: false };
+      const beforeRefusals = await counts();
+      const relabel = await run("runway-assumptions-1", corrections);
+      expect(relabel.status).toBe(409);
+      expect(await relabel.json()).toEqual({ error: "idempotency_conflict" });
+      const oldRevision = await run("stale-runway-model-revision", { ...corrections, modelVersion: 1 });
+      expect(oldRevision.status).toBe(409);
+      expect(await oldRevision.json()).toEqual({ error: "valuation_model_revision_changed" });
+      expect(await counts()).toEqual(beforeRefusals);
+      writeFileSync(evidencePath + ".assumptions.json", JSON.stringify({ writerPid: process.pid, runs: saved,
+        rejectedRelabel: 409, rejectedOldRevision: 409 }, null, 2) + "\n");
+      await verifyAssumptionReadback("write");
     } finally {
       await Promise.all([repo.close(), sql.end()]);
     }
