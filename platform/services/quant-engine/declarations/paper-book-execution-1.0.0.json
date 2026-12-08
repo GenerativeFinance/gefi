@@ -1,0 +1,770 @@
+{
+  "declaration": "model-version-declaration",
+  "issue": 185,
+  "experimentId": "GF-M73",
+  "modelDefinitionId": "model-rl-execution-agent",
+  "capability": "deterministic",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/paper_book_execution.py",
+    "sha256": "eb4dc8aa7348b379bb727bab89337ba1b5e873723639d27b9f8fa717c89e9be1",
+    "module": "gefi_quant.paper_book_execution",
+    "entry": "gefi_quant.paper_book_execution.replay_paper_execution",
+    "version": "paper-book-execution-1.0.0",
+    "modelVersionId": "paper-book-execution-1_0_0",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/execution_sim.py",
+        "sha256": "fe5b812aab97930b31735801e2165bf4ca76067468bd9828a3899ab9d53537a1"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "operationScope": "deterministic_delayed_top_of_book_paper_schedule_replay",
+  "units": {
+    "quantity": "Integer shares, including signed positions.",
+    "time": "Integer equal-duration buckets and declared milliseconds.",
+    "money": "Exact reduced rational minor-unit strings in one currency; no FX or settlement rounding.",
+    "reward": "Negative execution shortfall, opportunity cost and completion penalty in basis points of full parent arrival notional."
+  },
+  "horizon": "One to 100 buckets on a fixed clock. Arrivals at or beyond the exclusive horizon expire.",
+  "rounding": "Participation capacity floors whole shares. Existing TWAP and forecast-volume VWAP allocate whole shares. All financial arithmetic is exact.",
+  "missingValues": "No fill without a quote and market volume; zero depth is known zero. No average fill price at zero fills. The terminal reference is required.",
+  "runtimeValidation": [
+    "Bounded total action size; matching lengths; crossed quote refusal; initial position within inclusive limits.",
+    "Zero to horizon latency, at most eight distinct values; schedules and book are held fixed across each latency comparison.",
+    "Top of book, remaining parent quantity, realized participation, and position jointly bound every fill. Residual child quantity is cancelled."
+  ],
+  "permittedUse": [
+    "Authorized research replay of permitted invented or recorded book snapshots, using paper schedules."
+  ],
+  "limitations": [
+    "Fixed book with displayed best-level depth only. No endogenous impact, passive queue, depth walking, hidden liquidity, broker calls or live orders.",
+    "Any apparent savings are conditional on the supplied book, terminal mark and completion penalty. No training, empirical performance or investment-use evidence.",
+    "Registry activation, current project and data authorization, shared attempt retention and product availability require existing owner integrations."
+  ],
+  "evidence": {
+    "registeredExperimentStatus": "not_run",
+    "productAvailability": "planned",
+    "workedFixture": {
+      "path": "services/quant-engine/declarations/paper-book-execution-1.0.0-example.json",
+      "sha256": "2323c7883f7fb2ea5741ecfc4c02f33f34c427133b996001612b956fcbb260ca"
+    },
+    "independentNumericalTests": {
+      "path": "services/quant-engine/tests/test_paper_book_execution.py",
+      "sha256": "d3247a97b12f0a905c4f54b55c176506cf57f4a0853b680d6d1f8224b47cda0d"
+    }
+  },
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "order",
+      "book",
+      "schedule",
+      "forecastVolumes",
+      "latencyBuckets",
+      "bucketDurationMs",
+      "participationCap",
+      "position",
+      "feeBps",
+      "completionPenaltyBps",
+      "terminalReferenceMinor",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "order": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "side",
+          "quantity",
+          "arrivalPriceMinor",
+          "currency",
+          "minorDigits"
+        ],
+        "properties": {
+          "side": {
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "arrivalPriceMinor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        }
+      },
+      "book": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "marketVolume",
+            "quote"
+          ],
+          "properties": {
+            "marketVolume": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000000
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "quote": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bidMinor",
+                    "askMinor",
+                    "bidShares",
+                    "askShares"
+                  ],
+                  "properties": {
+                    "bidMinor": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "askMinor": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "bidShares": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000000
+                    },
+                    "askShares": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000000
+                    }
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "minItems": 1,
+        "maxItems": 100
+      },
+      "schedule": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000
+        },
+        "minItems": 1,
+        "maxItems": 100
+      },
+      "forecastVolumes": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+        },
+        "minItems": 1,
+        "maxItems": 100
+      },
+      "latencyBuckets": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "minItems": 1,
+        "maxItems": 8,
+        "uniqueItems": true
+      },
+      "bucketDurationMs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 86400000
+      },
+      "participationCap": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      },
+      "position": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "openingShares",
+          "minimumShares",
+          "maximumShares"
+        ],
+        "properties": {
+          "openingShares": {
+            "type": "integer",
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
+          },
+          "minimumShares": {
+            "type": "integer",
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
+          },
+          "maximumShares": {
+            "type": "integer",
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
+          }
+        }
+      },
+      "feeBps": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      },
+      "completionPenaltyBps": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      },
+      "terminalReferenceMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$defs": {
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "bucket": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bucket",
+          "arrivingDecisionBucket",
+          "requestedShares",
+          "filledShares",
+          "cancelledIocShares",
+          "fillPriceMinor",
+          "marketVolume",
+          "displayedShares",
+          "participation",
+          "netCashMinor",
+          "feeMinor",
+          "positionShares",
+          "cumulativeFilledShares",
+          "executionCostMinor",
+          "bindingLimits"
+        ],
+        "properties": {
+          "bucket": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "arrivingDecisionBucket": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requestedShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "filledShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "cancelledIocShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "fillPriceMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "marketVolume": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "displayedShares": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "participation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "netCashMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "feeMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "positionShares": {
+            "type": "integer",
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
+          },
+          "cumulativeFilledShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "executionCostMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "bindingLimits": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                "displayed_depth",
+                "participation",
+                "remaining_order",
+                "position",
+                "missing_quote",
+                "missing_market_volume"
+              ]
+            }
+          }
+        }
+      },
+      "run": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "executionStatus",
+          "schedule",
+          "buckets",
+          "filledShares",
+          "unfilledShares",
+          "expiredInTransitShares",
+          "closingPositionShares",
+          "completion",
+          "grossNotionalMinor",
+          "averageFillPriceMinor",
+          "netCashMinor",
+          "feesMinor",
+          "marketMovementMinor",
+          "quotedSpreadCostMinor",
+          "executionShortfallMinor",
+          "opportunityCostMinor",
+          "totalShortfallMinor",
+          "totalShortfallBps",
+          "completionPenaltyMinor",
+          "rewardBps",
+          "penalizedCostBps"
+        ],
+        "properties": {
+          "executionStatus": {
+            "enum": [
+              "complete",
+              "incomplete_unfilled"
+            ]
+          },
+          "schedule": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/bucket"
+            },
+            "minItems": 1,
+            "maxItems": 100
+          },
+          "filledShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "unfilledShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "expiredInTransitShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "closingPositionShares": {
+            "type": "integer",
+            "minimum": -1000000000000,
+            "maximum": 1000000000000
+          },
+          "completion": {
+            "$ref": "#/$defs/ratio"
+          },
+          "grossNotionalMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "averageFillPriceMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "netCashMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "feesMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "marketMovementMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "quotedSpreadCostMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "executionShortfallMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "opportunityCostMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "totalShortfallMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "totalShortfallBps": {
+            "$ref": "#/$defs/ratio"
+          },
+          "completionPenaltyMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "rewardBps": {
+            "$ref": "#/$defs/ratio"
+          },
+          "penalizedCostBps": {
+            "$ref": "#/$defs/ratio"
+          }
+        }
+      },
+      "runSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "latencyBuckets",
+          "latencyMs",
+          "schedules"
+        ],
+        "properties": {
+          "latencyBuckets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "latencyMs": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8640000000
+          },
+          "schedules": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "supplied",
+              "twap",
+              "vwap"
+            ],
+            "properties": {
+              "supplied": {
+                "$ref": "#/$defs/run"
+              },
+              "twap": {
+                "$ref": "#/$defs/run"
+              },
+              "vwap": {
+                "$ref": "#/$defs/run"
+              }
+            }
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "routing",
+          "currency",
+          "minorDigits",
+          "side",
+          "orderQuantity",
+          "horizonBuckets",
+          "bucketDurationMs",
+          "arrivalPriceMinor",
+          "terminalReferenceMinor",
+          "participationCap",
+          "positionLimits",
+          "feeBps",
+          "completionPenaltyBps",
+          "baselineInformation",
+          "runs"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M73"
+          },
+          "modelVersion": {
+            "const": "paper-book-execution-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "routing": {
+            "const": "not_supported_simulation_only"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "side": {
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "orderQuantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "horizonBuckets": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "bucketDurationMs": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 86400000
+          },
+          "arrivalPriceMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "terminalReferenceMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "participationCap": {
+            "$ref": "#/$defs/ratio"
+          },
+          "positionLimits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "openingShares",
+              "minimumShares",
+              "maximumShares"
+            ],
+            "properties": {
+              "openingShares": {
+                "type": "integer",
+                "minimum": -1000000000000,
+                "maximum": 1000000000000
+              },
+              "minimumShares": {
+                "type": "integer",
+                "minimum": -1000000000000,
+                "maximum": 1000000000000
+              },
+              "maximumShares": {
+                "type": "integer",
+                "minimum": -1000000000000,
+                "maximum": 1000000000000
+              }
+            }
+          },
+          "feeBps": {
+            "$ref": "#/$defs/ratio"
+          },
+          "completionPenaltyBps": {
+            "$ref": "#/$defs/ratio"
+          },
+          "baselineInformation": {
+            "const": "frozen forecast and parent order only"
+          },
+          "runs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/runSet"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M73"
+          },
+          "modelVersion": {
+            "const": "paper-book-execution-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

@@ -17,23 +17,53 @@ export const ValuationRequest = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(),
   input: z.record(z.string(), z.json()), proofRequired: z.boolean(),
 }).strict();
-const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number() });
-const ordinaryOutput = z.object({ computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) });
+const moneyContext = z.object({ currency: z.string(), minorDigits: z.number() });
+const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
+  computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) });
+const runwayIdentity = z.object({
+  model: z.literal("GF-M38"),
+  modelVersion: z.string(),
+  projection: moneyContext,
+  experimentStatus: z.literal("not_run"),
+  alertDeliveryStatus: z.literal("not_measured"),
+  assurance: z.literal("unsupported_complete_workload"),
+});
+const vcIdentity = moneyContext.extend({ modelVersion: z.string() });
 const vcOutput = z.discriminatedUnion("computationStatus", [
   z.object({ computationStatus: z.literal("computed"), feasibility: z.enum(["feasible", "infeasible_ownership_above_one"]) }),
   z.object({ computationStatus: z.literal("undefined"), reason: z.enum(["no_exit_equity", "full_future_dilution"]) }),
 ]);
 
-function valuationOutcome(tag: string, output: unknown) {
+function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
+  if (versionId === "runway-1_0_0") {
+    const expected = moneyContext.parse(input.cash);
+    const summary = runwayIdentity.parse(output);
+    if (summary.modelVersion !== tag || summary.projection.currency !== expected.currency ||
+        summary.projection.minorDigits !== expected.minorDigits) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
   if (tag === "vc-valuation-1.0.0") {
+    const summary = vcIdentity.parse(output);
+    if (summary.modelVersion !== tag || summary.currency !== input.currency || summary.minorDigits !== input.minorDigits) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
     const observed = vcOutput.parse(output);
     if (observed.computationStatus === "undefined") return { status: "inconclusive", reason: observed.reason } as const;
-    if (observed.feasibility === "infeasible_ownership_above_one") return { status: "blocked", reason: observed.feasibility } as const;
-  } else {
-    const { computationStatus } = ordinaryOutput.parse(output);
-    if (computationStatus !== "computed") return { status: "blocked", reason: computationStatus } as const;
+    if (observed.feasibility === "infeasible_ownership_above_one") {
+      return { status: "blocked", reason: observed.feasibility } as const;
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  return { status: "passed", reason: "valuation_output_recorded" } as const;
+  const expected = moneyContext.parse(input);
+  const summary = outputIdentity.parse(output);
+  if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
+    throw new Error("valuation_output_identity_mismatch");
+  }
+  return summary.computationStatus === "computed"
+    ? { status: "passed", reason: "valuation_output_recorded" } as const
+    : { status: "blocked", reason: summary.computationStatus } as const;
 }
 
 export function isValuationArtifact(state: MemoryStore, artifactId: string) {
@@ -133,11 +163,7 @@ export async function executeValuation(repository: Repository, principal: Princi
       exitCode = outcome.exitCode;
       if ("reason" in outcome) reason = outcome.reason;
       else {
-        const summary = outputIdentity.parse(outcome.output);
-        if (summary.modelVersion !== producer.tag || summary.currency !== request.input.currency || summary.minorDigits !== request.input.minorDigits) {
-          throw new Error("valuation_output_identity_mismatch");
-        }
-        const observed = valuationOutcome(producer.tag, outcome.output);
+        const observed = checkedOutput(versionId, producer.tag, request.input, outcome.output);
         content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });
         const bytes = Buffer.from(content);
         if (bytes.length > valuationArtifactBytes) throw new Error("valuation_artifact_limit");
