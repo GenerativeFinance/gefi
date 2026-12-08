@@ -72,6 +72,11 @@ npm run lint
 The checker reads retained outputs only and writes stdout. It never invokes the producer, strategy runner or
 scorer, nor overwrites the earlier recorder target. Complete expected/observed comparisons, source/runtime
 identity, actual test results and checksums are retained under `results/gfm63-cost-readback/`.
+Clean tested source `5ec2e47a4644a137f1166ea89b87c11c6b1e3951`: **53/53 expected/observed checks**,
+**22/22 focused tests** (6 new and 16 preserved), **472/472 normal web tests**, zero failures/skips.
+Typecheck passes; lint has zero errors and the existing unused-`dashes` warning. A recursive comparison verifies
+all **1,440 prior payload values** remain identical apart from the explicit schema version; only financial
+fields were added. Preserved Git object identities and two fresh evidence checksums are recorded.
 Negative controls include missing fees, changed funding, currency/underlying/minor-digit mismatch, missing
 boundary mark, wrong slope denominator, false carry availability, missing result and changed result identity.
 All nine source records retain their original financial values and classifications; v1's source extract is
