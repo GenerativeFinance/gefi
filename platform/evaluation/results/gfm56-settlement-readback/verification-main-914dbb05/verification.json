@@ -1,0 +1,103 @@
+{
+  "scope": "synthetic_mechanical_reverification_not_a_new_experiment_or_durable_attempt",
+  "source": {
+    "checks": 146,
+    "completedAt": "2026-12-08T13:31:21.176718Z",
+    "fixtureSha256": "2859c81b2cd3bedc5ece85c972adef8a1ad5f4bab9942bea12ef1123de8567be",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+    "sourceDirty": false,
+    "sourceRevision": "2d05ac66b514b23184cd968c8151e9890e192dcc",
+    "startedAt": "2026-12-08T13:31:21.166716Z"
+  },
+  "integratedMain": "914dbb059b5710196b696026377b5879437755a2",
+  "sourceParents": [
+    "896a4b6577a6b38a5be9a41ae9aa6aa2f5cbe334",
+    "914dbb059b5710196b696026377b5879437755a2"
+  ],
+  "node": "v26.8.1",
+  "commands": [
+    {
+      "log": "observed.json",
+      "command": [
+        "/tmp/gefi-s03-115-validation-venv/bin/python",
+        "-B",
+        "platform/evaluation/gfm56_settlement_readback.py"
+      ],
+      "cwd": ".",
+      "exitCode": 0
+    },
+    {
+      "log": "python-tests.txt",
+      "command": [
+        "/tmp/gefi-s03-115-validation-venv/bin/python",
+        "-B",
+        "-c",
+        "from pathlib import Path\nimport runpy\nrun=runpy.run_path('platform/ci/run.py')\nfor folder,pattern in [('platform/evaluation/tests','test_gfm56_settlement_readback.py'),('platform/services/quant-engine/tests','test_carry_trade.py')]:\n code,counts=run['run_python_suite'](Path(folder).resolve(),pattern,(Path('platform/services/quant-engine').resolve(),))\n print(folder,pattern,code,counts)\n assert code==0 and counts['collected']>0 and counts['failed']==counts['skipped']==0\n"
+      ],
+      "cwd": ".",
+      "exitCode": 0
+    },
+    {
+      "log": "api-tests.txt",
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "src/model-results/carry-settlement-readback.test.mjs"
+      ],
+      "cwd": "platform/apps/api",
+      "exitCode": 0
+    },
+    {
+      "log": "api-typecheck.txt",
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "platform/apps/api",
+      "exitCode": 0
+    },
+    {
+      "log": "shared-tests.txt",
+      "command": [
+        "npm",
+        "test",
+        "--",
+        "src/domain/manifests.test.ts",
+        "src/domain/evidence.test.ts"
+      ],
+      "cwd": "platform/packages/schemas",
+      "exitCode": 0
+    }
+  ],
+  "originalResultUnchanged": true,
+  "verifiedDigests": {
+    "original:api-tests.txt": "a258b072c16852d86426f6721d9affd82dde4b92e16f59bdea1a09d27e9aa1c3",
+    "original:api-typecheck.txt": "9ea2b14af8a8fae55c09fe14dd689668532df062681ffe216d23a1750b09b4c6",
+    "original:bundles/appreciated.json": "d4c6680756eabc16b26bd7c163c676019a4db82cc6ce9c9d92a1cace245e13b5",
+    "original:bundles/missing-reporting-fixing.json": "0b7bc7a0503ad4b8c947f68da725fbe9c4a6c3b4df8af79f95b4c63b806d78ff",
+    "original:bundles/missing-settlement-fixing.json": "a2d8eb199dd0bbb2b27c053b9372655a0ab520c3b019c5baf1a6b372980f9838",
+    "original:bundles/negative-rates.json": "de788c1b50379104c7556dad0ecaf25d0b9ce0c980a2d0e71f273e2cda3712c2",
+    "original:bundles/negative.json": "c7b755b6151f68fe66c718d6c675f8fced3a5504fe1f7cb836fd7444dfa2157b",
+    "original:bundles/positive.json": "01a092b396685c25bda29558fa0f763535fe96287ff3495f9edc52f9e6de5828",
+    "original:bundles/truncated.json": "ee3e46964d660ffd7f4e4c08dd9cd3f9512b372365ef8e285ebcdc4a91aa0340",
+    "original:bundles/usd-reporting.json": "e15e3b070fac44830e3d8ee06b4fc9b34bbcb989c609acf6fd38bf9818d694f9",
+    "original:bundles/wide.json": "b8fac561ded9f843b89c1f0cabb83fbd0eff7b11b5cf3960040c4d3706238f8c",
+    "original:bundles/zero.json": "896e20fe0539d6cc3a4379e3a4953133c23077f60f0db53ffeafe2777ca1de09",
+    "original:execution.json": "5d30954f1c7fffde557899def0b4aefceba0c21e8c2fe36989bc2217d9562e44",
+    "original:observed.json": "87b393380a93d6745baf6529f289a39d4cec295c86a68ae4e050121de46a60da",
+    "original:python-tests.txt": "5e12bfaedb96722c5dea290056328459d7fb12a78b4d1e4f38f7ca091af440c4",
+    "original:shared-tests.txt": "5653a22756ef0df9cd527fa016f9fb7e0d9c2319b7fec5b08fcb962aba2f8590",
+    "original:source-digests.json": "7a6febf29a168f328f8ef8620e259f7e5b76481d0daabb2f507f0dcc203165aa",
+    "source:platform/evaluation/gfm56_settlement_readback.py": "ef5b551b9110b96856cf1c79c69e883f5ef2ec1ccaff7405fe12b944f2b8a0c3",
+    "source:platform/evaluation/tests/test_gfm56_settlement_readback.py": "ff670020afa7ec37e4afa7e5dad17735cc96a8b6aeb0c90bea42a84423fae043",
+    "source:platform/evaluation/fixtures/gfm56-settlement-readback-v1.json": "2859c81b2cd3bedc5ece85c972adef8a1ad5f4bab9942bea12ef1123de8567be",
+    "source:platform/apps/api/src/model-results/carry-settlement-readback.ts": "fa7ae0fa06fb63d2df301961fca1a3a9d505e4fe6ec8abb8619d36049f4dea62",
+    "source:platform/apps/api/src/model-results/carry-settlement-readback.test.mjs": "e4098920b38c435480b4edf9e91708046af0228ad5e9db471ec91b5fce0a2325",
+    "source:platform/evaluation/GFM56-SETTLEMENT-READBACK.md": "1ae9e7b3b1d7f176278989b8c080c4ab2a1d65d8c01ee7e699167a4b15b4297c"
+  },
+  "oldAttempt": "platform/evaluation/results/gfm56-carry-paper/attempt-1.json",
+  "oldAttemptSha256": "ffb4e1089e4f38547760158d45a51ab36e690caa91947bdd6d384e9170bf63bf"
+}
