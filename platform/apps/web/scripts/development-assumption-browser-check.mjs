@@ -20,8 +20,8 @@ try {
     const original = region.getByRole("article", { name: "Left: Original retained scenario" });
     const delayed = region.getByRole("article", { name: "Right: Retained completion delay" });
     const draft = region.getByRole("article", { name: "Right: Extended horizon draft" });
-    const right = region.getByRole("combobox", { name: "Right scenario" });
-    const compare = region.getByRole("button", { name: "Compare scenario assumptions" });
+    const right = region.getByRole("navigation", { name: "Right scenario" });
+    const selected = right.locator('a[aria-current="true"]');
     const link = (record) => record.getByRole("link", { name: "Open retained result receipt" });
     const version = async (record) => record.locator("dl").first().locator("dd code").getAttribute("title");
     await delayed.waitFor();
@@ -39,8 +39,7 @@ try {
     assert.ok(await delayed.locator("details").evaluate((node) => node.open));
     assert.match(await delayed.innerText(), /a1 · Phase A · 2026-02-01/);
 
-    await right.selectOption("extended-horizon-draft");
-    await compare.press("Enter");
+    await right.getByRole("link", { name: "Extended horizon draft" }).press("Enter");
     await page.waitForURL((url) => url.searchParams.get("developmentRight") === "extended-horizon-draft");
     await draft.waitFor();
     const draftVersion = await version(draft);
@@ -50,13 +49,14 @@ try {
     assert.equal(await version(original), baseVersion);
     assert.match(await differences.innerText(), /Planned horizon differs/);
     await page.reload({ waitUntil: "networkidle" });
-    assert.equal(await right.inputValue(), "extended-horizon-draft");
+    assert.equal(await selected.innerText(), "Extended horizon draft");
     assert.equal(await version(draft), draftVersion);
     assert.equal(await version(original), baseVersion);
     await page.goBack();
     await page.waitForURL((url) => !url.searchParams.has("developmentRight"));
     await delayed.waitFor();
     assert.equal(await version(delayed), delayedVersion);
+    assert.equal(await selected.innerText(), "Retained completion delay");
 
     const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     assert.ok(scroll <= client + 1, `Horizontal overflow at ${width}px: ${scroll}/${client}`);

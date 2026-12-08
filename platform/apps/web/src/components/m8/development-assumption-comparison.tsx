@@ -1,4 +1,3 @@
-import Form from "next/form";
 import { StatePanel } from "@/components/m8/state-panel";
 import fixture from "@/lib/m8/development-assumption-fixture.json";
 
@@ -86,21 +85,20 @@ export function DevelopmentAssumptionComparison({ leftId, rightId }: {
     <section className="card col" aria-labelledby="development-compare">
       <h2 id="development-compare">Development assumption comparison</h2>
       <p>Public synthetic scenarios. Retained runs keep the assumptions recorded when they ran.</p>
-      <Form action={path} className="row" key={`${left?.id}/${right?.id}`}>
-        <label>Left scenario
-          <select name="developmentLeft" className="btn" defaultValue={left?.id ?? ""}>
-            <option value="" disabled>Choose a scenario</option>
-            {scenarios.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
-          </select>
-        </label>
-        <label>Right scenario
-          <select name="developmentRight" className="btn" defaultValue={right?.id ?? ""}>
-            <option value="" disabled>Choose a scenario</option>
-            {scenarios.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
-          </select>
-        </label>
-        <button type="submit" className="btn">Compare scenario assumptions</button>
-      </Form>
+      <nav className="row" aria-label="Left scenario">
+        <b className="sm">Left scenario</b>
+        {scenarios.map(({ id, title }) => (
+          <a className={id === left?.id ? "btn p" : "btn"} key={id} aria-current={id === left?.id ? "true" : undefined}
+            href={`${path}?${new URLSearchParams({ developmentLeft: id, developmentRight: right?.id ?? scenarios[1].id })}`}>{title}</a>
+        ))}
+      </nav>
+      <nav className="row" aria-label="Right scenario">
+        <b className="sm">Right scenario</b>
+        {scenarios.map(({ id, title }) => (
+          <a className={id === right?.id ? "btn p" : "btn"} key={id} aria-current={id === right?.id ? "true" : undefined}
+            href={`${path}?${new URLSearchParams({ developmentLeft: left?.id ?? scenarios[0].id, developmentRight: id })}`}>{title}</a>
+        ))}
+      </nav>
       {left && right ? (
         <>
           <p data-testid="development-assumption-differences" className="sm">
