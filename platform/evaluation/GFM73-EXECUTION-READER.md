@@ -94,4 +94,34 @@ was created. Permitted timestamped order-book/execution data, reviewed costs,
 independent regimes and the registered empirical study remain external gates.
 #185 stays open. No live trading or excluded-system changes.
 
-Browser and hosted check evidence will be recorded on the published candidate.
+## Production-built browser evidence
+
+Tested application `fff32fa75f6fac3fea4de16728844fec474e2a3b` at
+`http://127.0.0.1:4385/evidence/execution`, using connected Chrome, not a
+headless replacement. Browser version was not collected. All three widths
+1440/1024/390 at height1000 retain twenty detailed observations and 145
+expected/observed checks each: **60 observations / 435 passing checks**.
+Each layout covers all twelve native rows, the interrupted fixture without
+benchmark, absent selection, absent source, mismatched policy, Enter-key
+restore with focus on the result heading, rapid source switching, and
+Enter-key identity disclosure. No document overflow or captured console errors.
+The app was built with the actual Pages package command above, not a dev server.
+
+Full DOM-derived observations, expectations and screenshots are under
+`results/gfm73-execution-reader/`. Initial harness reports are preserved:
+the first recorder compared equivalent focus objects by JSON key order;
+its previously defined recovery helper retained that old comparison. The
+corrected recorder uses stable comparison and an explicitly supplied observer.
+The final three reports contain no failed checks. No application change was
+needed to correct that instrumentation.
+
+The initial outbound evidence link and final returned experiment page were
+observed in AX, and the link remained visible on the returned page. Immediate
+navigation readback was stale; a destination wait later timed out despite its
+diagnostic reporting the heading visible. `browser-navigation-initial.json`
+and the final explicit limitation are retained. No further navigation retries
+were made. The created tab was closed and viewport override reset.
+
+Hosted CI and exact-head Pages deployment are distinct from this local browser
+evidence; their actual status is recorded on the PR. No hosted-preview acceptance
+is inferred from a local build or an assigned preview URL.
