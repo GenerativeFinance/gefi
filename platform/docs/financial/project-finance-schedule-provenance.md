@@ -135,7 +135,9 @@ Meaningful negatives include altered phase/date/maturity even under rehashed
 byte metadata, old manifest relabelling, corrupted bytes, another-attempt receipt,
 foreign project candidate, post-byte-read access loss, source/environment/engine
 changes with identical inputs, and a transport pass hiding a blocked output.
-All emitted date/definition pointers resolve to their exact bound manifest value.
+All pointers to present date/definition values resolve exactly in the bound
+manifest. A missing-definition pointer identifies the expected absent field; its
+null diagnostic value is not an observed covenant definition.
 
 | Original #154 criterion | Observed scope / exact remaining gate |
 | --- | --- |
@@ -146,6 +148,6 @@ All emitted date/definition pointers resolve to their exact bound manifest value
 | CI and broader validation | Normal API collection and typecheck pass; shared CI unchanged. Permitted project/lender evidence and broader financial validation remain with their owners. |
 | Workspace availability/failures | Scoped component statuses supplied; production wiring, policy review, current-access UI and review/export workflow remain open. |
 
-Local Node24.22.3, Python3.12.14, Vitest4.1.12 and TypeScript5.9.3 were used.
-The available pnpm11.25.0 fallback reused dependencies with auto-install disabled;
-the repository declares pnpm10.33.3. Hosted results remain a separate gate.
+Local Node 24.22.3, Python 3.12.14, Vitest 4.1.12 and TypeScript 5.9.3 were used.
+The available pnpm 11.25.0 fallback reused dependencies with auto-install disabled;
+the repository declares pnpm 10.33.3. Hosted results remain a separate gate.
