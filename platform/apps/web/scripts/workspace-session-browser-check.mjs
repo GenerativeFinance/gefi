@@ -181,8 +181,8 @@ async function verifyBrowser(ingress, width) {
     providerMode = "revoked";
     await expectAccess(retry, 401, /Sign in through your organization/, 1);
     providerMode = "valid";
-    await expectAccess(retry, 200, /Choose an authorized project/, 2);
-    await expectAccess(() => choice.selectOption(project), 200, /Active project browser-handoff-project/, 2);
+    await expectAccess(retry, 200, /Active project browser-handoff-project/, 2);
+    assert.equal(await choice.inputValue(), project);
 
     providerMode = "unavailable";
     await expectAccess(retry, 503, /workspace access service is unavailable/, 1);
