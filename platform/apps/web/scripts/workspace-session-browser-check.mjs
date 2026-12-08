@@ -11,6 +11,7 @@ import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import worker from "../../../../infrastructure/cloudflare/workers/auth/src/index.ts";
+import { readRunwayHandoff, verifyRunwayRenewal } from "./fixtures/runway-session-renewal.mjs";
 
 const localhost = "127.0.0.1";
 const databaseUrl = process.env.TEST_IDENTITY_BROWSER_DATABASE_URL;
@@ -29,12 +30,16 @@ const { migrate } = requireDb("drizzle-orm/postgres-js/migrator");
 const webDir = fileURLToPath(new URL("..", import.meta.url));
 const apiDir = fileURLToPath(new URL("../../api", import.meta.url));
 
-const organizationId = "61000000-0000-4000-8000-000000000001";
+const runway = process.env.TEST_RUNWAY_EVIDENCE ? readRunwayHandoff(process.env.TEST_RUNWAY_EVIDENCE) : null;
+const organizationId = runway?.projectScope.tenantId ?? "61000000-0000-4000-8000-000000000001";
 const userId = "61000000-0000-4000-8000-000000000002";
 const project = "browser-handoff-project";
 const cookieName = "gefi_fixture_session";
 const userSession = "fixture-session-reference";
 const userBearer = "gho_BrowserHandoffFixture";
+const renewedSession = "renewed-fixture-session-reference";
+const renewedBearer = "gho_BrowserHandoffRenewed";
+let initialSessionExpired = false;
 const serviceBearer = "fixture-service-credential";
 const audience = "gefi-api:user:staging";
 const workerEnv = {
@@ -92,7 +97,14 @@ async function startProcess(args, cwd, overrides, readyPath) {
 function simulatedIngress(webOrigin) {
   const target = new URL(webOrigin);
   return createServer((incoming, outgoing) => {
-    if (!incoming.url?.startsWith("/") || incoming.url.startsWith("//") || incoming.method !== "GET") {
+    if (!incoming.url?.startsWith("/") || incoming.url.startsWith("//")) {
+      outgoing.writeHead(405).end();
+      return;
+    }
+    const path = new URL(incoming.url, webOrigin).pathname;
+    const control = runway && path.startsWith(runway.projectPath + "/");
+    const runwayPost = runway && path === runway.runPath && incoming.method === "POST";
+    if (incoming.method !== "GET" && !runwayPost) {
       outgoing.writeHead(405).end();
       return;
     }
@@ -100,19 +112,19 @@ function simulatedIngress(webOrigin) {
     delete headers.authorization;
     delete headers.cookie;
     const cookie = (incoming.headers.cookie ?? "").split(";").map(entry => entry.trim());
-    const path = new URL(incoming.url, webOrigin).pathname;
-    if (path === "/api/workspace/access" && cookie.includes(`${cookieName}=${userSession}`)) {
-      headers.authorization = `Bearer ${userBearer}`;
+    if (path === "/api/workspace/access" || control) {
+      if (cookie.includes(`${cookieName}=${userSession}`)) headers.authorization = `Bearer ${userBearer}`;
+      else if (runway && cookie.includes(`${cookieName}=${renewedSession}`)) headers.authorization = `Bearer ${renewedBearer}`;
     }
     const forwarded = requestHttp({
-      hostname: localhost, port: target.port, path: incoming.url, method: "GET", headers,
+      hostname: localhost, port: target.port, path: incoming.url, method: incoming.method, headers,
     }, response => {
       outgoing.writeHead(response.statusCode, response.headers);
       response.pipe(outgoing);
     });
     forwarded.on("error", () => outgoing.destroy());
     outgoing.on("close", () => forwarded.destroy());
-    forwarded.end();
+    incoming.pipe(forwarded);
   });
 }
 
@@ -169,8 +181,8 @@ async function verifyBrowser(ingress, width) {
     providerMode = "revoked";
     await expectAccess(retry, 401, /Sign in through your organization/, 1);
     providerMode = "valid";
-    await expectAccess(retry, 200, /Choose an authorized project/, 2);
-    await expectAccess(() => choice.selectOption(project), 200, /Active project browser-handoff-project/, 2);
+    await expectAccess(retry, 200, /Active project browser-handoff-project/, 2);
+    assert.equal(await choice.inputValue(), project);
 
     providerMode = "unavailable";
     await expectAccess(retry, 503, /workspace access service is unavailable/, 1);
@@ -189,14 +201,23 @@ async function verifyBrowser(ingress, width) {
 
 try {
   const [databaseState] = await db`select to_regclass('public.organizations') as existing_schema`;
-  assert.equal(databaseState.existing_schema, null, "the disposable database must be empty");
-  await migrate(drizzle(db), { migrationsFolder: fileURLToPath(new URL("../../../packages/db/drizzle", import.meta.url)) });
-  await db`insert into organizations(id,name,slug) values(${organizationId},'Browser fixture','browser-handoff')`;
-  await db`insert into users(id,email,display_name,identity_subject) values(${userId},'browser-fixture@example.test','Fixture user','github|6101')`;
-  await db`insert into memberships(organization_id,user_id,role) values(${organizationId},${userId},'developer')`;
-  await db`insert into domain_projects(organization_id,id) values(${organizationId},${project})`;
-  await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
-    values(${organizationId},${project},${userId},ARRAY['models:read'])`;
+  if (runway) {
+    assert.ok(process.env.TEST_RUNWAY_PYTHON, "TEST_RUNWAY_PYTHON is required for the runway worker");
+    const [fixture] = await db`select users.identity_subject from users
+      join domain_project_grants grants on users.id=grants.user_id
+      where grants.organization_id=${organizationId} and grants.project_id=${runway.projectScope.projectId}
+        and users.identity_subject=${"github|" + runway.githubUserId}`;
+    assert.ok(fixture, "use the disposable database prepared by the GF-M38 fixture");
+  } else {
+    assert.equal(databaseState.existing_schema, null, "the disposable database must be empty");
+    await migrate(drizzle(db), { migrationsFolder: fileURLToPath(new URL("../../../packages/db/drizzle", import.meta.url)) });
+    await db`insert into organizations(id,name,slug) values(${organizationId},'Browser fixture','browser-handoff')`;
+    await db`insert into users(id,email,display_name,identity_subject) values(${userId},'browser-fixture@example.test','Fixture user','github|6101')`;
+    await db`insert into memberships(organization_id,user_id,role) values(${organizationId},${userId},'developer')`;
+    await db`insert into domain_projects(organization_id,id) values(${organizationId},${project})`;
+    await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
+      values(${organizationId},${project},${userId},ARRAY['models:read'])`;
+  }
 
   // Only the Worker runs in this process. Next and the canonical API run in child processes.
   globalThis.fetch = async (url, init) => {
@@ -204,12 +225,14 @@ try {
     assert.equal(init.method, "POST");
     assert.equal(new Headers(init.headers).get("authorization"),
       `Basic ${btoa(workerEnv.GITHUB_OAUTH_CLIENT_ID + ":" + workerEnv.GITHUB_OAUTH_CLIENT_SECRET)}`);
-    assert.deepEqual(JSON.parse(init.body), { access_token: userBearer });
+    const { access_token } = JSON.parse(init.body);
+    assert.ok(access_token === userBearer || (runway && access_token === renewedBearer));
     providerCalls++;
     if (providerMode === "revoked") return new Response(null, { status: 404 });
     if (providerMode === "unavailable") return new Response(null, { status: 503 });
     return Response.json({ app: { client_id: workerEnv.GITHUB_OAUTH_CLIENT_ID },
-      user: { id: 6101, type: "User" }, expires_at: null });
+      user: { id: runway?.githubUserId ?? 6101, type: "User" },
+      expires_at: initialSessionExpired && access_token === userBearer ? "2000-01-01T00:00:00Z" : null });
   };
   const relay = await listen(createServer(async (incoming, outgoing) => {
     try {
@@ -228,6 +251,7 @@ try {
   const apiOrigin = await startProcess(() => [requireApi.resolve("tsx/cli"), "src/serve.ts"], apiDir, port => ({
     NODE_ENV: "test", PORT: String(port), DATABASE_URL: databaseUrl, GEFI_ORGANIZATION_ID: organizationId,
     GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: audience,
+    ...(runway ? { GEFI_VALUATION_PYTHON: process.env.TEST_RUNWAY_PYTHON } : {}),
   }), "/live");
   const webOrigin = await startProcess(port => [requireWeb.resolve("next/dist/bin/next"),
     "start", "-H", localhost, "-p", String(port)], webDir, () => ({ API_INTERNAL_URL: apiOrigin }), "/workspace/access");
@@ -243,7 +267,19 @@ try {
   servers.push(ingress);
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
   const checks = [];
-  for (const width of [1440, 390]) checks.push(await verifyBrowser(`http://${localhost}:${ingress.address().port}`, width));
+  for (const width of [1440, 390]) {
+    const origin = `http://${localhost}:${ingress.address().port}`;
+    if (runway) {
+      initialSessionExpired = false;
+      checks.push(await verifyRunwayRenewal({
+        browser, origin, width, runway, cookieName, userSession, renewedSession,
+        expireSession: () => { initialSessionExpired = true; },
+        providerChecks: () => providerCalls,
+      }));
+    } else {
+      checks.push(await verifyBrowser(origin, width));
+    }
+  }
   console.log(JSON.stringify({ checks, providerCalls, serviceCredentialsRefused: 2, provider: "fixture GitHub HTTP" }, null, 2));
 } finally {
   globalThis.fetch = realFetch;
