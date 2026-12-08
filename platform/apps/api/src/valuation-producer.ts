@@ -8,19 +8,35 @@ import fundRuntime from "./fund-cash-runtime.json" with { type: "json" };
 import { fundCashContract } from "./fund-cash-contract.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
-const sourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
+const valuationSourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
-const catalogue: Record<string, { definitionId: string; module: string; tag: string; declarationDigest: string;
-  dependencies: readonly string[]; sourceRevision?: string; contract?: "fund" }> = {
+type CatalogueSpec = {
+  definitionId: string;
+  module: string;
+  tag: string;
+  declarationDigest: string;
+  dependencies: readonly string[];
+  sourceRevision: string;
+  contract?: "fund";
+};
+const catalogue: Record<string, CatalogueSpec> = {
   "liquidation-1_0_0": {
+    sourceRevision: valuationSourceRevision,
     definitionId: "model-liquidation-valuation", module: "liquidation", tag: "liquidation-1.0.0",
     declarationDigest: "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
-    dependencies: ["cap_table", "discounting", "waterfall"],
+    dependencies: ["debt", "cap_table", "discounting", "waterfall"],
   },
   "real-options-1_0_0": {
+    sourceRevision: valuationSourceRevision,
     definitionId: "model-real-options-valuation", module: "real_options", tag: "real-options-1.0.0",
     declarationDigest: "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
-    dependencies: [],
+    dependencies: ["debt"],
+  },
+  "runway-1_0_0": {
+    sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
+    definitionId: "model-startup-runway-tracker", module: "runway", tag: "runway-1.0.0",
+    declarationDigest: "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+    dependencies: ["runway_worker"],
   },
   "fund-cash-model-1_0_0": {
     definitionId: "model-fund-cash-flow-modeler", module: "fund_cash_model", tag: "fund-cash-model-1.0.0",
@@ -38,6 +54,8 @@ const moduleHashes: Record<string, string> = {
   waterfall: "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
+  runway: "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+  runway_worker: "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
 };
 const run = `
 import importlib, json, sys
@@ -50,6 +68,13 @@ try:
 except NumericalError as error:
     print(error.code, file=sys.stderr)
     sys.exit(2)
+`;
+
+const runRunway = `
+import sys
+sys.path.insert(0, sys.argv[1])
+from gefi_quant.runway_worker import main
+raise SystemExit(main())
 `;
 
 export const valuationArtifactBytes = 4 * 1024 * 1024;
@@ -83,7 +108,10 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
     const contract = spec.contract === "fund" ? fundCashContract(JSON.parse(declaration.toString("utf8"))) : undefined;
-    const names = ["__init__", "cash", "debt", spec.module, ...spec.dependencies] as const;
+    // Fund keeps debt ahead of the primary module; runway and others keep main's dependency order.
+    const names = (spec.contract === "fund"
+      ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
+      : ["__init__", "cash", spec.module, ...spec.dependencies]);
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");
@@ -91,7 +119,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     }));
     const primary = entries.find(([name]) => name === spec.module)![1];
     const producer: ValuationProducer = {
-      definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision ?? sourceRevision, environmentDigest,
+      definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
@@ -103,11 +131,16 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           const packagePath = join(dir, "gefi_quant");
           await mkdir(packagePath, { mode: 0o700 });
           await Promise.all(entries.map(([name, content]) => writeFile(join(packagePath, `${name}.py`), content, { mode: 0o600 })));
-          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", run, dir, spec.module], valuationArtifactBytes, canonical(input));
+          const entrypoint = spec.module === "runway" ? runRunway : run;
+          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module],
+            valuationArtifactBytes, canonical(input));
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();
             return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",
               exitCode: result.exitCode };
+          }
+          if (spec.module === "runway" && result.stderr !== "") {
+            return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }
           try {
             const output: unknown = JSON.parse(result.stdout);

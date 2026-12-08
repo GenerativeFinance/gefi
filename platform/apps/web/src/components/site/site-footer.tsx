@@ -18,7 +18,7 @@ export function SiteFooter() {
             <h2 className="fh">Product</h2>
             <ul>
               <li><Link href="/explore/models">Models</Link></li>
-              <li><Link href="/use-cases/forecast-cash-runway">Use cases</Link></li>
+              <li><Link href="/use-cases">Use cases</Link></li>
               <li><Link href="/pricing">Pricing</Link></li>
               <li><Link href="/explore/models/cash-flow-runway#try">Runway example</Link></li>
             </ul>

@@ -1,0 +1,13 @@
+Retained excerpt/summary from the first local numerical unittest invocation.
+This is not a full stdout log or a registered financial attempt.
+
+Ran 10 tests; 8 succeeded, 2 errored before their intended assertions:
+- test_turnover_liquidity_and_empty_domain: DECIMAL_RANGE: constraints.lower.B
+- test_work_and_share_limits_refuse_before_cost_evaluation: DECIMAL_RANGE: constraints.lower.A
+
+The fixture supplied weight bounds beyond the existing parser's absolute1e6
+decimal limit. Corrected the fixture to valid bounds; the empty-dimension test
+still requires refusal before any cost evaluation. Added a separate supported
+input reaching an unsupported target-share domain. The legacy parser, decimal
+limit and assertions were not weakened. Later13numerical methods pass. No final
+financial population was accessed or rescored by either invocation.

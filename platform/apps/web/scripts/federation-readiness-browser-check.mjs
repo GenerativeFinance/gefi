@@ -1,5 +1,5 @@
 // #102: /federations leads with why FR-118 cannot start, keeps each participant's exact version, failing checks and
-// recovery owner, and previews dropout → restore without claiming live connectivity.
+// recovery owner, and exercises the readiness preview and separate dropout → restore → retry story.
 //   WEB_TEST_URL=http://127.0.0.1:3217 node scripts/federation-readiness-browser-check.mjs
 import assert from "node:assert/strict";
 import { mkdirSync } from "node:fs";
@@ -15,6 +15,103 @@ const requests = [];
 page.on("pageerror", (error) => errors.push(String(error)));
 page.on("request", (request) => { if (request.method() !== "GET") requests.push(`${request.method()} ${request.url()}`); });
 const report = [];
+
+async function tabTo(target, name) {
+  for (let i = 0; i < 24; i += 1) {
+    if (await target.evaluate((node) => node === document.activeElement)) {
+      assert.notEqual(await target.evaluate((node) => getComputedStyle(node).outlineStyle), "none", `${name}: visible focus`);
+      return;
+    }
+    await page.keyboard.press("Tab");
+  }
+  assert.fail(`Tab did not reach ${name}`);
+}
+
+async function checkRecovery(width) {
+  const example = page.getByRole("region", { name: "Explore a simulated federation run" });
+  // This is the modeled run story, separate from the FR-118 readiness preview.
+  await example.getByRole("button", { name: "Review simulated setup" }).press("Enter");
+  const result = example.locator("section[aria-labelledby='fed-example-result']");
+  const facts = () => result.locator("dl").first().locator("dt").evaluateAll((labels) =>
+    Object.fromEntries(labels.map((label) => [label.textContent, label.nextElementSibling.textContent])));
+  const lanes = async () => {
+    const table = result.getByRole("table");
+    const value = (name) => table.getByRole("row", { name: new RegExp(`^${name} `) }).getByRole("cell").textContent();
+    return Promise.all(["Aggregation", "Verification", "Evaluation"].map(value));
+  };
+  const status = async (name) => {
+    const heading = result.getByRole("heading", { name, exact: true });
+    await heading.waitFor();
+    assert.ok(await heading.evaluate((node) => node === document.activeElement), `${width}: focus moves to ${name}`);
+  };
+  const original = "SIM-FED-03-DROPOUT";
+  const validate = async (attempt, count, aggregated) => {
+    const values = await facts();
+    assert.equal(values["Run identity"], "SIM-FED-03");
+    assert.equal(values["Input model version"], "MDL-0012 v0.5");
+    assert.equal(values["Attempt identity"], attempt);
+    assert.match(values["Resulting model version"], /^Not created/);
+    assert.equal(values["Current readiness"], `${count} of 4 available in the story`);
+    assert.match(values["Progress"], new RegExp(`^${aggregated} / 10`));
+  };
+
+  await result.getByRole("heading", { name: "Participant dropout", exact: true }).waitFor();
+  await validate(original, 3, 7);
+  const stageRegion = result.getByRole("region", { name: "Simulation stages and participant contributions" });
+  await tabTo(stageRegion, "the stage table");
+  if (width === 390) {
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction((node) => node.scrollLeft > 0, await stageRegion.elementHandle());
+    assert.ok(await stageRegion.evaluate((element) => element.scrollLeft > 0), "the narrow table scrolls from the keyboard");
+  }
+  assert.deepEqual(await lanes(), ["Round 8 not aggregated", "Not integrated for this classifier workload", "Not run"]);
+
+  const restore = result.getByRole("button", { name: "Preview Meridian restore" });
+  await tabTo(restore, "restore");
+  await page.keyboard.press("Enter");
+  await status("Meridian restored (fixture)");
+  await validate(original, 4, 7);
+  assert.deepEqual(await lanes(), ["Round 8 not aggregated", "Not integrated for this classifier workload", "Not run"]);
+
+  const retry = result.getByRole("button", { name: "Preview retry after restore" });
+  await tabTo(retry, "retry");
+  await page.keyboard.press("Enter");
+  await status("New-attempt retry preview");
+  await validate("SIM-FED-03-RETRY-2", 4, 4);
+  assert.equal((await facts())["Source attempt"], original);
+  assert.deepEqual(await lanes(), ["Round 5 not aggregated", "Not integrated for this classifier workload", "Not run"]);
+
+  const history = example.getByText("Retained source snapshots · 2", { exact: true });
+  await tabTo(history, "retained history");
+  await page.keyboard.press("Enter");
+  const first = example.getByRole("button", { name: `Inspect source snapshot 1: ${original}` });
+  await tabTo(first, "original attempt");
+  await page.keyboard.press("Enter");
+  await status("Participant dropout");
+  await validate(original, 3, 7);
+  const back = result.getByRole("button", { name: "Return to current example" });
+  await tabTo(back, "return to retry");
+  await page.keyboard.press("Enter");
+  await status("New-attempt retry preview");
+  await validate("SIM-FED-03-RETRY-2", 4, 4);
+
+  const quorum = example.getByLabel("Example quorum");
+  await quorum.selectOption("4");
+  await first.press("Enter");
+  await status("Participant dropout");
+  assert.match((await facts())["Setup binding"], /quorum 3/);
+  assert.equal(await quorum.inputValue(), "4", "inspecting history preserves the unreviewed draft");
+  await back.press("Enter");
+  assert.ok(await example.getByRole("button", { name: "Review simulated setup" }).evaluate((node) => node === document.activeElement));
+  assert.equal(await result.count(), 0, "reading history cannot approve the current setup");
+
+  await example.getByRole("button", { name: "Review simulated setup" }).press("Enter");
+  await example.getByLabel("Run-state example").selectOption("verification_failed");
+  assert.deepEqual(await lanes(), [
+    "Historical illustration only; not an accepted output", "Not integrated for this classifier workload", "Withheld: verification requirement unresolved",
+  ]);
+  assert.ok(await result.getByRole("button", { name: "Preview new-attempt retry" }).isDisabled());
+}
 
 try {
   for (const width of [1440, 1024, 390]) {
@@ -42,11 +139,11 @@ try {
 
     // Step 1: dropout. Step 2: restore. The restored state never claims live connectivity or a startable run.
     const consequence = page.getByTestId("federation-consequence");
-    await view.getByRole("button", { name: "1 · Preview Harbor dropout" }).click();
+    await view.getByRole("button", { name: "1 · Preview Harbor dropout" }).press("Enter");
     await consequence.filter({ hasText: "0 of 4 participants eligible" }).waitFor();
     assert.match(await harbor.innerText(), /Not connected[\s\S]*A fixture toggle cannot do this/);
     assert.match(await blockers.first().innerText(), /0 of 4/);
-    await view.getByRole("button", { name: "2 · Restore Harbor (fixture)" }).click();
+    await view.getByRole("button", { name: "2 · Restore Harbor (fixture)" }).press("Enter");
     await consequence.filter({ hasText: "Live connectivity is not claimed" }).waitFor();
     assert.match(await blockers.first().innerText(), /1 of 4/);
     assert.equal(await view.getByRole("button", { name: /Start/ }).count(), 0, "no start control in the readiness view");
@@ -61,10 +158,12 @@ try {
     await policy.locator("summary").click();
     assert.match(await policy.innerText(), /Stays with each participant[\s\S]*Raw repayment-ledger rows[\s\S]*Sent to the coordinator[\s\S]*One model update per round/);
 
+    await checkRecovery(width);
+
     const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     assert.ok(scroll <= client + 1, `${width}: no page-level horizontal scroll (${scroll}/${client})`);
     await page.screenshot({ path: `${output}/federations-${width}.png`, fullPage: width === 390 });
-    report.push(`${width}px: blockers first; dropout 0/4 → restore 1/4 without live claim; proof blocker separate; policy coverage`);
+    report.push(`${width}px: blockers first; dropout 0/4 → restore 1/4 without live claim; proof blocker separate; keyboard walkthrough keeps original 7/10, restores 4/4 and retries at 4/10; stage outcomes and retained history verified`);
   }
 
   // Keyboard: the two recovery steps and the participant table are reachable and operable without a pointer.
