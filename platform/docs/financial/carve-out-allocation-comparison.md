@@ -27,3 +27,75 @@ outside refreshed main6625746095e8f4ce96f0085d9c2d002ed41f4d4f. The main valuati
 allowlist has no carve-out entry. No authorized project activation or production
 readback is established by the public reference. API/activation, baseline ledger
 reconciliation and accrual/working-capital completeness remain with owners.
+
+## Delivered bounded comparison
+
+Existing Evaluation → Recorded financial validation → Carve-out has a
+same-source comparison section. A source selector writes an explicit URL query;
+Back/Forward restore the identified pair, unknown/ambiguous selections show no
+comparison amounts, and a supported selection recovers. Individual #808 views
+and the separately retained expiry replay remain intact. Both policy revision
+labels, drivers, full source input digest, each executed input/output digest,
+model version and original receipt identity remain inspectable together.
+
+The original ledger's historical allocated contribution is160/125 minor units
+under revenue/usage (delta−35). The independent source is180/140 (delta−40).
+Stranded cost is10/10 and12/12 respectively, each delta0; standalone cash is
+115/115 and140/140. These are currency minor units, not driver counts. ERP/TSA
+remain unresolved where supplied. The unmapped5 minor-unit `unknown` cost keeps
+both policy outputs blocked with null columns and no delta; it does not become
+an observed zero. No policy resolves diligence or grants approval.
+
+The model has no independent approved allocation-policy revision input.
+`gf-m26-fixture-revenue-v1` and `gf-m26-fixture-usage-v1` are deliberately versioned
+**public synthetic fixture policies**. Their raw specification digest and exact
+per-case input/output artifact identities are recorded; no policy approval,
+registry version, project configuration revision or durable tenant receipt is
+invented. The existing model/declaration/source versions remain unchanged.
+
+The reader checks input/output artifact bytes, same-source policy-only changes,
+model/money/basis/forecast horizon and unresolved diagnostics. Tests bind the
+whole recorded artifact and policy specification. Rehashed source substitution,
+changed standalone assumptions, wrong model/currency/precision, foreign fixture
+revision, broken bytes/periods and false diligence resolution are rejected.
+This is display/conformance validation, not a second financial reconciliation.
+
+## Reproduce
+
+From repository root (Python3.12, Node24):
+
+```sh
+python platform/evaluation/carve_out_allocation_comparison.py --output /tmp/carve-allocation-replay.json
+PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p test_carve_out_allocation_comparison.py -v
+pnpm --dir platform/apps/web test
+pnpm --dir platform/apps/web typecheck
+pnpm --dir platform/apps/web lint
+PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest test_carve_out test_spin_off test_separation_offering_gaps -v
+PYTHONPATH=platform/evaluation:platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest discover -s platform/evaluation/tests -p test_separation_declarations.py -v
+PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p test_gfm_s03_transactions.py -v
+GEFI_MODE=demo NEXT_PUBLIC_GEFI_MODE=demo pnpm --dir platform/apps/web exec next dev --port 3250
+CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node platform/apps/web/scripts/carve-out-allocation-browser-check.mjs
+WEB_TEST_URL=http://127.0.0.1:3250 CHROMIUM_EXECUTABLE_PATH='/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' node platform/apps/web/scripts/owner-evaluation-browser-check.mjs
+```
+
+The replay records the actual Python environment string; raw artifact identity
+may differ by environment while the collected test compares all numerical/source
+records exactly. Replaying in the retained environment matches the raw bytes.
+No historical study or attempt is rewritten. Shared collectors already discover
+the6 new Node tests and4 new Python methods; no CI wiring changes are needed.
+
+## Criterion map and remaining owners
+
+| #139 criterion | This slice / remaining gate |
+| --- | --- |
+| Versioned schemas/units/limitations | Existing1.0.0 declaration and exact source preserved; fixture policy revisions are explicit. Approved business allocation policy and broader accounting relationships remain owner review. |
+| Authorized versions/data/environment/artifacts | Reference artifact and per-policy provenance checked; #704 API candidate is outside main and no activated project/readback is established here. |
+| Meaningful GF-M26 checks | Original seven-case/16-execution study retained; fixed independent comparison adds conformance, not economic utility. |
+| Shared attempt envelope/retry | No new shared attempt or producer path. URL-selection recovery preserves historical results; durable project attempt acceptance remains owner work. |
+| PR CI/broader validation | Focused normal entries run; hosted/deployed results remain separate. Permitted actual ledger/mapping/usage and independently reviewed allocations are required for empirical/accounting conclusions. |
+| Shared UI availability/failures | Existing consumer extended, original views preserved; no unavailable service is simulated. Authorized live consumption, deployed acceptance and complete monthly accrual/working-capital views remain open. |
+
+Leave baseline reconciliation, source-mapping approval, shared schema/API/state,
+workspace activation and durable receipt integration with their owners. #139
+remains open. The next ready integration requires the qualifying #704 work on
+main plus project authorization/activation; this comparison is not its fallback.

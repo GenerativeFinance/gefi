@@ -34,9 +34,10 @@ export default async function OwnerReference({
     profile?: string | string[];
     observation?: string | string[];
     compare?: string | string[];
+    comparison?: string | string[];
   }>;
 }) {
-  const { profile, observation, compare } = await searchParams;
+  const { profile, observation, compare, comparison: allocationComparison } = await searchParams;
   const isCarveOut = profile === carveOutProfile;
   const study = ownerEvaluation.profiles.find(
     (item) => item.profile === (profile ?? ownerEvaluation.profiles[0].profile),
@@ -103,7 +104,7 @@ export default async function OwnerReference({
         </Link>
       </nav>
       {isCarveOut ? (
-        <CarveOutReferenceResult observation={observation} route={route} />
+        <CarveOutReferenceResult observation={observation} comparison={allocationComparison} route={route} />
       ) : study && reading ? (
         <>
           <section

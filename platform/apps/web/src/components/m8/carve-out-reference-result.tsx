@@ -1,4 +1,5 @@
 import Form from "next/form";
+import { CarveOutAllocationComparison } from "./carve-out-allocation-comparison";
 import { Fragment, type ReactNode } from "react";
 import { StatePanel } from "@/components/m8/state-panel";
 import {
@@ -29,8 +30,9 @@ function Dates({ start, end }: { start: string; end: string }) {
   return <><time dateTime={start}>{start}</time> to <time dateTime={end}>{end}</time> (exclusive)</>;
 }
 
-export function CarveOutReferenceResult({ observation, route }: {
+export function CarveOutReferenceResult({ observation, comparison, route }: {
   observation?: string | string[];
+  comparison?: string | string[];
   route: string;
 }) {
   const view = readCarveOutCase(observation);
@@ -39,6 +41,7 @@ export function CarveOutReferenceResult({ observation, route }: {
     <p>Public synthetic evidence. Project execution is unavailable from this reference view.</p>
     <Form key={view?.id ?? "unavailable"} className="row" action={route + "#case-result"}>
       <input type="hidden" name="profile" value={carveOutProfile} />
+      {typeof comparison === "string" && <input type="hidden" name="comparison" value={comparison} />}
       <label className="col">
         Carve-out reference case
         <select className="btn" name="observation" defaultValue={view?.id ?? ""} required>
@@ -48,6 +51,7 @@ export function CarveOutReferenceResult({ observation, route }: {
       </label>
       <button className="btn p">Read case</button>
     </Form>
+    <CarveOutAllocationComparison comparison={comparison} observation={observation} route={route} />
     {view ? <CarveOutCase view={view} /> : <StatePanel title="Reference case unavailable" tone="warning">
       Choose a published carve-out case.
     </StatePanel>}
