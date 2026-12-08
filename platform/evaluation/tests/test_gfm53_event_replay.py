@@ -138,5 +138,32 @@ class BreakoutEventReplayTests(unittest.TestCase):
         self.assertEqual(len(expected['cells']),3)
         self.assertEqual(expected['breakEven'][0]['baseline']['observations'],3)
 
+    def test_retained_attempt_binds_provenance_prefixes_and_paper_description(self):
+        import json
+        from pathlib import Path
+        from gfm53_event_replay import FIXTURE, PROTOCOL, describe_paper, provenance
+        path=Path(__file__).resolve().parents[1]/'results/gfm53-event-replay/attempt-1.json'
+        report=json.loads(path.read_bytes())
+        self.assertEqual(sha(path.read_bytes()),'b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e')
+        self.assertEqual(report['sourceRevision'],'40a6133635a28a363c08a954272eb1e96efe7969')
+        self.assertEqual(report['protocolSha256'],sha(PROTOCOL.read_bytes()))
+        self.assertEqual(report['fixtureSha256'],sha(FIXTURE.read_bytes()))
+        self.assertEqual(report['status'],'passed')
+        self.assertEqual(report['admission'],'not_admitted')
+        self.assertEqual(report['fullModelExperimentStatus'],'not_run')
+        self.assertEqual(len(report['checks']),62786)
+        self.assertTrue(all(c['matches'] for c in report['checks']))
+        self.assertEqual(report['producerCalls'],283)
+        for panel in report['panels']:
+            raw=next(p for p in self.data['panels'] if p['id']==panel['id'])
+            c=config(self.data,raw)
+            self.assertEqual(sha(canonical(c)),panel['configSha256'])
+            self.assertEqual(provenance(raw,c,panel['output']['events']),panel['provenance'])
+            for prefix in panel['prefixes']:
+                self.assertEqual(prefix['requestSha256'],sha(canonical({**c,'asOfIndex':prefix['asOfIndex']})))
+                self.assertEqual(prefix['output']['configurationSha256'],prefix['requestSha256'])
+                self.assertEqual(sha(canonical(prefix['output'])),prefix['outputSha256'])
+        self.assertEqual(describe_paper(path),json.loads((path.parent/'paper-by-regime.json').read_bytes()))
+
 
 if __name__=='__main__':unittest.main()

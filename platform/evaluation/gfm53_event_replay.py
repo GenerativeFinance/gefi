@@ -442,6 +442,28 @@ def load_registered():
     return spec,json.loads(FIXTURE.read_bytes())
 
 
+def describe_paper(path):
+    """Descriptive regrouping of retained bytes only; no new producer calls."""
+    report=json.loads(path.read_bytes());rows=[]
+    for policy in ('rawEvent','confirmedOnly'):
+        for cost in ('20','60'):
+            for regime in ('all',0,1):
+                trades=[]
+                for panel in report['panels']:
+                    groups={(e['eventDate'],e['direction']):e['volatilityRegimeIndex'] for e in panel['heldoutEvents']}
+                    trades.extend(r for r in panel['paper'][policy][cost] if regime=='all' or groups[(r['eventDate'],r['direction'])]==regime)
+                complete=[r for r in trades if r['status']=='complete']
+                totals={key:sum((number(r[key]) for r in complete),F(0)) for key in ('gross','cost','net')}
+                rows.append({'policy':policy,'costBpsRoundTrip':int(cost),'regime':regime,'complete':len(complete),
+                    'statusCounts':{s:sum(r['status']==s for r in trades) for s in sorted({r['status'] for r in trades})},
+                    'completeTotals':{k:{'exact':rational(v),'decimal12':dec(v)} for k,v in totals.items()},
+                    'meanNetPerCompleteAlert':None if not complete else dec(totals['net']/len(complete)),
+                    'openEntryCosts':rational(sum((number(r['knownCost']) for r in trades if r['status']=='awaiting_outcome'),F(0)))})
+    return {'scope':'post_observation_description_of_retained_paper_ledger_no_new_scoring_or_tuning',
+            'sourceAttemptSha256':sha(path.read_bytes()),'sourceRevision':report['sourceRevision'],
+            'units':'independent unit-notional per-alert outcomes, not a capital-constrained portfolio return', 'rows':rows}
+
+
 def main():
     target=Path(sys.argv[1])
     if target.exists():raise SystemExit('refusing retained attempt overwrite')
@@ -465,4 +487,7 @@ def main():
     if status!='passed':raise SystemExit(1)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    if sys.argv[1:2]==['--summarize-paper']:
+        print(json.dumps(describe_paper(Path(sys.argv[2])),indent=2))
+    else:main()
