@@ -51,9 +51,17 @@ IDs and its creation time. The observed status requires `evidence:read`;
 other authorized readers see null. The history works even when the
 producer runtime or its execution activation is currently unavailable.
 
-Results are newest first. Use `limit` (1–50, default 25) and pass a non-null
-`next` as `after` to read the next page. A cursor must belong to this
-model, version and project. Follow the attempt's scoped evidence and receipt
+Results are newest first by retained creation time. Runs with the same
+timestamp are ordered by ascending run ID. Use `limit` (1–50, default 25)
+and pass a non-null `next` as `after` to read the next page. `next` is the
+last returned run ID when more results remain. Keep the project, model,
+version and optional scenario filter the same across pages. A cursor must
+identify a run in the current selection. Query parameters are single-valued.
+Repeated parameters return 400.
+
+Every page reads current history. A run added ahead of the cursor appears
+when the client refreshes from the first page. A run added behind the cursor
+can appear in a later page. Follow the attempt's scoped evidence and receipt
 links to inspect the result and download any currently permitted bytes.
 
 ## Compare reviewed scenario revisions

@@ -112,10 +112,11 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
     const principal = c.get("principal");
     if (!principal || repository.kind !== "postgres") return c.json({ error: "model_registry_unavailable" }, 503);
     c.header("Cache-Control", "private, no-store");
+    const hasRepeatedParameter = Object.values(c.req.queries()).some(values => values.length > 1);
     const params = z.object({ projectId: Id, versionId: Id }).safeParse(c.req.param());
     const query = z.strictObject({ modelId: z.uuid(), scenarioId: z.uuid().optional(), after: Digest.optional(),
       limit: z.coerce.number().int().min(1).max(50).default(25) }).safeParse(c.req.query());
-    if (!params.success || !query.success) return c.json({ error: "invalid_valuation_history_query" }, 400);
+    if (hasRepeatedParameter || !params.success || !query.success) return c.json({ error: "invalid_valuation_history_query" }, 400);
     const { projectId, versionId } = params.data;
     const scope = { tenantId: principal.organizationId, projectId };
     try {

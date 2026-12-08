@@ -447,4 +447,64 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       expect(JSON.parse(bytes.toString()).output.underlyingStaticNpvMinor).toBe([12500, 10000][index]);
     }
   });
+
+  it.runIf(restored)("continues scenario history across tied timestamps and intervening writes", async () => {
+    const [scenario] = await sql`select id from scenarios where model_id=${model} and name='Asset value sensitivity'`;
+    const listUrl = `/v1/projects/${project}/model-registry/real-options-1_0_0/runs?modelId=${model}`;
+    const scenarioUrl = listUrl + `&scenarioId=${scenario.id}`;
+    const read = async (url: string) => {
+      const response = await unconfigured.request(url, { headers });
+      expect(response.status).toBe(200);
+      return response.json();
+    };
+    const historical = await read(scenarioUrl);
+    expect(historical.runs).toHaveLength(2);
+    const direct = (await read(listUrl)).runs.find((row: { scenarioId: string | null }) => row.scenarioId === null);
+    expect(direct).toBeDefined();
+    const tiedTime = Date.parse(historical.runs[0].createdAt) + 1000;
+    const timestamp = new Date(tiedTime).toISOString();
+    const manifests = createRunManifestRepository(repo, { organizationId: org, subject }, {
+      resolveGrants: resolveProjectGrants, checkBindings: () => true,
+      readPermittedArtifact: async () => { throw new Error("history must not fetch artifacts"); },
+    });
+    const addRun = (runId: string, manifestId: string, createdAt = timestamp) => manifests.attempt({
+      id: randomUUID(), runId, manifestId, parentAttemptId: null, createdAt,
+    });
+    const scenarioManifest = historical.runs[0].manifestId;
+    const firstId = "a".repeat(64);
+    const otherId = "ab".repeat(32);
+    const nextId = "b".repeat(64);
+    await addRun(nextId, scenarioManifest);
+    await addRun(otherId, direct.manifestId);
+    await addRun(firstId, scenarioManifest);
+    expect((await read(listUrl)).runs.slice(0, 3).map((row: { runId: string }) => row.runId))
+      .toEqual([firstId, otherId, nextId]);
+
+    const pageUrl = scenarioUrl + "&limit=1";
+    const first = await read(pageUrl);
+    expect(first).toMatchObject({ modelId: model, modelVersionId: "real-options-1_0_0",
+      runs: [{ runId: firstId, createdAt: timestamp, scenarioId: scenario.id }], next: firstId });
+    const addedId = "c".repeat(64);
+    const addedAfterCursorId = "bc".repeat(32);
+    await addRun(addedId, scenarioManifest, new Date(tiedTime + 1000).toISOString());
+    await addRun(addedAfterCursorId, scenarioManifest);
+    expect((await read(pageUrl)).runs[0].runId).toBe(addedId);
+    const second = await read(pageUrl + `&after=${first.next}`);
+    expect(second).toMatchObject({ runs: [{ runId: nextId, createdAt: timestamp, scenarioId: scenario.id }], next: nextId });
+    const third = await read(pageUrl + `&after=${second.next}`);
+    expect(third).toMatchObject({
+      runs: [{ runId: addedAfterCursorId, createdAt: timestamp, scenarioId: scenario.id }], next: addedAfterCursorId,
+    });
+    const fourth = await read(pageUrl + `&after=${third.next}`);
+    expect(fourth).toMatchObject({ runs: [historical.runs[0]], next: historical.runs[0].runId });
+    const last = await read(pageUrl + `&after=${fourth.next}`);
+    expect(last).toMatchObject({ runs: [historical.runs[1]], next: null });
+    expect((await unconfigured.request(pageUrl + `&after=${otherId}`, { headers })).status).toBe(404);
+
+    for (const repeated of [`scenarioId=${randomUUID()}`, `modelId=${model}`, `after=${nextId}`, "limit=2"]) {
+      const ambiguous = await unconfigured.request(pageUrl + `&after=${first.next}&${repeated}`, { headers });
+      expect(ambiguous.status).toBe(400);
+      expect(await ambiguous.json()).toEqual({ error: "invalid_valuation_history_query" });
+    }
+  }, 15_000);
 });
