@@ -68,6 +68,11 @@ npm run lint
 
 The read-only checker writes stdout, never the original recorder's historical target. Fresh full expected/
 observed records and source/runtime identities are retained under `results/gfm65-cancellation-readback/`.
+Clean tested source `0ab566f8ccdf83a922a5e536f6b9c883b510b3d0`: **67/67 expected/observed checks**,
+**25/25 focused tests** (9 new and 16 preserved), **475/475 normal-entry web tests**, zero failures/skips.
+Typecheck passes; lint has zero errors and the existing unused-`dashes` warning. Retained checksums cover the
+fresh readback and verification record. Git identities verify unchanged producer/protocol/report/extract,
+historical reader/browser evidence and UI component.
 No empirical evaluation is performed. Full GF-M65 stays `not_run`, with #177 open.
 
 Remaining integration: the producer's native request/effective-event logging and authenticated clock origin
