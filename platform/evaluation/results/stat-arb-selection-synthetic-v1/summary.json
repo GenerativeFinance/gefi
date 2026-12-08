@@ -1,0 +1,470 @@
+{
+  "scope": "synthetic_descriptive_no_performance_gate",
+  "counts": {
+    "panels": 5,
+    "folds": 15,
+    "uniqueFormationHypotheses": 470,
+    "innerThresholdTrials": 270,
+    "independentFitAndMembershipChecks": 1120,
+    "baseLedgers": 105,
+    "costSensitivityLedgers": 210
+  },
+  "methods": {
+    "all": {
+      "selectedPairFoldObservations": 230,
+      "unrelatedFalseSelections": 90,
+      "pooledFalseSelectionFraction": 0.391304347826087,
+      "meanFamilyFDP": 0.39285714285714285,
+      "familiesWithFalseSelections": 15,
+      "meanGrossPnlBpsPerPanel": 826.0407569934094,
+      "meanNetPnlBpsPerPanel": 61.624926751613245,
+      "panelNetPnlRangeBps": [
+        -414.14126071350256,
+        444.81040937397046
+      ],
+      "transactionCostBpsPerPanel": 723.4658302417964,
+      "borrowCostBpsPerPanel": 29.249999999999982,
+      "fundingCostBpsPerPanel": 11.700000000000008,
+      "turnoverPerPanel": 144.69316604835927,
+      "meanSelectedSpreadAR1": 0.6723248686239559,
+      "meanSelectedSpreadStdRatio": 1.043729311110157,
+      "training3SigmaExceedanceFraction": 0.1444889779559118,
+      "truncatedSelectedSpreadWindows": 10,
+      "delistingSettlements": 3,
+      "borrowRefusals": 5,
+      "costSensitivityMeanNetBpsPerPanel": {
+        "0.0": 785.0907569934097,
+        "0.001": -661.8409034901831
+      },
+      "perSeed": [
+        {
+          "seed": 16901,
+          "netPnlBps": 17.402768727695765,
+          "grossPnlBps": 740.6738805313594,
+          "meanFamilyFDP": 0.39285714285714285
+        },
+        {
+          "seed": 16902,
+          "netPnlBps": 444.81040937397046,
+          "grossPnlBps": 1235.150378008612,
+          "meanFamilyFDP": 0.39285714285714285
+        },
+        {
+          "seed": 16903,
+          "netPnlBps": -10.349749041212371,
+          "grossPnlBps": 708.2840726118147,
+          "meanFamilyFDP": 0.39285714285714285
+        },
+        {
+          "seed": 16904,
+          "netPnlBps": -414.14126071350256,
+          "grossPnlBps": 360.99102687897386,
+          "meanFamilyFDP": 0.39285714285714285
+        },
+        {
+          "seed": 16905,
+          "netPnlBps": 270.4024654111149,
+          "grossPnlBps": 1085.1044269362872,
+          "meanFamilyFDP": 0.39285714285714285
+        }
+      ]
+    },
+    "correlation_top4": {
+      "selectedPairFoldObservations": 60,
+      "unrelatedFalseSelections": 60,
+      "pooledFalseSelectionFraction": 1.0,
+      "meanFamilyFDP": 1.0,
+      "familiesWithFalseSelections": 15,
+      "meanGrossPnlBpsPerPanel": 180.2659508847977,
+      "meanNetPnlBpsPerPanel": -259.0837885642082,
+      "panelNetPnlRangeBps": [
+        -808.2986731652297,
+        -32.47895477744926
+      ],
+      "transactionCostBpsPerPanel": 415.3397394490062,
+      "borrowCostBpsPerPanel": 17.15,
+      "fundingCostBpsPerPanel": 6.860000000000003,
+      "turnoverPerPanel": 83.06794788980122,
+      "meanSelectedSpreadAR1": 0.882908855148601,
+      "meanSelectedSpreadStdRatio": 0.8144856535589624,
+      "training3SigmaExceedanceFraction": 0.17386363636363636,
+      "truncatedSelectedSpreadWindows": 0,
+      "delistingSettlements": 0,
+      "borrowRefusals": 0,
+      "costSensitivityMeanNetBpsPerPanel": {
+        "0.0": 156.25595088479778,
+        "0.001": -674.4235280132145
+      },
+      "perSeed": [
+        {
+          "seed": 16901,
+          "netPnlBps": -808.2986731652297,
+          "grossPnlBps": -252.5692172710387,
+          "meanFamilyFDP": 1.0
+        },
+        {
+          "seed": 16902,
+          "netPnlBps": -199.19293349480907,
+          "grossPnlBps": 256.92560598667916,
+          "meanFamilyFDP": 1.0
+        },
+        {
+          "seed": 16903,
+          "netPnlBps": -32.47895477744926,
+          "grossPnlBps": 363.174143370634,
+          "meanFamilyFDP": 1.0
+        },
+        {
+          "seed": 16904,
+          "netPnlBps": -207.2967979362762,
+          "grossPnlBps": 153.6332079593465,
+          "meanFamilyFDP": 1.0
+        },
+        {
+          "seed": 16905,
+          "netPnlBps": -48.15158344727684,
+          "grossPnlBps": 380.16601437836755,
+          "meanFamilyFDP": 1.0
+        }
+      ]
+    },
+    "raw_alpha": {
+      "selectedPairFoldObservations": 147,
+      "unrelatedFalseSelections": 14,
+      "pooledFalseSelectionFraction": 0.09523809523809523,
+      "meanFamilyFDP": 0.09419654419654419,
+      "familiesWithFalseSelections": 9,
+      "meanGrossPnlBpsPerPanel": 1360.094034945741,
+      "meanNetPnlBpsPerPanel": 615.6810774888074,
+      "panelNetPnlRangeBps": [
+        292.7029013226455,
+        917.4259679103621
+      ],
+      "transactionCostBpsPerPanel": 704.9329574569338,
+      "borrowCostBpsPerPanel": 28.199999999999985,
+      "fundingCostBpsPerPanel": 11.280000000000008,
+      "turnoverPerPanel": 140.98659149138675,
+      "meanSelectedSpreadAR1": 0.5519166585297,
+      "meanSelectedSpreadStdRatio": 1.2033448589103355,
+      "training3SigmaExceedanceFraction": 0.10018963337547408,
+      "truncatedSelectedSpreadWindows": 10,
+      "delistingSettlements": 2,
+      "borrowRefusals": 7,
+      "costSensitivityMeanNetBpsPerPanel": {
+        "0.0": 1320.614034945741,
+        "0.001": -89.2518799681262
+      },
+      "perSeed": [
+        {
+          "seed": 16901,
+          "netPnlBps": 578.106211588944,
+          "grossPnlBps": 1359.510428486767,
+          "meanFamilyFDP": 0.041666666666666664
+        },
+        {
+          "seed": 16902,
+          "netPnlBps": 801.9402368302791,
+          "grossPnlBps": 1546.453035451387,
+          "meanFamilyFDP": 0.041666666666666664
+        },
+        {
+          "seed": 16903,
+          "netPnlBps": 488.23006979180656,
+          "grossPnlBps": 1152.3277668619733,
+          "meanFamilyFDP": 0.07792207792207792
+        },
+        {
+          "seed": 16904,
+          "netPnlBps": 917.4259679103621,
+          "grossPnlBps": 1727.9332909811308,
+          "meanFamilyFDP": 0.10317460317460317
+        },
+        {
+          "seed": 16905,
+          "netPnlBps": 292.7029013226455,
+          "grossPnlBps": 1014.2456529474467,
+          "meanFamilyFDP": 0.20655270655270655
+        }
+      ]
+    },
+    "bonferroni": {
+      "selectedPairFoldObservations": 127,
+      "unrelatedFalseSelections": 0,
+      "pooledFalseSelectionFraction": 0.0,
+      "meanFamilyFDP": 0.0,
+      "familiesWithFalseSelections": 0,
+      "meanGrossPnlBpsPerPanel": 1580.144447885928,
+      "meanNetPnlBpsPerPanel": 820.1766647470749,
+      "panelNetPnlRangeBps": [
+        385.0191602475586,
+        993.3513436682701
+      ],
+      "transactionCostBpsPerPanel": 722.7977831388532,
+      "borrowCostBpsPerPanel": 26.549999999999983,
+      "fundingCostBpsPerPanel": 10.62000000000001,
+      "turnoverPerPanel": 144.5595566277706,
+      "meanSelectedSpreadAR1": 0.5075215890244772,
+      "meanSelectedSpreadStdRatio": 1.1996762458044918,
+      "training3SigmaExceedanceFraction": 0.07672540381791483,
+      "truncatedSelectedSpreadWindows": 10,
+      "delistingSettlements": 1,
+      "borrowRefusals": 6,
+      "costSensitivityMeanNetBpsPerPanel": {
+        "0.0": 1542.9744478859282,
+        "0.001": 97.3788816082218
+      },
+      "perSeed": [
+        {
+          "seed": 16901,
+          "netPnlBps": 993.3513436682701,
+          "grossPnlBps": 1889.0576699166368,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16902,
+          "netPnlBps": 880.2212350582445,
+          "grossPnlBps": 1619.3208420378744,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16903,
+          "netPnlBps": 952.8058616910207,
+          "grossPnlBps": 1634.0506698850563,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16904,
+          "netPnlBps": 889.4857230702808,
+          "grossPnlBps": 1716.8716795796176,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16905,
+          "netPnlBps": 385.0191602475586,
+          "grossPnlBps": 1041.4213780104544,
+          "meanFamilyFDP": 0.0
+        }
+      ]
+    },
+    "bh": {
+      "selectedPairFoldObservations": 141,
+      "unrelatedFalseSelections": 9,
+      "pooledFalseSelectionFraction": 0.06382978723404255,
+      "meanFamilyFDP": 0.06322011322011321,
+      "familiesWithFalseSelections": 7,
+      "meanGrossPnlBpsPerPanel": 1458.9044524742499,
+      "meanNetPnlBpsPerPanel": 705.582078099224,
+      "panelNetPnlRangeBps": [
+        429.85418252172667,
+        918.400178282027
+      ],
+      "transactionCostBpsPerPanel": 713.8423743750261,
+      "borrowCostBpsPerPanel": 28.199999999999985,
+      "fundingCostBpsPerPanel": 11.280000000000008,
+      "turnoverPerPanel": 142.7684748750052,
+      "meanSelectedSpreadAR1": 0.5354731047350565,
+      "meanSelectedSpreadStdRatio": 1.1980646261913772,
+      "training3SigmaExceedanceFraction": 0.0933377308707124,
+      "truncatedSelectedSpreadWindows": 10,
+      "delistingSettlements": 2,
+      "borrowRefusals": 7,
+      "costSensitivityMeanNetBpsPerPanel": {
+        "0.0": 1419.4244524742496,
+        "0.001": -8.260296275801933
+      },
+      "perSeed": [
+        {
+          "seed": 16901,
+          "netPnlBps": 918.400178282027,
+          "grossPnlBps": 1718.6900159711788,
+          "meanFamilyFDP": 0.047619047619047616
+        },
+        {
+          "seed": 16902,
+          "netPnlBps": 801.9402368302791,
+          "grossPnlBps": 1546.453035451387,
+          "meanFamilyFDP": 0.041666666666666664
+        },
+        {
+          "seed": 16903,
+          "netPnlBps": 488.23006979180656,
+          "grossPnlBps": 1152.3277668619733,
+          "meanFamilyFDP": 0.07792207792207792
+        },
+        {
+          "seed": 16904,
+          "netPnlBps": 889.4857230702808,
+          "grossPnlBps": 1716.8716795796176,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16905,
+          "netPnlBps": 429.85418252172667,
+          "grossPnlBps": 1160.1797645070926,
+          "meanFamilyFDP": 0.1488927738927739
+        }
+      ]
+    },
+    "by": {
+      "selectedPairFoldObservations": 133,
+      "unrelatedFalseSelections": 1,
+      "pooledFalseSelectionFraction": 0.007518796992481203,
+      "meanFamilyFDP": 0.006060606060606061,
+      "familiesWithFalseSelections": 1,
+      "meanGrossPnlBpsPerPanel": 1657.035212182014,
+      "meanNetPnlBpsPerPanel": 879.4231275662697,
+      "panelNetPnlRangeBps": [
+        564.8537195767046,
+        1069.2036164578485
+      ],
+      "transactionCostBpsPerPanel": 738.6220846157446,
+      "borrowCostBpsPerPanel": 27.849999999999984,
+      "fundingCostBpsPerPanel": 11.14000000000001,
+      "turnoverPerPanel": 147.7244169231489,
+      "meanSelectedSpreadAR1": 0.5137584477053796,
+      "meanSelectedSpreadStdRatio": 1.187897161489705,
+      "training3SigmaExceedanceFraction": 0.08806022408963586,
+      "truncatedSelectedSpreadWindows": 10,
+      "delistingSettlements": 1,
+      "borrowRefusals": 6,
+      "costSensitivityMeanNetBpsPerPanel": {
+        "0.0": 1618.0452121820147,
+        "0.001": 140.8010429505251
+      },
+      "perSeed": [
+        {
+          "seed": 16901,
+          "netPnlBps": 993.3513436682701,
+          "grossPnlBps": 1889.0576699166368,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16902,
+          "netPnlBps": 880.2212350582445,
+          "grossPnlBps": 1619.3208420378744,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16903,
+          "netPnlBps": 1069.2036164578485,
+          "grossPnlBps": 1744.9226410133697,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16904,
+          "netPnlBps": 889.4857230702808,
+          "grossPnlBps": 1716.8716795796176,
+          "meanFamilyFDP": 0.0
+        },
+        {
+          "seed": 16905,
+          "netPnlBps": 564.8537195767046,
+          "grossPnlBps": 1315.0032283625717,
+          "meanFamilyFDP": 0.030303030303030304
+        }
+      ]
+    },
+    "all_fixed_0.75": {
+      "selectedPairFoldObservations": 230,
+      "unrelatedFalseSelections": 90,
+      "pooledFalseSelectionFraction": 0.391304347826087,
+      "meanFamilyFDP": 0.39285714285714285,
+      "familiesWithFalseSelections": 15,
+      "meanGrossPnlBpsPerPanel": 942.676591176267,
+      "meanNetPnlBpsPerPanel": 151.06942148365854,
+      "panelNetPnlRangeBps": [
+        -116.81137390970538,
+        285.68710051615153
+      ],
+      "transactionCostBpsPerPanel": 748.0671696926087,
+      "borrowCostBpsPerPanel": 31.09999999999998,
+      "fundingCostBpsPerPanel": 12.44000000000001,
+      "turnoverPerPanel": 149.61343393852172,
+      "meanSelectedSpreadAR1": 0.6723248686239559,
+      "meanSelectedSpreadStdRatio": 1.043729311110157,
+      "training3SigmaExceedanceFraction": 0.1444889779559118,
+      "truncatedSelectedSpreadWindows": 10,
+      "delistingSettlements": 1,
+      "borrowRefusals": 6,
+      "costSensitivityMeanNetBpsPerPanel": {
+        "0.0": 899.1365911762672,
+        "0.001": -596.99774820895
+      },
+      "perSeed": [
+        {
+          "seed": 16901,
+          "netPnlBps": 100.16204507776933,
+          "grossPnlBps": 885.0553687013143,
+          "meanFamilyFDP": 0.39285714285714285
+        },
+        {
+          "seed": 16902,
+          "netPnlBps": 285.68710051615153,
+          "grossPnlBps": 1105.2117075452084,
+          "meanFamilyFDP": 0.39285714285714285
+        },
+        {
+          "seed": 16903,
+          "netPnlBps": 265.47848997920704,
+          "grossPnlBps": 1027.2045345507183,
+          "meanFamilyFDP": 0.39285714285714285
+        },
+        {
+          "seed": 16904,
+          "netPnlBps": -116.81137390970538,
+          "grossPnlBps": 676.8831138318983,
+          "meanFamilyFDP": 0.39285714285714285
+        },
+        {
+          "seed": 16905,
+          "netPnlBps": 220.83084575487015,
+          "grossPnlBps": 1019.0282312521962,
+          "meanFamilyFDP": 0.39285714285714285
+        }
+      ]
+    },
+    "no_position": {
+      "meanNetPnlBpsPerPanel": 0,
+      "costBpsPerPanel": 0
+    }
+  },
+  "allCandidateHeldoutStabilityByGeneratorClass": {
+    "stable": {
+      "pairFoldObservations": 90,
+      "meanAR1": 0.474018849275056,
+      "meanStdRatio": 0.9924518921418932,
+      "mean3SigmaExceedance": 0.03585858585858586,
+      "truncatedWindows": 0
+    },
+    "unrelated": {
+      "pairFoldObservations": 90,
+      "meanAR1": 0.882287467131286,
+      "meanStdRatio": 0.8124225464503592,
+      "mean3SigmaExceedance": 0.16338383838383838,
+      "truncatedWindows": 0
+    },
+    "break_before_event": {
+      "pairFoldObservations": 10,
+      "meanAR1": 0.4949756786083267,
+      "meanStdRatio": 0.9873184560125144,
+      "mean3SigmaExceedance": 0.09545454545454546,
+      "truncatedWindows": 0
+    },
+    "delist": {
+      "pairFoldObservations": 20,
+      "meanAR1": 0.4262550825097279,
+      "meanStdRatio": 0.9174273547317481,
+      "mean3SigmaExceedance": 0.04886363636363636,
+      "truncatedWindows": 10
+    },
+    "break_exposed": {
+      "pairFoldObservations": 20,
+      "meanAR1": 0.9546146435330631,
+      "meanStdRatio": 2.469865521363667,
+      "mean3SigmaExceedance": 0.6454545454545455,
+      "truncatedWindows": 0
+    }
+  },
+  "units": "bps of fixed initial gross capital, sum of three flat-ended outer folds per panel, mean of five panels",
+  "uncertainty": "Per-seed values/ranges retained; no iid-fold, iid-bar or market significance inference."
+}
