@@ -36,9 +36,7 @@
     "platform/services/quant-engine/gefi_quant/__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
     "platform/services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-inputs.json": "572e6329570dda9a1d5b56ca129ea69a79509088002c2dfbece5eae20ef532f6",
     "platform/services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-observed.json": "099ffba14732cf94e9cdfa3e86a9c7dfd30a7233ee654cd2d2350de8f634ad87",
-    "platform/services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-tests.txt": "e0de7e1ec7d8969e1404bd5ac2d5c356f349a1d41aaca59093527bef668fcac1",
-    "platform/evaluation/s07_model_references.py": "659bf4b40c96d339a2270652b4cb9546ee3ebe62ffe554f6f923c15560542127",
-    "platform/ci/financial-owner-reference-plans.json": "046430892727911dc2990011cafacef9fd4035d34b3b7499d605d58b741ea83d"
+    "platform/services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-tests.txt": "e0de7e1ec7d8969e1404bd5ac2d5c356f349a1d41aaca59093527bef668fcac1"
   },
   "preservedStudy": {
     "pr": 880,
@@ -153,5 +151,15 @@
     "wallSeconds": 30,
     "memoryBytes": 268435456
   },
-  "remaining": "Reviewed policy, permitted independent point-in-time population and preregistered empirical evaluation, exact-version authorized durable execution/admission and product availability remain."
+  "remaining": "Reviewed policy, permitted independent point-in-time population and preregistered empirical evaluation, exact-version authorized durable execution/admission and product availability remain.",
+  "contextPinsAtRegistration": {
+    "platform/evaluation/s07_model_references.py": "659bf4b40c96d339a2270652b4cb9546ee3ebe62ffe554f6f923c15560542127",
+    "platform/ci/financial-owner-reference-plans.json": "046430892727911dc2990011cafacef9fd4035d34b3b7499d605d58b741ea83d"
+  },
+  "referenceAdmissionPlan": {
+    "id": "reversal-detector-2026-12-04",
+    "path": "platform/ci/financial-owner-reference-plans.json",
+    "canonicalSha256": "3ad3a3a75fc4b5c0857da7493796d4d00cccbf2676fb2e1eb1c8b2cf598fe55b",
+    "rule": "Freeze the owned plan entry; unrelated shared plan additions do not invalidate this model-specific diagnostic. Whole shared-file hashes above are registration context only, not runtime immutability requirements."
+  }
 }
