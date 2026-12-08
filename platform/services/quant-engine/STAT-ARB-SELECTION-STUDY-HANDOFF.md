@@ -13,8 +13,10 @@ not the entire research roadmap.
 
 ## Registration and attempt history
 
-`platform/evaluation/protocols/stat-arb-selection-synthetic-v1.json` defines
-`GF-M57-SYN-SELECT1`. Protocol, generator, scoring methods and tests were committed
+The original `GF-M57-SYN-SELECT1` protocol is preserved byte-for-byte as
+`platform/evaluation/results/stat-arb-selection-synthetic-v1/registered-protocol.json`
+(original registration path: `evaluation/protocols/stat-arb-selection-synthetic-v1.json`).
+Protocol, generator, scoring methods and tests were committed
 and pushed as `9d5e5f7e` before registered-panel generation or scoring. Five
 independent seeds (16901–16905), 244 closes, 16 disjoint pairs / 32 names per
 panel: six stationary, six unrelated, two structural breaks at bar160, two
@@ -155,6 +157,25 @@ not a new tuned attempt. Test discovery never scores the registered study seeds.
 All nine new, ten existing causal and four existing declaration tests passed:
 **23/23, zero skips**. The unchanged canonical `run_python_suite` separately
 collected9/10/4, all passed. No CI configuration was changed.
+
+The first hosted financial job failed BEFORE financial computation, at shared
+study discovery: `study_protocol_invalid:stat-arb-selection-synthetic-v1.json:experimentId`
+([job147099103221](https://github.com/GenerativeFinance/gefi/actions/runs/47953986983/job/147099103221)).
+The preregistration used `id`; discovery requires `experimentId` or a supported
+catalogue filename. The correction preserves original protocol/attempt bytes
+and adds a distinct metadata projection in
+`protocols/stat-arb-selection-synthetic-v1-study-v1.json`, plus `attempt-1.json`
+and `attempt-2.json` links in the existing result directory. These expose failed
+and passed MECHANICAL attempts as `GF-M57-SYN-SELECT1`, both still unadmitted;
+they never upgrade the full GF-M57 experiment. The projection is explicitly
+post-execution metadata, bound to the original pre-scoring commit and byte hash.
+One additional Python test verifies both original report/protocol identities and
+statuses: corrected focused suite **24/24**. Shared discovery/checks and all
+strategy, thresholds and numerical observations remain unchanged.
+The unchanged shared-discovery Node suite passed **5/5**. Direct readback lists
+both `failed` and `passed` attempts with `protocolBinding: bound` and
+`admission: not_admitted`. The corrected canonical Python collection is10 new
+evaluation +10 existing causal +4 existing declaration methods, all passed.
 
 The legacy stat-arb suite was also run:6 passed /1 exact-archive failure on this
 macOS runtime (`changed complete observations`). An exported clean main4eef94f2

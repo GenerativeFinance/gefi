@@ -3,10 +3,13 @@ from fractions import Fraction
 import unittest
 
 from stat_arb_selection_study import (audit_freeze, audit_ledger, canonical, formation, freeze, generate_panel,
-                                      ledger, protocol, score, selections, statistic)
+                                      ledger, protocol, score, selections, statistic, verify_retained_projection)
 
 
 class StatArbSelectionStudyTests(unittest.TestCase):
+    def test_shared_discovery_metadata_preserves_both_raw_attempt_statuses_and_digests(self):
+        self.assertEqual(verify_retained_projection(), ["failed", "passed"])
+
     @classmethod
     def setUpClass(cls):
         cls.spec = protocol()

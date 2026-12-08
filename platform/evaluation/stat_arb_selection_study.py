@@ -26,7 +26,11 @@ from gefi_quant.stat_arb import fit_names, returns
 from gefi_quant.stat_arb_causal import simulate_causal, diagnostics
 from gefi_quant.strategy_common import ols, correlation
 
-PROTOCOL = Path(__file__).with_name("protocols") / "stat-arb-selection-synthetic-v1.json"
+RESULTS = Path(__file__).with_name("results") / "stat-arb-selection-synthetic-v1"
+# Exact preregistration bytes; the shared-discovery metadata projection has a
+# distinct digest and never replaces the source protocol of a retained attempt.
+PROTOCOL = RESULTS / "registered-protocol.json"
+DISCOVERY_PROTOCOL = Path(__file__).with_name("protocols") / "stat-arb-selection-synthetic-v1-study-v1.json"
 
 
 def canonical(value):
@@ -39,6 +43,29 @@ def digest(value):
 
 def protocol():
     return json.loads(PROTOCOL.read_bytes())
+
+
+def verify_retained_projection():
+    """Bind the unadmitted shared-discovery records to actual retained bytes."""
+    metadata = json.loads(DISCOVERY_PROTOCOL.read_bytes())
+    source_sha = hashlib.sha256(PROTOCOL.read_bytes()).hexdigest()
+    if metadata["sourceRegistration"]["sha256"] != source_sha or metadata["fullModelExperimentStatus"] != "not_run":
+        raise AssertionError("source registration projection")
+    statuses = []
+    for ordinal, key in ((1, "status"), (2, "mechanicalStatus")):
+        wrapper = json.loads((RESULTS / f"attempt-{ordinal}.json").read_bytes())
+        raw_bytes = (ROOT / wrapper["sourceAttempt"]["path"]).read_bytes()
+        raw = json.loads(raw_bytes)
+        if (wrapper["experimentId"] != metadata["experimentId"] or
+                wrapper["protocolSha256"] != hashlib.sha256(DISCOVERY_PROTOCOL.read_bytes()).hexdigest() or
+                wrapper["sourceProtocolSha256"] != source_sha or raw["protocolSha256"] != source_sha or
+                wrapper["sourceAttempt"]["sha256"] != hashlib.sha256(raw_bytes).hexdigest() or
+                wrapper["sourceAttempt"]["sourceRevision"] != raw["sourceRevision"] or
+                wrapper["status"] != raw[key] or wrapper["fullModelExperimentStatus"] != "not_run" or
+                wrapper["admission"] != "not_admitted"):
+            raise AssertionError("retained attempt projection")
+        statuses.append(wrapper["status"])
+    return statuses
 
 
 def generate_panel(seed, spec):
