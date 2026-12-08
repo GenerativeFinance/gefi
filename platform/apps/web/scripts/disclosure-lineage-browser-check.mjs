@@ -25,9 +25,9 @@ try{
    if(['held','unavailable'].includes(id))assert.equal(await page.getByRole('button',{name:'Download captured reference package (JSON)'}).count(),0);
    else assert.match(await region.textContent(),id==='corrected-reviewed'?/Reviewed by an independent fixture actor/:/Draft · fresh independent review required/);
   }
-  await page.goto(base+'/reports/disclosure-lineage?case=unknown');await page.getByRole('alert').waitFor();assert.equal(await region.count(),0);
-  await page.goto(base+'/reports/disclosure-lineage?case=held&case=reviewed-original');await page.getByRole('alert').waitFor();assert.equal(await region.count(),0);
-  await page.getByRole('link',{name:'Reset selection'}).click();await region.waitFor();await page.goBack();await page.getByRole('alert').waitFor();await page.goForward();await region.waitFor();
+  await page.goto(base+'/reports/disclosure-lineage?case=unknown');await page.getByRole('alert').filter({hasText:'Unknown or repeated selection'}).waitFor();assert.equal(await region.count(),0);
+  await page.goto(base+'/reports/disclosure-lineage?case=held&case=reviewed-original');await page.getByRole('alert').filter({hasText:'Unknown or repeated selection'}).waitFor();assert.equal(await region.count(),0);
+  await page.getByRole('link',{name:'Reset selection'}).click();await region.waitFor();await page.goBack();await page.getByRole('alert').filter({hasText:'Unknown or repeated selection'}).waitFor();await page.goForward();await region.waitFor();
   let overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));assert.equal(overflow,0);
   await page.route('**/evidence/disclosures/lineage-v1.json',r=>r.fulfill({status:503,body:'unavailable'}));await page.reload();await page.getByRole('alert').filter({hasText:'Reference archive unavailable'}).waitFor();assert.equal(await region.count(),0);await page.unroute('**/evidence/disclosures/lineage-v1.json');await page.getByRole('button',{name:'Retry reference'}).click();await region.waitFor();
   const raw=readFileSync(new URL('../public/evidence/disclosures/lineage-v1.json',import.meta.url),'utf8');await page.route('**/evidence/disclosures/lineage-v1.json',r=>r.fulfill({status:200,body:raw.replace('400','401')}));await page.reload();await page.getByRole('alert').filter({hasText:'Reference bytes differ'}).waitFor();assert.equal(await region.count(),0);await page.unroute('**/evidence/disclosures/lineage-v1.json');await page.getByRole('button',{name:'Retry reference'}).click();await region.waitFor();
