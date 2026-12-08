@@ -118,5 +118,35 @@ class NestedReversionTests(unittest.TestCase):
         self.assertEqual(len(cases),3)
         self.assertTrue(all(c['status']=='passed' for c in cases))
 
+    def test_retained_attempt_binds_nested_sources_and_unavailable_readback(self):
+        import json
+        from pathlib import Path
+        from gfm52_nested_replay import FIXTURE, PROTOCOL, describe, sha
+        path=Path(__file__).resolve().parents[1]/'results/gfm52-nested-replay/attempt-1.json'
+        report=json.loads(path.read_bytes())
+        self.assertEqual(sha(path.read_bytes()),'6f8529f2a7ee15ed2d4e5bdf8fd97a70569e5efd12128e793fa47fefa55a0714')
+        self.assertEqual(report['sourceRevision'],'314306c1d064416831d4ac47bbbddfe991f699c9')
+        self.assertEqual(report['protocolSha256'],sha(PROTOCOL.read_bytes()))
+        self.assertEqual(report['fixtureSha256'],sha(FIXTURE.read_bytes()))
+        self.assertEqual(report['status'],'passed')
+        self.assertEqual(report['admission'],'not_admitted')
+        self.assertEqual(report['fullModelExperimentStatus'],'not_run')
+        self.assertEqual(len(report['checks']),49996)
+        self.assertTrue(all(c['matches'] for c in report['checks']))
+        self.assertEqual(report['publicProducerCalls'],121)
+        for row in report['windows']:
+            panel=next(p for p in self.data['panels'] if p['id']==row['panel']);w=row['window']
+            for trial in row['innerTrials']:
+                c,refs=config(self.data,panel,trial['candidate'],w['innerStart'],w['outerStart'])
+                self.assertEqual(c,trial['input']);self.assertEqual(refs,trial['provenance'])
+                self.assertEqual(sha(canonical(c)),trial['output']['configurationSha256'])
+                self.assertLess(c['panel'][-1]['date'],row['input']['panel'][row['selected']['lookbackDates']]['date'])
+        view=json.loads((path.parent/'window-readback.json').read_bytes())
+        self.assertEqual(describe(path),view)
+        unavailable=[r for r in view['windows'] if r['borrowExecutionStatus']=='unavailable']
+        self.assertEqual(len(unavailable),2)
+        self.assertTrue(all(r['borrowCheckedPaperReturn'] is None for r in unavailable))
+        self.assertTrue(all(r['rawDiagnosticNetReturn'] is not None for r in unavailable))
+
 
 if __name__=='__main__':unittest.main()

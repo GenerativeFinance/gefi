@@ -424,6 +424,31 @@ def load_registered():
     return spec,json.loads(FIXTURE.read_bytes())
 
 
+def describe(path):
+    """Reformat retained observations only; no new producer or holdout run."""
+    report=json.loads(path.read_bytes());windows=[]
+    number=lambda v:F(int(v['numerator']),int(v['denominator']))
+    for row in report['windows']:
+        s=row['summary'];diagnostics=row['halfLifeDiagnostics']
+        windows.append({'panel':row['panel'],'window':row['window']['id'],'selected':row['selected'],
+            'innerScores':[t['score'] for t in row['innerTrials']],
+            'rawDiagnosticNetReturn':s['netReturn'],
+            'borrowCheckedPaperReturn':s['netReturn'] if s['borrowExecutionStatus']=='passed_supplied_boolean_checks' else None,
+            'borrowExecutionStatus':s['borrowExecutionStatus'],'borrowFailureCount':s['borrowFailureCount'],
+            'nativeMeanRankIC':s['nativeMeanRankIC'],'completeHorizonMeanRankIC':s['completeHorizonMeanRankIC'],
+            'completeHorizonICCount':s['completeHorizonICCount'],'censoredRebalances':s['censoredRebalances'],
+            'turnover':s['turnover'],'transactionRateSum':s['transactionRateSum'],'borrowRateSum':s['borrowRateSum'],
+            'transactionCash':dec(number(s['transactionCash'])),'borrowCash':dec(number(s['borrowCash'])),'grossCash':dec(number(s['grossCash'])),
+            'blockedShorts':s['blockedShorts'],'maxAbsDatedNetExposure':s['maxAbsDatedNetExposure'],'styleExposureStatus':s['styleExposureStatus'],
+            'trainingHalfLife':diagnostics['training']['actual'],'postWindowHalfLife':diagnostics['postWindow']['actual'],
+            'fixedCandidateNetReturn':row['fixedBaseline']['summary']['netReturn'],
+            'breakEvenTradingCost':row['sensitivity']['breakEvenTradingCost']})
+    return {'scope':'post_observation_description_of_retained_attempt_no_new_scoring_or_tuning',
+        'sourceAttemptSha256':sha(path.read_bytes()),'sourceRevision':report['sourceRevision'],
+        'note':'Borrow-checked paper return is still a synthetic diagnostic, not authorized or real execution. Unavailable borrow remains null, with raw calculations separately retained.',
+        'windows':windows,'halfLifeInstability':[{'panel':p['panel'],'statuses':p['halfLifeStatuses'],'unstable':p['halfLifeInstability'],'estimatedRatio':p['estimatedRatio']} for p in report['summary']['panels']]}
+
+
 def main():
     target=Path(sys.argv[1])
     if target.exists():raise SystemExit('refusing retained attempt overwrite')
@@ -441,8 +466,10 @@ def main():
         'sources':{str(p.relative_to(ROOT)):sha(p.read_bytes()) for p in [Path(__file__),PROTOCOL,FIXTURE]+[QUANT/'gefi_quant'/n for n in spec['producer']['sourcePins']]}}
     target.parent.mkdir(parents=True,exist_ok=True)
     with target.open('x') as f:f.write(canonical(report).decode()+'\n')
-    print(json.dumps({'status':status,'checks':len(result['checks']),'errors':result['errors'],'publicProducerCalls':result['publicProducerCalls'],'summary':report['summary']},sort_keys=True))
+    print(json.dumps({'status':status,'checks':len(result['checks']),'errors':result['errors'],'publicProducerCalls':result['publicProducerCalls'],'windows':len(result['windows']),'artifact':str(target)},sort_keys=True))
     if status!='passed':raise SystemExit(1)
 
 
-if __name__=='__main__':main()
+if __name__=='__main__':
+    if sys.argv[1:2]==['--describe']:print(json.dumps(describe(Path(sys.argv[2])),indent=2))
+    else:main()
