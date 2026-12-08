@@ -16,7 +16,8 @@ try{
   assert.match(await reader.getByTestId('refinance-cash-on-cash').innerText(),/−?\-7\/5 exact ratio/);
   assert.match(await reader.innerText(),/2027-01-01/);assert.match(await reader.innerText(),/2028-01-01/);assert.match(await reader.innerText(),/not atomic same-day/);
   await reader.screenshot({path:join(out,`${width}-retained.png`)});checks.push(`${width}: model navigation, original principal/dates/terms/NOI/financing/exit separated`);
-  await picker.focus();await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await reader.getByTestId('refinance-status').filter({hasText:'unavailable'}).waitFor();
+  await picker.focus();await page.keyboard.press('s'); // Native select type-ahead: first Synthetic option.
+ await reader.getByTestId('refinance-status').filter({hasText:'unavailable'}).waitFor();
   assert.equal(await reader.getByTestId('refinance-noi').count(),0);assert.equal(await reader.getByTestId('refinance-equity').count(),0);assert.match(await reader.innerText(),/Unavailable · ratePath missing/);
   await reader.screenshot({path:join(out,`${width}-missing.png`)});checks.push(`${width}: keyboard missing-rate selection withholds all old scenario outputs`);
   await picker.selectOption('after-horizon-refinance');await reader.getByTestId('refinance-status').filter({hasText:'outside horizon'}).waitFor();
