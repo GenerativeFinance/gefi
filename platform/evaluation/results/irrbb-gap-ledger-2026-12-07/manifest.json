@@ -1,0 +1,113 @@
+{
+  "commands": [
+    "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation:platform/evaluation/tests /private/tmp/s03-phaseb-python/bin/python -m unittest test_irrbb_gap_ledger test_irrbb test_irrbb_nmd_stress test_irrbb_gap_ledger_declaration test_irrbb_declaration -v",
+    "/private/tmp/s03-phaseb-python/bin/python platform/services/quant-engine/tests/record_irrbb_gap_ledger_reference.py",
+    "S03_PYTHON=/private/tmp/s03-phaseb-python/bin/python node --import /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s06-retained-admission/platform/apps/api/node_modules/tsx/dist/loader.mjs platform/evaluation/results/irrbb-gap-ledger-2026-12-07/verify-consumer.mts",
+    "node --import /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s06-retained-admission/platform/apps/api/node_modules/tsx/dist/loader.mjs --test platform/ci/tests/model-declarations.test.mts",
+    "PYTHONPATH=platform/services/quant-engine /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/services/quant-engine/tests -v"
+  ],
+  "fileSha256": {
+    "execution.json": "04d8ee515fc780c51bb5e7f5671dd1bcbb94c4ac33a667b6480966321b9ea9ee",
+    "full-quant.log": "db3290b919fd1fec34d7ebabc8ba4cdf6f955265792fde37b5aae6333a96fd15",
+    "interfaces.json": "757adc9794643b3f3282e052a9680bc7b8cef1b0ecdf29e8b3c9f014ac6194db",
+    "legacy-reproduction.json": "7e07eb5dbcdca8cb4f010ade71089ee815b2dbc8ac876e748ce05f3739de68e3",
+    "maximum-book.json": "77c362f1832bd9dfbee386636473466744855f06c525afdef89e3c81fa14eff1",
+    "python-tests.log": "298dc994b328f1c788c2e792a6a3aee2e4d175636a943c907cf548dc18a0da00",
+    "references.json": "11e1bc76a0967b6a9bc0c0958a44e02739af87537b08674f32058c2987158faa",
+    "shared-checker-tests.log": "c1fbe27194264bf6095f79492c6893cab4b376209b58581cf5a5cb47f247f0e3",
+    "typescript-consumer.json": "5e261266ab754b6f736db33a48dfb7c0a40a633afcb9af047c9782c69d11398d",
+    "verify-consumer.mts": "77a0f644ea169cefaf7810610469f29b26e25230e4454a90d512dc93e2a20981",
+    "worker-artifact.json": "de1376933f0dcecf94a79399ef30f09ef07e0ffe599ee608c417d061511cf528"
+  },
+  "initialToolingFailures": [
+    {
+      "command": "node --test platform/ci/tests/model-declarations.test.mts",
+      "error": "ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX",
+      "exitCode": 1,
+      "reason": "Existing parameter properties require the repository tsx loader; source unchanged"
+    },
+    {
+      "command": "python3 manifest builder",
+      "error": "PackageNotFoundError: jsonschema",
+      "reason": "System Python3.9 was used only for the initial manifest assembly; corrected to the actual Python3.11 test environment"
+    }
+  ],
+  "packages": {
+    "jsonschema": "4.26.0"
+  },
+  "producerPins": [
+    {
+      "dependencies": [
+        {
+          "path": "services/quant-engine/gefi_quant/__init__.py",
+          "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/cash.py",
+          "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/grounding.py",
+          "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/irrbb.py",
+          "sha256": "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/reference_common.py",
+          "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+        }
+      ],
+      "entry": "gefi_quant.irrbb_gap_ledger.irrbb_gap_ledger",
+      "modelVersionId": "irrbb-gap-ledger-1_0_0",
+      "module": "gefi_quant.irrbb_gap_ledger",
+      "path": "services/quant-engine/gefi_quant/irrbb_gap_ledger.py",
+      "sha256": "1d5443be2787db4ebd1e9d2afb5d5de53b3f63bcf88af7c5befec49a724e00e6",
+      "version": "irrbb-gap-ledger-1.0.0"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/__init__.py",
+      "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/grounding.py",
+      "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/irrbb.py",
+      "sha256": "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/reference_common.py",
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    }
+  ],
+  "pythonBinarySha256": "ca2aa0df94c15d303d5fc924ec4c5630d56691ed0bad79553ecc108b0cf17cdb",
+  "rawLogFormatting": "full-quant.log preserves the original unittest subtest trailing space; source diff whitespace checks exclude only that raw generated log",
+  "results": {
+    "focusedPython": {
+      "collected": 37,
+      "passed": 37
+    },
+    "fullQuant": {
+      "collected": 1418,
+      "failed": 5,
+      "passed": 1413,
+      "scope": "same five old macOS archive equality failures as clean main; no old tests/tolerances/archives changed"
+    },
+    "independentCases": 80,
+    "independentExactChecks": 3592,
+    "sharedTypescript": {
+      "collected": 4,
+      "passed": 4
+    },
+    "typescriptConsumerAssertions": 299
+  },
+  "scope": "new exact numerical gap-ledger supplement; no authorized service or regulatory acceptance",
+  "sourceCommit": "b4582b2b58593ebd4a4737488da044e80019f460"
+}

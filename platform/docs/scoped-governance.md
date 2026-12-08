@@ -15,6 +15,15 @@ unresolved findings and independent proof/evaluation outcomes. Earlier decisions
 remain visible when a model, dataset, policy or required evidence changes, but
 become stale and cannot authorize a release.
 
+Migration `0028_governance_decision_binding` requires each newly recorded
+decision to name the submitted scope and an assigned independent reviewer.
+Release writes also require the exact scope approvals and the submitted
+monitoring policy; promotion and retirement require the reviewed model version
+to still be current. Historical rollback is evaluated by the API against the
+original review and the current policy, evidence and target. Retained decision
+events with an invalid scope binding stay in audit history and carry no approval.
+If such an event occupies a reviewer's decision slot, submit a new review.
+
 Known organization roles retain their existing policies. The `reviewer` role can
 access only assigned reviews and the exact reviewed artifact through
 `GET /v1/governance/reviews/:id/artifacts/:artifactId`; unrelated models, artifacts

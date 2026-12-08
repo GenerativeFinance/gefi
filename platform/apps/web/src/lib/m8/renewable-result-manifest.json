@@ -1,0 +1,117 @@
+{
+  "authorizedExecution": "unavailable",
+  "cases": [
+    {
+      "asset": "/evidence/renewable/construction-paid.json",
+      "id": "construction-paid",
+      "label": "Construction interest paid",
+      "scopeNote": "Replay of accepted #548 worked inputs; not an authorized project run",
+      "sha256": "b167a2177b9ebddb3ed3f34f5faf87dc36a6b8755699383b49f39eb3fd463de3",
+      "source": {
+        "path": "platform/services/quant-engine/tests/test_m44_renewable_acceptance.py",
+        "revision": "b113e112f9c5d9035c8d3ecccd53e76db790dbc1",
+        "sha256": "2b24a9769137b7574737f5389bc574b4a58bb35cd9e9b722407a4f7a16fcaa08"
+      },
+      "version": "renewable-1.1.0"
+    },
+    {
+      "asset": "/evidence/renewable/construction-unpaid.json",
+      "id": "construction-unpaid",
+      "label": "Unpaid construction interest \u00b7 blocked",
+      "scopeNote": "Replay of accepted #548 worked inputs; not an authorized project run",
+      "sha256": "c33f598fcdc9a15c8e225c33b2f58abc2f81dc9340e304e964a31ef3b613f549",
+      "source": {
+        "path": "platform/services/quant-engine/tests/test_m44_renewable_acceptance.py",
+        "revision": "b113e112f9c5d9035c8d3ecccd53e76db790dbc1",
+        "sha256": "2b24a9769137b7574737f5389bc574b4a58bb35cd9e9b722407a4f7a16fcaa08"
+      },
+      "version": "renewable-1.1.0"
+    },
+    {
+      "asset": "/evidence/renewable/operation-on-time.json",
+      "id": "operation-on-time",
+      "label": "Commercial operation on time",
+      "scopeNote": "Replay of accepted #548 worked inputs; not an authorized project run",
+      "sha256": "c50263d8ac80aab1ce393c16915666fab60bbc3f06e67f8898ae0cc751cc1984",
+      "source": {
+        "path": "platform/services/quant-engine/tests/test_m44_renewable_acceptance.py",
+        "revision": "b113e112f9c5d9035c8d3ecccd53e76db790dbc1",
+        "sha256": "2b24a9769137b7574737f5389bc574b4a58bb35cd9e9b722407a4f7a16fcaa08"
+      },
+      "version": "renewable-1.1.0"
+    },
+    {
+      "asset": "/evidence/renewable/negative-price-0.json",
+      "id": "negative-price-0",
+      "label": "Negative merchant price \u00b7 no curtailment",
+      "scopeNote": "Replay of accepted #548 negative-price inputs; curtailment is supplied, not optimized",
+      "sha256": "163608662b151fd445a0ea72ac1df4dafbb578028b7d68148037a25a4cc020b2",
+      "source": {
+        "path": "platform/services/quant-engine/tests/test_m44_renewable_acceptance.py",
+        "revision": "b113e112f9c5d9035c8d3ecccd53e76db790dbc1",
+        "sha256": "2b24a9769137b7574737f5389bc574b4a58bb35cd9e9b722407a4f7a16fcaa08"
+      },
+      "version": "renewable-1.1.0"
+    },
+    {
+      "asset": "/evidence/renewable/negative-price-250000.json",
+      "id": "negative-price-250000",
+      "label": "Negative merchant price \u00b7 25% supplied curtailment",
+      "scopeNote": "Replay of accepted #548 negative-price inputs; curtailment is supplied, not optimized",
+      "sha256": "4276ba840a8a3865d84dc130f20b4e542315eba06ce9719bdfc16edf31a83927",
+      "source": {
+        "path": "platform/services/quant-engine/tests/test_m44_renewable_acceptance.py",
+        "revision": "b113e112f9c5d9035c8d3ecccd53e76db790dbc1",
+        "sha256": "2b24a9769137b7574737f5389bc574b4a58bb35cd9e9b722407a4f7a16fcaa08"
+      },
+      "version": "renewable-1.1.0"
+    },
+    {
+      "asset": "/evidence/renewable/negative-price-1000000.json",
+      "id": "negative-price-1000000",
+      "label": "Negative merchant price \u00b7 full supplied curtailment",
+      "scopeNote": "Replay of accepted #548 negative-price inputs; curtailment is supplied, not optimized",
+      "sha256": "f1c0d3ead721395d917e00edde38892c6fe6be56a8e5e4d817e39d14050eed0b",
+      "source": {
+        "path": "platform/services/quant-engine/tests/test_m44_renewable_acceptance.py",
+        "revision": "b113e112f9c5d9035c8d3ecccd53e76db790dbc1",
+        "sha256": "2b24a9769137b7574737f5389bc574b4a58bb35cd9e9b722407a4f7a16fcaa08"
+      },
+      "version": "renewable-1.1.0"
+    },
+    {
+      "asset": "/evidence/renewable/ppa-full-hedge.json",
+      "id": "ppa-full-hedge",
+      "label": "PPA \u00b7 full hedge",
+      "scopeNote": "Copied complete #706 public synthetic receipt; separate PPA/project version",
+      "sha256": "6c163b5c60a9909fe39c430a34358c73070cec20070fd8523fbea4aebb5ae206",
+      "source": {
+        "path": "platform/services/quant-engine/tests/reference_studies/renewable-ppa-project-2026-12-07-observed.json",
+        "revision": "c87e591889e6e1a9805178cbcc586143b21643bb",
+        "sha256": "f3bd35367d460440bed688dcefa65e6f429d904d3ffab5a941ecf67dd9d2f1f2"
+      },
+      "version": "renewable-ppa-project-1.0.0"
+    },
+    {
+      "asset": "/evidence/renewable/ppa-negative-price-suspension.json",
+      "id": "ppa-negative-price-suspension",
+      "label": "PPA \u00b7 negative price suspension",
+      "scopeNote": "Copied complete #706 public synthetic receipt; separate PPA/project version",
+      "sha256": "0d379a9de4843abcdb650c33148c5e6d114ac06a580e016129c7b9969f3824bd",
+      "source": {
+        "path": "platform/services/quant-engine/tests/reference_studies/renewable-ppa-project-2026-12-07-observed.json",
+        "revision": "c87e591889e6e1a9805178cbcc586143b21643bb",
+        "sha256": "f3bd35367d460440bed688dcefa65e6f429d904d3ffab5a941ecf67dd9d2f1f2"
+      },
+      "version": "renewable-ppa-project-1.0.0"
+    }
+  ],
+  "scope": "public_synthetic_recorded_evidence",
+  "sources": {
+    "platform/services/quant-engine/declarations/renewable-1.1.0.json": "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405",
+    "platform/services/quant-engine/gefi_quant/renewable.py": "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693",
+    "platform/services/quant-engine/gefi_quant/renewable_ppa_project.py": "86b5810f4ec163bc5ef0d7f987b1f018692f7700f3ed6970a3a9c12797036ab9",
+    "platform/services/quant-engine/tests/reference_studies/renewable-ppa-project-2026-12-07-observed.json": "f3bd35367d460440bed688dcefa65e6f429d904d3ffab5a941ecf67dd9d2f1f2",
+    "platform/services/quant-engine/tests/test_m44_renewable_acceptance.py": "2b24a9769137b7574737f5389bc574b4a58bb35cd9e9b722407a4f7a16fcaa08"
+  }
+}

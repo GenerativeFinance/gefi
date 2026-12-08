@@ -1,0 +1,42 @@
+{
+  "studyId": "GF-M65-PAPER-QUOTING-V1",
+  "attemptId": "paired-quote-fixtures-001",
+  "dataClass": "public_synthetic_hand_constructed",
+  "split": "Five named conformance tapes only, with no fitting, validation split, or empirical holdout. Existing numerical receipts are historical inputs to the methodology and will not be overwritten.",
+  "informationCutoff": "Arrival order follows sequence and strictly increasing event clocks in these fixtures. At each event, remove expired quotes first. Mid events update the mark. Trade events may fill only previously live opposite-side quotes. Requotes follow eligible events before the declared horizon. The future markout is measurement only.",
+  "producer": {
+    "version": "avellaneda-stoikov-replay-1.0.0",
+    "sourceClosureSha256": {
+      "market_making.py": "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    },
+    "declarationPr": 730,
+    "declarationHead": "2fef6a805ea18e43814181f0db9a089ee23f9196",
+    "declarationPath": "platform/services/quant-engine/declarations/avellaneda-stoikov-replay-1.0.0.json",
+    "declarationSha256": "35b2c4304fd38d133432766e61f14fae5be5ab8c9c1a28a71eb6243a2cab37a0",
+    "legacyInputsSha256": "2a375375f0cb10d9fabc309b6b92f8d82a18fa9e6238d75b86561a77a9f46706",
+    "legacyObservedSha256": "b1f981b92b977e1959c0b4c63184728d56c41625a00112af2fba759869788cdf"
+  },
+  "baseInput": {"instrumentId": "synthetic-gfm65", "tickSize": "0.01", "quoteSize": 1, "inventoryLimit": 2, "riskAversion": "0.1", "volatility": "1", "liquidityK": "1.5", "horizonSeconds": "10", "markoutSeconds": "2", "initialCash": "0", "initialInventory": 0, "requestedAssurance": "none"},
+  "fillAssumptions": {"touch": "Aggressor price reaches or breaches the opposite quote", "through": "Aggressor price strictly breaches the opposite quote"},
+  "baseline": {
+    "paired": "Use the same inventory-aware quote policy, market tape, parameters and cancel latency under both fill assumptions. The instant-cancel control repeats the jump tape at zero cancellation delay.",
+    "oracle": "Signed exact cash and inventory ledger, mark-to-mid inventory contribution integrated at each mid change, conditional markouts at the last mid at or before fill time plus two seconds, independent Decimal Avellaneda-Stoikov formula with outward tick rounding. Registered diagnostic tolerance 1e-10 for unrounded price/spread only. Check accepted and refused quotes and independently allocate available aggressive trade quantity in own price-time priority."
+  },
+  "metrics": {
+    "financial": "Exact spread capture, inventory P&L, total mark-to-mid P&L, covered adverse-selection markout cost, unavailable markouts, cash and position conservation, fill rate and maximum absolute position. Cash/P&L in synthetic currency units; position in instrument units. Total equals spread plus inventory. Adverse selection is separately diagnostic.",
+    "policy": "Exact live-side reservation, tick placement, part-fill conservation, no self-crossing accepted quote, no fills after expiry, no new quotes at or after horizon. Record invalid-price, inventory and self-cross quote refusals plus no-liquidity, price-boundary, and exhausted-size trade outcomes per event."
+  },
+  "criteria": {"pairedRuns": 10, "auditMismatches": 0, "touchBoundaryContrast": 1, "delayedSelfCrossRefusal": 1, "saturationRefusal": 1, "invalidPriceRefusal": 1, "instantControlNoFill": 1, "postHorizonUncoveredMarkout": 1},
+  "computeBounds": {"wallSeconds": 20, "cases": 5, "variantsPerCase": 2, "eventsPerCaseMax": 8, "network": "none"},
+  "unmeasured": ["empirical execution quality and profitability", "calibrated fill probabilities and market impact", "exchange queues and live latency"],
+  "cases": [
+    {"id": "delayed-price-jump", "cancelLatencySeconds": "2", "overrides": {}, "events": [["0", "mid", "100"], ["1", "mid", "105"], ["2", "buy", "101.15", 1], ["3", "buy", "101.15", 1], ["4", "mid", "107"]]},
+    {"id": "instant-cancel-control", "cancelLatencySeconds": "0", "overrides": {}, "events": [["0", "mid", "100"], ["1", "mid", "105"], ["2", "buy", "101.15", 1], ["3", "buy", "101.15", 1], ["4", "mid", "107"]]},
+    {"id": "one-sided-saturation", "cancelLatencySeconds": "2", "overrides": {}, "events": [["0", "mid", "100"], ["1", "sell", "98.85", 1], ["2", "sell", "90", 2], ["3", "sell", "90", 1], ["4", "sell", "90", 1], ["5", "mid", "94"], ["6", "mid", "95"]]},
+    {"id": "post-horizon-stale-fill", "cancelLatencySeconds": "2", "overrides": {"horizonSeconds": "2"}, "events": [["0", "mid", "100"], ["1", "mid", "104"], ["2", "buy", "101", 1], ["2.5", "mid", "103"]]},
+    {"id": "all-quotes-refused", "cancelLatencySeconds": "2", "overrides": {"initialInventory": 2}, "events": [["0", "mid", "0.01"], ["1", "sell", "0.01", 1], ["2", "buy", "0.01", 1], ["3", "mid", "0.01"]]}
+  ]
+}

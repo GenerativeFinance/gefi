@@ -1,0 +1,20 @@
+{
+  "schema": "gefi.recap.dated-comparison-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "population": "Four fixed mechanical cases; no fit, holdout, empirical or investment-utility claim",
+  "informationCutoff": "2026-01-01",
+  "baseline": "Merged #716 worked input and unchanged recapitalization-1.1.0 producer",
+  "beforeTerms": [{"facilityId":"old","maturityDate":"2027-01-01","source":"Independent synthetic review term; not present in the old-facility producer contract"}],
+  "unresolvedTerms": ["No approved lender EBITDA/addback, net-debt or covenant observation definitions", "Old facility maturity is supplied review metadata, not a producer-enforced payoff term", "Old interest-rate schedule, conversion/ownership terms and independently approved policy revisions unavailable", "Forecast ends 2027-01-01; later principal remains outstanding without post-horizon cash or refinancing analysis"],
+  "cases": [
+    {"id":"recorded-base","label":"Recorded base refinance","operatingCashFlowMinor":"25","maturityDate":"2030-01-01","ebitdaMinor":"50","expected":{"endCashMinor":"10","remainingPrincipalMinor":"200","mandatoryPrincipalMinor":"0","afterHeadroom":{"numerator":"1","denominator":"10"}}},
+    {"id":"maturity-at-horizon","label":"Maturity at forecast boundary","operatingCashFlowMinor":"250","maturityDate":"2027-01-01","ebitdaMinor":"50","expected":{"endCashMinor":"35","remainingPrincipalMinor":"0","mandatoryPrincipalMinor":"200","afterHeadroom":{"numerator":"1","denominator":"10"}}},
+    {"id":"maturity-beyond-horizon","label":"Maturity moved beyond forecast","operatingCashFlowMinor":"250","maturityDate":"2030-01-01","ebitdaMinor":"50","expected":{"endCashMinor":"235","remainingPrincipalMinor":"200","mandatoryPrincipalMinor":"0","afterHeadroom":{"numerator":"1","denominator":"10"}}},
+    {"id":"undefined-ratio","label":"Nonpositive EBITDA · ratio unavailable","operatingCashFlowMinor":"25","maturityDate":"2030-01-01","ebitdaMinor":"0","expected":{"endCashMinor":"10","remainingPrincipalMinor":"200","mandatoryPrincipalMinor":"0","afterHeadroom":null}}
+  ],
+  "metricsAndThresholds": {"exactIntegerAndRationalAgreement":"All independent values equal; zero tolerance", "sourcesUsesResidualMinor":"0 for all funded cases", "inputMutationCount":0, "undefinedRatio":"null and undefined_nonpositive_ebitda; never zero or pass", "movedMaturity":"35/0 cash/debt becomes235/200; net assets unchanged at35; no repayment inferred", "receiptBinding":"Changing source, output, version, date or selected identity must withhold view"},
+  "units": "USD integer minor units, ratios exact rational, dates ISO UTC calendar dates",
+  "horizon": "2026-01-01 inclusive to2027-01-01 exclusive for accrual; debt service posts at end boundary",
+  "policy": "Supplied net debt/EBITDA only; no contractual compliance, ratings, activation or distribution authorization"
+}
