@@ -113,3 +113,39 @@ explicitly unavailable rather than being invented from a phase or cash date.
 service admission, review/export UI and contractual default/negative-cash policy
 approval remain acceptance gates. Original #819 numerical evidence and both
 single/joint stress implementations and receipts are preserved.
+
+## Executed result and acceptance map
+
+Source `731220a61ff652f273f3c4a85c8d14e2b99af92e` passes all 19 schedule-binding
+cases through the normal API test entry and API typechecking. The complete API
+suite has 168 collected, 167 passed, zero failed and one pre-existing optional
+Rust-service skip; none of the schedule cases is skipped. The
+[retained evidence](evidence/project-schedule-provenance-2026-12-08/verification.json)
+contains complete producer fixtures, shared record/receipt bindings, candidate
+manifests, source pointers, exact source hashes, commands and raw test results.
+
+Three genuine unchanged-kernel outputs were used. The base is computed; the
+cash-driver delay and separately moved phase grid retain actual blocked default
+prefixes. Missing `dscrDefinition` is rejected by the actual producer and has no
+new financial artifact. The scoped comparison/readback remains readable for
+schedule facts while current covenant review is blocked. No registered study is
+rescored, no covenant ratio computed and no debt-tail arithmetic duplicated.
+
+Meaningful negatives include altered phase/date/maturity even under rehashed
+byte metadata, old manifest relabelling, corrupted bytes, another-attempt receipt,
+foreign project candidate, post-byte-read access loss, source/environment/engine
+changes with identical inputs, and a transport pass hiding a blocked output.
+All emitted date/definition pointers resolve to their exact bound manifest value.
+
+| Original #154 criterion | Observed scope / exact remaining gate |
+| --- | --- |
+| Versioned declaration/units/horizon/policy | Version/source/configuration identities traced; standalone declaration and legal milestone/loan/covenant semantics still need owner approval. |
+| Authorized runs and provenance | Existing shared validators exercised with synthetic reference repositories; actual server-authorized runtime and durable ports remain unimplemented here. |
+| GF-M42 collected numerical evidence | #819 and original joint/core study hashes preserved; 19 schedule tests add no new financial score. |
+| Shared result envelope and retry | Existing envelope/attempt/receipt bindings reused; no competing result format or new serving attempt is introduced. |
+| CI and broader validation | Normal API collection and typecheck pass; shared CI unchanged. Permitted project/lender evidence and broader financial validation remain with their owners. |
+| Workspace availability/failures | Scoped component statuses supplied; production wiring, policy review, current-access UI and review/export workflow remain open. |
+
+Local Node24.22.3, Python3.12.14, Vitest4.1.12 and TypeScript5.9.3 were used.
+The available pnpm11.25.0 fallback reused dependencies with auto-install disabled;
+the repository declares pnpm10.33.3. Hosted results remain a separate gate.

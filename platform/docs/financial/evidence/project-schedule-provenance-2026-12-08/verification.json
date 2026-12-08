@@ -1,0 +1,143 @@
+{
+  "scope": "synthetic_schedule_contract_conformance_not_financial_acceptance",
+  "sourceRevision": "731220a61ff652f273f3c4a85c8d14e2b99af92e",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "checks": {
+    "schedule": {
+      "collected": 19,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    "fullApi": {
+      "exitCode": 0,
+      "collected": 168,
+      "passed": 167,
+      "failed": 0,
+      "skipped": 1,
+      "existingSkippedTest": "TypeScript talks to the actual Rust HTTP service"
+    },
+    "typecheck": {
+      "exitCode": 0
+    }
+  },
+  "executedFixtures": {
+    "actualCoreOutputs": 3,
+    "missingDefinitionProducerRejection": {
+      "code": "INPUT_FIELDS",
+      "field": "projectFinance"
+    },
+    "modeledOperationDates": {
+      "base": "2027-01-01",
+      "jointDriverDelay": "2027-01-01",
+      "separateMovedPhaseGrid": "2028-01-01"
+    },
+    "financing": {
+      "scheduledDraw": "2026-01-01",
+      "maturity": "2028-12-31",
+      "scheduledCalendarSpanDays": 1095,
+      "contractualOriginationOrTenor": "unavailable"
+    },
+    "movedAndDriverDelayedOutput": "blocked_default_terms_required with dated prefix only"
+  },
+  "priorWork": {
+    "819": {
+      "head": "0c46b93ee426d3f6cdab90257cb0e77242de21b3",
+      "receiptSha256": "f11768a89a08fd16d7bc886fb97a41077681e90ab52538f139b7f89bd7e0f1ff",
+      "coverageAndDebtTail": "unchanged, not recomputed here"
+    },
+    "695": {
+      "head": "1e02c7dca49f4068c879b7577540024b8797935f",
+      "studySha256": "0508db9d5b69cbff8c214b9ab912413f9515b17e0991ca3a77ecb0c709f96b3e",
+      "jointSamplerAndWeights": "unchanged"
+    }
+  },
+  "sharedInterfaces": [
+    "ManifestRepository",
+    "EvidenceRepository",
+    "RunManifest",
+    "Attempt",
+    "OutputReceipt",
+    "ExperimentResult",
+    "valuation_result envelope"
+  ],
+  "sourceFiles": {
+    "platform/apps/api/src/model-results/project-finance-schedule-readback.test.ts": "989b82ed7756f46ce81923f6ca79b920de1f5ad2ce068d0e345c1454c152f940",
+    "platform/apps/api/src/model-results/project-finance-schedule-readback.ts": "eaa735c22313b4b040771d018e8a9d195e7577c6fd9bfa0958d2ee18079bb29a",
+    "platform/docs/financial/project-finance-schedule-provenance.md": "299d1e31f2736ab22a0a066d6eb08573704216c37effce99c966537fc91a3ea6",
+    "platform/services/quant-engine/tests/export_project_schedule_cases.py": "089ba1f3d373021a56138d50a0b5c1b01c145ef25ebe3228c6867e2c5ca45574"
+  },
+  "producerSourceFiles": {
+    "tests/export_project_schedule_cases.py": "089ba1f3d373021a56138d50a0b5c1b01c145ef25ebe3228c6867e2c5ca45574",
+    "gefi_quant/project_finance.py": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+    "gefi_quant/project_finance_sensitivity.py": "92f97704888f9882b211b8abcc9fd946b781fb5e9c9bcddacae8485fe087e5d1",
+    "gefi_quant/project_finance_joint_stress.py": "687a89a69bdddc16ee45fae5be90a06cec55983533dd8f0ac8c74def7384b37f",
+    "tests/project-finance-fixtures.json": "b4b4a01cb08dfa425716b66b938b36b912c13d18829ac3488ca48d1909550aad"
+  },
+  "environment": {
+    "node": "24.22.3",
+    "pnpmActual": "11.25.0 fallback with dependency auto-install disabled",
+    "pnpmDeclared": "10.33.3",
+    "python": "3.12.14 (main, Sep 29 2026, 14:50:19) [Clang 22.1.3 ]",
+    "vitest": "4.1.12",
+    "typescript": "5.9.3",
+    "os": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "commands": [
+    "TEST_PROJECT_SCHEDULE_EVIDENCE=<fresh-directory> GEFI_SCHEDULE_PYTHON=<python3.12> pnpm --config.verify-deps-before-run=false --dir platform/apps/api run test --reporter=json --outputFile=<api-tests.json>",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/api run typecheck"
+  ],
+  "artifacts": {
+    "api-tests.json": {
+      "sha256": "120ef1a8e77cb6b5f5eda82620ddde5ac8037ab0b27f1ad5d0bc878bdbceec18",
+      "bytes": 59511
+    },
+    "api-tests.txt": {
+      "sha256": "9ae89a0aec69998342f78fdc32f178eb6470b543c8ac4c3c40dfdd8d9319911c",
+      "bytes": 149
+    },
+    "readbacks/base-shared-readback.json": {
+      "sha256": "6dff6785202a6330c1822f6089129f1ddee320c68d0e011fc6876e437a23c193",
+      "bytes": 21090
+    },
+    "readbacks/joint-driver-delay.json": {
+      "sha256": "b81ba7f16cf9b16121ab253bf2dab2517d51cd17babea42459d3e6589eaa80a9",
+      "bytes": 10423
+    },
+    "readbacks/missing-covenant-candidate.json": {
+      "sha256": "13a24da8f7cdb51d17065982ea16faef88c62fcc86bb6b5c5f220e5df63eef05",
+      "bytes": 20216
+    },
+    "readbacks/moved-operation-candidate.json": {
+      "sha256": "842602147d87f8d25c2d132d800b7f1f824bae8d6ed789ca99fdd3ec31c4583a",
+      "bytes": 20381
+    },
+    "readbacks/moved-start-observed-prefix.json": {
+      "sha256": "2f66980103d4a8ad5b0aa753929cce2ea4b371fd46cc4c0a3ab44a48acafa147",
+      "bytes": 10505
+    },
+    "readbacks/producer-fixtures.json": {
+      "sha256": "3bf154ccc0bd2dba535e6ac9817e7b9b7ff910b2f32338aa40ab7d9592be0e0d",
+      "bytes": 44665
+    },
+    "typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    }
+  },
+  "remainingGates": [
+    "reviewed standalone GF-M42 declaration/status mapping and runtime activation",
+    "current authorized source/model/result ports and durable service composition",
+    "approved named milestone/COD records and documentary versions",
+    "contractual loan-start/tenor semantics",
+    "approved lender observation/applicability/grace/distribution policy versions",
+    "composition with #819 financial/default/readiness gates"
+  ],
+  "notEstablished": [
+    "financial coverage assessment or debt-tail reconciliation",
+    "approved lender/legal terms",
+    "new quantitative experiment",
+    "authorized deployment or durable admission",
+    "calibrated joint stress probabilities"
+  ]
+}
