@@ -23,6 +23,31 @@ funding status and the final disposition separately.
 
 The dated management incentive assumes independent cliffs and treats unvested awards as unearned at exit. Employment, performance, acceleration and instrument-specific forfeiture terms require a separately specified policy. The recap result is a financing scenario. It does not authorize a transfer or a covenant interpretation. The renewable result accepts supplied cash receipts and physical inputs. It does not determine credit eligibility or estimate resource probabilities.
 
+### GF-M27 funding and distribution readout
+
+| Outcome | Existing result fields |
+| --- | --- |
+| Financing funded | `computed`, zero `fundingGapMinor`, and a debt schedule with `fundingStatus: covered`. Report the optional distribution separately. |
+| Distribution partly funded | `computed`, positive `distributionMinor`, and positive `unfulfilledDistributionMinor`. The covered refinancing retires the full old facilities. |
+| Distribution unpaid | A positive `unfulfilledDistributionMinor` and zero `distributionMinor`. `distributionWithheldForDebtFunding` identifies the debt-priority rerun. A zero request leaves both amounts zero. |
+| Closing blocked | `blocked_insufficient_refinancing`, positive `fundingGapMinor`, zero distributed and retained cash, and a null debt schedule. The payoff and fees are mandatory uses in the proposed bridge. |
+| Debt schedule blocked | `blocked_debt_funding`, zero closing financing gap, zero final distribution, and a debt schedule with `fundingStatus: shortfall`. Report the nested shortfall and arrears. |
+
+The result declaration rejects incompatible status, debt schedule, closing gap, and distribution combinations. Partial funding here refers to the optional distribution. The implemented closing path is full refinancing of the supplied old facilities.
+
+The focused declaration suite reconciles the bridge directly from the input, in USD minor units. In the fully funded case, 20 opening cash plus 200 new borrowing supplies 220. Old principal of 100, accrued interest of 5 and a prepayment fee of 5 form a 110 payoff. Separate transaction fees of 5 and the 100 distribution leave 5 for the new debt schedule. A request of 1,000 receives 105 and leaves 895 unfulfilled. Reserving 10 on the 100 request caps payment at 95. Sources of 100 against mandatory uses of 115 leave a 15 gap, no schedule, and no distribution. Duplicate old-facility IDs fail `DUPLICATE_PAYOFF` even when the claimed payoff amounts differ. The debt tests begin with retained closing cash and the new facilities, then independently recompute cash and principal from paid service in each period. The schedule's unique `cashEvents` reconcile to the same draws and paid service and are a detail view of those cash movements.
+
+Rate/sweep compatibility uses the owner producer at [#716](https://github.com/GenerativeFinance/gefi/pull/716), exact head `c15bd7e8de4b430ccc1712be7c1af424888ef3d5`, already on main. The baseline and three nested scenarios match the owner receipt, including the downside's 45 principal sweep and 45 closing cash. A 900,000-ppm reference shock leaves the top-level grid `computed_scenarios` while its downside stays `blocked_debt_funding`. It pays 130 of 200 interest, leaves 70 unpaid, and distributes zero. Read each nested outcome before presenting availability. [Rate/sweep handoff](recapitalization-rate-sweep.md)
+
+Run from the repository root.
+
+```sh
+PYTHONPATH=platform/evaluation:platform/services/quant-engine:platform/services/quant-engine/tests \
+  python3 -m unittest discover -s platform/evaluation/tests -p 'test_recapitalization_declaration.py'
+```
+
+The original GF-M27 experiment remains the six-case, nine-execution `recapitalization-1.0.0` result. Version 1.1.0 still reports `not_run` for its own experiment. Authorized product execution, dataset and attempt evidence, and workspace availability remain separate acceptance work.
+
 ### Renewable construction and negative prices
 
 The worked cases in `services/quant-engine/tests/test_m44_renewable_acceptance.py`

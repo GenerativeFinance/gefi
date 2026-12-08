@@ -1,0 +1,322 @@
+{
+  "profile": "gfm09-reviewer-case-v1",
+  "use": "public-synthetic-conformance-redistributable",
+  "assessments": {
+    "portfolio": {
+      "asOf": "2026-11-20",
+      "currency": "USD",
+      "minorDigits": 2,
+      "ruleSet": {
+        "version": "review-rule-3",
+        "weights": {
+          "financial": "2",
+          "operational": "3",
+          "cyber": "2",
+          "concentration": "1"
+        },
+        "evidenceMaxAgeDays": {
+          "financial": 90,
+          "cyber": 60
+        },
+        "incidentLookbackDays": 60,
+        "incidentPoints": {
+          "material": "0.6",
+          "minor": "0.05"
+        },
+        "reviewThreshold": "0.4",
+        "materialChangeDelta": "0.2"
+      },
+      "vendors": [
+        {
+          "id": "aurora-main",
+          "legalName": "Aurora Switch Ltd",
+          "taxId": "SYN-AS090",
+          "country": "US",
+          "category": "synthetic-cloud",
+          "approvalStatus": "approved",
+          "annualSpendMinor": "5000"
+        },
+        {
+          "id": "aurora-alias",
+          "legalName": "Bright Spur Hosting Ltd",
+          "taxId": "syn as090",
+          "country": "US",
+          "category": "synthetic-cloud",
+          "approvalStatus": "pending",
+          "annualSpendMinor": "1000"
+        },
+        {
+          "id": "harbor-east",
+          "legalName": "Harbor Routes Inc",
+          "taxId": "SYN-HB11",
+          "country": "US",
+          "category": "synthetic-cloud",
+          "approvalStatus": "approved",
+          "annualSpendMinor": "3000"
+        },
+        {
+          "id": "harbor-west",
+          "legalName": "Harbor Routes Ltd",
+          "taxId": "SYN-HB12",
+          "country": "US",
+          "category": "synthetic-cloud",
+          "approvalStatus": "approved",
+          "annualSpendMinor": "2000"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "fin-earlier",
+          "vendorId": "aurora-main",
+          "component": "financial",
+          "observedOn": "2026-09-29",
+          "riskScore": "0.8",
+          "source": "synthetic-financial"
+        },
+        {
+          "id": "fin-current",
+          "vendorId": "aurora-main",
+          "component": "financial",
+          "observedOn": "2026-10-16",
+          "riskScore": "0.2",
+          "source": "synthetic-financial"
+        },
+        {
+          "id": "cyber-expired",
+          "vendorId": "aurora-main",
+          "component": "cyber",
+          "observedOn": "2026-08-01",
+          "riskScore": "0.95",
+          "source": "synthetic-cyber"
+        },
+        {
+          "id": "fin-future",
+          "vendorId": "aurora-main",
+          "component": "financial",
+          "observedOn": "2026-11-22",
+          "riskScore": "0.99",
+          "source": "synthetic-financial"
+        }
+      ],
+      "incidents": [
+        {
+          "id": "main-material",
+          "vendorId": "aurora-main",
+          "occurredOn": "2026-11-04",
+          "reportedOn": "2026-11-06",
+          "severity": "material"
+        },
+        {
+          "id": "alias-material",
+          "vendorId": "aurora-alias",
+          "occurredOn": "2026-11-08",
+          "reportedOn": "2026-11-09",
+          "severity": "material"
+        },
+        {
+          "id": "late-reported",
+          "vendorId": "aurora-main",
+          "occurredOn": "2026-11-14",
+          "reportedOn": "2026-11-21",
+          "severity": "material"
+        }
+      ],
+      "priorAssessments": [
+        {
+          "vendorId": "aurora-main",
+          "ruleVersion": "review-rule-3",
+          "asOf": "2026-10-28",
+          "compositeScore": "0.15"
+        }
+      ],
+      "requestedAssurance": "none"
+    },
+    "no-current-weight": {
+      "asOf": "2026-11-20",
+      "currency": "USD",
+      "minorDigits": 2,
+      "ruleSet": {
+        "version": "cyber-only-1",
+        "weights": {
+          "financial": "0",
+          "operational": "0",
+          "cyber": "1",
+          "concentration": "0"
+        },
+        "evidenceMaxAgeDays": {
+          "financial": 90,
+          "cyber": 60
+        },
+        "incidentLookbackDays": 60,
+        "incidentPoints": {
+          "material": "0.6",
+          "minor": "0.05"
+        },
+        "reviewThreshold": "0.4",
+        "materialChangeDelta": "0.2"
+      },
+      "vendors": [
+        {
+          "id": "boreal-cache",
+          "legalName": "Boreal Cache LLC",
+          "taxId": "SYN-BC31",
+          "country": "US",
+          "category": "synthetic-cloud",
+          "approvalStatus": "approved",
+          "annualSpendMinor": "4500"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "boreal-stale",
+          "vendorId": "boreal-cache",
+          "component": "cyber",
+          "observedOn": "2026-08-01",
+          "riskScore": "0.1",
+          "source": "synthetic-cyber"
+        }
+      ],
+      "incidents": [],
+      "priorAssessments": [
+        {
+          "vendorId": "boreal-cache",
+          "ruleVersion": "cyber-only-1",
+          "asOf": "2026-10-28",
+          "compositeScore": "0.3"
+        }
+      ],
+      "requestedAssurance": "none"
+    }
+  },
+  "identity": {
+    "labelledPairs": [
+      {
+        "id": "label-aurora",
+        "vendorIds": [
+          "aurora-alias",
+          "aurora-main"
+        ],
+        "label": "same_supplier"
+      },
+      {
+        "id": "label-harbor",
+        "vendorIds": [
+          "harbor-east",
+          "harbor-west"
+        ],
+        "label": "different_supplier"
+      }
+    ],
+    "maxReviewPairs": 20
+  },
+  "attributionReplay": {
+    "checkpoints": [
+      "2026-10-25"
+    ],
+    "horizonDays": 30
+  },
+  "sources": {
+    "aurora-main": {
+      "sourceId": "synthetic-vendor-registry",
+      "sourceVersion": "2026-10-01-r3",
+      "observedOn": "2026-10-01",
+      "availableOn": "2026-10-02"
+    },
+    "aurora-alias": {
+      "sourceId": "synthetic-vendor-registry",
+      "sourceVersion": "2026-10-04-r1",
+      "observedOn": "2026-10-04",
+      "availableOn": "2026-10-05"
+    },
+    "harbor-east": {
+      "sourceId": "synthetic-vendor-registry",
+      "sourceVersion": "2026-09-20-r4",
+      "observedOn": "2026-09-20",
+      "availableOn": "2026-09-21"
+    },
+    "harbor-west": {
+      "sourceId": "synthetic-vendor-registry",
+      "sourceVersion": "2026-09-23-r2",
+      "observedOn": "2026-09-23",
+      "availableOn": "2026-09-24"
+    },
+    "fin-earlier": {
+      "sourceId": "synthetic-financial",
+      "sourceVersion": "2026-09-29-r1",
+      "observedOn": "2026-09-29",
+      "availableOn": "2026-09-29"
+    },
+    "fin-current": {
+      "sourceId": "synthetic-financial",
+      "sourceVersion": "2026-10-16-r2",
+      "observedOn": "2026-10-16",
+      "availableOn": "2026-10-16"
+    },
+    "cyber-expired": {
+      "sourceId": "synthetic-cyber",
+      "sourceVersion": "2026-08-01-r1",
+      "observedOn": "2026-08-01",
+      "availableOn": "2026-08-01"
+    },
+    "fin-future": {
+      "sourceId": "synthetic-financial",
+      "sourceVersion": "2026-11-22-r3",
+      "observedOn": "2026-11-22",
+      "availableOn": "2026-11-22"
+    },
+    "main-material": {
+      "sourceId": "synthetic-incident-log",
+      "sourceVersion": "2026-11-06-r1",
+      "observedOn": "2026-11-04",
+      "availableOn": "2026-11-06"
+    },
+    "alias-material": {
+      "sourceId": "synthetic-incident-log",
+      "sourceVersion": "2026-11-09-r1",
+      "observedOn": "2026-11-08",
+      "availableOn": "2026-11-09"
+    },
+    "late-reported": {
+      "sourceId": "synthetic-incident-log",
+      "sourceVersion": "2026-11-21-r1",
+      "observedOn": "2026-11-14",
+      "availableOn": "2026-11-21"
+    },
+    "prior-aurora-main": {
+      "sourceId": "synthetic-prior-score",
+      "sourceVersion": "2026-10-28-r1",
+      "observedOn": "2026-10-28",
+      "availableOn": "2026-10-28"
+    },
+    "boreal-cache": {
+      "sourceId": "synthetic-vendor-registry",
+      "sourceVersion": "2026-10-05-r2",
+      "observedOn": "2026-10-05",
+      "availableOn": "2026-10-06"
+    },
+    "boreal-stale": {
+      "sourceId": "synthetic-cyber",
+      "sourceVersion": "2026-08-01-r5",
+      "observedOn": "2026-08-01",
+      "availableOn": "2026-08-01"
+    },
+    "prior-boreal-cache": {
+      "sourceId": "synthetic-prior-score",
+      "sourceVersion": "2026-10-28-r2",
+      "observedOn": "2026-10-28",
+      "availableOn": "2026-10-28"
+    },
+    "label-aurora": {
+      "sourceId": "synthetic-identity-adjudication",
+      "sourceVersion": "fixture-label-v1",
+      "observedOn": "2026-11-14",
+      "availableOn": "2026-11-14"
+    },
+    "label-harbor": {
+      "sourceId": "synthetic-identity-adjudication",
+      "sourceVersion": "fixture-label-v1",
+      "observedOn": "2026-11-14",
+      "availableOn": "2026-11-14"
+    }
+  }
+}

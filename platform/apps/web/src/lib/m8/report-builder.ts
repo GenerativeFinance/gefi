@@ -54,17 +54,17 @@ export const TEMPLATES: Readonly<Record<TemplateId, Template>> = {
     label: "Portfolio scenario report",
     sources: ["PF-01", "RB-0012"],
     period: "Jun 2 – Nov 30, 2026 (250 trading days of fixture history)",
-    methodology: "Historical-simulation risk figures for the frozen PF-01 snapshot; a proposed rebalance as a scenario.",
+    methodology: "Historical-simulation risk figures for the frozen PF-01 snapshot.",
     defaultTitle: "PF-01 scenario note",
   },
 };
 
 export type Visibility = "private" | "named" | "workspace" | "public";
 export const VISIBILITY: ReadonlyArray<{ id: Visibility; label: string; detail: string; supported: boolean }> = [
-  { id: "private", label: "Private", detail: "Only you can open it.", supported: true },
-  { id: "named", label: "Named recipients", detail: "Only the people you list. Nothing is sent; they would open it in GeFi.", supported: true },
-  { id: "workspace", label: "Workspace", detail: "Every member of Northwind Analytics.", supported: true },
-  { id: "public", label: "Public link", detail: "Not available: no publication service exists, so no public link can be made.", supported: false },
+  { id: "private", label: "Private", detail: "Local preview for your own use. The downloaded file has no access controls.", supported: true },
+  { id: "named", label: "Named recipients", detail: "Records the intended recipients. They receive no access or delivery.", supported: true },
+  { id: "workspace", label: "Workspace", detail: "Records Northwind Analytics as the intended audience. No workspace access is granted.", supported: true },
+  { id: "public", label: "Public link", detail: "Public links are unavailable for this local preview.", supported: false },
 ];
 
 export const PEOPLE = ["Tomás Weber", "Leila Haddad", "Ana Ribeiro"] as const;
@@ -81,19 +81,28 @@ export const RISK_FIGURES: readonly RiskFigure[] = [
 /** Groups figures that share horizon and confidence. Groups are shown apart; nothing is ever summed. */
 export function riskGroups(ids: readonly string[]) {
   const chosen = RISK_FIGURES.filter((f) => ids.includes(f.id));
-  const key = (f: RiskFigure) => `${f.horizonDays}-day, ${Math.round(f.confidence * 100)}%`;
   const groups = new Map<string, RiskFigure[]>();
-  for (const f of chosen) groups.set(key(f), [...(groups.get(key(f)) ?? []), f]);
-  return [...groups.entries()].map(([basis, figures]) => ({ basis, figures }));
+  for (const figure of chosen) {
+    const key = `${figure.horizonDays}:${figure.confidence}`;
+    groups.set(key, [...(groups.get(key) ?? []), figure]);
+  }
+  return [...groups.values()].map((figures) => {
+    const { horizonDays, confidence } = figures[0];
+    const percent = confidence.toLocaleString("en-US", { style: "percent", maximumFractionDigits: 8 });
+    return { basis: `${horizonDays}-day, ${percent}`, horizonDays, confidence, figures };
+  });
 }
 
 /** A total is refused every time, with the specific reason for this selection. */
 export function totalRefusal(ids: readonly string[]): string {
   const groups = riskGroups(ids);
-  if (ids.length < 2) return "Choose at least two figures to see why they are not added.";
+  if (groups.reduce((count, group) => count + group.figures.length, 0) < 2)
+    return "Choose at least two figures to see why they are not added.";
   if (groups.length > 1)
     return `Not added: these figures use different horizons or confidence levels (${groups.map((g) => g.basis).join(" and ")}). They are shown in separate groups.`;
-  return "Not added: VaR is not additive. Position VaRs do not sum to the portfolio VaR because losses do not peak on the same days.";
+  if (groups[0].figures.some((figure) => figure.scope === "Whole portfolio"))
+    return "Not added: VaR is not additive. The portfolio figure already covers its positions, so adding them again would double count exposure.";
+  return "Not added: VaR is not additive. Position VaRs cannot establish portfolio VaR without the joint loss distribution.";
 }
 
 export type Draft = Readonly<{
@@ -129,6 +138,8 @@ export function draftIssues(d: Draft): Issue[] {
   if (d.visibility === "public") issues.push({ field: "visibility", message: "A public link is not available. Choose private, named recipients or workspace." });
   if (d.visibility === "named" && d.recipients.length === 0) issues.push({ field: "recipients", message: "Choose at least one named recipient, or pick another visibility." });
   if (d.sources.length === 0) issues.push({ field: "sources", message: "Cite at least one source." });
+  else if (d.template === "model_evidence" && (!d.sources.includes("MDL-0012") || !d.sources.includes("EVAL-0440")))
+    issues.push({ field: "sources", message: "The model-evidence report requires both MDL-0012 and its evaluation EVAL-0440." });
   for (const id of d.sources) {
     const s = SOURCES[id];
     if (!s.exists) issues.push({ field: "sources", message: `${s.id} (${s.kind.toLowerCase()}) no longer exists: ${s.note} Remove it from the report to continue.` });
@@ -156,7 +167,7 @@ export type ExportState = "blocked" | "not_generated" | "stale" | "ready";
 export function exportState(d: Draft, preview: Preview | null, changes: readonly Change[]): ExportState {
   if (draftIssues(d).length) return "blocked";
   if (!preview || JSON.stringify(preview.draft) !== JSON.stringify(d)) return "not_generated";
-  if (changes.some((c) => c.template === d.template && c.seq > preview.changesSeen && d.sources.includes(c.source))) return "stale";
+  if (changes.some((c) => c.seq > preview.changesSeen && sourceChanged(d, c))) return "stale";
   return "ready";
 }
 
@@ -164,12 +175,24 @@ export const EXPORT_LABEL: Record<ExportState, string> = {
   blocked: "Blocked · fix the items above",
   not_generated: "Not generated · no file exists yet",
   stale: "Stale · a source changed after this preview",
-  ready: "Ready · local preview, current",
+  ready: "Ready · local preview",
 };
 
+export function sourceChanged(draft: Draft, change: Change): boolean {
+  return change.template === draft.template && draft.sources.includes(change.source);
+}
+
+export function reportingMethodology(draft: Draft): string {
+  return draft.template === "model_evidence" && !draft.sources.includes("REV-0058")
+    ? "Out-of-time holdout evaluation of one model version. Review record omitted."
+    : TEMPLATES[draft.template].methodology;
+}
+
 /** The downloadable file: what was cited, at which versions, for whom, with its demo labels. */
-export function draftFile(d: Draft, preview: Preview) {
+export function draftFile(preview: Preview, changes: readonly Change[]) {
+  const d = preview.draft;
   const t = TEMPLATES[d.template];
+  const sourceChanges = changes.filter((c) => c.seq <= preview.changesSeen && sourceChanged(d, c));
   return {
     format: REPORT_DRAFT_FORMAT,
     title: d.title.trim(),
@@ -181,9 +204,17 @@ export function draftFile(d: Draft, preview: Preview) {
       delivered: false,
     },
     period: t.period,
-    methodology: t.methodology,
+    methodology: reportingMethodology(d),
     sources: d.sources.map((id) => ({ id, kind: SOURCES[id].kind, version: SOURCES[id].version })),
-    riskFigures: riskGroups(d.risk).map((g) => ({ basis: g.basis, figures: g.figures.map((f) => ({ id: f.id, label: f.label, valueUsd: f.value, scope: f.scope })), total: null })),
+    sourceStatus: sourceChanges.length ? "historical" : "as_recorded",
+    sourceWarnings: [...new Set(sourceChanges.map((change) => change.message))],
+    riskFigures: riskGroups(d.risk).map((g) => ({
+      basis: g.basis,
+      horizonDays: g.horizonDays,
+      confidence: g.confidence,
+      figures: g.figures.map((f) => ({ id: f.id, label: f.label, valueUsd: f.value, scope: f.scope, method: f.method })),
+      total: null,
+    })),
     labels: ["demo fixture data", "simulated compute", "not reviewed", "no proof"],
     redaction: "No borrower-level or account-level personal data included.",
     generatedAt: new Date(preview.generatedAt).toISOString(),

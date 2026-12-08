@@ -1,0 +1,13 @@
+{
+  "scope": "headless host diagnostic; not a product acceptance pass",
+  "bundledBrowser": "Chromium headless shell 159.0.8154.6, Playwright 1.63.0",
+  "alsoObserved": "external Google Chrome headless",
+  "bareControl": "select with A/B/C options, initial A; no application event handlers",
+  "documentHasFocus": true,
+  "observedKeys": [
+    {"key": "ArrowDown", "defaultPrevented": false, "selectedAfter": "A"},
+    {"key": "ArrowDown", "defaultPrevented": false, "selectedAfter": "A"},
+    {"key": "Enter", "defaultPrevented": false, "selectedAfter": "A"}
+  ],
+  "conclusion": "Native option-popup keyboard selection remains unverified on this host. Keep this gap; test the actual Previous/Next case buttons through Enter separately."
+}

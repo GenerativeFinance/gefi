@@ -711,19 +711,56 @@
         }
       },
       {
-        "if": {
-          "properties": {
-            "computationStatus": {"const": "blocked_insufficient_refinancing"}
+        "oneOf": [
+          {
+            "properties": {
+              "computationStatus": {"const": "blocked_insufficient_refinancing"},
+              "fundingGapMinor": {"not": {"const": "0"}},
+              "distributionMinor": {"const": "0"},
+              "retainedCashMinor": {"const": "0"},
+              "debtSchedule": {"const": null},
+              "proposedDistributionFundingStatus": {"const": "blocked_insufficient_refinancing"},
+              "distributionWithheldForDebtFunding": {"const": false}
+            }
+          },
+          {
+            "properties": {
+              "computationStatus": {"const": "blocked_debt_funding"},
+              "fundingGapMinor": {"const": "0"},
+              "distributionMinor": {"const": "0"},
+              "debtSchedule": {
+                "type": "object",
+                "properties": {"fundingStatus": {"const": "shortfall"}}
+              },
+              "proposedDistributionFundingStatus": {"const": "blocked_debt_funding"}
+            }
+          },
+          {
+            "properties": {
+              "computationStatus": {"const": "computed"},
+              "fundingGapMinor": {"const": "0"},
+              "debtSchedule": {
+                "type": "object",
+                "properties": {"fundingStatus": {"const": "covered"}}
+              }
+            },
+            "if": {
+              "properties": {"distributionWithheldForDebtFunding": {"const": false}}
+            },
+            "then": {
+              "properties": {"proposedDistributionFundingStatus": {"const": "computed"}}
+            }
           }
+        ]
+      },
+      {
+        "if": {
+          "properties": {"requestedDistributionMinor": {"const": "0"}}
         },
         "then": {
           "properties": {
-            "debtSchedule": {"const": null}
-          }
-        },
-        "else": {
-          "properties": {
-            "debtSchedule": {"$ref": "#/$defs/debtOutput"}
+            "distributionMinor": {"const": "0"},
+            "unfulfilledDistributionMinor": {"const": "0"}
           }
         }
       },
@@ -736,6 +773,8 @@
         "then": {
           "properties": {
             "distributionMinor": {"const": "0"},
+            "requestedDistributionMinor": {"not": {"const": "0"}},
+            "unfulfilledDistributionMinor": {"not": {"const": "0"}},
             "proposedDistributionFundingStatus": {"const": "blocked_debt_funding"}
           }
         }

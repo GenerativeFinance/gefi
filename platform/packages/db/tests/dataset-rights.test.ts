@@ -156,19 +156,54 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
       snapshots: [{ id: "vintage-1", parentSnapshotId: null }] });
     expect((await unrelated.request(path + "/ledger?snapshotId=vintage-2", { headers })).status).toBe(404);
     const selected = path + "/ledger?snapshotId=vintage-2";
+    const retained = await right.resolve(scope, "vintage-2");
+    const selectedMetadata = {
+      id: retained.body.id, datasetId: dataset.id, snapshotDigest: retained.snapshotDigest,
+      schemaDigest: retained.body.schemaDigest, policyDigest: retained.body.policyDigest,
+      parentSnapshotId: first.id, recordCount: 1,
+    };
+    const metadataResponse = await app.request(selected, { headers });
+    expect(metadataResponse.status).toBe(200);
+    expect(metadataResponse.headers.get("Cache-Control")).toBe("private, no-store");
+    const metadata = await metadataResponse.json();
+    expect(metadata).toMatchObject({ snapshot: selectedMetadata, decision: null });
+    expect(metadata.snapshot).not.toHaveProperty("records");
+    expect(JSON.stringify(metadata)).not.toContain("private_commitment_1");
     expect((await app.request(selected + "&use=evaluation", { headers })).status).toBe(400);
+
     const evaluation = selected + "&use=evaluation&output=aggregate_metrics";
-    expect(await (await app.request(evaluation, { headers })).json()).toMatchObject({ decision: {
-      status: "blocked", reason: "rights_expired_revoked_or_incompatible", existingArtifactAction: "require_review",
-    } });
-    await left.policy({ ...policy, version: 3, expiresAt: "2099-12-01T00:00:00Z", retentionUntil: "2099-12-01T00:00:00Z" });
-    expect(await (await app.request(evaluation, { headers })).json()).toMatchObject({ decision: {
-      status: "permitted", boundary: "participant_local", permittedOutput: "aggregate_metrics",
-    } });
-    expect(await (await app.request(selected + "&use=evaluation&output=raw_records", { headers })).json()).toMatchObject({
-      decision: { status: "blocked", reason: "raw_data_stays_local" },
+    const expired = { ...policy, version: 3, expiresAt: "2026-02-01T00:00:00Z", retentionUntil: "2099-12-01T00:00:00Z" };
+    await left.policy(expired);
+    expect(await (await app.request(evaluation, { headers })).json()).toMatchObject({
+      snapshot: selectedMetadata, policy: { version: 3, revoked: false },
+      decision: { status: "blocked", reason: "rights_expired_revoked_or_incompatible", existingArtifactAction: "quarantine" },
     });
+
+    const active = { ...expired, version: 4, expiresAt: "2099-12-01T00:00:00Z" };
+    await left.policy(active);
+    expect(await (await app.request(evaluation, { headers })).json()).toMatchObject({
+      snapshot: selectedMetadata,
+      decision: { status: "permitted", boundary: "participant_local", permittedOutput: "aggregate_metrics",
+        binding: { datasetId: dataset.id, snapshotId: retained.body.id, snapshotDigest: retained.snapshotDigest,
+          schemaDigest: retained.body.schemaDigest, policyDigest: await digest("data-policy", active) },
+      },
+    });
+    expect(await (await app.request(selected + "&use=evaluation&output=raw_records", { headers })).json()).toMatchObject({
+      snapshot: selectedMetadata, decision: { status: "blocked", reason: "raw_data_stays_local" },
+    });
+
+    await left.policy({ ...active, version: 5, revoked: true, existingArtifactAction: "require_review" });
+    expect(await (await app.request(evaluation, { headers })).json()).toMatchObject({
+      snapshot: selectedMetadata, policy: { version: 5, revoked: true },
+      decision: { status: "blocked", reason: "rights_expired_revoked_or_incompatible", existingArtifactAction: "require_review" },
+    });
+    expect(await (await app.request(selected, { headers })).json()).toMatchObject({ snapshot: selectedMetadata, decision: null });
+
     await sql`update domain_project_grants set revoked_at=now() where organization_id=${tenantId} and project_id='portfolio' and user_id=${userId}`;
-    expect((await app.request(evaluation, { headers })).status).toBe(404);
+    for (const url of [selected, evaluation]) {
+      const denied = await app.request(url, { headers });
+      expect(denied.status).toBe(404);
+      expect(await denied.json()).toEqual({ error: "not_found" });
+    }
   });
 });
