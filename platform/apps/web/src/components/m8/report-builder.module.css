@@ -1,0 +1,145 @@
+.preview {
+  background: #0b0e1a;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.identity {
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 8px;
+}
+
+.identity h3 {
+  font-size: 1.125rem;
+  margin: 4px 0 8px;
+}
+
+.facts {
+  display: grid;
+  gap: 6px 16px;
+  grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+  margin: 8px 0;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.facts ul {
+  margin: 0;
+  padding-left: 1rem;
+}
+
+.sourceLabel {
+  display: block;
+}
+
+.riskGroup {
+  margin-block: 12px;
+}
+
+@media screen and (max-width: 600px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts dd + dt {
+    margin-top: 6px;
+  }
+}
+
+@media print {
+  :global(.app):has(.preview) :not(.preview):not(.preview *):not(:has(.preview)) {
+    display: none !important;
+  }
+
+  :global(.app):has(.preview),
+  :global(.app):has(.preview) :has(.preview) {
+    background: white !important;
+    display: block !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    position: static !important;
+    width: auto !important;
+  }
+
+  .preview,
+  .preview * {
+    background: white !important;
+    color: black !important;
+  }
+
+  /* Repeat the report identity without adding a second copy to the accessible preview. */
+  .preview {
+    border: 0 !important;
+    display: table;
+    font-size: 10pt;
+    line-height: 1.35;
+    padding: 0 !important;
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .identity {
+    break-inside: avoid;
+    display: table-header-group;
+    padding: 0;
+  }
+
+  .identity h3 {
+    font-size: 12pt;
+    line-height: 1.15;
+    margin: 0 0 2px;
+  }
+
+  .identity .facts {
+    display: grid;
+    gap: 2px 8px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    margin: 2px 0;
+  }
+
+  .identity .facts dd {
+    margin: 0;
+  }
+
+  .reportBody {
+    display: table-row-group;
+  }
+
+  .facts {
+    display: block;
+  }
+
+  .facts dt {
+    break-after: avoid;
+  }
+
+  .facts dd {
+    margin-bottom: 4pt;
+  }
+
+  .facts li,
+  .riskGroup tr {
+    break-inside: avoid;
+  }
+
+  .riskGroup :global(.tw) {
+    overflow: visible !important;
+  }
+
+  .riskGroup table {
+    min-width: 0 !important;
+    width: 100%;
+  }
+
+  .riskGroup thead {
+    display: table-header-group;
+  }
+}
