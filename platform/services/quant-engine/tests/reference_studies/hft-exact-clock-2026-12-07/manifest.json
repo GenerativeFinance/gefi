@@ -1,0 +1,62 @@
+{
+  "baseSha": "96b63e1df53e26a050f95de73aef2bec23ca5eef",
+  "cases": 10,
+  "checks": 40,
+  "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/s03-phaseb-python/bin/python platform/services/quant-engine/tests/record_hft_exact_clock_reference.py",
+  "exactTolerance": 0,
+  "fileSha256": {
+    "inputs-and-independent-expectations.json": "e5cca7e99b71d3a9f286f96663a2d03eba855ecb0b6b78c7b5469f47d91d59ab",
+    "node-wire.json": "f166a7b37b443db5d15c8582f5f55fbaad774d52b70a9f4aecd03fda27d91733",
+    "observed.json": "4175c574f83d56d877a571bcefcb472156d929fa11f49fc3089e404a5cee6d56",
+    "tests.log": "fff4097f13f49c557317870613d636c259f1b9a6b2564f4b792352f5e8be433b"
+  },
+  "floatingTolerance": 1e-14,
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "producerPins": [
+    {
+      "dependencies": [
+        {
+          "path": "services/quant-engine/gefi_quant/__init__.py",
+          "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/cash.py",
+          "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/hft_signal.py",
+          "sha256": "718c276b9211d5395e4f3bc4593ba554bbe835468edec944a5b1c40ff914aa8e"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/reference_common.py",
+          "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+        }
+      ],
+      "entry": "gefi_quant.hft_exact_clock.hft_exact_clock",
+      "modelVersionId": "l2-replay-exact-clock-1_0_0",
+      "module": "gefi_quant.hft_exact_clock",
+      "path": "services/quant-engine/gefi_quant/hft_exact_clock.py",
+      "sha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+      "version": "l2-replay-exact-clock-1.0.0"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/__init__.py",
+      "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/hft_signal.py",
+      "sha256": "718c276b9211d5395e4f3bc4593ba554bbe835468edec944a5b1c40ff914aa8e"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/reference_common.py",
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    }
+  ],
+  "python": "3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]",
+  "recordedAtUtc": "2026-12-07T16:56:25.357213+00:00",
+  "scope": "independent numerical conformance only; full GF-M66 experiment not_run"
+}

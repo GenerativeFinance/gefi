@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,7 +11,9 @@ import contextlib
 import io
 
 import run
-from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artifact_passed
+from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artifact_passed, required_lanes
+
+PR_LANES = required_lanes("pr")
 
 
 def passing_reports(lanes):
@@ -187,7 +190,7 @@ class RunnerTests(unittest.TestCase):
                 run.RESULTS = original
 
     def test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision(self):
-        jobs = {lane: {"result": "success"} for lane in BASE_LANES}
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
         self.assertTrue(all(c["status"] == "passed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
         omitted_replay = passing_reports(jobs)
         omitted_replay["typescript"]["checks"] = [
@@ -210,6 +213,23 @@ class RunnerTests(unittest.TestCase):
         jobs["rust"]["result"] = "failure"
         self.assertTrue(any(c["status"] == "failed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
 
+    def test_pull_requests_and_main_pushes_require_financial_conformance(self):
+        # #617 merged green and #624 then broke the financial tier, because the financial job ran only on a
+        # manual dispatch. The "pr" tier (pull requests and pushes to main) now requires it like a base lane.
+        self.assertEqual(PR_LANES, (*BASE_LANES, "financial"))
+        self.assertEqual(required_lanes("financial"), (*BASE_LANES, "financial"))
+        self.assertEqual(required_lanes("research"), (*BASE_LANES, "research"))
+        self.assertEqual(required_lanes("genuine"), BASE_LANES)
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
+        self.assertTrue(all(c["status"] == "passed" for c in assess(passing_reports(PR_LANES), jobs, "candidate", "same-source", "pr")))
+        for result in ("skipped", "failure", "cancelled"):
+            with self.subTest(job=result):
+                failed = dict(jobs, financial={"result": result})
+                checks = assess(passing_reports(PR_LANES), failed, "candidate", "same-source", "pr")
+                self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
+        checks = assess(passing_reports(BASE_LANES), jobs, "candidate", "same-source", "pr")
+        self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
+
     def test_only_selected_profile_requires_a_successful_counted_receipt(self):
         for tier in ("financial", "research"):
             lanes = (*BASE_LANES, tier)
@@ -227,14 +247,43 @@ class RunnerTests(unittest.TestCase):
                 mutate(data)
                 with self.subTest(tier=tier, report=data.get(tier)):
                     self.assertEqual(assess(data, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
-                    self.assertEqual(len(assess(data, jobs, "candidate", "same-source", "pr")), len(BASE_LANES))
+                    self.assertEqual([c["name"] for c in assess(data, jobs, "candidate", "same-source", "pr")], list(PR_LANES))
             jobs[tier]["result"] = "cancelled"
             self.assertEqual(assess(receipt, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
 
+    def test_pinned_privacy_suites_run_under_their_own_interpreter_or_are_blocked(self):
+        pinned = {"python-privacy-accountant-tests": "CI_ACCOUNTANT_PYTHON",
+                  "python-privacy-mechanism-tests": "CI_MECHANISM_PYTHON"}
+        environment = {key: value for key, value in os.environ.items() if key not in pinned.values()}
+        for configured in (set(), {"CI_ACCOUNTANT_PYTHON"}, set(pinned.values())):
+            with (self.subTest(configured=sorted(configured)),
+                  patch.dict(os.environ, {**environment, **{name: sys.executable for name in configured}}, clear=True),
+                  patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))) as suite,
+                  patch.object(run, "write_report", return_value=0) as report):
+                run.python_tests()
+                checks = {check["name"]: check for check in report.call_args.args[1]}
+                interpreters = {call.kwargs.get("python") for call in suite.call_args_list}
+                for name, variable in pinned.items():
+                    if variable in configured:
+                        self.assertEqual(checks[name]["status"], "passed")
+                    else:
+                        self.assertEqual(checks[name]["status"], "blocked")
+                        self.assertEqual(checks[name]["counts"], run.counts(0, 0))
+                self.assertEqual(interpreters, {None} | ({sys.executable} if configured else set()))
+        # An interpreter path that does not exist is blocked as well.
+        with (patch.dict(os.environ, {**environment, "CI_ACCOUNTANT_PYTHON": "/nonexistent/python"}, clear=True),
+              patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))),
+              patch.object(run, "write_report", return_value=0) as report):
+            run.python_tests()
+            checks = {check["name"]: check for check in report.call_args.args[1]}
+            self.assertEqual(checks["python-privacy-accountant-tests"]["status"], "blocked")
+
     def test_required_python_lanes_reject_each_missing_or_empty_new_suite(self):
-        jobs = {lane: {"result": "success"} for lane in BASE_LANES}
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
         suite_names = ("python-quant-engine-tests", "python-fl-mechanism-tests",
-                       "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests")
+                       "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests",
+                       "python-secure-aggregation-packet-tests", "python-zk-verifier-conformance-tests",
+                       "python-privacy-accountant-tests", "python-privacy-mechanism-tests")
         for name in suite_names:
             for mode in ("missing", "empty", "skipped"):
                 with self.subTest(name=name, mode=mode):
@@ -281,12 +330,34 @@ class RunnerTests(unittest.TestCase):
             code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
             self.assertEqual((code, value), (1, run.counts(3, 2, 1)))
 
+    def test_financial_regenerates_the_eng28_handoff_and_runs_its_suite_against_it(self):
+        for regenerated in (0, 1):
+            with (self.subTest(regenerated=regenerated),
+                  patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))),
+                  patch.object(run, "execute", side_effect=lambda command, *a, **k:
+                               (regenerated, "") if command[-1] == "evaluation/eng28_handoff.py" else (0, "")) as execute,
+                  patch.object(run, "write_report", return_value=1) as report):
+                run.financial()
+                calls = execute.call_args_list
+                self.assertEqual(calls[0].args[0][-1], "evaluation/eng28_handoff.py")
+                self.assertIn(str(run.ROOT / "evaluation"), calls[0].kwargs["env"]["PYTHONPATH"])
+                handoff = next(call for call in calls if call.args[0][-1].endswith("/gfm-research-handoff.test.mts"))
+                self.assertEqual(handoff.kwargs["env"]["ENG28_HANDOFF_ROOT"], str(run.ROOT))
+                checks = {check["name"]: check for check in report.call_args.args[1]}
+                self.assertEqual(checks["eng28-handoff-regenerate"]["status"], "failed" if regenerated else "passed")
+                # Empty TAP output counts as no tests, so the handoff suite itself fails rather than passing on a skip.
+                self.assertEqual(checks["gfm-research-handoff-tests"]["status"], "failed")
+        self.assertIn("eng28-handoff-regenerate", COMMANDS["financial"])
+        self.assertIn("gfm-research-handoff-tests", MEASURED["financial"])
+        self.assertIn("contribution-review-tests", MEASURED["typescript"])
+
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
               patch.object(run, "execute", return_value=(0, "")) as execute,
               patch.object(run, "write_report", return_value=1) as report):
             self.assertEqual(run.financial(), 1)
-        self.assertEqual(len(execute.call_args_list), len(run.FINANCIAL_HELPER_SUITES))
+        # One regeneration of the ENG-28 handoff, then each helper suite; nothing past the preflight.
+        self.assertEqual(len(execute.call_args_list), 1 + len(run.FINANCIAL_HELPER_SUITES))
         lane, checks = report.call_args.args
         self.assertEqual(lane, "financial")
         by_name = {check["name"]: check["status"] for check in checks}

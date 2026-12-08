@@ -119,10 +119,26 @@ export function GovernanceReviewReader() {
   const request = useRef<AbortController | null>(null);
   const outcome = useRef<HTMLDivElement>(null);
   const focusNext = useRef(true);
+  // Each selection (a read, or any edit of the Review ID) is a new generation. An action reply
+  // that arrives for an earlier generation was still recorded by the owner, but it must not
+  // re-read or announce into the record now selected, even when the same ID is selected again.
+  const generation = useRef(0);
+  const [selected, setSelected] = useState(0);
+  const select = () => {
+    generation.current += 1;
+    setSelected(generation.current);
+  };
   useEffect(() => {
     if ((view?.phase === "loaded" || view?.phase === "error") && focusNext.current) outcome.current?.focus();
   }, [view]);
   useEffect(() => () => request.current?.abort(), []);
+
+  /** Bind a callback to the selection it was created for; later selections make it a no-op. */
+  function guard<A extends unknown[]>(owner: number, callback: (...args: A) => unknown) {
+    return async (...args: A) => {
+      if (owner === generation.current) await callback(...args);
+    };
+  }
 
   async function read(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -138,6 +154,7 @@ export function GovernanceReviewReader() {
       });
       return;
     }
+    select();
     setNotice(null);
     setView({ phase: "loading" });
     await load(id.data, true);
@@ -209,6 +226,7 @@ export function GovernanceReviewReader() {
             maxLength={36}
             onChange={() => {
               request.current?.abort();
+              select();
               setNotice(null);
               setView(null);
             }}
@@ -234,11 +252,11 @@ export function GovernanceReviewReader() {
       </div>
       {view?.phase === "loaded" && (
         <GovernanceReviewActions
-          key={view.record.review.id}
+          key={selected + ":" + view.record.review.id}
           record={view.record}
-          refresh={() => load(view.record.review.id, false)}
+          refresh={guard(selected, () => load(view.record.review.id, false))}
           notice={notice}
-          onNotice={setNotice}
+          onNotice={guard(selected, setNotice)}
         />
       )}
     </div>

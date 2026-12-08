@@ -9,13 +9,16 @@ from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANG
                  contribution_study_identity, identity, valid_counts, write_report)
 
 BASE_LANES = ("typescript", "python", "rust", "contracts")
-SELECTED_LANES = {"financial", "research"}
+# Lanes a tier adds to BASE_LANES. Financial conformance runs on every pull request and push to main (the
+# "pr" tier), so a change that breaks it cannot merge green; it used to run only on a manual dispatch.
+TIER_LANES = {"pr": ("financial",), "financial": ("financial",), "research": ("research",)}
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
-                   "web-tests", "postgres-financial-replay-consumer", *POSTGRES_SUITES},
+                   "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
                "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
-                "python-secure-aggregation-transport-tests",
+                "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
+                "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                 "python-valuation-model-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
@@ -28,11 +31,12 @@ COMMANDS = {
     "python": set(),
     "rust": {f"{crate}-{check}" for crate in ("secure-aggregation", "zk-verifier", "service-contracts") for check in ("format", "clippy")},
     "contracts": {"verifier-build"},
+    "financial": {"eng28-handoff-regenerate"},
 }
 
 
 def required_lanes(tier):
-    return (*BASE_LANES, tier) if tier in SELECTED_LANES else BASE_LANES
+    return (*BASE_LANES, *TIER_LANES.get(tier, ()))
 
 
 def report_passed(report, lane, revision, source):
