@@ -35,6 +35,7 @@ import {
   type CitationCheck,
   type Recovery,
 } from "@/lib/m8/authorized-cash";
+import { approvedCashExport, hasCashExportScope } from "@/lib/m8/cash-approved-export";
 import { API_BASE } from "@/lib/utils";
 import { notListedRecovery, parseReviewLink, reviewLinkFor, type ReviewLink } from "@/lib/m8/cash-review-link";
 import { ModelActivationPanel } from "./model-activation-panel";
@@ -205,6 +206,7 @@ export function AuthorizedCashReview() {
     if (current.data.runId !== runId || current.data.reviewId !== reviewId || current.data.projectId !== projectId)
       return fail(502, "unexpected_response_shape", true);
     setReview(current.data);
+    return current.data;
   }
 
   async function openRun(runId: string, availableContexts = contexts, availableRuns = runs) {
@@ -358,16 +360,36 @@ export function AuthorizedCashReview() {
     setMessage(`Decision recorded. Current status: ${decided.data.effectiveStatus}.`);
   }
 
+  async function checkExportApproval() {
+    if (!run || !review) return;
+    const epoch = selection.current;
+    setBusy(true); setRecovery(null); setMessage("");
+    try {
+      const current = await readReview(run.runId, review.reviewId, epoch);
+      if (current?.effectiveStatus === "pending") fail(403, "cash_review_not_approved");
+    } finally {
+      if (selection.current === epoch) setBusy(false);
+    }
+  }
+
   async function download() {
     if (!run || !review) return;
+    const selected = { projectId, runId: run.runId, receiptSha: run.receiptSha };
+    const offered = approvedCashExport(review, selected);
+    if (!offered) return;
     const epoch = selection.current;
     const superseded = () => selection.current !== epoch || opening.current !== run.runId;
     setBusy(true); setRecovery(null); setMessage("");
     try {
-      const response = await fetch(`${API_BASE}/v1/financial/cash-runs/${run.runId}/reviews/${review.reviewId}/export`, { cache: "no-store" });
+      const response = await fetch(`${API_BASE}${offered.path}`, { cache: "no-store" });
       if (superseded()) return;
       if (!response.ok) {
         const body = await response.json().catch(() => null);
+        if (superseded()) return;
+        if (body?.error === "cash_review_not_approved") {
+          const fresh = await readReview(run.runId, review.reviewId, epoch);
+          if (superseded() || !fresh) return;
+        }
         return fail(response.status, body?.error ?? "unknown");
       }
       const bytes = await response.arrayBuffer();
@@ -380,8 +402,15 @@ export function AuthorizedCashReview() {
       if (current.data.runId !== run.runId || current.data.reviewId !== review.reviewId || current.data.projectId !== projectId)
         return fail(502, "unexpected_response_shape", true);
       setReview(current.data);
+      if (current.data.effectiveStatus === "pending") return fail(403, "cash_review_not_approved");
+      const approved = approvedCashExport(current.data, selected);
+      if (!approved || !hasCashExportScope(response.headers, approved)) {
+        return setRecovery({ kind: "integrity", title: "Download scope could not be confirmed",
+          detail: "The response, current approval and selected result must identify the same run, review and binding. No file was saved.",
+          action: "Recheck export" });
+      }
       const mismatch = exportMismatch(computed, {
-        header: response.headers.get("x-content-sha256"), review: current.data.export?.sha256, receipt: run.receiptSha,
+        header: response.headers.get("x-content-sha256"), review: approved.sha256, receipt: run.receiptSha,
       });
       if (mismatch)
         return setRecovery({ kind: "integrity", title: "Downloaded bytes failed verification · not saved",
@@ -429,6 +458,7 @@ export function AuthorizedCashReview() {
   }
 
   const closing = run?.periods.at(-1);
+  const exportAvailable = run && review && approvedCashExport(review, { projectId, runId: run.runId, receiptSha: run.receiptSha });
   const counted = review?.decisions.filter((decision) => decision.counted && decision.decision === "approve").length ?? 0;
 
   return (
@@ -548,9 +578,11 @@ export function AuthorizedCashReview() {
       {run && (
         <section className="card col" aria-label="Review of this result">
           <h2 className="b">6 · Review and approved export</h2>
+          <p className="sm">Project <b>{projectId}</b> · run <code>{run.runId}</code> · model version {run.modelVersion}.</p>
+          <p className="sm">The approved JSON includes every field listed under <a href="#privacy-heading">What does the export contain?</a> Field selection is fixed to the recorded result. A separate supporting-evidence export is unavailable.</p>
           {loadingRun ? <p className="sm" role="status">Reading the current review before enabling review actions…</p> : !review ? (
             <form className="col" onSubmit={(event) => void requestReview(event)}>
-              <p className="sm">No review exists for this run. Request one from independent project reviewers.</p>
+              <p className="sm">Approved export unavailable. Request a review from independent project reviewers.</p>
               <label className="col sm">
                 Reviewer member IDs (comma or space separated)
                 <input className="btn" name="reviewers" required />
@@ -590,10 +622,19 @@ export function AuthorizedCashReview() {
               )}
               {review.effectiveStatus === "stale" || review.effectiveStatus === "rejected" ? (
                 <button type="button" className="btn" onClick={() => setReview(null)}>Request a new review</button>
-              ) : (
+              ) : exportAvailable ? (
                 <button type="button" className="btn p" disabled={busy} onClick={() => void download()}>
                   Download approved bytes
                 </button>
+              ) : review.effectiveStatus === "pending" ? (
+                <>
+                  <p className="sm">Approved export unavailable while review is pending.</p>
+                  <button type="button" className="btn" disabled={busy} onClick={() => void checkExportApproval()}>
+                    Check approval for export
+                  </button>
+                </>
+              ) : (
+                <p className="sm">Approved export unavailable. The owner has supplied no matching export contract for this result.</p>
               )}
             </>
           )}
