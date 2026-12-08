@@ -1,0 +1,124 @@
+{
+  "schemaVersion": "gefi.momentum-browser-final.v1",
+  "scope": "final_local_production_synthetic_readback",
+  "applicationRevision": "048f0842cb04ca2ba860300e45c52c4d3c0fed0b",
+  "url": "http://127.0.0.1:4399/evaluation/momentum-reference",
+  "viewports": [
+    1440,
+    1024,
+    390
+  ],
+  "browser": "Connected Chrome extension; version not collected",
+  "initialFailure": "172/173 before the visible-link and Back-anchor correction; preserved separately in initial-browser-observations.json",
+  "assertions": 11,
+  "passed": 11,
+  "observations": [
+    {
+      "name": "Visible retained-evidence link outside collapsed example",
+      "url": "http://127.0.0.1:4399/evaluation#bt",
+      "checks": [
+        {
+          "expected": "reader link present in active evaluation page",
+          "matches": true
+        },
+        {
+          "expected": "separate synthetic scope disclosed",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "name": "1440 final keyboard reaches inspect",
+      "observed": {
+        "tag": "BUTTON",
+        "text": "Inspect momentum result"
+      },
+      "checks": [
+        {
+          "expected": "Tab reaches Inspect momentum result",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "name": "1440 final focus",
+      "observed": "Readback identity · bound",
+      "checks": [
+        {
+          "expected": "loaded identity heading focused",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "name": "1024 final keyboard reaches inspect",
+      "observed": {
+        "tag": "BUTTON",
+        "text": "Inspect momentum result"
+      },
+      "checks": [
+        {
+          "expected": "Tab reaches Inspect momentum result",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "name": "1024 final focus",
+      "observed": "Readback identity · bound",
+      "checks": [
+        {
+          "expected": "loaded identity heading focused",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "name": "390 final keyboard reaches inspect",
+      "observed": {
+        "tag": "BUTTON",
+        "text": "Inspect momentum result"
+      },
+      "checks": [
+        {
+          "expected": "Tab reaches Inspect momentum result",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "name": "390 final focus",
+      "observed": "Readback identity · bound",
+      "checks": [
+        {
+          "expected": "loaded identity heading focused",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "name": "Final normal Back restoration",
+      "url": "http://127.0.0.1:4399/evaluation#momentum-evidence",
+      "checks": [
+        {
+          "expected": "dedicated visible return anchor",
+          "matches": true
+        },
+        {
+          "expected": "entry link remains outside collapsed example",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "name": "Final captured console errors",
+      "observed": [],
+      "checks": [
+        {
+          "expected": "no captured page-console errors",
+          "matches": true
+        }
+      ]
+    }
+  ]
+}
