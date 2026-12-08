@@ -135,7 +135,7 @@ try {
     const harbor = page.getByTestId("participant-DS-0102");
     const fjord = page.getByTestId("participant-DS-0108");
     assert.match(await harbor.innerText(), /DS-0102 v3[\s\S]*Metadata passes \(fixture\)/);
-    assert.match(await fjord.innerText(), /DS-0108 v5[\s\S]*Missing authorization[\s\S]*Fjord Savings Bank custodian/);
+    assert.match(await fjord.innerText(), /DS-0108 v5[\s\S]*Awaiting authorization[\s\S]*Fjord Savings Bank custodian/);
 
     // Step 1: dropout. Step 2: restore. The restored state never claims live connectivity or a startable run.
     const consequence = page.getByTestId("federation-consequence");
@@ -146,7 +146,7 @@ try {
     await view.getByRole("button", { name: "2 · Restore Harbor (fixture)" }).press("Enter");
     await consequence.filter({ hasText: "Live connectivity is not claimed" }).waitFor();
     assert.match(await blockers.first().innerText(), /1 of 4/);
-    assert.equal(await view.getByRole("button", { name: /Start/ }).count(), 0, "no start control in the readiness view");
+    assert.ok(await view.getByRole("button", { name: "Start run" }).isDisabled(), "the live start stays unavailable");
 
     // Requiring proof adds a distinct unsupported-verification blocker.
     await view.getByLabel("Require proof for classifier training").check();
@@ -198,9 +198,52 @@ try {
   await page.waitForURL(/\/models\?source=demo&q=MDL-0012$/);
   report.push("return links: dataset DS-0102 v3 and MDL-0012 v0.5 registry");
 
+  for (const width of [1440, 1024, 390]) await checkPreRun(width);
+
   assert.deepEqual(requests, [], "the readiness view sends no writes");
   assert.deepEqual(errors, []);
   console.log(JSON.stringify({ report }, null, 2));
 } finally {
   await browser.close();
+}
+
+async function checkPreRun(width) {
+  await page.setViewportSize({ width, height: 900 });
+  await page.goto(base + "/federations?dataset=DS-0108%405", { waitUntil: "networkidle" });
+  const selection = page.getByTestId("federation-selected-participant");
+  assert.match(await selection.innerText(), /Fjord Savings Bank.*DS-0108 v5.*Awaiting authorization/);
+  const current = page.getByTestId("federation-readiness").locator('a[aria-current="true"]');
+  assert.match(await current.innerText(), /Fjord Savings Bank/);
+  const start = page.getByRole("button", { name: "Start run", exact: true });
+  const expected = /Start unavailable.*1 of 4 participants eligible.*3 required.*No live start service/;
+  assert.match(await start.getAttribute("aria-describedby"), /^fed-start-reason$/);
+  const reason = page.locator("#fed-start-reason");
+  assert.match(await reason.innerText(), expected);
+  await page.getByRole("heading", { name: "Why FR-118 cannot start" }).click();
+  await page.keyboard.press("Tab");
+  assert.ok(await start.evaluate((node) => node === document.activeElement && getComputedStyle(node).outlineStyle !== "none"));
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Space");
+  assert.match(await reason.innerText(), expected);
+
+  const proof = page.getByTestId("federation-readiness").getByLabel("Require proof for classifier training");
+  await proof.press("Space");
+  assert.match(await reason.innerText(), /Required classifier verification is unsupported/);
+  await proof.press("Space");
+  assert.doesNotMatch(await reason.innerText(), /Required classifier verification is unsupported/);
+
+  await page.getByTestId("participant-DS-0111").getByRole("rowheader").getByRole("link").press("Enter");
+  await page.waitForURL(/dataset=DS-0111%402#fed-selected-participant$/);
+  assert.match(await selection.innerText(), /DS-0111 v2[\s\S]*Currency mismatch/);
+  await page.reload({ waitUntil: "networkidle" });
+  assert.match(await selection.innerText(), /DS-0111 v2[\s\S]*Currency mismatch/);
+  assert.match(await page.getByRole("link", { name: "Back to dataset DS-0111 v2" }).getAttribute("href"), /DS-0111%402$/);
+  const [scroll, client] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+  assert.ok(scroll <= client + 1, `${width}: selected-participant view fits (${scroll}/${client})`);
+
+  await page.goto(base + "/federations?dataset=DS-0108%4099", { waitUntil: "networkidle" });
+  assert.match(await selection.innerText(), /outside the fixture roster/);
+  assert.equal(await current.count(), 0);
+  assert.equal(await page.getByRole("link", { name: /Back to dataset/ }).count(), 0);
+  report.push(`${width}px: exact selection, authorization, incompatible metadata and verification, blocked Start by keyboard, reload and unknown version`);
 }
