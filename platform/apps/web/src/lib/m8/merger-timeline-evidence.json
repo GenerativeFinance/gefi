@@ -1,0 +1,778 @@
+{
+  "payload": {
+    "schema": "gefi.web.merger-timeline.v1",
+    "studyId": "GF-M61-MERGER-AVAILABILITY-V1",
+    "attemptId": "synthetic-availability-001",
+    "registrationCommit": "f90354f8d26ea4f48c69d14dc84a2ed0e7dec3e9",
+    "sourceRevision": "b80cdbbf3195b02f6cd059d795f1562417a49735",
+    "producer": {
+      "version": "merger-arbitrage-spread-1.0.0",
+      "declarationPr": 730,
+      "declarationHead": "2fef6a805ea18e43814181f0db9a089ee23f9196",
+      "declarationSha256": "f4d49c5d115cc8c3b21a662e3c5a97c6f973365b783b47a4927985bede2c0f89",
+      "filesSha256": {
+        "merger_arbitrage.py": "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
+        "merger_outcome_eval.py": "b47322e003626aafb6497ee040c90849d93249279382b13e68b4155a1818977f",
+        "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+        "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+        "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      "legacyInputsSha256": "d5254dc6ccc8c8782218816b17eea21bdf6fd731d023262665a98578c741b7f1",
+      "legacyObservedSha256": "2b7fad0715008be9f06f1b3111aae1c6107cf07e2cb7f98ef0c6a45248d6fb30"
+    },
+    "sources": {
+      "protocol": {
+        "path": "platform/evaluation/protocols/gfm61-merger-availability-v1.json",
+        "sha256": "6da379fc2d0cc9b8e7ea4ef8502e52df1d3288c4cfdf33cac7b168dbacae6879"
+      },
+      "report": {
+        "path": "platform/evaluation/results/gfm61-merger-availability-v1.json",
+        "sha256": "14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc"
+      }
+    },
+    "dataClass": "public_synthetic_hand_constructed",
+    "empiricalStatus": "not_run",
+    "labelCutoff": "2027-09-01",
+    "status": "passed",
+    "measured": {
+      "population": 7,
+      "signalCount": 6,
+      "scoredLabels": 5,
+      "retainedUnscored": 2,
+      "futureInformationMismatches": 0,
+      "spreadAndScenarioMismatches": 0,
+      "brierMismatches": 0,
+      "sameDayBaselineCount": 0,
+      "publicationBoundaryChecks": 3
+    },
+    "unmeasured": [
+      "empirical completion calibration and forecasting skill",
+      "investable or hedged returns",
+      "borrow, market impact, financing and executable costs"
+    ],
+    "scenarioAssumptions": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "fixedCostPerShare": "0.20",
+      "discountFactor": "0.99",
+      "maxQuoteAgeDays": 3,
+      "maxTermsAgeDays": 365
+    },
+    "counts": {
+      "population": 7,
+      "signalCount": 6,
+      "scoredLabels": 5,
+      "retainedUnscored": 2,
+      "futureInformationMismatches": 0,
+      "spreadAndScenarioMismatches": 0,
+      "brierMismatches": 0,
+      "sameDayBaselineCount": 0,
+      "publicationBoundaryChecks": 3
+    },
+    "brier": {
+      "resolvedScored": 5,
+      "suppliedForecastBrier": {
+        "exact": {
+          "numerator": "219",
+          "denominator": "1000"
+        },
+        "value": 0.219
+      },
+      "walkForwardBrier": {
+        "exact": {
+          "numerator": "2",
+          "denominator": "9"
+        },
+        "value": 0.2222222222222222
+      },
+      "fixedBaselineBrier": {
+        "exact": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "value": 0.25
+      },
+      "fixedSensitivityBrier": {
+        "0.25": {
+          "exact": {
+            "numerator": "29",
+            "denominator": "80"
+          },
+          "value": 0.3625
+        },
+        "0.50": {
+          "exact": {
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "value": 0.25
+        },
+        "0.75": {
+          "exact": {
+            "numerator": "21",
+            "denominator": "80"
+          },
+          "value": 0.2625
+        }
+      },
+      "cases": [
+        {
+          "dealId": "completed",
+          "target": 1,
+          "forecast": {
+            "exact": {
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "value": 0.8
+          },
+          "forecastDate": "2027-02-01",
+          "labelPublishedDate": "2027-03-01",
+          "eligibleHistoryDealIds": [],
+          "walkForwardProbability": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "value": 0.5
+          },
+          "walkForwardHistoryCount": 0,
+          "brier": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "25"
+            },
+            "value": 0.04
+          },
+          "walkForwardBrier": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "value": 0.25
+          }
+        },
+        {
+          "dealId": "withdrawn",
+          "target": 0,
+          "forecast": {
+            "exact": {
+              "numerator": "7",
+              "denominator": "10"
+            },
+            "value": 0.7
+          },
+          "forecastDate": "2027-03-01",
+          "labelPublishedDate": "2027-04-01",
+          "eligibleHistoryDealIds": [],
+          "walkForwardProbability": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "value": 0.5
+          },
+          "walkForwardHistoryCount": 0,
+          "brier": {
+            "exact": {
+              "numerator": "49",
+              "denominator": "100"
+            },
+            "value": 0.49
+          },
+          "walkForwardBrier": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "value": 0.25
+          }
+        },
+        {
+          "dealId": "delayed-completed",
+          "target": 1,
+          "forecast": {
+            "exact": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "value": 0.6
+          },
+          "forecastDate": "2027-03-20",
+          "labelPublishedDate": "2027-07-15",
+          "eligibleHistoryDealIds": [
+            "completed"
+          ],
+          "walkForwardProbability": {
+            "exact": {
+              "numerator": "2",
+              "denominator": "3"
+            },
+            "value": 0.6666666666666666
+          },
+          "walkForwardHistoryCount": 1,
+          "brier": {
+            "exact": {
+              "numerator": "4",
+              "denominator": "25"
+            },
+            "value": 0.16
+          },
+          "walkForwardBrier": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "9"
+            },
+            "value": 0.1111111111111111
+          }
+        },
+        {
+          "dealId": "repriced-completed",
+          "target": 1,
+          "forecast": {
+            "exact": {
+              "numerator": "11",
+              "denominator": "20"
+            },
+            "value": 0.55
+          },
+          "forecastDate": "2027-05-10",
+          "labelPublishedDate": "2027-07-01",
+          "eligibleHistoryDealIds": [
+            "completed",
+            "withdrawn"
+          ],
+          "walkForwardProbability": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "value": 0.5
+          },
+          "walkForwardHistoryCount": 2,
+          "brier": {
+            "exact": {
+              "numerator": "81",
+              "denominator": "400"
+            },
+            "value": 0.2025
+          },
+          "walkForwardBrier": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "value": 0.25
+          }
+        },
+        {
+          "dealId": "repriced-withdrawn",
+          "target": 0,
+          "forecast": {
+            "exact": {
+              "numerator": "9",
+              "denominator": "20"
+            },
+            "value": 0.45
+          },
+          "forecastDate": "2027-06-05",
+          "labelPublishedDate": "2027-08-01",
+          "eligibleHistoryDealIds": [
+            "completed",
+            "withdrawn"
+          ],
+          "walkForwardProbability": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "value": 0.5
+          },
+          "walkForwardHistoryCount": 2,
+          "brier": {
+            "exact": {
+              "numerator": "81",
+              "denominator": "400"
+            },
+            "value": 0.2025
+          },
+          "walkForwardBrier": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "value": 0.25
+          }
+        }
+      ],
+      "mismatches": 0
+    },
+    "deals": [
+      {
+        "id": "completed",
+        "caseNumber": 1,
+        "cutoff": "2027-02-01",
+        "terms": [
+          {
+            "id": "v1",
+            "effectiveDate": "2027-01-05",
+            "publishedDate": "2027-01-06",
+            "cashPerShare": "20",
+            "exchangeRatio": "0.5",
+            "sourcePointer": "/deals/0/terms/0"
+          }
+        ],
+        "schedule": [
+          {
+            "publishedDate": "2027-01-06",
+            "expectedCloseDate": "2027-02-28",
+            "outsideDate": "2027-05-31",
+            "sourcePointer": "/deals/0/schedule/0"
+          }
+        ],
+        "market": {
+          "publishedDate": "2027-02-01",
+          "quoteDate": "2027-02-01",
+          "targetPrice": "48",
+          "acquirerPrice": "60",
+          "sourcePointer": "/deals/0/market"
+        },
+        "terminal": {
+          "status": "completed",
+          "effectiveDate": "2027-02-28",
+          "publishedDate": "2027-03-01",
+          "settledValuePerShare": "51",
+          "sourcePointer": "/deals/0/terminal"
+        },
+        "retained": {
+          "modelVersion": "merger-arbitrage-spread-1.0.0",
+          "cutoff": "2027-02-01",
+          "activeTermsId": "v1",
+          "signalSha256": "7e6351a7e9c7e13b8e6052022a1252a8f4cf2144209d74714e6c27c2a7dd00ce",
+          "configurationSha256": "7c450080660c9133781c76d863ac344d9cdde742733bc6dc7eed71a25d882bc3",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "signalStatus": "computed_provisional",
+          "consideration": {
+            "numerator": "50",
+            "denominator": "1"
+          },
+          "spread": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "closeNet": {
+            "numerator": "13",
+            "denominator": "10"
+          },
+          "failureNet": {
+            "numerator": "-529",
+            "denominator": "50"
+          },
+          "sourcePointer": "/deals/completed/signal",
+          "quoteDate": "2027-02-01"
+        },
+        "signalUnavailable": null,
+        "unscoredReason": null
+      },
+      {
+        "id": "withdrawn",
+        "caseNumber": 2,
+        "cutoff": "2027-03-01",
+        "terms": [
+          {
+            "id": "v1",
+            "effectiveDate": "2027-01-09",
+            "publishedDate": "2027-01-10",
+            "cashPerShare": "18",
+            "exchangeRatio": "0.6",
+            "sourcePointer": "/deals/1/terms/0"
+          }
+        ],
+        "schedule": [
+          {
+            "publishedDate": "2027-01-10",
+            "expectedCloseDate": "2027-04-30",
+            "outsideDate": "2027-06-30",
+            "sourcePointer": "/deals/1/schedule/0"
+          }
+        ],
+        "market": {
+          "publishedDate": "2027-03-01",
+          "quoteDate": "2027-03-01",
+          "targetPrice": "47",
+          "acquirerPrice": "56",
+          "sourcePointer": "/deals/1/market"
+        },
+        "terminal": {
+          "status": "withdrawn",
+          "effectiveDate": "2027-03-30",
+          "publishedDate": "2027-04-01",
+          "settledValuePerShare": "36",
+          "sourcePointer": "/deals/1/terminal"
+        },
+        "retained": {
+          "modelVersion": "merger-arbitrage-spread-1.0.0",
+          "cutoff": "2027-03-01",
+          "activeTermsId": "v1",
+          "signalSha256": "171e37835f0dfac751581a86ca5b9ad6a8ce25d27d7730fb3f266f9c3b97e496",
+          "configurationSha256": "e956d7e5a38b20cf0aab3dc5f1489cf990c09465e1e3d2eb9e9250299e458852",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "signalStatus": "computed_provisional",
+          "consideration": {
+            "numerator": "258",
+            "denominator": "5"
+          },
+          "spread": {
+            "numerator": "23",
+            "denominator": "5"
+          },
+          "closeNet": {
+            "numerator": "971",
+            "denominator": "250"
+          },
+          "failureNet": {
+            "numerator": "-251",
+            "denominator": "20"
+          },
+          "sourcePointer": "/deals/withdrawn/signal",
+          "quoteDate": "2027-03-01"
+        },
+        "signalUnavailable": null,
+        "unscoredReason": null
+      },
+      {
+        "id": "delayed-completed",
+        "caseNumber": 3,
+        "cutoff": "2027-03-20",
+        "terms": [
+          {
+            "id": "v1",
+            "effectiveDate": "2027-01-12",
+            "publishedDate": "2027-01-12",
+            "cashPerShare": "16",
+            "exchangeRatio": "0.5",
+            "sourcePointer": "/deals/2/terms/0"
+          }
+        ],
+        "schedule": [
+          {
+            "publishedDate": "2027-01-12",
+            "expectedCloseDate": "2027-05-15",
+            "outsideDate": "2027-06-30",
+            "sourcePointer": "/deals/2/schedule/0"
+          },
+          {
+            "publishedDate": "2027-03-18",
+            "expectedCloseDate": "2027-07-10",
+            "outsideDate": "2027-08-31",
+            "sourcePointer": "/deals/2/schedule/1"
+          }
+        ],
+        "market": {
+          "publishedDate": "2027-03-20",
+          "quoteDate": "2027-03-20",
+          "targetPrice": "45",
+          "acquirerPrice": "64",
+          "sourcePointer": "/deals/2/market"
+        },
+        "terminal": {
+          "status": "completed",
+          "effectiveDate": "2027-07-14",
+          "publishedDate": "2027-07-15",
+          "settledValuePerShare": "49",
+          "sourcePointer": "/deals/2/terminal"
+        },
+        "retained": {
+          "modelVersion": "merger-arbitrage-spread-1.0.0",
+          "cutoff": "2027-03-20",
+          "activeTermsId": "v1",
+          "signalSha256": "f8781f3b1c2b8bd48a29bc529278fa2dcbcb5268c710cd45b1c2d77bab43b8f2",
+          "configurationSha256": "e6d8bd4364c55061def48a5f06d3407791a9d348e84340fdd255f213fbfdcb03",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "signalStatus": "computed_provisional",
+          "consideration": {
+            "numerator": "48",
+            "denominator": "1"
+          },
+          "spread": {
+            "numerator": "3",
+            "denominator": "1"
+          },
+          "closeNet": {
+            "numerator": "58",
+            "denominator": "25"
+          },
+          "failureNet": {
+            "numerator": "-239",
+            "denominator": "25"
+          },
+          "sourcePointer": "/deals/delayed-completed/signal",
+          "quoteDate": "2027-03-20"
+        },
+        "signalUnavailable": null,
+        "unscoredReason": null
+      },
+      {
+        "id": "repriced-completed",
+        "caseNumber": 4,
+        "cutoff": "2027-05-10",
+        "terms": [
+          {
+            "id": "v1",
+            "effectiveDate": "2027-04-01",
+            "publishedDate": "2027-04-01",
+            "cashPerShare": "20",
+            "exchangeRatio": "0.5",
+            "sourcePointer": "/deals/3/terms/0"
+          },
+          {
+            "id": "v2",
+            "effectiveDate": "2027-05-02",
+            "publishedDate": "2027-05-10",
+            "cashPerShare": "16",
+            "exchangeRatio": "0.5",
+            "sourcePointer": "/deals/3/terms/1"
+          }
+        ],
+        "schedule": [
+          {
+            "publishedDate": "2027-04-01",
+            "expectedCloseDate": "2027-06-30",
+            "outsideDate": "2027-08-31",
+            "sourcePointer": "/deals/3/schedule/0"
+          }
+        ],
+        "market": {
+          "publishedDate": "2027-05-10",
+          "quoteDate": "2027-05-10",
+          "targetPrice": "44",
+          "acquirerPrice": "60",
+          "sourcePointer": "/deals/3/market"
+        },
+        "terminal": {
+          "status": "completed",
+          "effectiveDate": "2027-06-30",
+          "publishedDate": "2027-07-01",
+          "settledValuePerShare": "47",
+          "sourcePointer": "/deals/3/terminal"
+        },
+        "retained": {
+          "modelVersion": "merger-arbitrage-spread-1.0.0",
+          "cutoff": "2027-05-10",
+          "activeTermsId": "v2",
+          "signalSha256": "f4612acdcb0cbe7febb626593170a2f52cd3ff202010d6257fe0066a50e99227",
+          "configurationSha256": "0e4d24cccc6d9d3c49e8ab1da05ed8360ad90eb5c0b3b835f3fb6f5b3a279d7c",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "signalStatus": "computed_provisional",
+          "consideration": {
+            "numerator": "46",
+            "denominator": "1"
+          },
+          "spread": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "closeNet": {
+            "numerator": "67",
+            "denominator": "50"
+          },
+          "failureNet": {
+            "numerator": "-527",
+            "denominator": "50"
+          },
+          "sourcePointer": "/deals/repriced-completed/signal",
+          "quoteDate": "2027-05-10"
+        },
+        "signalUnavailable": null,
+        "unscoredReason": null
+      },
+      {
+        "id": "repriced-withdrawn",
+        "caseNumber": 5,
+        "cutoff": "2027-06-05",
+        "terms": [
+          {
+            "id": "v1",
+            "effectiveDate": "2027-05-01",
+            "publishedDate": "2027-05-01",
+            "cashPerShare": "20",
+            "exchangeRatio": "0.5",
+            "sourcePointer": "/deals/4/terms/0"
+          },
+          {
+            "id": "v2",
+            "effectiveDate": "2027-06-01",
+            "publishedDate": "2027-06-10",
+            "cashPerShare": "14",
+            "exchangeRatio": "0.5",
+            "sourcePointer": "/deals/4/terms/1"
+          }
+        ],
+        "schedule": [
+          {
+            "publishedDate": "2027-05-01",
+            "expectedCloseDate": "2027-07-31",
+            "outsideDate": "2027-09-30",
+            "sourcePointer": "/deals/4/schedule/0"
+          }
+        ],
+        "market": {
+          "publishedDate": "2027-06-05",
+          "quoteDate": "2027-06-05",
+          "targetPrice": "46",
+          "acquirerPrice": "60",
+          "sourcePointer": "/deals/4/market"
+        },
+        "terminal": {
+          "status": "withdrawn",
+          "effectiveDate": "2027-07-30",
+          "publishedDate": "2027-08-01",
+          "settledValuePerShare": "32",
+          "sourcePointer": "/deals/4/terminal"
+        },
+        "retained": {
+          "modelVersion": "merger-arbitrage-spread-1.0.0",
+          "cutoff": "2027-06-05",
+          "activeTermsId": "v1",
+          "signalSha256": "287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70",
+          "configurationSha256": "26d0a06763eaf8b11f8ad3890e44429a626e9b966ef72bc74473d770f43bf88a",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "signalStatus": "computed_provisional",
+          "consideration": {
+            "numerator": "50",
+            "denominator": "1"
+          },
+          "spread": {
+            "numerator": "4",
+            "denominator": "1"
+          },
+          "closeNet": {
+            "numerator": "33",
+            "denominator": "10"
+          },
+          "failureNet": {
+            "numerator": "-1353",
+            "denominator": "100"
+          },
+          "sourcePointer": "/deals/repriced-withdrawn/signal",
+          "quoteDate": "2027-06-05"
+        },
+        "signalUnavailable": null,
+        "unscoredReason": null
+      },
+      {
+        "id": "delayed-unresolved",
+        "caseNumber": 6,
+        "cutoff": "2027-06-25",
+        "terms": [
+          {
+            "id": "v1",
+            "effectiveDate": "2027-05-15",
+            "publishedDate": "2027-05-15",
+            "cashPerShare": "22",
+            "exchangeRatio": "0.5",
+            "sourcePointer": "/deals/5/terms/0"
+          }
+        ],
+        "schedule": [
+          {
+            "publishedDate": "2027-05-15",
+            "expectedCloseDate": "2027-08-01",
+            "outsideDate": "2027-08-31",
+            "sourcePointer": "/deals/5/schedule/0"
+          },
+          {
+            "publishedDate": "2027-06-22",
+            "expectedCloseDate": "2027-09-30",
+            "outsideDate": "2027-11-30",
+            "sourcePointer": "/deals/5/schedule/1"
+          }
+        ],
+        "market": {
+          "publishedDate": "2027-06-25",
+          "quoteDate": "2027-06-25",
+          "targetPrice": "43",
+          "acquirerPrice": "50",
+          "sourcePointer": "/deals/5/market"
+        },
+        "terminal": {
+          "status": "completed",
+          "effectiveDate": "2027-09-30",
+          "publishedDate": "2027-10-01",
+          "settledValuePerShare": "48",
+          "sourcePointer": "/deals/5/terminal"
+        },
+        "retained": {
+          "modelVersion": "merger-arbitrage-spread-1.0.0",
+          "cutoff": "2027-06-25",
+          "activeTermsId": "v1",
+          "signalSha256": "7970ed33c813deb1ef19d5be662c3c431c09067179adbb37af6a1e041e72f608",
+          "configurationSha256": "543171410ed2a53ba0bacc55e1138d9a43715dccfd3dc3f24996fcd6fc3fb243",
+          "sourceIdentityStatus": "caller_declared_not_registry_verified",
+          "signalStatus": "computed_provisional",
+          "consideration": {
+            "numerator": "47",
+            "denominator": "1"
+          },
+          "spread": {
+            "numerator": "4",
+            "denominator": "1"
+          },
+          "closeNet": {
+            "numerator": "333",
+            "denominator": "100"
+          },
+          "failureNet": {
+            "numerator": "-1053",
+            "denominator": "100"
+          },
+          "sourcePointer": "/deals/delayed-unresolved/signal",
+          "quoteDate": "2027-06-25"
+        },
+        "signalUnavailable": null,
+        "unscoredReason": "terminal_label_after_evaluation_cutoff"
+      },
+      {
+        "id": "pre-public-announcement",
+        "caseNumber": 7,
+        "cutoff": "2027-05-02",
+        "terms": [
+          {
+            "id": "v1",
+            "effectiveDate": "2027-05-01",
+            "publishedDate": "2027-05-05",
+            "cashPerShare": "20",
+            "exchangeRatio": "0.5",
+            "sourcePointer": "/deals/6/terms/0"
+          }
+        ],
+        "schedule": [
+          {
+            "publishedDate": "2027-05-05",
+            "expectedCloseDate": "2027-07-31",
+            "outsideDate": "2027-09-30",
+            "sourcePointer": "/deals/6/schedule/0"
+          }
+        ],
+        "market": {
+          "publishedDate": "2027-05-02",
+          "quoteDate": "2027-05-02",
+          "targetPrice": "42",
+          "acquirerPrice": "60",
+          "sourcePointer": "/deals/6/market"
+        },
+        "terminal": {
+          "status": "completed",
+          "effectiveDate": "2027-07-28",
+          "publishedDate": "2027-08-01",
+          "settledValuePerShare": "50",
+          "sourcePointer": "/deals/6/terminal"
+        },
+        "retained": null,
+        "signalUnavailable": "no_public_announcement",
+        "unscoredReason": "no_signal_at_cutoff"
+      }
+    ]
+  },
+  "payloadSha256": "c1270f6a37e5da3e682679938a58bff890a67843c6546d640c23177382d27cc6"
+}
