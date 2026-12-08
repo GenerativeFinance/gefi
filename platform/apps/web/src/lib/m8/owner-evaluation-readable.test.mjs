@@ -59,6 +59,20 @@ test("studies with different units or period basis are incompatible", () => {
   assert.equal(result.differences[3].base, "Not measured");
 });
 
+test("matching units do not make different baselines or information cutoffs compatible", () => {
+  const base = study();
+  const other = study({
+    profile: "other",
+    baseline_id: "another-reference",
+    observations: [obs("x", {}), { ...obs("y", {}), information_cutoff: "2027-01-01T00:00:00Z" }],
+  });
+  const result = compareStudies(base, other, labels);
+  assert.equal(result.kind, "incompatible");
+  assert.deepEqual(result.differences.map((difference) => difference.field), ["Reference baseline", "Information cutoffs (UTC)"]);
+  assert.equal(result.differences[0].other, "another-reference");
+  assert.match(result.differences[1].other, /2027-01-01T00:00:00Z/);
+});
+
 test("a match flag without values is an evidence-blocked metadata record", () => {
   const s = study({ metrics: { ...study().metrics, c: { unit: "units", matched: 1, denominator: 1 } } });
   const reading = caseReading(s.observations[0], s, labels);

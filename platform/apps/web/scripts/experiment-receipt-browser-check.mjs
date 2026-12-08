@@ -14,7 +14,7 @@ const browser = await chromium.launch({
 });
 
 try {
-  for (const width of [1440, 768, 390]) {
+  for (const width of [1440, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     const apiRequests = [];
@@ -72,6 +72,15 @@ try {
     await comparison
       .getByRole("heading", { name: "Comparison receipt · failed" })
       .waitFor();
+    const comparisonPanel = page.getByRole("region", { name: "Experiment comparison", exact: true });
+    await comparisonPanel.getByText(/benchmark baseline and evaluation window are not specified/).waitFor();
+    await comparisonPanel.getByText("Recorded observations by attempt", { exact: true }).waitFor();
+    await comparisonPanel.getByRole("link", { name: "Open baseline run baseline-run · passed" }).press("Enter");
+    await page.waitForURL("**#baseline-receipt");
+    await page.locator("#baseline-receipt:focus").waitFor();
+    await comparisonPanel.getByRole("link", { name: "Open comparison run changed-run · failed" }).press("Enter");
+    await page.waitForURL("**#comparison-receipt");
+    await page.locator("#comparison-receipt:focus").waitFor();
     await comparison.getByText("13 to 17", { exact: true }).waitFor();
     assert.match(
       await metrics.getByRole("row", { name: /latency/ }).innerText(),
@@ -89,7 +98,7 @@ try {
     assert.ok(
       await metrics.evaluate((element) => document.activeElement === element),
     );
-    if (process.env.WEB_SCREENSHOT_DIR && width !== 768)
+    if (process.env.WEB_SCREENSHOT_DIR && width !== 1024)
       await page.screenshot({
         path:
           process.env.WEB_SCREENSHOT_DIR +
@@ -105,6 +114,8 @@ try {
         .getByText(/different recorded projects/)
         .waitFor();
       assert.equal(await metrics.count(), 0);
+      await comparisonPanel.getByRole("link", { name: "Open comparison run foreign-run · failed" }).press("Enter");
+      await page.locator("#comparison-receipt:focus").waitFor();
       const wrong = structuredClone(fixtures.comparison);
       wrong.receipts[0].runId = "substituted-run";
       await setBundle(selection, wrong);
