@@ -1,0 +1,24 @@
+✔ public archive copies original records and downloaded bytes exactly (4.618958ms)
+(node:21899) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-154-schedule-provenance-20261208/platform/apps/web/src/lib/m8/project-scenario.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-154-schedule-provenance-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21899) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ selected reference reopens its exact model, receipt, timing and covenant configuration (17.113375ms)
+✔ changed operation timing cannot replace retained dates, receipt or definitions (12.549917ms)
+✔ missing definition has no candidate financial receipt and cannot become covenant approval (7.281459ms)
+✔ rejects unavailable or ambiguous identity {"scenario":"other"} (0.543084ms)
+✔ rejects unavailable or ambiguous identity {"scenario":["base","base"]} (0.069167ms)
+✔ rejects unavailable or ambiguous identity {"change":["moved","missing"]} (0.078042ms)
+✔ rejects unavailable or ambiguous identity {"change":"later"} (0.109166ms)
+✔ rejects unavailable or ambiguous identity {"receipt":"different-attempt"} (0.762625ms)
+✔ rejects unavailable or ambiguous identity {"manifest":"0000000000000000000000000000000000000000000000000000000000000000"} (0.586ms)
+✔ changed source bytes are refused even when the financial values appear unchanged (0.880833ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 440.448584

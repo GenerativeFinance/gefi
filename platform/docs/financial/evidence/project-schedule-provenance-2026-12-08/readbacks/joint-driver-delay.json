@@ -1,0 +1,268 @@
+{
+  "manifest": {
+    "manifestId": "3e5011ae7e95f39c0c912ac64394fb21b523e89a10029aef240ddaa7d439357e",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic-project-schedules",
+        "projectId": "project-schedule-fixture"
+      },
+      "modelDefinitionId": "model-project-finance-modeler",
+      "modelVersionId": "project-finance-1_0_0",
+      "sourceRevision": "731220a61ff652f273f3c4a85c8d14e2b99af92e",
+      "sourceDigest": "92e72dc8ba10377fab919a7c896d1d54736dc6cd4c91518567e564eba1a56a27",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "engine": {
+        "id": "gefi_quant-project-finance",
+        "sha256": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+        "mediaType": "text/x-python",
+        "bytes": 10916
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "project-finance-1_0_0",
+      "parameters": {
+        "scope": "synthetic_schedule_conformance",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "openingCashMinor": "0",
+          "reserveCashMinor": "10",
+          "periodDays": 365,
+          "facilities": [
+            {
+              "id": "loan",
+              "kind": "term",
+              "priority": 0,
+              "commitmentMinor": "80",
+              "openingPrincipalMinor": "0",
+              "openingUnpaidInterestMinor": "0",
+              "openingUnpaidFeesMinor": "0",
+              "drawPolicy": "up_to_commitment",
+              "prepayAllowed": false,
+              "maturityDate": "2028-12-31",
+              "referenceFloorPpm": 0,
+              "spreadPpm": 0,
+              "undrawnFeePpm": 0,
+              "dayCount": "ACT/360",
+              "ratePath": [
+                {
+                  "effectiveDate": "2020-01-01",
+                  "referenceRatePpm": 0
+                }
+              ],
+              "prepaymentFeePolicy": "none",
+              "interestCapitalization": "none",
+              "arrearsPolicy": "stop_on_missed_mandatory"
+            }
+          ],
+          "periods": [
+            {
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "phase": "construction",
+              "revenueMinor": "0",
+              "cashOperatingCostMinor": "0",
+              "taxPaidMinor": "0",
+              "workingCapitalIncreaseMinor": "0",
+              "maintenanceCapexMinor": "0",
+              "constructionCapexMinor": "100",
+              "equityContributionMinor": "30",
+              "permittedDistributionMinorMax": "100",
+              "debtActions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "80",
+                  "scheduledPrincipalMinor": "0",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "phase": "operation",
+              "revenueMinor": "0",
+              "cashOperatingCostMinor": "0",
+              "taxPaidMinor": "0",
+              "workingCapitalIncreaseMinor": "0",
+              "maintenanceCapexMinor": "0",
+              "constructionCapexMinor": "0",
+              "equityContributionMinor": "0",
+              "permittedDistributionMinorMax": "100",
+              "debtActions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            },
+            {
+              "startDate": "2028-01-01",
+              "endExclusive": "2028-12-31",
+              "phase": "operation",
+              "revenueMinor": "60",
+              "cashOperatingCostMinor": "0",
+              "taxPaidMinor": "0",
+              "workingCapitalIncreaseMinor": "0",
+              "maintenanceCapexMinor": "0",
+              "constructionCapexMinor": "0",
+              "equityContributionMinor": "0",
+              "permittedDistributionMinorMax": "100",
+              "debtActions": [
+                {
+                  "facilityId": "loan",
+                  "drawMinor": "0",
+                  "scheduledPrincipalMinor": "40",
+                  "fixedFeeMinor": "0"
+                }
+              ]
+            }
+          ],
+          "cfadsDefinition": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+          "dscrDefinition": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+          "llcrDefinition": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+          "reservePolicy": "available_for_mandatory_service_refill_before_distributions",
+          "dscrMinimumPpm": 1200000,
+          "llcrMinimumPpm": 1200000,
+          "loanDiscountRatePpmPerPeriod": 0
+        }
+      },
+      "policies": [
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "readback": {
+    "scope": "schedule_provenance_only_not_financial_acceptance",
+    "binding": {
+      "resultId": "schedule-result-driver-delay-fixed-calendar",
+      "runId": "schedule-run-driver-delay-fixed-calendar",
+      "attemptId": "schedule-attempt-driver-delay-fixed-calendar",
+      "receiptId": "schedule-receipt-driver-delay-fixed-calendar",
+      "manifestId": "3e5011ae7e95f39c0c912ac64394fb21b523e89a10029aef240ddaa7d439357e",
+      "configurationDigest": "b908a600bd08eb169f6abea2b05baf912b3cd79bd2ba0b1c7988a0224170a190",
+      "modelDefinitionId": "model-project-finance-modeler",
+      "modelVersionId": "project-finance-1_0_0",
+      "producerVersion": "project-finance-1.0.0",
+      "sourceRevision": "731220a61ff652f273f3c4a85c8d14e2b99af92e",
+      "sourceDigest": "92e72dc8ba10377fab919a7c896d1d54736dc6cd4c91518567e564eba1a56a27",
+      "engineDigest": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+      "numericalSemanticsId": "project-finance-1_0_0",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "artifactSha256": "befb12a0bb53a191976937de2e7f4a0fd9c345213e3230cd6ccd44bc917e4081"
+    },
+    "retained": {
+      "construction": {
+        "status": "phase_grid_only",
+        "namedMilestoneRevisions": "not_in_existing_input",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "phase": "construction",
+            "sourcePath": "/parameters/input/periods/0",
+            "observation": "present_in_retained_output"
+          }
+        ],
+        "modeledOperationStart": {
+          "date": "2027-01-01",
+          "sourcePath": "/parameters/input/periods/1/startDate"
+        },
+        "contractualCommercialOperationDate": "not_in_existing_input"
+      },
+      "debt": {
+        "status": "recorded_facility_terms",
+        "facilities": [
+          {
+            "id": "loan",
+            "maturityDate": "2028-12-31",
+            "sourcePath": "/parameters/input/facilities/0",
+            "maturitySourcePath": "/parameters/input/facilities/0/maturityDate",
+            "contractualOriginationDate": "not_in_existing_input",
+            "contractualTenor": null,
+            "firstScheduledDraw": {
+              "date": "2026-01-01",
+              "sourcePath": "/parameters/input/periods/0/startDate",
+              "actionSourcePath": "/parameters/input/periods/0/debtActions/0/drawMinor"
+            },
+            "scheduledDrawToMaturityDays": 1095,
+            "scheduledSpanStatus": "scheduled_span_only",
+            "spanMeaning": "scheduled_draw_to_maturity_not_contractual_origination_tenor"
+          }
+        ]
+      },
+      "covenants": {
+        "status": "definitions_in_configuration_only",
+        "missing": [],
+        "unsupported": [],
+        "definitions": {
+          "cfadsDefinition": {
+            "value": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+            "sourcePath": "/parameters/input/cfadsDefinition"
+          },
+          "dscrDefinition": {
+            "value": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+            "sourcePath": "/parameters/input/dscrDefinition"
+          },
+          "llcrDefinition": {
+            "value": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+            "sourcePath": "/parameters/input/llcrDefinition"
+          },
+          "reservePolicy": {
+            "value": "available_for_mandatory_service_refill_before_distributions",
+            "sourcePath": "/parameters/input/reservePolicy"
+          },
+          "dscrMinimumPpm": {
+            "value": 1200000,
+            "sourcePath": "/parameters/input/dscrMinimumPpm"
+          },
+          "llcrMinimumPpm": {
+            "value": 1200000,
+            "sourcePath": "/parameters/input/llcrMinimumPpm"
+          },
+          "loanDiscountRatePpmPerPeriod": {
+            "value": 0,
+            "sourcePath": "/parameters/input/loanDiscountRatePpmPerPeriod"
+          }
+        },
+        "approval": "not_established",
+        "separatePolicyRevision": "not_in_existing_input"
+      },
+      "observationSchedule": {
+        "status": "modeled_period_end_schedule_only",
+        "independentLenderCalendarRevision": "not_in_existing_input",
+        "dates": [
+          {
+            "date": "2028-01-01",
+            "sourcePath": "/parameters/input/periods/1/endExclusive",
+            "observation": "present_in_retained_output"
+          },
+          {
+            "date": "2028-12-31",
+            "sourcePath": "/parameters/input/periods/2/endExclusive",
+            "observation": "not_in_retained_output"
+          }
+        ],
+        "constructionPeriods": "not_tested_by_legacy_kernel",
+        "assessment": "not_performed_by_schedule_reader"
+      }
+    },
+    "comparison": null,
+    "rawComputationStatus": "blocked_default_terms_required",
+    "rawResultStatus": "blocked",
+    "activationStatus": "not_established_by_schedule_reader",
+    "coverageAssessment": "not_performed_use_819_readback"
+  }
+}

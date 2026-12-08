@@ -1,0 +1,206 @@
+{
+  "schema": "gefi.project-scenario-consumer-evidence.v1",
+  "baseMain": "30a57b04b3b7045d7fe30e714bc4148eb21fdf20",
+  "priorPrHead": "ac70c9967e27f1c124704570f73ddd5b6d0300d5",
+  "testedSource": "8909ffa6da645d6c43b0c30dbe93d6524acc6b60",
+  "runtime": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "python": "3.12.14",
+    "next": "15.5.29",
+    "browser": "local Chrome/CUA",
+    "mode": "explicit demo on production build"
+  },
+  "scope": "public_synthetic_reference_not_authorized_project_execution",
+  "artifacts": {
+    "browser-observed.json": {
+      "sha256": "7f58fdb5e27caa3e9c2309817db61d706dc861c95bb1dac5b0c6cb0fcc46efca",
+      "bytes": 4579
+    },
+    "design-comparison.txt": {
+      "sha256": "b734f0e98e89dd88a284d3d0bb3ddcabcc4c371b4d2b6b7e225aad5ccd914651",
+      "bytes": 645
+    },
+    "design-detect.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "desktop.jpg": {
+      "sha256": "246029453cc8283d5c54e2c7bf1c9f0e05d57d4e2b59562bde5c68bfe4e637cb",
+      "bytes": 307308
+    },
+    "finance-tests.txt": {
+      "sha256": "28811758f745f1c64e8cf2ce279b936b4d08474d144d5d7d28cd2836fca8d070",
+      "bytes": 1322
+    },
+    "finish-review.txt": {
+      "sha256": "4592f10ae76490b5f73cb2fb4c55a6279cc9cc2d05d8db3fdc6dc265234f48db",
+      "bytes": 843
+    },
+    "initial-focused-tests.txt": {
+      "sha256": "b5ad6cf60dd397bf97eefd4ec1010a5f2a6155bb2dfdfcb9cc9ffb0d837a45cc",
+      "bytes": 1912
+    },
+    "initial-font-build-failure.txt": {
+      "sha256": "07a1edcb5c659700167a989d06f1c836fea1c30f76bbd32cdaa78d6548b5c038",
+      "bytes": 2982
+    },
+    "invalid-390.jpg": {
+      "sha256": "f3bcbd8310d7c61bda96f84999025e94305f8e026023f9fbcdd72d07a8bd4136",
+      "bytes": 75902
+    },
+    "lint.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "missing-390.jpg": {
+      "sha256": "1127d80d7cd3e4fdcd2a225eabe2f2243f9dc7f33f8f1cd490735b98d2713343",
+      "bytes": 216865
+    },
+    "mobile.jpg": {
+      "sha256": "79de7121c252d48a0c2ba8882515cfdb379d186961d73a17fd772efebe1133a6",
+      "bytes": 207432
+    },
+    "production-build.txt": {
+      "sha256": "7485effeb17102873898539c7f40182d730560e953645c271e541e02d0636202",
+      "bytes": 7289
+    },
+    "reader-tests.txt": {
+      "sha256": "d9861beda45a03aee5975bef851ee14ac46408aaf0c91098791d69b724e60572",
+      "bytes": 523
+    },
+    "registered-tests.txt": {
+      "sha256": "3ea3b48043dfe7a6d50ee6995d0df96792613af941efa85671af8aa868304768",
+      "bytes": 922
+    },
+    "tablet-1024.jpg": {
+      "sha256": "a31b16a4cb08a989800dfcf1687b7d6059ad13bd7b84a979907f85c2aea3de57",
+      "bytes": 276015
+    },
+    "typecheck.txt": {
+      "sha256": "af0fdbdb07298f65ff3a30b6822b1b50a610a6fe344b76a7d9ec0c756a2a82fd",
+      "bytes": 164
+    },
+    "web-tests.txt": {
+      "sha256": "717a9e9994e7ecfa499a09c49f097311fb126cb94dd29d61cadffc55cef96200",
+      "bytes": 94628
+    }
+  },
+  "sources": {
+    "platform/apps/api/src/model-results/project-finance-schedule-readback.ts": {
+      "sha256": "eaa735c22313b4b040771d018e8a9d195e7577c6fd9bfa0958d2ee18079bb29a",
+      "bytes": 13478
+    },
+    "platform/apps/api/src/model-results/project-finance-schedule-readback.test.ts": {
+      "sha256": "989b82ed7756f46ce81923f6ca79b920de1f5ad2ce068d0e345c1454c152f940",
+      "bytes": 18598
+    },
+    "platform/services/quant-engine/gefi_quant/project_finance.py": {
+      "sha256": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+      "bytes": 10916
+    },
+    "platform/services/quant-engine/gefi_quant/project_finance_joint_stress.py": {
+      "sha256": "687a89a69bdddc16ee45fae5be90a06cec55983533dd8f0ac8c74def7384b37f",
+      "bytes": 5144
+    },
+    "platform/services/quant-engine/tests/export_project_schedule_cases.py": {
+      "sha256": "089ba1f3d373021a56138d50a0b5c1b01c145ef25ebe3228c6867e2c5ca45574",
+      "bytes": 2081
+    },
+    "platform/apps/api/src/valuation-producer.ts": {
+      "sha256": "c333ae3062fddfcd167b9be223de131279968facdf7e884822f69f9f4667183c",
+      "bytes": 7199
+    },
+    "platform/apps/web/src/lib/m8/project-scenario.ts": {
+      "sha256": "69fadfb6e6602bd3ce7f6ccee38aa2231707fc6ef174a22e8f6061656bacc8be",
+      "bytes": 4034
+    },
+    "platform/apps/web/src/lib/m8/project-scenario.test.mjs": {
+      "sha256": "b03ef6f524257886b2de2ce6da58efc1b215cb4e468f250a64b5d1f5c6f1a455",
+      "bytes": 3775
+    },
+    "platform/apps/web/src/lib/m8/project-scenario-archive.json": {
+      "sha256": "89eade3eb2b964ff7ac99070793e152f16472df14a7604b3dd8bb54e66c8f107",
+      "bytes": 69013
+    },
+    "platform/apps/web/src/lib/m8/project-scenario-pins.json": {
+      "sha256": "53e293b5f1761ccb0a01a8ca222b07c46259f9f7515c9473fa2e78cf3fcb400f",
+      "bytes": 964
+    },
+    "platform/apps/web/src/components/m8/project-scenario-reference.tsx": {
+      "sha256": "2440648cc05b427cc05ba26aae4e5be5ff6b8ebf009242be9e3f88082797a87b",
+      "bytes": 8841
+    },
+    "platform/apps/web/src/components/m8/project-scenario-reference.module.css": {
+      "sha256": "17e8d870054fef3509ad535274a3539267bd89fb69a9511e2c8b44a0759d5be2",
+      "bytes": 924
+    },
+    "platform/apps/web/src/app/(workspace)/evaluation/project-finance-reference/page.tsx": {
+      "sha256": "009a28d6f7fdeb768c3e1d41713e615c054bd7208e69b5b7978452eff24f0e46",
+      "bytes": 933
+    },
+    "platform/apps/web/src/app/(workspace)/evaluation/page.tsx": {
+      "sha256": "f24a499c1c8a35191fe15b1ab2cd99ccb49a0d1b4df3effc8de4ad866232cde3",
+      "bytes": 11234
+    },
+    "platform/apps/web/scripts/build-project-scenario.mjs": {
+      "sha256": "3194180eb26895ddadb5dfa93325c1bc1f04e6461c10699e4579b4773b691cc6",
+      "bytes": 1520
+    },
+    "platform/apps/web/public/evidence/project-finance/scenario-reference-v1.json": {
+      "sha256": "89eade3eb2b964ff7ac99070793e152f16472df14a7604b3dd8bb54e66c8f107",
+      "bytes": 69013
+    },
+    "platform/docs/financial/evidence/project-schedule-provenance-2026-12-08/verification.json": {
+      "sha256": "a4f06d33fcb1f264215c536814a43a757f2728afff0f7225d6783bf65b6ebfb8",
+      "bytes": 5772
+    }
+  },
+  "owner819": {
+    "head": "0c46b93ee426d3f6cdab90257cb0e77242de21b3",
+    "receiptSha256": "f11768a89a08fd16d7bc886fb97a41077681e90ab52538f139b7f89bd7e0f1ff",
+    "modified": false
+  },
+  "checks": {
+    "web": {
+      "passed": 461,
+      "failed": 0,
+      "skipped": 0,
+      "includesNew": 11
+    },
+    "scheduleReader": {
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    "producerSensitivity": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    },
+    "registeredProjectGroup": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "webTypecheck": "passed",
+    "focusedLint": "passed",
+    "productionBuild": "passed_after_font_network_retry",
+    "designDetector": [],
+    "visualReview": "ship_at_scoped_layout_provenance_scope"
+  },
+  "remaining": [
+    "Approved GF-M42 registry declaration/activation/runtime and current-authorizing private receipt ports.",
+    "Versioned contractual milestone/COD, loan origination/tenor, lender observation/applicability, grace/default/distribution policies.",
+    "Private review/export lifecycle, deployed tenant and assistive-technology acceptance."
+  ],
+  "logNormalization": "Trailing blank lines and build progress carriage-return/trailing whitespace removed; substantive output retained. Browser JSON transcribes actual returned observations, without an invented uniform assertion count.",
+  "compatibleMain": {
+    "revision": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+    "nonmutatingMergeTree": "109bea0efc2386a784135b19d94afb8cdb7e8913",
+    "conflicts": false,
+    "executedAsCombinedTree": false,
+    "measurementHead": "b9d98e0da440e66f50333eb6ef424dd5390ca725",
+    "scope": "Read-only conflict check before subsequent evidence-only normalization/annotation; not a tested integration revision."
+  }
+}
