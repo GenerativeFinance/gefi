@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(await submit.evaluate(e=>e===document.activeElement))
+
+    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-160-debt-maturity-view-20261208/platform/apps/web/scripts/debt-maturity-browser-check.mjs:20:90
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
