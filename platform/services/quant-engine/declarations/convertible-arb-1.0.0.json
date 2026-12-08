@@ -1,0 +1,671 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "historicalObservation": {
+      "path": "services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json",
+      "sha256": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba"
+    },
+    "inputs": {
+      "path": "services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-inputs.json",
+      "sha256": "087dd73aaf4e12254ff53623700078eef05fefb85fb69d2105b9c9c63949e5f6"
+    }
+  },
+  "experimentId": "GF-M59",
+  "horizon": {
+    "bounds": "Maturity(0,50] years; steps3..1000 (paired N+1<=1001); coupons<=400, scenarios1..20; runtime rejects invalid CRR probability.",
+    "scenarios": "Elapsed must remain strictly below maturity; stockMove[-.99,10], credit shift[-5000,5000]bps with nonnegative resulting spread."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "bond": {
+        "additionalProperties": false,
+        "properties": {
+          "call": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "fromYears": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "price": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "price",
+                  "fromYears"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "conversionRatio": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "coupons": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "amount": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "timeYears": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "timeYears",
+                "amount"
+              ],
+              "type": "object"
+            },
+            "maxItems": 400,
+            "minItems": 0,
+            "type": "array"
+          },
+          "face": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "maturityYears": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "put": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "fromYears": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "price": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "price",
+                  "fromYears"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "required": [
+          "face",
+          "conversionRatio",
+          "coupons",
+          "maturityYears",
+          "call",
+          "put"
+        ],
+        "type": "object"
+      },
+      "hedge": {
+        "additionalProperties": false,
+        "properties": {
+          "convertibleCostBps": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "stockCostBps": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stockCostBps",
+          "convertibleCostBps"
+        ],
+        "type": "object"
+      },
+      "market": {
+        "additionalProperties": false,
+        "properties": {
+          "creditSpread": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "dividendYield": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "marketPrice": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            ]
+          },
+          "riskFreeRate": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "spot": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "volatility": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spot",
+          "volatility",
+          "riskFreeRate",
+          "creditSpread",
+          "dividendYield",
+          "marketPrice"
+        ],
+        "type": "object"
+      },
+      "model": {
+        "additionalProperties": false,
+        "properties": {
+          "finiteDifferenceBump": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "steps": {
+            "maximum": 1000,
+            "minimum": 3,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "steps",
+          "finiteDifferenceBump"
+        ],
+        "type": "object"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "scenarios": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "elapsedYears": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "spreadShiftBps": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "stockMove": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "stockMove",
+            "spreadShiftBps",
+            "elapsedYears"
+          ],
+          "type": "object"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+      },
+      "tolerances": {
+        "additionalProperties": false,
+        "properties": {
+          "continuitySlack": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "deltaRelative": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "gammaRelative": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deltaRelative",
+          "gammaRelative",
+          "continuitySlack"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "bond",
+      "market",
+      "model",
+      "hedge",
+      "tolerances",
+      "scenarios",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 171,
+  "limitations": [
+    "No soft-call triggers, notices, resets, dilution, stochastic default/recovery, calibrated credit curve, financing/borrow availability or realised hedging.",
+    "Reported bondFloor is straight-bond comparator, not a universal lower bound with issuer calls. Constant parameter scenarios and deterministic transaction costs are conditional research.",
+    "No implied-volatility inversion/gap or rate sensitivity output exists; no empirically calibrated hedge, feed, dataset or return is admitted.",
+    "Full GF-M59 experiment not_run; workload proof unsupported. Existing source/version and historical outcomes are unchanged."
+  ],
+  "missingValues": {
+    "policy": "Null marketPrice gives null pricingResidual; null call/put absent; zero conversionRatio gives null normalised hedge diagnostic; other fields required."
+  },
+  "modelDefinitionId": "model-convertible-arbitrage-modeler",
+  "operationScope": "unchanged_bounded_numerical_research_not_empirical_acceptance_or_authorized_execution",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M59"
+          },
+          "modelVersion": {
+            "const": "convertible-arb-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "checks": {
+            "additionalProperties": false,
+            "properties": {
+              "bondFloor": {
+                "type": "number"
+              },
+              "continuity": {
+                "type": "boolean"
+              },
+              "deltaConsistent": {
+                "type": "boolean"
+              },
+              "finiteDifferenceDelta": {
+                "type": "number"
+              },
+              "finiteDifferenceGamma": {
+                "type": "number"
+              },
+              "gammaConsistent": {
+                "type": "boolean"
+              },
+              "maxSlope": {
+                "type": "number"
+              },
+              "minSlope": {
+                "type": "number"
+              },
+              "parity": {
+                "type": "number"
+              },
+              "treeDelta": {
+                "type": "number"
+              },
+              "treeGamma": {
+                "type": "number"
+              },
+              "valueAtLeastParity": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "bondFloor",
+              "parity",
+              "treeDelta",
+              "finiteDifferenceDelta",
+              "treeGamma",
+              "finiteDifferenceGamma",
+              "maxSlope",
+              "minSlope",
+              "valueAtLeastParity",
+              "deltaConsistent",
+              "gammaConsistent",
+              "continuity"
+            ],
+            "type": "object"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "debtComponent": {
+            "type": "number"
+          },
+          "equityComponent": {
+            "type": "number"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "finiteDifference": {
+            "additionalProperties": false,
+            "properties": {
+              "bumpFraction": {
+                "type": "number"
+              },
+              "delta": {
+                "const": "central_difference_of_value"
+              },
+              "gamma": {
+                "const": "central_difference_of_tree_delta"
+              }
+            },
+            "required": [
+              "bumpFraction",
+              "delta",
+              "gamma"
+            ],
+            "type": "object"
+          },
+          "hedgeRatioShares": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "method": {
+            "const": "tsiveriotis_fernandes_crr_odd_even_averaged"
+          },
+          "missingValuePolicy": {
+            "const": "null_market_price_omits_pricing_residual; null_call_put_means_absent"
+          },
+          "model": {
+            "const": "GF-M59"
+          },
+          "modelVersion": {
+            "const": "convertible-arb-1.0.0"
+          },
+          "permittedUse": {
+            "const": "research_valuation_and_hedge_analysis_not_execution"
+          },
+          "pricingResidual": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "number"
+              }
+            ]
+          },
+          "roundingPolicy": {
+            "const": "coupons_discounted_at_r_plus_spread_to_preceding_tree_step; unrounded_float_outputs"
+          },
+          "scenarios": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "convertibleValue": {
+                  "type": "number"
+                },
+                "creditSpread": {
+                  "type": "number"
+                },
+                "decomposition": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "credit": {
+                      "type": "number"
+                    },
+                    "equityHedgeError": {
+                      "type": "number"
+                    },
+                    "timeAndCoupon": {
+                      "type": "number"
+                    },
+                    "transactionCosts": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "timeAndCoupon",
+                    "equityHedgeError",
+                    "credit",
+                    "transactionCosts"
+                  ],
+                  "type": "object"
+                },
+                "decompositionResidual": {
+                  "type": "number"
+                },
+                "elapsedYears": {
+                  "type": "number"
+                },
+                "hedgedPnlAfterCosts": {
+                  "type": "number"
+                },
+                "hedgedPnlBeforeCosts": {
+                  "type": "number"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "stock": {
+                  "type": "number"
+                },
+                "stockHedgePnl": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "stock",
+                "creditSpread",
+                "elapsedYears",
+                "convertibleValue",
+                "stockHedgePnl",
+                "hedgedPnlBeforeCosts",
+                "hedgedPnlAfterCosts",
+                "decompositionResidual",
+                "decomposition"
+              ],
+              "type": "object"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "steps": {
+            "items": {
+              "maximum": 1001,
+              "minimum": 3,
+              "type": "integer"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "delta": {
+                "const": "bond_value_per_unit_spot"
+              },
+              "prices": {
+                "const": "currency_per_bond"
+              },
+              "rates": {
+                "const": "continuous_annual"
+              },
+              "spot": {
+                "const": "currency_per_share"
+              },
+              "time": {
+                "const": "years"
+              }
+            },
+            "required": [
+              "prices",
+              "spot",
+              "rates",
+              "time",
+              "delta"
+            ],
+            "type": "object"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "units",
+          "method",
+          "steps",
+          "finiteDifference",
+          "roundingPolicy",
+          "missingValuePolicy",
+          "permittedUse",
+          "computationStatus",
+          "value",
+          "equityComponent",
+          "debtComponent",
+          "pricingResidual",
+          "hedgeRatioShares",
+          "checks",
+          "scenarios",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized research/simulation only; no real order or guarantee of convergence/profit."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_common.py",
+        "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+      }
+    ],
+    "entry": "gefi_quant.convertible_arb.convertible_arb",
+    "modelVersionId": "convertible-arb-1_0_0",
+    "module": "gefi_quant.convertible_arb",
+    "path": "services/quant-engine/gefi_quant/convertible_arb.py",
+    "sha256": "e4fd5f48e64968136f5f3b30b8de927ed6f56846fb75d7c73f2fb2d04791be53",
+    "version": "convertible-arb-1.0.0"
+  },
+  "rounding": {
+    "greeks": "Tree delta/gamma; value delta uses central finite difference, gamma uses central difference of tree delta. User tolerances are diagnostics, not experiment thresholds.",
+    "policy": "Binary64 CRR tree and odd/even price average. Coupons discounted from exact date at r+spread to preceding tree step. No financial posting."
+  },
+  "runtimeValidation": [
+    "Closed JSON shape plus source domain/range/date/ordering/identity checks. Schemas do not replace runtime cross-field checks.",
+    "Decimal inputs use the existing parser (abs<=10^6 except explicit positive notional<=10^15); no missing-value defaults.",
+    "No shared API/schema/CI/UI change, model activation, tenant grant or durable result admission is created."
+  ],
+  "units": {
+    "legacyHedgeRatioShares": "Despite the legacy name, hedgeRatioShares=treeDelta/conversionRatio is a normalised fraction, NOT actual hedge shares/bond; null at ratio0.",
+    "spot": "Currency/share; conversionRatio shares/bond. checks.treeDelta is actual shares/bond used in scenario stock hedge.",
+    "timeRates": "Years, continuous annual rates/spread/dividend; volatility annual standard deviation; spreadShiftBps in basis points.",
+    "value": "Currency per one bond, unrounded binary64; no currency code or minor digit is supplied."
+  }
+}

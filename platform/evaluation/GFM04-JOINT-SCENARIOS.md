@@ -1,0 +1,7 @@
+# GF-M04 joint curve scenarios
+
+This preregistered synthetic study samples mature one-month zero-rate changes as complete vectors from comparable historical regimes. An independently sampled regime-matched vector, a pooled joint vector, an unchanged curve and the one-month forward-implied curve are benchmarks. Every full curve uses the existing continuous-compounding parser and discount-factor round trip. The 240-month knot provides the forward anchor for the three scored tenors. The method preserves valid negative zero rates and does not extrapolate the final knot.
+
+Across 60 final origins, conditional joint energy score was 28.75 bp, compared with 37.86 unchanged, 38.27 forward-implied, 29.48 pooled joint and 29.78 conditional independent. The registered paired interval versus unchanged was [−13.30, −5.72] bp and the study passed. Conditional nominal 80% coverages were 78.33%, 80.00% and 81.67% at 12, 60 and 120 months. Comparisons against the other distributional methods are descriptive. [Protocol](protocols/gfm04-joint-scenarios-v1.json) · [Final attempt](results/gfm04-joint-scenarios/final-attempt-1.json)
+
+From `platform/`, run `PYTHONPATH=evaluation python -m unittest discover -s evaluation/tests -p test_gfm04_joint_scenarios.py -v` and `timeout 60 python evaluation/gfm04_joint_scenarios.py final /fresh/path/attempt.json`. Both independent populations and full generated outputs are retained. The simulated regime label is available by construction. The results supply no empirical market-regime forecast or ECB yield calibration.

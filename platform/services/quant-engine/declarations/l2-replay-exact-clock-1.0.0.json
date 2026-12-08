@@ -1,0 +1,2195 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M66",
+  "horizon": {
+    "bounds": "1..20000 messages,1..1000 unique increasing samples,1..16 ordered delays,1..50 depth; <=20000 total snapshot levels.",
+    "caveat": "Bound counts replay/level visits, conservative book sort comparisons and Hawkes visits; not wall time, transport size, process memory or worker isolation.",
+    "clocks": "0..2^62 seq/time/coverage; horizon1..10^12 ns, delays0..10^12 ns; timeUnit1..10^12 ns.",
+    "coverage": "Every message/sample and Hawkes window within caller dataCoverageEndNs; horizon label allowed only sample+horizon<=coverage.",
+    "work": "B=N+snapshotLevels; B*(1+2*S*D)+2*S*D*B*bit_length(B)+T*(2+S) if Hawkes, else no last term; <=2000000 units. Refused before legacy replay."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "clockSource": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "dataCoverageEndNs": {
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "type": "string"
+      },
+      "depthLevels": {
+        "maximum": 50,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "forecastCoefficient": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "hawkes": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "alpha": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "beta": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "mu": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "timeUnitNs": {
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              "windowEndNs": {
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              "windowStartNs": {
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "mu",
+              "alpha",
+              "beta",
+              "windowStartNs",
+              "windowEndNs",
+              "timeUnitNs"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "instrumentId": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "labelHorizonNs": {
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "type": "string"
+      },
+      "messages": {
+        "items": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "asks": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "price": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "maximum": 1000000000000,
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "price",
+                      "size"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 20000,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "bids": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "price": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "size": {
+                        "maximum": 1000000000000,
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "price",
+                      "size"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 20000,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "seq": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "timestampNs": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "snapshot"
+                }
+              },
+              "required": [
+                "seq",
+                "timestampNs",
+                "type",
+                "bids",
+                "asks"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "price": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "seq": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "side": {
+                  "enum": [
+                    "bid",
+                    "ask"
+                  ]
+                },
+                "size": {
+                  "maximum": 1000000000000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "timestampNs": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "level"
+                }
+              },
+              "required": [
+                "seq",
+                "timestampNs",
+                "type",
+                "side",
+                "price",
+                "size"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "seq": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "timestampNs": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "type": {
+                  "const": "trade"
+                }
+              },
+              "required": [
+                "seq",
+                "timestampNs",
+                "type"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "maxItems": 20000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "observationDelaysNs": {
+        "items": {
+          "pattern": "^(0|[1-9][0-9]{0,18})$",
+          "type": "string"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "sampleTimesNs": {
+        "items": {
+          "pattern": "^(0|[1-9][0-9]{0,18})$",
+          "type": "string"
+        },
+        "maxItems": 1000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "venueId": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "venueId",
+      "instrumentId",
+      "clockSource",
+      "depthLevels",
+      "observationDelaysNs",
+      "labelHorizonNs",
+      "sampleTimesNs",
+      "forecastCoefficient",
+      "messages",
+      "dataCoverageEndNs",
+      "hawkes",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 178,
+  "limitations": [
+    "Full GF-M66 experiment remains not_run; predictive calibration, latency decay, real throughput and resource measurements are not supplied.",
+    "No historical feed, clock synchronisation, dataset rights, trained Hawkes fit, calibrated fills or cross-venue sequencing is verified.",
+    "Old l2-replay-imbalance-hawkes-1.0.0 and its owner-reference receipts unchanged; no retroactive historical result rewrite.",
+    "No shared registry admission, API activation, tenant authorization, result envelope or UI capability is established. Complete-workload proof unsupported."
+  ],
+  "missingValues": {
+    "coverage": "Declared coverage does not prove no missing updates; legacy last-known-book labels inside it remain conditional on the supplied feed.",
+    "inputs": "All fields explicit; hawkes may be null. Numeric/boolean/noncanonical clocks, missing coverage, invalid prices/sizes are errors.",
+    "labels": "Unavailable beyond coverage or on unreliable/crossed/one-sided future book; labelledCount excludes them, both loss outputs null if count0."
+  },
+  "modelDefinitionId": "model-hft-signal-research-engine",
+  "operationScope": "bounded_exact_clock_adapter_over_unchanged_l2_replay_not_execution_or_empirical_calibration",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M66"
+          },
+          "modelVersion": {
+            "const": "l2-replay-exact-clock-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "artifactType": {
+            "const": "hft_signal_research"
+          },
+          "artifactVersion": {
+            "const": 2
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "causality": {
+            "const": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate"
+          },
+          "clockEncoding": {
+            "const": "canonical_unsigned_decimal_string"
+          },
+          "clockSource": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "dataCoverageEndNs": {
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "type": "string"
+          },
+          "dataCoverageStatus": {
+            "const": "caller_declared_not_verified"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "hawkes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "branchingRatio": {
+                    "type": "number"
+                  },
+                  "eventCount": {
+                    "maximum": 20000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "intensityAtSamples": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "intensity": {
+                          "type": "number"
+                        },
+                        "sampleTimeNs": {
+                          "pattern": "^(0|[1-9][0-9]{0,18})$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "sampleTimeNs",
+                        "intensity"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 1000,
+                    "minItems": 0,
+                    "type": "array"
+                  },
+                  "logLikelihood": {
+                    "type": "number"
+                  },
+                  "parameterSource": {
+                    "const": "supplied_not_estimated"
+                  },
+                  "poissonLogLikelihood": {
+                    "type": "number"
+                  },
+                  "poissonMleRate": {
+                    "type": "number"
+                  },
+                  "stationary": {
+                    "type": "boolean"
+                  },
+                  "timeUnitNs": {
+                    "pattern": "^(0|[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "timeUnitNs",
+                  "eventCount",
+                  "branchingRatio",
+                  "stationary",
+                  "logLikelihood",
+                  "poissonMleRate",
+                  "poissonLogLikelihood",
+                  "intensityAtSamples",
+                  "parameterSource"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "imbalanceUnit": {
+            "const": "dimensionless_in_[-1,1]"
+          },
+          "input": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "clockSource": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "dataCoverageEndNs": {
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              "depthLevels": {
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "forecastCoefficient": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "hawkes": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "alpha": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "beta": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "mu": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "timeUnitNs": {
+                        "pattern": "^(0|[1-9][0-9]{0,18})$",
+                        "type": "string"
+                      },
+                      "windowEndNs": {
+                        "pattern": "^(0|[1-9][0-9]{0,18})$",
+                        "type": "string"
+                      },
+                      "windowStartNs": {
+                        "pattern": "^(0|[1-9][0-9]{0,18})$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "mu",
+                      "alpha",
+                      "beta",
+                      "windowStartNs",
+                      "windowEndNs",
+                      "timeUnitNs"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "instrumentId": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "labelHorizonNs": {
+                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              "messages": {
+                "items": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "asks": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "price": {
+                                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                                "type": "string"
+                              },
+                              "size": {
+                                "maximum": 1000000000000,
+                                "minimum": 1,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "price",
+                              "size"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20000,
+                          "minItems": 0,
+                          "type": "array"
+                        },
+                        "bids": {
+                          "items": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "price": {
+                                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                                "type": "string"
+                              },
+                              "size": {
+                                "maximum": 1000000000000,
+                                "minimum": 1,
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "price",
+                              "size"
+                            ],
+                            "type": "object"
+                          },
+                          "maxItems": 20000,
+                          "minItems": 0,
+                          "type": "array"
+                        },
+                        "seq": {
+                          "pattern": "^(0|[1-9][0-9]{0,18})$",
+                          "type": "string"
+                        },
+                        "timestampNs": {
+                          "pattern": "^(0|[1-9][0-9]{0,18})$",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "snapshot"
+                        }
+                      },
+                      "required": [
+                        "seq",
+                        "timestampNs",
+                        "type",
+                        "bids",
+                        "asks"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "price": {
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                          "type": "string"
+                        },
+                        "seq": {
+                          "pattern": "^(0|[1-9][0-9]{0,18})$",
+                          "type": "string"
+                        },
+                        "side": {
+                          "enum": [
+                            "bid",
+                            "ask"
+                          ]
+                        },
+                        "size": {
+                          "maximum": 1000000000000,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "timestampNs": {
+                          "pattern": "^(0|[1-9][0-9]{0,18})$",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "level"
+                        }
+                      },
+                      "required": [
+                        "seq",
+                        "timestampNs",
+                        "type",
+                        "side",
+                        "price",
+                        "size"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "seq": {
+                          "pattern": "^(0|[1-9][0-9]{0,18})$",
+                          "type": "string"
+                        },
+                        "timestampNs": {
+                          "pattern": "^(0|[1-9][0-9]{0,18})$",
+                          "type": "string"
+                        },
+                        "type": {
+                          "const": "trade"
+                        }
+                      },
+                      "required": [
+                        "seq",
+                        "timestampNs",
+                        "type"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "maxItems": 20000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "observationDelaysNs": {
+                "items": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "minItems": 1,
+                "type": "array"
+              },
+              "requestedAssurance": {
+                "enum": [
+                  "none",
+                  "proof_required"
+                ]
+              },
+              "sampleTimesNs": {
+                "items": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "maxItems": 1000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "venueId": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "venueId",
+              "instrumentId",
+              "clockSource",
+              "depthLevels",
+              "observationDelaysNs",
+              "labelHorizonNs",
+              "sampleTimesNs",
+              "forecastCoefficient",
+              "messages",
+              "dataCoverageEndNs",
+              "hawkes",
+              "requestedAssurance"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M66"
+          },
+          "modelVersion": {
+            "const": "l2-replay-exact-clock-1.0.0"
+          },
+          "permittedUse": {
+            "const": "research_only_no_execution_or_latency_claim"
+          },
+          "priceUnit": {
+            "const": "currency_per_unit"
+          },
+          "replayDiagnostics": {
+            "additionalProperties": false,
+            "properties": {
+              "applied": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "duplicates": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "finalBookCrossed": {
+                "type": "boolean"
+              },
+              "finalBookReliable": {
+                "type": "boolean"
+              },
+              "gaps": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "messagesReceived": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "missingMessages": {
+                "pattern": "^(0|[1-9][0-9]*)$",
+                "type": "string"
+              },
+              "outOfOrder": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "snapshots": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "applied",
+              "duplicates",
+              "outOfOrder",
+              "gaps",
+              "snapshots",
+              "messagesReceived",
+              "missingMessages",
+              "finalBookReliable",
+              "finalBookCrossed"
+            ],
+            "type": "object"
+          },
+          "replayPolicy": {
+            "const": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot"
+          },
+          "signalByDelay": {
+            "items": {
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "emittedCount": {
+                      "maximum": 1000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "labelledCount": {
+                      "const": 0
+                    },
+                    "meanSquaredError": {
+                      "type": "null"
+                    },
+                    "observationDelayNs": {
+                      "pattern": "^(0|[1-9][0-9]{0,18})$",
+                      "type": "string"
+                    },
+                    "samples": {
+                      "items": {
+                        "oneOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "sampleTimeNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "const": "no_observation_before_delay"
+                              }
+                            },
+                            "required": [
+                              "sampleTimeNs",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "observationCutoffNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "sampleTimeNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "unreliable_book_awaiting_snapshot",
+                                  "crossed_book_suppressed",
+                                  "one_sided_book"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "sampleTimeNs",
+                              "observationCutoffNs",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bestAsk": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "bestBid": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "imbalance": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "label": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "forecast": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "exact": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "denominator": {
+                                            "pattern": "^[1-9][0-9]*$",
+                                            "type": "string"
+                                          },
+                                          "numerator": {
+                                            "pattern": "^(0|-?[1-9][0-9]*)$",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "numerator",
+                                          "denominator"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "value": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "exact",
+                                      "value"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "horizonNs": {
+                                    "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                    "type": "string"
+                                  },
+                                  "midChange": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "exact": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "denominator": {
+                                            "pattern": "^[1-9][0-9]*$",
+                                            "type": "string"
+                                          },
+                                          "numerator": {
+                                            "pattern": "^(0|-?[1-9][0-9]*)$",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "numerator",
+                                          "denominator"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "value": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "exact",
+                                      "value"
+                                    ],
+                                    "type": "object"
+                                  }
+                                },
+                                "required": [
+                                  "horizonNs",
+                                  "midChange",
+                                  "forecast"
+                                ],
+                                "type": "object"
+                              },
+                              "labelStatus": {
+                                "const": "observed_horizon_inside_declared_coverage"
+                              },
+                              "microprice": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "mid": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "observationCutoffNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "sampleTimeNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "spread": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "status": {
+                                "const": "emitted"
+                              }
+                            },
+                            "required": [
+                              "sampleTimeNs",
+                              "observationCutoffNs",
+                              "status",
+                              "bestBid",
+                              "bestAsk",
+                              "mid",
+                              "spread",
+                              "imbalance",
+                              "microprice",
+                              "label",
+                              "labelStatus"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bestAsk": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "bestBid": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "imbalance": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "label": {
+                                "type": "null"
+                              },
+                              "labelStatus": {
+                                "enum": [
+                                  "unavailable_declared_coverage_end",
+                                  "unavailable_book_at_label_horizon"
+                                ]
+                              },
+                              "microprice": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "mid": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "observationCutoffNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "sampleTimeNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "spread": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "status": {
+                                "const": "emitted"
+                              }
+                            },
+                            "required": [
+                              "sampleTimeNs",
+                              "observationCutoffNs",
+                              "status",
+                              "bestBid",
+                              "bestAsk",
+                              "mid",
+                              "spread",
+                              "imbalance",
+                              "microprice",
+                              "label",
+                              "labelStatus"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "maxItems": 1000,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "zeroForecastMeanSquaredError": {
+                      "type": "null"
+                    }
+                  },
+                  "required": [
+                    "observationDelayNs",
+                    "samples",
+                    "emittedCount",
+                    "labelledCount",
+                    "meanSquaredError",
+                    "zeroForecastMeanSquaredError"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "emittedCount": {
+                      "maximum": 1000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "labelledCount": {
+                      "maximum": 1000,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "meanSquaredError": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^(0|-?[1-9][0-9]*)$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    },
+                    "observationDelayNs": {
+                      "pattern": "^(0|[1-9][0-9]{0,18})$",
+                      "type": "string"
+                    },
+                    "samples": {
+                      "items": {
+                        "oneOf": [
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "sampleTimeNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "const": "no_observation_before_delay"
+                              }
+                            },
+                            "required": [
+                              "sampleTimeNs",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "observationCutoffNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "sampleTimeNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "status": {
+                                "enum": [
+                                  "unreliable_book_awaiting_snapshot",
+                                  "crossed_book_suppressed",
+                                  "one_sided_book"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "sampleTimeNs",
+                              "observationCutoffNs",
+                              "status"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bestAsk": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "bestBid": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "imbalance": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "label": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "forecast": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "exact": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "denominator": {
+                                            "pattern": "^[1-9][0-9]*$",
+                                            "type": "string"
+                                          },
+                                          "numerator": {
+                                            "pattern": "^(0|-?[1-9][0-9]*)$",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "numerator",
+                                          "denominator"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "value": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "exact",
+                                      "value"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "horizonNs": {
+                                    "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                    "type": "string"
+                                  },
+                                  "midChange": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "exact": {
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "denominator": {
+                                            "pattern": "^[1-9][0-9]*$",
+                                            "type": "string"
+                                          },
+                                          "numerator": {
+                                            "pattern": "^(0|-?[1-9][0-9]*)$",
+                                            "type": "string"
+                                          }
+                                        },
+                                        "required": [
+                                          "numerator",
+                                          "denominator"
+                                        ],
+                                        "type": "object"
+                                      },
+                                      "value": {
+                                        "type": "number"
+                                      }
+                                    },
+                                    "required": [
+                                      "exact",
+                                      "value"
+                                    ],
+                                    "type": "object"
+                                  }
+                                },
+                                "required": [
+                                  "horizonNs",
+                                  "midChange",
+                                  "forecast"
+                                ],
+                                "type": "object"
+                              },
+                              "labelStatus": {
+                                "const": "observed_horizon_inside_declared_coverage"
+                              },
+                              "microprice": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "mid": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "observationCutoffNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "sampleTimeNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "spread": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "status": {
+                                "const": "emitted"
+                              }
+                            },
+                            "required": [
+                              "sampleTimeNs",
+                              "observationCutoffNs",
+                              "status",
+                              "bestBid",
+                              "bestAsk",
+                              "mid",
+                              "spread",
+                              "imbalance",
+                              "microprice",
+                              "label",
+                              "labelStatus"
+                            ],
+                            "type": "object"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bestAsk": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "bestBid": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "imbalance": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "label": {
+                                "type": "null"
+                              },
+                              "labelStatus": {
+                                "enum": [
+                                  "unavailable_declared_coverage_end",
+                                  "unavailable_book_at_label_horizon"
+                                ]
+                              },
+                              "microprice": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "mid": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "observationCutoffNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "sampleTimeNs": {
+                                "pattern": "^(0|[1-9][0-9]{0,18})$",
+                                "type": "string"
+                              },
+                              "spread": {
+                                "additionalProperties": false,
+                                "properties": {
+                                  "exact": {
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "denominator": {
+                                        "pattern": "^[1-9][0-9]*$",
+                                        "type": "string"
+                                      },
+                                      "numerator": {
+                                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "numerator",
+                                      "denominator"
+                                    ],
+                                    "type": "object"
+                                  },
+                                  "value": {
+                                    "type": "number"
+                                  }
+                                },
+                                "required": [
+                                  "exact",
+                                  "value"
+                                ],
+                                "type": "object"
+                              },
+                              "status": {
+                                "const": "emitted"
+                              }
+                            },
+                            "required": [
+                              "sampleTimeNs",
+                              "observationCutoffNs",
+                              "status",
+                              "bestBid",
+                              "bestAsk",
+                              "mid",
+                              "spread",
+                              "imbalance",
+                              "microprice",
+                              "label",
+                              "labelStatus"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "maxItems": 1000,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "zeroForecastMeanSquaredError": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^(0|-?[1-9][0-9]*)$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "observationDelayNs",
+                    "samples",
+                    "emittedCount",
+                    "labelledCount",
+                    "meanSquaredError",
+                    "zeroForecastMeanSquaredError"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "maxItems": 16,
+            "minItems": 1,
+            "type": "array"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "timeUnit": {
+            "const": "nanoseconds_decimal_string_caller_clock"
+          },
+          "upstreamConfigurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "upstreamModelVersion": {
+            "const": "l2-replay-imbalance-hawkes-1.0.0"
+          },
+          "venueId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "workBound": {
+            "additionalProperties": false,
+            "properties": {
+              "estimatedUnits": {
+                "maximum": 2000000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "maximumSnapshotLevels": {
+                "const": 20000
+              },
+              "maximumUnits": {
+                "const": 2000000
+              },
+              "scope": {
+                "const": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time"
+              },
+              "snapshotLevels": {
+                "maximum": 20000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "estimatedUnits",
+              "maximumUnits",
+              "snapshotLevels",
+              "maximumSnapshotLevels",
+              "scope"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "artifactType",
+          "artifactVersion",
+          "venueId",
+          "clockSource",
+          "timeUnit",
+          "imbalanceUnit",
+          "priceUnit",
+          "replayPolicy",
+          "causality",
+          "replayDiagnostics",
+          "signalByDelay",
+          "hawkes",
+          "permittedUse",
+          "limitations",
+          "input",
+          "upstreamConfigurationSha256",
+          "upstreamModelVersion",
+          "clockEncoding",
+          "dataCoverageEndNs",
+          "dataCoverageStatus",
+          "workBound"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized numerical/synthetic or permitted historical research only; no orders, queue model or measured latency claim."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/hft_signal.py",
+        "sha256": "718c276b9211d5395e4f3bc4593ba554bbe835468edec944a5b1c40ff914aa8e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.hft_exact_clock.hft_exact_clock",
+    "modelVersionId": "l2-replay-exact-clock-1_0_0",
+    "module": "gefi_quant.hft_exact_clock",
+    "path": "services/quant-engine/gefi_quant/hft_exact_clock.py",
+    "sha256": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+    "version": "l2-replay-exact-clock-1.0.0"
+  },
+  "rounding": {
+    "cash": "No financial postings or trading profit; no currency rounding inferred.",
+    "policy": "Integer clocks/seq never pass through binary64. Rational features/loss exact; value fields are binary64 diagnostics."
+  },
+  "runtimeValidation": [
+    "Closed shapes plus canonical string ranges, chronology, positive prices/sizes, Hawkes domain and aggregate operation bounds.",
+    "JSON schema describes per-array limits; runtime additionally enforces cross-field coverage, total levels, work and sample order."
+  ],
+  "units": {
+    "clocks": "All seq and Ns fields canonical unsigned decimal strings; missingMessages also string because gap sums may exceed 2^53-1.",
+    "features": "Dimensionless depth imbalance; best-price microprice; future mid-change in price units.",
+    "hawkes": "Supplied mu/alpha/beta per declared timeUnitNs; likelihood and intensity use binary64, parameters not estimated.",
+    "loss": "Mean squared price-unit errors, using only available in-coverage labels. Zero coefficient is an explicit zero forecast.",
+    "price": "Caller currency per unit; exact rational plus binary64 diagnostic. No cash PnL or monetary posting."
+  }
+}
