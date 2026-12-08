@@ -181,6 +181,9 @@ def _build(c, score):
         by_name = {f['feature']:f for f in evidence}
         supported = [{'feature':r['feature'],'relativeLogOdds':r['logOddsContribution'],
                       'evidence':deepcopy(by_name[r['feature']]),
+                      'methodLabel':'Relative log-odds contribution',
+                      'explanation':f"Supplied {r['feature']}={by_name[r['feature']]['observedValue']} is compared with declared reference {by_name[r['feature']]['declaredReference']}; its relative contribution is +{r['logOddsContribution']} log-odds."+
+                                    (' This is a partial contribution; the complete score is unavailable.' if missing else ''),
                       'scope':'partial_contribution_only_score_unavailable' if missing else 'positive_contribution_against_declared_reference'} for r in reasons]
         review = {'inputSha256':digest(c),'scoreArtifactSha256':artifact,'scorecardSha256':digest(c['scorecard']),
                   'policySha256':digest(policy),'producerVersion':'credit-oracle-1.0.0','scorecard':deepcopy(expected['scorecard']),

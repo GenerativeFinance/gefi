@@ -115,6 +115,8 @@ class CreditDecisionReviewTests(unittest.TestCase):
             self.assertEqual(r['policyCandidate'],'manual_escalation')
             for reason in r['supportedReasons']:
                 self.assertEqual(reason['scope'],'partial_contribution_only_score_unavailable')
+                self.assertIn('complete score is unavailable',reason['explanation'])
+                self.assertEqual(reason['evidence']['evidenceState'],'supplied_observation')
 
     def test_exact_threshold_inclusion_and_zero_width_band(self):
         for key,expected in [('below-approval','approve_candidate'),('at-approval','manual_escalation'),('above-approval','manual_escalation'),
