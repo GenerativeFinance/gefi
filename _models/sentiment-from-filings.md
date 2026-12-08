@@ -3,111 +3,55 @@ title: Sentiment from Filings
 slug: sentiment-from-filings
 category: NLP / Investing
 featured: true
-risk: low
-maturity: GA
+risk: medium
+maturity: Preview
 federated: false
 price: 49
-jurisdictions: [US, UK, EU]
-lead: Extracts forward-looking sentiment, risk language, and management tone from 10-K, 10-Q, 8-K, and equivalent EU/UK filings.
-metrics:
-  - { label: "F1 (binary tone)",        value: "0.91" }
-  - { label: "Backtest IR (2018-2025)", value: "0.78" }
-  - { label: "Median p99 latency",      value: "120 ms" }
-  - { label: "Calls served",            value: "12.4 M" }
-analytics: true
-demo:
-  output: score
-  cta: Score the filing
-  lead: Look up a ticker or pick a filing type. The gauge is the document-level tone score; the bars below break it into the management-tone components.
-  score_label: Tone (0–1)
-  drivers: [Confidence, Hedging, Novelty, Risk language]
-  fields:
-    - name: ticker
-      type: text
-      label: Ticker
-      value: MSFT
-      placeholder: e.g. MSFT
-    - name: filing
-      type: select
-      label: Filing type
-      options: [10-K, 10-Q, 8-K, EU Annual Report, UK Annual Report]
-      value: 10-K
-    - name: section
-      type: select
-      label: Section
-      options: [Whole document, MD&A, Risk factors]
-      value: Whole document
-    - name: highlight
-      type: checkbox
-      label: Return risk-language offsets
-      value: true
+jurisdictions: [US]
+lead: Research preview for section-aware analysis of financial filing tone, uncertainty, forward-looking language, and disclosed risks.
 ---
 
-## What it does
+**Research preview**
 
-`sentiment-from-filings` ingests the full text of a regulatory filing and
-returns:
+## Overview
 
-- A scalar sentiment score for the document and per section.
-- A list of detected risk-language phrases with their location offsets, so a
-  reader pane can highlight them in place rather than summarising them away.
-- A management-tone vector (confidence, hedging, novelty) for use as a feature
-  in downstream models.
+Sentiment from Filings is a research preview for extracting structured language signals from corporate disclosures. The intended coverage begins with US SEC filings (10-K, 10-Q, and 8-K). Outputs are designed as research features for analysts and quantitative workflows, not standalone investment recommendations.
 
-The API returns tone on a **−1 to +1** scale. The gauge above shows the same
-score normalised to 0–1, because the shared chart primitive is currently
-unsigned; the underlying figure is unchanged. A signed gauge is a harness
-change rather than a change to this page.
+Financial disclosure language is specialized: general-purpose sentiment dictionaries can misclassify common financial terms. A credible system therefore needs finance-domain baselines, contextual models, section-aware parsing, and source-level evidence. See the [research and evaluation blueprint](/research/sentiment-from-filings-methodology/) for the evidence review, proposed architecture, benchmarks, and validation plan.
 
-## A detection, in place
+## Intended outputs
 
-This is what the risk-language offsets are for. The passage below is a
-sample in the style of a 10-K risk-factor section; the shading is exactly
-what a reader pane renders from one API response.
+A production implementation should distinguish:
 
-<figure class="sf-reader" markdown="0">
-<blockquote class="sf-reader__excerpt">
-Demand for our cloud segment <mark class="sf-mark sf-mark--risk" title="Risk language">may fluctuate materially</mark> if enterprise budgets contract. While <mark class="sf-mark sf-mark--hedge" title="Hedging">we believe</mark> our renewal pipeline <mark class="sf-mark sf-mark--conf" title="Confidence">remains strong</mark>, we <mark class="sf-mark sf-mark--risk" title="Risk language">cannot assure</mark> that current rates will hold, and <mark class="sf-mark sf-mark--risk" title="Risk language">adverse macroeconomic conditions</mark> <mark class="sf-mark sf-mark--risk" title="Risk language">could materially and adversely affect</mark> our results of operations. We remain <mark class="sf-mark sf-mark--conf" title="Confidence">confident</mark> in the multi-year roadmap communicated last quarter.
-</blockquote>
-<figcaption class="sf-reader__legend">
-<span class="sf-legend"><span class="sf-swatch sf-swatch--risk"></span> Risk language (4)</span>
-<span class="sf-legend"><span class="sf-swatch sf-swatch--hedge"></span> Hedging (1)</span>
-<span class="sf-legend"><span class="sf-swatch sf-swatch--conf"></span> Confidence (2)</span>
-<span class="muted small">Sample passage written for this page — not from a real filing, not investment advice. Sentence-level tone: −0.31.</span>
-</figcaption>
-</figure>
+- **Tone:** positive, neutral, negative, mixed, or not stated, with calibrated class probabilities.
+- **Uncertainty and management stance:** hedging, confidence, modal strength, and forward-looking language.
+- **Risk disclosures:** category, severity, novelty, and change versus the prior comparable filing.
+- **Evidence:** exact source excerpts, section identifiers, filing accession, document hash, and stable offsets.
+- **Quality:** parser/model versions, confidence, and explicit abstention when evidence is insufficient.
 
-## Where it shines
+These are target capabilities, not a claim that every field is currently available in the public demo.
 
-Long-only equity funds running event-driven strategies on earnings releases
-and 8-Ks. Backtests on 2018–2025 US large-cap show a 0.78 information ratio
-when used as a single signal in a market-neutral overlay; full methodology
-in our [research notes](/research/).
+## Current status and limitations
 
-## Where to be careful
+The public playground implementation is synthetic: it uses a small positive/negative word list and a deterministic confidence calculation. The Cloudflare reference example uses a small fixture corpus, token-overlap retrieval, and a deterministic fallback. Neither implementation demonstrates a trained filing classifier or production-scale EDGAR ingestion.
 
-**Do not size positions on this output alone.** Sentiment models are
-reflexive: as usage crowds, the signal erodes. Live information ratio is
-monitored against the backtest baseline and a **decay alert** fires when the
-two diverge — which is the honest way to run a signal whose edge is a
-function of how many people have it.
+No independently reproducible filing-specific F1 score, investment information ratio, p99 latency, training-corpus size, or production call-volume evidence is currently published with this model. Such metrics will be added only with a documented test set, evaluation protocol, and reproducible supporting artifacts.
 
-Combine with at least one orthogonal signal. This is a feature, not a
-strategy.
+The current demonstration accepts a short text snippet and returns a simple sentiment label, confidence value, and topic tags. It should be treated as illustrative and should not be used to size positions, make trading decisions, or replace analyst review.
 
-## How it's trained
+## Data coverage
 
-Trained on 25 years of EDGAR filings plus Companies House filings, fine-tuned
-on a hand-labelled tone corpus. Labelling runs through a queue with
-**inter-annotator agreement** tracked, since tone labels are subjective and a
-corpus nobody agrees on produces a model that scores well against itself and
-poorly against reality.
-
-Re-trained quarterly. All training-data provenance hashes are published in the
-[audit log](/compliance/), so the corpus behind any given model version is
-identifiable after the fact.
+Initial research scope: US SEC EDGAR filings. EU ESEF and UK disclosure sources are future coverage candidates and require separate source adapters, coverage verification, parser QA, and legal review. Jurisdiction labels will be expanded only when ingestion and validation support them.
 
 ## Pricing
 
-Included in **Starter** and above for up to plan-tier inference calls;
-metered overage at $0.001 / call. Listed at $49/month.
+Indicative catalogue price: **$49/month**. Availability, included usage, and production service levels are subject to the applicable GeFi plan and service terms.
+
+## Further reading
+
+- [Sentiment from Filings: research, evaluation, and production design](/research/sentiment-from-filings-methodology/)
+- [Loughran–McDonald financial dictionary](https://sraf.nd.edu/loughranmcdonald-master-dictionary/)
+- [FinBERT research paper](https://arxiv.org/abs/1908.10063)
+- [SEC EDGAR API documentation](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+
+*Research preview only. Outputs are not investment advice and do not guarantee predictive performance.*
