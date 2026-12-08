@@ -1,0 +1,58 @@
+{
+  "id": "gefi.public-synthetic-legacy-allocation-stability.v1",
+  "registeredOn": "2026-12-08",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "methodHandoff": "https://github.com/GenerativeFinance/gefi/pull/619",
+  "methods": {
+    "count": "legacy-worker-declared-sample-count-share",
+    "consensus": "legacy-worker-tmc-shapley-consensus-alignment",
+    "reference": "fixed two-row synthetic squared prediction error with a zero-predictor baseline"
+  },
+  "participants": {
+    "a": { "owner": "alice", "coefficient": 2, "declaredCount": 2, "expectedStandaloneMseGain": 4 },
+    "b": { "owner": "bob", "coefficient": 0, "declaredCount": 2, "expectedStandaloneMseGain": 0 },
+    "c": { "owner": "carol", "coefficient": -2, "declaredCount": 2, "expectedStandaloneMseGain": -12 },
+    "a1": { "owner": "alice", "coefficient": 2, "declaredCount": 1, "expectedStandaloneMseGain": 4 },
+    "a2": { "owner": "alice", "coefficient": 2, "declaredCount": 1, "expectedStandaloneMseGain": 4 }
+  },
+  "referenceRows": { "predictorInput": [1, -1], "syntheticOutcome": [2, -2], "zeroPredictorMse": 4 },
+  "cohorts": {
+    "baseline": {
+      "orderedIdentities": ["a", "b"],
+      "expected": { "aggregate": 1, "referenceMseGain": 3, "ownerCountShares": { "alice": 0.5, "bob": 0.5 }, "consensusScoreSum": 1 }
+    },
+    "remove_zero_update": {
+      "orderedIdentities": ["a"],
+      "expected": { "aggregate": 2, "referenceMseGain": 4, "ownerCountShares": { "alice": 1 }, "consensusScoreSum": 0, "consensusAllZero": true }
+    },
+    "add_opposing_update": {
+      "orderedIdentities": ["a", "b", "c"],
+      "expected": { "aggregate": 0, "referenceMseGain": 0, "ownerCountShares": { "alice": 0.3333333333333333, "bob": 0.3333333333333333, "carol": 0.3333333333333333 }, "consensusScoreSum": 0, "consensusAllZero": true }
+    },
+    "split_same_count_and_update": {
+      "orderedIdentities": ["a1", "a2", "b"],
+      "expected": { "aggregate": 1, "referenceMseGain": 3, "ownerCountShares": { "alice": 0.5, "bob": 0.5 }, "consensusScoreSum": 0.8888888888888889 }
+    }
+  },
+  "repetition": {
+    "defaultRepeats": 3,
+    "permutationsPerCall": 6,
+    "expectedMaxRepeatDrift": 0,
+    "baselineScheduleStress": [
+      { "order": [0, 1], "expectedConsensusScores": { "a": -1, "b": 2 } },
+      { "order": [1, 0], "expectedConsensusScores": { "a": 2, "b": -1 } }
+    ],
+    "expectedAliceScheduleSpread": 3
+  },
+  "metrics": {
+    "ownerCountShare": "Sum of declared-count fractions over all identities assigned to an owner.",
+    "ownerConsensusScore": "Sum of raw signed consensus-alignment scores over an owner's identities, in the coalition game's squared-error units.",
+    "cohortSensitivity": "Owner value in the changed cohort minus the baseline in the same method's units. An absent owner contributes no row and is represented as zero only in this difference.",
+    "referenceMseGain": "Zero-predictor mean squared error minus mean squared error of the fixed predictor or weighted aggregate on the two synthetic reference rows.",
+    "repeatDrift": "Maximum absolute identity-score difference against the first identical invocation, separately for count and consensus.",
+    "scheduleSpread": "Maximum minus minimum Alice consensus score over the two explicitly injected schedules, keeping data and identities fixed.",
+    "absoluteTolerance": 1e-12
+  },
+  "threatModel": "One synthetic actor can split the same update and total reported count among two distinct identities. Cohort membership may remove a zero update or add an opposing update. Count values are declarations, never verified sample totals. Declared orders are fixed for the default repeats. The injected schedules are stress settings, not the Worker's normal schedule.",
+  "scope": "All vectors, counts and comparison outcomes are invented and fixed in this protocol. The reference predicts known toy labels only. There is no financial dataset, trained model, empirical quality estimate, causal economic value, or private disclosure. Payout eligibility is outside this study. Private epsilon is unavailable."
+}
