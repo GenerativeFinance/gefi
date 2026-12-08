@@ -26,22 +26,21 @@ try {
     const expected = [
       ["conditionalJoint", ["28.75", "35.14", "31.04", "30.80"]],
       ["unchanged", ["37.86", "31.22", "26.70", "27.03"]],
-      ["forwardImplied", ["38.27", "31.63", "27.23", "27.52"]],
+      ["forwardImplied", ["38.27", "31.63", "26.77", "27.11"]],
     ];
-    // The forward values below are checked against the exact projection, not a new score.
     for (const [id, cells] of expected) {
       const row = panel.locator(`tr[data-method="${id}"]`);
       const actual = await row.locator("td").allTextContents();
       const source = evidence.methods.find(method => method.id === id);
       assert.deepEqual(actual, [source.energyBp, ...source.pointRmseBp.map(cell => cell.value)].map(value => value.toFixed(2)));
-      if (id !== "forwardImplied") assert.deepEqual(actual, cells);
+      assert.deepEqual(actual, cells);
     }
     const grid = panel.getByRole("region", { name: "Recorded synthetic yield-curve forecast scores", exact: true });
     await grid.focus();
     assert.equal(await grid.evaluate(element => element === document.activeElement), true);
     const scroll = await grid.evaluate(element => ({ width: element.clientWidth, content: element.scrollWidth }));
     if (scroll.content > scroll.width) {
-      await grid.press("End"); await page.waitForTimeout(150);
+      await grid.press("ArrowRight"); await page.waitForTimeout(150);
       const changed = await grid.evaluate(element => element.scrollLeft);
       assert.ok(changed > 0);
       await grid.press("Home");
