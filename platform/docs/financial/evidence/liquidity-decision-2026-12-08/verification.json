@@ -1,0 +1,408 @@
+{
+  "issue": 120,
+  "existingPR": 771,
+  "priorPRHead": "d9e742eee9c6dcdb335a630acb1d26abf8128c39",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "mainMergeCommit": "1011779803e52f1f30e1268d00fd055bb980d097",
+  "planCommit": "baba62d12e4e09168fcbbd941a799f64b0adc1d7",
+  "testedRevision": "1c8b9c4cb05ae350d7d1e11041cbb7ceec0f2977",
+  "initialImplementation": "2478d636fc7db5ae8cc4dca003ffc5a34ca360ed",
+  "scope": "Public accepted exact cash fixtures and decision presentation; no forecast reexecution or product admission",
+  "counts": {
+    "web": {
+      "passed": 321,
+      "new": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pythonNew": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pythonExistingKernelRunoff": {
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pythonReference": {
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "existingRetainedReaderAndDiscovery": {
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checks": {
+    "webTypes": "passed",
+    "retainedReaderStrictBundlerTypes": "passed",
+    "lint": "passed with one unrelated existing warning",
+    "productionBuild": "passed",
+    "retainedReadback": "byte-identical to existing compact archive",
+    "browser": {
+      "environment": "Local Chrome against production Next; public exact synthetic fixtures",
+      "results": [
+        {
+          "width": 1440,
+          "success": true,
+          "overflow": 0,
+          "downloadSha256": "632cbe9c4a2bef4cd901136ca8071701ebd1447ed1e3f3d96870d768ece386b3",
+          "keyboardFormDisclosureTable": true,
+          "mobileTableScroll": 0,
+          "historyAndRecovery": true
+        },
+        {
+          "width": 1024,
+          "success": true,
+          "overflow": 0,
+          "downloadSha256": "632cbe9c4a2bef4cd901136ca8071701ebd1447ed1e3f3d96870d768ece386b3",
+          "keyboardFormDisclosureTable": true,
+          "mobileTableScroll": 0,
+          "historyAndRecovery": true
+        },
+        {
+          "width": 390,
+          "success": true,
+          "overflow": 0,
+          "downloadSha256": "632cbe9c4a2bef4cd901136ca8071701ebd1447ed1e3f3d96870d768ece386b3",
+          "keyboardFormDisclosureTable": true,
+          "mobileTableScroll": 31,
+          "historyAndRecovery": true
+        }
+      ],
+      "errors": [],
+      "limitations": [
+        "No authorized tenant/runtime/coverage attestation",
+        "Native select popup and screen reader unexecuted"
+      ]
+    }
+  },
+  "publicArchive": {
+    "path": "/evidence/liquidity/decision-v1.json",
+    "sha256": "632cbe9c4a2bef4cd901136ca8071701ebd1447ed1e3f3d96870d768ece386b3",
+    "bytes": 38409
+  },
+  "retainedReadbackSha256": "df43aed3623b303e7c536990cacea7d8f954c8bb8f83f3b4495432782ac32794",
+  "software": {
+    "platform/apps/web/public/evidence/liquidity/decision-v1.json": {
+      "sha256": "632cbe9c4a2bef4cd901136ca8071701ebd1447ed1e3f3d96870d768ece386b3",
+      "bytes": 38409
+    },
+    "platform/apps/web/scripts/liquidity-decision-browser-check.mjs": {
+      "sha256": "72abe3549bbedefc6b0c821ba20b503d519335dbc116942976049e14b6860a99",
+      "bytes": 6397
+    },
+    "platform/apps/web/src/app/(workspace)/evaluation/liquidity-stress/page.tsx": {
+      "sha256": "a87f58be1bfe5e06939e64c435f18523eeeb62719e9cef3691e576d6f8cabf87",
+      "bytes": 1120
+    },
+    "platform/apps/web/src/app/(workspace)/evaluation/page.tsx": {
+      "sha256": "8e741a2cdaf6138db50e10cb007550f540c3be31ae276f9adf76427d1cc2838c",
+      "bytes": 10968
+    },
+    "platform/apps/web/src/components/m8/liquidity-decision-view.tsx": {
+      "sha256": "0a6eac9ce0199eabb7a7c147a848a5c888655185f1b000ee5db9f491500652e3",
+      "bytes": 9372
+    },
+    "platform/apps/web/src/lib/m8/liquidity-decision-pin.json": {
+      "sha256": "f51a6071cb328c77886a4e08711e7d7933cece918e9e4b24db4d7c1fff4ba1c6",
+      "bytes": 151
+    },
+    "platform/apps/web/src/lib/m8/liquidity-decision.test.mjs": {
+      "sha256": "fdae137ccb353b1c9e73bbb07bd8ec658d5baf7cfa838c3df250e60446e8c14f",
+      "bytes": 3684
+    },
+    "platform/apps/web/src/lib/m8/liquidity-decision.ts": {
+      "sha256": "63478abe189df01195a6b39dee8e24431e9580e9f80db0428c89cfd51046429d",
+      "bytes": 7451
+    },
+    "platform/evaluation/fixtures/liquidity-decision-inputs-v1.json": {
+      "sha256": "c8b68480c4058908ea200a57429022997c189cbd8b190c75973f6d2a888fb7de",
+      "bytes": 2675
+    },
+    "platform/evaluation/liquidity_decision_reference.py": {
+      "sha256": "ab8fd871a4363a9983ac182edc27f5410dbbd062b3e6c74c2409d2daeb17acab",
+      "bytes": 4367
+    },
+    "platform/evaluation/tests/test_liquidity_decision_reference.py": {
+      "sha256": "9e70fdbbd2e2a570e416b3c25e59438a23cbdbac7cedcb4c6d59ce1b1caf6259",
+      "bytes": 2825
+    }
+  },
+  "unchangedRetainedReader": {
+    "platform/ci/gfm07-liquidity-evidence-pins.json": {
+      "sha256": "c569a6ad91ca6cb8be4728521863d18f3143b9a0702266b861d59afd967d19bc",
+      "bytes": 1713,
+      "unchangedFromPriorPRHead": true
+    },
+    "platform/ci/gfm07-liquidity-evidence.mts": {
+      "sha256": "e64ad9fae9a40ed0ddaaacdd7e0147004fe42cfb62c4c627c1f4418491d47bff",
+      "bytes": 12826,
+      "unchangedFromPriorPRHead": true
+    },
+    "platform/ci/tests/gfm07-liquidity-evidence.test.mts": {
+      "sha256": "1efc12190f9a53df1682915909feed26ad56bfc1e012a5c0680612da79a281de",
+      "bytes": 9705,
+      "unchangedFromPriorPRHead": true
+    },
+    "platform/evaluation/GFM07-LIQUIDITY-READBACK.md": {
+      "sha256": "7cbc5445eb87fa7b736b100ae40db493b15edf30db3f61de103b21dd7580c51e",
+      "bytes": 3689,
+      "unchangedFromPriorPRHead": true
+    },
+    "platform/evaluation/results/gfm07-liquidity-readback/archived-attempts.json": {
+      "sha256": "df43aed3623b303e7c536990cacea7d8f954c8bb8f83f3b4495432782ac32794",
+      "bytes": 2482,
+      "unchangedFromPriorPRHead": true
+    }
+  },
+  "unchangedFinancialAndForecastSources": {
+    "platform/evaluation/gfm07_liquidity_experiment.py": {
+      "sha256": "d2761b1b0bd64fa044d7f514a8c9fb8dbd14e7b3d10cee89da5ac64f5c12695e",
+      "bytes": 26530,
+      "unchangedFromMain": true
+    },
+    "platform/evaluation/protocols/gfm07-liquidity-early-warning-v1.json": {
+      "sha256": "8a0a38e080c02e4fecc61314e57ad7815ca652acd7613acd2120ac7937aae882",
+      "bytes": 11136,
+      "unchangedFromMain": true
+    },
+    "platform/evaluation/results/gfm07-liquidity-early-warning/development-attempt-1.json": {
+      "sha256": "1a4789628f0b9146a851804680ae1a6306fe9296cccafb57de3e39ccf6ce52c0",
+      "bytes": 13996,
+      "unchangedFromMain": true
+    },
+    "platform/evaluation/results/gfm07-liquidity-early-warning/final-attempt-1.json": {
+      "sha256": "8bd311da06d89e9d1f9f8f02dbf45d9b4c9e79289fdb64a7e7b2a17746b23d81",
+      "bytes": 14006,
+      "unchangedFromMain": true
+    },
+    "platform/evaluation/synthetic_liquidity_firms_dgp.py": {
+      "sha256": "77cd25bd0d108ad54988a9d1615ec8dce2ce258b60d5835e3e42b6f72e721e53",
+      "bytes": 8523,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/declarations/liquidity-stress-1.0.0.json": {
+      "sha256": "bc79063873347c0a5d406cf90c921c6b88e624c1c36dbd9cf811c7c54a52982f",
+      "bytes": 18531,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/gefi_quant/funding_runoff.py": {
+      "sha256": "1cc054395281c7f83de75c9f49b57f350c5f66b0b36e5b450100cebd3f6eab08",
+      "bytes": 5214,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/gefi_quant/liquidity_stress.py": {
+      "sha256": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208",
+      "bytes": 9935,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-inputs.json": {
+      "sha256": "b2daa9f46f41f34eb7f7e4a2d3dab6b31a85b7ff7dcea76535454d7c3f10805e",
+      "bytes": 16912,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-observed.json": {
+      "sha256": "86f9d947b23ba12e96813f2257fc8e985929193a7ff4339d597173f1d43e6b92",
+      "bytes": 52596,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-regression-tests.txt": {
+      "sha256": "8249786895b7ed160c9bf45a1829d233670c19010ff626ace1fee91a03108bbe",
+      "bytes": 28586,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-regression.json": {
+      "sha256": "0266a3a0c26023978d2bcc94a19df49c851c4d0f4af02ee8be511ab0cb233c7c",
+      "bytes": 885,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/liquidity-2026-12-03-tests.txt": {
+      "sha256": "499f6b53f299b6b4430938992b0a3f7e4ab80c894e756314011bd74ba38ebd86",
+      "bytes": 1194,
+      "unchangedFromMain": true
+    },
+    "platform/services/quant-engine/tests/test_funding_runoff.py": {
+      "sha256": "3f345b7a2f805ef6645ff90a5396853692414d3c7dca0887c7d21fc16c4a91e8",
+      "bytes": 8323,
+      "unchangedFromMain": true
+    }
+  },
+  "observed": {
+    "baseline": {
+      "unmet": null,
+      "daysCovered": 4,
+      "closingFreeMinor": "41",
+      "closingRestrictedMinor": "40"
+    },
+    "adverse": {
+      "date": "2024-02-29",
+      "requiredMinor": "50",
+      "availableMinor": "40",
+      "gapMinor": "10",
+      "daysCovered": 1
+    },
+    "severe": {
+      "date": "2024-02-29",
+      "requiredMinor": "100",
+      "availableMinor": "40",
+      "gapMinor": "60",
+      "daysCovered": 1
+    },
+    "scenarioEffectiveDate": "2024-02-28",
+    "largestRecordedFirstGap": {
+      "profile": "severe",
+      "gapMinor": "60",
+      "comparedNamedProfiles": 3
+    },
+    "fullUnprocessedHorizonMaximum": "unavailable",
+    "sourceCoverage": "complete only for defined fixture event population; explicit synthetic incomplete wrappers withhold overall decision"
+  },
+  "forecastOutcome": "original development passed / final inconclusive, neither modified or rescored",
+  "toolchain": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "pnpmActual": "11.25.0",
+    "pnpmDeclared": "10.33.3",
+    "playwright": "1.63.0",
+    "chrome": "158.0.8127.108"
+  },
+  "retainedCommandFailures": [
+    "initial-python-command-import-failure.txt",
+    "initial-wrong-module-mode.txt"
+  ],
+  "environmentLimitation": "Initial tsx CLI denied sandbox temporary IPC before tests; unchanged normal CLI passed with local permission",
+  "mergeSimulations": {
+    "904": {
+      "head": "9d6db35597a9379ddc68c3da2b7a371b8ed67d27",
+      "tree": "31d6290d3549f683e29c02fedef1d6b667cf6c9a"
+    },
+    "903": {
+      "head": "344e08bce6477cfe18b31d81cae8d24168486d3e",
+      "tree": "864d09ab8d23a1a6b4fe5a9928933aca71c4c1cc"
+    },
+    "805": {
+      "head": "ae758b35e02690622239d70ef62917ac3b1875fd",
+      "tree": "f4bcbb3153fe98f12fc4f86ded886f49a960441b"
+    }
+  },
+  "remainingGates": [
+    "S01 approved current source/coverage completeness/configuration/environment/run/attempt/output receipt activation and durable access/retry integration",
+    "Reviewed jurisdiction packs and permitted mapped institutional balances for LCR/NSFR",
+    "Permitted empirical institutional validation; original final synthetic forecast study remains inconclusive",
+    "Full future gap maximum after accepted first-unmet truncation is not supplied by current model",
+    "Hosted required checks and deployed tenant/assistive acceptance"
+  ],
+  "limitations": [
+    "Coverage wrappers are synthetic presentation-port fixtures, not authoritative production source-completeness claims",
+    "Largest gap is recorded first-obligation gap across named comparable profiles, not a projection of unprocessed future obligations",
+    "No API/DB/shared schema/financial producer/forecast scorer or existing attempt-decoder implementation edits",
+    "Native popup and screen-reader acceptance unexecuted; local public-fixture browser checks do not establish authorized runtime acceptance"
+  ],
+  "evidenceFiles": {
+    "browser/browser.json": {
+      "sha256": "91b298aa927d6b243af803ccf148f69d6938ae5d922ff68a4335ec2b330337b2",
+      "bytes": 1092
+    },
+    "browser/fixture-1024.json": {
+      "sha256": "632cbe9c4a2bef4cd901136ca8071701ebd1447ed1e3f3d96870d768ece386b3",
+      "bytes": 38409
+    },
+    "browser/fixture-1440.json": {
+      "sha256": "632cbe9c4a2bef4cd901136ca8071701ebd1447ed1e3f3d96870d768ece386b3",
+      "bytes": 38409
+    },
+    "browser/fixture-390.json": {
+      "sha256": "632cbe9c4a2bef4cd901136ca8071701ebd1447ed1e3f3d96870d768ece386b3",
+      "bytes": 38409
+    },
+    "browser/incomplete-1024.png": {
+      "sha256": "9868e0fae197dc4ee7546de86d36394f82ed6648ec8fdfdee0c85c7daab32ae1",
+      "bytes": 236859
+    },
+    "browser/incomplete-1440.png": {
+      "sha256": "f1a095ab742c170b7815a615420a708ce84eb97093afe4550a2a5c679b56d0c9",
+      "bytes": 278082
+    },
+    "browser/incomplete-390.png": {
+      "sha256": "468febd740cd06caf02bd5fb6fd55c54f880d31a2eefeb533f6a5d28cb83de22",
+      "bytes": 210634
+    },
+    "browser/severe-1024.png": {
+      "sha256": "51f5690dc6cf1c957c8654df13067202bba5b078e9e891399a316e0103aecf1a",
+      "bytes": 239972
+    },
+    "browser/severe-1440.png": {
+      "sha256": "26dacec23a6dd67bfae6cfb4d3f8fbdacc8866b8930618d8bf2ca7f4ff77383e",
+      "bytes": 281775
+    },
+    "browser/severe-390.png": {
+      "sha256": "109e6aabba52ea4fff52bc47516fe47371b82c75abf33d0e5e3b24ba0550d7f5",
+      "bytes": 212165
+    },
+    "browser-tests.txt": {
+      "sha256": "646aeca476260ea1b834d02651e1410da4d883203d3f004218f53aff00fb245e",
+      "bytes": 630
+    },
+    "build.txt": {
+      "sha256": "8e3b8684409a023ca9723279742ec97103f8e91d907bc51068f94289a7826f7e",
+      "bytes": 6664
+    },
+    "focused-lint.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "focused-web.txt": {
+      "sha256": "487c38e5201bd5f14f6df7ce6e6a9b20092b92d34f1aac9372ae9b8c023fc551",
+      "bytes": 1381
+    },
+    "initial-python-command-import-failure.txt": {
+      "sha256": "1bb62489fd0193e3a15950a4b271b28947a79583384ce9e41d55e563b7f9e6fe",
+      "bytes": 2771
+    },
+    "initial-wrong-module-mode.txt": {
+      "sha256": "dc6a567e1490c7b05d3a508dafbdd2b95b2b0f15f282a71c1c12d59c843ff3e6",
+      "bytes": 1140
+    },
+    "lint.txt": {
+      "sha256": "d9ea65535bce9ebe694fa70fede0bed8f4ee433116f9939f5537f0c27a2c7d68",
+      "bytes": 315
+    },
+    "python-kernels.txt": {
+      "sha256": "fecbef1c795cdfbe4c33479b63477b14ab34d22ca9954552887c8ffdca81592d",
+      "bytes": 2049
+    },
+    "python-new.txt": {
+      "sha256": "51adb53a36f9b46722809a5a755a8e1d51b2f4b0b9ccc52c78a3f602238afcd6",
+      "bytes": 1042
+    },
+    "python-reference.txt": {
+      "sha256": "57a2e558c930f549dc51d0aeb006e930481b1c923e48f75fe0709184a84fce9e",
+      "bytes": 436
+    },
+    "retained-readback.json": {
+      "sha256": "df43aed3623b303e7c536990cacea7d8f954c8bb8f83f3b4495432782ac32794",
+      "bytes": 2482
+    },
+    "retained-reader-tests.txt": {
+      "sha256": "465a3ead6b10b0ef23d20fc85b23144a85beec8f22c25aab4f1dc9571d8715dc",
+      "bytes": 1638
+    },
+    "retained-reader-typecheck.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "web-tests.txt": {
+      "sha256": "34e88f3a51ce1e304150d6757f9eae8eecbb1d05b7cacf0e1fe72b6ae5b284ce",
+      "bytes": 67921
+    },
+    "web-typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    }
+  }
+}
