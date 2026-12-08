@@ -37,6 +37,7 @@ export default async function DefinitionPage({ params }: Props) {
       <ul>{definition.evaluationRequirements.map(requirement => <li key={requirement}>{requirement}</li>)}</ul>
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare local version records</Link>
     </section>}
+    {model.slug === "re-acquisition-underwriter" && <Link className="btn" href="/models/re-acquisition-underwriter/refinance">Inspect retained refinance context</Link>}
     <StatePanel title="Executable version unavailable" tone="warning">
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
     </StatePanel>
