@@ -52,6 +52,35 @@ run again with `TEST_RUNWAY_PHASE=read`. Keep the evidence directory.
 receipt bindings. The two `.assumptions-v*.artifact.json` files retain the
 original bytes. The read phase adds `.assumptions-readback.json`.
 
+## Browser renewal and historical readback
+
+Build the web app. After the live GF-M38 write fixture has populated the
+disposable database, run the optional GF-M38 case in the
+[#61 browser session harness](../canonical-authorization.md#staging-browser-session-handoff)
+from `platform/apps/web`. Use the same evidence path and Python interpreter
+from the write fixture, the same loopback database (named with the `_test`
+suffix), and an installed Playwright Chromium.
+
+```sh
+TEST_IDENTITY_BROWSER_DATABASE_URL="$TEST_RUNWAY_DATABASE_URL" \
+  pnpm --dir ../api exec tsx ../web/scripts/workspace-session-browser-check.mjs
+```
+
+At desktop and mobile widths the browser starts a new run using the
+fixture-selected correction, then opens its receipt and leaves the result view.
+The original session expires. Re-entering the same receipt URL returns 401
+before any receipt fetch. A replacement HttpOnly session reference authorizes
+the same user, and the existing workspace retry reopens the selected run
+without another POST. The test checks the saved run, attempt, manifest and
+receipt IDs, the header and computed SHA-256, byte equality, and the dates and
+financial values the workspace shows. It also reopens the independently
+selected original receipt and checks the earlier funding date and balance.
+
+The ingress and GitHub responses are fixtures. The web proxy, private
+verifier handler, canonical API, PostgreSQL grants and Python worker are
+exercised through their ordinary paths. Omit `TEST_RUNWAY_EVIDENCE` to run
+the original #61 qualification against an empty local test database.
+
 ## Provider-snapshot execution dependency
 
 The test selection check is exercised at the fixture boundary. Direct calls to
