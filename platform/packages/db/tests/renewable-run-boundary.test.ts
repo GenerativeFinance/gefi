@@ -162,8 +162,10 @@ if (database) it("records exact authorized project-route refusals without mintin
     await sql`update domain_project_grants set permissions=ARRAY['models:read','runs:read']
       where organization_id=${org} and project_id=${project} and user_id=${user}`;
     const revoked = await post("revoked-run-permission", body);
-    // The shared authorize() error is handled by the existing API error boundary.
-    expect(revoked.status).toBe(403);
+    // Shared domain authorization intentionally withholds existence, even for
+    // an organization owner whose current project grant lacks runs:write.
+    expect({ status: revoked.status, body: await revoked.clone().json() }).toEqual({ status: 404, body: { error: "not_found" } });
+    await expect(registry.append(scope, descriptor)).rejects.toThrow("not_found");
     const after = await counts();
     expect(after).toEqual(before);
     expect(before).toEqual([{ attempts: 0, receipts: 0, results: 0 }]);
@@ -184,7 +186,8 @@ if (database) it("records exact authorized project-route refusals without mintin
       eligibility: { ...eligibility, kind: "direct_existing_eligibility_check_not_route_execution" },
       discovery: discoveryBody, observations,
       authorization: { unauthenticated: { status: unauthenticated.status, body: await unauthenticated.json() },
-        revokedRunPermission: { status: revoked.status, body: await revoked.json() } },
+        revokedRunPermission: { status: revoked.status, body: await revoked.json(), stage: "current_project_authorization",
+          registryWriteWithRevokedGrant: "not_found" } },
       before, after, publicEvidenceUnchanged: hash(read(selectedPath)) === json(manifestPath).cases.find((r: { id: string }) => r.id === selected.id).sha256,
       limitations: ["Public worked evidence is not an admitted exact-version project result.",
         "Unavailable registry rejects before finance validation or producer execution.",
