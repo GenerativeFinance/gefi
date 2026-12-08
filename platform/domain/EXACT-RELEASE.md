@@ -24,6 +24,26 @@ record and the actual checkout revision before reading artifacts/evidence. Missi
 broker/plan or any failed check exits 1. It never loads an arbitrary broker path
 from request JSON, invents records, deploys or grants financial-use approval.
 
+The broker must implement `ReleasePorts.resolveRollbackTarget(id, admission)`.
+It returns a target only when current project rights and storage checks confirm
+that the immutable prior build, configuration and snapshot are available for
+restore. The result identifies the scoped target, snapshot digest, rollback
+migration manifest, and the snapshot's state and audit digests. Recovery and
+rollback reports carry `rollbackSnapshotDigest` and the reconciled state and
+audit digests. Both reports must agree with the resolved snapshot. Recovery
+still identifies the candidate migration manifest, while rollback identifies
+the prior manifest. An older broker without this lookup, an unavailable target
+or an unrelated historical report each blocks review eligibility.
+
+For local assessor coverage, run the `releases.test.ts` suite from
+`platform/packages/schemas`. The controlled cases exercise altered candidate
+and configuration bytes, an unapproved configuration digest, an older smoke
+build, and unavailable or substituted rollback targets. The retained [recovery
+drill](release-assessments/90e4ea4/recovery/drill.json) shows the historical
+rollback inputs and observations. A lookup for today's target must come from
+the approved broker. For image evidence, use the [exact API smoke
+procedure](../docs/financial/exact-api-release-smoke.md).
+
 `exerciseRecovery` calls a supplied intended persistence driver against an explicitly
 isolated release-validation target. Backup, restore, state+audit reconciliation,
 rollback and post-rollback reconciliation are recorded separately. A failed rollout

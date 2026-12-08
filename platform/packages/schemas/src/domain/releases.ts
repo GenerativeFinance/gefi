@@ -25,15 +25,22 @@ export const ReleaseEvidence = z.object({ id: Id, scope: Scope, kind: z.enum(["t
     verifyingKeyDigest: Digest, provingParametersDigest: Digest, expectedContextDigest: Digest, statementDigest: Digest, proofArtifactDigest: Digest }).strict().nullable(),
   persistence: z.enum(["postgres", "memory", "test_double"]).nullable(), actualServiceArtifactDigest: Digest.nullable(),
   stateDigest: Digest.nullable(), auditDigest: Digest.nullable(), rollbackTargetId: Id.nullable(),
-  migrationManifestDigest: Digest.nullable(),
+  migrationManifestDigest: Digest.nullable(), rollbackSnapshotDigest: Digest.optional(),
   limitations: z.array(z.string().min(1)),
 }).strict();
 export type ReleaseEvidence = z.infer<typeof ReleaseEvidence>;
+export const ReleaseRollbackTarget = z.object({
+  id: Id, scope: Scope, snapshotDigest: Digest, migrationManifestDigest: Digest, stateDigest: Digest, auditDigest: Digest,
+}).strict();
+export type ReleaseRollbackTarget = z.infer<typeof ReleaseRollbackTarget>;
 export interface ReleasePorts {
   // Implement through trusted immutable repositories, not submitted JSON flags.
   policy(id: string): ReleasePolicy | undefined;
   evidence(id: string): ReleaseEvidence | undefined;
   inventory(id: string): z.infer<typeof ComponentInventory> | undefined;
+  // Return only an authorized, currently restorable target. The broker checks
+  // immutable snapshot bytes and availability of the prior build/configuration.
+  resolveRollbackTarget?(id: string, admission: Admission): Promise<ReleaseRollbackTarget | undefined>;
   readArtifact(id: string, maxBytes: number, admission: Admission): Promise<Uint8Array | undefined>;
   packageReader: PackageReader;
   rights: RightsResolver;
@@ -62,6 +69,11 @@ export async function assessRelease(input: unknown, admission: Admission, ports:
     const decision = await assessDistribution(inventory.data, ports.packageReader, ports.rights, now, admission);
     if (decision.status !== "metadata_and_permissions_accepted") for (const f of decision.failures) fail("permissions", f.reason);
   }
+  const resolvedTarget = ReleaseRollbackTarget.safeParse(await ports.resolveRollbackTarget?.(plan.rollbackTargetId, admission));
+  const target = resolvedTarget.success && policy.success && resolvedTarget.data.id === plan.rollbackTargetId &&
+    resolvedTarget.data.scope.tenantId === plan.scope.tenantId && resolvedTarget.data.scope.projectId === plan.scope.projectId &&
+    resolvedTarget.data.migrationManifestDigest === policy.data.rollbackMigrationManifestDigest ? resolvedTarget.data : null;
+  if (!target) fail("rollback", "current authorized rollback target unavailable or mismatched");
   const evidence: ReleaseEvidence[] = [];
   for (const id of plan.evidenceIds) {
     const parsed = ReleaseEvidence.safeParse(ports.evidence(id));
@@ -87,10 +99,13 @@ export async function assessRelease(input: unknown, admission: Admission, ports:
         || !expectedMigrations || record.migrationManifestDigest !== expectedMigrations) {
         fail(kind, "actual PostgreSQL migration, state, audit or rollback identity is missing or mismatched");
       }
+      if (target && (record.rollbackSnapshotDigest !== target.snapshotDigest || record.stateDigest !== target.stateDigest ||
+        record.auditDigest !== target.auditDigest)) fail(kind, "report does not reconcile the rollback target snapshot, state and audit");
     }
     if (kind === "smoke" && (record.persistence !== "postgres" || record.actualServiceArtifactDigest !== plan.artifact.sha256)) fail(kind, "actual release service identity absent; memory/demo fallback cannot pass");
   }
   return immutable({ planId: plan.id, sourceRevision: plan.sourceRevision, buildId: plan.buildId, artifactDigest: plan.artifact.sha256, configurationDigest: plan.configuration.sha256,
+    rollbackTargetId: plan.rollbackTargetId, rollbackSnapshotDigest: target?.snapshotDigest ?? null,
     status: failures.length ? "blocked" as const : "eligible_for_review" as const, failures, publication: "not_run" as const, deployment: "not_run" as const, financialUseApproval: "not_run" as const,
     limitation: "Assessment does not publish, deploy, approve financial use or fabricate missing restore/rollback execution." });
 }
