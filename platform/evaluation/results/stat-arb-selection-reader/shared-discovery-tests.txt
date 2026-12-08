@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: reports a study's final outcome beside its development attempts, and never admits it
+ok 1 - reports a study's final outcome beside its development attempts, and never admits it
+  ---
+  duration_ms: 10.059834
+  type: 'test'
+  ...
+# Subtest: fails an attempt or contract that contradicts its registered protocol, its own status or the criteria
+ok 2 - fails an attempt or contract that contradicts its registered protocol, its own status or the criteria
+  ---
+  duration_ms: 69.169375
+  type: 'test'
+  ...
+# Subtest: accepts a protocol bound by its canonical JSON and verifies a contract embedded in the attempt
+ok 3 - accepts a protocol bound by its canonical JSON and verifies a contract embedded in the attempt
+  ---
+  duration_ms: 31.62325
+  type: 'test'
+  ...
+# Subtest: checks each projection of a registered strict rule, and refuses one that disagrees at the boundary (\#633)
+ok 4 - checks each projection of a registered strict rule, and refuses one that disagrees at the boundary (\#633)
+  ---
+  duration_ms: 14.648041
+  type: 'test'
+  ...
+# Subtest: discovers the repository's registered studies with every retained contract verified
+ok 5 - discovers the repository's registered studies with every retained contract verified
+  ---
+  duration_ms: 108.882875
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 453.577833
