@@ -43,6 +43,13 @@ plain text. Tables use horizontal overflow where comparison requires columns.
 Focused content must not be obscured by sticky actions. No fixed viewport height
 may constrain a shared form/page to fit a table.
 
+The public runway journey starts at `/explore/models?job=forecast-cash` or
+`/use-cases/forecast-cash-runway`. Its model page is
+`/explore/models/cash-flow-runway`, with `#try` targeting the calculator
+region. The legacy `/explore/models/startup-runway-tracker` URL permanently
+redirects there, preserving the query and fragment. Keyboard activation of a
+`#try` link focuses the region. Tab then reaches the first calculator input.
+
 ## State and resilience
 
 [Baseline inventory](docs/m8-baseline-audit.json) records original false affordances
