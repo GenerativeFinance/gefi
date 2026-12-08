@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
-const base=process.env.WEB_TEST_URL??'http://127.0.0.1:3258',out=process.env.WEB_TEST_EVIDENCE??'/private/tmp/gefi-191-browser';mkdirSync(out,{recursive:true});
+const base=process.env.WEB_TEST_URL??'http://127.0.0.1:3278',out=process.env.WEB_TEST_EVIDENCE??'/private/tmp/gefi-191-browser';mkdirSync(out,{recursive:true});
 const fixture=JSON.parse(readFileSync(new URL('../../../docs/generative/evidence/narrative-lifecycle-2026-12-08/route-fixture.json',import.meta.url))),d=fixture.old.body;
 const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}),cases=[];
 try{
