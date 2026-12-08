@@ -30,6 +30,8 @@ PYTHONPATH=services/quant-engine python3 -m unittest discover -s services/quant-
 
 Candidate accuracy remains `not_run`. The retained synthetic generator records issue dates, due dates, amounts and actual paid dates. It has no versioned promises or approved payment runs observable at the forecast origin. A fresh evaluation needs an authorized and disjoint population with open snapshots, independently captured point-in-time estimate revisions (including missing, cancelled and revised estimates), and separately observed matured settlement outcomes. Freeze the candidate, contractual due-date comparator, rolling-origin split, and cash-gap and breach thresholds before accessing that holdout. The original failed GF-M49-FA attempt and the accounting study retain their evidence identities. Authorized execution, shared attempt admission and workspace availability for the candidate remain open.
 
+The [registration readiness report and checks](../../evaluation/GFM49-OVERDUE-READINESS.md) document the as-of source boundaries, missing dated records, and scope needed for a fresh evaluation.
+
 ## Accounting and cash definitions
 
 Use the same period, entity, currency and population for each ratio's numerator and denominator. Use actual calendar days in the period, represented by `d`. The current GeFi convention uses the arithmetic mean of opening and closing balances. If a future reporting view uses daily average balances to reduce month-end distortion, identify that convention in its output.
