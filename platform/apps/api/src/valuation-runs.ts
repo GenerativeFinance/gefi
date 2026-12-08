@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { MemoryStore, Repository } from "@gefi/db";
 import { CONTRACT_VERSION } from "@gefi/schemas";
-import { authorize, bytesDigest, canonical, Digest, digest, type Scope } from "@gefi/schemas/domain/common";
+import { authorize, bytesDigest, canonical, Digest, digest, Id, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { Attempt, OutputReceipt, RunManifest, buildManifest, verifyManifest } from "@gefi/schemas/domain/manifests";
 import { ModelVersion, type ModelDefinition } from "@gefi/schemas/domain/models";
 import { z } from "zod";
 import { snapshotAssumptions } from "./cash-explanations.js";
 import type { Principal } from "./authorization.js";
+import { bindFinancialSnapshotInput } from "./dataset-rights.js";
 import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
 import { resolveProjectGrants } from "./project-admission.js";
@@ -15,6 +16,7 @@ import { supportsValuationVersion, valuationArtifactBytes, type ValuationProduce
 
 export const valuationExecution = "catalogue_valuation_v1";
 export const ValuationRequest = z.object({
+  datasetSnapshotId: Id.optional(),
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(),
   input: z.record(z.string(), z.json()), proofRequired: z.boolean(), scenarioId: z.uuid().optional(),
 }).strict();
@@ -136,6 +138,8 @@ export async function executeValuation(repository: Repository, principal: Princi
   if (!/^[A-Za-z0-9:_-]{1,128}$/.test(key)) throw new Error("idempotency_key_required");
   const request = ValuationRequest.parse(body);
   const requestDigest = await digest("valuation-request-v1", { versionId, request });
+  const valuationDate = request.datasetSnapshotId ? z.iso.date().parse(request.input.valuationDate) : null;
+  const inputSha256 = request.datasetSnapshotId ? await bytesDigest(Buffer.from(canonical(request.input))) : null;
   const runId = await digest("valuation-idempotency-v1", { scope, subject: principal.userId, key });
   const tx = createDomainAccess(repository, principal, resolveProjectGrants);
   async function context(state: MemoryStore) {
@@ -158,11 +162,21 @@ export async function executeValuation(repository: Repository, principal: Princi
     if (availability.status === "blocked") throw new Error(availability.reason);
     return { availability, evidenceEnvironment: version.environment, snapshotDigest: modelVersion.contentHash, scenario };
   }
-  async function previous(state: MemoryStore) {
+  async function admittedContext(state: MemoryStore, access: Parameters<typeof authorize>[0]) {
+    const modelBinding = await context(state);
+    const datasets = [];
+    if (request.datasetSnapshotId && inputSha256 && valuationDate) {
+      authorize(access, scope, "datasets:read");
+      datasets.push(bindFinancialSnapshotInput(state, scope, request.datasetSnapshotId, inputSha256, valuationDate, new Date()));
+    }
+    return { ...modelBinding, datasets };
+  }
+  async function previous(state: MemoryStore, datasets: Awaited<ReturnType<typeof admittedContext>>["datasets"]) {
     const prior = state.runAttempts.find(row => row.runId === runId && row.projectId === scope.projectId);
     if (!prior) return;
     const manifest = await verifyManifest(state.runManifests.find(row => row.id === prior.manifestId)?.manifest);
     if (manifest.body.parameters.requestDigest !== requestDigest) throw new Error("idempotency_conflict");
+    if (canonical(manifest.body.datasets) !== canonical(datasets)) throw new Error("dataset_use_denied");
     const result = ExperimentResult.parse(state.experimentResults.find(row => row.attemptId === prior.id)?.result);
     const stored = state.runOutputs.find(row => row.attemptId === prior.id);
     return { manifest, attempt: Attempt.parse(prior.attempt), result, receipt: stored ? OutputReceipt.parse(stored.receipt) : null };
@@ -173,8 +187,8 @@ export async function executeValuation(repository: Repository, principal: Princi
   }
   const admitted = await tx(async (state, access) => {
     check(access);
-    const binding = await context(state);
-    return { binding, existing: await previous(state) };
+    const binding = await admittedContext(state, access);
+    return { binding, existing: await previous(state, binding.datasets) };
   }, scope.projectId);
   if (admitted.existing) return { ...admitted.existing, replayed: true };
   const producer = producers!.get(versionId)!;
@@ -182,9 +196,10 @@ export async function executeValuation(repository: Repository, principal: Princi
   const manifest = await buildManifest({
     schemaVersion: "gefi.domain.v1", scope, modelDefinitionId: producer.definitionId, modelVersionId: versionId,
     sourceRevision: producer.sourceRevision, sourceDigest: producer.sourceDigest, environmentDigest: producer.environmentDigest,
-    engine: producer.engine, datasets: [], transforms: [], numericalSemanticsId: versionId,
+    engine: producer.engine, datasets: binding.datasets, transforms: [], numericalSemanticsId: versionId,
     parameters: { execution: valuationExecution, requestDigest, modelId: request.modelId, modelVersion: request.modelVersion,
-      modelSnapshotDigest: binding.snapshotDigest, input: request.input, configuration: binding.availability.configuration,
+      modelSnapshotDigest: binding.snapshotDigest, ...(inputSha256 ? { inputSha256, datasetValuationDate: valuationDate } : { input: request.input }),
+      configuration: binding.availability.configuration,
       activationId: binding.availability.activationId, admissionEnvironment: binding.evidenceEnvironment,
       ...(binding.scenario && { scenario: binding.scenario }) },
     policies: [binding.availability.activationDigest],
@@ -232,8 +247,10 @@ export async function executeValuation(repository: Repository, principal: Princi
   const criteriaDigest = await digest("criteria", plan.criteria);
   return tx(async (state, access, actor) => {
     check(access);
-    if (canonical(await context(state)) !== canonical(binding)) throw new Error("valuation_model_revision_changed");
-    const existing = await previous(state);
+    const current = await admittedContext(state, access);
+    if (canonical(current.datasets) !== canonical(binding.datasets)) throw new Error("dataset_use_denied");
+    if (canonical(current) !== canonical(binding)) throw new Error("valuation_model_revision_changed");
+    const existing = await previous(state, current.datasets);
     if (existing) return { ...existing, replayed: true };
     if (!request.proofRequired && signal?.aborted) {
       status = "failed";
@@ -245,7 +262,7 @@ export async function executeValuation(repository: Repository, principal: Princi
       schemaVersion: "gefi.domain.v1", id: randomUUID(), experimentId: plan.id, experimentVersion: plan.version, scope,
       wire: { schemaVersion: CONTRACT_VERSION, runId, status, reason, sourceRevision: producer.sourceRevision },
       attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId,
-      environmentDigest: producer.environmentDigest, dataVersions: [],
+      environmentDigest: producer.environmentDigest, dataVersions: binding.datasets.map(dataset => dataset.snapshotId),
       configurationDigest, criteriaDigest,
       metrics: status === "blocked" ? [] : [{ id: "artifact_valid", value: status === "passed" ? 1 : 0,
         unit: "boolean", denominator: null, interval: null }],
@@ -253,7 +270,9 @@ export async function executeValuation(repository: Repository, principal: Princi
       suite: null, processExitCode: exitCode,
       startedAt: attempt.createdAt, completedAt: new Date().toISOString(),
       states: { computation: status, proof: request.proofRequired ? "blocked" : "not_run", privacy: "not_run", review: "unreviewed" },
-      limitations: ["Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
+      limitations: [inputSha256
+        ? "The execution input matches a provider-enrolled snapshot commitment. No prediction claim or complete-workload proof."
+        : "Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
         "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."],
     });
     const createdAt = new Date(attempt.createdAt);
