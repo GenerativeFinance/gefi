@@ -16,8 +16,8 @@
       "bytes": 670
     },
     "db-typecheck.txt": {
-      "sha256": "1161cd08429559ff0f1cd5275991703167ff585a2428cdc5ceb3a0e1317cc63c",
-      "bytes": 168
+      "sha256": "0a091b0775e73878e5596c97f8e2b03c65bc3343a33371b248796c8e31eb4188",
+      "bytes": 167
     },
     "debt-tests.txt": {
       "sha256": "550cb7105b2ec85dc3b3b7be604ab9dcf2e666f0f04ec309ab3dc3f09eac99ff",
@@ -44,24 +44,24 @@
       "bytes": 3084
     },
     "ordinary-db-tests.txt": {
-      "sha256": "08ec3c2b1e92ee4a919b113c7624e97a86a74599c900e2e28dc85c3a94373642",
-      "bytes": 500
+      "sha256": "efbdcb3ca502ff45e188e4e7bec13ed45561e2b53be00b723785a2a190a1e421",
+      "bytes": 499
     },
     "runtime-configured-observed.json": {
       "sha256": "eca5988bcc87528dc9bf8a7fbf71da12711c4d23d7670f2e0ed8a067f9e85233",
       "bytes": 2163
     },
     "runtime-configured-tests.txt": {
-      "sha256": "9ffc160e318d8a522420fef98ecccecf6b2c03d3837469d350e1dc3867d6476b",
-      "bytes": 308
+      "sha256": "4955cb01d64e04e66003988250668182951ef6dbb5d99232f101ba51882d05f4",
+      "bytes": 307
     },
     "runtime-unconfigured-observed.json": {
       "sha256": "8d051869aca7b6871270781cc4ce3435cd9d6ac2ce2a3cb8c1bcc237ad001e1c",
       "bytes": 1697
     },
     "runtime-unconfigured-tests.txt": {
-      "sha256": "f8bf090f43bf7d7413e9f2b10cacf647455193b50d2d7ef31d018e1417aa8855",
-      "bytes": 308
+      "sha256": "960b89c06f4105f0b1ffaaff7ac2ebead13a77ff267559158b049d1b2c6c336b",
+      "bytes": 307
     },
     "v1-replay.json": {
       "sha256": "4a6cc2b22f88fca779f577f3ac0f17cf11cb43a03e380e6210b3c72d559acbd9",
@@ -126,5 +126,6 @@
     "Independent repository connections, not PostgreSQL restart/restore.",
     "Configured runtime identity checked; no debt execution because registry/eligibility refused.",
     "Ordinary DB suite 13 passed/327 environment-gated skipped; live debt gate separately 2 passed/0 skipped."
-  ]
+  ],
+  "logNormalization": "Trailing blank lines removed from four successful command logs; diagnostic content unchanged."
 }
