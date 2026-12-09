@@ -64,6 +64,6 @@
      "class": "duplicate", "assertion": "exit", "runtimes": ["node"], "canonical": [["typescript", "typescript-api"]]},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "pnpm --filter @gefi/web test:runtime", "class": "unique"},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "python3 platform/scripts/docker-smoke.py", "class": "unique",
-     "note": "becomes a duplicate of the Platform / Containers lane once #963 merges; this push-to-main run is kept by #963"}
+     "note": "#963 merged (#997): Platform / Containers runs this smoke as container-smoke only when a changed path reaches a Docker context, so it is not an unconditional equivalent; keep this row unique until a removal decision under #968 names the condition"}
   ]
 }
