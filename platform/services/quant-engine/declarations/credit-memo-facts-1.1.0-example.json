@@ -1,0 +1,357 @@
+{
+  "input": {
+    "requestedAssurance": "none",
+    "currency": "USD",
+    "minorDigits": 2,
+    "reportingPeriod": {
+      "start": "2026-01-01",
+      "end": "2026-12-31"
+    },
+    "ratioPlaces": 6,
+    "identities": [
+      {
+        "id": "ebitda-bridge",
+        "basis": "historical",
+        "total": "ebitda",
+        "components": [
+          {
+            "metric": "revenue",
+            "sign": 1
+          },
+          {
+            "metric": "opex",
+            "sign": -1
+          }
+        ]
+      }
+    ],
+    "covenants": [
+      {
+        "id": "max-leverage",
+        "basis": "historical",
+        "numerator": "net_debt",
+        "denominator": "ebitda",
+        "comparison": "max",
+        "threshold": "3.5"
+      },
+      {
+        "id": "interest-cover",
+        "basis": "historical",
+        "numerator": "ebitda",
+        "denominator": "interest",
+        "comparison": "min",
+        "threshold": "4"
+      }
+    ],
+    "documents": [
+      {
+        "id": "audited-fs",
+        "version": "v1",
+        "role": "financials",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "basis": "historical",
+        "lines": [
+          {
+            "metric": "revenue",
+            "amountMinor": "100000000"
+          },
+          {
+            "metric": "opex",
+            "amountMinor": "60000000"
+          },
+          {
+            "metric": "ebitda",
+            "amountMinor": "40000000"
+          },
+          {
+            "metric": "net_debt",
+            "amountMinor": "160000000"
+          },
+          {
+            "metric": "interest",
+            "amountMinor": "8000000"
+          }
+        ]
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M77",
+    "modelVersion": "credit-memo-facts-1.1.0",
+    "configurationSha256": "2fe57741b1b1c4d335901ea0cbf7b42624c685c0706373b34f70db58d789f7dd",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "projectionVersion": "grounding-payload-projection-1.0.0",
+    "computationStatus": "computed",
+    "currency": "USD",
+    "minorDigits": 2,
+    "documents": [
+      {
+        "id": "audited-fs",
+        "version": "v1",
+        "role": "financials",
+        "basis": "historical",
+        "status": "in_period"
+      }
+    ],
+    "contradictions": [],
+    "identities": [
+      {
+        "id": "ebitda-bridge",
+        "status": "reconciled",
+        "residualMinor": "0"
+      }
+    ],
+    "reconciliationStatus": "engine_reconciled",
+    "covenants": [
+      {
+        "id": "max-leverage",
+        "status": "breached",
+        "ratio": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "threshold": "3.5",
+        "comparison": "max",
+        "headroom": {
+          "numerator": "-1",
+          "denominator": "2"
+        }
+      },
+      {
+        "id": "interest-cover",
+        "status": "passed",
+        "ratio": {
+          "numerator": "5",
+          "denominator": "1"
+        },
+        "threshold": "4",
+        "comparison": "min",
+        "headroom": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      }
+    ],
+    "groundingPayload": {
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "facts": [
+        {
+          "id": "audited-fs-revenue",
+          "metric": "revenue",
+          "value": "1000000",
+          "unit": "currency_amount",
+          "currency": "USD",
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "role_financials"
+          ]
+        },
+        {
+          "id": "audited-fs-opex",
+          "metric": "opex",
+          "value": "600000",
+          "unit": "currency_amount",
+          "currency": "USD",
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "role_financials"
+          ]
+        },
+        {
+          "id": "audited-fs-ebitda",
+          "metric": "ebitda",
+          "value": "400000",
+          "unit": "currency_amount",
+          "currency": "USD",
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "role_financials"
+          ]
+        },
+        {
+          "id": "audited-fs-net_debt",
+          "metric": "net_debt",
+          "value": "1600000",
+          "unit": "currency_amount",
+          "currency": "USD",
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "role_financials"
+          ]
+        },
+        {
+          "id": "audited-fs-interest",
+          "metric": "interest",
+          "value": "80000",
+          "unit": "currency_amount",
+          "currency": "USD",
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "role_financials"
+          ]
+        },
+        {
+          "id": "identity-ebitda-bridge",
+          "metric": "identity_residual",
+          "value": "0",
+          "unit": "currency_amount",
+          "currency": "USD",
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": []
+        },
+        {
+          "id": "reconciliation-residual",
+          "metric": "reconciliation_residual",
+          "value": "0",
+          "unit": "currency_amount",
+          "currency": "USD",
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "sum_absolute_identity_residuals"
+          ]
+        },
+        {
+          "id": "covenant-max-leverage",
+          "metric": "covenant_max-leverage",
+          "value": "4",
+          "unit": "ratio",
+          "currency": null,
+          "basis": "historical",
+          "severity": "critical",
+          "missingReason": null,
+          "qualifiers": [
+            "adverse",
+            "covenant_breached",
+            "limit_max"
+          ]
+        },
+        {
+          "id": "covenant-max-leverage-headroom",
+          "metric": "covenant_max-leverage_headroom",
+          "value": "-0.5",
+          "unit": "ratio",
+          "currency": null,
+          "basis": "historical",
+          "severity": "critical",
+          "missingReason": null,
+          "qualifiers": [
+            "adverse",
+            "covenant_breached"
+          ]
+        },
+        {
+          "id": "covenant-interest-cover",
+          "metric": "covenant_interest-cover",
+          "value": "5",
+          "unit": "ratio",
+          "currency": null,
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "limit_min"
+          ]
+        },
+        {
+          "id": "covenant-interest-cover-headroom",
+          "metric": "covenant_interest-cover_headroom",
+          "value": "1",
+          "unit": "ratio",
+          "currency": null,
+          "basis": "historical",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": []
+        },
+        {
+          "id": "covenant-max-leverage-limit",
+          "metric": "covenant_max-leverage_limit",
+          "value": "3.5",
+          "unit": "ratio",
+          "currency": null,
+          "basis": "requirement",
+          "severity": "critical",
+          "missingReason": null,
+          "qualifiers": [
+            "limit_max",
+            "supplied_covenant_threshold",
+            "test_basis_historical",
+            "threshold"
+          ]
+        },
+        {
+          "id": "covenant-interest-cover-limit",
+          "metric": "covenant_interest-cover_limit",
+          "value": "4",
+          "unit": "ratio",
+          "currency": null,
+          "basis": "requirement",
+          "severity": "critical",
+          "missingReason": null,
+          "qualifiers": [
+            "limit_min",
+            "supplied_covenant_threshold",
+            "test_basis_historical",
+            "threshold"
+          ]
+        }
+      ],
+      "paragraphs": [],
+      "limitations": [
+        "Figures are supplied document values reconciled exactly; no figure is estimated.",
+        "Covenant tests apply the supplied definitions only; legal covenant interpretation is professional review.",
+        "Forecast and scenario values keep their basis and are never restated as historical facts.",
+        "Contradictory documents are retained side by side; no source is silently preferred.",
+        "No credit judgment, recommendation or memo language is produced by this engine.",
+        "Covenant threshold facts are caller-supplied requirements, not independently approved legal terms; test basis and comparison remain explicit."
+      ]
+    },
+    "groundingPayloadSha256": "e33cfe3ec695cb42c1c4332bf87bcd1d9fefa3e201ef3e8dda6d72b9968ec376",
+    "judgment": "professional_review_required",
+    "suppliedCovenantDefinitions": [
+      {
+        "id": "max-leverage",
+        "basis": "historical",
+        "numerator": "net_debt",
+        "denominator": "ebitda",
+        "comparison": "max",
+        "threshold": "3.5"
+      },
+      {
+        "id": "interest-cover",
+        "basis": "historical",
+        "numerator": "ebitda",
+        "denominator": "interest",
+        "comparison": "min",
+        "threshold": "4"
+      }
+    ],
+    "projectionCompatibility": {
+      "previousProducer": "credit-memo-facts-1.0.0",
+      "unchanged": "Original fact order, values, ratios and headroom; threshold facts appended.",
+      "registeredExperiment": "Original GF-M77 receipt retained; this extension is not that experiment."
+    }
+  }
+}
