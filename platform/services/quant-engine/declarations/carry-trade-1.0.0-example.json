@@ -1,0 +1,180 @@
+{
+  "input": {
+    "dayCounts": {
+      "base": "ACT/365F",
+      "quote": "ACT/360"
+    },
+    "marks": [
+      {
+        "baseRate": "0.05",
+        "date": "2026-02-01",
+        "quoteRate": "0.01",
+        "spot": "101"
+      },
+      {
+        "baseRate": "0.05",
+        "date": "2026-04-01",
+        "quoteRate": "0.01",
+        "spot": "99"
+      }
+    ],
+    "minorDigits": 0,
+    "pair": {
+      "base": "AUD",
+      "quote": "JPY"
+    },
+    "position": {
+      "baseNotional": "1000000",
+      "capitalQuote": "25000000",
+      "entryCostBps": "0",
+      "exitCostBps": "0",
+      "hedgeCostBps": "2",
+      "hedged": false,
+      "maxLeverage": "5"
+    },
+    "quote": {
+      "asOf": "2026-01-01",
+      "baseRate": "0.05",
+      "forwardOutright": "99.028275",
+      "maturity": "2026-04-01",
+      "maxBasisBps": "1",
+      "maxQuoteAgeDays": 1,
+      "quoteRate": "0.01",
+      "quotedOn": "2026-01-01",
+      "spot": "100"
+    },
+    "requestedAssurance": "none",
+    "risk": {
+      "annualVolatility": "0.12",
+      "tailZ": "2.326"
+    },
+    "scenarios": [
+      {
+        "baseRateShiftBps": "0",
+        "id": "spot_crash_funding_shock",
+        "quoteRateShiftBps": "200",
+        "spotMove": "-0.1",
+        "volatilityMultiplier": "3"
+      },
+      {
+        "baseRateShiftBps": "0",
+        "id": "unchanged",
+        "quoteRateShiftBps": "0",
+        "spotMove": "0",
+        "volatilityMultiplier": "1"
+      }
+    ]
+  },
+  "output": {
+    "assetFamily": "fx_forward_carry",
+    "assurance": "unsupported_complete_workload",
+    "cip": {
+      "basisBps": -0.08263929218050764,
+      "quotedForward": 99.028275,
+      "theoreticalForward": 99.02909336941813,
+      "withinTolerance": true
+    },
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "d9605c2ea043e78f9e4b2dbdebf151a18dad9614e0c43fa93c2e22a604620b22",
+    "expected": {
+      "annualisedCarryBps": 392.50406007779094,
+      "carryQuote": 982876.7123287672,
+      "forwardImpliedCarryBps": 98.12601501944773,
+      "volatilityAdjustedCarry": 0.16381278538812785
+    },
+    "experimentStatus": "not_run",
+    "hedged": {
+      "hedgeCost": 20000.0,
+      "netPnl": -20828.45890410959,
+      "note": "locks quoted forward; residual equals CIP basis less costs",
+      "requested": false
+    },
+    "horizon": {
+      "baseYearFraction": {
+        "denominator": "73",
+        "numerator": "18"
+      },
+      "end": "2026-04-01",
+      "quoteYearFraction": {
+        "denominator": "4",
+        "numerator": "1"
+      },
+      "start": "2026-01-01"
+    },
+    "leverage": 4.0,
+    "limitations": [
+      "Single FX carry position; bond and futures carry are different definitions and are not covered",
+      "Caller-supplied quotes and marks; no market data provenance is verified",
+      "Normal tail loss is a declared-z sensitivity, not a forecast",
+      "Full GF-M56 experiment not_run; complete-workload proof unsupported"
+    ],
+    "model": "GF-M56",
+    "modelVersion": "carry-trade-1.0.0",
+    "pair": "AUD/JPY",
+    "permittedUse": "research_signal_and_risk_only_not_execution",
+    "quoteAgeDays": 0,
+    "realised": {
+      "accruedCarry": 1229041.095890411,
+      "daily": [
+        {
+          "accruedCarry": 428904.1095890411,
+          "date": "2026-02-01",
+          "fundingCost": 86111.11111111111,
+          "markToMarket": 1000000.0,
+          "pnl": 1342792.99847793,
+          "spot": 101.0
+        },
+        {
+          "accruedCarry": 800136.9863013698,
+          "date": "2026-04-01",
+          "fundingCost": 163888.88888888888,
+          "markToMarket": -2008493.1506849315,
+          "pnl": -1372245.0532724506,
+          "spot": 99.0
+        }
+      ],
+      "decompositionResidual": {
+        "denominator": "1",
+        "numerator": "0"
+      },
+      "entryCost": 0.0,
+      "exitCost": 0.0,
+      "fundingCost": 250000.0,
+      "markToMarket": -1008493.1506849315,
+      "maxDrawdown": 1372245.0532724506,
+      "totalNetPnl": -29452.054794520547,
+      "totalNetPnlMinor": "-29452",
+      "totalNetReturn": -0.001178082191780822
+    },
+    "roundingPolicy": "exact_rational_internal; posted_JPY_minor_half_even_0_digits",
+    "scenarios": [
+      {
+        "carry": 359589.0410958904,
+        "id": "spot_crash_funding_shock",
+        "markToMarket": -10000000.0,
+        "netPnl": -9640410.95890411,
+        "netPnlMinor": "-9640411",
+        "netReturn": -0.3856164383561644,
+        "tailLossAtDeclaredZ": 41868000.0
+      },
+      {
+        "carry": 982876.7123287672,
+        "id": "unchanged",
+        "markToMarket": 0.0,
+        "netPnl": 982876.7123287672,
+        "netPnlMinor": "982877",
+        "netReturn": 0.03931506849315068,
+        "tailLossAtDeclaredZ": 13956000.0
+      }
+    ],
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+      "amounts": "JPY",
+      "carry": "basis_points_of_quote_notional",
+      "rates": "annual_simple_fraction",
+      "returns": "fraction_of_capital",
+      "spot": "JPY_per_AUD"
+    }
+  },
+  "scope": "Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or trading signal."
+}

@@ -17,6 +17,8 @@ import socket
 import time
 import urllib.request
 
+import failures
+
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "ci-results"
 POSTGRES_FIXTURES = {
@@ -180,18 +182,58 @@ def identity():
             "source_sha256": digest.hexdigest(), "runtimes": versions}
 
 
+# Check reasons that mean the evidence was never produced, as opposed to a test or command that ran and failed (#967).
+ABSENT_REASONS = ("not_run", "not_run_after:", "preflight_failed:", "tool_missing")
+
+
+def default_reason(check):
+    """A reason for a non-passed check that did not state one: never blank, never a fixed sentence."""
+    if check["status"] == "blocked":
+        return "tool_missing" if check.get("exit_code") == 127 else "not_run"
+    code = check.get("exit_code")
+    if type(code) is int and code != 0:
+        return f"exit_code:{code}"
+    if check.get("counts") is not None and not valid_counts(check["counts"]):
+        return "counts_invalid"
+    return f"status:{check['status']}"
+
+
+def explain(check, detail=None, prefix="test_failed"):
+    """Attach the first failure and a reason to a check that did not pass; a passed check is returned unchanged."""
+    if check["status"] == "passed":
+        return check
+    if detail and "failure" not in check:
+        check["failure"] = detail
+    if "reason" not in check:
+        if detail and (detail.get("test_id") or "").startswith("TS") and detail.get("file"):
+            check["reason"] = f"compile_error:{detail['message']}"
+        elif detail and (detail.get("test_id") or detail.get("message")):
+            check["reason"] = failures.clip(f"{prefix}:{detail.get('test_id') or '-'}: {detail.get('message') or ''}".rstrip(": "))
+        elif check.get("exit_code") == 0 and check.get("counts") is not None and not valid_counts(check["counts"]):
+            check["reason"] = "counts_invalid"
+    return check
+
+
 def write_report(lane, checks):
     RESULTS.mkdir(exist_ok=True)
+    for check in checks:
+        if check["status"] != "passed" and not check.get("reason"):
+            check["reason"] = default_reason(check)
     report = {"lane": lane, **identity(), "checks": checks,
               "status": "passed" if checks and all(c["status"] == "passed" for c in checks) else "failed"}
+    first = next((check for check in checks if check["status"] != "passed"), None)
+    if first is not None:
+        report["first_failure"] = failures.record(lane, first, report)
+        failures.write(RESULTS / "first-failure.json", report["first_failure"])
     (RESULTS / f"{lane}.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"lane": lane, "status": report["status"], "checks": checks}, indent=2))
     return 0 if report["status"] == "passed" else 1
 
 
 def command_check(name, command, cwd=ROOT):
-    code, _ = execute(command, cwd)
-    return {"name": name, "status": "blocked" if code == 127 else ("passed" if code == 0 else "failed"), "exit_code": code, "counts": None}
+    code, output = execute(command, cwd)
+    check = {"name": name, "status": "blocked" if code == 127 else ("passed" if code == 0 else "failed"), "exit_code": code, "counts": None}
+    return explain(check, failures.from_output(output, cwd if cwd != ROOT else None), prefix="command_failed")
 
 
 def vitest_report(path):
@@ -244,14 +286,31 @@ def postgres_checks():
         env.setdefault("TEST_RUNWAY_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
-            code, _ = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+            # #967: one script runs several suites, and its exit code fails all of them. Name the script and its own
+            # first error once, and tell a suite that passed its own tests from one that never ran.
+            shared = failures.from_output(output) if code != 0 else None
+            if shared:
+                shared = dict(shared, message=failures.clip(f"{script}: {shared['message']}"))
             for name, suite in suites.items():
                 paths = [Path(directory) / f"{name}.json"]
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
                 value = postgres_counts([postgres_phase(path, suite) for path in paths])
-                checks.append({"name": name, "status": test_status(code, value),
-                               "exit_code": code, "counts": value})
+                check = {"name": name, "status": test_status(code, value), "exit_code": code, "counts": value, "script": script}
+                if check["status"] != "passed":
+                    own = failures.first(*(failures.vitest_failure(vitest_report(path)[0]) for path in paths))
+                    if own:
+                        explain(check, own)
+                    elif code != 0 and valid_counts(value):
+                        explain(check, shared or failures.failure(message=f"{script} exited {code}"))
+                        check["reason"] = f"failed_by_shared_script:{script}"
+                    elif code != 0:
+                        explain(check, shared or failures.failure(message=f"{script} exited {code}"))
+                        check["reason"] = f"not_run_after:{script}"
+                    else:
+                        explain(check)
+                checks.append(check)
         return checks
 
 
@@ -266,9 +325,10 @@ def typescript():
             if package == "db":
                 for suite in POSTGRES_SUITES.values():
                     command += ["--exclude", suite]
-            code, _ = execute(command)
+            code, log = execute(command)
             raw, value = vitest_report(output)
-            checks.append({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value})
+            checks.append(explain({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value},
+                                  failures.first(failures.vitest_failure(raw), failures.from_output(log, ROOT / "packages" / package))))
             if package in ("api", "schemas"):
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
@@ -276,28 +336,30 @@ def typescript():
     command, files = web_test_command()
     code, output = execute(command, ROOT / "apps/web")
     value = node_test_counts(output, files[0])
-    checks.append({"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value, "files": len(files),
-                   "scope": "the web package's own test script (UI libraries and fixtures); not financial model experiment evidence"})
+    checks.append(explain({"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value, "files": len(files),
+                   "scope": "the web package's own test script (UI libraries and fixtures); not financial model experiment evidence"},
+                          failures.from_output(output, ROOT / "apps/web")))
     checks.extend(postgres_checks())
     replay_suite = "financial-replay-consumer.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../ci/tests/" + replay_suite])
     value = node_test_counts(output, replay_suite)
-    checks.append({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
-                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"})
+    checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
+                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
     # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
     review_suite = "review.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
     value = node_test_counts(output, review_suite)
-    checks.append({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
+    checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                          failures.from_output(output)))
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
     worker = """import fnmatch, json, sys, unittest
@@ -323,8 +385,10 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, _ = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
-                           *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+        code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
+                                *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+        if log is not None:
+            log.append(output)
         try:
             value = json.loads(report.read_text())
         except (OSError, ValueError):
@@ -380,15 +444,19 @@ def python_tests():
         if not folder.is_dir():
             checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
             continue
-        code, value = run_python_suite(folder, pattern, *extra)
-        checks.append({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value})
+        log = []
+        code, value = run_python_suite(folder, pattern, *extra, log=log)
+        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.unittest_failure("".join(log))))
     for name, folder, variable, paths in pinned:
         python = os.environ.get(variable)
         if not folder.is_dir() or not python or not Path(python).is_file():
             checks.append({"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"})
             continue
-        code, value = run_python_suite(folder, "test_*.py", paths, python=python)
-        checks.append({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value})
+        log = []
+        code, value = run_python_suite(folder, "test_*.py", paths, python=python, log=log)
+        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.unittest_failure("".join(log))))
     return write_report("python", checks)
 
 
@@ -401,7 +469,9 @@ def rust():
         matches = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", output)
         passed, failed, skipped = (sum(int(m[i]) for m in matches) for i in range(3))
         value = counts(passed + failed + skipped, passed, failed, skipped)
-        checks.append({"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value})
+        failed_test = re.search(r"^---- (\S+) stdout ----$", output, re.M)
+        checks.append(explain({"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value},
+                              failures.failure(test_id=failed_test.group(1), message="cargo test reported FAILED") if failed_test else None))
     return write_report("rust", checks)
 
 
@@ -410,7 +480,7 @@ def contracts():
     build = command_check("verifier-build", ["cargo", "build", "--locked", "--manifest-path", "services/zk-verifier/Cargo.toml"])
     checks = [build]
     if build["status"] != "passed":
-        checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": counts(0, 0)})
+        checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": counts(0, 0), "reason": "preflight_failed:verifier-build"})
         return write_report("contracts", checks)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -536,37 +606,92 @@ def financial_report(path, revision):
 
 
 def financial():
-    code, value = run_python_suite(ROOT / "ci/tests", "test_financial_owner_evidence.py")
-    checks = [{"name": "financial-owner-evidence-tests", "status": test_status(code, value),
-               "exit_code": code, "counts": value}]
+    log = []
+    code, value = run_python_suite(ROOT / "ci/tests", "test_financial_owner_evidence.py", log=log)
+    checks = [explain({"name": "financial-owner-evidence-tests", "status": test_status(code, value),
+                       "exit_code": code, "counts": value}, failures.unittest_failure("".join(log)))]
     tsx = ["pnpm", "--filter", "@gefi/api", "exec", "tsx"]
     # The ENG-28 snapshot handoff (#426) commits its split, units and manifest but not its 5.9 MB records file, which
     # its producer regenerates deterministically (standard library, about five seconds; the file is gitignored). The
     # handoff suite checks the regenerated rows against the committed manifest, so it runs here instead of skipping.
     handoff = {**os.environ, "PYTHONPATH": os.pathsep.join(str(ROOT / p) for p in ("evaluation", "services/quant-engine"))}
-    code, _ = execute([sys.executable, "evaluation/eng28_handoff.py"], env=handoff)
-    checks.append({"name": "eng28-handoff-regenerate", "status": "passed" if code == 0 else "failed", "exit_code": code,
-                   "counts": None})
+    code, output = execute([sys.executable, "evaluation/eng28_handoff.py"], env=handoff)
+    checks.append(explain({"name": "eng28-handoff-regenerate", "status": "passed" if code == 0 else "failed", "exit_code": code,
+                           "counts": None}, failures.from_output(output), prefix="command_failed"))
     for name in FINANCIAL_HELPER_SUITES:
         suite = f"{name}.test.mts"
         env = {**os.environ, "ENG28_HANDOFF_ROOT": str(ROOT)} if name == "gfm-research-handoff" else None
         code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"], env=env)
         value = node_test_counts(output, suite)
-        checks.append({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
+        checks.append(explain({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.tap_failure(output)))
 
     code, bound, observed = None, False, {}
-    if all(check["status"] == "passed" for check in checks):
-        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    evidence = RESULTS / "financial-conformance"
+    blocking = next((check for check in checks if check["status"] != "passed"), None)
+    if blocking is None:
         env = {**os.environ, "GEFI_PYTHON": os.environ.get("GEFI_PYTHON", sys.executable)}
         code, _ = execute([*tsx, "../../ci/financial-conformance.mts"], env=env)
-        bound, observed = financial_report(RESULTS / "financial-conformance/summary.json", revision)
+        bound, observed = financial_report(evidence / "summary.json", revision)
+        absent = financial_absence(evidence, code)
+    else:
+        # #967: the preflight block stays; record why conformance did not run, never a stand-in summary.json.
+        absent = {"stage": "preflight", "blocking_check": blocking["name"], "message": blocking.get("reason") or default_reason(blocking),
+                  "sourceRevision": revision}
+        failures.write(evidence / "not-run.json", absent)
     for name in FINANCIAL_LANGUAGES:
         value = observed.get(name, counts(0, 0))
         check = {"name": f"financial-{name}", "status": "blocked", "counts": value}
         if code is not None:
             check.update(status=test_status(code, value) if bound else "failed", exit_code=code)
+        if check["status"] != "passed":
+            if blocking is not None:
+                check["reason"] = f"preflight_failed:{blocking['name']}"
+                check["failure"] = blocking.get("failure") or failures.failure(message=absent["message"])
+            elif bound:
+                pass  # The summary is bound and passed; write_report states the exit code or counts that failed.
+            elif absent:
+                check["reason"] = failures.clip(f"not_run:{absent.get('stage')}: {absent.get('message')}")
+                check["failure"] = failures.failure(test_id=absent.get("stage"), message=absent.get("message"))
+            else:
+                stage, message = financial_failure(evidence / "summary.json", revision)
+                check["reason"] = failures.clip(f"conformance_failed:{stage}: {message}")
+                check["failure"] = failures.failure(test_id=stage, message=message)
         checks.append(check)
     return write_report("financial", checks)
+
+
+def financial_absence(evidence, code):
+    """The conformance run's own `not-run.json`, or one recorded here when it left no summary at all."""
+    if (evidence / "summary.json").is_file():
+        return None
+    try:
+        absent = json.loads((evidence / "not-run.json").read_text())
+        if isinstance(absent, dict) and absent.get("stage"):
+            return absent
+    except (OSError, ValueError):
+        pass
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    absent = {"stage": "conformance-start", "message": f"financial-conformance.mts exited {code} without summary.json or not-run.json",
+              "sourceRevision": revision}
+    failures.write(evidence / "not-run.json", absent)
+    return absent
+
+
+def financial_failure(path, revision):
+    """(stage, message) from a failed summary.json of this revision; what is missing is said, not guessed."""
+    try:
+        report = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return "summary", "summary.json unreadable"
+    if not isinstance(report, dict):
+        return "summary", "summary.json is not an object"
+    if report.get("sourceRevision") != revision:
+        return "summary", f"summary.json is for {report.get('sourceRevision')}, not {revision}"
+    if report.get("status") == "passed":
+        return "summary", "summary.json passed without the source and environment digests or full suite counts"
+    return str(report.get("stage") or "unknown"), str(report.get("message") or "conformance failed without a message")
 
 
 def containers(event=None, smoke=None):
