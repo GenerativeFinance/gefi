@@ -1,0 +1,1300 @@
+{
+  "scope": "synthetic_readback_not_scoring",
+  "sourceBase": "3ce79cc8330aeb5c4dd954d3d1f8653c2fcf797a",
+  "runtime": "v24.22.3",
+  "status": "passed",
+  "checked": 99,
+  "records": [
+    {
+      "id": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+      "scenario": "deep-flat",
+      "simulator": "linear-impact",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "complete",
+      "reason": "Parent order filled in the paper replay.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 10,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 0,
+          "executedShares": 0,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "300",
+        "denominator": "7"
+      },
+      "penalizedCostBps": {
+        "numerator": "3000",
+        "denominator": "7"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 10,
+        "unfilledQuantity": 0,
+        "penalizedCostBps": {
+          "numerator": "20250",
+          "denominator": "91"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/deep-flat/displayed-book/learned",
+      "scenario": "deep-flat",
+      "simulator": "displayed-book",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "complete",
+      "reason": "Parent order filled in the paper replay.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 10,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 0,
+          "executedShares": 0,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "2601",
+        "denominator": "250"
+      },
+      "penalizedCostBps": {
+        "numerator": "2601",
+        "denominator": "25"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 10,
+        "unfilledQuantity": 0,
+        "penalizedCostBps": {
+          "numerator": "2601",
+          "denominator": "25"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/shallow-rally/linear-impact/learned",
+      "scenario": "shallow-rally",
+      "simulator": "linear-impact",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "complete",
+      "reason": "Parent order filled in the paper replay.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 10,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 0,
+          "executedShares": 0,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "20",
+        "denominator": "3"
+      },
+      "penalizedCostBps": {
+        "numerator": "200",
+        "denominator": "3"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 10,
+        "unfilledQuantity": 0,
+        "penalizedCostBps": {
+          "numerator": "6325",
+          "denominator": "8"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/shallow-rally/displayed-book/learned",
+      "scenario": "shallow-rally",
+      "simulator": "displayed-book",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 7,
+      "unfilledQuantity": 3,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "incomplete_unfilled",
+      "reason": "Horizon ended with an unfilled parent remainder.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 2,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 5,
+          "executedShares": 5,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "penalizedCostBps": {
+        "numerator": "346641",
+        "denominator": "125"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 7,
+        "unfilledQuantity": 3,
+        "penalizedCostBps": {
+          "numerator": "346641",
+          "denominator": "125"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/latency-selloff/linear-impact/learned",
+      "scenario": "latency-selloff",
+      "simulator": "linear-impact",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "complete",
+      "reason": "Parent order filled in the paper replay.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 9,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 1,
+          "executedShares": 1,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "3641",
+        "denominator": "50"
+      },
+      "penalizedCostBps": {
+        "numerator": "3641",
+        "denominator": "5"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 10,
+        "unfilledQuantity": 0,
+        "penalizedCostBps": {
+          "numerator": "-3755",
+          "denominator": "9"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/latency-selloff/displayed-book/learned",
+      "scenario": "latency-selloff",
+      "simulator": "displayed-book",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "complete",
+      "reason": "Parent order filled in the paper replay.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 0,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 5,
+          "executedShares": 10,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "-3979",
+        "denominator": "25"
+      },
+      "penalizedCostBps": {
+        "numerator": "-7958",
+        "denominator": "5"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 5,
+        "unfilledQuantity": 5,
+        "penalizedCostBps": {
+          "numerator": "4021",
+          "denominator": "5"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/no-liquidity/linear-impact/learned",
+      "scenario": "no-liquidity",
+      "simulator": "linear-impact",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 0,
+      "unfilledQuantity": 10,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "incomplete_unfilled",
+      "reason": "Horizon ended with an unfilled parent remainder.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 0,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 5,
+          "executedShares": 0,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "5500",
+        "denominator": "1"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 0,
+        "unfilledQuantity": 10,
+        "penalizedCostBps": {
+          "numerator": "5500",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/no-liquidity/displayed-book/learned",
+      "scenario": "no-liquidity",
+      "simulator": "displayed-book",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 0,
+      "unfilledQuantity": 10,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "incomplete_unfilled",
+      "reason": "Horizon ended with an unfilled parent remainder.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 0,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 5,
+          "executedShares": 0,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "5500",
+        "denominator": "1"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 0,
+        "unfilledQuantity": 10,
+        "penalizedCostBps": {
+          "numerator": "5500",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/participation-squeeze/linear-impact/learned",
+      "scenario": "participation-squeeze",
+      "simulator": "linear-impact",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 7,
+      "unfilledQuantity": 3,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "incomplete_unfilled",
+      "reason": "Horizon ended with an unfilled parent remainder.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 2,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 5,
+          "executedShares": 5,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "2463",
+        "denominator": "64"
+      },
+      "penalizedCostBps": {
+        "numerator": "63195",
+        "denominator": "32"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 7,
+        "unfilledQuantity": 3,
+        "penalizedCostBps": {
+          "numerator": "63195",
+          "denominator": "32"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/participation-squeeze/displayed-book/learned",
+      "scenario": "participation-squeeze",
+      "simulator": "displayed-book",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 7,
+      "unfilledQuantity": 3,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "incomplete_unfilled",
+      "reason": "Horizon ended with an unfilled parent remainder.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 2,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 5,
+          "executedShares": 5,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "15362",
+        "denominator": "625"
+      },
+      "penalizedCostBps": {
+        "numerator": "229474",
+        "denominator": "125"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 7,
+        "unfilledQuantity": 3,
+        "penalizedCostBps": {
+          "numerator": "229474",
+          "denominator": "125"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/outage-recovery/linear-impact/learned",
+      "scenario": "outage-recovery",
+      "simulator": "linear-impact",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 5,
+      "unfilledQuantity": 5,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "incomplete_unfilled",
+      "reason": "Horizon ended with an unfilled parent remainder.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 0,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 5,
+          "executedShares": 5,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "8",
+        "denominator": "5"
+      },
+      "penalizedCostBps": {
+        "numerator": "2316",
+        "denominator": "1"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 5,
+        "unfilledQuantity": 5,
+        "penalizedCostBps": {
+          "numerator": "2316",
+          "denominator": "1"
+        }
+      }
+    },
+    {
+      "id": "paper-transfer-fixed-policy-v1/outage-recovery/displayed-book/learned",
+      "scenario": "outage-recovery",
+      "simulator": "displayed-book",
+      "scope": "public_synthetic_hand_constructed",
+      "attemptId": "paper-transfer-fixed-policy-v1",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Frozen learned policy",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 5,
+      "unfilledQuantity": 5,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 2,
+      "status": "incomplete_unfilled",
+      "reason": "Horizon ended with an unfilled parent remainder.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": 10,
+          "executedShares": 0,
+          "elapsedMs": 0
+        },
+        {
+          "bucket": 1,
+          "proposedShares": 5,
+          "executedShares": 5,
+          "elapsedMs": 250
+        }
+      ],
+      "shortfallMinor": {
+        "numerator": "-2203",
+        "denominator": "500"
+      },
+      "penalizedCostBps": {
+        "numerator": "112797",
+        "denominator": "50"
+      },
+      "benchmark": {
+        "label": "Retained TWAP · same scenario and simulator",
+        "executedQuantity": 5,
+        "unfilledQuantity": 5,
+        "penalizedCostBps": {
+          "numerator": "112797",
+          "denominator": "50"
+        }
+      }
+    },
+    {
+      "id": "independent-interrupted-reader-fixture-v1",
+      "scenario": "Interrupted contract fixture",
+      "simulator": "No simulator execution claimed",
+      "scope": "independent_synthetic_contract_fixture_not_a_producer_attempt",
+      "attemptId": "No admitted attempt · independent reader fixture",
+      "policyVersion": "execution-completion-policy-1.0.0",
+      "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+      "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "policySeed": "17",
+      "policyLabel": "Referenced frozen policy · not executed by this fixture",
+      "unit": "shares",
+      "requestedQuantity": 10,
+      "executedQuantity": 2,
+      "unfilledQuantity": 8,
+      "plannedHorizonBuckets": 2,
+      "bucketDurationMs": 250,
+      "horizonMs": 500,
+      "observedBuckets": 1,
+      "status": "interrupted",
+      "reason": "Paper fixture interrupted after the first bucket; no benchmark execution was retained.",
+      "currency": "USD",
+      "minorDigits": 2,
+      "trajectory": [
+        {
+          "bucket": 0,
+          "proposedShares": null,
+          "executedShares": 2,
+          "elapsedMs": 0
+        }
+      ],
+      "shortfallMinor": null,
+      "penalizedCostBps": null,
+      "benchmark": null
+    }
+  ],
+  "checks": [
+    {
+      "label": "deep-flat/linear-impact/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/linear-impact/executedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/linear-impact/unfilledQuantity",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/linear-impact/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/linear-impact/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/linear-impact/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/linear-impact/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/displayed-book/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/displayed-book/executedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/displayed-book/unfilledQuantity",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/displayed-book/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/displayed-book/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/displayed-book/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "deep-flat/displayed-book/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/linear-impact/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/linear-impact/executedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/linear-impact/unfilledQuantity",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/linear-impact/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/linear-impact/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/linear-impact/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/linear-impact/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/displayed-book/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/displayed-book/executedQuantity",
+      "expected": 7,
+      "observed": 7,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/displayed-book/unfilledQuantity",
+      "expected": 3,
+      "observed": 3,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/displayed-book/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/displayed-book/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/displayed-book/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "shallow-rally/displayed-book/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/linear-impact/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/linear-impact/executedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/linear-impact/unfilledQuantity",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/linear-impact/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/linear-impact/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/linear-impact/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/linear-impact/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/displayed-book/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/displayed-book/executedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/displayed-book/unfilledQuantity",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/displayed-book/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/displayed-book/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/displayed-book/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "latency-selloff/displayed-book/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/linear-impact/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/linear-impact/executedQuantity",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/linear-impact/unfilledQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/linear-impact/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/linear-impact/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/linear-impact/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/linear-impact/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/displayed-book/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/displayed-book/executedQuantity",
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/displayed-book/unfilledQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/displayed-book/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/displayed-book/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/displayed-book/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "no-liquidity/displayed-book/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/linear-impact/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/linear-impact/executedQuantity",
+      "expected": 7,
+      "observed": 7,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/linear-impact/unfilledQuantity",
+      "expected": 3,
+      "observed": 3,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/linear-impact/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/linear-impact/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/linear-impact/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/linear-impact/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/displayed-book/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/displayed-book/executedQuantity",
+      "expected": 7,
+      "observed": 7,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/displayed-book/unfilledQuantity",
+      "expected": 3,
+      "observed": 3,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/displayed-book/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/displayed-book/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/displayed-book/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "participation-squeeze/displayed-book/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/linear-impact/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/linear-impact/executedQuantity",
+      "expected": 5,
+      "observed": 5,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/linear-impact/unfilledQuantity",
+      "expected": 5,
+      "observed": 5,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/linear-impact/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/linear-impact/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/linear-impact/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/linear-impact/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/displayed-book/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/displayed-book/executedQuantity",
+      "expected": 5,
+      "observed": 5,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/displayed-book/unfilledQuantity",
+      "expected": 5,
+      "observed": 5,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/displayed-book/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/displayed-book/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/displayed-book/horizonBuckets",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "outage-recovery/displayed-book/parentConservation",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/status",
+      "expected": "interrupted",
+      "observed": "interrupted",
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/requestedQuantity",
+      "expected": 10,
+      "observed": 10,
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/executedQuantity",
+      "expected": 2,
+      "observed": 2,
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/unfilledQuantity",
+      "expected": 8,
+      "observed": 8,
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/horizonMs",
+      "expected": 500,
+      "observed": 500,
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/observedBuckets",
+      "expected": 1,
+      "observed": 1,
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/policyVersion",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/benchmark",
+      "expected": null,
+      "observed": null,
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/shortfallMinor",
+      "expected": null,
+      "observed": null,
+      "status": "passed"
+    },
+    {
+      "label": "interrupted/penalizedCostBps",
+      "expected": null,
+      "observed": null,
+      "status": "passed"
+    },
+    {
+      "label": "byte-sha256/evaluation/results/gfm73-paper-transfer-v1.json",
+      "expected": "8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8",
+      "observed": "8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8",
+      "status": "passed"
+    },
+    {
+      "label": "byte-sha256/evaluation/protocols/gfm73-paper-transfer-v1.json",
+      "expected": "11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b",
+      "observed": "11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b",
+      "status": "passed"
+    },
+    {
+      "label": "byte-sha256/services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
+      "expected": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "observed": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "status": "passed"
+    },
+    {
+      "label": "empiricalExperimentStatus",
+      "expected": "not_run",
+      "observed": "not_run",
+      "status": "passed"
+    },
+    {
+      "label": "sharedAdmission",
+      "expected": "not_admitted",
+      "observed": "not_admitted",
+      "status": "passed"
+    }
+  ]
+}

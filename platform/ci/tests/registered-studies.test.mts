@@ -157,3 +157,37 @@ test("discovers the repository's registered studies with every retained contract
     for (const attempt of study.attempts) if (attempt.contract) assert.equal(attempt.contract.registeredStatus, attempt.recordedStatus);
   }
 });
+
+// #166 / #168 / #170: the retained GF-M54, GF-M56 and GF-M58 studies read back exactly through the shared reader.
+const DIRECTIONAL = [
+  ["gfm54-purged-replay", "GF-M54-PURGED", "0cac16e3028c549eb7791aae7a70c379d758024c616b0044ebed675df453d5ac", "d0ece3b0bf9ca2dedbddf6157b30749deec8636bfd03c521687b9abeefc7e244", "passed"],
+  ["gfm56-carry-paper", "GF-M56-PAPER", "e2f999b9cf335074ce267af00ec21e04f2411783b0c7d2ba5520fa70eec2dab0", "ffb4e1089e4f38547760158d45a51ab36e690caa91947bdd6d384e9170bf63bf", "passed"],
+  ["gfm58-frozen-pairs", "GF-M58", "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e", "af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9", "inconclusive"],
+] as const;
+
+test("reads back the retained GF-M54, GF-M56 and GF-M58 studies at their exact bytes and recorded outcomes", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  for (const [studyId, experimentId, protocolSha256, attemptSha256, status] of DIRECTIONAL) {
+    const study = result.studies.find(s => s.studyId === studyId)!;
+    assert.deepEqual([study.experimentId, study.protocolSha256, study.admission], [experimentId, protocolSha256, "not_admitted"], studyId);
+    assert.deepEqual(study.attempts.map(a => [a.file, a.sha256, a.recordedStatus, a.protocolBinding]),
+      [["attempt-1.json", attemptSha256, status, "bound"]], studyId);
+    assert.deepEqual(study.outcome, { attempt: "attempt-1.json", recordedStatus: status, kind: "single" }, studyId);
+  }
+});
+
+test("reads a synthetic study's recorded outcome without inventing one, and refuses a changed GF-M58 protocol", () => {
+  const PROTOCOL_58 = JSON.stringify({ studyId: "gfm58-frozen-pairs" }) + "\n";
+  const attempt = (extra: Record<string, unknown>) => ({ protocolSha256: sha(PROTOCOL_58), ...extra });
+  const read = (extra: Record<string, unknown>) =>
+    discover({ "gfm58-frozen-pairs-v1.json": PROTOCOL_58 }, { "gfm58-frozen-pairs/attempt-1.json": attempt(extra) }).studies[0].outcome?.recordedStatus;
+  assert.equal(read({ syntheticOutcome: "inconclusive" }), "inconclusive");
+  assert.equal(read({ syntheticOutcome: "failed" }), "failed");
+  // An unrecognised value stays unrecorded rather than becoming an outcome, and an explicit status takes precedence.
+  assert.equal(read({ syntheticOutcome: "promising" }), null);
+  assert.equal(read({ syntheticOutcome: "inconclusive", status: "failed" }), "failed");
+  assert.throws(() => discover({ "gfm58-frozen-pairs-v1.json": PROTOCOL_58 },
+    { "gfm58-frozen-pairs/attempt-1.json": { protocolSha256: sha("{}\n"), syntheticOutcome: "passed" } }), /study_protocol_changed:gfm58-frozen-pairs-v1\.json:attempt-1\.json/);
+  assert.throws(() => discover({ "gfm58-frozen-pairs-v1.json": PROTOCOL_58 },
+    { "gfm58-frozen-pairs/attempt-1.json": attempt({ experimentId: "GF-M56", syntheticOutcome: "passed" }) }), /study_identity_mismatch/);
+});

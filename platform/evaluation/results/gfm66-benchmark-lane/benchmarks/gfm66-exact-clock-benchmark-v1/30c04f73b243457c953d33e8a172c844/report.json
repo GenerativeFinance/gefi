@@ -1,0 +1,5064 @@
+{
+  "studyId": "GF-M66-EXACT-CLOCK-BENCHMARK-V1",
+  "attemptId": "seed-178-001",
+  "registrationCommit": "8a89093266b6b9e657b9f306e7a5f3b0d6892fdd",
+  "protocolSha256": "ec83ce34f4b96d808c16a8827cb3fbf78e771ee8b7fa00c6f1b0432fc705c322",
+  "dataClass": "public_synthetic_seeded",
+  "empiricalStatus": "not_run",
+  "unmeasured": [
+    "empirical predictive loss and calibration",
+    "signal decay on permitted data",
+    "network or venue latency",
+    "exchange queue",
+    "actual fill performance"
+  ],
+  "status": "passed",
+  "criterionOutcomes": {
+    "messageCount": "passed",
+    "sampleDelayRows": "passed",
+    "emittedRows": "passed",
+    "unreliableRows": "passed",
+    "crossedRows": "passed",
+    "observedLabels": "passed",
+    "coverageUnavailableLabels": "passed",
+    "accuracyMismatches": "passed",
+    "partitionMismatches": "passed",
+    "workloadMismatches": "passed",
+    "performanceOutputMismatches": "passed"
+  },
+  "measured": {
+    "messageCount": 432,
+    "sampleDelayRows": 128,
+    "emittedRows": 80,
+    "unreliableRows": 32,
+    "crossedRows": 16,
+    "observedLabels": 45,
+    "coverageUnavailableLabels": 3,
+    "accuracyMismatches": 0,
+    "partitionMismatches": 0,
+    "workloadMismatches": 0,
+    "performanceOutputMismatches": 0
+  },
+  "deterministic": {
+    "inputSha256": "734c1a6808a50bc8231c34bd9f740ba823d07446560f452e1fcf32ace9ad294a",
+    "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+    "referenceProjectionSha256": "130d0182f6b31c7511783b96a357861ba64c526e0a5957e7bb177870cab7c254",
+    "observed": {
+      "replayDiagnostics": {
+        "applied": 336,
+        "duplicates": 48,
+        "outOfOrder": 48,
+        "gaps": 48,
+        "missingMessages": "48",
+        "snapshots": 96,
+        "finalBookReliable": true,
+        "finalBookCrossed": false,
+        "messagesReceived": 432
+      },
+      "signalByDelay": [
+        {
+          "observationDelayNs": "0",
+          "samples": [
+            {
+              "sampleTimeNs": "9007199254740994",
+              "observationCutoffNs": "9007199254740994",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "267",
+                  "denominator": "2"
+                },
+                "value": 133.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "19",
+                  "denominator": "61"
+                },
+                "value": 0.3114754098360656
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8153",
+                  "denominator": "61"
+                },
+                "value": 133.65573770491804
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254740995",
+              "observationCutoffNs": "9007199254740995",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "267",
+                  "denominator": "2"
+                },
+                "value": 133.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "19",
+                  "denominator": "61"
+                },
+                "value": 0.3114754098360656
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8153",
+                  "denominator": "61"
+                },
+                "value": 133.65573770491804
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254740996",
+              "observationCutoffNs": "9007199254740996",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254740997",
+              "observationCutoffNs": "9007199254740997",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254740998",
+              "observationCutoffNs": "9007199254740998",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "132",
+                  "denominator": "1"
+                },
+                "value": 132.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "25",
+                  "denominator": "67"
+                },
+                "value": 0.373134328358209
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8936",
+                  "denominator": "67"
+                },
+                "value": 133.37313432835822
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "25",
+                    "denominator": "134"
+                  },
+                  "value": 0.1865671641791045
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254740999",
+              "observationCutoffNs": "9007199254740999",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741000",
+              "observationCutoffNs": "9007199254741000",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "132",
+                  "denominator": "1"
+                },
+                "value": 132.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "25",
+                  "denominator": "67"
+                },
+                "value": 0.373134328358209
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8936",
+                  "denominator": "67"
+                },
+                "value": 133.37313432835822
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "25",
+                    "denominator": "134"
+                  },
+                  "value": 0.1865671641791045
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741001",
+              "observationCutoffNs": "9007199254741001",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "132",
+                  "denominator": "1"
+                },
+                "value": 132.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "265",
+                  "denominator": "2"
+                },
+                "value": 132.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "15",
+                  "denominator": "77"
+                },
+                "value": 0.19480519480519481
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10210",
+                  "denominator": "77"
+                },
+                "value": 132.5974025974026
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "15",
+                    "denominator": "154"
+                  },
+                  "value": 0.09740259740259741
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741074",
+              "observationCutoffNs": "9007199254741074",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "257",
+                  "denominator": "2"
+                },
+                "value": 128.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-3",
+                  "denominator": "13"
+                },
+                "value": -0.23076923076923078
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "1669",
+                  "denominator": "13"
+                },
+                "value": 128.3846153846154
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741075",
+              "observationCutoffNs": "9007199254741075",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "257",
+                  "denominator": "2"
+                },
+                "value": 128.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-3",
+                  "denominator": "13"
+                },
+                "value": -0.23076923076923078
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "1669",
+                  "denominator": "13"
+                },
+                "value": 128.3846153846154
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741076",
+              "observationCutoffNs": "9007199254741076",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741077",
+              "observationCutoffNs": "9007199254741077",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741078",
+              "observationCutoffNs": "9007199254741078",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "127",
+                  "denominator": "1"
+                },
+                "value": 127.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-11",
+                  "denominator": "37"
+                },
+                "value": -0.2972972972972973
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "4725",
+                  "denominator": "37"
+                },
+                "value": 127.70270270270271
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-11",
+                    "denominator": "74"
+                  },
+                  "value": -0.14864864864864866
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741079",
+              "observationCutoffNs": "9007199254741079",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741080",
+              "observationCutoffNs": "9007199254741080",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "127",
+                  "denominator": "1"
+                },
+                "value": 127.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-11",
+                  "denominator": "37"
+                },
+                "value": -0.2972972972972973
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "4725",
+                  "denominator": "37"
+                },
+                "value": 127.70270270270271
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-11",
+                    "denominator": "74"
+                  },
+                  "value": -0.14864864864864866
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741081",
+              "observationCutoffNs": "9007199254741081",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "127",
+                  "denominator": "1"
+                },
+                "value": 127.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "255",
+                  "denominator": "2"
+                },
+                "value": 127.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "23"
+                },
+                "value": 0.13043478260869565
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "2934",
+                  "denominator": "23"
+                },
+                "value": 127.56521739130434
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "3",
+                    "denominator": "46"
+                  },
+                  "value": 0.06521739130434782
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741170",
+              "observationCutoffNs": "9007199254741170",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "221",
+                  "denominator": "2"
+                },
+                "value": 110.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-1",
+                  "denominator": "75"
+                },
+                "value": -0.013333333333333334
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8287",
+                  "denominator": "75"
+                },
+                "value": 110.49333333333334
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741171",
+              "observationCutoffNs": "9007199254741171",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "221",
+                  "denominator": "2"
+                },
+                "value": 110.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-1",
+                  "denominator": "75"
+                },
+                "value": -0.013333333333333334
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8287",
+                  "denominator": "75"
+                },
+                "value": 110.49333333333334
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741172",
+              "observationCutoffNs": "9007199254741172",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741173",
+              "observationCutoffNs": "9007199254741173",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741174",
+              "observationCutoffNs": "9007199254741174",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "81"
+                },
+                "value": 0.06172839506172839
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8915",
+                  "denominator": "81"
+                },
+                "value": 110.06172839506173
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "162"
+                  },
+                  "value": 0.030864197530864196
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741175",
+              "observationCutoffNs": "9007199254741175",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741176",
+              "observationCutoffNs": "9007199254741176",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "81"
+                },
+                "value": 0.06172839506172839
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8915",
+                  "denominator": "81"
+                },
+                "value": 110.06172839506173
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "162"
+                  },
+                  "value": 0.030864197530864196
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741177",
+              "observationCutoffNs": "9007199254741177",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "219",
+                  "denominator": "2"
+                },
+                "value": 109.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "83"
+                },
+                "value": 0.03614457831325301
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "9090",
+                  "denominator": "83"
+                },
+                "value": 109.51807228915662
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "3",
+                    "denominator": "166"
+                  },
+                  "value": 0.018072289156626505
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741266",
+              "observationCutoffNs": "9007199254741266",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "217",
+                  "denominator": "2"
+                },
+                "value": 108.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-9",
+                  "denominator": "47"
+                },
+                "value": -0.19148936170212766
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5095",
+                  "denominator": "47"
+                },
+                "value": 108.40425531914893
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741267",
+              "observationCutoffNs": "9007199254741267",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "217",
+                  "denominator": "2"
+                },
+                "value": 108.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-9",
+                  "denominator": "47"
+                },
+                "value": -0.19148936170212766
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5095",
+                  "denominator": "47"
+                },
+                "value": 108.40425531914893
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741268",
+              "observationCutoffNs": "9007199254741268",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741269",
+              "observationCutoffNs": "9007199254741269",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741270",
+              "observationCutoffNs": "9007199254741270",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "13",
+                  "denominator": "69"
+                },
+                "value": 0.18840579710144928
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7465",
+                  "denominator": "69"
+                },
+                "value": 108.18840579710145
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "13",
+                    "denominator": "138"
+                  },
+                  "value": 0.09420289855072464
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741271",
+              "observationCutoffNs": "9007199254741271",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741272",
+              "observationCutoffNs": "9007199254741272",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "13",
+                  "denominator": "69"
+                },
+                "value": 0.18840579710144928
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7465",
+                  "denominator": "69"
+                },
+                "value": 108.18840579710145
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "13",
+                    "denominator": "138"
+                  },
+                  "value": 0.09420289855072464
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741273",
+              "observationCutoffNs": "9007199254741273",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "215",
+                  "denominator": "2"
+                },
+                "value": 107.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "3",
+                  "denominator": "79"
+                },
+                "value": 0.0379746835443038
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8494",
+                  "denominator": "79"
+                },
+                "value": 107.51898734177215
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "3",
+                    "denominator": "158"
+                  },
+                  "value": 0.0189873417721519
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741362",
+              "observationCutoffNs": "9007199254741362",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "245",
+                  "denominator": "2"
+                },
+                "value": 122.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "43"
+                },
+                "value": 0.16279069767441862
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5271",
+                  "denominator": "43"
+                },
+                "value": 122.5813953488372
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741363",
+              "observationCutoffNs": "9007199254741363",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "245",
+                  "denominator": "2"
+                },
+                "value": 122.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "43"
+                },
+                "value": 0.16279069767441862
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5271",
+                  "denominator": "43"
+                },
+                "value": 122.5813953488372
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741364",
+              "observationCutoffNs": "9007199254741364",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741365",
+              "observationCutoffNs": "9007199254741365",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741366",
+              "observationCutoffNs": "9007199254741366",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "121",
+                  "denominator": "1"
+                },
+                "value": 121.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "41"
+                },
+                "value": 0.12195121951219512
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5007",
+                  "denominator": "41"
+                },
+                "value": 122.1219512195122
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "82"
+                  },
+                  "value": 0.06097560975609756
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741367",
+              "observationCutoffNs": "9007199254741367",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741368",
+              "observationCutoffNs": "9007199254741368",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "121",
+                  "denominator": "1"
+                },
+                "value": 121.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "41"
+                },
+                "value": 0.12195121951219512
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5007",
+                  "denominator": "41"
+                },
+                "value": 122.1219512195122
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "82"
+                  },
+                  "value": 0.06097560975609756
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741369",
+              "observationCutoffNs": "9007199254741369",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "121",
+                  "denominator": "1"
+                },
+                "value": 121.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "243",
+                  "denominator": "2"
+                },
+                "value": 121.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-13",
+                  "denominator": "59"
+                },
+                "value": -0.22033898305084745
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7162",
+                  "denominator": "59"
+                },
+                "value": 121.38983050847457
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-13",
+                    "denominator": "118"
+                  },
+                  "value": -0.11016949152542373
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741490",
+              "observationCutoffNs": "9007199254741490",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "213",
+                  "denominator": "2"
+                },
+                "value": 106.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "17"
+                },
+                "value": 0.29411764705882354
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "1813",
+                  "denominator": "17"
+                },
+                "value": 106.6470588235294
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741491",
+              "observationCutoffNs": "9007199254741491",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "213",
+                  "denominator": "2"
+                },
+                "value": 106.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "17"
+                },
+                "value": 0.29411764705882354
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "1813",
+                  "denominator": "17"
+                },
+                "value": 106.6470588235294
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741492",
+              "observationCutoffNs": "9007199254741492",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741493",
+              "observationCutoffNs": "9007199254741493",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741494",
+              "observationCutoffNs": "9007199254741494",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "105",
+                  "denominator": "1"
+                },
+                "value": 105.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "19"
+                },
+                "value": 0.3684210526315789
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "2021",
+                  "denominator": "19"
+                },
+                "value": 106.36842105263158
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "7",
+                    "denominator": "38"
+                  },
+                  "value": 0.18421052631578946
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741495",
+              "observationCutoffNs": "9007199254741495",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741496",
+              "observationCutoffNs": "9007199254741496",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "105",
+                  "denominator": "1"
+                },
+                "value": 105.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "19"
+                },
+                "value": 0.3684210526315789
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "2021",
+                  "denominator": "19"
+                },
+                "value": 106.36842105263158
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "7",
+                    "denominator": "38"
+                  },
+                  "value": 0.18421052631578946
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741497",
+              "observationCutoffNs": "9007199254741497",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "105",
+                  "denominator": "1"
+                },
+                "value": 105.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "211",
+                  "denominator": "2"
+                },
+                "value": 105.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "25"
+                },
+                "value": 0.04
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "2638",
+                  "denominator": "25"
+                },
+                "value": 105.52
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "1",
+                    "denominator": "50"
+                  },
+                  "value": 0.02
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741618",
+              "observationCutoffNs": "9007199254741618",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "277",
+                  "denominator": "2"
+                },
+                "value": 138.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-1",
+                  "denominator": "51"
+                },
+                "value": -0.0196078431372549
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7063",
+                  "denominator": "51"
+                },
+                "value": 138.49019607843138
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741619",
+              "observationCutoffNs": "9007199254741619",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "277",
+                  "denominator": "2"
+                },
+                "value": 138.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-1",
+                  "denominator": "51"
+                },
+                "value": -0.0196078431372549
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7063",
+                  "denominator": "51"
+                },
+                "value": 138.49019607843138
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741620",
+              "observationCutoffNs": "9007199254741620",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741621",
+              "observationCutoffNs": "9007199254741621",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741622",
+              "observationCutoffNs": "9007199254741622",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "57"
+                },
+                "value": 0.08771929824561403
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7871",
+                  "denominator": "57"
+                },
+                "value": 138.08771929824562
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "114"
+                  },
+                  "value": 0.043859649122807015
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741623",
+              "observationCutoffNs": "9007199254741623",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741624",
+              "observationCutoffNs": "9007199254741624",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "57"
+                },
+                "value": 0.08771929824561403
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7871",
+                  "denominator": "57"
+                },
+                "value": 138.08771929824562
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "114"
+                  },
+                  "value": 0.043859649122807015
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741625",
+              "observationCutoffNs": "9007199254741625",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "275",
+                  "denominator": "2"
+                },
+                "value": 137.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-5",
+                  "denominator": "67"
+                },
+                "value": -0.07462686567164178
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "9210",
+                  "denominator": "67"
+                },
+                "value": 137.46268656716418
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-5",
+                    "denominator": "134"
+                  },
+                  "value": -0.03731343283582089
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741746",
+              "observationCutoffNs": "9007199254741746",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "277",
+                  "denominator": "2"
+                },
+                "value": 138.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "23",
+                  "denominator": "75"
+                },
+                "value": 0.30666666666666664
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10399",
+                  "denominator": "75"
+                },
+                "value": 138.65333333333334
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741747",
+              "observationCutoffNs": "9007199254741747",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "277",
+                  "denominator": "2"
+                },
+                "value": 138.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "23",
+                  "denominator": "75"
+                },
+                "value": 0.30666666666666664
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10399",
+                  "denominator": "75"
+                },
+                "value": 138.65333333333334
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741748",
+              "observationCutoffNs": "9007199254741748",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741749",
+              "observationCutoffNs": "9007199254741749",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741750",
+              "observationCutoffNs": "9007199254741750",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "21",
+                  "denominator": "73"
+                },
+                "value": 0.2876712328767123
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10095",
+                  "denominator": "73"
+                },
+                "value": 138.2876712328767
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "0",
+                    "denominator": "1"
+                  },
+                  "value": 0.0
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "21",
+                    "denominator": "146"
+                  },
+                  "value": 0.14383561643835616
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741751",
+              "observationCutoffNs": "9007199254741751",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741752",
+              "observationCutoffNs": "9007199254741752",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "21",
+                  "denominator": "73"
+                },
+                "value": 0.2876712328767123
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10095",
+                  "denominator": "73"
+                },
+                "value": 138.2876712328767
+              },
+              "label": null,
+              "labelStatus": "unavailable_declared_coverage_end"
+            },
+            {
+              "sampleTimeNs": "9007199254741753",
+              "observationCutoffNs": "9007199254741753",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "275",
+                  "denominator": "2"
+                },
+                "value": 137.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "35",
+                  "denominator": "59"
+                },
+                "value": 0.5932203389830508
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8130",
+                  "denominator": "59"
+                },
+                "value": 137.79661016949152
+              },
+              "label": null,
+              "labelStatus": "unavailable_declared_coverage_end"
+            }
+          ],
+          "labelledCount": 22,
+          "meanSquaredError": {
+            "exact": {
+              "numerator": "376982425820843265818602569455474794540031",
+              "denominator": "3366339626518479697966081615773105970455000"
+            },
+            "value": 0.11198585634412779
+          },
+          "zeroForecastMeanSquaredError": {
+            "exact": {
+              "numerator": "7",
+              "denominator": "88"
+            },
+            "value": 0.07954545454545454
+          },
+          "emittedCount": 40
+        },
+        {
+          "observationDelayNs": "1",
+          "samples": [
+            {
+              "sampleTimeNs": "9007199254740994",
+              "observationCutoffNs": "9007199254740993",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "132",
+                  "denominator": "1"
+                },
+                "value": 132.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "25",
+                  "denominator": "67"
+                },
+                "value": 0.373134328358209
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8936",
+                  "denominator": "67"
+                },
+                "value": 133.37313432835822
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254740995",
+              "observationCutoffNs": "9007199254740994",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "267",
+                  "denominator": "2"
+                },
+                "value": 133.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "19",
+                  "denominator": "61"
+                },
+                "value": 0.3114754098360656
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8153",
+                  "denominator": "61"
+                },
+                "value": 133.65573770491804
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254740996",
+              "observationCutoffNs": "9007199254740995",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "267",
+                  "denominator": "2"
+                },
+                "value": 133.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "19",
+                  "denominator": "61"
+                },
+                "value": 0.3114754098360656
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8153",
+                  "denominator": "61"
+                },
+                "value": 133.65573770491804
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "19",
+                    "denominator": "122"
+                  },
+                  "value": 0.1557377049180328
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254740997",
+              "observationCutoffNs": "9007199254740996",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254740998",
+              "observationCutoffNs": "9007199254740997",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254740999",
+              "observationCutoffNs": "9007199254740998",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "132",
+                  "denominator": "1"
+                },
+                "value": 132.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "25",
+                  "denominator": "67"
+                },
+                "value": 0.373134328358209
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8936",
+                  "denominator": "67"
+                },
+                "value": 133.37313432835822
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "25",
+                    "denominator": "134"
+                  },
+                  "value": 0.1865671641791045
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741000",
+              "observationCutoffNs": "9007199254740999",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741001",
+              "observationCutoffNs": "9007199254741000",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "132",
+                  "denominator": "1"
+                },
+                "value": 132.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "134",
+                  "denominator": "1"
+                },
+                "value": 134.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "133",
+                  "denominator": "1"
+                },
+                "value": 133.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "25",
+                  "denominator": "67"
+                },
+                "value": 0.373134328358209
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8936",
+                  "denominator": "67"
+                },
+                "value": 133.37313432835822
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "25",
+                    "denominator": "134"
+                  },
+                  "value": 0.1865671641791045
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741074",
+              "observationCutoffNs": "9007199254741073",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "127",
+                  "denominator": "1"
+                },
+                "value": 127.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-11",
+                  "denominator": "37"
+                },
+                "value": -0.2972972972972973
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "4725",
+                  "denominator": "37"
+                },
+                "value": 127.70270270270271
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741075",
+              "observationCutoffNs": "9007199254741074",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "257",
+                  "denominator": "2"
+                },
+                "value": 128.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-3",
+                  "denominator": "13"
+                },
+                "value": -0.23076923076923078
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "1669",
+                  "denominator": "13"
+                },
+                "value": 128.3846153846154
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741076",
+              "observationCutoffNs": "9007199254741075",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "257",
+                  "denominator": "2"
+                },
+                "value": 128.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-3",
+                  "denominator": "13"
+                },
+                "value": -0.23076923076923078
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "1669",
+                  "denominator": "13"
+                },
+                "value": 128.3846153846154
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-3",
+                    "denominator": "26"
+                  },
+                  "value": -0.11538461538461539
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741077",
+              "observationCutoffNs": "9007199254741076",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741078",
+              "observationCutoffNs": "9007199254741077",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741079",
+              "observationCutoffNs": "9007199254741078",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "127",
+                  "denominator": "1"
+                },
+                "value": 127.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-11",
+                  "denominator": "37"
+                },
+                "value": -0.2972972972972973
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "4725",
+                  "denominator": "37"
+                },
+                "value": 127.70270270270271
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-11",
+                    "denominator": "74"
+                  },
+                  "value": -0.14864864864864866
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741080",
+              "observationCutoffNs": "9007199254741079",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741081",
+              "observationCutoffNs": "9007199254741080",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "127",
+                  "denominator": "1"
+                },
+                "value": 127.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "129",
+                  "denominator": "1"
+                },
+                "value": 129.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "128",
+                  "denominator": "1"
+                },
+                "value": 128.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-11",
+                  "denominator": "37"
+                },
+                "value": -0.2972972972972973
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "4725",
+                  "denominator": "37"
+                },
+                "value": 127.70270270270271
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-11",
+                    "denominator": "74"
+                  },
+                  "value": -0.14864864864864866
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741170",
+              "observationCutoffNs": "9007199254741169",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "81"
+                },
+                "value": 0.06172839506172839
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8915",
+                  "denominator": "81"
+                },
+                "value": 110.06172839506173
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741171",
+              "observationCutoffNs": "9007199254741170",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "221",
+                  "denominator": "2"
+                },
+                "value": 110.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-1",
+                  "denominator": "75"
+                },
+                "value": -0.013333333333333334
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8287",
+                  "denominator": "75"
+                },
+                "value": 110.49333333333334
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741172",
+              "observationCutoffNs": "9007199254741171",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "221",
+                  "denominator": "2"
+                },
+                "value": 110.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-1",
+                  "denominator": "75"
+                },
+                "value": -0.013333333333333334
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8287",
+                  "denominator": "75"
+                },
+                "value": 110.49333333333334
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "150"
+                  },
+                  "value": -0.006666666666666667
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741173",
+              "observationCutoffNs": "9007199254741172",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741174",
+              "observationCutoffNs": "9007199254741173",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741175",
+              "observationCutoffNs": "9007199254741174",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "81"
+                },
+                "value": 0.06172839506172839
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8915",
+                  "denominator": "81"
+                },
+                "value": 110.06172839506173
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "162"
+                  },
+                  "value": 0.030864197530864196
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741176",
+              "observationCutoffNs": "9007199254741175",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741177",
+              "observationCutoffNs": "9007199254741176",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "111",
+                  "denominator": "1"
+                },
+                "value": 111.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "value": 110.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "81"
+                },
+                "value": 0.06172839506172839
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "8915",
+                  "denominator": "81"
+                },
+                "value": 110.06172839506173
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "162"
+                  },
+                  "value": 0.030864197530864196
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741266",
+              "observationCutoffNs": "9007199254741265",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "13",
+                  "denominator": "69"
+                },
+                "value": 0.18840579710144928
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7465",
+                  "denominator": "69"
+                },
+                "value": 108.18840579710145
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741267",
+              "observationCutoffNs": "9007199254741266",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "217",
+                  "denominator": "2"
+                },
+                "value": 108.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-9",
+                  "denominator": "47"
+                },
+                "value": -0.19148936170212766
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5095",
+                  "denominator": "47"
+                },
+                "value": 108.40425531914893
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741268",
+              "observationCutoffNs": "9007199254741267",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "217",
+                  "denominator": "2"
+                },
+                "value": 108.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-9",
+                  "denominator": "47"
+                },
+                "value": -0.19148936170212766
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5095",
+                  "denominator": "47"
+                },
+                "value": 108.40425531914893
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-9",
+                    "denominator": "94"
+                  },
+                  "value": -0.09574468085106383
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741269",
+              "observationCutoffNs": "9007199254741268",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741270",
+              "observationCutoffNs": "9007199254741269",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741271",
+              "observationCutoffNs": "9007199254741270",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "13",
+                  "denominator": "69"
+                },
+                "value": 0.18840579710144928
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7465",
+                  "denominator": "69"
+                },
+                "value": 108.18840579710145
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "13",
+                    "denominator": "138"
+                  },
+                  "value": 0.09420289855072464
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741272",
+              "observationCutoffNs": "9007199254741271",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741273",
+              "observationCutoffNs": "9007199254741272",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "109",
+                  "denominator": "1"
+                },
+                "value": 109.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "108",
+                  "denominator": "1"
+                },
+                "value": 108.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "13",
+                  "denominator": "69"
+                },
+                "value": 0.18840579710144928
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7465",
+                  "denominator": "69"
+                },
+                "value": 108.18840579710145
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "13",
+                    "denominator": "138"
+                  },
+                  "value": 0.09420289855072464
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741362",
+              "observationCutoffNs": "9007199254741361",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "121",
+                  "denominator": "1"
+                },
+                "value": 121.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "41"
+                },
+                "value": 0.12195121951219512
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5007",
+                  "denominator": "41"
+                },
+                "value": 122.1219512195122
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741363",
+              "observationCutoffNs": "9007199254741362",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "245",
+                  "denominator": "2"
+                },
+                "value": 122.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "43"
+                },
+                "value": 0.16279069767441862
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5271",
+                  "denominator": "43"
+                },
+                "value": 122.5813953488372
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741364",
+              "observationCutoffNs": "9007199254741363",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "245",
+                  "denominator": "2"
+                },
+                "value": 122.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "43"
+                },
+                "value": 0.16279069767441862
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5271",
+                  "denominator": "43"
+                },
+                "value": 122.5813953488372
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "7",
+                    "denominator": "86"
+                  },
+                  "value": 0.08139534883720931
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741365",
+              "observationCutoffNs": "9007199254741364",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741366",
+              "observationCutoffNs": "9007199254741365",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741367",
+              "observationCutoffNs": "9007199254741366",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "121",
+                  "denominator": "1"
+                },
+                "value": 121.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "41"
+                },
+                "value": 0.12195121951219512
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5007",
+                  "denominator": "41"
+                },
+                "value": 122.1219512195122
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "82"
+                  },
+                  "value": 0.06097560975609756
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741368",
+              "observationCutoffNs": "9007199254741367",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741369",
+              "observationCutoffNs": "9007199254741368",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "121",
+                  "denominator": "1"
+                },
+                "value": 121.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "123",
+                  "denominator": "1"
+                },
+                "value": 123.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "122",
+                  "denominator": "1"
+                },
+                "value": 122.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "41"
+                },
+                "value": 0.12195121951219512
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "5007",
+                  "denominator": "41"
+                },
+                "value": 122.1219512195122
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "82"
+                  },
+                  "value": 0.06097560975609756
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741490",
+              "observationCutoffNs": "9007199254741489",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "105",
+                  "denominator": "1"
+                },
+                "value": 105.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "19"
+                },
+                "value": 0.3684210526315789
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "2021",
+                  "denominator": "19"
+                },
+                "value": 106.36842105263158
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741491",
+              "observationCutoffNs": "9007199254741490",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "213",
+                  "denominator": "2"
+                },
+                "value": 106.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "17"
+                },
+                "value": 0.29411764705882354
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "1813",
+                  "denominator": "17"
+                },
+                "value": 106.6470588235294
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741492",
+              "observationCutoffNs": "9007199254741491",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "213",
+                  "denominator": "2"
+                },
+                "value": 106.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "17"
+                },
+                "value": 0.29411764705882354
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "1813",
+                  "denominator": "17"
+                },
+                "value": 106.6470588235294
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "34"
+                  },
+                  "value": 0.14705882352941177
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741493",
+              "observationCutoffNs": "9007199254741492",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741494",
+              "observationCutoffNs": "9007199254741493",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741495",
+              "observationCutoffNs": "9007199254741494",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "105",
+                  "denominator": "1"
+                },
+                "value": 105.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "19"
+                },
+                "value": 0.3684210526315789
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "2021",
+                  "denominator": "19"
+                },
+                "value": 106.36842105263158
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "7",
+                    "denominator": "38"
+                  },
+                  "value": 0.18421052631578946
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741496",
+              "observationCutoffNs": "9007199254741495",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741497",
+              "observationCutoffNs": "9007199254741496",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "105",
+                  "denominator": "1"
+                },
+                "value": 105.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "107",
+                  "denominator": "1"
+                },
+                "value": 107.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "106",
+                  "denominator": "1"
+                },
+                "value": 106.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "7",
+                  "denominator": "19"
+                },
+                "value": 0.3684210526315789
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "2021",
+                  "denominator": "19"
+                },
+                "value": 106.36842105263158
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "7",
+                    "denominator": "38"
+                  },
+                  "value": 0.18421052631578946
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741618",
+              "observationCutoffNs": "9007199254741617",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "57"
+                },
+                "value": 0.08771929824561403
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7871",
+                  "denominator": "57"
+                },
+                "value": 138.08771929824562
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741619",
+              "observationCutoffNs": "9007199254741618",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "277",
+                  "denominator": "2"
+                },
+                "value": 138.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-1",
+                  "denominator": "51"
+                },
+                "value": -0.0196078431372549
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7063",
+                  "denominator": "51"
+                },
+                "value": 138.49019607843138
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741620",
+              "observationCutoffNs": "9007199254741619",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "277",
+                  "denominator": "2"
+                },
+                "value": 138.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "-1",
+                  "denominator": "51"
+                },
+                "value": -0.0196078431372549
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7063",
+                  "denominator": "51"
+                },
+                "value": 138.49019607843138
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "102"
+                  },
+                  "value": -0.00980392156862745
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741621",
+              "observationCutoffNs": "9007199254741620",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741622",
+              "observationCutoffNs": "9007199254741621",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741623",
+              "observationCutoffNs": "9007199254741622",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "57"
+                },
+                "value": 0.08771929824561403
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7871",
+                  "denominator": "57"
+                },
+                "value": 138.08771929824562
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "114"
+                  },
+                  "value": 0.043859649122807015
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741624",
+              "observationCutoffNs": "9007199254741623",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741625",
+              "observationCutoffNs": "9007199254741624",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "5",
+                  "denominator": "57"
+                },
+                "value": 0.08771929824561403
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "7871",
+                  "denominator": "57"
+                },
+                "value": 138.08771929824562
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "5",
+                    "denominator": "114"
+                  },
+                  "value": 0.043859649122807015
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741746",
+              "observationCutoffNs": "9007199254741745",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "21",
+                  "denominator": "73"
+                },
+                "value": 0.2876712328767123
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10095",
+                  "denominator": "73"
+                },
+                "value": 138.2876712328767
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741747",
+              "observationCutoffNs": "9007199254741746",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "277",
+                  "denominator": "2"
+                },
+                "value": 138.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "23",
+                  "denominator": "75"
+                },
+                "value": 0.30666666666666664
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10399",
+                  "denominator": "75"
+                },
+                "value": 138.65333333333334
+              },
+              "label": null,
+              "labelStatus": "unavailable_book_at_label_horizon"
+            },
+            {
+              "sampleTimeNs": "9007199254741748",
+              "observationCutoffNs": "9007199254741747",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "277",
+                  "denominator": "2"
+                },
+                "value": 138.5
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "value": 1.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "23",
+                  "denominator": "75"
+                },
+                "value": 0.30666666666666664
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10399",
+                  "denominator": "75"
+                },
+                "value": 138.65333333333334
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "23",
+                    "denominator": "150"
+                  },
+                  "value": 0.15333333333333332
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741749",
+              "observationCutoffNs": "9007199254741748",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741750",
+              "observationCutoffNs": "9007199254741749",
+              "status": "unreliable_book_awaiting_snapshot"
+            },
+            {
+              "sampleTimeNs": "9007199254741751",
+              "observationCutoffNs": "9007199254741750",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "21",
+                  "denominator": "73"
+                },
+                "value": 0.2876712328767123
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10095",
+                  "denominator": "73"
+                },
+                "value": 138.2876712328767
+              },
+              "label": {
+                "horizonNs": "2",
+                "midChange": {
+                  "exact": {
+                    "numerator": "-1",
+                    "denominator": "2"
+                  },
+                  "value": -0.5
+                },
+                "forecast": {
+                  "exact": {
+                    "numerator": "21",
+                    "denominator": "146"
+                  },
+                  "value": 0.14383561643835616
+                }
+              },
+              "labelStatus": "observed_horizon_inside_declared_coverage"
+            },
+            {
+              "sampleTimeNs": "9007199254741752",
+              "observationCutoffNs": "9007199254741751",
+              "status": "crossed_book_suppressed"
+            },
+            {
+              "sampleTimeNs": "9007199254741753",
+              "observationCutoffNs": "9007199254741752",
+              "status": "emitted",
+              "bestBid": {
+                "exact": {
+                  "numerator": "137",
+                  "denominator": "1"
+                },
+                "value": 137.0
+              },
+              "bestAsk": {
+                "exact": {
+                  "numerator": "139",
+                  "denominator": "1"
+                },
+                "value": 139.0
+              },
+              "mid": {
+                "exact": {
+                  "numerator": "138",
+                  "denominator": "1"
+                },
+                "value": 138.0
+              },
+              "spread": {
+                "exact": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "value": 2.0
+              },
+              "imbalance": {
+                "exact": {
+                  "numerator": "21",
+                  "denominator": "73"
+                },
+                "value": 0.2876712328767123
+              },
+              "microprice": {
+                "exact": {
+                  "numerator": "10095",
+                  "denominator": "73"
+                },
+                "value": 138.2876712328767
+              },
+              "label": null,
+              "labelStatus": "unavailable_declared_coverage_end"
+            }
+          ],
+          "labelledCount": 23,
+          "meanSquaredError": {
+            "exact": {
+              "numerator": "47615165118678509376901907435198594350036",
+              "denominator": "147202129362040026710644350046815167482875"
+            },
+            "value": 0.32346790990754065
+          },
+          "zeroForecastMeanSquaredError": {
+            "exact": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "value": 0.25
+          },
+          "emittedCount": 40
+        }
+      ]
+    },
+    "measured": {
+      "messageCount": 432,
+      "sampleDelayRows": 128,
+      "emittedRows": 80,
+      "unreliableRows": 32,
+      "crossedRows": 16,
+      "observedLabels": 45,
+      "coverageUnavailableLabels": 3,
+      "accuracyMismatches": 0,
+      "partitionMismatches": 0,
+      "workloadMismatches": 0
+    },
+    "partitions": {
+      "arrivalBatches": 20,
+      "arrivalArtifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de",
+      "arrivalMatches": true,
+      "referenceProjectionSha256": "130d0182f6b31c7511783b96a357861ba64c526e0a5957e7bb177870cab7c254",
+      "sampleWidths": {
+        "1": {
+          "batches": 64,
+          "projectionSha256": "130d0182f6b31c7511783b96a357861ba64c526e0a5957e7bb177870cab7c254",
+          "matches": true
+        },
+        "7": {
+          "batches": 10,
+          "projectionSha256": "130d0182f6b31c7511783b96a357861ba64c526e0a5957e7bb177870cab7c254",
+          "matches": true
+        },
+        "19": {
+          "batches": 4,
+          "projectionSha256": "130d0182f6b31c7511783b96a357861ba64c526e0a5957e7bb177870cab7c254",
+          "matches": true
+        }
+      }
+    },
+    "workload": {
+      "accepted72WorkUnits": 1977456,
+      "aggregate73EstimatedWorkUnits": 2004912,
+      "codes": {
+        "aggregate73": "REPLAY_WORK_LIMIT",
+        "messageCount": "MESSAGE_LIMIT",
+        "snapshotLevels": "SNAPSHOT_LEVEL_LIMIT"
+      }
+    },
+    "baseWorkUnits": 1757808
+  },
+  "performance": {
+    "environment": {
+      "python": "3.12.16",
+      "implementation": "CPython",
+      "system": "Darwin",
+      "release": "25.5.0",
+      "machine": "arm64"
+    },
+    "throughput": [
+      {
+        "wallNs": 18316542,
+        "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+      },
+      {
+        "wallNs": 17255625,
+        "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+      },
+      {
+        "wallNs": 17341583,
+        "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+      }
+    ],
+    "memory": {
+      "peakRssBytes": 28246016,
+      "artifactSha256": "c4410927644d67b3906cb477d55d27e930ae99b86587bf2c5ff061df9d8f52de"
+    },
+    "medianWallNs": 17341583,
+    "inputEventsPerSecond": {
+      "exact": {
+        "numerator": "432000000000",
+        "denominator": "17341583"
+      },
+      "value": 24911.220619247964
+    }
+  }
+}

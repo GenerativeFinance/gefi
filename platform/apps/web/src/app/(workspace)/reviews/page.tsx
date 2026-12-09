@@ -27,7 +27,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 <div className="call sim"><Icon name="info" size={14} /><span className="sm"><b>AI-assisted review is simulated.</b> No review provider is configured, so findings marked “AI suggestion” are sample fixtures. They are not evidence and cannot approve anything.</span></div>
 
 <div className="split">
-<aside className="nar" style={{flexBasis: "260px"}}>
+<aside className="nar" style={{flexBasis: "260px"}} aria-labelledby="h-pk">
 <section className="card" aria-labelledby="h-pk">
 <div className="ch"><h3 id="h-pk">Packet contents</h3><span className="mono xs mu">11 / 12</span></div>
 <div className="col sm">
@@ -76,7 +76,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 </section>
 </div>
 
-<aside className="nar" id="decision">
+<aside className="nar" id="decision" aria-labelledby="h-dec">
 <section className="card" aria-labelledby="h-dec">
 <div className="ch"><h3 id="h-dec">Decision · risk reviewer</h3></div>
 <fieldset style={{border: "0", padding: "0", margin: "0"}} className="col sm"><legend className="sm mu" style={{marginBottom: "6px"}}>Outcome</legend>
