@@ -1,0 +1,105 @@
+// #101 criterion 1: /evidence shows supported, unsupported, planned, not integrated and unknown capability states for
+// the run the reader selects. Idle, simulated and absent records are labelled; no state reads as proof verified.
+//   WEB_TEST_URL=http://127.0.0.1:3343 node scripts/run-evidence-states-browser-check.mjs
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+import { chromium } from "playwright";
+
+const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3343";
+const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-run-evidence-states";
+mkdirSync(output, { recursive: true });
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+const errors = [];
+const observed = {};
+
+const rowsOf = (area) =>
+  area.locator("tbody tr").evaluateAll((rows) =>
+    rows.map((row) => [row.querySelector("th").textContent.trim(), row.querySelector("td .chip").textContent.trim()]));
+
+try {
+  for (const width of [1440, 1024, 390]) {
+    const page = await browser.newPage({ viewport: { width, height: 900 } });
+    page.on("pageerror", (error) => errors.push(`${width}: ${error}`));
+    await page.goto(`${base}/evidence`, { waitUntil: "networkidle" });
+    const area = page.getByTestId("run-evidence-states");
+    const status = area.getByTestId("run-evidence-status");
+    const select = area.getByLabel("Run to inspect");
+
+    // Idle: nothing is shown for an unselected run.
+    await status.filter({ hasText: "No run selected." }).waitFor();
+    assert.equal(await area.locator("table").count(), 0);
+    assert.equal(await page.getByText("Capability scope for MDL-0012 / FR-118").count(), 0);
+
+    // Keyboard: focus the select, move to the recorded synthetic cash run.
+    await select.focus();
+    await select.selectOption("CASH-SYN-RECORDED");
+    await status.filter({ hasText: "CASH-SYN-RECORDED: 1 supported, 1 unsupported, 1 planned, 1 not integrated, 2 unknown." }).waitFor();
+    await area.getByTestId("run-evidence-mode").getByRole("heading", { name: "Recorded owner fields · synthetic fixture" }).waitFor();
+    const recorded = await rowsOf(area);
+    assert.deepEqual(recorded, [
+      ["Raw-data location", "Unknown"],
+      ["Transport / storage protection", "Unknown"],
+      ["Output integrity receipt", "Supported"],
+      ["Secure aggregation", "Not integrated"],
+      ["Differential privacy", "Planned"],
+      ["ZK computation verification", "Unsupported"],
+    ]);
+    assert.equal(new Set(recorded.map(([, state]) => state)).size, 5);
+    assert.ok(await area.getByRole("region", { name: /^Capability states for Synthetic cash run · recorded assurance$/ }).isVisible());
+    await page.screenshot({ path: `${output}/recorded-${width}.png`, fullPage: false });
+
+    // Simulated.
+    await select.selectOption("CASH-SYN-SIMULATED");
+    await area.getByTestId("run-evidence-mode").getByRole("heading", { name: "Simulated run" }).waitFor();
+    assert.match(await area.locator("tbody").innerText(), /Simulation requested: this run establishes no formal assurance/);
+
+    // A record that claims passed privacy and proof is not shown as supported.
+    await select.selectOption("CASH-SYN-PASSED-CLAIM");
+    await status.filter({ hasText: "CASH-SYN-PASSED-CLAIM:" }).waitFor();
+    const claim = Object.fromEntries(await rowsOf(area));
+    assert.equal(claim["Differential privacy"], "Unknown");
+    assert.equal(claim["ZK computation verification"], "Unsupported");
+
+    // Absent assurance stays unknown rather than inferred.
+    await select.selectOption("CASH-SYN-ABSENT");
+    await area.getByTestId("run-evidence-mode").getByRole("heading", { name: "Assurance absent from the record" }).waitFor();
+    assert.deepEqual(Object.fromEntries(await rowsOf(area))["Output integrity receipt"], "Unknown");
+
+    // FR-118 remains available as fixture metadata.
+    await select.selectOption("FR-118");
+    await area.getByTestId("run-evidence-mode").getByRole("heading", { name: "Fixture metadata only" }).waitFor();
+
+    // The selection is in the URL: reload keeps it, and an unknown id is reported, not guessed.
+    await page.waitForURL(/[?&]run=FR-118/);
+    await page.reload({ waitUntil: "networkidle" });
+    await area.getByTestId("run-evidence-mode").getByRole("heading", { name: "Fixture metadata only" }).waitFor();
+    assert.equal(await select.inputValue(), "FR-118");
+    await page.goto(`${base}/evidence?run=CASH-SYN-MISSING`, { waitUntil: "networkidle" });
+    await status.filter({ hasText: "No run named CASH-SYN-MISSING is available here." }).waitFor();
+    assert.equal(await area.locator("table").count(), 0);
+    await select.selectOption("FR-118");
+    await area.locator("table").waitFor();
+
+    // Back to idle clears the table and the status.
+    await select.selectOption("");
+    await status.filter({ hasText: "No run selected." }).waitFor();
+    assert.equal(await area.locator("table").count(), 0);
+    assert.doesNotMatch(page.url(), /[?&]run=/);
+
+    // The legend opens by keyboard, and no element claims verification.
+    const legend = area.locator("summary", { hasText: "What each state means" });
+    await legend.focus();
+    await page.keyboard.press("Enter");
+    await area.getByText("Tracked in a named issue; no result exists for this run.").waitFor();
+    assert.doesNotMatch(await area.innerText(), /\bVerified\b|proof verified/);
+
+    const doc = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    assert.ok(doc[0] <= doc[1] + 1, `${width}: no horizontal page scroll (${doc})`);
+    observed[width] = recorded.map(([m, s]) => `${m}: ${s}`);
+    await page.close();
+  }
+  assert.deepEqual(errors, []);
+  console.log(JSON.stringify({ browser: browser.version(), widths: [1440, 1024, 390], recorded: observed[1440], errors }));
+} finally {
+  await browser.close();
+}
