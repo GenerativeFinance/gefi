@@ -61,10 +61,13 @@ class Gfm57CausalReferenceTests(unittest.TestCase):
         archive = json.loads((STUDIES / f'{ref.PROFILE}-observed.json').read_bytes())
         self.assertEqual(archive['inputSha256'], ref.STUDY['input_digest'])
         self.assertEqual(archive['status'], 'passed')
-        log = subprocess.run(['git', 'log', '--format=%H', '--diff-filter=A', '--', f'services/quant-engine/tests/reference_studies/{ref.PROFILE}-inputs.json'],
-                             cwd=PLATFORM, capture_output=True, text=True)
-        if log.returncode == 0 and log.stdout.strip():  # shallow CI checkouts may not hold the commit; the archive still names it
-            self.assertEqual(log.stdout.split()[-1], archive['sourceRevision'])
+        rev = archive['sourceRevision']
+        base = 'platform/services/quant-engine/tests/reference_studies/' + ref.PROFILE
+        present = subprocess.run(['git', 'cat-file', '-e', f'{rev}^{{commit}}'], cwd=PLATFORM, capture_output=True)
+        if present.returncode == 0:  # a shallow CI checkout may not hold the recorded commit; the archive still names it
+            inputs = subprocess.run(['git', 'cat-file', '-e', f'{rev}:{base}-inputs.json'], cwd=PLATFORM, capture_output=True)
+            observed = subprocess.run(['git', 'cat-file', '-e', f'{rev}:{base}-observed.json'], cwd=PLATFORM, capture_output=True)
+            self.assertEqual((inputs.returncode, observed.returncode != 0), (0, True))
 
     def test_a_changed_archive_or_unit_map_is_refused(self):
         with patch.dict(ref.STUDY, {'archive_digest': '0' * 64}):
