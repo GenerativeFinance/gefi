@@ -1,0 +1,165 @@
+2026-12-09T22:51:07.3599206Z ##[group]Run cargo build --release --locked -p fzkml-core --bin fzkml-aggregate-demo
+2026-12-09T22:51:07.3599715Z [36;1mcargo build --release --locked -p fzkml-core --bin fzkml-aggregate-demo[0m
+2026-12-09T22:51:07.3637943Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T22:51:07.3638232Z env:
+2026-12-09T22:51:07.3638420Z   NEXT_TELEMETRY_DISABLED: 1
+2026-12-09T22:51:07.3638628Z   CARGO_BUILD_JOBS: 2
+2026-12-09T22:51:07.3638822Z   PYTHONHASHSEED: 0
+2026-12-09T22:51:07.3639015Z   RUSTUP_TOOLCHAIN: 1.85.1
+2026-12-09T22:51:07.3639266Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:07.3639628Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.14/x64/lib/pkgconfig
+2026-12-09T22:51:07.3639989Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:07.3640299Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:07.3640607Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:07.3641202Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.14/x64/lib
+2026-12-09T22:51:07.3641477Z ##[endgroup]
+2026-12-09T22:51:07.4296260Z    Compiling libc v0.2.191
+2026-12-09T22:51:08.2210727Z    Compiling getrandom v0.2.17
+2026-12-09T22:51:08.2852195Z    Compiling rand_core v0.6.4
+2026-12-09T22:51:08.3592951Z    Compiling rand_chacha v0.3.1
+2026-12-09T22:51:08.3939944Z    Compiling merlin v3.0.0
+2026-12-09T22:51:08.5102569Z    Compiling rand v0.8.5
+2026-12-09T22:51:08.8052023Z    Compiling ed25519-dalek v2.2.0
+2026-12-09T22:51:09.0072023Z    Compiling ark-std v0.5.0
+2026-12-09T22:51:09.0480042Z    Compiling ark-serialize v0.5.0
+2026-12-09T22:51:09.1856757Z    Compiling ark-ff v0.5.0
+2026-12-09T22:51:13.0197313Z    Compiling ark-poly v0.5.0
+2026-12-09T22:51:13.1129064Z    Compiling ark-relations v0.5.1
+2026-12-09T22:51:13.4221403Z    Compiling ark-snark v0.5.1
+2026-12-09T22:51:13.6584007Z    Compiling ark-ec v0.5.0
+2026-12-09T22:51:14.7542228Z    Compiling ark-r1cs-std v0.5.0
+2026-12-09T22:51:14.7795302Z    Compiling ark-bn254 v0.5.0
+2026-12-09T22:51:24.1412923Z    Compiling ark-crypto-primitives v0.5.0
+2026-12-09T22:51:24.2532354Z    Compiling ark-ed-on-bn254 v0.5.0
+2026-12-09T22:51:25.3916729Z    Compiling ark-groth16 v0.5.0
+2026-12-09T22:51:25.6767565Z    Compiling fzkml-core v0.1.0 (/home/runner/work/_temp/fzkml/crates/fzkml-core)
+2026-12-09T22:51:34.5150139Z     Finished `release` profile [optimized] target(s) in 27.13s
+2026-12-09T22:51:34.5288861Z ##[group]Run python ci/aggregate_fixture_gate.py --upstream "$RUNNER_TEMP/fzkml" --output "$RUNNER_TEMP/aggregate-fixture"
+2026-12-09T22:51:34.5289981Z [36;1mpython ci/aggregate_fixture_gate.py --upstream "$RUNNER_TEMP/fzkml" --output "$RUNNER_TEMP/aggregate-fixture"[0m
+2026-12-09T22:51:34.5342036Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-09T22:51:34.5342334Z env:
+2026-12-09T22:51:34.5342515Z   NEXT_TELEMETRY_DISABLED: 1
+2026-12-09T22:51:34.5342734Z   CARGO_BUILD_JOBS: 2
+2026-12-09T22:51:34.5342921Z   PYTHONHASHSEED: 0
+2026-12-09T22:51:34.5343111Z   RUSTUP_TOOLCHAIN: 1.85.1
+2026-12-09T22:51:34.5343364Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:34.5343730Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.14/x64/lib/pkgconfig
+2026-12-09T22:51:34.5344079Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:34.5344396Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:34.5344871Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:34.5345350Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.14/x64/lib
+2026-12-09T22:51:34.5345767Z ##[endgroup]
+2026-12-09T22:51:36.4818620Z {
+2026-12-09T22:51:36.4819114Z   "scope": "upstream protected scalar fixture; all roles in one native process",
+2026-12-09T22:51:36.4819830Z   "upstreamRevision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+2026-12-09T22:51:36.4820475Z   "binarySha256": "66006ae9703a06df1d333b6143b559ff6abad83b7611685858b95181d168d7a2",
+2026-12-09T22:51:36.4821347Z   "reportSha256": "64a008d929af06439d263040a1e88bf3873b76547264332d025585153b726e86",
+2026-12-09T22:51:36.4821685Z   "runtime": {
+2026-12-09T22:51:36.4821968Z     "python": "3.11.14",
+2026-12-09T22:51:36.4822340Z     "platform": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39"
+2026-12-09T22:51:36.4822759Z   },
+2026-12-09T22:51:36.4823004Z   "nativeExitCode": 0,
+2026-12-09T22:51:36.4823297Z   "wallSeconds": 1.8615854180000042,
+2026-12-09T22:51:36.4823659Z   "maxWaitedChildRssBytes": 23511040,
+2026-12-09T22:51:36.4824014Z   "independentLocalUpdates": [
+2026-12-09T22:51:36.4824325Z     10,
+2026-12-09T22:51:36.4824545Z     10,
+2026-12-09T22:51:36.4824770Z     6
+2026-12-09T22:51:36.4824989Z   ],
+2026-12-09T22:51:36.4825219Z   "expected": {
+2026-12-09T22:51:36.4825477Z     "model": 9,
+2026-12-09T22:51:36.4825736Z     "weighted_sum": 36,
+2026-12-09T22:51:36.4826011Z     "denominator": 4,
+2026-12-09T22:51:36.4826209Z     "accepted_clients": 3,
+2026-12-09T22:51:36.4826411Z     "recipients": 3,
+2026-12-09T22:51:36.4826591Z     "threshold": 2,
+2026-12-09T22:51:36.4826771Z     "reference_match": true
+2026-12-09T22:51:36.4826960Z   },
+2026-12-09T22:51:36.4827124Z   "phaseSeconds": {
+2026-12-09T22:51:36.4827304Z     "aggregate": 0.000521276,
+2026-12-09T22:51:36.4827516Z     "communicate": 1.5214e-05,
+2026-12-09T22:51:36.4827722Z     "prepare": 0.000985959,
+2026-12-09T22:51:36.4827925Z     "prove": 1.292143379,
+2026-12-09T22:51:36.4828120Z     "release": 0.003186283,
+2026-12-09T22:51:36.4828315Z     "setup": 0.518925286,
+2026-12-09T22:51:36.4828506Z     "train": 8.21e-07,
+2026-12-09T22:51:36.4828705Z     "verify": 0.034565773,
+2026-12-09T22:51:36.4828914Z     "witness": 1.7416e-05
+2026-12-09T22:51:36.4829088Z   },
+2026-12-09T22:51:36.4829264Z   "logicalApplicationBytes": 34952,
+2026-12-09T22:51:36.4829498Z   "networkBytes": null,
+2026-12-09T22:51:36.4829697Z   "transport": "not exercised",
+2026-12-09T22:51:36.4829920Z   "productionAcceptance": "unavailable",
+2026-12-09T22:51:36.4830146Z   "limitations": [
+2026-12-09T22:51:36.4830657Z     "Original synthetic scalar fixture; all roles share one native process, authenticated private delivery is an API assumption, no network isolation demonstrated.",
+2026-12-09T22:51:36.4832058Z     "One measurement is not a performance study. Prove includes circuit witness synthesis, commitments, signatures and share construction; witness is host input/blinding creation only.",
+2026-12-09T22:51:36.4834123Z     "Communication counts logical application fields and public canonical JSON with delivery multiplicity; excludes context/key distribution, transport, TLS, retransmission and storage traffic. Communicate time covers initial envelope encoding only, not a network measurement.",
+2026-12-09T22:51:36.4835633Z     "Peak memory is the joint process RSS including all roles, SQLite and setup. No per-role memory attribution.",
+2026-12-09T22:51:36.4836685Z     "Local randomized Groth16 setup, custom Pedersen generator derivation and composition require independent review; no production or 128-bit security claim.",
+2026-12-09T22:51:36.4837574Z     "Privacy tolerates at most one colluding recipient plus an honest-but-curious coordinator, conditioned on the permitted clean aggregate. No DP guarantee or personhood claim.",
+2026-12-09T22:51:36.4838520Z     "All three availability receipts required before freeze; two verified recipients needed after freeze. Trusted non-rollbackable authority/storage and issuer; no unconditional liveness."
+2026-12-09T22:51:36.4839116Z   ]
+2026-12-09T22:51:36.4839270Z }
+2026-12-09T22:51:36.4842690Z {
+2026-12-09T22:51:36.4843007Z   "revision": "6d20b17e430aa3e5060deb74e9334c637c821c83",
+2026-12-09T22:51:36.4843411Z   "status": "passed",
+2026-12-09T22:51:36.4843681Z   "checks": [
+2026-12-09T22:51:36.4843858Z     {
+2026-12-09T22:51:36.4844053Z       "name": "aggregate-reference-fixture",
+2026-12-09T22:51:36.4844296Z       "status": "passed",
+2026-12-09T22:51:36.4844488Z       "counts": {
+2026-12-09T22:51:36.4844669Z         "collected": 1,
+2026-12-09T22:51:36.4844861Z         "passed": 1,
+2026-12-09T22:51:36.4845040Z         "failed": 0,
+2026-12-09T22:51:36.4845209Z         "skipped": 0
+2026-12-09T22:51:36.4845374Z       },
+2026-12-09T22:51:36.4845546Z       "exit_code": 0,
+2026-12-09T22:51:36.4845808Z       "expected": {
+2026-12-09T22:51:36.4846017Z         "model": 9,
+2026-12-09T22:51:36.4846205Z         "weighted_sum": 36,
+2026-12-09T22:51:36.4846407Z         "denominator": 4,
+2026-12-09T22:51:36.4846616Z         "accepted_clients": 3,
+2026-12-09T22:51:36.4846821Z         "recipients": 3,
+2026-12-09T22:51:36.4847011Z         "threshold": 2,
+2026-12-09T22:51:36.4847216Z         "reference_match": true
+2026-12-09T22:51:36.4847416Z       },
+2026-12-09T22:51:36.4847577Z       "mismatches": [],
+2026-12-09T22:51:36.4848200Z       "scope": "single-process fixture: upstream protected scalar fixture with all roles in one native process; public synthetic inputs only; no network, separated-process, privacy or production acceptance"
+2026-12-09T22:51:36.4848829Z     }
+2026-12-09T22:51:36.4848984Z   ]
+2026-12-09T22:51:36.4849137Z }
+2026-12-09T22:51:36.4962031Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-09T22:51:36.4962599Z with:
+2026-12-09T22:51:36.4963002Z   name: aggregate-fixture-6d20b17e430aa3e5060deb74e9334c637c821c83
+2026-12-09T22:51:36.4963552Z   path: platform/ci-results/aggregate-fixture.json
+2026-12-09T22:51:36.4963966Z   if-no-files-found: error
+2026-12-09T22:51:36.4964277Z   retention-days: 7
+2026-12-09T22:51:36.4964557Z   compression-level: 6
+2026-12-09T22:51:36.4964857Z   overwrite: false
+2026-12-09T22:51:36.4965145Z   include-hidden-files: false
+2026-12-09T22:51:36.4965456Z env:
+2026-12-09T22:51:36.4965707Z   NEXT_TELEMETRY_DISABLED: 1
+2026-12-09T22:51:36.4966036Z   CARGO_BUILD_JOBS: 2
+2026-12-09T22:51:36.4966339Z   PYTHONHASHSEED: 0
+2026-12-09T22:51:36.4966632Z   RUSTUP_TOOLCHAIN: 1.85.1
+2026-12-09T22:51:36.4967021Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:36.4967596Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.14/x64/lib/pkgconfig
+2026-12-09T22:51:36.4968206Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:36.4968717Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:36.4969228Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.14/x64
+2026-12-09T22:51:36.4969741Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.14/x64/lib
+2026-12-09T22:51:36.4970168Z ##[endgroup]
+2026-12-09T22:51:36.6355090Z (node:4449) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-09T22:51:36.6355800Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-09T22:51:36.6395779Z With the provided path, there will be 1 file uploaded
+2026-12-09T22:51:36.6400391Z Artifact name is valid!
+2026-12-09T22:51:36.6400959Z Root directory input is valid!
+2026-12-09T22:51:36.8658016Z Beginning upload of artifact content to blob storage
+2026-12-09T22:51:36.8798758Z (node:4449) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-09T22:51:36.9556382Z Uploaded bytes 886
+2026-12-09T22:51:36.9816946Z Finished uploading artifact content to blob storage!
+2026-12-09T22:51:36.9817520Z SHA256 digest of uploaded artifact zip is 3b7c15eb5ae3e591b7e22761655151ac8eca200a73f7abcb0ecb534a470d9204
+2026-12-09T22:51:36.9818907Z Finalizing artifact upload
+2026-12-09T22:51:37.3135748Z Artifact aggregate-fixture-6d20b17e430aa3e5060deb74e9334c637c821c83.zip successfully finalized. Artifact ID 16343922455
+2026-12-09T22:51:37.3137180Z Artifact aggregate-fixture-6d20b17e430aa3e5060deb74e9334c637c821c83 has been successfully uploaded! Final size is 886 bytes. Artifact ID is 16343922455
+2026-12-09T22:51:37.3142562Z Artifact download URL: https://github.com/GenerativeFinance/gefi/actions/runs/48424250114/artifacts/16343922455
