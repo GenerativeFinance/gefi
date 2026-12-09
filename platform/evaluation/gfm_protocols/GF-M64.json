@@ -1,0 +1,367 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-09",
+  "registeredBy": "Session 04 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Residuals against a caller-supplied per-expiry Black76 volatility: the experiment fits nothing, so there is no training or validation data. The producer's own calibration/holdout labels are inputs whose separation is measured, not a split chosen here."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed option quotes, forwards and surfaces; no licensed market, venue, customer or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded: zero mismatches against an independent recomputation from the inputs (Black76 model price, mid and residuals; analytic Greeks and their finite-difference consistency; bid/ask classification, gross and net edge after transaction and financing costs; implied-volatility repricing and vol-point residual; deterministic hedge revaluations; strike-monotonicity, butterfly and calendar total-variance diagnostics; calibration/holdout roles and RMSE), zero price-homogeneity and volatility-monotonicity violations, zero controlled-refusal and re-execution mismatches and the study's registered reference-check count. Residual levels, RMSE, diagnostic counts and the number of edges not surviving costs are descriptive. Market mispricing frequency, realised hedged P&L and executable edge have no permitted data and are registered unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M64",
+  "issue": 176,
+  "modelDefinitionId": "model-options-vol-arb-engine",
+  "engine": "gefi_quant.vol_arb",
+  "scopeNote": "Registers only the frozen vol-arb-2026-12-04 reference study. The #790 synthetic SVI calibration study and #899 paper-hedge view are neither read nor extended.",
+  "population": {
+    "study": "vol-arb-2026-12-04",
+    "inputSha256": "28e4f5af4731ed66abb7cd66f8db7c1d6e04bcfef633c0c05f3e2448a920098a",
+    "caseIds": [
+      "known-parameters-zero-residual",
+      "rich-holdout-quote",
+      "edge-not-surviving-costs",
+      "strike-monotonicity-violation",
+      "butterfly-convexity-violation",
+      "inconsistent-calendar-surface",
+      "calibration-id-must-exist"
+    ],
+    "perturbationGrid": {
+      "base": "rich-holdout-quote",
+      "knownBase": "known-parameters-zero-residual",
+      "atmPut": {
+        "id": "p100",
+        "copyOf": "c100",
+        "optionType": "put",
+        "note": "forward = strike and discount 1, so the parity put shares the call's bid and ask"
+      },
+      "surfaceVolatilities": [
+        "0.1",
+        "0.15",
+        "0.2",
+        "0.25",
+        "0.3",
+        "0.5"
+      ],
+      "transactionCosts": [
+        "0",
+        "0.5",
+        "1.5",
+        "2",
+        "5"
+      ],
+      "financingRates": [
+        "0",
+        "0.05",
+        "0.5"
+      ],
+      "hedgeScenarios": [
+        {
+          "id": "dn1",
+          "forwardShift": "-0.01",
+          "volShift": "0"
+        },
+        {
+          "id": "up5",
+          "forwardShift": "0.05",
+          "volShift": "0"
+        },
+        {
+          "id": "dn20",
+          "forwardShift": "-0.2",
+          "volShift": "0"
+        },
+        {
+          "id": "vol-up1",
+          "forwardShift": "0",
+          "volShift": "0.01"
+        },
+        {
+          "id": "vol-down-past-zero",
+          "forwardShift": "0",
+          "volShift": "-0.5"
+        },
+        {
+          "id": "both",
+          "forwardShift": "0.02",
+          "volShift": "-0.02"
+        }
+      ],
+      "priceScales": [
+        "2",
+        "4"
+      ],
+      "roleVariants": [
+        {
+          "id": "all-calibration",
+          "calibrationQuoteIds": [
+            "c90",
+            "c100",
+            "c110",
+            "p100"
+          ]
+        },
+        {
+          "id": "single-calibration",
+          "calibrationQuoteIds": [
+            "c100"
+          ]
+        },
+        {
+          "id": "no-calibration",
+          "calibrationQuoteIds": []
+        }
+      ],
+      "holdoutPerturbation": {
+        "quoteId": "c100",
+        "bidAskShift": "0.5",
+        "note": "moving a holdout quote must leave calibration rows and calibrationRmse unchanged"
+      },
+      "exclusions": [
+        {
+          "id": "duplicate-contract",
+          "mutation": "append a copy of c100 with id c100-dup",
+          "expectedClassification": "excluded"
+        },
+        {
+          "id": "expiry-without-surface",
+          "mutation": "c100 expiryDate 2025-07-02 with yearFraction 0.5 (ACT/365F 182 days)",
+          "expectedClassification": "no_surface_for_expiry"
+        }
+      ],
+      "refusals": [
+        {
+          "id": "unsupported-surface-model",
+          "mutation": "surface.model sabr",
+          "expectedErrorCode": "UNSUPPORTED_SURFACE_MODEL"
+        },
+        {
+          "id": "unknown-fitting-objective",
+          "mutation": "surface.fittingObjective price_least_absolute",
+          "expectedErrorCode": "FITTING_OBJECTIVE"
+        },
+        {
+          "id": "duplicate-calibration-id",
+          "mutation": "calibrationQuoteIds c90 twice",
+          "expectedErrorCode": "CALIBRATION_IDS"
+        },
+        {
+          "id": "calibration-id-not-quoted",
+          "mutation": "calibrationQuoteIds plus c999",
+          "expectedErrorCode": "CALIBRATION_ID_NOT_QUOTED"
+        },
+        {
+          "id": "negative-transaction-cost",
+          "mutation": "transactionCostPerUnit -0.01",
+          "expectedErrorCode": "COST_DOMAIN"
+        },
+        {
+          "id": "financing-above-one",
+          "mutation": "financingRateAnnual 1.5",
+          "expectedErrorCode": "COST_DOMAIN"
+        },
+        {
+          "id": "zero-surface-volatility",
+          "mutation": "surface volatility 0",
+          "expectedErrorCode": "SURFACE_DOMAIN"
+        },
+        {
+          "id": "duplicate-surface-expiry",
+          "mutation": "surface expiries repeated",
+          "expectedErrorCode": "SURFACE_DOMAIN"
+        },
+        {
+          "id": "forward-shift-minus-one",
+          "mutation": "hedge scenario forwardShift -1",
+          "expectedErrorCode": "SCENARIO_DOMAIN"
+        },
+        {
+          "id": "crossed-quote",
+          "mutation": "c90 bid above ask",
+          "expectedErrorCode": "CROSSED_QUOTE"
+        },
+        {
+          "id": "proof-required",
+          "mutation": "requestedAssurance proof_required",
+          "expectedErrorCode": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "appliesTo": "executions derived from the bases with the atmPut appended to both: the surface volatility set to each surfaceVolatilities value on knownBase; each transactionCosts x financingRates pair on base; the six hedgeScenarios on knownBase; forward, strike, bid, ask and transactionCostPerUnit multiplied by each priceScales value on base and knownBase; each roleVariants calibration list on knownBase; the holdout perturbation on knownBase; each exclusion on knownBase; each refusal applied alone to base; proof-required must return computationStatus blocked with code UNSUPPORTED_CAPABILITY."
+    }
+  },
+  "baseline": {
+    "kind": "independent recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m64.py from the declared conventions of vol-arb-black76-residual-1.0.0: Black76 price D[F N(d1) - K N(d2)] (put by parity) with N from math.erf; mid = (bid + ask) / 2; residual = mid - model; vol points = 100 (iv - surface vol) with the reported iv repricing the mid; classification rich when model < bid, cheap when model > ask, gross edge to the crossed side, net = gross - transaction cost - model x financing x T, _not_surviving_costs when net <= 0; Greeks delta D N(d1) (call) or D (N(d1) - 1), gamma D phi(d1) / (F s), vega D F phi(d1) sqrt(T), theta -D F phi(d1) vol / (2 sqrt(T)), each also checked against central finite differences; hedge P&L = Black76 at F(1 + shift), max(vol + dv, 0) minus model, less delta x F x shift; diagnostics from sorted strikes per expiry and type (monotonicity, butterfly with 1e-12 slack) and surface total variance vol^2 x days / 365 non-decreasing; roles from calibrationQuoteIds, RMSE of residuals by role; the reference study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 18,
+      "description": "Every hand-derived check of the frozen vol-arb-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "model-price-mismatch-count",
+      "metricId": "model-price-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per priced quote: modelVolatility not the surface volatility of its expiry, or modelPrice, mid or priceResidualMidMinusModel differing from the independent Black76 recomputation by more than 1e-10 x max(1, |expected|)"
+    },
+    {
+      "id": "greeks-mismatch-count",
+      "metricId": "greeks-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per priced quote: delta, gamma, vega, theta, d1 or d2 differing from the closed form by more than 1e-9 x max(1, |expected|), or delta, gamma and vega differing from central finite differences of the independent price by more than 1e-5 x max(1e-3, |expected|)"
+    },
+    {
+      "id": "classification-mismatch-count",
+      "metricId": "classification-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per priced quote: classification, grossEdgePerUnit, transactionCostPerUnit, financingCostPerUnit or netEdgePerUnit differing from the recomputed bid/ask comparison and cost netting"
+    },
+    {
+      "id": "implied-volatility-mismatch-count",
+      "metricId": "implied-volatility-mismatch-count",
+      "unit": "quotes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Priced quotes with a reported impliedVolatility whose Black76 price misses the mid by more than 1e-8 x max(1, mid), or whose volPointResidual differs from 100 (iv - surface vol) by more than 1e-9"
+    },
+    {
+      "id": "hedge-scenario-mismatch-count",
+      "metricId": "hedge-scenario-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per priced quote and hedge scenario: optionPnL, hedgePnL or hedgedPnL differing from the independent revaluation by more than 1e-10 x max(1, |expected|), or scenario ids out of order"
+    },
+    {
+      "id": "arbitrage-diagnostic-mismatch-count",
+      "metricId": "arbitrage-diagnostic-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose arbitrageDiagnostics differ from the independently derived strike-monotonicity, butterfly and calendar total-variance list"
+    },
+    {
+      "id": "fit-separation-mismatch-count",
+      "metricId": "fit-separation-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per execution: a quote role not determined by calibrationQuoteIds, calibration or holdout counts differing from the recomputation over priced quotes, or calibration or holdout RMSE differing from it by more than 1e-10 x max(1, |expected|), the tolerance registered for the residuals it aggregates, or (holdout perturbation) any calibration row or calibrationRmse changing when only a holdout quote moves"
+    },
+    {
+      "id": "exclusion-mismatch-count",
+      "metricId": "exclusion-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Exclusion mutations whose affected quotes are not classified as registered, or that are priced"
+    },
+    {
+      "id": "price-homogeneity-mismatch-count",
+      "metricId": "price-homogeneity-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per priceScales execution: classification or vol-point residual changed, model price, residual or edges not k times the unscaled values, delta changed, gamma not divided by k, or vega and theta not multiplied by k, each within 1e-9 relative"
+    },
+    {
+      "id": "volatility-monotonicity-violation-count",
+      "metricId": "volatility-monotonicity-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over the surfaceVolatilities sweep: a model price that does not increase strictly with volatility, or a non-positive vega"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal mutations that do not return their registered error code (proof-required: computationStatus blocked with code UNSUPPORTED_CAPABILITY)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "reference-holdout-rmse",
+      "unit": "currency",
+      "method": "fit.holdoutRmse of rich-holdout-quote"
+    },
+    {
+      "metricId": "reference-vol-point-residual",
+      "unit": "vol points",
+      "method": "volPointResidual of the c100 holdout quote of rich-holdout-quote"
+    },
+    {
+      "metricId": "cost-grid-edges-not-surviving",
+      "unit": "quotes",
+      "method": "quotes classified _not_surviving_costs over the transactionCosts x financingRates executions"
+    },
+    {
+      "metricId": "study-arbitrage-diagnostics",
+      "unit": "diagnostics",
+      "method": "arbitrageDiagnostics entries over the computed reference-study cases"
+    },
+    {
+      "metricId": "market-mispricing-frequency",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted option quote history exists (#85); residuals are against a supplied surface on synthetic quotes"
+    },
+    {
+      "metricId": "realised-hedged-pnl",
+      "unit": "currency",
+      "availability": "unavailable: hedge scenarios are deterministic revaluations; no permitted price paths, fills or authorized run path (#82)"
+    },
+    {
+      "metricId": "executable-edge",
+      "unit": "currency",
+      "availability": "unavailable: no venue, executable quotes or execution costs beyond the supplied flat rates; a residual is not evidence of mispricing"
+    }
+  ],
+  "amendments": [
+    {
+      "date": "2026-12-09",
+      "commitBefore": "8ae2fc28",
+      "change": "perturbationGrid.priceScales [\"0.5\", \"4\"] -> [\"2\", \"4\"]",
+      "reason": "Halving the study's 12-decimal bid and ask gives 13 decimals, which the producer's decimal inputs cannot represent; the first execution stopped in input construction before any model output was compared or any metric computed. Integer scales keep every scaled input exact.",
+      "metricsComputedBeforeAmendment": "none"
+    },
+    {
+      "date": "2026-12-09",
+      "commitBefore": "b59ce3c1",
+      "change": "fit-separation-mismatch-count: RMSE tolerance stated as 1e-10 x max(1, |expected|), the registered residual tolerance",
+      "reason": "The registered description gave no RMSE tolerance; the first complete execution compared it at 1e-9 x max(1e-9, |expected|), about 1e-18 absolute. The known-parameter base prices at its own surface, so its residuals are cancellation noise near 2e-13 and every execution derived from it counted one RMSE mismatch (35 of 40), although each residual it aggregates agreed within the registered 1e-10. Roles and counts agreed in every execution. No other criterion, threshold or input changed; the crossed-quote refusal mismatch from the same run is kept and not amended.",
+      "metricsComputedBeforeAmendment": "all: fit-separation-mismatch-count 35, controlled-refusal-mismatch-count 1 (crossed-quote returned computed_provisional with c90 excluded as CROSSED_QUOTE), every other mismatch count 0; outcome failed"
+    }
+  ]
+}

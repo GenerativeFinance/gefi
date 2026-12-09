@@ -87,3 +87,21 @@ it("blocks stale or participant-local dataset rights even with an explicit code 
   rights.datasetPolicy = () => ({ policy, dataset: { schemaVersion: DOMAIN_VERSION, id: "dataset-1", scope, providerId: "provider-1", name: "synthetic", storageBoundary: "participant_local", fields: [{ name: "value", type: "number", unit: "USD" }] }, sourceContentDigest: component.source.artifactDigest });
   expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).status).toBe("blocked");
 });
+// #92 criterion 2: an approved software (Apache-2.0) decision is not a model or content permission. Each case declares
+// the kind's own distribution use, so the only finding left is the rights decision; the matching category is the control.
+for (const [kind, use, category] of [["generated_artifact", "publish_evidence", "content"], ["public_evidence", "publish_evidence", "content"],
+  ["model_weights", "redistribute_model", "model"]] as const)
+  it(`does not let an approved Apache-2.0 software decision authorize ${kind}`, async () => {
+    const { inventory, scan, decision, rights, now } = await fixture();
+    const component = inventory.components[0];
+    component.kind = kind as any; component.intendedUses = [use] as any;
+    rights.decision = () => ({ ...decision, uses: [use] });
+    expect(await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).toMatchObject({
+      status: "blocked", failures: [{ componentId: "code-1", reason: "exact_component_rights_unresolved_or_prohibited" }],
+    });
+    rights.decision = () => ({ ...decision, uses: [use], category });
+    expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).status).toBe("metadata_and_permissions_accepted");
+    rights.decision = () => ({ ...decision, uses: ["redistribute_code"], category });
+    expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).failures).toEqual([
+      { componentId: "code-1", reason: "exact_component_rights_unresolved_or_prohibited" }]);
+  });
