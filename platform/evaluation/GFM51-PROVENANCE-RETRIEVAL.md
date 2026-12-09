@@ -41,3 +41,18 @@ parameters, final-seed rescoring, altered or missing rows, and missing or change
 - **Still unavailable for the final attempt:** per-market scored rows, window receipts, bootstrap draws and
   absolute execution times. #163 stays open for those, and for the authorized-run, admission and UI gates in
   `GFM51-RETAINED-READBACK.md`.
+
+## Per-market readback (`gfm51_market_readback.py`)
+
+This reads the retrieval above, byte-pinned at `2233272c…`, together with #958's attempt pins. It regenerates and
+scores nothing. A request names a stage and market ids:
+
+- **Held-out markets** (holdout and nullHoldout) at the development stage return the retained row and the manifest
+  entry: bars digest, dates and rolls.
+- **Training markets** return the manifest entry only. The row is `training_rows_not_retained`.
+- **Final-stage markets** return the manifest entry only. The row is `sealed_final_rows_not_retained`.
+- **Ids not declared in the stage** return `market_not_declared` for both the provenance and the row.
+- **A supplied bars digest that doesn't match** refuses the whole request (`market_provenance_mismatch`). For example,
+  final `HO-M000` and development `HO-M000` are different markets.
+- **Other refusals:** a duplicate id, an unknown stage, a changed retrieval file and changed attempt pins are all
+  refused.
