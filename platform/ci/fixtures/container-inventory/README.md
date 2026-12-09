@@ -27,10 +27,43 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/layout --out c
   --dockerfile platform/ci/fixtures/container-inventory/build_layout.py --check
 ```
 
+### Second image: `quant/` (shaped like `infra/docker/Dockerfile.quant`)
+
+`build_layout.py ... quant` writes a three-layer Python image: a slim Debian base with a CPython stand-in under
+`usr/local`, a `pip install` layer with two distributions, and `app/main.py` with `app/requirements.txt`.
+
+- **Python packages.** Each `*.dist-info` in `site-packages` or `dist-packages` is a `dependency` embedded in the
+  image. It owns the files its `RECORD` names, including the console script, which `RECORD` names via `../../../bin`.
+- **Binding.** Every `RECORD` row is bound to the flattened bytes. Refusals:
+  - `python_record_path_unsafe`: a path that escapes the root;
+  - `python_record_digest_mismatch` or `python_record_size_mismatch`: a stated sha256 or size that differs,
+    including after a later layer replaced the file;
+  - `python_record_hash_unsupported`: a hash algorithm other than sha256;
+  - `python_record_invalid`: a malformed `RECORD`;
+  - `python_metadata_invalid`: `METADATA` without `Name` or `Version`.
+
+  A listed file that the image does not contain is a finding, `python_record_file_absent`.
+- **Licence texts.** Licence files in the `.dist-info` directory are required texts. A distribution without any
+  reports `required_notice_unavailable`.
+- **Evidence only.** `License-Expression`, `License` and `License ::` classifiers go into `license-evidence.json`
+  as declared metadata. They are never declared as an expression.
+- **Known gap.** A CPython built from source into `usr/local`, as in the official `python` images, is listed by
+  no package database. Its files therefore belong to the image component, whose licence and notices the owner
+  has to resolve.
+
+Regenerate with:
+
+```bash
+python3 ci/container_inventory.py ci/fixtures/container-inventory/quant/layout --out ci/fixtures/container-inventory/quant/expected \
+  --source-revision ffffffffffffffffffffffffffffffffffffffff --image quant-fixture \
+  --dockerfile platform/infra/docker/Dockerfile.quant --check
+```
+
 These tests cover the fixture:
 
-- `ci/tests/test_container_inventory.py` covers digest binding, flattening, missing notices and the scanner.
-- `apps/api/src/container-inventory.test.ts` covers the TypeScript contract assessment.
+- `ci/tests/test_container_inventory.py` covers digest binding, flattening, missing notices, the scanner and, for
+  `quant/`, RECORD binding and deterministic output.
+- `apps/api/src/container-inventory.test.ts` covers the TypeScript contract assessment of both fixtures.
 
 ## Not covered here
 

@@ -14,10 +14,17 @@ Components use the current inventory contract (``ComponentInventory``):
 - the image itself, a ``native_package`` that owns every file no Debian package lists;
 - each installed Debian package (``var/lib/dpkg/status``), embedded in the image, owning the files its
   ``var/lib/dpkg/info/<package>.list`` names, with ``usr/share/doc/<package>/copyright`` as its required
-  license text when the image ships it.
+  license text when the image ships it;
+- each installed Python distribution (``*/site-packages/*.dist-info`` or ``dist-packages``), embedded in the
+  image, owning the files its ``RECORD`` names. Every ``RECORD`` row is bound to the flattened file it names:
+  a path that escapes the root, or a stated sha256 or size that differs from the packaged bytes, refuses the
+  whole layout. A listed file that a later layer removed is a finding, ``python_record_file_absent``. Licence
+  files in the ``.dist-info`` directory (``licenses/**``, ``LICENSE*``, ``LICENCE*``, ``COPYING*``,
+  ``NOTICE*``) are its required texts.
 
 No license is declared for any component. Debian copyright files are shipped and their ``License:`` short
-names are recorded as evidence for review, but choosing an expression is a licence decision, so the
+names, like Python ``License-Expression``, ``License`` and ``License ::`` classifier metadata, are recorded as
+evidence for review, but choosing an expression is a licence decision, so the
 assessor reports ``software_license_unresolved``. No rights decision is supplied, so every component also
 reports ``exact_component_rights_unresolved_or_prohibited``. A package without its copyright file is a
 producer finding, ``required_notice_unavailable``.
@@ -25,11 +32,15 @@ producer finding, ``required_notice_unavailable``.
 Stdlib only.
 """
 import argparse
+import base64
+import csv
+from email.parser import HeaderParser
 import gzip
 import hashlib
 import io
 import json
 from pathlib import Path, PurePosixPath
+import posixpath
 import re
 import tarfile
 
@@ -194,6 +205,64 @@ def dpkg_packages(files):
     return sorted(packages, key=lambda p: (p["name"], p["architecture"]))
 
 
+PYTHON_RECORD = re.compile(r"((?:.+/)?(?:site|dist)-packages)/([^/]+)\.dist-info/RECORD")
+PYTHON_TEXT = re.compile(r"licenses/.+|(?:LICEN[CS]E|COPYING|NOTICE)[^/]*", re.IGNORECASE)
+
+
+def record_path(site, name):
+    """A RECORD row's path, relative to its site-packages directory, as a canonical rootfs path."""
+    if not name or "\\" in name or "\0" in name:
+        raise InventoryRefused("python_record_path_unsafe", repr(name))
+    joined = posixpath.normpath(name if name.startswith("/") else f"{site}/{name}").lstrip("/")
+    if joined in ("", ".") or joined == ".." or joined.startswith("../"):
+        raise InventoryRefused("python_record_path_unsafe", f"{site}: {name}")
+    return canonical(joined)
+
+
+def python_distributions(files):
+    """Installed Python distributions, each with its RECORD rows bound to the packaged bytes."""
+    distributions = []
+    for record in sorted(path for path in files if PYTHON_RECORD.fullmatch(path)):
+        site, stem = PYTHON_RECORD.fullmatch(record).groups()
+        info = f"{site}/{stem}.dist-info"
+        metadata = HeaderParser().parsestr(files.get(f"{info}/METADATA", b"").decode("utf-8", "replace"))
+        name, version = (metadata.get("Name") or "").strip(), (metadata.get("Version") or "").strip()
+        if not name or not version:
+            raise InventoryRefused("python_metadata_invalid", f"{info}/METADATA must state Name and Version")
+        owned, absent = set(), []
+        try:
+            rows = list(csv.reader(io.StringIO(files[record].decode("utf-8"))))
+        except (UnicodeDecodeError, csv.Error) as error:
+            raise InventoryRefused("python_record_invalid", f"{record}: {error}") from None
+        for row in rows:
+            if not row:
+                continue
+            if len(row) != 3:
+                raise InventoryRefused("python_record_invalid", f"{record}: {row}")
+            path, stated, size = record_path(site, row[0]), row[1], row[2]
+            if path not in files:
+                absent.append(path)
+                continue
+            if stated:
+                algorithm, _, value = stated.partition("=")
+                if algorithm != "sha256":
+                    raise InventoryRefused("python_record_hash_unsupported", f"{record}: {path} uses {algorithm}")
+                actual = base64.urlsafe_b64encode(hashlib.sha256(files[path]).digest()).rstrip(b"=").decode()
+                if value != actual:
+                    raise InventoryRefused("python_record_digest_mismatch", f"{record}: {path}")
+            if size and size != str(len(files[path])):
+                raise InventoryRefused("python_record_size_mismatch", f"{record}: {path} is {len(files[path])} bytes, RECORD says {size}")
+            owned.add(path)
+        owned.add(record)
+        texts = sorted(p for p in owned if p.startswith(info + "/") and PYTHON_TEXT.fullmatch(p[len(info) + 1:]) and files[p])
+        declared = {"licenseExpression": (metadata.get("License-Expression") or "").strip() or None,
+                    "license": (metadata.get("License") or "").strip().splitlines()[0] if (metadata.get("License") or "").strip() else None,
+                    "classifiers": sorted(c.strip() for c in metadata.get_all("Classifier") or [] if c.strip().startswith("License ::"))}
+        distributions.append({"name": name, "version": version, "site": site, "info": info, "files": sorted(owned),
+                              "texts": texts, "absent": sorted(absent), "declared": declared})
+    return distributions
+
+
 def copyright_licenses(text):
     """`License:` short names a Debian copyright file names; recorded for review, never declared."""
     return sorted({line.split(":", 1)[1].strip() for line in text.decode("utf-8", "replace").splitlines()
@@ -246,6 +315,20 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
                          "architecture": package["architecture"], "copyright": copyright_path if texts else None,
                          "copyrightLicenseNames": copyright_licenses(files[copyright_path]) if texts else [],
                          "unresolvedInterpretation": unresolved})
+    for distribution in python_distributions(files):
+        identity = "py-" + sha(f"{distribution['info']}:{distribution['name']}:{distribution['version']}".encode())[:16]
+        texts = distribution["texts"]
+        payload = [p for p in distribution["files"] if p not in texts]
+        owned |= set(distribution["files"])
+        component(identity, distribution["name"], "dependency", distribution["version"],
+                  sha(json.dumps({p: file_sha[p] for p in distribution["files"]}, sort_keys=True).encode()),
+                  f"python:{distribution['info']}", payload, image_id, texts)
+        unresolved = (["software_license_not_declared"] + ([] if texts else ["required_notice_unavailable"])
+                      + (["python_record_file_absent"] if distribution["absent"] else []))
+        findings.extend({"component": identity, "reason": reason} for reason in unresolved)
+        evidence.append({"componentId": identity, "name": distribution["name"], "version": distribution["version"],
+                         "distInfo": distribution["info"], "licenseTexts": texts, "declaredLicenseMetadata": distribution["declared"],
+                         "recordFilesAbsent": distribution["absent"], "unresolvedInterpretation": unresolved})
     image_payload = sorted(set(files) - owned)
     if not image_payload:
         raise InventoryRefused("image_payload_empty", "every file belongs to a package; nothing identifies the image")

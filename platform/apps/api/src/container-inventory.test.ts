@@ -8,6 +8,7 @@ import type { Admission } from "@gefi/schemas/domain/common";
 import { assessDistribution, type PackageScan, type RightsResolver } from "@gefi/schemas/domain/components";
 
 const expected = new URL("../../../ci/fixtures/container-inventory/expected/", import.meta.url);
+const quant = new URL("../../../ci/fixtures/container-inventory/quant/expected/", import.meta.url);
 const admission: Admission = { subjectId: "controlled-inspection", tenantId: "service-release", projectIds: ["platform-containers"],
   permissions: ["artifacts:publish"] };
 const unresolved: RightsResolver = { decision: () => undefined, datasetPolicy: () => undefined };
@@ -36,16 +37,18 @@ function scanOf(tar: Uint8Array): PackageScan {
     .sort((a, b) => (a.path < b.path ? -1 : 1));
   return { artifactDigest: sha256(tar), artifactBytes: tar.length, files };
 }
-function committed() {
-  const tar = new Uint8Array(readFileSync(new URL("rootfs.tar", expected)));
-  const inventory = JSON.parse(readFileSync(new URL("inventory.json", expected), "utf8"));
+function committed(directory = expected) {
+  const tar = new Uint8Array(readFileSync(new URL("rootfs.tar", directory)));
+  const inventory = JSON.parse(readFileSync(new URL("inventory.json", directory), "utf8"));
   return { tar, inventory, scan: scanOf(tar) };
 }
 const assess = (inventory: unknown, scan: PackageScan) => assessDistribution(inventory, { scan: async () => scan }, unresolved, now, admission);
 const reasons = (failures: { componentId: string; reason: string }[]) => failures.map(({ componentId, reason }) => `${componentId}:${reason}`).sort();
 
-it("binds the committed inventory to the exact rootfs bytes and blocks every component on owner decisions", async () => {
-  const { tar, inventory, scan } = committed();
+it.each([["Debian fixture", expected, 3], ["quant (Python) fixture", quant, 4]] as const)(
+  "binds the committed %s inventory to the exact rootfs bytes and blocks every component on owner decisions", async (_, directory, count) => {
+  const { tar, inventory, scan } = committed(directory);
+  expect(inventory.components).toHaveLength(count);
   expect(inventory.candidate).toMatchObject({ sha256: sha256(tar), bytes: tar.length });
   expect(scan.files).toEqual(inventory.files.map(({ path, sha256, bytes }: PackageScan["files"][number]) => ({ path, sha256, bytes })));
   const decision = await assess(inventory, scan);
@@ -72,6 +75,17 @@ it("refuses a scan of different candidate bytes", async () => {
   const decision = await assess(inventory, scanOf(other)) as { status: string; failures: { reason: string }[] };
   expect(decision.status).toBe("blocked");
   expect(decision.failures.map(({ reason }) => reason)).toContain("candidate_artifact_mismatch");
+});
+
+it("reports a Python distribution's licence file that is absent from the packaged bytes", async () => {
+  const { inventory, scan } = committed(quant);
+  const owner = inventory.components.find(({ name }: { name: string }) => name === "fixture-web");
+  const [notice] = owner.requiredTexts;
+  expect(notice.path).toMatch(/fixture_web-1\.4\.0\.dist-info\/licenses\/LICENSE$/);
+  scan.files = scan.files.filter(({ path }) => path !== notice.path);
+  inventory.files = inventory.files.filter(({ path }: { path: string }) => path !== notice.path);
+  const decision = await assess(inventory, scan) as { status: string; failures: { componentId: string; reason: string }[] };
+  expect(decision.failures).toContainEqual(expect.objectContaining({ componentId: owner.id, reason: "required_license_notice_or_attribution_missing" }));
 });
 
 it("refuses packaged file bytes that differ from the inventory", async () => {
