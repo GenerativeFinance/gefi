@@ -52,6 +52,9 @@ POSTGRES_FIXTURES = {
     "test-runway-runs.sh": {
         "postgres-runway": "tests/runway-runs.test.ts",
     },
+    "test-portfolio-runs.sh": {
+        "postgres-portfolio": "tests/portfolio-runs.test.ts",
+    },
     "test-dataset-rights.sh": {
         "postgres-datasets": "tests/dataset-rights.test.ts",
         "postgres-generated-snapshots": "tests/generated-snapshots.test.ts",
