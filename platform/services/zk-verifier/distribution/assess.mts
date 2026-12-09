@@ -9,6 +9,8 @@ if(!checkoutArg||!outArg||!python)throw new Error('candidate checkout, evidence 
 const contracts=resolve(checkoutArg),out=resolve(outArg);
 // Refuses a stale or mismatched candidate before any rule is loaded.
 const binding=bindCandidate(contracts,out);
+writeFileSync(join(out,'candidate-binding.json'),JSON.stringify(binding,null,2)+'\n');
+// sharedContractSource now names the candidate revision whose rules ran.
 const source=binding.ruleSource;
 const {ComponentInventory,assessDistribution}=await import(pathToFileURL(join(contracts,'platform/packages/schemas/src/domain/components.ts')).href);
 const inventory=ComponentInventory.parse(JSON.parse(readFileSync(join(out,'inventory.json'),'utf8')));
@@ -20,5 +22,5 @@ const reader={async scan(){
 const result=await assessDistribution(inventory,reader,{decision:()=>undefined,datasetPolicy:()=>undefined},new Date().toISOString(),
   {subjectId:'controlled-inspection',tenantId:'service-release',projectIds:['native-service'],permissions:['artifacts:publish']});
 if(result.status!=='blocked'||!result.failures.some((f:any)=>f.reason==='software_license_unresolved')||!result.failures.some((f:any)=>f.reason==='exact_component_rights_unresolved_or_prohibited'))throw new Error('unresolved real distribution unexpectedly accepted');
-writeFileSync(join(out,'owner-assessment.json'),JSON.stringify({...result,assessmentRuleSource:source,candidateBinding:binding,scope:'Controlled local inspection; no production grant or publication decision.'},null,2)+'\n');
+writeFileSync(join(out,'owner-assessment.json'),JSON.stringify({...result,sharedContractSource:source,scope:'Controlled local inspection; no production grant or publication decision.'},null,2)+'\n');
 console.log(JSON.stringify({sourceRevision:inventory.sourceRevision,status:result.status,components:inventory.components.length,failures:result.failures.length,node:process.versions.node}));

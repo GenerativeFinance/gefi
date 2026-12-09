@@ -4,12 +4,13 @@ import importlib.util
 import io
 import json
 import os
+import package as producer
 from pathlib import Path
 import subprocess
 import sys
 import tarfile
 import unittest
-from package import repository_root, RECOVERED, recovered_notice, scanner, tar_bytes, verify, sha
+from package import RECOVERED, recovered_notice, scanner, tar_bytes, verify, sha
 import tempfile
 
 
@@ -17,7 +18,7 @@ class ExactPackageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.out=Path(os.environ['GEFI_SERVICE_DISTRIBUTION_EVIDENCE'])
-        cls.contracts=Path(os.environ.get('GEFI_COMPONENTS_CHECKOUT') or repository_root())
+        cls.contracts=Path(os.environ.get('GEFI_COMPONENTS_CHECKOUT') or producer.repository_root())
         cls.reader=scanner(cls.contracts,json.loads((cls.out/'expected-build.json').read_text())['sourceRevision'])
         cls.archive=(cls.out/'inspection-only.tar').read_bytes()
         cls.inventory=json.loads((cls.out/'inventory.json').read_text())

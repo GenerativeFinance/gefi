@@ -40,7 +40,8 @@ text actually shipped with its origin, and unresolved interpretation separately.
 findings by cause and diffs two candidates.
 
 `package.py` prepares an **inspection-only** local tar and integrity evidence.
-`assess.mts` first binds the candidate (`candidate.mts`): the inventory, build
+`assess.mts` first binds the candidate (`candidate.mts`, written to `candidate-binding.json`;
+`owner-assessment.json` keeps `sharedContractSource`, now the candidate revision): the inventory, build
 receipt and report must name one source revision, the tar bytes must match the
 inventory's and report's digest and size, and the rule checkout must be at that
 revision with `RULE_PATHS` unmodified and present. Any mismatch is refused before
