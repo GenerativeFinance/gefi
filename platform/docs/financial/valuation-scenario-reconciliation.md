@@ -46,8 +46,39 @@ development and acquisition have no declaration.
 - Another project, a removed `evidence:read` right and a deleted grant are all refused. Restoring the
   grant reads identically.
 
+### Across a database restart
+
+`packages/db/tests/valuation-scenario-restart.test.ts`, run with
+`bash scripts/test-valuation-scenario-restart.sh`, has two phases in separate processes, with
+`pg_ctl restart` between them. It uses the same GF-M19 version and admission bundle. The script needs
+`TEST_SCENARIO_PYTHON` and an absolute `TEST_SCENARIO_BUNDLE`.
+
+**Writer phase.** Records results in two projects, each with its own adoption and activation:
+- project A: the seniority scenario, the surplus scenario and a failing scenario;
+- project B: the seniority scenario.
+
+**Reader phase.** Confirms the server restarted (`pg_postmaster_start_time`), then reads through the
+shared reader as a read-only project member:
+- Each passed result returns its own run, attempt, manifest, receipt and artifact digest. The match
+  is `exact` and the output is the frozen one. The same scenario in A and B stays two separately
+  bound results.
+- **Mismatches:**
+  - another historical scenario reports `differs` and leaves the output unchanged;
+  - a result read under the other project's scope gives `not_found`;
+  - another version gives `model_identity`;
+  - an unknown version gives `declaration_unavailable`.
+- **Missing results:**
+  - the failed run gives `unavailable` with a `null` value;
+  - an id that was never recorded, or a run, attempt or receipt id used as a result id, gives
+    `not_found` and adds no attempt.
+- **Refresh:** re-running a scenario after the restart creates a new result. The earlier selected
+  result stays bound to its own attempt and receipt.
+- **Access:** removing the reader's grant on B refuses B's result on the next read, and A is
+  unaffected. Restoring the grant reads B again.
+
 ## Not established here
 
 - Dispatch of the development, acquisition and lease-buy versions.
+- CI wiring of either PostgreSQL test (Session 02 owns `ci/run.py`); the GF-M19 bundle is built by the financial lane.
 - The UI. #890, #908 and #793 are excluded.
 - Any real scenario history.
