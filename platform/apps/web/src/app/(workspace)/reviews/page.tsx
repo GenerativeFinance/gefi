@@ -41,7 +41,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 <div className="wide">
 <section className="card" aria-labelledby="h-fd">
 <div className="ch"><h3 id="h-fd">Findings</h3><div className="seg" role="group" aria-label="Filter findings"><span className="on"  aria-disabled="true" title="Prototype only — this interaction is not connected">All 5</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Open 3</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Resolved 2</span></div></div>
-<div className="tw" style={{border: "0"}}><table className="tbl">
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-fd" style={{border: "0"}}><table className="tbl">
 <thead><tr><th>#</th><th>Finding</th><th>Source</th><th>Severity</th><th>Ref</th><th>Owner · status</th></tr></thead>
 <tbody>
 <tr><td className="mono">F-1</td><td><b>Target leakage</b><div className="sm mu">Feature <span className="mono">dpd_at_close</span> is recorded after the outcome window.</div></td><td><span className="chip pri"><Icon name="spark" size={11} />AI suggestion</span><div className="xs mu2" style={{marginTop: "4px"}}>Sample test reference T-14</div></td><td><span className="chip bad">Critical</span></td><td><span className="tag">features.py:88</span></td><td className="sm">Kenji Mori<div><span className="chip ok">Resolved in v0.5</span></div></td></tr>

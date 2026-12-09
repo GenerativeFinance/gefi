@@ -25,7 +25,7 @@ const routes = [
 ].sort();
 // Elements matching these selectors belong to components another open PR is rewriting. FinancialJourney has no
 // wrapper of its own, so its assumption fields and its review findings list are matched directly.
-const DEFERRED = { '[data-testid="review-findings"]': "#860 (S11, financial-journey.tsx)" };
+const DEFERRED = {};
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const page = await browser.newPage();

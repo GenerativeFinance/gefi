@@ -659,7 +659,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           <h2 className="b" id="snapshot-inputs">
             Exact input and review packet
           </h2>
-          <div className="tw">
+          <div className="tw" role="region" tabIndex={0} aria-labelledby="snapshot-inputs">
             <table className="tbl">
               <caption>
                 {run.id} · {run.assumptionVersion} · {run.modelId} v
@@ -905,7 +905,7 @@ function ReviewFindings({
       <h3 className="b sm" id="findings" tabIndex={-1}>
         Findings · {findings.length}
       </h3>
-      <StatePanel title="AI review provider not connected" tone="warning">
+      <StatePanel title="AI review provider not connected" tone="warning" headingLevel={4}>
         No model provider is configured, so there are no AI suggestions in this
         packet and none can approve anything. Each finding below is a
         deterministic template over this run’s frozen values. Suggested roles
