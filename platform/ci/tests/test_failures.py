@@ -286,5 +286,80 @@ class RequiredReasonTests(unittest.TestCase):
         self.assertEqual(required["first_failure"]["required_reason"], "check_failed:" + typescript["checks"][0]["name"])
 
 
+
+class AnnotateTests(unittest.TestCase):
+    """Scope 4: the workflow's `if: always()` step surfaces first-failure.json without changing the outcome."""
+
+    DOC = {"lane": "typescript", "check": "typescript-typecheck", "status": "failed",
+           "reason": "compile_error:platform/apps/web/a.ts(3,5): TS2322", "test_id": None,
+           "file": "platform/apps/web/a,b.ts", "line": 3, "message": "Type 'x' is not\nassignable: 100%",
+           "source_sha": "a" * 40, "source_sha256": "b" * 64, "run_id": "1", "job_id": "2"}
+
+    def run_annotate(self, files):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory)
+            for name, document in files.items():
+                (results / name).write_text(document if isinstance(document, str) else json.dumps(document))
+            summary = results / "summary.md"
+            lines = []
+            with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+                code = failures.annotate("typescript", results, out=lines.append)
+            copy = results / "first-failure" / "typescript.json"
+            return (code, lines, summary.read_text() if summary.exists() else "",
+                    json.loads(copy.read_text()) if copy.exists() else None)
+
+    def test_one_escaped_annotation_summary_and_lane_copy(self):
+        code, lines, summary, copy = self.run_annotate({"first-failure.json": self.DOC, "typescript.json": {}})
+        self.assertEqual(code, 0)
+        self.assertEqual(lines, ["::error file=platform/apps/web/a%2Cb.ts,line=3,title=typescript / typescript-typecheck::"
+                                 "compile_error:platform/apps/web/a.ts(3,5): TS2322: Type 'x' is not%0Aassignable: 100%25"])
+        self.assertIn("| Check | typescript-typecheck |", summary)
+        self.assertIn("| Location | platform/apps/web/a,b.ts:3 |", summary)
+        self.assertEqual(copy, self.DOC)
+
+    def test_annotation_without_a_line_has_no_file(self):
+        line = failures.annotation(dict(self.DOC, line=None, reason=None, message="exit_code:1"))
+        self.assertEqual(line, "::error title=typescript / typescript-typecheck::exit_code:1")
+
+    def test_passing_lane_writes_nothing(self):
+        self.assertEqual(self.run_annotate({"typescript.json": {"status": "passed"}}), (0, [], "", None))
+
+    def test_missing_lane_report_is_named_not_invented(self):
+        code, lines, summary, copy = self.run_annotate({})
+        self.assertEqual((code, copy), (0, None))
+        self.assertEqual(lines, ["::error title=typescript::No typescript.json lane report was written"])
+        self.assertIn("job failed before the lane runner finished", summary)
+
+    def test_unreadable_record_warns_and_still_passes(self):
+        code, lines, _, copy = self.run_annotate({"first-failure.json": "{", "typescript.json": {}})
+        self.assertEqual((code, copy), (0, None))
+        self.assertTrue(lines[0].startswith("::warning title=typescript::first-failure.json is unreadable"))
+
+
+class WorkflowWiringTests(unittest.TestCase):
+    """Scope 4 wiring in platform-ci.yml, checked as text so it runs in every lane."""
+
+    TEXT = (failures.REPOSITORY / ".github/workflows/platform-ci.yml").read_text()
+
+    def test_each_pr_lane_annotates_and_uploads_its_copy(self):
+        for lane in ("typescript", "python", "rust", "contracts", "containers", "financial"):
+            with self.subTest(lane=lane):
+                runner = self.TEXT.index(f"run: python ci/run.py {lane}\n")
+                step = self.TEXT[self.TEXT.rfind("      - ", 0, runner):runner]
+                self.assertIn("CI_JOB_ID: ${{ job.check_run_id }}", step)
+                after = self.TEXT[runner:self.TEXT.index("upload-artifact", runner)]
+                self.assertIn(f"if: always()\n        run: python3 ci/failures.py annotate {lane}\n", after)
+                self.assertIn(f"platform/ci-results/first-failure/{lane}.json", self.TEXT)
+
+    def test_financial_evidence_is_the_summary_set_or_not_run_never_both(self):
+        has = "hashFiles('platform/ci-results/financial-conformance/summary.json')"
+        self.assertEqual(self.TEXT.count(f"if: always() && {has} != ''"), 1)
+        self.assertEqual(self.TEXT.count(f"if: always() && {has} == ''"), 1)
+        not_run = self.TEXT.index(f"{has} == ''")
+        block = self.TEXT[not_run:self.TEXT.index("retention-days", not_run)]
+        self.assertIn("path: platform/ci-results/financial-conformance/not-run.json", block)
+        self.assertIn("if-no-files-found: error", block)
+
+
 if __name__ == "__main__":
     unittest.main()
