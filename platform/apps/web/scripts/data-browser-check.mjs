@@ -14,6 +14,15 @@ const checks = [];
 const providerOnly = process.argv.includes("--provider-only");
 page.on("pageerror", (error) => errors.push(String(error)));
 page.on("dialog", (dialog) => dialog.accept());
+async function openPreflight(page) {
+  const summary = page.getByText("Inspect the selected dataset version and its separate preflight", { exact: true });
+  await summary.waitFor();
+  if (!(await summary.evaluate((node) => node.parentElement.open))) {
+    await summary.focus();
+    await page.keyboard.press("Enter");
+  }
+  assert.equal(await summary.evaluate((node) => node.parentElement.open), true, "preflight disclosure opens by keyboard");
+}
 try {
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -114,6 +123,9 @@ try {
     await region
       .getByRole("link", { name: "Federation readiness", exact: true })
       .click();
+    await page.waitForURL(url => url.pathname === "/federations" && url.searchParams.get("dataset") === localKey);
+    // /federations leads with the readiness view; the workbench preflight sits in a collapsed disclosure.
+    await openPreflight(page);
     await region
       .getByRole("button", { name: "Inspect selected compatibility" })
       .click();
@@ -123,6 +135,7 @@ try {
     await region.getByLabel("Exact dataset version").selectOption("DS-0102@3");
     await region.getByRole("button", { name: "Open dataset version" }).click();
     await page.waitForURL(url => url.searchParams.get("dataset") === "DS-0102@3");
+    await openPreflight(page);
     await region.getByText(/Metadata-only demo.*DS-0102 v3/).first().waitFor();
     assert.equal(await region.getByLabel("Exact dataset version").locator(`option[value="${localKey}"]`).count(),1);
     await region
