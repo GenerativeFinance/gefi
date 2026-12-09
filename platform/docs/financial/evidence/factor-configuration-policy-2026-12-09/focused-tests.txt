@@ -1,0 +1,21 @@
+✔ default policy explains numerical support without enabling a run or returning ranks (1.132125ms)
+✔ all help-option combinations distinguish the six supported numerical selections from unsupported requests (0.3415ms)
+✔ unsupported normalization is not confused with ordinal ranking (0.061625ms)
+✔ zero-filling is unsupported and security exclusion does not inherit the registered renormalization result (0.081708ms)
+✔ same-date outcomes and automatic intraday execution have distinct unavailable reasons (0.052875ms)
+✔ unknown choices cannot silently fall back to a supported current policy (0.048042ms)
+✔ help references bind to the actual current producer, timing contract, registration and independent control (2.574791ms)
+✔ archived exclusion control preserves normalization-before-coverage semantics without a producer call (0.138542ms)
+(node:61930) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-179-configuration-policy-20261209/platform/apps/web/src/lib/m8/factor-configuration-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-179-configuration-policy-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:61930) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.805208
