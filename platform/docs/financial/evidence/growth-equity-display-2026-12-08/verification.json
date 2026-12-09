@@ -1,0 +1,161 @@
+{
+  "scope": "pinned_public_synthetic_reference_display_only",
+  "sourceRevision": "948d3ac068ed36d1ac5b59e07af3a546fbea4e68",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "route": "/evaluation/growth-equity-reference",
+  "reference": {
+    "pr": 825,
+    "head": "f5d37c71b86051d3e88bd628cb90dc1afba2a066",
+    "executionSource": "7cb87dcf1973ba1efb004b94fd639111218b8111",
+    "rawSha256": "b8e4376b9b493ebf65e3ae6fdbe4a738d772df87b6b3be2c36d39816afa7e31c",
+    "status": "not_admitted",
+    "ordinaryExperimentStatus": "not_run"
+  },
+  "checks": {
+    "web": {
+      "exitCode": 0,
+      "collected": 348,
+      "passed": 348,
+      "failed": 0,
+      "skipped": 0,
+      "newDisplayCases": 33
+    },
+    "typecheck": {
+      "exitCode": 0
+    },
+    "focusedLint": {
+      "exitCode": 0
+    },
+    "browser": {
+      "exitCode": 0,
+      "widths": [
+        1440,
+        1024,
+        390
+      ],
+      "pageErrors": [],
+      "capturesDisabledOnFinalInteractionReplay": true
+    },
+    "mechanicalScan": {
+      "exitCode": 0,
+      "findings": [],
+      "sourceRevision": "687e3dc87913064da2bed78bf6c161394aab1b81",
+      "laterSelectorFix": "automatic hook reported no deterministic issues"
+    }
+  },
+  "screenshots": {
+    "revision": "bd830c3bd5bad2b06328e967fdf3e5459d06fffd",
+    "uiFilesByteIdenticalToFinalSource": [
+      "platform/apps/web/package.json",
+      "platform/apps/web/src/app/(workspace)/evaluation/growth-equity-reference/page.tsx",
+      "platform/apps/web/src/app/(workspace)/evaluation/growth-equity-reference/reference.module.css",
+      "platform/apps/web/src/app/(workspace)/evaluation/page.tsx",
+      "platform/apps/web/src/lib/m8/fixtures/growth-equity-825-observed.json",
+      "platform/apps/web/src/lib/m8/growth-equity-reference.ts"
+    ],
+    "note": "Captured in confirmation batch; financial/state/navigation/width assertions passed, then a keyboard-modality test-harness assertion failed. Corrected harness subsequently passed without another screenshot or UI edit."
+  },
+  "retainedFailures": [
+    {
+      "revision": "687e3dc87913064da2bed78bf6c161394aab1b81",
+      "outcome": "selector accessible label could not be addressed by exact name; fixed with explicit htmlFor/id"
+    },
+    {
+      "revision": "bd830c3bd5bad2b06328e967fdf3e5459d06fffd",
+      "outcome": "focus-visible assertion ran in mouse modality after details clicks; test corrected to exercise actual Tab/Shift-Tab keyboard focus and ArrowRight scrolling"
+    }
+  ],
+  "environment": {
+    "node": "24.22.3",
+    "pnpmActual": "11.25.0 fallback with dependency auto-install disabled",
+    "pnpmDeclared": "10.33.3",
+    "next": "15.5.29",
+    "typescript": "5.9.3",
+    "playwright": "1.65.1",
+    "chromium": "151.0.7922.34",
+    "os": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "commands": [
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run typecheck",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run lint src/lib/m8/growth-equity-reference.ts src/lib/m8/growth-equity-reference.test.mjs scripts/growth-equity-reference-browser-check.mjs src/app/(workspace)/evaluation/growth-equity-reference/page.tsx",
+    "GEFI_MODE=demo pnpm exec next dev --hostname 127.0.0.1 --port 3246",
+    "WEB_TEST_CAPTURE_SCREENSHOTS=0 WEB_TEST_URL=http://127.0.0.1:3246 WEB_TEST_EVIDENCE=<fresh-directory> CHROMIUM_EXECUTABLE_PATH=<installed-browser> pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test:growth-equity-browser"
+  ],
+  "sourceFiles": {
+    "platform/apps/web/package.json": "0f6aae49434f5c7f7ca0aa8b582a86247fc8192e2d68f4a68f66aeadf224cfba",
+    "platform/apps/web/scripts/growth-equity-reference-browser-check.mjs": "c3ad84f0217f8570a817ea2820a06f70cda5cda010a888d32d4d1a1f35eb068a",
+    "platform/apps/web/src/app/(workspace)/evaluation/growth-equity-reference/page.tsx": "b7239ae4d95286295961e6cab5a092ba70ac0ca41872b9196d6d05703da66775",
+    "platform/apps/web/src/app/(workspace)/evaluation/growth-equity-reference/reference.module.css": "d514e6d2be8be30ab99405498d0fa3d505215441dabb722c4e560fa87fc6840c",
+    "platform/apps/web/src/app/(workspace)/evaluation/page.tsx": "2160d260ace37db8198f923549d2a1540bebd84ef1da7a4c3a6d78c583bf5db3",
+    "platform/apps/web/src/lib/m8/fixtures/growth-equity-825-observed.json": "b8e4376b9b493ebf65e3ae6fdbe4a738d772df87b6b3be2c36d39816afa7e31c",
+    "platform/apps/web/src/lib/m8/growth-equity-reference.test.mjs": "b10a3e8b99a7be89143df85dea9d6551ccf08ccbfbdaaf3ef3186661b0f7edf0",
+    "platform/apps/web/src/lib/m8/growth-equity-reference.ts": "d80483987057b124d2f4f6e648f8119de0ac0c122a80088334a9db77f6f34ba5",
+    "platform/docs/financial/growth-equity-reference-display.md": "061181ada8cd5744cbc7fad4ee577740d8a357209b764eceb69a7ee101270c30"
+  },
+  "artifacts": {
+    "browser-summary.json": {
+      "sha256": "ada6d66aac4545e507b9cc9ed4aaf65a88e47a2ffb244f92b940f8f3fef608ed",
+      "bytes": 534
+    },
+    "browser.txt": {
+      "sha256": "e79e9de78fb671c3610c21eee10e826a9610f9dd2d4fc43f5430ed9c566b272b",
+      "bytes": 486
+    },
+    "confirmation-harness-failure.txt": {
+      "sha256": "283e7d31f70d0b2a012036aeb2d46c89860157a1ee451b387867529962beec57",
+      "bytes": 733
+    },
+    "first-browser-failure.txt": {
+      "sha256": "be59fa14aa88445374ab7f2c28a9161ee022b9d819f22dfe28cf9d9f8c56450a",
+      "bytes": 863
+    },
+    "lint.txt": {
+      "sha256": "b93bf365d202c3ec87d8bba9c4f40a3ebc6e92f158c75e911dfde5282aac09c4",
+      "bytes": 207
+    },
+    "mechanical-scan.json": {
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3
+    },
+    "mixed-1024.png": {
+      "sha256": "a3d44c1fb6ad62147e8e51408b85695ddb6994f585acddc9974db330d23a4988",
+      "bytes": 340298
+    },
+    "mixed-1440.png": {
+      "sha256": "606c1a16e54fca863e072fd7856db172478bafd36463104e23f07f2ed9eed9e9",
+      "bytes": 380001
+    },
+    "mixed-390.png": {
+      "sha256": "1b1793d7bfaa8ef09427acc0ec5605bdc866a373757a65d63c83e8cb884a141b",
+      "bytes": 283547
+    },
+    "typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    },
+    "unresolved-390.png": {
+      "sha256": "339300290b96870ae79bcee864c8477a15481b318e123971771dddd37ef281f9",
+      "bytes": 127871
+    },
+    "web-tests.txt": {
+      "sha256": "0bfe3d19d1b7a508f126900e075b8a7690c768aca0d6bc6e9e00e7bbb920ab5c",
+      "bytes": 69355
+    }
+  },
+  "remainingGates": [
+    "reviewed owner result/status contract and version declaration",
+    "GF-M29 runtime allowlist/activation, rights and shared result/receipt admission/readback",
+    "an approved unresolved-terms result state rather than the UI-only failure fixture",
+    "authorized financial result journey and current access recovery",
+    "broader financial/operating validation where permitted data exist"
+  ],
+  "notEstablished": [
+    "authorized project run",
+    "new quantitative experiment",
+    "predictive return or probability calibration",
+    "individual shareholder identities",
+    "legal approval of security terms",
+    "full issue completion"
+  ]
+}
