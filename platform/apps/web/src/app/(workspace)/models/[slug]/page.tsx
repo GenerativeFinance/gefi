@@ -42,6 +42,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       {model.experimentId === "GF-M28" && <Link className="btn" href={purchaseReviewHref}>Review recorded purchase price allocation</Link>}
     </section>
     {model.experimentId === "GF-M09" && <VendorAlertReadback />}
+    {model.experimentId === "GF-M12" && <Link className="btn" href="/models/claim-fraud-vision/screening">Inspect retained claim screening states</Link>}
     {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">
       <h2 id="renewable-recorded-results">Recorded renewable results</h2>
       <p>Inspect accepted synthetic generation, negative-price cash and construction financing cases. Recorded evidence is available; an authorized project run is not supplied by this view.</p>
