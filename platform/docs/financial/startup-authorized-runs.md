@@ -50,6 +50,22 @@ separated by a database restart.
   - All four attempts reopen with exact bytes and replay with 200.
   - Another project gets 404.
   - A downgraded grant gives 403 on reads and 404 on runs.
+  - **Shared reader:** each of the four results is read through
+    `reconcileValuationScenario` (`valuation-scenario-reconciliation.md`) with its own funding input. For each:
+    - the input match is exact;
+    - source revision, engine and declaration digests are the admitted producer's;
+    - the receipt id and artifact digest are the retained ones;
+    - the output equals the retained bytes.
+  - **Distinct financing assumptions:** reading the committed-round result against the no-round input
+    reports exactly `$.funding[0]` as `absent_in_history`. Reading the conditional-round result against
+    the committed-round input reports `$.funding[1]`. Reading a result as `runway-1_0_0` is refused
+    with `valuation_scenario_model_identity`.
+  - **Reproducibility:** the committed, no-round and conditional assumptions each re-run under a new key.
+    Each gives a new attempt and receipt whose output equals the retained output, and the shared
+    reader returns the same value.
+  - **Binding refusals:** a retained key with a different funding input returns 409. A producer whose
+    engine or declaration digest differs from the registered version returns 409
+    `valuation_version_binding_mismatch`. No attempt or receipt is added.
 
 ## Relation to other #144 work
 
