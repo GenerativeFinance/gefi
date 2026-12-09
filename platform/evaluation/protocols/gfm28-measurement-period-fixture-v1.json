@@ -1,0 +1,61 @@
+{
+  "id": "synthetic-technology-measurement-v1",
+  "scope": "Public synthetic comparison of acquisition-date inputs. Source dates and identifiers are invented. No accounting approval or posted adjustment.",
+  "baseline": {
+    "profile": "purchase-allocation-2026-12-04",
+    "caseId": "reference-allocation",
+    "archiveSha256": "780e9af1c659ee77c94f5243a76b9af6d956e92c1495bcc1cdeffa70e9643ed6",
+    "producerSha256": "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b"
+  },
+  "versions": [
+    {
+      "source": {
+        "allocationId": "technology-allocation-v1",
+        "supersedes": null,
+        "reportId": "synthetic-technology-allocation-schedule",
+        "reportRevision": "r1",
+        "valuationDate": "2026-01-01",
+        "releasedOn": "2026-02-12",
+        "assetId": "technology",
+        "fairValueMinor": "100",
+        "deferredTaxLiabilityMinor": "10",
+        "contingentFairValueMinor": "20"
+      },
+      "reference": "Measurement 100 cash + 50 stock + 20 contingent = 170. Net assets 100 technology less 20 debt and 10 supplied deferred tax = 70. Signed residual 100 is provisional goodwill.",
+      "expected": {
+        "measurementTotalMinor": "170",
+        "netIdentifiableAssetsMinor": "70",
+        "signedResidualMinor": "100",
+        "goodwillMinor": "100",
+        "bargainAmountRequiringReviewMinor": "0",
+        "allocationResidualMinor": "0",
+        "computationStatus": "computed_provisional"
+      }
+    },
+    {
+      "source": {
+        "allocationId": "technology-allocation-v2",
+        "supersedes": "technology-allocation-v1",
+        "reportId": "synthetic-technology-allocation-schedule",
+        "reportRevision": "r2",
+        "valuationDate": "2026-01-01",
+        "releasedOn": "2026-04-30",
+        "assetId": "technology",
+        "fairValueMinor": "250",
+        "deferredTaxLiabilityMinor": "30",
+        "contingentFairValueMinor": "30"
+      },
+      "reference": "Measurement rises by 10 to 180. Net assets rise by 150 fair value less 20 supplied deferred tax, to 200. The residual changes by 10 - 130 = -120, from 100 to -20. Goodwill is zero and 20 requires bargain review.",
+      "expected": {
+        "measurementTotalMinor": "180",
+        "netIdentifiableAssetsMinor": "200",
+        "signedResidualMinor": "-20",
+        "goodwillMinor": "0",
+        "bargainAmountRequiringReviewMinor": "20",
+        "allocationResidualMinor": "0",
+        "computationStatus": "bargain_review_required"
+      }
+    }
+  ],
+  "expectedSignedResidualChangeMinor": "-120"
+}
