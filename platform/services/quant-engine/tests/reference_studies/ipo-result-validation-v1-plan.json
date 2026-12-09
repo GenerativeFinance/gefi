@@ -1,0 +1,70 @@
+{
+  "baseline": "Independent rational conversion/share identities and explicit hand-calculated per-endpoint fee/proceeds tables. Checker uses Decimal ROUND_HALF_EVEN rather than producer cash.round_even; it never calls ipo.",
+  "id": "ipo-result-validation-v1",
+  "issue": 143,
+  "kind": "deterministic_contract_conformance_not_statistical_evaluation",
+  "limitations": [
+    "All inputs synthetic and supplied approval flags are assertions, not independently verified security-holder rights.",
+    "Passing result conformance is not authorization, registry activation, a data permission or actual offering pricing.",
+    "Comparables, borrowed greenshoe, multi-holder sale allocation/lockups and pro-forma statements remain outside this validator."
+  ],
+  "limits": "Up to100 supplied security records and20 strictly increasing positive price points, existing int64/ratio/date constraints; no network; local check under60s and512MiB observational budget.",
+  "metrics": {
+    "acceptedForgedResults": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "mutations"
+    },
+    "genuineCasesAccepted": {
+      "operator": "eq",
+      "threshold": 7,
+      "unit": "cases"
+    },
+    "handExpectedMismatches": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "fields"
+    },
+    "oldReceiptDifferences": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "fields"
+    }
+  },
+  "mutations": [
+    "per-security redistribution preserving total",
+    "mislabelled endpoint price",
+    "lost endpoint/duplicate endpoint",
+    "wrong fee and net allocation preserving total",
+    "secondary proceeds added to issuer cash",
+    "wrong whole share totals and ownership",
+    "wrong lockup date or retained shares",
+    "fee-block status suppressed",
+    "money/producer/version context swapped",
+    "noncanonical integer or rational fields",
+    "unknown/unreported fields",
+    "unapproved or fractional input conversion"
+  ],
+  "population": {
+    "caseIds": [
+      "mixed-conversion-endpoints",
+      "two-for-one-price-adjustment",
+      "conversion-and-three-for-two-split",
+      "separate-half-even-fee-ties",
+      "primary-only",
+      "secondary-only",
+      "separate-issuer-and-seller-fee-gaps"
+    ],
+    "path": "platform/services/quant-engine/tests/reference_studies/ipo-result-validation-v1-inputs.json",
+    "sha256": "3db54c53739f8e79f15bf8be7ccdaae9118e71ae5d48abf8bf1e02ad9ec51ac3"
+  },
+  "scope": "Complete financial/context output validation for existing ipo-1.0.0 only; no comparables/API activation or pricing study.",
+  "sourcePins": {
+    "platform/evaluation/gfm_protocols/GF-M30.json": "28783ae4c02d6f2654bae124e40afa1216b5db9952b35459b75c7ad8887506a7",
+    "platform/services/quant-engine/gefi_quant/ipo.py": "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9",
+    "platform/services/quant-engine/tests/reference_studies/ipo-2026-12-04-inputs.json": "f5e6e7c96b221a86acc218f2f3b3addc843fbddb8592f251de169f7f8fca2692",
+    "platform/services/quant-engine/tests/reference_studies/ipo-2026-12-04-observed.json": "6bc3266c0dccd1c7adb9067acd8f1cdaf18697133d4597b9f98cdba1a476958b"
+  },
+  "split": "No holdout, fit, tuning or statistical selection: fixed hand-derived reference cases. Retain original registered GF-M30 attempts untouched.",
+  "units": "Whole post-conversion/post-split shares as canonical int64 decimal strings; integer minor-unit prices/cash, exact rational ownership and primary dilution. Input offer lots already post-split."
+}

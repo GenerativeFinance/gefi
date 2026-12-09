@@ -1,0 +1,393 @@
+{
+  "input": {
+    "accounts": [
+      {
+        "exit": {
+          "date": "2026-11-17",
+          "kind": "customer_closure"
+        },
+        "id": "a",
+        "openDate": "2026-11-07",
+        "segment": "retail"
+      },
+      {
+        "exit": {
+          "date": "2026-11-17",
+          "kind": "internal_migration"
+        },
+        "id": "b",
+        "openDate": "2026-11-07",
+        "segment": "retail"
+      },
+      {
+        "exit": {
+          "date": "2026-11-27",
+          "kind": "customer_closure"
+        },
+        "id": "c",
+        "openDate": "2026-11-07",
+        "segment": "retail"
+      },
+      {
+        "exit": null,
+        "id": "d",
+        "openDate": "2026-11-07",
+        "segment": "retail"
+      }
+    ],
+    "cohortId": "synthetic-cohort",
+    "informationCutoff": "2026-12-07",
+    "retentionHorizonsDays": [
+      1,
+      10,
+      20,
+      30,
+      31
+    ],
+    "segments": [
+      "retail"
+    ],
+    "sourceId": "authored-fixture"
+  },
+  "output": {
+    "censoringAssumption": "independent_noninformative_unverified",
+    "cohortId": "synthetic-cohort",
+    "computationStatus": "computed_research",
+    "confidenceIntervals": "not_computed",
+    "configurationSha256": "4e9b806c299ae0468ee6207fc7522669d6569235b70d1629c620e9eb9553d8bf",
+    "excludedAfterCutoff": {
+      "accountEvents": 0,
+      "accountsOpenedAfterCutoff": 0
+    },
+    "experimentScope": "unregistered_grouped_retention_supplement",
+    "experimentStatus": "not_run",
+    "forecastAccuracy": "not_evaluated_no_holdout",
+    "informationCutoff": "2026-12-07",
+    "limitations": [
+      "Single record per account observed from opening; no left truncation, recurrent events, sampling weights or clustered-account variance.",
+      "Greenwood plug-in variance is not calibrated uncertainty; no-events zero is not certainty, terminal all-event uncertainty is unavailable.",
+      "Beyond-follow-up values are carried descriptive step values, not supported forecasts. Internal migration censoring may be informative; sensitivity is not a validated assumption.",
+      "No monetary runoff, balance/interest-rate model, empirical holdout, authoritative snapshot or authorized execution/registry admission is created."
+    ],
+    "model": "GF-M83",
+    "modelVersion": "deposit-retention-grouped-1.0.0",
+    "resourceProfile": {
+      "algorithm": "grouped_age_removals_sorted_once_per_segment",
+      "maximumAccounts": 50000,
+      "maximumExactBits": 4096,
+      "maximumObservedAgeDays": 36500,
+      "maximumRatioCharacters": 4000000
+    },
+    "segments": [
+      {
+        "accounts": {
+          "customerClosures": 2,
+          "inCohort": 4,
+          "internalMigrations": 1,
+          "openAtCutoff": 1
+        },
+        "cohortStatus": "observed",
+        "customerRetention": {
+          "atHorizons": [
+            {
+              "atRisk": 4,
+              "day": 1,
+              "greenwoodSum": {
+                "denominator": "1",
+                "numerator": "0"
+              },
+              "status": "estimated",
+              "survival": {
+                "denominator": "1",
+                "numerator": "1"
+              },
+              "uncertaintyStatus": "no_events_plugin_zero_not_certainty",
+              "variance": {
+                "denominator": "1",
+                "numerator": "0"
+              }
+            },
+            {
+              "atRisk": 4,
+              "day": 10,
+              "greenwoodSum": {
+                "denominator": "12",
+                "numerator": "1"
+              },
+              "status": "estimated",
+              "survival": {
+                "denominator": "4",
+                "numerator": "3"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "64",
+                "numerator": "3"
+              }
+            },
+            {
+              "atRisk": 2,
+              "day": 20,
+              "greenwoodSum": {
+                "denominator": "12",
+                "numerator": "7"
+              },
+              "status": "estimated",
+              "survival": {
+                "denominator": "8",
+                "numerator": "3"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "256",
+                "numerator": "21"
+              }
+            },
+            {
+              "atRisk": 1,
+              "day": 30,
+              "greenwoodSum": {
+                "denominator": "12",
+                "numerator": "7"
+              },
+              "status": "estimated",
+              "survival": {
+                "denominator": "8",
+                "numerator": "3"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "256",
+                "numerator": "21"
+              }
+            },
+            {
+              "atRisk": 0,
+              "day": 31,
+              "greenwoodSum": {
+                "denominator": "12",
+                "numerator": "7"
+              },
+              "status": "beyond_follow_up",
+              "survival": {
+                "denominator": "8",
+                "numerator": "3"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "256",
+                "numerator": "21"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "atRisk": 4,
+              "day": 10,
+              "events": 1,
+              "greenwoodSum": {
+                "denominator": "12",
+                "numerator": "1"
+              },
+              "survival": {
+                "denominator": "4",
+                "numerator": "3"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "64",
+                "numerator": "3"
+              }
+            },
+            {
+              "atRisk": 2,
+              "day": 20,
+              "events": 1,
+              "greenwoodSum": {
+                "denominator": "12",
+                "numerator": "7"
+              },
+              "survival": {
+                "denominator": "8",
+                "numerator": "3"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "256",
+                "numerator": "21"
+              }
+            }
+          ]
+        },
+        "migrationAsExitSensitivity": {
+          "atHorizons": [
+            {
+              "atRisk": 4,
+              "day": 1,
+              "greenwoodSum": {
+                "denominator": "1",
+                "numerator": "0"
+              },
+              "status": "estimated",
+              "survival": {
+                "denominator": "1",
+                "numerator": "1"
+              },
+              "uncertaintyStatus": "no_events_plugin_zero_not_certainty",
+              "variance": {
+                "denominator": "1",
+                "numerator": "0"
+              }
+            },
+            {
+              "atRisk": 4,
+              "day": 10,
+              "greenwoodSum": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "status": "estimated",
+              "survival": {
+                "denominator": "2",
+                "numerator": "1"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "16",
+                "numerator": "1"
+              }
+            },
+            {
+              "atRisk": 2,
+              "day": 20,
+              "greenwoodSum": {
+                "denominator": "4",
+                "numerator": "3"
+              },
+              "status": "estimated",
+              "survival": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "64",
+                "numerator": "3"
+              }
+            },
+            {
+              "atRisk": 1,
+              "day": 30,
+              "greenwoodSum": {
+                "denominator": "4",
+                "numerator": "3"
+              },
+              "status": "estimated",
+              "survival": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "64",
+                "numerator": "3"
+              }
+            },
+            {
+              "atRisk": 0,
+              "day": 31,
+              "greenwoodSum": {
+                "denominator": "4",
+                "numerator": "3"
+              },
+              "status": "beyond_follow_up",
+              "survival": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "64",
+                "numerator": "3"
+              }
+            }
+          ],
+          "steps": [
+            {
+              "atRisk": 4,
+              "day": 10,
+              "events": 2,
+              "greenwoodSum": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "survival": {
+                "denominator": "2",
+                "numerator": "1"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "16",
+                "numerator": "1"
+              }
+            },
+            {
+              "atRisk": 2,
+              "day": 20,
+              "events": 1,
+              "greenwoodSum": {
+                "denominator": "4",
+                "numerator": "3"
+              },
+              "survival": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "uncertaintyStatus": "greenwood_plugin_unvalidated_censoring",
+              "variance": {
+                "denominator": "64",
+                "numerator": "3"
+              }
+            }
+          ]
+        },
+        "removalTable": [
+          {
+            "administrativeCensors": 0,
+            "atRisk": 4,
+            "customerClosures": 1,
+            "day": 10,
+            "internalMigrations": 1,
+            "remainingAfterDay": 2,
+            "totalRemovals": 2
+          },
+          {
+            "administrativeCensors": 0,
+            "atRisk": 2,
+            "customerClosures": 1,
+            "day": 20,
+            "internalMigrations": 0,
+            "remainingAfterDay": 1,
+            "totalRemovals": 1
+          },
+          {
+            "administrativeCensors": 1,
+            "atRisk": 1,
+            "customerClosures": 0,
+            "day": 30,
+            "internalMigrations": 0,
+            "remainingAfterDay": 0,
+            "totalRemovals": 1
+          }
+        ],
+        "segment": "retail"
+      }
+    ],
+    "sourceId": "authored-fixture",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "target": "account_count_retention_not_balance_runoff",
+    "tieConvention": "events_before_same_age_censor_removals",
+    "timeConvention": "calendar_age_days_from_opening_observed_at_cutoff"
+  },
+  "scope": "Observed authored synthetic tie/censor example, not an independent oracle or authorized service run."
+}

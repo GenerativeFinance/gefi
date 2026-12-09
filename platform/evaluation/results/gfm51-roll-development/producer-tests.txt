@@ -1,0 +1,27 @@
+test_contract_roll_continuity (test_trend_following.TrendFollowingTests.test_contract_roll_continuity) ... ok
+test_cost_equals_turnover_times_rate_and_baseline_reported (test_trend_following.TrendFollowingTests.test_cost_equals_turnover_times_rate_and_baseline_reported) ... ok
+test_future_bar_perturbation_cannot_change_past_exposure (test_trend_following.TrendFollowingTests.test_future_bar_perturbation_cannot_change_past_exposure) ... ok
+test_hand_momentum_roll_and_costs (test_trend_following.TrendFollowingTests.test_hand_momentum_roll_and_costs) ... ok
+test_policy_and_assurance_boundaries (test_trend_following.TrendFollowingTests.test_policy_and_assurance_boundaries) ... ok
+test_shifted_timestamps_shift_positions_and_leakage_is_detectable (test_trend_following.TrendFollowingTests.test_shifted_timestamps_shift_positions_and_leakage_is_detectable) ... ok
+test_walk_forward_selects_on_train_only_and_keeps_losing_folds (test_trend_following.TrendFollowingTests.test_walk_forward_selects_on_train_only_and_keeps_losing_folds) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.095s
+
+OK
+test_trend_following.py {'collected': 7, 'passed': 7, 'failed': 0, 'skipped': 0}
+test_as_of_truncation_and_invalid_grids (test_directional_sensitivity.BreakoutSensitivityTests.test_as_of_truncation_and_invalid_grids) ... ok
+test_every_cell_retained_and_cost_is_linear (test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear) ... ok
+test_hand_grid_baseline_and_break_even (test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even) ... ok
+test_break_even_brackets_and_borrow_fee_is_monotone (test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone) ... ok
+test_hand_grid_and_break_even (test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even) ... ok
+test_break_even_brackets_the_sign_change_and_grid_is_monotone (test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone) ... ok
+test_hand_break_even (test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even) ... ok
+test_overlapping_folds_are_not_compounded_and_grids_validated (test_directional_sensitivity.TrendSensitivityTests.test_overlapping_folds_are_not_compounded_and_grids_validated) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.059s
+
+OK
+test_directional_sensitivity.py {'collected': 8, 'passed': 8, 'failed': 0, 'skipped': 0}

@@ -1,17 +1,20 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PaymentReadback } from "@/components/m8/payment-readback";
 import { Shell } from "@/components/m8/shell";
+import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
 import { StatePanel } from "@/components/m8/state-panel";
 import { acceptedDefinitions, findDefinition } from "@/lib/m8/catalogue";
+import { purchaseReviewHref } from "@/lib/m8/purchase-review";
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ settlement?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props) {
   const model = findDefinition((await params).slug);
   return { title: model ? `${model.name} — GeFi` : "Model specification unavailable — GeFi" };
 }
 
-export default async function DefinitionPage({ params }: Props) {
+export default async function DefinitionPage({ params, searchParams }: Props) {
   const model = findDefinition((await params).slug);
   if (!model) notFound();
   const definition = acceptedDefinitions.find(item => item.id === model.id);
@@ -25,7 +28,13 @@ export default async function DefinitionPage({ params }: Props) {
         <dt>Programme area</dt><dd>{model.wing}</dd>
       </dl>
       <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
+      {model.experimentId === "GF-M28" && <Link className="btn" href={purchaseReviewHref}>Review recorded purchase price allocation</Link>}
     </section>
+    {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">
+      <h2 id="renewable-recorded-results">Recorded renewable results</h2>
+      <p>Inspect accepted synthetic generation, negative-price cash and construction financing cases. Recorded evidence is available; an authorized project run is not supplied by this view.</p>
+      <Link className="btn" href="/models/renewable-project-modeler/results">Inspect recorded renewable results</Link>
+    </section>}
     {definition && <section className="card col" aria-labelledby="accepted-definition">
       <h2 id="accepted-definition">Registry requirements</h2>
       <p>{definition.purpose}</p>
@@ -37,12 +46,17 @@ export default async function DefinitionPage({ params }: Props) {
       <ul>{definition.evaluationRequirements.map(requirement => <li key={requirement}>{requirement}</li>)}</ul>
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare local version records</Link>
     </section>}
+    {model.experimentId === "GF-M14" && <PaymentReadback hasObservation={(await searchParams).settlement !== "absent"} />}
+    {model.slug === "momentum-factor-screener" && <MomentumExclusions />}
     <StatePanel title="Executable version unavailable" tone="warning">
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
     </StatePanel>
     <section className="card col" aria-labelledby="distribution-heading">
       <h2 id="distribution-heading">Distribution</h2>
       <dl className="kvs"><dt>Deployment</dt><dd>Unavailable</dd><dt>Marketplace listing</dt><dd>Unavailable</dd></dl>
+      {model.experimentId === "GF-M30" && (
+        <Link className="btn" href="/evaluation/owner-reference?ipoScenario=mixed-conversion-endpoints">Review recorded IPO scenarios</Link>
+      )}
       <Link className="btn" href="/models">Back to the catalogue</Link>
     </section>
   </Shell>;

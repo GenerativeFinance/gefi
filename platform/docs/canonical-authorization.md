@@ -18,6 +18,60 @@ The relay must forward the fixed `POST /v1/verify` route to the private binding.
 Give the Node process permission to connect and restrict socket creation and
 replacement to the relay operator. GitHub OAuth credentials stay with `gefi-auth`.
 
+### Staging browser session handoff
+
+The browser requests same-origin `GET /api/workspace/access`. The trusted
+staging ingress must resolve a current browser session on the server and supply
+its app-issued user bearer to this endpoint. It should strip any client-supplied
+identity or role headers before applying its own session context. The web
+endpoint forwards the user credential to the canonical owner API to recheck
+identity and project grants. It returns only scoped identifiers and roles.
+Missing or revoked user credentials require sign-in. Provider failure leaves
+the access view unavailable until a fresh request succeeds. The response is
+private and non-cacheable.
+
+To run hosted acceptance, the operator must supply:
+
+- An authorized **staging GitHub OAuth app** configured for the staging session
+  issuer’s callback, plus a staging test account linked by immutable
+  `github|<id>` to a canonical PostgreSQL user. Give that user current membership
+  and a grant to a disposable staging project. Issue a revocable
+  app-specific OAuth user token and arrange a replacement session for recovery.
+- The private staging `gefi-auth` Worker with
+  `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` stored there. Set
+  `AUTH_USER_AUDIENCE` and canonical `GEFI_IDENTITY_AUDIENCE` to the same
+  staging audience, for example `gefi-api:user:staging`. The trusted relay must
+  mount `GEFI_IDENTITY_SOCKET` for the canonical Node process.
+- A migrated staging `DATABASE_URL` and provisioned `GEFI_ORGANIZATION_ID`
+  for the authenticated Node runtime. Supply the staging browser origin and
+  its trusted ingress/session issuer, and configure the web service’s
+  `GEFI_MODE` and `API_INTERNAL_URL` for that owner API. Arrange a staging-only
+  provider or relay outage that can be restored safely.
+
+OAuth app secrets belong to the private verifier. Participant and service
+credentials remain on their dedicated routes. The current controlled Node
+composition uses `GEFI_MODE=demo` with an authenticated PostgreSQL tenant and
+private relay. The production startup guard remains a separate deployment gate.
+This repository’s workspace access route consumes the handoff. Hosted session
+issuance and OAuth exchange are operator dependencies.
+
+For the local qualification, build the web app first. From its directory run:
+
+```bash
+TEST_IDENTITY_BROWSER_DATABASE_URL=postgres://postgres@127.0.0.1:5432/identity_browser_test \
+  pnpm --dir ../api exec tsx ../web/scripts/workspace-session-browser-check.mjs
+```
+
+Use an **empty disposable local database** and an installed Playwright Chromium
+(or set `CHROMIUM_EXECUTABLE_PATH`). The check runs the actual web proxy,
+canonical Node API, PostgreSQL and private verifier handler. A loopback ingress
+and GitHub HTTP responses simulate the session handoff and provider. The
+fixture uses an HttpOnly session reference and keeps the bearer on the server.
+The test verifies revoked-session sign-in, outage recovery, fresh role and grant
+readback, and rejection of service and participant credentials.
+
+### Canonical process
+
 The authenticated PostgreSQL entry requires `GEFI_MODE=demo`, `DATABASE_URL`, a
 provisioned `GEFI_ORGANIZATION_ID`, and the socket and audience settings above.
 It binds loopback and checks the database schema, tenant and identity relay before
