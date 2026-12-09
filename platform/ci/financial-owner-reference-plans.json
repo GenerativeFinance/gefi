@@ -8042,5 +8042,100 @@
         }
       }
     }
+  },
+  {
+    "id": "stat-arb-causal-2026-12-09",
+    "modelDefinitionId": "model-statistical-arbitrage-engine",
+    "producer": "gefi_quant.stat_arb_causal.stat_arb_causal",
+    "fixtureSha256": "3b68a1c25e9be59be98d8ec2a393c47db19cf5388ba65cb71b3131e30304ce40",
+    "protocolDigest": "e6c86c6eb415c2320041a00678979fa410a46fadf3ff5dc830c01848b10d627c",
+    "population": [
+      "held_out_delisting_keeps_formation",
+      "missing_delisting_return_rejected",
+      "no_delisting_all_names_formed",
+      "proof_required_blocked",
+      "relisting_rejected",
+      "train_test_overlap_rejected",
+      "training_delisting_drops_outer_name_only"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "refused input field path",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 2
+      },
+      "modelVersion": {
+        "unit": "producer version identity",
+        "denominator": 1
+      },
+      "separation.universeAndFits": {
+        "unit": "tagged separation rule",
+        "denominator": 1
+      },
+      "separation.thresholdSelection": {
+        "unit": "tagged separation rule",
+        "denominator": 1
+      },
+      "folds.0.train": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.test": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerTrain": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerValidation": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerFormationNames": {
+        "unit": "asset identifiers (sorted)",
+        "denominator": 3
+      },
+      "folds.0.outerFormationNames": {
+        "unit": "asset identifiers (sorted)",
+        "denominator": 3
+      },
+      "folds.0.multipleTestingSensitivity.none.candidateCount": {
+        "unit": "count of names",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "1abc08d42bd1d8c604b7d0da977300fb88f7e0e9e59dc5517e771886fa65a036",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M57",
+      "algorithmVersion": "stat-arb-causal-1.0.0",
+      "unitlessOutcomes": {
+        "train_test_overlap_rejected": {
+          "errorCode": "TRAIN_TEST_OVERLAP",
+          "field": "folds"
+        },
+        "missing_delisting_return_rejected": {
+          "errorCode": "DELISTING_RETURN_REQUIRED",
+          "field": "assets.delistingReturn"
+        },
+        "relisting_rejected": {
+          "errorCode": "RELISTING_NOT_SUPPORTED",
+          "field": "assets.prices"
+        }
+      }
+    }
   }
 ]
