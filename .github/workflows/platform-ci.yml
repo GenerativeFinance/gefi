@@ -75,15 +75,21 @@ jobs:
             "TEST_NATIVE_VERIFIER_BIN=$RUNNER_TEMP/verifier-build/debug/gefi-zk-verifier" >> "$GITHUB_ENV"
       - name: Counted tests, typecheck, lint and production build
         env:
+          CI_JOB_ID: ${{ job.check_run_id }}
           TEST_CASH_PYTHON: ${{ steps.accountant-python.outputs.python-path }}
         run: python ci/run.py typescript
+      - name: Report the first failure (summary, annotation, artifact)
+        if: always()
+        run: python3 ci/failures.py annotate typescript
       - name: Upload normalized results only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-typescript
           overwrite: true # A rerun must replace its prior normalized lane report.
-          path: platform/ci-results/typescript.json
+          path: |
+            platform/ci-results/typescript.json
+            platform/ci-results/first-failure/typescript.json
           if-no-files-found: error
           retention-days: 7
 
@@ -120,14 +126,21 @@ jobs:
             "CI_ACCOUNTANT_PYTHON=$RUNNER_TEMP/accountant-python/bin/python" \
             "CI_MECHANISM_PYTHON=$RUNNER_TEMP/mechanism-python/bin/python" >> "$GITHUB_ENV"
       - name: Python contracts, synthetic services and CI failure fixtures
+        env:
+          CI_JOB_ID: ${{ job.check_run_id }}
         run: python ci/run.py python
+      - name: Report the first failure (summary, annotation, artifact)
+        if: always()
+        run: python3 ci/failures.py annotate python
       - name: Upload normalized results only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-python
           overwrite: true # A rerun must replace its prior normalized lane report.
-          path: platform/ci-results/python.json
+          path: |
+            platform/ci-results/python.json
+            platform/ci-results/first-failure/python.json
           if-no-files-found: error
           retention-days: 7
 
@@ -143,14 +156,21 @@ jobs:
       - name: Pinned Rust with formatter and clippy
         run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt --component clippy
       - name: Locked builds, clippy, formatting and counted Rust tests
+        env:
+          CI_JOB_ID: ${{ job.check_run_id }}
         run: python ci/run.py rust
+      - name: Report the first failure (summary, annotation, artifact)
+        if: always()
+        run: python3 ci/failures.py annotate rust
       - name: Upload normalized results only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-rust
           overwrite: true # A rerun must replace its prior normalized lane report.
-          path: platform/ci-results/rust.json
+          path: |
+            platform/ci-results/rust.json
+            platform/ci-results/first-failure/rust.json
           if-no-files-found: error
           retention-days: 7
 
@@ -173,14 +193,21 @@ jobs:
       - name: Pinned Rust with formatter and clippy
         run: rustup toolchain install 1.91.1 --profile minimal --component rustfmt --component clippy
       - name: Live TypeScript-to-Rust contract conformance
+        env:
+          CI_JOB_ID: ${{ job.check_run_id }}
         run: python ci/run.py contracts
+      - name: Report the first failure (summary, annotation, artifact)
+        if: always()
+        run: python3 ci/failures.py annotate contracts
       - name: Upload normalized results only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-contracts
           overwrite: true # A rerun must replace its prior normalized lane report.
-          path: platform/ci-results/contracts.json
+          path: |
+            platform/ci-results/contracts.json
+            platform/ci-results/first-failure/contracts.json
           if-no-files-found: error
           retention-days: 7
 
@@ -202,15 +229,21 @@ jobs:
           python-version: "3.12.14"
       - name: Affected images, then clean build and bounded smoke when affected
         env:
+          CI_JOB_ID: ${{ job.check_run_id }}
           CI_CONTAINER_SMOKE_OUTPUT: ${{ runner.temp }}/containers-smoke
         run: python ci/run.py containers
+      - name: Report the first failure (summary, annotation, artifact)
+        if: always()
+        run: python3 ci/failures.py annotate containers
       - name: Upload normalized results only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: platform-containers
           overwrite: true # A rerun must replace its prior normalized lane report.
-          path: platform/ci-results/containers.json
+          path: |
+            platform/ci-results/containers.json
+            platform/ci-results/first-failure/containers.json
           if-no-files-found: error
           retention-days: 7
       - name: Upload raw smoke reports (not read by Required)
@@ -401,7 +434,13 @@ jobs:
         with:
           python-version: "3.12.14"
       - run: pnpm install --frozen-lockfile
-      - run: python ci/run.py financial
+      - name: Run the financial lane
+        env:
+          CI_JOB_ID: ${{ job.check_run_id }}
+        run: python ci/run.py financial
+      - name: Report the first failure (summary, annotation, artifact)
+        if: always()
+        run: python3 ci/failures.py annotate financial
       - name: Verify the GF-M admission bundles that are uploaded
         # Re-verifies each exported bundle from the files the artifact below uploads, and records their
         # sha256 and the GF-M38 identities in the log and job summary, so the artifact can be checked
@@ -425,11 +464,14 @@ jobs:
         if: always()
         with:
           name: platform-financial
-          path: platform/ci-results/financial.json
+          path: |
+            platform/ci-results/financial.json
+            platform/ci-results/first-failure/financial.json
           if-no-files-found: error
           retention-days: 7
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        if: always()
+      - name: Upload the conformance evidence when the suite wrote a summary
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles('platform/ci-results/financial-conformance/summary.json') != ''
         with:
           name: financial-conformance-summary
           path: |
@@ -444,6 +486,14 @@ jobs:
             platform/ci-results/financial-conformance/gfm-admissions/*.json
             platform/ci-results/financial-conformance/uploaded-sha256.txt
             platform/ci-results/financial-conformance/verified-bundles.jsonl
+          if-no-files-found: error
+          retention-days: 7
+      - name: Upload why conformance did not run (no summary is ever fabricated)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always() && hashFiles('platform/ci-results/financial-conformance/summary.json') == ''
+        with:
+          name: financial-conformance-summary
+          path: platform/ci-results/financial-conformance/not-run.json
           if-no-files-found: error
           retention-days: 7
       # An artifact can be missing from the run's listing for a few seconds after its upload finalizes

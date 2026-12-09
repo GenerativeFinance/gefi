@@ -162,3 +162,70 @@ def record(lane, check, identity):
 def write(path, document):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(document, indent=2) + "\n")
+
+
+def _escape(value, property=False):
+    """GitHub workflow-command escaping; properties also escape the separators `:` and `,`."""
+    value = str(value).replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return value.replace(":", "%3A").replace(",", "%2C") if property else value
+
+
+def annotation(document):
+    """One `::error` line for a first-failure document, placed on its file and line when both are known."""
+    properties = []
+    line = document.get("line")
+    if document.get("file") and str(line or "").isdecimal():
+        properties += [f"file={_escape(document['file'], True)}", f"line={int(line)}"]
+    properties.append(f"title={_escape(document.get('lane') or 'CI', True)} / {_escape(document.get('check') or 'lane', True)}")
+    message = document.get("message") or document.get("reason") or "failed"
+    if document.get("reason") and document.get("reason") not in message:
+        message = f"{document['reason']}: {message}"
+    return f"::error {','.join(properties)}::{_escape(clip(message))}"
+
+
+def summary(document):
+    rows = [("Lane", document.get("lane")), ("Check", document.get("check")), ("Reason", document.get("reason")),
+            ("Test", document.get("test_id")), ("Location", ":".join(str(v) for v in (document.get("file"), document.get("line")) if v)),
+            ("Message", document.get("message")), ("Source", document.get("source_sha")), ("Run / job", f"{document.get('run_id')} / {document.get('job_id')}")]
+    def cell(value):
+        return "–" if value in (None, "") else str(value).replace("|", "\\|").replace("\n", " ")
+    cells = "\n".join(f"| {name} | {cell(value)} |" for name, value in rows)
+    return f"### First failure\n\n| Field | Value |\n| --- | --- |\n{cells}\n"
+
+
+def annotate(lane, results=ROOT / "ci-results", out=print):
+    """Surface a lane's `first-failure.json` in the job summary, as one annotation and as `first-failure/<lane>.json`.
+
+    Diagnostic only: it never changes the lane's outcome, so it always returns 0. The per-lane copy keeps the file
+    distinct when Required merges every `platform-*` artifact into one directory.
+    """
+    source = Path(results) / "first-failure.json"
+    report = Path(results) / f"{lane}.json"
+    step_summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not source.is_file():
+        if not report.is_file():
+            note = f"### First failure\n\nNo `{lane}.json` report was written; the job failed before the lane runner finished.\n"
+            out(f"::error title={_escape(lane, True)}::No {lane}.json lane report was written")
+            if step_summary:
+                with open(step_summary, "a") as handle:
+                    handle.write(note)
+        return 0
+    try:
+        document = json.loads(source.read_text())
+    except (OSError, ValueError) as error:
+        out(f"::warning title={_escape(lane, True)}::first-failure.json is unreadable: {_escape(error)}")
+        return 0
+    write(Path(results) / "first-failure" / f"{lane}.json", document)
+    out(annotation(document))
+    if step_summary:
+        with open(step_summary, "a") as handle:
+            handle.write(summary(document))
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "annotate":
+        sys.exit(annotate(sys.argv[2]))
+    print("usage: failures.py annotate <lane>", file=sys.stderr)
+    sys.exit(2)
