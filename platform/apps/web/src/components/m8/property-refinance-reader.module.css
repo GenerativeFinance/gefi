@@ -1,0 +1,8 @@
+.reader { min-width: 0; overflow-wrap: anywhere; }
+.reader select { width: 100%; max-width: 38rem; text-align: left; }
+.context dd { min-width: 0; }
+.context code { overflow-wrap: anywhere; font-size: .75rem; }
+.columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.columns > section { min-width: 0; border: 1px solid var(--ln); border-radius: var(--r); padding: 1rem; }
+.raw { max-height: 24rem; overflow: auto; white-space: pre-wrap; font-size: .75rem; }
+@media (max-width: 800px) { .columns { grid-template-columns: 1fr; } }

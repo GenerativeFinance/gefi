@@ -56,6 +56,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       <ul>{definition.evaluationRequirements.map(requirement => <li key={requirement}>{requirement}</li>)}</ul>
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare local version records</Link>
     </section>}
+    {model.slug === "re-acquisition-underwriter" && <Link className="btn" href="/models/re-acquisition-underwriter/refinance">Inspect retained refinance context</Link>}
     {model.experimentId === "GF-M14" && <PaymentReadback hasObservation={(await searchParams).settlement !== "absent"} />}
     {model.slug === "momentum-factor-screener" && <MomentumExclusions />}
     {!vc && <StatePanel title="Executable version unavailable" tone="warning">
