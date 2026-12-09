@@ -1,3 +1,4 @@
+import json
 import copy
 from pathlib import Path
 import tempfile
@@ -56,6 +57,54 @@ class MainProtectionTests(unittest.TestCase):
         self.assertIn("if: always()", self.producers(WORKFLOW.replace("    if: always()\n", ""))[0])
         self.assertIn("no workflow job", self.producers(WORKFLOW.replace("Platform / Required", "Other"))[0])
         self.assertIn("several workflows", self.producers(WORKFLOW, WORKFLOW)[0])
+
+    def contract_problems(self, edit=None, contract_edit=None):
+        """Copy the real workflows (optionally edited) and check them against the real (optionally edited) contract."""
+        import json, shutil
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        for path in mp.WORKFLOWS.glob("*.y*ml"):
+            shutil.copy(path, Path(folder.name, path.name))
+        if edit:
+            name, old, new = edit
+            text = Path(folder.name, name).read_text()
+            self.assertIn(old, text)
+            Path(folder.name, name).write_text(text.replace(old, new, 1))
+        contract = json.loads(mp.CONTRACT.read_text())
+        if contract_edit:
+            contract_edit(contract)
+        return mp.contract_problems(contract, folder.name)
+
+    def test_merge_contract_classifies_every_workflow_and_job(self):
+        self.assertEqual(self.contract_problems(), [])
+        contract = json.loads(mp.CONTRACT.read_text())
+        gated = {(name, job) for name, entry in contract["workflows"].items() for job, decided in entry["jobs"].items() if decided["gated_by_required"]}
+        self.assertIn(("platform-ci.yml", "required"), gated)
+        self.assertTrue(all(name == "platform-ci.yml" for name, _ in gated), "only canonical CI lanes are gated today")
+        self.assertEqual(contract["workflows"]["deploy-cloudflare.yml"]["jobs"]["deploy"]["decision"], "never")
+
+    def test_unclassified_workflow_or_job_fails(self):
+        problems = self.contract_problems(contract_edit=lambda c: c["workflows"].pop("playground-ci.yml"))
+        self.assertEqual(problems, ["playground-ci.yml: unclassified workflow; add it to ci/merge-contract.json"])
+        problems = self.contract_problems(("playground-ci.yml", "jobs:\n", "jobs:\n  lint:\n    runs-on: ubuntu-24.04\n    timeout-minutes: 5\n    steps:\n      - run: true\n"))
+        self.assertEqual(problems, ["playground-ci.yml: unclassified job lint"])
+        problems = self.contract_problems(contract_edit=lambda c: c["workflows"]["service-contracts.yml"]["jobs"]["contracts"].update(reason=" "))
+        self.assertEqual(problems, ["service-contracts.yml: job contracts needs a known decision and a reason"])
+        problems = self.contract_problems(contract_edit=lambda c: c["workflows"]["playground-ci.yml"]["jobs"]["ci"].update(gated_by_required=True))
+        self.assertIn("gated_by_required disagrees", problems[0])
+
+    def test_paths_or_trigger_drift_fails(self):
+        problems = self.contract_problems(("playground-ci.yml", '"playground/**"', '"playground/src/**"'))
+        self.assertEqual(len(problems), 1)
+        self.assertTrue(problems[0].startswith("playground-ci.yml: pull_request paths drift"), problems)
+        problems = self.contract_problems(("platform-docker.yml", 'paths: ["platform/**", ".github/workflows/platform-docker.yml"]\n  push:',
+                                           'paths: ["platform/apps/**", ".github/workflows/platform-docker.yml"]\n  push:'))
+        self.assertEqual(problems, ["platform-docker.yml: pull_request paths drift: contract ['platform/**', '.github/workflows/platform-docker.yml'], "
+                                    "workflow ['platform/apps/**', '.github/workflows/platform-docker.yml']"])
+        problems = self.contract_problems(("service-contracts.yml", "  push:\n", "  workflow_dispatch:\n  push:\n"))
+        self.assertIn("trigger drift", problems[0])
+        self.assertIn("merge contract lists gone.yml", self.contract_problems(
+            contract_edit=lambda c: c["workflows"].update({"gone.yml": {"triggers": [], "paths": {}, "jobs": {}}}))[0])
 
     def test_definition_invariants(self):
         def problems(change):

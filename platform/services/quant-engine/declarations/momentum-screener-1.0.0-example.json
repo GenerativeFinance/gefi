@@ -1,0 +1,683 @@
+{
+  "input": {
+    "announcementLagDays": 1,
+    "asOfDate": "2027-03-01",
+    "corporateActions": [
+      {
+        "exDate": "2026-09-01",
+        "securityId": "C",
+        "sourceId": "split-notice-C",
+        "splitRatio": "2"
+      }
+    ],
+    "earnings": [
+      {
+        "actualEps": "1.1",
+        "announcementDate": "2027-02-10",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "A",
+        "sourceId": "8-K-A-2027-02-10"
+      },
+      {
+        "actualEps": "0.9",
+        "announcementDate": "2027-02-10",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "B",
+        "sourceId": "8-K-B-2027-02-10"
+      },
+      {
+        "actualEps": "1",
+        "announcementDate": "2027-02-10",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "C",
+        "sourceId": "8-K-C-2027-02-10"
+      },
+      {
+        "actualEps": "1.05",
+        "announcementDate": "2027-02-10",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "D",
+        "sourceId": "8-K-D-2027-02-10"
+      }
+    ],
+    "evaluation": null,
+    "expectations": [
+      {
+        "consensusEps": "1",
+        "dispersion": "0.05",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "A",
+        "snapshotDate": "2027-02-01",
+        "sourceId": "consensus-A-2027-02-01"
+      },
+      {
+        "consensusEps": "1.2",
+        "dispersion": "0.05",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "A",
+        "snapshotDate": "2027-02-10",
+        "sourceId": "consensus-A-2027-02-10"
+      },
+      {
+        "consensusEps": "1.2",
+        "dispersion": "0.05",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "A",
+        "snapshotDate": "2027-02-11",
+        "sourceId": "consensus-A-2027-02-11"
+      },
+      {
+        "consensusEps": "1",
+        "dispersion": "0.1",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "C",
+        "snapshotDate": "2027-02-01",
+        "sourceId": "consensus-C-2027-02-01"
+      },
+      {
+        "consensusEps": "1",
+        "dispersion": "0.1",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "D",
+        "snapshotDate": "2027-02-01",
+        "sourceId": "consensus-D-2027-02-01"
+      },
+      {
+        "consensusEps": "1",
+        "dispersion": "0.1",
+        "fiscalPeriod": "FY26Q4",
+        "securityId": "B",
+        "snapshotDate": "2027-02-10",
+        "sourceId": "consensus-B-2027-02-10"
+      }
+    ],
+    "lookbackDays": 365,
+    "market": {
+      "bearThreshold": "-0.1",
+      "indexId": "broad-index",
+      "prices": [
+        {
+          "close": "1000",
+          "date": "2026-03-01"
+        },
+        {
+          "close": "800",
+          "date": "2027-02-01"
+        }
+      ]
+    },
+    "maxAnnouncementAgeDays": 120,
+    "priceToleranceDays": 3,
+    "prices": [
+      {
+        "close": "100",
+        "date": "2026-03-01",
+        "securityId": "A"
+      },
+      {
+        "close": "120",
+        "date": "2027-02-01",
+        "securityId": "A"
+      },
+      {
+        "close": "200",
+        "date": "2027-02-02",
+        "securityId": "A"
+      },
+      {
+        "close": "50",
+        "date": "2026-02-27",
+        "securityId": "B"
+      },
+      {
+        "close": "45",
+        "date": "2027-02-01",
+        "securityId": "B"
+      },
+      {
+        "close": "200",
+        "date": "2026-03-01",
+        "securityId": "C"
+      },
+      {
+        "close": "110",
+        "date": "2027-02-01",
+        "securityId": "C"
+      },
+      {
+        "close": "10",
+        "date": "2026-03-01",
+        "securityId": "D"
+      },
+      {
+        "close": "13",
+        "date": "2027-02-01",
+        "securityId": "D"
+      },
+      {
+        "close": "10",
+        "date": "2026-03-01",
+        "securityId": "E"
+      },
+      {
+        "close": "1",
+        "date": "2027-01-14",
+        "securityId": "E"
+      }
+    ],
+    "requestedAssurance": "none",
+    "securities": [
+      {
+        "delistDate": null,
+        "id": "A",
+        "listedFrom": "2020-01-01",
+        "sector": "tech"
+      },
+      {
+        "delistDate": null,
+        "id": "B",
+        "listedFrom": "2020-01-01",
+        "sector": "tech"
+      },
+      {
+        "delistDate": null,
+        "id": "C",
+        "listedFrom": "2020-01-01",
+        "sector": "energy"
+      },
+      {
+        "delistDate": null,
+        "id": "D",
+        "listedFrom": "2020-01-01",
+        "sector": "energy"
+      },
+      {
+        "delistDate": "2027-01-15",
+        "id": "E",
+        "listedFrom": "2020-01-01",
+        "sector": "tech"
+      }
+    ],
+    "skipDays": 28,
+    "surpriseConvention": "standardised_by_dispersion",
+    "topFraction": "0.5"
+  },
+  "output": {
+    "artifactType": "momentum_screen",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "3c7dcf9ae58172d42e37d85cbfcaeacfbfb2e543cca442eaa1cf8b5fc346c07c",
+    "coverage": {
+      "both": 3,
+      "earningsSurprise": 3,
+      "postAnnouncementSnapshotsExcluded": 3,
+      "priceMomentum": 4,
+      "universe": 4
+    },
+    "crashRegime": {
+      "flag": "elevated_momentum_crash_exposure_post_bear_market",
+      "marketLookbackReturn": {
+        "exact": {
+          "denominator": "5",
+          "numerator": "-1"
+        },
+        "value": -0.2
+      },
+      "status": "computed"
+    },
+    "evaluation": null,
+    "excluded": [
+      {
+        "id": "E",
+        "reason": "delisted_by_as_of"
+      },
+      {
+        "id": "B",
+        "reason": "no_pre_announcement_expectation"
+      }
+    ],
+    "experimentStatus": "not_run",
+    "holdingHorizon": "caller_declared_outside_screen",
+    "input": {
+      "announcementLagDays": 1,
+      "asOfDate": "2027-03-01",
+      "corporateActions": [
+        {
+          "exDate": "2026-09-01",
+          "securityId": "C",
+          "sourceId": "split-notice-C",
+          "splitRatio": "2"
+        }
+      ],
+      "earnings": [
+        {
+          "actualEps": "1.1",
+          "announcementDate": "2027-02-10",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "A",
+          "sourceId": "8-K-A-2027-02-10"
+        },
+        {
+          "actualEps": "0.9",
+          "announcementDate": "2027-02-10",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "B",
+          "sourceId": "8-K-B-2027-02-10"
+        },
+        {
+          "actualEps": "1",
+          "announcementDate": "2027-02-10",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "C",
+          "sourceId": "8-K-C-2027-02-10"
+        },
+        {
+          "actualEps": "1.05",
+          "announcementDate": "2027-02-10",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "D",
+          "sourceId": "8-K-D-2027-02-10"
+        }
+      ],
+      "evaluation": null,
+      "expectations": [
+        {
+          "consensusEps": "1",
+          "dispersion": "0.05",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "A",
+          "snapshotDate": "2027-02-01",
+          "sourceId": "consensus-A-2027-02-01"
+        },
+        {
+          "consensusEps": "1.2",
+          "dispersion": "0.05",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "A",
+          "snapshotDate": "2027-02-10",
+          "sourceId": "consensus-A-2027-02-10"
+        },
+        {
+          "consensusEps": "1.2",
+          "dispersion": "0.05",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "A",
+          "snapshotDate": "2027-02-11",
+          "sourceId": "consensus-A-2027-02-11"
+        },
+        {
+          "consensusEps": "1",
+          "dispersion": "0.1",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "C",
+          "snapshotDate": "2027-02-01",
+          "sourceId": "consensus-C-2027-02-01"
+        },
+        {
+          "consensusEps": "1",
+          "dispersion": "0.1",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "D",
+          "snapshotDate": "2027-02-01",
+          "sourceId": "consensus-D-2027-02-01"
+        },
+        {
+          "consensusEps": "1",
+          "dispersion": "0.1",
+          "fiscalPeriod": "FY26Q4",
+          "securityId": "B",
+          "snapshotDate": "2027-02-10",
+          "sourceId": "consensus-B-2027-02-10"
+        }
+      ],
+      "lookbackDays": 365,
+      "market": {
+        "bearThreshold": "-0.1",
+        "indexId": "broad-index",
+        "prices": [
+          {
+            "close": "1000",
+            "date": "2026-03-01"
+          },
+          {
+            "close": "800",
+            "date": "2027-02-01"
+          }
+        ]
+      },
+      "maxAnnouncementAgeDays": 120,
+      "priceToleranceDays": 3,
+      "prices": [
+        {
+          "close": "100",
+          "date": "2026-03-01",
+          "securityId": "A"
+        },
+        {
+          "close": "120",
+          "date": "2027-02-01",
+          "securityId": "A"
+        },
+        {
+          "close": "200",
+          "date": "2027-02-02",
+          "securityId": "A"
+        },
+        {
+          "close": "50",
+          "date": "2026-02-27",
+          "securityId": "B"
+        },
+        {
+          "close": "45",
+          "date": "2027-02-01",
+          "securityId": "B"
+        },
+        {
+          "close": "200",
+          "date": "2026-03-01",
+          "securityId": "C"
+        },
+        {
+          "close": "110",
+          "date": "2027-02-01",
+          "securityId": "C"
+        },
+        {
+          "close": "10",
+          "date": "2026-03-01",
+          "securityId": "D"
+        },
+        {
+          "close": "13",
+          "date": "2027-02-01",
+          "securityId": "D"
+        },
+        {
+          "close": "10",
+          "date": "2026-03-01",
+          "securityId": "E"
+        },
+        {
+          "close": "1",
+          "date": "2027-01-14",
+          "securityId": "E"
+        }
+      ],
+      "requestedAssurance": "none",
+      "securities": [
+        {
+          "delistDate": null,
+          "id": "A",
+          "listedFrom": "2020-01-01",
+          "sector": "tech"
+        },
+        {
+          "delistDate": null,
+          "id": "B",
+          "listedFrom": "2020-01-01",
+          "sector": "tech"
+        },
+        {
+          "delistDate": null,
+          "id": "C",
+          "listedFrom": "2020-01-01",
+          "sector": "energy"
+        },
+        {
+          "delistDate": null,
+          "id": "D",
+          "listedFrom": "2020-01-01",
+          "sector": "energy"
+        },
+        {
+          "delistDate": "2027-01-15",
+          "id": "E",
+          "listedFrom": "2020-01-01",
+          "sector": "tech"
+        }
+      ],
+      "skipDays": 28,
+      "surpriseConvention": "standardised_by_dispersion",
+      "topFraction": "0.5"
+    },
+    "limitations": [
+      "high momentum ranks can concentrate in sectors and suffer sharp crash-regime losses; a high rank is not low risk",
+      "earnings and expectation snapshots are caller supplied; their timestamps and authenticity are not verified",
+      "only split adjustments are applied; dividends and other corporate actions are not adjusted",
+      "evaluation uses supplied realised outcomes for one cross-section; it is not a walk-forward study"
+    ],
+    "model": "GF-M68",
+    "modelVersion": "momentum-screener-1.0.0",
+    "percentileUnit": "average_rank_percentile_in_[0,1]",
+    "permittedUse": "research_screen_only",
+    "priceMomentumUnit": "simple_return_decimal_split_adjusted",
+    "rankings": {
+      "combined": [
+        "A",
+        "D",
+        "C"
+      ],
+      "priceOnly": [
+        "D",
+        "A",
+        "C",
+        "B"
+      ],
+      "surpriseOnly": [
+        "A",
+        "D",
+        "C"
+      ]
+    },
+    "riskInterpretation": "high_rank_is_not_low_risk",
+    "securities": [
+      {
+        "agreement": "agree_high",
+        "combinedPercentile": {
+          "exact": {
+            "denominator": "6",
+            "numerator": "5"
+          },
+          "value": 0.8333333333333334
+        },
+        "earningsSurprise": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "2"
+          },
+          "value": 2.0
+        },
+        "id": "A",
+        "priceMomentum": {
+          "exact": {
+            "denominator": "5",
+            "numerator": "1"
+          },
+          "value": 0.2
+        },
+        "pricePercentile": {
+          "exact": {
+            "denominator": "3",
+            "numerator": "2"
+          },
+          "value": 0.6666666666666666
+        },
+        "priceWindow": {
+          "endPriceDate": "2027-02-01",
+          "startPriceDate": "2026-03-01"
+        },
+        "sector": "tech",
+        "surprisePercentile": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "value": 1.0
+        },
+        "surpriseSource": {
+          "announcementDate": "2027-02-10",
+          "earningsSourceId": "8-K-A-2027-02-10",
+          "expectationSnapshotDate": "2027-02-01",
+          "expectationSourceId": "consensus-A-2027-02-01",
+          "fiscalPeriod": "FY26Q4"
+        }
+      },
+      {
+        "agreement": null,
+        "combinedPercentile": null,
+        "earningsSurprise": null,
+        "id": "B",
+        "priceMomentum": {
+          "exact": {
+            "denominator": "10",
+            "numerator": "-1"
+          },
+          "value": -0.1
+        },
+        "pricePercentile": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "value": 0.0
+        },
+        "priceWindow": {
+          "endPriceDate": "2027-02-01",
+          "startPriceDate": "2026-02-27"
+        },
+        "sector": "tech",
+        "surprisePercentile": null,
+        "surpriseSource": null
+      },
+      {
+        "agreement": "agree_low",
+        "combinedPercentile": {
+          "exact": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "value": 0.16666666666666666
+        },
+        "earningsSurprise": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "value": 0.0
+        },
+        "id": "C",
+        "priceMomentum": {
+          "exact": {
+            "denominator": "10",
+            "numerator": "1"
+          },
+          "value": 0.1
+        },
+        "pricePercentile": {
+          "exact": {
+            "denominator": "3",
+            "numerator": "1"
+          },
+          "value": 0.3333333333333333
+        },
+        "priceWindow": {
+          "endPriceDate": "2027-02-01",
+          "startPriceDate": "2026-03-01"
+        },
+        "sector": "energy",
+        "surprisePercentile": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "value": 0.0
+        },
+        "surpriseSource": {
+          "announcementDate": "2027-02-10",
+          "earningsSourceId": "8-K-C-2027-02-10",
+          "expectationSnapshotDate": "2027-02-01",
+          "expectationSourceId": "consensus-C-2027-02-01",
+          "fiscalPeriod": "FY26Q4"
+        }
+      },
+      {
+        "agreement": "disagree",
+        "combinedPercentile": {
+          "exact": {
+            "denominator": "4",
+            "numerator": "3"
+          },
+          "value": 0.75
+        },
+        "earningsSurprise": {
+          "exact": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "value": 0.5
+        },
+        "id": "D",
+        "priceMomentum": {
+          "exact": {
+            "denominator": "10",
+            "numerator": "3"
+          },
+          "value": 0.3
+        },
+        "pricePercentile": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "value": 1.0
+        },
+        "priceWindow": {
+          "endPriceDate": "2027-02-01",
+          "startPriceDate": "2026-03-01"
+        },
+        "sector": "energy",
+        "surprisePercentile": {
+          "exact": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "value": 0.5
+        },
+        "surpriseSource": {
+          "announcementDate": "2027-02-10",
+          "earningsSourceId": "8-K-D-2027-02-10",
+          "expectationSnapshotDate": "2027-02-01",
+          "expectationSourceId": "consensus-D-2027-02-01",
+          "fiscalPeriod": "FY26Q4"
+        }
+      }
+    ],
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "surpriseUnit": "standardised_by_dispersion",
+    "topBucket": {
+      "ids": [
+        "A"
+      ],
+      "maxSectorShare": {
+        "exact": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "value": 1.0
+      },
+      "sectorCounts": {
+        "tech": 1
+      }
+    },
+    "window": {
+      "endInclusive": "2027-02-01",
+      "lookbackDays": 365,
+      "skipDays": 28,
+      "start": "2026-03-01"
+    }
+  },
+  "scope": "Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or investment signal."
+}
