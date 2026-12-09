@@ -18,6 +18,54 @@ The relay must forward the fixed `POST /v1/verify` route to the private binding.
 Give the Node process permission to connect and restrict socket creation and
 replacement to the relay operator. GitHub OAuth credentials stay with `gefi-auth`.
 
+### Running the private identity relay
+
+`apps/api` includes the relay as a runnable process. It listens on a Unix
+socket, serves only `POST /v1/verify`, and forwards only the `Authorization`
+header to the configured `gefi-auth` origin. It holds no OAuth secret and
+caches no result. It drops tenant, role, cookie and forwarding headers, and it
+does not follow redirects. If `gefi-auth` is unreachable, times out after 5.5 s,
+redirects, or answers with anything other than a JSON object of at most 16 KiB
+and status 200, 401 or 503, the relay returns `503 {"ok":false,"error":"auth_unavailable"}`.
+It refuses request bodies (400) and every other method or path (404) without
+calling `gefi-auth`.
+
+| Variable | Meaning |
+| --- | --- |
+| `GEFI_IDENTITY_RELAY_SOCKET` | Absolute socket path. The same path is the API's `GEFI_IDENTITY_SOCKET`. |
+| `GEFI_AUTH_ORIGIN` | The `gefi-auth` origin, with no path or credentials. `https`, or `http` on `127.0.0.1`, `[::1]` or `localhost` for local `wrangler dev`. |
+| `GEFI_IDENTITY_RELAY_SOCKET_MODE` | `0600` (default) or `0660`. Use `0660` when the API runs as another user in the relay's group. |
+
+Start the relay as the relay operator, before the API:
+
+```bash
+install -d -m 0700 /run/gefi-identity
+GEFI_IDENTITY_RELAY_SOCKET=/run/gefi-identity/auth.sock \
+GEFI_AUTH_ORIGIN=http://127.0.0.1:8787 \
+pnpm --dir platform --filter @gefi/api identity-relay
+```
+
+The socket directory must already exist, belong to the relay's user, and not be
+writable by group or others. If the socket path holds a stale socket, the relay
+replaces it. If the path holds any other file, startup fails. The relay prints
+one startup line without the path or origin. A configuration error exits 1 with
+the reason. Then start the API with `GEFI_IDENTITY_SOCKET` set to the same path.
+
+To stop the relay, send SIGTERM or SIGINT. It stops accepting connections,
+removes the socket and exits 0. A running API then reports the verifier as
+unavailable (503) until the relay is back.
+
+`src/identity-relay.test.ts` tests this with local fixtures. It runs the actual
+`gefi-auth` Worker module behind a loopback origin, with GitHub HTTP stubbed.
+The tests cover startup, a verified user identity, revocation, missing verifier
+configuration, an unreachable upstream, redirects, oversized or non-JSON
+answers, header stripping, unsafe configuration, a stale socket and shutdown.
+
+The repository owner decides how a deployed relay reaches the private
+`gefi-auth` Worker, which has no public route. That includes access-controlled
+routing, the OAuth apps and secrets, and the hosted checklist in
+`infrastructure/cloudflare/AUTHENTICATION.md`.
+
 ### Staging browser session handoff
 
 The browser requests same-origin `GET /api/workspace/access`. The trusted

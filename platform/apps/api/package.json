@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "tsx watch src/serve.ts",
     "start": "tsx src/serve.ts",
+    "identity-relay": "node --import tsx src/identity-relay-main.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "tsc --noEmit"
