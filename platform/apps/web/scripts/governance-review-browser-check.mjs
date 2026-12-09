@@ -182,6 +182,8 @@ assert.equal(downloaded.headers.get("x-content-sha256"), sha(artifact));
 
 let delayNext;
 let alterNextScope = false;
+let nextArtifactResponse;
+const submittedArtifactPath = reviewPath + "/" + findingsId + "/artifacts/" + artifactId;
 const upstream = createServer(async (request, response) => {
   try {
     if (delayNext && request.url === reviewPath + "/" + approvedId) {
@@ -194,6 +196,18 @@ const upstream = createServer(async (request, response) => {
       method: request.method,
       headers: request.headers,
     });
+    if (nextArtifactResponse && request.url === submittedArtifactPath && proxied.ok) {
+      const kind = nextArtifactResponse;
+      nextArtifactResponse = undefined;
+      if (kind === "missing") {
+        response.writeHead(404);
+        response.end();
+      } else {
+        response.writeHead(proxied.status, Object.fromEntries(proxied.headers));
+        response.end('{"synthetic":"substituted bytes"}');
+      }
+      return;
+    }
     response.writeHead(proxied.status, Object.fromEntries(proxied.headers));
     if (
       alterNextScope &&
@@ -347,6 +361,44 @@ try {
     await packet.getByText("Open blocking findings: 1.", { exact: true }).waitFor();
     await packet.getByText("No recorded decisions for this request.", { exact: true }).waitFor();
     assert.equal(await packet.getByText(/Document optional sensitivity/).count(), 0);
+    const findingLink = blocker.getByRole("link", { name: "Open submitted artifact" });
+    const artifactPanel = blocker.getByRole("region", { name: "Submitted artifact evidence" });
+    const artifactTitle = artifactPanel.getByRole("heading", { name: "Submitted artifact · Model v1" });
+    const findingSearch = `?review=${findingsId}&finding=${findingId}`;
+    const assertFocus = locator => locator.evaluate(element => element === document.activeElement);
+    await findingLink.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(base + "/reviews/record" + findingSearch + "&evidence=submitted");
+    await artifactPanel.locator("pre").waitFor();
+    assert.equal(await artifactPanel.locator("pre").textContent(), artifact);
+    assert.ok(await assertFocus(artifactTitle));
+    await page.reload();
+    await artifactPanel.locator("pre").waitFor();
+    assert.ok(await assertFocus(artifactTitle));
+    await page.goBack();
+    await page.waitForURL(base + "/reviews/record" + findingSearch);
+    await findingLink.waitFor();
+    assert.ok(await assertFocus(findingLink));
+    await page.reload();
+    await findingLink.waitFor();
+    await page.waitForFunction(id => document.activeElement?.id === id, "review-finding-artifact-" + findingId);
+    assert.equal(await reader.inputValue(), findingsId);
+
+    nextArtifactResponse = "missing";
+    await page.keyboard.press("Enter");
+    await artifactPanel.getByText("The submitted artifact could not be loaded.").waitFor();
+    assert.equal(await artifactPanel.locator("pre").count(), 0);
+    const backToFinding = artifactPanel.getByRole("link", { name: "Return to this finding" });
+    await backToFinding.focus();
+    await page.keyboard.press("Enter");
+    await findingLink.waitFor();
+    assert.ok(await assertFocus(findingLink));
+    nextArtifactResponse = "substituted";
+    await page.keyboard.press("Enter");
+    await artifactPanel.getByText("The returned artifact does not match the submitted revision.").waitFor();
+    assert.equal(await artifactPanel.locator("pre").count(), 0);
+    await page.goBack();
+    await findingLink.waitFor();
 
     const model = state.models.find((row) => row.id === modelId);
     const originalArtifact = state.artifacts.find((row) => row.id === artifactId);
@@ -362,6 +414,14 @@ try {
       await packet.getByText(sha(artifact), { exact: true }).first().waitFor();
       await packet.getByText("Independent fixture approval").first().waitFor();
       assert.equal(await packet.getByText(sha(replacement), { exact: true }).count(), 0);
+      await loadReview(findingsId);
+      await packet.getByRole("heading", { name: /Stale/ }).waitFor();
+      await findingLink.focus();
+      await page.keyboard.press("Enter");
+      await artifactPanel.getByText(/belongs to the original review/).waitFor();
+      await artifactPanel.locator("pre").waitFor();
+      assert.equal(await artifactPanel.locator("pre").textContent(), artifact);
+      assert.equal(await artifactPanel.getByText(/new revision/).count(), 0);
 
       observation = { ...baseObservation, manifestDigest: null };
       const noSourceId = await submit({ artifactId: revisionId });

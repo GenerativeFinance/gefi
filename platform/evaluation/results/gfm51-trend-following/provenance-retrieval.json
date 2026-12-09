@@ -1,0 +1,5412 @@
+{
+ "issue": 163,
+ "limitations": [
+  "Synthetic markets; provenance means the retained digests are reproduced from the registered generator, version and seed, not that any market data was admitted or licensed.",
+  "Development rows are recomputed now from pinned code; they reproduce the retained development aggregates exactly but are not receipts written at the original execution time.",
+  "Final per-market scored rows, window receipts and bootstrap draws remain unavailable."
+ ],
+ "newHoldoutScores": 0,
+ "perMarketRows": {
+  "development": {
+   "parameters": {
+    "fastBars": 1,
+    "rule": "channel_breakout",
+    "slowBars": 55
+   },
+   "reconciliation": {
+    "holdout": {
+     "interval": {
+      "lower": -0.08840019656260034,
+      "upper": 0.22947036819202332
+     },
+     "markets": 80,
+     "mean": 0.0771501889682303,
+     "reproduced": true
+    },
+    "nullHoldout": {
+     "interval": {
+      "lower": -0.16828170365479328,
+      "upper": 0.17036788621307647
+     },
+     "markets": 80,
+     "mean": 0.003177872213426996,
+     "reproduced": true
+    }
+   },
+   "rows": {
+    "holdout": [
+     {
+      "holdNetReturn": -0.7127626512450496,
+      "holdSharpe": -0.9220460678402981,
+      "id": "HO-M000",
+      "maxDrawdown": 0.453046794039,
+      "netReturn": 0.4165908671888462,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.4554359673780612,
+      "sharpeDifference": 1.3774820352183592,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 1.1641228438132312,
+      "holdSharpe": 0.8270992819598593,
+      "id": "HO-M001",
+      "maxDrawdown": 0.490686724374,
+      "netReturn": -0.010451029356907157,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.14102514197840488,
+      "sharpeDifference": -0.6860741399814544,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.5622064894843717,
+      "holdSharpe": -0.38086205567181264,
+      "id": "HO-M002",
+      "maxDrawdown": 0.580702680919,
+      "netReturn": -0.12313918315598495,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.10097803863183658,
+      "sharpeDifference": 0.4818400943036492,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.03114864825590508,
+      "holdSharpe": 0.054867624993507676,
+      "id": "HO-M003",
+      "maxDrawdown": 0.526374198096,
+      "netReturn": -0.3693210321532753,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5308658415308305,
+      "sharpeDifference": -0.5857334665243382,
+      "turnover": 29.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.5071206248151873,
+      "holdSharpe": 0.729844487147609,
+      "id": "HO-M004",
+      "maxDrawdown": 0.317452540329,
+      "netReturn": 0.03114443486195172,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.13254830826441752,
+      "sharpeDifference": -0.5972961788831914,
+      "turnover": 25.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.12096633022904475,
+      "holdSharpe": 0.2545317759407932,
+      "id": "HO-M005",
+      "maxDrawdown": 0.195112654848,
+      "netReturn": 0.4061696318937384,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5722350111751942,
+      "sharpeDifference": 0.31770323523440097,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 1.2876089734588196,
+      "holdSharpe": 1.0693673008626188,
+      "id": "HO-M006",
+      "maxDrawdown": 0.614171992273,
+      "netReturn": -0.40018522843419985,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.4718929703557074,
+      "sharpeDifference": -1.541260271218326,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.24970883957902593,
+      "holdSharpe": 0.3558659184620671,
+      "id": "HO-M007",
+      "maxDrawdown": 0.434597950772,
+      "netReturn": 0.3489736918957079,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.43250617414475434,
+      "sharpeDifference": 0.07664025568268723,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.2139111979661357,
+      "holdSharpe": -0.27318889218388615,
+      "id": "HO-M008",
+      "maxDrawdown": 0.341128677198,
+      "netReturn": 0.26369460461583144,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.4413282881136258,
+      "sharpeDifference": 0.7145171802975119,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.4712844476511406,
+      "holdSharpe": -0.5243032631071893,
+      "id": "HO-M009",
+      "maxDrawdown": 0.491004705712,
+      "netReturn": -0.2258250435440396,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.13618433661471221,
+      "sharpeDifference": 0.38811892649247715,
+      "turnover": 29.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.2919178224829032,
+      "holdSharpe": -0.12432801842469716,
+      "id": "HO-M010",
+      "maxDrawdown": 0.7151442298,
+      "netReturn": -0.4926108487888422,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.4033329600544053,
+      "sharpeDifference": -0.2790049416297081,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.38722572952744605,
+      "holdSharpe": 0.4526083837334036,
+      "id": "HO-M011",
+      "maxDrawdown": 0.300600637366,
+      "netReturn": 0.5988150849722579,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5890643227741987,
+      "sharpeDifference": 0.13645593904079512,
+      "turnover": 15.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.5439535237049482,
+      "holdSharpe": -0.47862251330915795,
+      "id": "HO-M012",
+      "maxDrawdown": 0.347419757671,
+      "netReturn": 0.8249405535108947,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.6617118049864428,
+      "sharpeDifference": 1.1403343182956007,
+      "turnover": 15.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.2815481540010858,
+      "holdSharpe": -0.2297155952602004,
+      "id": "HO-M013",
+      "maxDrawdown": 0.527673774291,
+      "netReturn": 0.2123870354683009,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.3309703729462364,
+      "sharpeDifference": 0.5606859682064368,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.2779483369251368,
+      "holdSharpe": 0.4857190147800145,
+      "id": "HO-M014",
+      "maxDrawdown": 0.333612009203,
+      "netReturn": 0.016415618449385775,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.1076551863597912,
+      "sharpeDifference": -0.3780638284202233,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.12923185856225236,
+      "holdSharpe": -0.014746946571774382,
+      "id": "HO-M015",
+      "maxDrawdown": 0.349026891387,
+      "netReturn": 0.029214024597145408,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.15785609361570724,
+      "sharpeDifference": 0.17260304018748163,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.7856126297103427,
+      "holdSharpe": 0.6445461582041088,
+      "id": "HO-M016",
+      "maxDrawdown": 0.77216941555,
+      "netReturn": -0.5280209742725899,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.4678975010169012,
+      "sharpeDifference": -1.11244365922101,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.652834466761234,
+      "holdSharpe": -0.818363390812594,
+      "id": "HO-M017",
+      "maxDrawdown": 0.758754266593,
+      "netReturn": -0.7061437111608188,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.9750904998890787,
+      "sharpeDifference": -0.15672710907648468,
+      "turnover": 33.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.551590092015682,
+      "holdSharpe": 0.7455904826635501,
+      "id": "HO-M018",
+      "maxDrawdown": 0.382781560346,
+      "netReturn": -0.16683998195560287,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.19001161601391042,
+      "sharpeDifference": -0.9356020986774605,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.4500936575459757,
+      "holdSharpe": 0.6396758390712478,
+      "id": "HO-M019",
+      "maxDrawdown": 0.188851666798,
+      "netReturn": 1.3069986764688648,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 1.3337935849114844,
+      "sharpeDifference": 0.6941177458402366,
+      "turnover": 9.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.552968893875213,
+      "holdSharpe": -1.0925604679635004,
+      "id": "HO-M020",
+      "maxDrawdown": 0.412645026685,
+      "netReturn": 0.4772306652807946,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.6643093845281915,
+      "sharpeDifference": 1.756869852491692,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.19375617508575246,
+      "holdSharpe": -0.20546745421670687,
+      "id": "HO-M021",
+      "maxDrawdown": 0.345187008879,
+      "netReturn": 0.05369956933722036,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.16824531709041873,
+      "sharpeDifference": 0.3737127713071256,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.15414312701397295,
+      "holdSharpe": 0.32646844595640295,
+      "id": "HO-M022",
+      "maxDrawdown": 0.359628330284,
+      "netReturn": -0.18275618549490197,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.2877825043049069,
+      "sharpeDifference": -0.6142509502613098,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.16210468449287366,
+      "holdSharpe": -0.25779584598713245,
+      "id": "HO-M023",
+      "maxDrawdown": 0.240114512809,
+      "netReturn": 0.08068126495294925,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.21815995645152,
+      "sharpeDifference": 0.47595580243865243,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.6879500901138499,
+      "holdSharpe": 0.6425403531228845,
+      "id": "HO-M024",
+      "maxDrawdown": 0.508489836999,
+      "netReturn": 0.8016994572905811,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.7084280986951118,
+      "sharpeDifference": 0.06588774557222732,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.15816196924267634,
+      "holdSharpe": 0.03938883196832877,
+      "id": "HO-M025",
+      "maxDrawdown": 0.531377207481,
+      "netReturn": -0.11898409833527601,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.07362245896036793,
+      "sharpeDifference": 0.034233626992039155,
+      "turnover": 25.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 1.139081491404903,
+      "holdSharpe": 0.7151934943216608,
+      "id": "HO-M026",
+      "maxDrawdown": 0.597719461712,
+      "netReturn": -0.3520994338971732,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.10030850014509521,
+      "sharpeDifference": -0.815501994466756,
+      "turnover": 25.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.2230747147684957,
+      "holdSharpe": -0.24153542404805534,
+      "id": "HO-M027",
+      "maxDrawdown": 0.27321763797,
+      "netReturn": 0.4484166983661249,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5999395459539131,
+      "sharpeDifference": 0.8414749700019684,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.630936378057671,
+      "holdSharpe": -0.5503651803513439,
+      "id": "HO-M028",
+      "maxDrawdown": 0.481847946227,
+      "netReturn": 0.2545910332517822,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.3475391192532848,
+      "sharpeDifference": 0.8979042996046287,
+      "turnover": 15.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.06558102028274543,
+      "holdSharpe": 0.22346542739195932,
+      "id": "HO-M029",
+      "maxDrawdown": 0.666807562412,
+      "netReturn": -0.5956416713199352,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5338243791448983,
+      "sharpeDifference": -0.7572898065368576,
+      "turnover": 31.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.43604649213176205,
+      "holdSharpe": 0.4890842069960986,
+      "id": "HO-M030",
+      "maxDrawdown": 0.490821207198,
+      "netReturn": -0.2884932616743279,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.1951410108998393,
+      "sharpeDifference": -0.6842252178959379,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.20444168601432014,
+      "holdSharpe": -0.24666419575969686,
+      "id": "HO-M031",
+      "maxDrawdown": 0.535616881316,
+      "netReturn": -0.27264688421105593,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.3808856888902244,
+      "sharpeDifference": -0.13422149313052753,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.23307308446722264,
+      "holdSharpe": -0.15458847301048104,
+      "id": "HO-M032",
+      "maxDrawdown": 0.403586544241,
+      "netReturn": -0.30005823553242444,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.2563539370152692,
+      "sharpeDifference": -0.10176546400478817,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.5217744971148209,
+      "holdSharpe": -0.3928454122255463,
+      "id": "HO-M033",
+      "maxDrawdown": 0.600608348867,
+      "netReturn": -0.08357484426054415,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.10608448765359556,
+      "sharpeDifference": 0.4989298998791419,
+      "turnover": 25.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.7002485577129705,
+      "holdSharpe": -0.782614261049765,
+      "id": "HO-M034",
+      "maxDrawdown": 0.434957012845,
+      "netReturn": 0.30830361001187695,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.3803986949381895,
+      "sharpeDifference": 1.1630129559879545,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.17410074578883136,
+      "holdSharpe": -0.24531256694886455,
+      "id": "HO-M035",
+      "maxDrawdown": 0.174527350434,
+      "netReturn": 0.539358194985686,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.8107745327679912,
+      "sharpeDifference": 1.0560870997168557,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.3267980902723686,
+      "holdSharpe": -0.34287718256204336,
+      "id": "HO-M036",
+      "maxDrawdown": 0.369449251519,
+      "netReturn": 0.35648190402550195,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.46854800211144254,
+      "sharpeDifference": 0.8114251846734859,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.1761274160243218,
+      "holdSharpe": -0.1621089371384515,
+      "id": "HO-M037",
+      "maxDrawdown": 0.30676738125,
+      "netReturn": 0.25964698809302494,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.4135835049164119,
+      "sharpeDifference": 0.5756924420548634,
+      "turnover": 13.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.4732880435269118,
+      "holdSharpe": -0.6703768059702058,
+      "id": "HO-M038",
+      "maxDrawdown": 0.371212973013,
+      "netReturn": 0.5555549987453854,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.6496074420408543,
+      "sharpeDifference": 1.31998424801106,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.3671585667074617,
+      "holdSharpe": -0.23916910988669876,
+      "id": "HO-M039",
+      "maxDrawdown": 0.637854194702,
+      "netReturn": -0.11735569057843336,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.045307924971071355,
+      "sharpeDifference": 0.2844770348577701,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.28143960823619335,
+      "holdSharpe": -0.08114254422437922,
+      "id": "HO-M040",
+      "maxDrawdown": 0.584013455307,
+      "netReturn": -0.33710153016068345,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.14669925597144856,
+      "sharpeDifference": -0.06555671174706934,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.1727661939330513,
+      "holdSharpe": 0.035227156122573336,
+      "id": "HO-M041",
+      "maxDrawdown": 0.723768775916,
+      "netReturn": -0.5875570765166713,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.4941246486666707,
+      "sharpeDifference": -0.529351804789244,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.20542740026054418,
+      "holdSharpe": -0.08360369886557692,
+      "id": "HO-M042",
+      "maxDrawdown": 0.54074958735,
+      "netReturn": -0.5192552991939803,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5765378179273836,
+      "sharpeDifference": -0.4929341190618066,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 1.624946093574485,
+      "holdSharpe": 0.8803775850885783,
+      "id": "HO-M043",
+      "maxDrawdown": 0.511347720276,
+      "netReturn": 0.5984219762199037,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5226019588394726,
+      "sharpeDifference": -0.35777562624910575,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.07317479446831639,
+      "holdSharpe": 0.025871144783262582,
+      "id": "HO-M044",
+      "maxDrawdown": 0.343476749853,
+      "netReturn": -0.07953360706939551,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.019306256801796602,
+      "sharpeDifference": -0.00656488798146598,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.29510167956941424,
+      "holdSharpe": -0.23140944318695736,
+      "id": "HO-M045",
+      "maxDrawdown": 0.45626491451,
+      "netReturn": -0.45626491450980866,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5056927573457735,
+      "sharpeDifference": -0.2742833141588161,
+      "turnover": 31.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.21873004905478227,
+      "holdSharpe": 0.404626227192675,
+      "id": "HO-M046",
+      "maxDrawdown": 0.34739672224,
+      "netReturn": -0.2520947658519205,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.3933149671194755,
+      "sharpeDifference": -0.7979411943121505,
+      "turnover": 29.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.5187965078545449,
+      "holdSharpe": -0.4303541579206619,
+      "id": "HO-M047",
+      "maxDrawdown": 0.358206444078,
+      "netReturn": -0.05965418959331418,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.11258740327758539,
+      "sharpeDifference": 0.5429415611982473,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.35212421409513295,
+      "holdSharpe": -0.7347545860271889,
+      "id": "HO-M048",
+      "maxDrawdown": 0.307893765868,
+      "netReturn": 0.018911513900465245,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.10654780840288347,
+      "sharpeDifference": 0.8413023944300724,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.10067457654434062,
+      "holdSharpe": 0.08050579473236515,
+      "id": "HO-M049",
+      "maxDrawdown": 0.334075411012,
+      "netReturn": 0.10425501163888111,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.24671961299818046,
+      "sharpeDifference": 0.16621381826581533,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.46362485379356205,
+      "holdSharpe": -0.5917714568545704,
+      "id": "HO-M050",
+      "maxDrawdown": 0.376282907989,
+      "netReturn": -0.06818609486959658,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.03492068134313668,
+      "sharpeDifference": 0.6266921381977071,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.41441184036013073,
+      "holdSharpe": 0.6373412229288246,
+      "id": "HO-M051",
+      "maxDrawdown": 0.22019752814,
+      "netReturn": 0.18194318309096985,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.35529077314766844,
+      "sharpeDifference": -0.2820504497811561,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.5685943271517891,
+      "holdSharpe": -0.3361034122948335,
+      "id": "HO-M052",
+      "maxDrawdown": 0.603560109067,
+      "netReturn": 0.11967184781902328,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.27932080867611175,
+      "sharpeDifference": 0.6154242209709453,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.09294256816497763,
+      "holdSharpe": 0.023721539169932106,
+      "id": "HO-M053",
+      "maxDrawdown": 0.294072226535,
+      "netReturn": 0.22105860616280298,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.3370005381013545,
+      "sharpeDifference": 0.3132789989314224,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.11758755591479117,
+      "holdSharpe": 0.24501497141544581,
+      "id": "HO-M054",
+      "maxDrawdown": 0.531210123275,
+      "netReturn": -0.2713984616238422,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.18778289546890473,
+      "sharpeDifference": -0.4327978668843505,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.3294575358788946,
+      "holdSharpe": -0.137474222702223,
+      "id": "HO-M055",
+      "maxDrawdown": 0.601606322222,
+      "netReturn": -0.3783290527300003,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.1959221972420234,
+      "sharpeDifference": -0.058447974539800385,
+      "turnover": 25.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.1674138473835352,
+      "holdSharpe": -0.08942774936753141,
+      "id": "HO-M056",
+      "maxDrawdown": 0.57543380807,
+      "netReturn": -0.5400108799932078,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.7651290688814386,
+      "sharpeDifference": -0.6757013195139072,
+      "turnover": 25.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.5792875517030991,
+      "holdSharpe": -1.4516552749546239,
+      "id": "HO-M057",
+      "maxDrawdown": 0.186500451037,
+      "netReturn": 0.49466739923423336,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.784447363079312,
+      "sharpeDifference": 2.2361026380339357,
+      "turnover": 15.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.12410235735620465,
+      "holdSharpe": -0.10445542429026614,
+      "id": "HO-M058",
+      "maxDrawdown": 0.212482587309,
+      "netReturn": 0.3973907590271769,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5921130765741853,
+      "sharpeDifference": 0.6965685008644514,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.16401548151539605,
+      "holdSharpe": -0.06590890836708198,
+      "id": "HO-M059",
+      "maxDrawdown": 0.208386314307,
+      "netReturn": 1.3270431310429311,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 1.028645190088716,
+      "sharpeDifference": 1.094554098455798,
+      "turnover": 13.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.7579872917090998,
+      "holdSharpe": 0.6261059883418247,
+      "id": "HO-M060",
+      "maxDrawdown": 0.578869432362,
+      "netReturn": -0.32516326889731223,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.1656136571308422,
+      "sharpeDifference": -0.7917196454726669,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.1493705626906934,
+      "holdSharpe": 0.31336921716304533,
+      "id": "HO-M061",
+      "maxDrawdown": 0.339465810375,
+      "netReturn": -0.1680104799863143,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.23013502750624673,
+      "sharpeDifference": -0.543504244669292,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.6712519905421792,
+      "holdSharpe": -0.6083434520330214,
+      "id": "HO-M062",
+      "maxDrawdown": 0.58290887103,
+      "netReturn": -0.4098489167460234,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.19277348593960647,
+      "sharpeDifference": 0.41556996609341496,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.08946430622300314,
+      "holdSharpe": 0.22078014666945575,
+      "id": "HO-M063",
+      "maxDrawdown": 0.601259519892,
+      "netReturn": -0.4550833764914735,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.4522423200288829,
+      "sharpeDifference": -0.6730224666983387,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.09051251675350343,
+      "holdSharpe": 0.020937317206192647,
+      "id": "HO-M064",
+      "maxDrawdown": 0.361269758606,
+      "netReturn": 0.5973441222752983,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.6296929836093077,
+      "sharpeDifference": 0.6087556664031151,
+      "turnover": 13.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.3447782885663031,
+      "holdSharpe": -0.39771296209602974,
+      "id": "HO-M065",
+      "maxDrawdown": 0.573788673369,
+      "netReturn": -0.48941069514499397,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.6986664663706093,
+      "sharpeDifference": -0.3009535042745795,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.7836888805536171,
+      "holdSharpe": 0.7133567013400639,
+      "id": "HO-M066",
+      "maxDrawdown": 0.41250654427,
+      "netReturn": -0.0433035083757865,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.0889825982113458,
+      "sharpeDifference": -0.6243741031287181,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.042623894938373666,
+      "holdSharpe": 0.16872377380068965,
+      "id": "HO-M067",
+      "maxDrawdown": 0.382258209716,
+      "netReturn": 0.2926659036686525,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.403214916230994,
+      "sharpeDifference": 0.23449114243030433,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.6471543378292658,
+      "holdSharpe": -0.6301853910391618,
+      "id": "HO-M068",
+      "maxDrawdown": 0.491340374808,
+      "netReturn": 0.1713516695609421,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.2968979074305181,
+      "sharpeDifference": 0.92708329846968,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.06496099179764739,
+      "holdSharpe": 0.04992501629685204,
+      "id": "HO-M069",
+      "maxDrawdown": 0.269831411943,
+      "netReturn": 1.296687267483663,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 1.028187463600493,
+      "sharpeDifference": 0.978262447303641,
+      "turnover": 15.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.04202153721810777,
+      "holdSharpe": 0.14829814327194243,
+      "id": "HO-M070",
+      "maxDrawdown": 0.387644834473,
+      "netReturn": -0.2909763723046156,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5740059121561788,
+      "sharpeDifference": -0.7223040554281213,
+      "turnover": 31.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.027688037465496605,
+      "holdSharpe": 0.15333656610947966,
+      "id": "HO-M071",
+      "maxDrawdown": 0.314435214153,
+      "netReturn": 0.14931931659476835,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.2738106696947942,
+      "sharpeDifference": 0.12047410358531452,
+      "turnover": 21.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.6115972009933126,
+      "holdSharpe": 0.6873847986540678,
+      "id": "HO-M072",
+      "maxDrawdown": 0.463751575728,
+      "netReturn": -0.17959817685627133,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.12960462612897972,
+      "sharpeDifference": -0.8169894247830475,
+      "turnover": 27.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.21694733962533655,
+      "holdSharpe": -0.033449288503746684,
+      "id": "HO-M073",
+      "maxDrawdown": 0.73432238493,
+      "netReturn": -0.6981888361405311,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.8442817275546523,
+      "sharpeDifference": -0.8108324390509055,
+      "turnover": 31.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 1.320502961186983,
+      "holdSharpe": 0.9510533928880689,
+      "id": "HO-M074",
+      "maxDrawdown": 0.568055237488,
+      "netReturn": -0.36562055069589305,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.31324904244041846,
+      "sharpeDifference": -1.2643024353284873,
+      "turnover": 19.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.004072712142980017,
+      "holdSharpe": 0.17645758806412004,
+      "id": "HO-M075",
+      "maxDrawdown": 0.689706553417,
+      "netReturn": -0.4310677385851452,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.24034308436948496,
+      "sharpeDifference": -0.41680067243360497,
+      "turnover": 23.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.18679412742628,
+      "holdSharpe": -0.30782930890897436,
+      "id": "HO-M076",
+      "maxDrawdown": 0.451468890835,
+      "netReturn": -0.3007371785371837,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5910783226112929,
+      "sharpeDifference": -0.28324901370231853,
+      "turnover": 25.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.3903744322823497,
+      "holdSharpe": 0.5366105161749412,
+      "id": "HO-M077",
+      "maxDrawdown": 0.206491459513,
+      "netReturn": 0.5256146090696605,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.6591342288682578,
+      "sharpeDifference": 0.12252371269331663,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": 0.4869998410212026,
+      "holdSharpe": 0.7612791157010318,
+      "id": "HO-M078",
+      "maxDrawdown": 0.164544358476,
+      "netReturn": 0.0781159887115132,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.20712593803160598,
+      "sharpeDifference": -0.5541531776694258,
+      "turnover": 17.0,
+      "world": "trend"
+     },
+     {
+      "holdNetReturn": -0.5960041200170946,
+      "holdSharpe": -0.7386346698538977,
+      "id": "HO-M079",
+      "maxDrawdown": 0.692097069646,
+      "netReturn": -0.2664316210696761,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.16793385952500386,
+      "sharpeDifference": 0.5707008103288939,
+      "turnover": 27.0,
+      "world": "trend"
+     }
+    ],
+    "nullHoldout": [
+     {
+      "holdNetReturn": -0.028084521473471357,
+      "holdSharpe": 0.03438425492053989,
+      "id": "NU-M000",
+      "maxDrawdown": 0.454602898724,
+      "netReturn": -0.21992498991870207,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.3290500973743673,
+      "sharpeDifference": -0.36343435229490717,
+      "turnover": 27.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.1615931461565597,
+      "holdSharpe": 0.30004009619324784,
+      "id": "NU-M001",
+      "maxDrawdown": 0.737907807386,
+      "netReturn": -0.7033089223984137,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -1.5488529886973241,
+      "sharpeDifference": -1.848893084890572,
+      "turnover": 37.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.05035368014874273,
+      "holdSharpe": 0.2057365787445457,
+      "id": "NU-M002",
+      "maxDrawdown": 0.517398882248,
+      "netReturn": 0.02897743414016257,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.18586362549609017,
+      "sharpeDifference": -0.019872953248455533,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.024635094705365145,
+      "holdSharpe": 0.12857724853029426,
+      "id": "NU-M003",
+      "maxDrawdown": 0.758796413247,
+      "netReturn": -0.6994348413287291,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.9220323921897562,
+      "sharpeDifference": -1.0506096407200505,
+      "turnover": 31.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.14483489749989925,
+      "holdSharpe": 0.26887757312282917,
+      "id": "NU-M004",
+      "maxDrawdown": 0.282681563952,
+      "netReturn": 0.26427230125324863,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.37627366961965153,
+      "sharpeDifference": 0.10739609649682236,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.12425751045241328,
+      "holdSharpe": 0.24986123892641743,
+      "id": "NU-M005",
+      "maxDrawdown": 0.537759256401,
+      "netReturn": -0.4144350464869261,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.4156575571975434,
+      "sharpeDifference": -0.6655187961239608,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.5394220121612513,
+      "holdSharpe": -0.7186214586941237,
+      "id": "NU-M006",
+      "maxDrawdown": 0.526311584395,
+      "netReturn": 0.08184948570725324,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.20896673622763945,
+      "sharpeDifference": 0.9275881949217633,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.39933252334099123,
+      "holdSharpe": -0.29378973401415137,
+      "id": "NU-M007",
+      "maxDrawdown": 0.459885337122,
+      "netReturn": 0.09573057837301047,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.2320864019118197,
+      "sharpeDifference": 0.525876135925971,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.8860104054190112,
+      "holdSharpe": 1.1473487356559458,
+      "id": "NU-M008",
+      "maxDrawdown": 0.270804226713,
+      "netReturn": 0.20620944856967896,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.3951146031417,
+      "sharpeDifference": -0.7522341325142458,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.3934438306924817,
+      "holdSharpe": -0.4401363965580888,
+      "id": "NU-M009",
+      "maxDrawdown": 0.624026009939,
+      "netReturn": -0.5863331990837926,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.8941879587645623,
+      "sharpeDifference": -0.45405156220647347,
+      "turnover": 27.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.12109178710588471,
+      "holdSharpe": -0.11821752595730402,
+      "id": "NU-M010",
+      "maxDrawdown": 0.221949895543,
+      "netReturn": 0.3250865575828918,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5311150890067462,
+      "sharpeDifference": 0.6493326149640503,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.0005785920396964837,
+      "holdSharpe": 0.18647370433099142,
+      "id": "NU-M011",
+      "maxDrawdown": 0.44230068205,
+      "netReturn": -0.1681215177852691,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.05584728553925038,
+      "sharpeDifference": -0.13062641879174103,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.011926664253362789,
+      "holdSharpe": 0.08717172519703015,
+      "id": "NU-M012",
+      "maxDrawdown": 0.752387749678,
+      "netReturn": -0.648223652160119,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -1.2996776720417809,
+      "sharpeDifference": -1.386849397238811,
+      "turnover": 35.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.6477395116236743,
+      "holdSharpe": -0.6286089042463867,
+      "id": "NU-M013",
+      "maxDrawdown": 0.452589977961,
+      "netReturn": -0.14863241559507562,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.050201294431825874,
+      "sharpeDifference": 0.6788101986782126,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.31911295797654166,
+      "holdSharpe": -0.11633195323519456,
+      "id": "NU-M014",
+      "maxDrawdown": 0.588093622216,
+      "netReturn": -0.386820691810724,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.1903937597205486,
+      "sharpeDifference": -0.07406180648535403,
+      "turnover": 27.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.5822156218814454,
+      "holdSharpe": -0.48188512911552894,
+      "id": "NU-M015",
+      "maxDrawdown": 0.648471944158,
+      "netReturn": -0.4218350934982358,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.2472947788187221,
+      "sharpeDifference": 0.23459035029680683,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.11875283848518967,
+      "holdSharpe": 0.03770277520698294,
+      "id": "NU-M016",
+      "maxDrawdown": 0.600199571402,
+      "netReturn": -0.5066794518669699,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.4787745134376821,
+      "sharpeDifference": -0.516477288644665,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.2773076688184832,
+      "holdSharpe": 0.42051243438035885,
+      "id": "NU-M017",
+      "maxDrawdown": 0.474702355563,
+      "netReturn": -0.431259866666122,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.6595221771453533,
+      "sharpeDifference": -1.0800346115257122,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.26857854988763863,
+      "holdSharpe": -0.1918792688252535,
+      "id": "NU-M018",
+      "maxDrawdown": 0.394490375396,
+      "netReturn": -0.27305355637983814,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.20465090909087613,
+      "sharpeDifference": -0.012771640265622636,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.2919757186591292,
+      "holdSharpe": -0.6203656831400219,
+      "id": "NU-M019",
+      "maxDrawdown": 0.255093453961,
+      "netReturn": 0.022445781908740116,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.11201428287535584,
+      "sharpeDifference": 0.7323799660153778,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.06630233265101337,
+      "holdSharpe": 0.18833168462738234,
+      "id": "NU-M020",
+      "maxDrawdown": 0.475796879677,
+      "netReturn": -0.26190768166097184,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.25347027300921665,
+      "sharpeDifference": -0.441801957636599,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.207673420327133,
+      "holdSharpe": -0.5753713978814708,
+      "id": "NU-M021",
+      "maxDrawdown": 0.146386041542,
+      "netReturn": -0.0018730167286618877,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.043915183956615325,
+      "sharpeDifference": 0.6192865818380862,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.004912063847474578,
+      "holdSharpe": 0.09083897436880274,
+      "id": "NU-M022",
+      "maxDrawdown": 0.358360590125,
+      "netReturn": -0.28998053941664287,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.46860445116931726,
+      "sharpeDifference": -0.55944342553812,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.004341538665159221,
+      "holdSharpe": 0.14157560928175908,
+      "id": "NU-M023",
+      "maxDrawdown": 0.619659028344,
+      "netReturn": -0.4342861372326857,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.42354443877369075,
+      "sharpeDifference": -0.5651200480554498,
+      "turnover": 33.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.1139603729402238,
+      "holdSharpe": -0.17228411678436303,
+      "id": "NU-M024",
+      "maxDrawdown": 0.344601207742,
+      "netReturn": -0.09582061778958667,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.13470878672610712,
+      "sharpeDifference": 0.03757533005825592,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.5899910492001198,
+      "holdSharpe": -0.8769860746388952,
+      "id": "NU-M025",
+      "maxDrawdown": 0.380073330562,
+      "netReturn": 0.0743001092388594,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.19723050108889137,
+      "sharpeDifference": 1.0742165757277866,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.251708366347535,
+      "holdSharpe": 0.3484018506877345,
+      "id": "NU-M026",
+      "maxDrawdown": 0.736886111199,
+      "netReturn": -0.6565286734194012,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.7862609588264706,
+      "sharpeDifference": -1.134662809514205,
+      "turnover": 29.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.01843753001675316,
+      "holdSharpe": 0.11065983242973967,
+      "id": "NU-M027",
+      "maxDrawdown": 0.327027341488,
+      "netReturn": -0.25035804374316956,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.39968757300230207,
+      "sharpeDifference": -0.5103474054320417,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.5237795210618942,
+      "holdSharpe": -0.6866794515984193,
+      "id": "NU-M028",
+      "maxDrawdown": 0.448312373419,
+      "netReturn": 0.15899875875109615,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.2831240154656044,
+      "sharpeDifference": 0.9698034670640236,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.23762790384635663,
+      "holdSharpe": 0.34534136026319373,
+      "id": "NU-M029",
+      "maxDrawdown": 0.491758242465,
+      "netReturn": 0.2638696098068632,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.3665448684762596,
+      "sharpeDifference": 0.02120350821306588,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.2267059837465631,
+      "holdSharpe": -0.1577547511611403,
+      "id": "NU-M030",
+      "maxDrawdown": 0.378389483323,
+      "netReturn": 0.9816565991546049,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.8688279020018795,
+      "sharpeDifference": 1.0265826531630198,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.3637308493374686,
+      "holdSharpe": 0.49648246257266143,
+      "id": "NU-M031",
+      "maxDrawdown": 0.508867201629,
+      "netReturn": -0.4100551776773061,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5601137020451699,
+      "sharpeDifference": -1.0565961646178312,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.22937861185695468,
+      "holdSharpe": 0.33480961758068867,
+      "id": "NU-M032",
+      "maxDrawdown": 0.426174167329,
+      "netReturn": -0.18742664893349875,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.0557408662300256,
+      "sharpeDifference": -0.3905504838107143,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.05321061224294608,
+      "holdSharpe": -0.018286336617893792,
+      "id": "NU-M033",
+      "maxDrawdown": 0.283390266124,
+      "netReturn": -0.14258870178373118,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.19165160603749815,
+      "sharpeDifference": -0.17336526941960434,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.5330802663236993,
+      "holdSharpe": -0.4401420973377491,
+      "id": "NU-M034",
+      "maxDrawdown": 0.345373948945,
+      "netReturn": 0.9144034459830379,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.688023186718894,
+      "sharpeDifference": 1.1281652840566432,
+      "turnover": 15.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.19610572854241734,
+      "holdSharpe": -0.20455244016363927,
+      "id": "NU-M035",
+      "maxDrawdown": 0.245616006501,
+      "netReturn": 0.10113697270970279,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.22988248821054255,
+      "sharpeDifference": 0.43443492837418185,
+      "turnover": 15.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.054039601553658036,
+      "holdSharpe": 0.17296445585782752,
+      "id": "NU-M036",
+      "maxDrawdown": 0.196486289464,
+      "netReturn": 0.45159622198398847,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.8292067271191748,
+      "sharpeDifference": 0.6562422712613473,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.2990232719236036,
+      "holdSharpe": -0.3821267269082511,
+      "id": "NU-M037",
+      "maxDrawdown": 0.223373384503,
+      "netReturn": 0.2783437566853476,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.43240029250959733,
+      "sharpeDifference": 0.8145270194178484,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.014041991602903663,
+      "holdSharpe": 0.11262025592882245,
+      "id": "NU-M038",
+      "maxDrawdown": 0.233727697569,
+      "netReturn": 0.07671479906596942,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.1991913039650592,
+      "sharpeDifference": 0.08657104803623676,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.10734376355451826,
+      "holdSharpe": 0.09059680044602174,
+      "id": "NU-M039",
+      "maxDrawdown": 0.534505477138,
+      "netReturn": -0.061026730522776296,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.12742772518659434,
+      "sharpeDifference": 0.036830924740572604,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.2973127047990155,
+      "holdSharpe": -0.21366401437573024,
+      "id": "NU-M040",
+      "maxDrawdown": 0.454571348755,
+      "netReturn": -0.3387465624719102,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.273959836509086,
+      "sharpeDifference": -0.06029582213335577,
+      "turnover": 29.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.10967279768310546,
+      "holdSharpe": 0.2605052740294508,
+      "id": "NU-M041",
+      "maxDrawdown": 0.671030383798,
+      "netReturn": -0.61655855207087,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5058592768532846,
+      "sharpeDifference": -0.7663645508827354,
+      "turnover": 31.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.11143498790663306,
+      "holdSharpe": 0.2559284208352958,
+      "id": "NU-M042",
+      "maxDrawdown": 0.314375719962,
+      "netReturn": 1.2407323547780786,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.7979921709262959,
+      "sharpeDifference": 0.5420637500910002,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.47682888989921396,
+      "holdSharpe": -0.8177277425919566,
+      "id": "NU-M043",
+      "maxDrawdown": 0.254708614861,
+      "netReturn": 0.2909366351387962,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.46601618278634344,
+      "sharpeDifference": 1.2837439253783,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.4163504038992606,
+      "holdSharpe": -0.35389837681123176,
+      "id": "NU-M044",
+      "maxDrawdown": 0.602273338284,
+      "netReturn": -0.5265679577293163,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5582936998795337,
+      "sharpeDifference": -0.20439532306830194,
+      "turnover": 29.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.21132954138290344,
+      "holdSharpe": -0.06644972344098685,
+      "id": "NU-M045",
+      "maxDrawdown": 0.570822754149,
+      "netReturn": 0.053862714234378176,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.19033533327473032,
+      "sharpeDifference": 0.25678505671571716,
+      "turnover": 27.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.6985460479262932,
+      "holdSharpe": 0.6997152446937187,
+      "id": "NU-M046",
+      "maxDrawdown": 0.393071052947,
+      "netReturn": 0.47055300985461324,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5433432912059528,
+      "sharpeDifference": -0.1563719534877659,
+      "turnover": 15.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.2513460340151654,
+      "holdSharpe": 0.4052868491938149,
+      "id": "NU-M047",
+      "maxDrawdown": 0.517069195031,
+      "netReturn": -0.4497967146894172,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.7260110871822961,
+      "sharpeDifference": -1.131297936376111,
+      "turnover": 27.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.38029055385745486,
+      "holdSharpe": -0.18678831537044122,
+      "id": "NU-M048",
+      "maxDrawdown": 0.452633575836,
+      "netReturn": 0.6418459140278446,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.554517141334732,
+      "sharpeDifference": 0.7413054567051731,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.7189312307686851,
+      "holdSharpe": -1.432291865151788,
+      "id": "NU-M049",
+      "maxDrawdown": 0.360016387581,
+      "netReturn": 0.8013341791305922,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.8260854862100475,
+      "sharpeDifference": 2.2583773513618355,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.19710002281181088,
+      "holdSharpe": -0.3534996835542507,
+      "id": "NU-M050",
+      "maxDrawdown": 0.235961740792,
+      "netReturn": 0.48171004820110336,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.8277082728089081,
+      "sharpeDifference": 1.1812079563631588,
+      "turnover": 15.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.022137629922960037,
+      "holdSharpe": 0.14503904662004702,
+      "id": "NU-M051",
+      "maxDrawdown": 0.332305358687,
+      "netReturn": 1.1671342730592773,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.9716443587700749,
+      "sharpeDifference": 0.8266053121500279,
+      "turnover": 15.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.0012931759264484866,
+      "holdSharpe": 0.16722566878229655,
+      "id": "NU-M052",
+      "maxDrawdown": 0.444511267437,
+      "netReturn": -0.19882936770094473,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.008407185106083034,
+      "sharpeDifference": -0.1756328538883796,
+      "turnover": 27.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.05020778415841237,
+      "holdSharpe": 0.16141954072126735,
+      "id": "NU-M053",
+      "maxDrawdown": 0.192340368407,
+      "netReturn": 0.2563028955165354,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.4498925856922612,
+      "sharpeDifference": 0.28847304497099385,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.6002498638982819,
+      "holdSharpe": -0.46240126402471166,
+      "id": "NU-M054",
+      "maxDrawdown": 0.503974719168,
+      "netReturn": 0.1115248601979966,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.2618026833876766,
+      "sharpeDifference": 0.7242039474123882,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.1739310269141608,
+      "holdSharpe": 0.2946436854313423,
+      "id": "NU-M055",
+      "maxDrawdown": 0.289925190654,
+      "netReturn": 0.4109764507919399,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.4840784332301795,
+      "sharpeDifference": 0.18943474779883723,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.4284335424013219,
+      "holdSharpe": -0.38969265394526437,
+      "id": "NU-M056",
+      "maxDrawdown": 0.403597151917,
+      "netReturn": 0.5449878332107133,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5546507958232626,
+      "sharpeDifference": 0.944343449768527,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.4489267556133148,
+      "holdSharpe": 0.4680748734817139,
+      "id": "NU-M057",
+      "maxDrawdown": 0.623470528727,
+      "netReturn": -0.4970795091866224,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.41541772381304043,
+      "sharpeDifference": -0.8834925972947543,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.6364705346766472,
+      "holdSharpe": 0.7475027600781518,
+      "id": "NU-M058",
+      "maxDrawdown": 0.392344777637,
+      "netReturn": -0.11033844584482672,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.05436302627718535,
+      "sharpeDifference": -0.8018657863553371,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.4468223302840484,
+      "holdSharpe": -0.6468126586743165,
+      "id": "NU-M059",
+      "maxDrawdown": 0.387827821084,
+      "netReturn": 0.18991533035037286,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.3244068442139396,
+      "sharpeDifference": 0.9712195028882561,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.1519958633421105,
+      "holdSharpe": 0.02529893146932448,
+      "id": "NU-M060",
+      "maxDrawdown": 0.482089895707,
+      "netReturn": 0.8636136324834623,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.6773843134929637,
+      "sharpeDifference": 0.6520853820236392,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.6866929112669836,
+      "holdSharpe": 0.6248624219599207,
+      "id": "NU-M061",
+      "maxDrawdown": 0.702375351123,
+      "netReturn": -0.6814198800002472,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.9231234523791508,
+      "sharpeDifference": -1.5479858743390715,
+      "turnover": 31.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.7910104403407685,
+      "holdSharpe": 1.2056503996724675,
+      "id": "NU-M062",
+      "maxDrawdown": 0.394909158699,
+      "netReturn": -0.17721660921069105,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.3139501524822233,
+      "sharpeDifference": -1.5196005521546907,
+      "turnover": 29.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.24062847959549416,
+      "holdSharpe": -0.12155535190575313,
+      "id": "NU-M063",
+      "maxDrawdown": 0.553262350613,
+      "netReturn": 0.325869504710615,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.40955036214110113,
+      "sharpeDifference": 0.5311057140468542,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.2606926805771754,
+      "holdSharpe": -0.24842397443426598,
+      "id": "NU-M064",
+      "maxDrawdown": 0.347508642566,
+      "netReturn": 0.2889412640236532,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.4159854625282788,
+      "sharpeDifference": 0.6644094369625447,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.3052667150365918,
+      "holdSharpe": -0.15120634879796468,
+      "id": "NU-M065",
+      "maxDrawdown": 0.587871541604,
+      "netReturn": -0.2730421440260988,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.1147740186416776,
+      "sharpeDifference": 0.03643233015628708,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.418529499726821,
+      "holdSharpe": -0.4431926772845898,
+      "id": "NU-M066",
+      "maxDrawdown": 0.518338914029,
+      "netReturn": 0.01786564763113936,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.14607418660800583,
+      "sharpeDifference": 0.5892668638925956,
+      "turnover": 21.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.3131683809203624,
+      "holdSharpe": -0.5057222733733828,
+      "id": "NU-M067",
+      "maxDrawdown": 0.539467127472,
+      "netReturn": -0.444612521317318,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.84179522851859,
+      "sharpeDifference": -0.3360729551452072,
+      "turnover": 27.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.11224771359896837,
+      "holdSharpe": 0.09728883443398892,
+      "id": "NU-M068",
+      "maxDrawdown": 0.772229454296,
+      "netReturn": -0.6541047143086582,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.5806332258749126,
+      "sharpeDifference": -0.6779220603089016,
+      "turnover": 27.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 1.2502253448205634,
+      "holdSharpe": 1.3444001977206181,
+      "id": "NU-M069",
+      "maxDrawdown": 0.314558493489,
+      "netReturn": 0.31223432799403644,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.5064768800519734,
+      "sharpeDifference": -0.8379233176686447,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.34764249881155534,
+      "holdSharpe": 0.5209582975764832,
+      "id": "NU-M070",
+      "maxDrawdown": 0.317205968225,
+      "netReturn": 0.08902196188055285,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.21504909114366505,
+      "sharpeDifference": -0.3059092064328181,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.4333306577459518,
+      "holdSharpe": -0.5807808649961795,
+      "id": "NU-M071",
+      "maxDrawdown": 0.243753627226,
+      "netReturn": 0.24972679267915704,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.3808026146265888,
+      "sharpeDifference": 0.9615834796227684,
+      "turnover": 17.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.2703614885047687,
+      "holdSharpe": -0.6305849508626625,
+      "id": "NU-M072",
+      "maxDrawdown": 0.407461169394,
+      "netReturn": -0.3548583878059307,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.9369457627003299,
+      "sharpeDifference": -0.3063608118376674,
+      "turnover": 31.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.5354836546872743,
+      "holdSharpe": -0.5091356724673021,
+      "id": "NU-M073",
+      "maxDrawdown": 0.650291930329,
+      "netReturn": 0.27924022585909936,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.36932252499071055,
+      "sharpeDifference": 0.8784581974580126,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.667710249978774,
+      "holdSharpe": -0.9933144289977733,
+      "id": "NU-M074",
+      "maxDrawdown": 0.508994246283,
+      "netReturn": -0.3424539841638142,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.29656438769860377,
+      "sharpeDifference": 0.6967500412991696,
+      "turnover": 29.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": -0.3856428751146443,
+      "holdSharpe": -0.42040560245826086,
+      "id": "NU-M075",
+      "maxDrawdown": 0.518333858199,
+      "netReturn": -0.3810781134666487,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.41739587114831905,
+      "sharpeDifference": 0.00300973130994181,
+      "turnover": 25.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.9813828687926296,
+      "holdSharpe": 0.7070614012964364,
+      "id": "NU-M076",
+      "maxDrawdown": 0.598869569115,
+      "netReturn": -0.4988089701046666,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.371107122950955,
+      "sharpeDifference": -1.0781685242473913,
+      "turnover": 23.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.09532585569477062,
+      "holdSharpe": 0.2486245667689059,
+      "id": "NU-M077",
+      "maxDrawdown": 0.204999994718,
+      "netReturn": 0.03477182856397598,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.13505239774610694,
+      "sharpeDifference": -0.11357216902279896,
+      "turnover": 19.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.06180252222060279,
+      "holdSharpe": 0.20574623628040192,
+      "id": "NU-M078",
+      "maxDrawdown": 0.732983113262,
+      "netReturn": -0.7329831132619913,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": -0.9825520001537837,
+      "sharpeDifference": -1.1882982364341856,
+      "turnover": 31.0,
+      "world": "null"
+     },
+     {
+      "holdNetReturn": 0.5079958543927098,
+      "holdSharpe": 0.5914281228673607,
+      "id": "NU-M079",
+      "maxDrawdown": 0.492506330063,
+      "netReturn": 0.02386234102599952,
+      "replayMismatches": 0,
+      "scoredIntervals": 944,
+      "sharpe": 0.1422338523686745,
+      "sharpeDifference": -0.4491942704986862,
+      "turnover": 25.0,
+      "world": "null"
+     }
+    ]
+   },
+   "status": "retrieved"
+  },
+  "final": {
+   "reason": "not retained by final attempt 1; recomputing them would score the sealed final holdout again (protocol stages.final), so they stay unavailable",
+   "retainedDecision": "inconclusive",
+   "status": "unavailable"
+  }
+ },
+ "pinnedFiles": {
+  "platform/evaluation/cashflow_generator_experiment.py": "2c3dae2fa3261e1f832f585c4d581235b4e7410c559f9b028c2aed52ef2aa1ae",
+  "platform/evaluation/gfm51_trend_experiment.py": "e5125523e32e6f64330ad21fa83b10fbedf3bfa65daed136c78adaa4b703af12",
+  "platform/evaluation/protocols/gfm51-trend-following-v1.json": "e211a4030183334c9aae7ddd0ab3393d967306d52b46dca0331f2bc5128c161e",
+  "platform/evaluation/results/gfm51-trend-following/development-attempt-1.json": "9bd0e86861bebff81f3c248b93af6481592d0a894c76130b830a584b4c680279",
+  "platform/evaluation/results/gfm51-trend-following/final-attempt-1.json": "21243cceb3db70c443bcb0d124bbf7c45dac4d61f33286588092d3c88ecd7258",
+  "platform/evaluation/synthetic_futures_trend_dgp.py": "725c22e588cc7291e372264dd959d75e9f8e857e82929096b7538ed3273024d8",
+  "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+  "platform/services/quant-engine/gefi_quant/directional_common.py": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e",
+  "platform/services/quant-engine/gefi_quant/trend_following.py": "5442d2491e629357d4d6330125d010a3106f925c65f4b1eee128b275c045d711"
+ },
+ "provenance": {
+  "development": {
+   "generatorParamsSha256": "ba6639bb174a07c93ed6af897716f86e0762111eefcfcfe28782a1f3b14c935c",
+   "generatorVersion": "synthetic-futures-trend-dgp-1.0.0",
+   "partitions": {
+    "holdout": {
+     "datasetSha256": "1676d508ab84e8452af3f240d24662f852b95e0fcc47f3b4b055f65920bd29dc",
+     "manifest": [
+      {
+       "bars": 1000,
+       "barsSha256": "bd08021b10d90f8775600de24e33742078ba6edb858be950c7374f33865de6a3",
+       "first": "2016-01-04",
+       "id": "HO-M000",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "79e84accc1ed50c875796a27fd4ad0f44114341efe8b5f55ae55ec1d5bd9d921",
+       "first": "2016-01-04",
+       "id": "HO-M001",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "778d495ad1fee5168f18755648ac1f45fcaa5a3d3fb5fa35e4ef2c3bd71fd648",
+       "first": "2016-01-04",
+       "id": "HO-M002",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0758639dda8a172a8a7202b033c1e64e4d5c3a3cc7f2953cda95d7ae483f2622",
+       "first": "2016-01-04",
+       "id": "HO-M003",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "52b5df58b280a91d6eaea0a7243c22958d1245609ee6dfc432d0cdc38a92624c",
+       "first": "2016-01-04",
+       "id": "HO-M004",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0fb03e8f4213bad472a7917e69b570ba274ee1ac8ecfd458842e5673532fd1df",
+       "first": "2016-01-04",
+       "id": "HO-M005",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f3ce4f32fbd0837b1c3f6fb06b212f1a9ac4b9e6f0b3468679f778fbab40e89a",
+       "first": "2016-01-04",
+       "id": "HO-M006",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ff4ae18b320d07a5d4666f667fce6545658bf7b2a6925edd575c7d93283cc5be",
+       "first": "2016-01-04",
+       "id": "HO-M007",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a24a745e1a667025031e82cb0306c18d8421a713255a7616a6bcd19a4317dce2",
+       "first": "2016-01-04",
+       "id": "HO-M008",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "029c904bd67e6b7068ff61dd8d62037bcd5618bd8889e64061eaa5e6390c76cb",
+       "first": "2016-01-04",
+       "id": "HO-M009",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "39cee152aeafea6cdc082b23e13578bd4049016075de28c1cf02faa397820111",
+       "first": "2016-01-04",
+       "id": "HO-M010",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3ebdc16359ada28ca94fcec136f749bea9e3990fe11492e54f8c896f075bed5a",
+       "first": "2016-01-04",
+       "id": "HO-M011",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "318912fdf2f98c261c2862000f73530399e22d3a9645c60606b04bc86a1544f7",
+       "first": "2016-01-04",
+       "id": "HO-M012",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "299c435eaf6a9d2071dd41cf09bccf641a57295ca5e5efc34b44a9be8c210e79",
+       "first": "2016-01-04",
+       "id": "HO-M013",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7f8cbfc30d63b13fcc69989876977854aa0d257097c6c49aee31a96dfacc331e",
+       "first": "2016-01-04",
+       "id": "HO-M014",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a889a28d38cb8dbeab5ee7000f65106f275dd1d8537112ceef80f7947efd2adf",
+       "first": "2016-01-04",
+       "id": "HO-M015",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5c723863c870099b5d7896c174f3b97f96f0a9ef685296d436423735456fab43",
+       "first": "2016-01-04",
+       "id": "HO-M016",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "18301b1ecc56c759fbc412fa4127653b1ab002d9f9b34584b5e545edc040293d",
+       "first": "2016-01-04",
+       "id": "HO-M017",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "bd0c117191dfc795fd022f0734656f6b1a8fb1d71063944ac4dd6c5bf3a8c97a",
+       "first": "2016-01-04",
+       "id": "HO-M018",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a93736e9a7cb22c06b1687facdc547f75aaea9ca9671ec26d6960f85a0b01cae",
+       "first": "2016-01-04",
+       "id": "HO-M019",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c7a64843a941782d1ba912587c1d0911178be25f74ba71eae1f28dbe4cbe2971",
+       "first": "2016-01-04",
+       "id": "HO-M020",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c7455b0351a09ca1b6f102e6343b772a9e5c78cabb37b7073f6074bb93ddf12d",
+       "first": "2016-01-04",
+       "id": "HO-M021",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7ba081906ca81e2f197d7b8a267ce50059ceba7823857d60c3d8cbf880911f39",
+       "first": "2016-01-04",
+       "id": "HO-M022",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9b4d0ebc8c76d58116ef7fc1b055819d3201d53226c00fc3a93ec0f9f03674a5",
+       "first": "2016-01-04",
+       "id": "HO-M023",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "60e6a5af6e6ce46cece526bcdea952be6708dd0a1e55a7c0cd509482443605be",
+       "first": "2016-01-04",
+       "id": "HO-M024",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "682cd1f33a2b305f89e0f681a191820bc0eb354413077a47dbb73c6415e96215",
+       "first": "2016-01-04",
+       "id": "HO-M025",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2840daf661567f6b97ec46f1bc7eb7a2cc3c96fe93202370f813ea22a308865a",
+       "first": "2016-01-04",
+       "id": "HO-M026",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "55daea6eec14dad73659ed6dff41ac046c9e2eee3ad53afed1a3758e37ae86b4",
+       "first": "2016-01-04",
+       "id": "HO-M027",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f5088e695da606b505307f5571a7d9b2096b3e0d49b70a99c89d15899be947ca",
+       "first": "2016-01-04",
+       "id": "HO-M028",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "24d721f635bd404380bf3c0ffd36594258d44183f1b7b6dbb28758729dfe003d",
+       "first": "2016-01-04",
+       "id": "HO-M029",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c8e64d6191f649da38f76e2afd9229df7326f8a916f25874aea94cf9ecfaa3a3",
+       "first": "2016-01-04",
+       "id": "HO-M030",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d16ae1e9bfd748d27e12e8bbddfc2c859ff9be5be4ee90f9cb965a337becd977",
+       "first": "2016-01-04",
+       "id": "HO-M031",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2499489c38826ed021c63b73ea85f06fdabc2d1d9540b7522dca37d8574c0d32",
+       "first": "2016-01-04",
+       "id": "HO-M032",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9f6d92296b69d4d289b20f77d3e064b9ad0cbd5b421f9cf5e72f64d50524587c",
+       "first": "2016-01-04",
+       "id": "HO-M033",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a073ece5009e24adcf8bbf3b9c36d43d7f7df1831cd0eddbce8f0977682cf232",
+       "first": "2016-01-04",
+       "id": "HO-M034",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "769ab3556c52e1f4928f913d0657c4292b577d07e0e5a60b89c0297f8f2b0d9d",
+       "first": "2016-01-04",
+       "id": "HO-M035",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "bf9eae781f8fe2f35ef90b91c32162a51afbf81f00d60accb4a65241b445448d",
+       "first": "2016-01-04",
+       "id": "HO-M036",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2ef1268001045322248131f332214d4592270ad439bf9427e791222319e15510",
+       "first": "2016-01-04",
+       "id": "HO-M037",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2da7c7238d6cf5fd16a64da904c0e1c0ec5662f6eafc72a3df1177837ea37519",
+       "first": "2016-01-04",
+       "id": "HO-M038",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "35d1b546ff3cbda7f0e242f9da28af5a2423ea70c8d6a715096e2b799a4fc835",
+       "first": "2016-01-04",
+       "id": "HO-M039",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0bef0af263dedbe8e483b4a09b2d8766f458de387460bad716716b2a4e9738ad",
+       "first": "2016-01-04",
+       "id": "HO-M040",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "220d39a00b500537bb0c0694e93f36f3e22f7588dc05607579aca536318b68dd",
+       "first": "2016-01-04",
+       "id": "HO-M041",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d1491218e1469b54794df664419f1e1607618a82c245b652fb8b861497be1f1c",
+       "first": "2016-01-04",
+       "id": "HO-M042",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1f434d6c2a58fae62df4fbc3e4457ade6c6a5f0ffc890893b979d7713fbc1d7a",
+       "first": "2016-01-04",
+       "id": "HO-M043",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ed3b66a7004e4f98a55cfee10a9dda218e6d9ec3e85f1e9256287e9109810fb3",
+       "first": "2016-01-04",
+       "id": "HO-M044",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "999919f61dec6da722ff5d4db3e2ddfc0f07db9e9408d36977dcadfdc3172325",
+       "first": "2016-01-04",
+       "id": "HO-M045",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "6cbad989b061d3a8afd5e033518407a55ecbe2ba28b20f41930bcb3050a0f0c6",
+       "first": "2016-01-04",
+       "id": "HO-M046",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "833c7bbfff923c60bb8d816eb3de8a3f69f1c2b01d809c3fe529d64321dca6c8",
+       "first": "2016-01-04",
+       "id": "HO-M047",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "41731bdc1248e25fb34dd381d4a8dbe5fcfc4ce3197809c249845f74032a8ae0",
+       "first": "2016-01-04",
+       "id": "HO-M048",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d59df9a0474f1558a2bee259b2172dffb5c37452a78f2e182839f6dc1f69aca7",
+       "first": "2016-01-04",
+       "id": "HO-M049",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "016c5fe1b98628e072c1042f1d4a22d82eb0bfef39742f3e80356fbed870c69e",
+       "first": "2016-01-04",
+       "id": "HO-M050",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c561e7ebae524b7c21919a828e9c37fe13c601e9ce18431693b38c164faeac50",
+       "first": "2016-01-04",
+       "id": "HO-M051",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4a3636108965f996d2dbf7ea90af10a851486d8e59ec8627f6b1f559e637b7c3",
+       "first": "2016-01-04",
+       "id": "HO-M052",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "598d723f58fbb5dde42fe1e86f3b67516d2895f41f24d756bf56247c6bed8a22",
+       "first": "2016-01-04",
+       "id": "HO-M053",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ef5abb263e9d8ade42657a68c1b70666fc330553e9e04f5f69a9583a2551f1e2",
+       "first": "2016-01-04",
+       "id": "HO-M054",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "061ec6ba25743304c298e764ff2dc77192d6fe9e91b063aac8a630a44d49bf09",
+       "first": "2016-01-04",
+       "id": "HO-M055",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9d3f2feb0d42b68b249faa0aed0d0aa908a82841836ff5b364d58cfd652b1057",
+       "first": "2016-01-04",
+       "id": "HO-M056",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "cafec9ddc51ff91e07f7809c0672fa11b6d6b8a5e526b89815f28358c5316f9f",
+       "first": "2016-01-04",
+       "id": "HO-M057",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ffa241d33b1dfd2256eed3d03a7fb91b6d4289c5c855ae08da07101cd860bda2",
+       "first": "2016-01-04",
+       "id": "HO-M058",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d6a90a2b250b30845de9910d2f56a9fc33392482b873019b9ef7de933d1469dc",
+       "first": "2016-01-04",
+       "id": "HO-M059",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "de418ab0cede775a41577ee5bb88f559186475c06e102c509ee8c19d20ca9c65",
+       "first": "2016-01-04",
+       "id": "HO-M060",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9fb2f9ffecc40476501dd4d88679234548b3d788f5287f192a6ea3360ab90357",
+       "first": "2016-01-04",
+       "id": "HO-M061",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "dd5534fb1b724112bb985136b617f4485b9a8295602a102f16d5b00dc78a49bb",
+       "first": "2016-01-04",
+       "id": "HO-M062",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c7d00fba8cb9e9a57d0457f7f2863328c29dbd4492adfad7ea3af49b25a4ae70",
+       "first": "2016-01-04",
+       "id": "HO-M063",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "74f4bb4989f3f527cfb98617d7f411866bdafa9328cd561fd39b0b6f596e84cc",
+       "first": "2016-01-04",
+       "id": "HO-M064",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "682f67cbe2786fe9827f980b67cf97b4c5f77f7784c3b465a2db25ce37da1bef",
+       "first": "2016-01-04",
+       "id": "HO-M065",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "6c5df32c5938f8a14077ffd75a47ad6f85213881d96fe3c5601fabff9fb06186",
+       "first": "2016-01-04",
+       "id": "HO-M066",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5fbd5e4b28d2176568f4f12e3cdff3a17f392ac94cdec0ff74b349e91c00960e",
+       "first": "2016-01-04",
+       "id": "HO-M067",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a01cacc87d4b52985030c9ad86f51cc5178dd52df42724a9f3f3f94bf426e72d",
+       "first": "2016-01-04",
+       "id": "HO-M068",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9e864e8242b697d657b5dd88cf4a3f8a03c997d57c385365dc375ecb8f8426c4",
+       "first": "2016-01-04",
+       "id": "HO-M069",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "befadf4332e5ca01cda549ae23cacc8624a2df4c736cafdf65935149087cae1f",
+       "first": "2016-01-04",
+       "id": "HO-M070",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e83cc2bbe19e25642ec493ed224bcf36103887bb24222dfe014013b8044ce3f7",
+       "first": "2016-01-04",
+       "id": "HO-M071",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "27d7b7ddb4c694ce268c60cc71995725e77c6befda4b90606f3620605fa8666e",
+       "first": "2016-01-04",
+       "id": "HO-M072",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b0098ff8006b0eeaafe03cd673f34d60733c9928ade7df276cd460f952a92d9a",
+       "first": "2016-01-04",
+       "id": "HO-M073",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1c58d897c526c51e8e035eb2dec59945aff908edf9f8fea86e3b6598fab87039",
+       "first": "2016-01-04",
+       "id": "HO-M074",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "12ac51aea48c47d69f795799edc39a261ec60eccc2e812ee0518bfce3eb4fdfa",
+       "first": "2016-01-04",
+       "id": "HO-M075",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b41069fee1267d44b683961aa75d32a650f83bb90471bf374b1d236c330c691a",
+       "first": "2016-01-04",
+       "id": "HO-M076",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "005565ced3c9033a0647c6061acd11667f1f2f8394d7586b497d81f16c316c79",
+       "first": "2016-01-04",
+       "id": "HO-M077",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ea312a455248d6bc9aed5d0a74c91634e47ab0463a13a5b532c9c18cfad6446c",
+       "first": "2016-01-04",
+       "id": "HO-M078",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a2a73409fb4af915c431f01c0385b343fe9d1d98ae27add42dbec94bb8a32b00",
+       "first": "2016-01-04",
+       "id": "HO-M079",
+       "last": "2019-11-01",
+       "rolls": 15
+      }
+     ],
+     "markets": 80,
+     "matchesRetained": true,
+     "world": "trend"
+    },
+    "nullHoldout": {
+     "datasetSha256": "c993cee67c2aac51a7781830b105ae32f82dc369e0faf613bc2297a72e663d31",
+     "manifest": [
+      {
+       "bars": 1000,
+       "barsSha256": "2a7b12753e29eceef8ef28798b6e8c945bfcd2a20bb9dd0ba0eb0eaa9e9b6f04",
+       "first": "2016-01-04",
+       "id": "NU-M000",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "6af718b19175143cc131cf23210d0f23a8ff24b046de44bd3f6967a963cadf4a",
+       "first": "2016-01-04",
+       "id": "NU-M001",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ad6083abb591c462adb8d67613362ecb3e626dee7ff2c73ed4e3c3c0fe8354e5",
+       "first": "2016-01-04",
+       "id": "NU-M002",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8922e80f83943e9677e791670cc32b6860527eab9b95ad1f7751f1af99e3b6c4",
+       "first": "2016-01-04",
+       "id": "NU-M003",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ecfedd5366e6bc7f4915b11cf5bd7b09e64d19de49631f79d32e6078070ed4c4",
+       "first": "2016-01-04",
+       "id": "NU-M004",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ef1e4b21665eced0cfbf0f74b6a1f41cd4602b0f2dca5ec05e985f52a0f1ca69",
+       "first": "2016-01-04",
+       "id": "NU-M005",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5db2d6bf1b40aa3635021ebd7dd0abafbec68ce657778ed70c0ee1c9714f6a9e",
+       "first": "2016-01-04",
+       "id": "NU-M006",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8ad1e7df03384cff4d5c331994e2c50d394ff62952c6635510b06806da58d563",
+       "first": "2016-01-04",
+       "id": "NU-M007",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "38bc1c71d3d84fdb4f790f5961bfa78f5e60164749d52f31783b195b9ac32604",
+       "first": "2016-01-04",
+       "id": "NU-M008",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "380fd12c7da96c74bcb6b13f216d6ad3c32e6728d7293be5af75554eab817828",
+       "first": "2016-01-04",
+       "id": "NU-M009",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "95f63df56f4cc016bae53f0af1d2797156c86851d1deb8c934543e5a26a2e1d9",
+       "first": "2016-01-04",
+       "id": "NU-M010",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "10c03297bf299d97258b971237cbf7e81148de4f6f142d68bded90e122a9873f",
+       "first": "2016-01-04",
+       "id": "NU-M011",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "184fc2fd908f014f55dfdeff81791b3a2a20653175133e986dd476ac79ddf5e2",
+       "first": "2016-01-04",
+       "id": "NU-M012",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "90229bcc185b88f312626d1249a4ce7946797570fcb0ab753404fe9fe52bce56",
+       "first": "2016-01-04",
+       "id": "NU-M013",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "970036c0f5be5fac67c3e56c3f0e18ac336cd7b3f792737086df5adf745702d3",
+       "first": "2016-01-04",
+       "id": "NU-M014",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "48d68bd5f01e62d032d815aed0f1b78b633c673a7e6f7e80c340b1601187f2f2",
+       "first": "2016-01-04",
+       "id": "NU-M015",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1952d7a1d1b7c2ad212cfb9970cbb067ddd34390c57857c17bc6d21fd2c13a7e",
+       "first": "2016-01-04",
+       "id": "NU-M016",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "fd47c62ca3ea3d8f6d5343f239ef049fd4811dd7089796e3382fc0c23fdb091d",
+       "first": "2016-01-04",
+       "id": "NU-M017",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e130284710f268af08e810d42316783209d4e00c71c9fa435b995261add16585",
+       "first": "2016-01-04",
+       "id": "NU-M018",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1fc29a6190ec7fee7be125192e94265eb12f76ec5cbc912f45523eb38ec39f96",
+       "first": "2016-01-04",
+       "id": "NU-M019",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e9361cfda4706e51c11e23dc14917f76c5e2e8ea61540d728c9cf7d499115522",
+       "first": "2016-01-04",
+       "id": "NU-M020",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "09f2754a6803f2ba27a621a77ff909020651fadcc407e84d983a10896a058ce1",
+       "first": "2016-01-04",
+       "id": "NU-M021",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "77b1dbd607cf7acbce1172b7da3886b7df9283ef313877a008829c3f27b117af",
+       "first": "2016-01-04",
+       "id": "NU-M022",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4449b57dfa8b7994b255cdb82a88e231dcc7bc66f1028ee719680c8bc095e9ec",
+       "first": "2016-01-04",
+       "id": "NU-M023",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e4e0dda3229e9deccf7f7b304cfb489919f176687aa77dbef17a17af2d58fb9a",
+       "first": "2016-01-04",
+       "id": "NU-M024",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9ea8726ee0abf0bee0af845c7378522212a7e71dd3ab67ec6e6bef1a13f1fd3e",
+       "first": "2016-01-04",
+       "id": "NU-M025",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "268f7ba1e60deaf4ab206a7c9f580cfad76b95cf1fa3ef9f5ad9f13e3069b829",
+       "first": "2016-01-04",
+       "id": "NU-M026",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3597e8f74b3c13b56caaf53a08ea3489c3289993aaf1290ac4c9d54facdd2c8b",
+       "first": "2016-01-04",
+       "id": "NU-M027",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "fa577b97efbe5ae088fc4116fb6724c77c9b75697039b33c3c13f5be024a8519",
+       "first": "2016-01-04",
+       "id": "NU-M028",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5dcb2f15edac5615802cccb4ba0e8c8e2de984c8e1a2380945bb3eab05875c66",
+       "first": "2016-01-04",
+       "id": "NU-M029",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c89b50f329b9699eb414764985ef1f323bcda05de477e1ecb9a6d63278e9da14",
+       "first": "2016-01-04",
+       "id": "NU-M030",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c1306ccb1a0fa28c68c382a29c5a8092eb142ebacb2ea6410009c76939473c4c",
+       "first": "2016-01-04",
+       "id": "NU-M031",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9b0b7a9d714409e0d5c1cb13c1e701174b100c36e600d562d6a5faf356bef5ee",
+       "first": "2016-01-04",
+       "id": "NU-M032",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8ee0a62208296067b6b9cb68f117ddab4692b7d337940b8da88c9d6e8de6c9c8",
+       "first": "2016-01-04",
+       "id": "NU-M033",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "dfc4180325f01353d1dcec2130354d252637b86905493f20931ac9859354f142",
+       "first": "2016-01-04",
+       "id": "NU-M034",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0b72b0fdefbc8ef86886f60ab7b68d58bbbce5ee51d6a0943c96c0708442bf40",
+       "first": "2016-01-04",
+       "id": "NU-M035",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1b155f6cc2c4c8f3b28f42b85af45d4d6b1c93d3727979fe1f61800ea9d18e64",
+       "first": "2016-01-04",
+       "id": "NU-M036",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "166ab63f1e2e89175cd4028bd00f948a025bf58d394d0052de48969e14fb54c5",
+       "first": "2016-01-04",
+       "id": "NU-M037",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "65465fdf393870c49a6cf05571c7dd0089f0dfcc5fe2befef9812a61e2e680d6",
+       "first": "2016-01-04",
+       "id": "NU-M038",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "39e71607726add756fc99f28e0247fc157de9ac982644eea2c128e7eac9d173c",
+       "first": "2016-01-04",
+       "id": "NU-M039",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "33364a6b5a7b2cfba8e9282f37a431be381b7f3f6af2bbdc38a72e2b6872d289",
+       "first": "2016-01-04",
+       "id": "NU-M040",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "cc19c6e062f833ed4835118dc47761bc533f2de52f926bcdaf4e0b4525d6f787",
+       "first": "2016-01-04",
+       "id": "NU-M041",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9e8e943a35cdd30c751f2f98c22109db787ebe6454c10a604259d8734d9c5040",
+       "first": "2016-01-04",
+       "id": "NU-M042",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "01955a58065045ffe4109919c34c5cebef3a51c367059e4c63277b0657a8e5e5",
+       "first": "2016-01-04",
+       "id": "NU-M043",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "bc829e7f91872eb74ae43009841e9e134f8bf29cc75b36ba24ebd5a66018863a",
+       "first": "2016-01-04",
+       "id": "NU-M044",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4535927ee3c68db9894a65234da260d65037d624738f9d8cd8c5cbfc7909d9a8",
+       "first": "2016-01-04",
+       "id": "NU-M045",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "20e65a3a756cf81384b3b1eeb83659fed041b4f9b93e2171b8f76b58618d0c93",
+       "first": "2016-01-04",
+       "id": "NU-M046",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2c056dc059dad0f34b97ac8eb2cc89cc9c7295159c104674defce66a10a00b27",
+       "first": "2016-01-04",
+       "id": "NU-M047",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b30eb30dc509232ebfb817241198205a8e08d8d0ee420b5c7c9f379533ce4d0e",
+       "first": "2016-01-04",
+       "id": "NU-M048",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d2bbfd9c4853a7fccc1fdc3e536e3c0124a052a8d07e93352c71d17158e5bfac",
+       "first": "2016-01-04",
+       "id": "NU-M049",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0093f2c9415e705da5a8a84d50946f8dbb572176bbb6ce1d5b2b02e715de8d70",
+       "first": "2016-01-04",
+       "id": "NU-M050",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4f954adf41fa4c8a083515e568fe2f16a2fd4dbaf4fcbdd35f89c042cbbb0577",
+       "first": "2016-01-04",
+       "id": "NU-M051",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d8526627e6d7dc0893833cabf6ed9a08718b89d16eb5dc3e04dad5a08026b4a9",
+       "first": "2016-01-04",
+       "id": "NU-M052",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f339c783e73d6f28a98fabee8ade4b6566a5e9c7432fafcfd729b8cad022ac45",
+       "first": "2016-01-04",
+       "id": "NU-M053",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "cc8784ceb69ec6ff7970d242e4a7fc93a950f7695e4f2b45e4343d9d844bd30c",
+       "first": "2016-01-04",
+       "id": "NU-M054",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9b8aa59d1b39626b602948435425906b3bee73e8b37dcd6307f1e4162f9a0676",
+       "first": "2016-01-04",
+       "id": "NU-M055",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7d6f6da6eb4f0f7756c8ea63ff80830e235cbae86c2b2e90c1f52a63f933fd22",
+       "first": "2016-01-04",
+       "id": "NU-M056",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ca73657b074b5be74c1052787b9d6b09c1bc47ab2f408021c893cfc6fc11dd07",
+       "first": "2016-01-04",
+       "id": "NU-M057",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "97f8216d8bb95884c5b77fa04b41d2f6380a3b9c88d19391d03af497980831c0",
+       "first": "2016-01-04",
+       "id": "NU-M058",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b0f8f17f25d61a0b41154dba539b390b92c986ef8bbfb27faa37126050847abb",
+       "first": "2016-01-04",
+       "id": "NU-M059",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "98548bc816271917e918da37fdb92d21d3c735696af7b0d9124988d413f5f1f7",
+       "first": "2016-01-04",
+       "id": "NU-M060",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f545a570afb9a6f995430c7b4b3a9b0cce58f6073516ec39cee5c6ea8e35462d",
+       "first": "2016-01-04",
+       "id": "NU-M061",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "bd2bf1dedf36ae7a81718eeba443311cc200aec1855c11643547adccf92e049f",
+       "first": "2016-01-04",
+       "id": "NU-M062",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1063b79420592995694f1aee8447b9709a990a86ec51844662717e87ab1f1399",
+       "first": "2016-01-04",
+       "id": "NU-M063",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e711a4c015e27fdb68ba3d4435e8ca7b3b04d58eddc3d9d492a60aff04f30b00",
+       "first": "2016-01-04",
+       "id": "NU-M064",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "375d6dec83def03565d2680a699203fd8d19f77d054e8a4f824a9ca07d66ecf9",
+       "first": "2016-01-04",
+       "id": "NU-M065",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b40bd7f4d17f2460d7b01583b181a40a63d929cf2802c594f11b8022ebf8c8ad",
+       "first": "2016-01-04",
+       "id": "NU-M066",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9d604d09c9bab6d7aac2bd3aa7cf08331f4ab976c656a396b555e885d5540ef7",
+       "first": "2016-01-04",
+       "id": "NU-M067",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b6d70f7c890f868db5848580288871722168b2f7e4e717874e75e4edaab9f881",
+       "first": "2016-01-04",
+       "id": "NU-M068",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b143329b8cbbe4f1bc5fba9afc147430010d1e9d2068787feacaba1784a78330",
+       "first": "2016-01-04",
+       "id": "NU-M069",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4a91e2b599de3080bd932dda27ca9a2b2aba527949e85aa425f8761a3f7811fc",
+       "first": "2016-01-04",
+       "id": "NU-M070",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "023ea91514f34627197b4c617a60f7defa07c0a9e7277dfb1fa0e32ea5b0205c",
+       "first": "2016-01-04",
+       "id": "NU-M071",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1cd25a8ff3c012666a24730bee7c10916db7fdcea927c86559f0bb5f57ef0ee2",
+       "first": "2016-01-04",
+       "id": "NU-M072",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3f198b70b66164887f62fc3a8fc84f68796a40131ef5053c6d2663b203f1b786",
+       "first": "2016-01-04",
+       "id": "NU-M073",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b44b6650d810c0721a3e6fccf4190de5735c699e3437a1efdd6980804e0fdd6b",
+       "first": "2016-01-04",
+       "id": "NU-M074",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "470d0551b355adf1d076b19c8f17aa93866e41bf4f30560706e34b29ed04b177",
+       "first": "2016-01-04",
+       "id": "NU-M075",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "57290ddada9801dd565b269aae8c34008e6e296370fe06636575a72be70631cc",
+       "first": "2016-01-04",
+       "id": "NU-M076",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a16d06acf51f1621acdc5a94dc0bfd76ae1ab2a687a41a1526c709717afd60f2",
+       "first": "2016-01-04",
+       "id": "NU-M077",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5a813c5d863dc745a68aa01d447c9e1a1d56f15ee63a944b7b86a0ad37f215a3",
+       "first": "2016-01-04",
+       "id": "NU-M078",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4d82f6414ca513914eb35a35fe12e5231385353f673aefa7f90a0cec213c5190",
+       "first": "2016-01-04",
+       "id": "NU-M079",
+       "last": "2019-11-01",
+       "rolls": 15
+      }
+     ],
+     "markets": 80,
+     "matchesRetained": true,
+     "world": "null"
+    },
+    "training": {
+     "datasetSha256": "64927c6d9375932d9d13b49bba3ef45c3b1c4c0c3b3d018e0f2081dd425b0cdf",
+     "manifest": [
+      {
+       "bars": 1000,
+       "barsSha256": "494b3b7719af8df08f4af9ca663b31abae0dae1a630dc819ac46e35a9bbf3f6c",
+       "first": "2016-01-04",
+       "id": "TR-M000",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "47ad1bdb83de8fff94e992a2b14d5b47277f684e22abd271e3b31652898524a0",
+       "first": "2016-01-04",
+       "id": "TR-M001",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "22fe8d9d8167bf1df11c4e739fba3590502b631e8b06d2cb839d74932aef5013",
+       "first": "2016-01-04",
+       "id": "TR-M002",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "772457b52ab83aed2dfcd36120634ef2c3fc81d6ae23250762c290ea188743e1",
+       "first": "2016-01-04",
+       "id": "TR-M003",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f84cb23989e60fec9ebf714128034f5e9cf4aa43a9867136b0e50d9c586d3295",
+       "first": "2016-01-04",
+       "id": "TR-M004",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1a4e60c19449e0852baca2390f94544281404a2760c5f8c1ee865c96f5cbaeec",
+       "first": "2016-01-04",
+       "id": "TR-M005",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "928957955047a86e5890bc41108ef3af4a9fd8189c679a2d66615cf1a75b8606",
+       "first": "2016-01-04",
+       "id": "TR-M006",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "47936d11f9c22d427577c4e7c95b2cc1af831bd2280658f8f420fca7d39e4f52",
+       "first": "2016-01-04",
+       "id": "TR-M007",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2c217fa632a06fb6bafd1331b0e3db331e51df314f0a930abe4b9fdcd923cdcc",
+       "first": "2016-01-04",
+       "id": "TR-M008",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ac6e1faed82629f22e06673609c3a2002ee38f0cbadb88239cf7b1bbdd8872bf",
+       "first": "2016-01-04",
+       "id": "TR-M009",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a7cb8b1d7ded6a66840f1b2b649b55c896692672064f224d85168c8547dca7a7",
+       "first": "2016-01-04",
+       "id": "TR-M010",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "270f796f032e3ff2d7df7a22ba1bf3e943ad728d061183e8d26bda0d00d60376",
+       "first": "2016-01-04",
+       "id": "TR-M011",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f5f8457e5f182f961322a11e9f012d7459661e572681dad1d9962bb6585ea1a1",
+       "first": "2016-01-04",
+       "id": "TR-M012",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0090ba0aa624e5b01331e237324a6cff926f9699ae29c14735046969f6b92cdb",
+       "first": "2016-01-04",
+       "id": "TR-M013",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c1063b46af4adf23d8dddc8f5136d45d95fc8a93fd22ddabcc1c9bd78426e9e6",
+       "first": "2016-01-04",
+       "id": "TR-M014",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ac4a8d521747f5b30d7fa760f52206e6d61eda200b9376767cde0ffd9a5aff58",
+       "first": "2016-01-04",
+       "id": "TR-M015",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "21d02ee5c0d0d3feb0d0c7409fc9bb44c49f1aad7eb11b8d764f268acfd47521",
+       "first": "2016-01-04",
+       "id": "TR-M016",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "bedbc794c3889652433f991f366f721c9ed7709123ce77f4939a57053bb6840c",
+       "first": "2016-01-04",
+       "id": "TR-M017",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "63c9b6871e6c0709f65a22895af519627bee970b223b602cd52cb2f81f662376",
+       "first": "2016-01-04",
+       "id": "TR-M018",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "6881ab2bbbc76739c188420eba02939aabafefa953e3e2240127816a7e0d49a0",
+       "first": "2016-01-04",
+       "id": "TR-M019",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "fc1510842dcdcbf282de17681b0b2e535a665d4e8f45627dbc8f92538172d1ae",
+       "first": "2016-01-04",
+       "id": "TR-M020",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "789f89caf5baac494fb8a769ce9d1b3b65b8ccf2062556c299833578db545bd1",
+       "first": "2016-01-04",
+       "id": "TR-M021",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2b1abda4229ad21cb65566ef325fd856c356482c7a1bb099119cf14255b1aca1",
+       "first": "2016-01-04",
+       "id": "TR-M022",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8006e81f7400665425cd18d8d5e4ef9a8c0a3163f13e39ae8bf7ae6d9f29553c",
+       "first": "2016-01-04",
+       "id": "TR-M023",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "fa8aced1d6fa8afee79878a517cdd5679cf056feb0dabdf3774e732399e14efe",
+       "first": "2016-01-04",
+       "id": "TR-M024",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3ee14cc88ac8726cc95dd337b0355da3fedb129d75f2d72bd7987a3da4380279",
+       "first": "2016-01-04",
+       "id": "TR-M025",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "28a2e1e8da18f42c2ad4dd7f5eff57e0604c2dc6ee0ff668a983a87dad2d66fe",
+       "first": "2016-01-04",
+       "id": "TR-M026",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8f77817879eccde0392811b2b22c96674dbd5d056ef7d71535215e00eacda291",
+       "first": "2016-01-04",
+       "id": "TR-M027",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0415090a5adade223575f475da637921b6934bfce116e3ad7121d7fe7203a3ec",
+       "first": "2016-01-04",
+       "id": "TR-M028",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1b2dbd4b8572008d6ea59ca024d64be588e112fcc802785a9cfa3c1439770c79",
+       "first": "2016-01-04",
+       "id": "TR-M029",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2ba9c2b09c5d9ad02839e978440c5dfe951b3fc638f90b6858eb705e749e0151",
+       "first": "2016-01-04",
+       "id": "TR-M030",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "628ae83ac65b95d83788a3329d6a4c7e4e555aacebfdca762ffc01f47e5aa076",
+       "first": "2016-01-04",
+       "id": "TR-M031",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0daf1e0ad2d1e1ed62fb8ee6d0c907cbcf07d6e45b74027de83dfff10b4651de",
+       "first": "2016-01-04",
+       "id": "TR-M032",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3784c40c0b183b1f947d5b1887a670816da6f9fe82e8ec67f51f9d27cd055339",
+       "first": "2016-01-04",
+       "id": "TR-M033",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d6e417d60d35ff9188bec6dc6c8eeac4a2ffedee01f9c7ff929af40b64a1347b",
+       "first": "2016-01-04",
+       "id": "TR-M034",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "378c8f5f6eca149cc1a2ea8c0bb311a8489dd2eed228e1f7c7a1712b3c311845",
+       "first": "2016-01-04",
+       "id": "TR-M035",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c43b5ffe96c915c6712f4dc75ff57e9bfeaa8be7a45db1afc05be56c664ff5ee",
+       "first": "2016-01-04",
+       "id": "TR-M036",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5000d7b980708e468f74a2d98c67be5d19e01602dfa058abc397517b937b51df",
+       "first": "2016-01-04",
+       "id": "TR-M037",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d628d3eee07ad3bef60df099dd3d2019d57cb369be25a7d7498129536650de14",
+       "first": "2016-01-04",
+       "id": "TR-M038",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "83c3a3f47bcc1d1b5b50c5398d765042ff0c791cc75725c70d367876f530a0ea",
+       "first": "2016-01-04",
+       "id": "TR-M039",
+       "last": "2019-11-01",
+       "rolls": 15
+      }
+     ],
+     "markets": 40,
+     "matchesRetained": true,
+     "world": "trend"
+    }
+   },
+   "seed": 5101,
+   "sourceRevision": "67d84c7d2eec9cb24fc7430b7135d2153a89968b",
+   "treeDirty": false
+  },
+  "final": {
+   "generatorParamsSha256": "ba6639bb174a07c93ed6af897716f86e0762111eefcfcfe28782a1f3b14c935c",
+   "generatorVersion": "synthetic-futures-trend-dgp-1.0.0",
+   "partitions": {
+    "holdout": {
+     "datasetSha256": "c6f8079974e5fcc97e60a5fd1267e12096a98bd9eb8098ec6aa1486d7bce5110",
+     "manifest": [
+      {
+       "bars": 1000,
+       "barsSha256": "736464496e305cfa5ed70fd1c31e9ee66b12761001cfc439c0a53a519d5d1ac3",
+       "first": "2016-01-04",
+       "id": "HO-M000",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "82e0d2cd452fc7f771e76b4f37f6461012f4a4644a1fe07b9722920fac0f94e1",
+       "first": "2016-01-04",
+       "id": "HO-M001",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4d87eb3f55d930d2f0226773ed457c750055e2e294edc457a1ab489ab814b5c5",
+       "first": "2016-01-04",
+       "id": "HO-M002",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2c691e039757ee12d2e05f4043737ee93562e3a6b986810f1fa91a5e861c78f0",
+       "first": "2016-01-04",
+       "id": "HO-M003",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "11298543cb0d4387787e38079b4a2435ddf773aea33a1b6dc5dd4295988bf6b5",
+       "first": "2016-01-04",
+       "id": "HO-M004",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "91188701eb7b1fe5a3290797c8919ba89250cbd3d90b99ea61cfc03a20b47121",
+       "first": "2016-01-04",
+       "id": "HO-M005",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "6a2c7f9f982d3b68271f29a6dd89eefb9f81ad645449b1f3e9d4c723b597109b",
+       "first": "2016-01-04",
+       "id": "HO-M006",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b71719305aa98e66d5c39eff4c2d0d9cc2ea66662ec76a8073bfad6a5dee36c0",
+       "first": "2016-01-04",
+       "id": "HO-M007",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "71c9c8910d9c03a768561f8cbcd689ceee6b4bab6c3c73224efcaede75a26087",
+       "first": "2016-01-04",
+       "id": "HO-M008",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "842d5c261c3d8c0d61b642c5871aa4ccf7f8643f5db8ee959121e16c8cfab23f",
+       "first": "2016-01-04",
+       "id": "HO-M009",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0b6e582c277c1f6a38fe88c667a90f2b3613e36d5ab59eb6bd3d5f675f8ad9c9",
+       "first": "2016-01-04",
+       "id": "HO-M010",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3b24d27a2cae2b09c1815ded23484337759b9019d58f7ca54869cfdadba94b64",
+       "first": "2016-01-04",
+       "id": "HO-M011",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "eb0ceb6bb66fe1abb072725546affa92fbc41d12f0f39e4cf471db4376c7f534",
+       "first": "2016-01-04",
+       "id": "HO-M012",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e3097d94e1863997b14d535bb1ab9c87a67a37ea9c0e238e6a24e711263386e1",
+       "first": "2016-01-04",
+       "id": "HO-M013",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4999eea126455b207508191ff8db1f4d852ff04ae9dcae31be6bee0177d08b9c",
+       "first": "2016-01-04",
+       "id": "HO-M014",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "898f7b4c36fc67b79342f28ae2d8a9fd4a3edfa5512ac43816a159d7a5856abf",
+       "first": "2016-01-04",
+       "id": "HO-M015",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8f3c0ca46b08a906b3d73abbb39b92bb8574ccb9a84bbf218cc6fd684a38d252",
+       "first": "2016-01-04",
+       "id": "HO-M016",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "df28cdf4563f190157d33cedaccb9b5fab0ecb08c15434bb2575c6677328bfde",
+       "first": "2016-01-04",
+       "id": "HO-M017",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c5618ef4b15c8527c3f0945714eb63ad358bdd2df338b81f2873fe9bacaf7166",
+       "first": "2016-01-04",
+       "id": "HO-M018",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "66bb937961b4ebd13bc32209623d818c45e1446dbf897754f6f8f158a2366ccb",
+       "first": "2016-01-04",
+       "id": "HO-M019",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "13321c5bad7750e0c54f740b079b7f6f9fb5f2a8ec689c5e3118ac55deb1e063",
+       "first": "2016-01-04",
+       "id": "HO-M020",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9a8b619fbf90638d9368c10429edb6adff9dba1bca1a4bc18591a0ac764bdb03",
+       "first": "2016-01-04",
+       "id": "HO-M021",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "718332752ed0b880f802b542fb086796ca2e402853d642506a02d5326b05e2a0",
+       "first": "2016-01-04",
+       "id": "HO-M022",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "736941938d649ecf265ee15bcaf20cbc661e8f204e537d9e356c3d496ec5e8f6",
+       "first": "2016-01-04",
+       "id": "HO-M023",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "42e66e85607f393e02e15264d4c535051ac88d84e9eab9d7f52a4c667194da35",
+       "first": "2016-01-04",
+       "id": "HO-M024",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f306398caef5373131c7d4759aa8f5ec124b21b3891fc54f86c346fa72a62034",
+       "first": "2016-01-04",
+       "id": "HO-M025",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "10fa11f01e610dd335c919b881ab35e7d5862fdecede545f706c08dd182a6bec",
+       "first": "2016-01-04",
+       "id": "HO-M026",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "99f6fda891d7f5805c289a86728f138a050bda375caf7040f25c6332cb844a2f",
+       "first": "2016-01-04",
+       "id": "HO-M027",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "057dc01ff9c7e700b72f39656a370d723f7141f821bcd48800174108c4b729d5",
+       "first": "2016-01-04",
+       "id": "HO-M028",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "81bb241f060c7bd186623273abc7aac97b4a88b2d02f614df4493dfb471051c8",
+       "first": "2016-01-04",
+       "id": "HO-M029",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2750823ac3e108165429b069b18edec33322e7311835e712b36dc47829dc77b3",
+       "first": "2016-01-04",
+       "id": "HO-M030",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "af7883bbe959b0f8eef64840226de7355ee5f401d42063065f8b030fbafc4820",
+       "first": "2016-01-04",
+       "id": "HO-M031",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9100c1b4b5be6c270b4040af9e7b6f7b762ec945c728a00a8ae0c479d8c0a030",
+       "first": "2016-01-04",
+       "id": "HO-M032",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f20f78bac5d62786fd1bacdf09b4ff79def5d00ec0c83f763f5308f4fa83d865",
+       "first": "2016-01-04",
+       "id": "HO-M033",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c54f54cdfd4e3d5b08f4c87eeca35756b28dfe1d32d625cb0422c887fd7b12d0",
+       "first": "2016-01-04",
+       "id": "HO-M034",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5d2ff12da0b44ea7007ded77365f06b6ca26c3fa725cea9cb8bbe11c94e187e9",
+       "first": "2016-01-04",
+       "id": "HO-M035",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7526bf7d5f229e832f1bdbf5f0ad981887732e8d67738d300e797c349af02b7c",
+       "first": "2016-01-04",
+       "id": "HO-M036",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "62071db929d0c3158d7f6b7504f416c90195b390253e24ac8a8081cc1c0940e9",
+       "first": "2016-01-04",
+       "id": "HO-M037",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "aa6f7734d4fb572d75830a9eba5ccc2390531189d90b2434d5fb95c0e06cd946",
+       "first": "2016-01-04",
+       "id": "HO-M038",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8186001c3dc3aed27002a7690a5c2ef517977e7d59327e1087bfa91eb46d4b65",
+       "first": "2016-01-04",
+       "id": "HO-M039",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0dc220e3501463a7e94cc42dfc5163afa7473a0a79809cc2e4ac6f5b9c8f9f02",
+       "first": "2016-01-04",
+       "id": "HO-M040",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8be8e8c49fda5c7587b1adf754f1d633a8b1281c9ec052917b8999f39600c821",
+       "first": "2016-01-04",
+       "id": "HO-M041",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "47b8f8f0dd4fc0a7db7cc2e1c0fe63062f8bcf0507d516d105ee86862f6044a5",
+       "first": "2016-01-04",
+       "id": "HO-M042",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4e9607ea5e93861f1aa600d83419a2c153ec880c8765fd2f87b16c9ff393d00d",
+       "first": "2016-01-04",
+       "id": "HO-M043",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "dd83ada2a21698bd1eea5826e6db67df3e0421d7ee6a838430dcec4ab36b45bc",
+       "first": "2016-01-04",
+       "id": "HO-M044",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "89220d92c8c7c3ff7bf25832abd7c9d255ca86b1e8a234e68be0db94918779eb",
+       "first": "2016-01-04",
+       "id": "HO-M045",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "163c2c2e822ba465dbf39005d53fc49eb37c419be7215f3c54873082078f185e",
+       "first": "2016-01-04",
+       "id": "HO-M046",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9cdb31bdc2ed9e2c04beb3adfb76fde568d4d634b33dd6f92a951fcfa5434bb7",
+       "first": "2016-01-04",
+       "id": "HO-M047",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c65bbb0b341941432699d5a92a71da98ab0a9fd3d4fac20807b2aba9605d61f4",
+       "first": "2016-01-04",
+       "id": "HO-M048",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e001e85825afdbec51eace4f0e3a8b93d812041757e8c44779d69c6dd7e4a7f3",
+       "first": "2016-01-04",
+       "id": "HO-M049",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "503b35f8a1ce8aa16cb423c694dbbe27b1f2a6e51586ab0bc9e1fae064ee9266",
+       "first": "2016-01-04",
+       "id": "HO-M050",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "eb38ac8e2304822fdc7498fffe27f374534aec5dcc6ee5fb9f0deb88cebc9e90",
+       "first": "2016-01-04",
+       "id": "HO-M051",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0ff01493d2e1291c96c10ffb86941ed1d68f6875d6d45eadd9eafb755bcd12d7",
+       "first": "2016-01-04",
+       "id": "HO-M052",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c007ebb7069a6e8e39d79af2be908d1fe5d2684f0f101b6ced593824b1dfe69e",
+       "first": "2016-01-04",
+       "id": "HO-M053",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3170ffe9a94d329ff39a5e6537681888e0bb3aa8dfd3ff9ed9d00b5f7e8e390a",
+       "first": "2016-01-04",
+       "id": "HO-M054",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "322b8c52b6ed3e30d7887acf06a05a3f3401b28707860170ba7d2d1d9c143668",
+       "first": "2016-01-04",
+       "id": "HO-M055",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "210455758522e9fd49a29062f4da0eeaf6d255b1a85c0299eaa1d22480a9835f",
+       "first": "2016-01-04",
+       "id": "HO-M056",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "97417d58c1048252eee6d3c8cd6317bb87ae552b92948620db779d26908901b7",
+       "first": "2016-01-04",
+       "id": "HO-M057",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0f320eedf48ac6d4f28479f0f3ec18297da2ca8ede47e86991c37d7bedae9ea3",
+       "first": "2016-01-04",
+       "id": "HO-M058",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a78ee9b035221414e42f94901d7a160712cbb9eb5d81402de83a0f92c2fc51d5",
+       "first": "2016-01-04",
+       "id": "HO-M059",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0f6ac3d4c913555388deb2f3dfbb4ccf2efe36067c6d0a91121b986abb138f4f",
+       "first": "2016-01-04",
+       "id": "HO-M060",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a1a51f57a9772b187f82867ff377021fbf689e2de02847e699d0305b51b70afb",
+       "first": "2016-01-04",
+       "id": "HO-M061",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "238e08267cebad923da636944b6f30f8869b4dcd52888112c20cd9aaa3b61569",
+       "first": "2016-01-04",
+       "id": "HO-M062",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5d77414344dc92d5d2288316983eb926b46d7749da1d7a0702feb7af26bad16b",
+       "first": "2016-01-04",
+       "id": "HO-M063",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "fc2fb90b26bc0e3ee2d39bf02b2821d76f118696bc81820f94999c2c75e87f0c",
+       "first": "2016-01-04",
+       "id": "HO-M064",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ef9f4181601727995afcca3793ba65ca8dbc91e1c1096c82bb1eb271b9cd1089",
+       "first": "2016-01-04",
+       "id": "HO-M065",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0618913e8787c34ed8ac535ef4aaefbd28a93beca23e727f11e216ca8f308d4f",
+       "first": "2016-01-04",
+       "id": "HO-M066",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f51a16b6ab478c71e283ffe1fa6b32a10b7f77e67f71090217b0b9c020b8e98e",
+       "first": "2016-01-04",
+       "id": "HO-M067",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "27ad1a9e6837fb62e4c8e220f788325e17e2cc5e50c16f85579b4c4d9494fe4c",
+       "first": "2016-01-04",
+       "id": "HO-M068",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a77a918ae2631bb8eb54f01c3e9f52c8c21e8a574f9c7cbd6c6cd7de1e61e736",
+       "first": "2016-01-04",
+       "id": "HO-M069",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0e6cefb0a102dce532b0eaa2e57ce9dfece0623c3831df38dfd80fd39901297c",
+       "first": "2016-01-04",
+       "id": "HO-M070",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9bdd2e379df2ee7ff83e48b1cf6a101092191af2770f230bb785c3b3c7744261",
+       "first": "2016-01-04",
+       "id": "HO-M071",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3346ec2db51beaa580be388938f9d2cdfbd235c22e1c7232bb760a9523ecddf8",
+       "first": "2016-01-04",
+       "id": "HO-M072",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9ce705f818cdc7241fb5d1d8d8dca64e6e15e52c2a30592ce6f263c8516a236a",
+       "first": "2016-01-04",
+       "id": "HO-M073",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "aa2ad51b70ef3798a520800d02eaa3f0e10ff04f2b78b1d5cf5a9e0bcf40c6ea",
+       "first": "2016-01-04",
+       "id": "HO-M074",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e9d21a85abfbeca07bdf9f61f904db0a0abc25184d504a644f2061472a75dc66",
+       "first": "2016-01-04",
+       "id": "HO-M075",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e8989dff4f4671e9a9d22510cf2c4da45a45b0f1019b0d18ddc37e44a5c5037c",
+       "first": "2016-01-04",
+       "id": "HO-M076",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4e0da77a2db09924620e91fe8a86b529af7f23abbc3ea943b73497a3654bc49f",
+       "first": "2016-01-04",
+       "id": "HO-M077",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1b3e2442cdcf2633300c332baceb3e15fd04cc0962f1ba7567982a5a79919164",
+       "first": "2016-01-04",
+       "id": "HO-M078",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0092db070b1596ce63856d61ebd6c3176bdde499317b2bdf1870f36297711551",
+       "first": "2016-01-04",
+       "id": "HO-M079",
+       "last": "2019-11-01",
+       "rolls": 15
+      }
+     ],
+     "markets": 80,
+     "matchesRetained": true,
+     "world": "trend"
+    },
+    "nullHoldout": {
+     "datasetSha256": "5eb2cd0a9c84234165c187c06a8e0e90bbad0d50d4c30fe16b5183b80300d259",
+     "manifest": [
+      {
+       "bars": 1000,
+       "barsSha256": "bbc5984792b734a6185ed723f06b701b09dd0d4a675854748dcda1d37cd86544",
+       "first": "2016-01-04",
+       "id": "NU-M000",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "843a45e28b157da5160576a6eb99606e086f4a5fc4ec455f21c8c1229a1ef504",
+       "first": "2016-01-04",
+       "id": "NU-M001",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3b361b27bbd26b77f5ddee470dbafa13038e71aad00d068dd53438f28a2295c4",
+       "first": "2016-01-04",
+       "id": "NU-M002",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d7abf87f8345839fe03e624a46fb1fb5c158e6f45b42b1d56373640937669c17",
+       "first": "2016-01-04",
+       "id": "NU-M003",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1813a418225833cfefbf19331abe398cb803982b12ad251d5c22165033d54c41",
+       "first": "2016-01-04",
+       "id": "NU-M004",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2742539c12a09497fbd3afee9838668e8b6f22b1f00d69388a6949b9b72f4d7f",
+       "first": "2016-01-04",
+       "id": "NU-M005",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "87df59785001d6d8e3233f18034e79f89b49934277c29f375363a0aa1c2fe1e5",
+       "first": "2016-01-04",
+       "id": "NU-M006",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7c595fbeab230880d524b4e12d160feda97a26ade943b44cc9f3400a5370bc9c",
+       "first": "2016-01-04",
+       "id": "NU-M007",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3d30341b91acf25a225eb13d7e26334a9fdd28015ce9342c74851da9b9a197cf",
+       "first": "2016-01-04",
+       "id": "NU-M008",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2b7edaac815602aef5ae6472bac7fb1dba2bd3411a344989d211b7a8ff8fc365",
+       "first": "2016-01-04",
+       "id": "NU-M009",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b76c8af69675f33b1620bab8075712e2bb532c3c0da0c986f5252f417ab8d5f0",
+       "first": "2016-01-04",
+       "id": "NU-M010",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "90f75ce9a8e4d448fa8fa836c93fbf117ba98cec3745837ffaa700b514b32719",
+       "first": "2016-01-04",
+       "id": "NU-M011",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "273cdb37359c79d284a3de414b190ee36f1eac1837ab4f5021c7a04e85fb3a14",
+       "first": "2016-01-04",
+       "id": "NU-M012",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "dd009510aad0f8e1d3aaeb34b397216d663bca66a7e57b5420ef064286973d4d",
+       "first": "2016-01-04",
+       "id": "NU-M013",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "02203dc12ff74c794c15f7fcfe6afe0772330ba427cbb2bea607d80f5a744dae",
+       "first": "2016-01-04",
+       "id": "NU-M014",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "46c6c28d813db7ac57469e50b7c0fc139224ed80650d172b14cbb0e497919641",
+       "first": "2016-01-04",
+       "id": "NU-M015",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "215bb7e4d9a6fb09313f123e72cedcfdfd57ad9944d3326a0bf2e144726eccfa",
+       "first": "2016-01-04",
+       "id": "NU-M016",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7337ca44a31298b159a837bc0bfa0bc48882b54c0d96d057b21f76a7ec828c2c",
+       "first": "2016-01-04",
+       "id": "NU-M017",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f3e1021afca78da88b95a16e187c97542fe4707c6fd2dbda251c8f7e8a280824",
+       "first": "2016-01-04",
+       "id": "NU-M018",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "760526610f7be6f07db0b6a6ba3d517851e52e50822c733fd0176f00a3d2d914",
+       "first": "2016-01-04",
+       "id": "NU-M019",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2fbcfd379eec949bc6dc8b1f0f388930d66ca8d9732280606a2d7cdbb58ec48b",
+       "first": "2016-01-04",
+       "id": "NU-M020",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7a01e741b7bf54cb6641bc15f611a1296ca2ea96c9a29750fe024d515cccee14",
+       "first": "2016-01-04",
+       "id": "NU-M021",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "10efe91c3d1b72e53aba028b3572df9194990fc812bf1672f7883e7541e2c955",
+       "first": "2016-01-04",
+       "id": "NU-M022",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b98c132fd85f3870936d4ed742ee7a80573279ebf42888249ba90827a31cf9c1",
+       "first": "2016-01-04",
+       "id": "NU-M023",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "6d8f42b00a0346a432d5644c174f7f8ab7fdfbc8babf0321825a0b344e5688ef",
+       "first": "2016-01-04",
+       "id": "NU-M024",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e74eb6943222183fde643ec8dd580eac8689a80c0f368e0b8a41823e90927463",
+       "first": "2016-01-04",
+       "id": "NU-M025",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a0b89c64d32d4acb1672f71f5fef27391b3a2a6ebd44d005290a849e55543cdb",
+       "first": "2016-01-04",
+       "id": "NU-M026",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "205f941c749a09cbeac30c9ac273dba1099c6a8a5fea96e4b36786ef9b59d1fa",
+       "first": "2016-01-04",
+       "id": "NU-M027",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "daa70aeeece47a22c8da610f6fbe19052436aeaf44109f7610cdfe03404ac7da",
+       "first": "2016-01-04",
+       "id": "NU-M028",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b0ed1f1502599433ea3e5ce138c0bc1aac2b653e1a5aa62c2a9bed0f99201f55",
+       "first": "2016-01-04",
+       "id": "NU-M029",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f9c514f1f74f09860a349734c598cb6381ed41d48cda261e1364dd7ec47d550a",
+       "first": "2016-01-04",
+       "id": "NU-M030",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "23a9c3d49139eec56be5b79d92f418ddf227905c731341e15ac305517e4e79b7",
+       "first": "2016-01-04",
+       "id": "NU-M031",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "57026fb8253f3fe58afb110da3b8ebb0cf21582169a36dbee1aca55e3112d49e",
+       "first": "2016-01-04",
+       "id": "NU-M032",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "057d44e631948de79d7f04476e696962639db07cb94db1fadfb213b83ffe71cf",
+       "first": "2016-01-04",
+       "id": "NU-M033",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1837f6bb5cd3a2f44c6fb6fb88e689b7c9c148ffcc389b7c450f9633473d5b9e",
+       "first": "2016-01-04",
+       "id": "NU-M034",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2f8bee564afb6a4695b37058e6c3e44216925dab3adaafc1c6943ab1b9c04bc2",
+       "first": "2016-01-04",
+       "id": "NU-M035",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0837cbca4002edf533ef93cf2aae215ca32777ab74a59102fa8ef03ec5248508",
+       "first": "2016-01-04",
+       "id": "NU-M036",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "14079a588947993c39a20972790e3ce49e30413e663fc57dfc6117f0fb4bddef",
+       "first": "2016-01-04",
+       "id": "NU-M037",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e56117f09f24cb8e23146113b1d8be98e2c6f58906f291225c2206a4b6e63a21",
+       "first": "2016-01-04",
+       "id": "NU-M038",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9147fdaaef263f4f7ef6bd2d9d6c9bc2f0a9e8c4db91ad1cf52d578d748d6ef8",
+       "first": "2016-01-04",
+       "id": "NU-M039",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c30316e597a8fe13a72ba16defaae1c86eec6ed71445e84f0552d1b3a2c5c0e1",
+       "first": "2016-01-04",
+       "id": "NU-M040",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4abcb87c15854695e59cab5e2fa304d06b1ede4bcf363fe90b199f296dd03fd3",
+       "first": "2016-01-04",
+       "id": "NU-M041",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "23c9f4af0029c554cb495135741358372cf4538daa43bec0184c70018fcd7082",
+       "first": "2016-01-04",
+       "id": "NU-M042",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ca60829012a89ceb4e013047c01aab0547a389408f1747571a3c3309048c618f",
+       "first": "2016-01-04",
+       "id": "NU-M043",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "dd9677fe64ce5ad20cfaabb546ef59d51b71912c99ec5ffdb0b6013587b955a7",
+       "first": "2016-01-04",
+       "id": "NU-M044",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0e9a267891e93372bb8f2e664702bccd56ef9f8e33bf325f2e0f6412231c507b",
+       "first": "2016-01-04",
+       "id": "NU-M045",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "74e24a52a43a248e5cbf95e5579c075d479e8fc37115b13acce856159988ad7c",
+       "first": "2016-01-04",
+       "id": "NU-M046",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c188f04f45b76371a1be0fa5693acdf1208dce2ce2516932ea47c4e09a8f5210",
+       "first": "2016-01-04",
+       "id": "NU-M047",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "12d00ce42ef025aad95891cf64a47767906f40162438f183d7fce69ecd272995",
+       "first": "2016-01-04",
+       "id": "NU-M048",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ff50d3129bf724f9e20ab902920756e7ace2bc283ff8417ee0d85ab83ae5d1e3",
+       "first": "2016-01-04",
+       "id": "NU-M049",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9f7cad2225dda0f9c8bc6d052c019999371fd86cbebf172fe948ab37afbc709d",
+       "first": "2016-01-04",
+       "id": "NU-M050",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "e4abbd65a1635cd0cb816cb248377c1bc373d3a79d50d6fed9b107fd73a0e77c",
+       "first": "2016-01-04",
+       "id": "NU-M051",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c537f64c1a067bd7bd4c65a25db706c0b952ed30e4da334691eca72b13098060",
+       "first": "2016-01-04",
+       "id": "NU-M052",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8e40d02433f7c4daef9b7ad9f4d303d06dddb513db47b99ba3ca46a7d6a40fa7",
+       "first": "2016-01-04",
+       "id": "NU-M053",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "621e742cf144135a1d4bdfdf5daa377681f36e2f04129d3d3fa92b18840e6807",
+       "first": "2016-01-04",
+       "id": "NU-M054",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8b551651e94e0f5a7807515dc0885e8fca8148e22108f2c1043e2141b9c6f30e",
+       "first": "2016-01-04",
+       "id": "NU-M055",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7ec168a03009d6c5d91598a7665f2b8f75621cb98c94b7917c602928bb2e19d9",
+       "first": "2016-01-04",
+       "id": "NU-M056",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a6b6b41e14ea0808a54b02b1ac2eb54879cd01cbe6e80836808255ce3ce7af0e",
+       "first": "2016-01-04",
+       "id": "NU-M057",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "f9ce0daab68620bc6845368174ddb7e253500dcc3780381e957e96fa08b699bc",
+       "first": "2016-01-04",
+       "id": "NU-M058",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "817f29b1e837c9f0d9af3f9615b6387cd7900a27b5f16e038678a119bbfe23c8",
+       "first": "2016-01-04",
+       "id": "NU-M059",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "87a6a9ba95067aca32da2a344c046dcf935bf6642d31262c23e926a857d4849d",
+       "first": "2016-01-04",
+       "id": "NU-M060",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "eecb54562a17d515b2062aa192a72ee41099566d7790c93a09fe4d1511020f2b",
+       "first": "2016-01-04",
+       "id": "NU-M061",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "cc45c423a055495c51f2c14230d0e79b287725ec7d57a719c02920a1ace442cd",
+       "first": "2016-01-04",
+       "id": "NU-M062",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3f60a9700c8a5791b66407b942c85b49349b2a26f4edd44a5f6b2eae03868f77",
+       "first": "2016-01-04",
+       "id": "NU-M063",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8f899904349550be2ee42222f681990eb0ff44396ec06916286b15acc7374d6c",
+       "first": "2016-01-04",
+       "id": "NU-M064",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "820d1a562249012e3c04f6c7fe0fad7ea99c13cccd526e72ae5e39ba2cf6bce2",
+       "first": "2016-01-04",
+       "id": "NU-M065",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8f4ddf5f243291662d3ab9328a0026f2886b21a4c9f453dd6af684dd925e7ea9",
+       "first": "2016-01-04",
+       "id": "NU-M066",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "22bf8fb9e116ddeb0ebfc21ad436b18803dd659703041641ad0dda920a1e5234",
+       "first": "2016-01-04",
+       "id": "NU-M067",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "411610dd618247e78c445689436fc9af65a2acda8885119f3af538d5b7549ede",
+       "first": "2016-01-04",
+       "id": "NU-M068",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "4bf3d7b948eaa5066e6bee05632254b9c2d4f5e218d9af031b7fe65e0a7730ed",
+       "first": "2016-01-04",
+       "id": "NU-M069",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "43bad41df805d1424099e399099df285d8bab33a715405580abb74a419ec68b1",
+       "first": "2016-01-04",
+       "id": "NU-M070",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a4d02ffed8058c8b151bc886a56dd6bd75d02f14e434f3fda8c717aa21c5986f",
+       "first": "2016-01-04",
+       "id": "NU-M071",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9c1f845c78e0bda176ca85ab044e9dd4f3ef966b4bd3d56a62d62dfd80d5e2e6",
+       "first": "2016-01-04",
+       "id": "NU-M072",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "2b56af5d511d36b2110a51b15d11b925e583568379b5b14c40e7149e1079b9f4",
+       "first": "2016-01-04",
+       "id": "NU-M073",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ef9b65f87b1b3eedf28dd09a8be2720c6b1453c587ce21c816b8cb9ba9a35095",
+       "first": "2016-01-04",
+       "id": "NU-M074",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b4117761d7745b46a9fd9a61de990ad98923886338919fd51621a4e624bee29d",
+       "first": "2016-01-04",
+       "id": "NU-M075",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "16f677c1d21acff197b945de167c6f3f73b778216dab9dd02772f9e1f1e337bb",
+       "first": "2016-01-04",
+       "id": "NU-M076",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a72be2b508b13c63cde9aa2b5af6944739728cdd7d4a8e9c4e9567ff5b7f063d",
+       "first": "2016-01-04",
+       "id": "NU-M077",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "faf25bc323ddf06f68487e472eaef3f7512f6b296928d5c97d462496274ca772",
+       "first": "2016-01-04",
+       "id": "NU-M078",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c98aa5b280a62f4b92070d9730008034e1fd58a23ab5380dba91d94da9a27fd7",
+       "first": "2016-01-04",
+       "id": "NU-M079",
+       "last": "2019-11-01",
+       "rolls": 15
+      }
+     ],
+     "markets": 80,
+     "matchesRetained": true,
+     "world": "null"
+    },
+    "training": {
+     "datasetSha256": "12ac206b04f532d1178c5850bf2d0a56ff0bdb9f4b7144901e9e492a71a44d6a",
+     "manifest": [
+      {
+       "bars": 1000,
+       "barsSha256": "f2096e2c170c261ea24d5ef956b93a5f2c450a98b5d8e1ee9490280a37c75999",
+       "first": "2016-01-04",
+       "id": "TR-M000",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "30d48c527438ff56fd98ff99469326ec4c6bc90f73d6e6ac103fafe6f34bd68b",
+       "first": "2016-01-04",
+       "id": "TR-M001",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "09a10908b7da5db3ac664781a4e3c9d2703d00126959ce1fc3896f058e1c9cd2",
+       "first": "2016-01-04",
+       "id": "TR-M002",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "df059b66298b04be7e1cdcbfc5544ff805fe7c56ef531275e24f6bf7bd6ada6d",
+       "first": "2016-01-04",
+       "id": "TR-M003",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a4139bcf9f3f48c3be6d09ec51be91a16d7221af5bdf574e802fd08ecb35a54a",
+       "first": "2016-01-04",
+       "id": "TR-M004",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "7d7956e4ac25a8afc93a7cfd037d4cb32aa1b8796ab701dd684272027c9bbf64",
+       "first": "2016-01-04",
+       "id": "TR-M005",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "918cb4027c4c4c2296e17fa8c8c05a7675492443f07969d4591497d8bdcb4ea2",
+       "first": "2016-01-04",
+       "id": "TR-M006",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "79fa8ddfb4fd812068ba479c6722703d999d59d898d77bd11c42be3e16db7d4f",
+       "first": "2016-01-04",
+       "id": "TR-M007",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c6b4b709328baa592d0bc9571772a440f84633223376c69ead3b38a98e2e46e5",
+       "first": "2016-01-04",
+       "id": "TR-M008",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "1612582d84f30056e0e3d5e6ba2bcdd5e437008ca8105133937d5278017784db",
+       "first": "2016-01-04",
+       "id": "TR-M009",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ae4ce92d2aa2d7c6cae3b1abee1a908a292f14098bd0f7f17cbf25f57ea7766c",
+       "first": "2016-01-04",
+       "id": "TR-M010",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "37561ff3018ee52db8f26515e364c4c8faf478f3676da933b75b73da3e7a549b",
+       "first": "2016-01-04",
+       "id": "TR-M011",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "5cf325e41e979bc6b1f2030e50f9872ab5125d0f4b08f7453656086d22a2d44f",
+       "first": "2016-01-04",
+       "id": "TR-M012",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "3c69026f95503f167649fcf81edbab0316eab8c19f03ae161f268e21ff2ee258",
+       "first": "2016-01-04",
+       "id": "TR-M013",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "eab516deb3369fa34260d741d602c24d57cdb45c463fa392b4e2940de7f51154",
+       "first": "2016-01-04",
+       "id": "TR-M014",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c09e0c5822d0b72b0d100cc540006391976a6143e0cbff71ebe7c9b82d1e663d",
+       "first": "2016-01-04",
+       "id": "TR-M015",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c02e2076d36a96dd0da4972140aa0b45aff87a7808eca170ffead4e783ea3f96",
+       "first": "2016-01-04",
+       "id": "TR-M016",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "15bbb9b0c75d853a38a921b0b05e8712949d42e855c1151b229cf66c34a4a336",
+       "first": "2016-01-04",
+       "id": "TR-M017",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "d32b71eea723f4928a47b6dd4788dcc7e3fc666f1058c4c94a743e64607afaac",
+       "first": "2016-01-04",
+       "id": "TR-M018",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8c7d86fd8023007f4d2075186a9a3760368ac1a952b55e6e66b08f2ada256c07",
+       "first": "2016-01-04",
+       "id": "TR-M019",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "10c109f9ed3ec47c24ae375a3b41cff144c7eeb9fca3b6a42fde4128f8dbe8d6",
+       "first": "2016-01-04",
+       "id": "TR-M020",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "fe3c979e47fd83ba97fb318a2e353d15771af29c295ceb3086935bbde5f25477",
+       "first": "2016-01-04",
+       "id": "TR-M021",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9cfab8f2b076c63175f2f741782eec8d4fd942a46d71c564a93d12839b49b178",
+       "first": "2016-01-04",
+       "id": "TR-M022",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "c1b93f52aad5f6c3d8c4dd1fafff925c906b8a409f4e80db6070cf6d30de90d9",
+       "first": "2016-01-04",
+       "id": "TR-M023",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "15c10db081feb000e410075c1068748fb5de88de96a711644b7997616ed3544d",
+       "first": "2016-01-04",
+       "id": "TR-M024",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "91ee001c22da471eeab3e25e4930fcd9d9312d3a6008f7edb9b43f6fba24a693",
+       "first": "2016-01-04",
+       "id": "TR-M025",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "a062bfab6d8e0b6e1f498590e7426ef3917ee500586b74f4a62a6f1831aca0de",
+       "first": "2016-01-04",
+       "id": "TR-M026",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "79f3ca87f1b76da95b8bf0e18fff08a6b3fd80de46bb6f19aff4b71c1794db74",
+       "first": "2016-01-04",
+       "id": "TR-M027",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "0b94cf61055d4a4291b31a3027c2a7048d26c4b4a1e094ae6d648a438777819a",
+       "first": "2016-01-04",
+       "id": "TR-M028",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8fe36b1a641afeaf3ea90d24893b16d5c26608812a433db2f6e6756d99a20123",
+       "first": "2016-01-04",
+       "id": "TR-M029",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "07bc66b5590c2dc720ba9c801616f2596a182b3c6fce0462da9cec690e1243b5",
+       "first": "2016-01-04",
+       "id": "TR-M030",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b370f386ad9f4ab8759957edf451d705be3628d74bf02383f9e11a0b0e340f1a",
+       "first": "2016-01-04",
+       "id": "TR-M031",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "cc0cb93ed79ada7d2f711f312dd8d2945fd31b6c22c8f04c4861abd741bdd810",
+       "first": "2016-01-04",
+       "id": "TR-M032",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "b5191231b2ada93cb02ead3df9fb14f753a44e7dcfdc372f6d10e355033855c5",
+       "first": "2016-01-04",
+       "id": "TR-M033",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "10bb57aca90b139c4927b5ad4da2ad20e84f69e3257f059f6a05a56910de6349",
+       "first": "2016-01-04",
+       "id": "TR-M034",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "9ba021053911ff9fa2f1f9e3fcd9323c70772c36a88d61a6ad4f2150b365299c",
+       "first": "2016-01-04",
+       "id": "TR-M035",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "19018a6a025d4bc3f24ce274451ddb60d8c930c8ecbcd9080084ea8922a95a57",
+       "first": "2016-01-04",
+       "id": "TR-M036",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "8470c6f1e40b962ab769285d873436b98df589fef9cf399a28e23f8a540fc340",
+       "first": "2016-01-04",
+       "id": "TR-M037",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "25a11117933f3cd80f90eb2ff0201a446f9477e30b26c4d7423fad2e85b0d887",
+       "first": "2016-01-04",
+       "id": "TR-M038",
+       "last": "2019-11-01",
+       "rolls": 15
+      },
+      {
+       "bars": 1000,
+       "barsSha256": "ec397a0c47041f3a0945641b76c068822fa153cef5908537ebc9f7cb7a83798f",
+       "first": "2016-01-04",
+       "id": "TR-M039",
+       "last": "2019-11-01",
+       "rolls": 15
+      }
+     ],
+     "markets": 40,
+     "matchesRetained": true,
+     "world": "trend"
+    }
+   },
+   "seed": 51,
+   "sourceRevision": "d32f42381868cbf77e4d21b1dbbbc490240229f3",
+   "treeDirty": false
+  }
+ },
+ "registrationCommit": "de0b5172cc8118a05cde4755f5dd18f35ec6c3d8",
+ "scope": "retrieval_of_retained_attempts_not_a_new_experiment",
+ "sourcePR": 803
+}
