@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaymentQuoteRecovery } from "@/components/m8/payment-quote-recovery";
+import { PaymentQuoteStates } from "@/components/m8/payment-quote-states";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { Shell } from "@/components/m8/shell";
 import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
@@ -10,7 +11,7 @@ import { acceptedDefinitions, findDefinition } from "@/lib/m8/catalogue";
 import { VendorAlertReadback } from "@/components/m8/vendor-alert-readback";
 import { purchaseReviewHref } from "@/lib/m8/purchase-review";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ settlement?: string | string[] }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ settlement?: string | string[]; quote?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props) {
   const model = findDefinition((await params).slug);
@@ -59,6 +60,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     </section>}
     {model.slug === "re-acquisition-underwriter" && <Link className="btn" href="/models/re-acquisition-underwriter/refinance">Inspect retained refinance context</Link>}
     {model.experimentId === "GF-M14" && <PaymentReadback hasObservation={(await searchParams).settlement !== "absent"} />}
+    {model.experimentId === "GF-M14" && <PaymentQuoteStates quote={(await searchParams).quote} />}
     {model.experimentId === "GF-M14" && <PaymentQuoteRecovery />}
     {model.slug === "momentum-factor-screener" && <MomentumExclusions />}
     {!vc && <StatePanel title="Executable version unavailable" tone="warning">

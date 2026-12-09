@@ -1,0 +1,239 @@
+{
+  "dataKind": "synthetic",
+  "source": {
+    "revision": "b95e13346ea72ddfff326a00c03911298be273d8",
+    "protocolRevision": "c23b2546bed5b1298d4cafc04a97b5efac95fc8e",
+    "profile": "gfm14-quote-decision-v1",
+    "modelVersion": "payment-quote-decision-1.0.0",
+    "result": "platform/evaluation/results/gfm14-quote-decision/attempt-1/result.json",
+    "resultSha256": "34a18d5bb11cf5be589dee328780a1e8f6fc817d1d597f6dd9ad1517ca181936",
+    "resultCanonicalSha256": "4511941757e2c57a53930d6f2d3b55332117a01c1b94c9776006bf84d9ec7b56"
+  },
+  "states": [
+    {
+      "id": "expired-fallback",
+      "caseId": "stale-expired-fx",
+      "inputSha256": "6c07b36569c6d363e1ef47ddc0708b4dadbb24b6b7666642239b6ac4c45b38f6",
+      "result": "route_recommended",
+      "paymentInitiation": "not_supported_recommendation_only",
+      "requestTime": "2026-03-02T09:00:00Z",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "EUR",
+      "amountMinor": "10000",
+      "minorDigits": {
+        "source": 2,
+        "destination": 2
+      },
+      "search": {
+        "maxHops": 2,
+        "maxPaths": 20,
+        "candidatesEvaluated": 2,
+        "searchExhaustive": true
+      },
+      "recommendedRoute": {
+        "routeId": "H1>H2",
+        "hops": [
+          {
+            "hopId": "H1",
+            "provider": "provider-H1",
+            "quoteId": "QH1",
+            "quotedAt": "2026-03-02T08:55:00Z",
+            "expiresAt": "2026-03-02T11:00:00Z",
+            "startTime": "2026-03-02T09:00:00Z"
+          },
+          {
+            "hopId": "H2",
+            "provider": "provider-H2",
+            "quoteId": "QH2",
+            "quotedAt": "2026-03-02T08:55:00Z",
+            "expiresAt": "2026-03-02T11:00:00Z",
+            "startTime": "2026-03-02T09:10:00Z"
+          }
+        ],
+        "rejections": [],
+        "landedAmountMinor": "7960",
+        "arrivalTime": "2026-03-02T09:30:00Z"
+      },
+      "rejectedRoutes": [
+        {
+          "routeId": "D",
+          "hops": [
+            {
+              "hopId": "D",
+              "provider": "provider-D",
+              "quoteId": "QD",
+              "quotedAt": "2026-03-01T08:00:00Z",
+              "expiresAt": "2026-03-02T08:59:00Z",
+              "startTime": "2026-03-02T09:00:00Z"
+            }
+          ],
+          "rejections": [
+            {
+              "hopId": "D",
+              "reason": "expired_quote"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "expired-at-request",
+      "caseId": "quote-expiry-at-request",
+      "inputSha256": "35eaca23964098ee72ae03f6750b3be0a7e77d9fbf7934e3f82ea71f1ee10603",
+      "result": "no_feasible_route",
+      "paymentInitiation": "not_supported_recommendation_only",
+      "requestTime": "2026-03-02T09:00:00Z",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "EUR",
+      "amountMinor": "10000",
+      "minorDigits": {
+        "source": 2,
+        "destination": 2
+      },
+      "search": {
+        "maxHops": 2,
+        "maxPaths": 20,
+        "candidatesEvaluated": 1,
+        "searchExhaustive": true
+      },
+      "recommendedRoute": null,
+      "rejectedRoutes": [
+        {
+          "routeId": "D",
+          "hops": [
+            {
+              "hopId": "D",
+              "provider": "provider-D",
+              "quoteId": "QD",
+              "quotedAt": "2026-03-02T08:55:00Z",
+              "expiresAt": "2026-03-02T09:00:00Z",
+              "startTime": "2026-03-02T09:00:00Z"
+            }
+          ],
+          "rejections": [
+            {
+              "hopId": "D",
+              "reason": "expired_quote"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "all-unavailable",
+      "caseId": "all-routes-out",
+      "inputSha256": "add83af4259d8120ad65cd957f4f7a30865e184eddd2133a3451aa09fb1a8078",
+      "result": "no_feasible_route",
+      "paymentInitiation": "not_supported_recommendation_only",
+      "requestTime": "2026-03-02T09:00:00Z",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "EUR",
+      "amountMinor": "10000",
+      "minorDigits": {
+        "source": 2,
+        "destination": 2
+      },
+      "search": {
+        "maxHops": 2,
+        "maxPaths": 20,
+        "candidatesEvaluated": 2,
+        "searchExhaustive": true
+      },
+      "recommendedRoute": null,
+      "rejectedRoutes": [
+        {
+          "routeId": "D",
+          "hops": [
+            {
+              "hopId": "D",
+              "provider": "provider-D",
+              "quoteId": "QD",
+              "quotedAt": "2026-03-02T08:55:00Z",
+              "expiresAt": "2026-03-02T11:00:00Z",
+              "startTime": "2026-03-02T09:00:00Z"
+            }
+          ],
+          "rejections": [
+            {
+              "hopId": "D",
+              "reason": "declared_outage",
+              "outageId": "out-direct"
+            }
+          ]
+        },
+        {
+          "routeId": "H1>H2",
+          "hops": [
+            {
+              "hopId": "H1",
+              "provider": "provider-H1",
+              "quoteId": "QH1",
+              "quotedAt": "2026-03-02T08:55:00Z",
+              "expiresAt": "2026-03-02T11:00:00Z",
+              "startTime": "2026-03-02T09:00:00Z"
+            },
+            {
+              "hopId": "H2",
+              "provider": "provider-H2",
+              "quoteId": "QH2",
+              "quotedAt": "2026-03-02T08:55:00Z",
+              "expiresAt": "2026-03-02T11:00:00Z",
+              "startTime": "2026-03-02T09:10:00Z"
+            }
+          ],
+          "rejections": [
+            {
+              "hopId": "H2",
+              "reason": "declared_outage",
+              "outageId": "out-h2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "search-truncated",
+      "caseId": "truncated-no-survivor",
+      "inputSha256": "1a069b32641d5d60c951f26a00f9f72e0be1a60e53bed0bcfd34a50e868fa6be",
+      "result": "undetermined_search_truncated",
+      "paymentInitiation": "not_supported_recommendation_only",
+      "requestTime": "2026-03-02T09:00:00Z",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "EUR",
+      "amountMinor": "10000",
+      "minorDigits": {
+        "source": 2,
+        "destination": 2
+      },
+      "search": {
+        "maxHops": 2,
+        "maxPaths": 1,
+        "candidatesEvaluated": 1,
+        "searchExhaustive": false
+      },
+      "recommendedRoute": null,
+      "rejectedRoutes": [
+        {
+          "routeId": "D",
+          "hops": [
+            {
+              "hopId": "D",
+              "provider": "provider-D",
+              "quoteId": "QD",
+              "quotedAt": "2026-03-02T08:55:00Z",
+              "expiresAt": "2026-03-02T11:00:00Z",
+              "startTime": "2026-03-02T09:00:00Z"
+            }
+          ],
+          "rejections": [
+            {
+              "hopId": "D",
+              "reason": "declared_outage",
+              "outageId": "out-direct"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
