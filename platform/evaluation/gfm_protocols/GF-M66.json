@@ -311,7 +311,7 @@
       "unit": "fields",
       "operator": "eq",
       "threshold": 0,
-      "description": "Per scaled, shifted or duplicated execution against the dense execution: status changed; imbalance changed; bestBid, bestAsk, mid, spread, microprice, midChange or forecast not k times (price scale) or changed (size scale, time shift, duplicates); MSE not k^2 times (price scale) or changed; cutoffs not shifted by the time shift"
+      "description": "Per scaled, shifted or duplicated execution against the dense execution: status changed; imbalance changed; bestBid, bestAsk, mid, spread, microprice, midChange or forecast not k times (price scale) or changed (size scale, time shift, duplicates); MSE not k^2 times (price scale) or changed; cutoffs not shifted by the time shift. Under a time shift, a row whose unshifted cutoff is negative must move from no_observation_before_delay to unreliable_book_awaiting_snapshot (its shifted cutoff precedes every message) and carries no features; any other status change counts"
     },
     {
       "id": "controlled-refusal-mismatch-count",
@@ -375,6 +375,15 @@
       "metricId": "queue-and-fill-model-uncertainty",
       "unit": "ratio",
       "availability": "unavailable: the producer replays price levels only; no order-level queue position or fill model exists"
+    }
+  ],
+  "amendments": [
+    {
+      "date": "2026-12-09",
+      "commitBefore": "d78f1993",
+      "change": "invariance-mismatch-count: the expected status of rows whose unshifted cutoff is negative under a time shift stated explicitly",
+      "reason": "Writing the measure showed that the dense grid has cutoffs before time 0 (sample 100 at delays 150, 250 and 300, among others). After adding a positive time shift those cutoffs are non-negative but precede the first message, so the registered status rule itself gives unreliable_book_awaiting_snapshot, not no_observation_before_delay; as first written the criterion would have counted the declared rule as a violation. No model output had been produced or compared.",
+      "metricsComputedBeforeAmendment": "none"
     }
   ]
 }
