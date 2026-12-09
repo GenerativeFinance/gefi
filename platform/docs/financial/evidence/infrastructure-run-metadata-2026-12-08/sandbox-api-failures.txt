@@ -1,0 +1,164 @@
+
+> @gefi/api@0.1.0 test /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-155-lifecycle-obligations-20261208/platform/apps/api
+> vitest run
+
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-155-lifecycle-obligations-20261208/platform/apps/api
+
+ ❯ src/trade-document-review.test.ts (9 tests | 9 skipped) 154ms
+ ❯ src/serve.test.ts (1 test | 1 failed) 233ms
+     × serves the application's JSON and CORS responses with the v2 adapter 233ms
+ ❯ src/dependency-compatibility.test.ts (1 test | 1 failed) 5005ms
+     × serves HTTP, retains CORS, and rejects invalid calculations 5004ms
+ ❯ src/readiness.test.ts (3 tests | 3 failed) 15009ms
+     × checks real HTTP dependencies and distinguishes readiness from liveness 5007ms
+     × rejects a successful HTTP response with the wrong service identity 5001ms
+     × does not report a configured but unavailable PostgreSQL database as ready 5001ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/trade-document-review.test.ts [ src/trade-document-review.test.ts ]
+Error: trade_review_runtime_unavailable
+ ❯ createTradeReviewWorker src/trade-document-review.ts:32:99
+     30|   if (!isAbsolute(python)) throw new Error("trade_review_python_absolu…
+     31|   const runtime = await runProducerCommand(python, ["-I", "-S", "--ver…
+     32|   if (runtime.exitCode !== 0 || !/^Python 3\.(?:1[1-9]|[2-9][0-9])\./.…
+       |                                                                                                   ^
+     33|   const executableDigest = await bytesDigest(await readFile(python));
+     34|   const declarationBytes = await readFile(new URL(`declarations/${trad…
+ ❯ src/trade-document-review.test.ts:15:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/dependency-compatibility.test.ts > upgraded Hono adapter and Zod validation > serves HTTP, retains CORS, and rejects invalid calculations
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/dependency-compatibility.test.ts:14:3
+     12|
+     13| describe("upgraded Hono adapter and Zod validation", () => {
+     14|   it("serves HTTP, retains CORS, and rejects invalid calculations", as…
+       |   ^
+     15|     const app = createApp(createMemoryStore());
+     16|     await new Promise<void>((resolve) => { server = serve({ fetch: app…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  src/dependency-compatibility.test.ts > upgraded Hono adapter and Zod validation > serves HTTP, retains CORS, and rejects invalid calculations
+ FAIL  src/serve.test.ts > Node HTTP adapter > serves the application's JSON and CORS responses with the v2 adapter
+Error: Server is not running.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  src/readiness.test.ts > dependency readiness > checks real HTTP dependencies and distinguishes readiness from liveness
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/readiness.test.ts:33:3
+     31|
+     32| describe("dependency readiness", () => {
+     33|   it("checks real HTTP dependencies and distinguishes readiness from l…
+       |   ^
+     34|     const quant = await dependency("gefi-quant-engine");
+     35|     const verifier = await dependency("gefi-zk-verifier");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  src/readiness.test.ts > dependency readiness > rejects a successful HTTP response with the wrong service identity
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/readiness.test.ts:48:3
+     46|   });
+     47|
+     48|   it("rejects a successful HTTP response with the wrong service identi…
+       |   ^
+     49|     const quant = await dependency("not-the-quant-service");
+     50|     const verifier = await dependency("gefi-zk-verifier");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  src/readiness.test.ts > dependency readiness > does not report a configured but unavailable PostgreSQL database as ready
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/readiness.test.ts:56:3
+     54|   });
+     55|
+     56|   it("does not report a configured but unavailable PostgreSQL database…
+       |   ^
+     57|     const quant = await dependency("gefi-quant-engine");
+     58|     const verifier = await dependency("gefi-zk-verifier");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 4 unhandled errors during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:2368:21
+ ❯ listenInCluster node:net:2499:12
+ ❯ node:net:2728:7
+ ❯ processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "src/readiness.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "checks real HTTP dependencies and distinguishes readiness from liveness". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:2368:21
+ ❯ listenInCluster node:net:2499:12
+ ❯ node:net:2728:7
+ ❯ processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "src/dependency-compatibility.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "serves HTTP, retains CORS, and rejects invalid calculations". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:2368:21
+ ❯ listenInCluster node:net:2499:12
+ ❯ node:net:2728:7
+ ❯ processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "src/readiness.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "rejects a successful HTTP response with the wrong service identity". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+Error: listen EPERM: operation not permitted 127.0.0.1
+ ❯ Server.setupListenHandle [as _listen2] node:net:2368:21
+ ❯ listenInCluster node:net:2499:12
+ ❯ node:net:2728:7
+ ❯ processTicksAndRejections node:internal/process/task_queues:90:21
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'EPERM', errno: -1, syscall: 'listen', address: '127.0.0.1' }
+This error originated in "src/readiness.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+The latest test that might've caused the error is "does not report a configured but unavailable PostgreSQL database as ready". It might mean one of the following:
+- The error was thrown, while Vitest was running this test.
+- If the error occurred after the test had been completed, this was the last documented test before it was thrown.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  4 failed | 27 passed | 1 skipped (32)
+      Tests  5 failed | 184 passed | 10 skipped (199)
+     Errors  4 errors
+   Start at  01:55:13
+   Duration  18.49s (transform 4.61s, setup 0ms, import 32.53s, tests 34.98s, environment 4ms)
+
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-155-lifecycle-obligations-20261208/platform/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/api@0.1.0 test: `vitest run`
+Exit status 1

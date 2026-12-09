@@ -188,3 +188,40 @@ it('unreviewed draft export stays DRAFT and author cannot manufacture its review
     const exported = await (await f.exportTo(d.draftId, false)).json();
     expect(exported).toMatchObject({ watermark: 'DRAFT', status: 'draft', distribution: 'not_performed' });
 });
+it('reads a draft waiting for risk evidence and refuses approval before recording a decision', async () => {
+    const f = await fixture({ missingRisk: true });
+    const { draftId, draftDigest } = await f.generate();
+    const read = await f.request(`drafts/${draftId}`);
+    expect(read.status).toBe(200);
+    const draft = await read.json();
+    expect(draft).toMatchObject({ id: draftId, digest: draftDigest, status: 'draft' });
+    expect(draftDigest).toBe(hash(f.snapshot(draftId).body));
+    const { missingInformation, approvalBlockedReasons } = draft.specific;
+    expect(missingInformation).toEqual([{ role: 'risk_evidence', status: 'missing_source' }]);
+    expect(approvalBlockedReasons).toEqual(['missing_risk_evidence']);
+
+    const attemptedReview = await f.approve(draftId);
+    expect(attemptedReview.status).toBe(409);
+    const refusal = await attemptedReview.json();
+    expect(refusal).toEqual({ error: 'unresolved_evidence_gaps' });
+    const recordedReviews = f.state.groundedRecords.filter(r => r.kind === 'review').length;
+    expect(recordedReviews).toBe(0);
+    expect(await (await f.request(`drafts/${draftId}`)).json()).toEqual(draft);
+
+    const capturePath = process.env.GEFI_DISCLOSURE_READINESS_FIXTURE;
+    if (capturePath) {
+        const capture = {
+            version: 'disclosure-draft-readiness-v1',
+            scope: 'public_synthetic_component',
+            draft: {
+                id: draft.id,
+                digest: draft.digest,
+                status: draft.status,
+                period: draft.context.period,
+                specific: { missingInformation, approvalBlockedReasons },
+            },
+            approvalAttempt: { status: attemptedReview.status, reason: refusal.error, recordedReviews },
+        };
+        writeFileSync(capturePath, JSON.stringify(capture, null, 2) + '\n', { flag: 'wx' });
+    }
+});
