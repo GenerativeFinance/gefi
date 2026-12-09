@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { ExperimentReceiptReader } from "@/components/m8/experiment-receipt-reader";
+import { CommodityFlowReader } from "@/components/m8/commodity-flow-reader";
+import commodityStudy from "@/lib/m8/fixtures/gfm05-missing-quantity-final.json";
+import commodityLineage from "@/lib/m8/fixtures/gfm05-source-vintage.json";
 import experiment from "../../../../../../../domain/examples/experiment-evidence.v1.json";
 import run from "../../../../../../../domain/examples/run-manifest.v1.json";
 
@@ -26,6 +29,7 @@ export default function ExperimentEvidencePage() {
         </div>
       </div>
       <ExperimentReceiptReader example={example} />
+      <CommodityFlowReader study={commodityStudy} lineage={commodityLineage} />
       <Link className="btn" href="/evidence">
         Back to evidence
       </Link>

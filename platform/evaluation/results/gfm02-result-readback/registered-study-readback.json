@@ -1,0 +1,112 @@
+[
+  {
+    "protocolFile": "gfm02-min-variance-v1.json",
+    "protocolSha256": "87da55dc5e33f811ccc4c29d3f7459e3d7c81ad276127b54879a061aefd61e7a",
+    "studyId": "gfm02-min-variance",
+    "experimentId": "GF-M02",
+    "catalogueExperimentId": "GF-M02",
+    "registeredAt": "see the git commit time of this file's registration commit (authoritative)",
+    "resultsFolder": "gfm02-min-variance",
+    "attempts": [
+      {
+        "file": "development-attempt-1.json",
+        "stage": "development",
+        "ordinal": 1,
+        "sha256": "d7dec39116d5dcaba1eefc88454e772c6a4b2efd1809fd3ae71cb54e188c4bfb",
+        "recordedStatus": "passed",
+        "protocolBinding": "bound",
+        "protocolDigest": "canonical_json",
+        "contract": {
+          "file": "development-attempt-1.json#contract",
+          "registeredStatus": "passed",
+          "recomputedStatus": "passed",
+          "strictCriteria": {
+            "exact": [],
+            "inexact": [],
+            "unmapped": []
+          }
+        }
+      },
+      {
+        "file": "final-attempt-1.json",
+        "stage": "final",
+        "ordinal": 1,
+        "sha256": "ad9d5bed23ae15146e6d496f834b9d98b4d05ce56dc37b8d93b0ac239202f9e0",
+        "recordedStatus": "passed",
+        "protocolBinding": "bound",
+        "protocolDigest": "canonical_json",
+        "contract": {
+          "file": "final-attempt-1.json#contract",
+          "registeredStatus": "passed",
+          "recomputedStatus": "passed",
+          "strictCriteria": {
+            "exact": [],
+            "inexact": [],
+            "unmapped": []
+          }
+        }
+      }
+    ],
+    "outcome": {
+      "attempt": "final-attempt-1.json",
+      "recordedStatus": "passed",
+      "kind": "final"
+    },
+    "admission": "not_admitted"
+  },
+  {
+    "protocolFile": "gfm02-regime-distribution-v1.json",
+    "protocolSha256": "fc5690056127314732281a1107e8d44e7af21266368ac47bca3fbd78e9a08049",
+    "studyId": "gfm02-regime-distribution",
+    "experimentId": "GF-M02-RD",
+    "catalogueExperimentId": "GF-M02",
+    "registeredAt": "2026-12-07",
+    "resultsFolder": "gfm02-regime-distribution",
+    "attempts": [
+      {
+        "file": "development-attempt-1.json",
+        "stage": "development",
+        "ordinal": 1,
+        "sha256": "c6bcaaea2b98d0ce09184251c4bb8a6c5906effa4185614931be5ba16fd618fb",
+        "recordedStatus": "passed",
+        "protocolBinding": "bound",
+        "protocolDigest": "bytes",
+        "contract": {
+          "file": "development-attempt-1.json#contract",
+          "registeredStatus": "passed",
+          "recomputedStatus": "passed",
+          "strictCriteria": {
+            "exact": [],
+            "inexact": [],
+            "unmapped": []
+          }
+        }
+      },
+      {
+        "file": "final-attempt-1.json",
+        "stage": "final",
+        "ordinal": 1,
+        "sha256": "76a49484adbdbc641a04d3a8e82f9acbceeca58ca6cbca8c2b329f416a6ea820",
+        "recordedStatus": "inconclusive",
+        "protocolBinding": "bound",
+        "protocolDigest": "bytes",
+        "contract": {
+          "file": "final-attempt-1.json#contract",
+          "registeredStatus": "inconclusive",
+          "recomputedStatus": "inconclusive",
+          "strictCriteria": {
+            "exact": [],
+            "inexact": [],
+            "unmapped": []
+          }
+        }
+      }
+    ],
+    "outcome": {
+      "attempt": "final-attempt-1.json",
+      "recordedStatus": "inconclusive",
+      "kind": "final"
+    },
+    "admission": "not_admitted"
+  }
+]

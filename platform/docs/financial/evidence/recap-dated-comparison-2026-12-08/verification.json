@@ -1,0 +1,206 @@
+{
+  "assignment": "Session14 Assignment09 / Refs #140; existing PR805",
+  "base": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "originalPrHead": "809fdc0cf7bee5d75702fc61958579d32c3ba067",
+  "protocolCommit": "d8ba5035b37bc631b1125a5ec5bbb86fa1159706",
+  "sourceTested": "b3048ade61f12440fd047a73da53cba054bfd222",
+  "branch": "codex/s14/140-dated-comparison-20261208",
+  "remotePrBranch": "codex/s01/140-recap-result-contract",
+  "scope": "Public synthetic fixed numerical conformance and result display only; no new admitted attempt, empirical holdout, authorized tenant run or legal finding",
+  "artifact": {
+    "artifactSha256": "d2332e890eb94333c76bca0970b924a2a17bf12917dd1f7f328b401f8ae3ed19",
+    "reportJsonSha256": "746884f2fd787863ce7ce263f25d19d6af1b36281f5393a136dabe2cd56b0220",
+    "href": "/evidence/recapitalization/dated-comparison-v1.json"
+  },
+  "tools": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "pnpm": "11.25.0 fallback; repository declares10.33.3",
+    "next": "15.5.29",
+    "typescript": "5.9.3",
+    "playwright": "1.63.0",
+    "browser": "installed Google Chrome on macOS, executable path in script replay"
+  },
+  "executed": {
+    "web": {
+      "pass": 321,
+      "fail": 0,
+      "skip": 0,
+      "command": "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test"
+    },
+    "evaluation": {
+      "pass": 11,
+      "fail": 0,
+      "skip": 0,
+      "newDisplayMethods": 4,
+      "originalDeclarationMethods": 7,
+      "command": "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p 'test_recap*.py' -v"
+    },
+    "producer": {
+      "pass": 21,
+      "fail": 0,
+      "skip": 0,
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest test_recapitalization test_recapitalization_scenarios test_debt test_corporate_owner_acceptance -v"
+    },
+    "typecheck": "passed normal web entry",
+    "lint": "passed, one unchanged state-contrast-browser-check.mjs unused-variable warning",
+    "build": "passed normal Next build in explicit demo mode with network access for existing next/font imports",
+    "browser": {
+      "base": "http://127.0.0.1:3256",
+      "cases": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "closingHeadroom": true,
+          "datedReviewTerms": true,
+          "movedMaturityRetainsDebt": true,
+          "undefinedNotZeroOrPass": true,
+          "downloadIdentity": true,
+          "keyboardSubmitDisclosureAdjacentScroll": true,
+          "backForward": true,
+          "unknownAmbiguousWithheld": true,
+          "recovery": true,
+          "pageErrors": []
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "closingHeadroom": true,
+          "datedReviewTerms": true,
+          "movedMaturityRetainsDebt": true,
+          "undefinedNotZeroOrPass": true,
+          "downloadIdentity": true,
+          "keyboardSubmitDisclosureAdjacentScroll": true,
+          "backForward": true,
+          "unknownAmbiguousWithheld": true,
+          "recovery": true,
+          "pageErrors": []
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "closingHeadroom": true,
+          "datedReviewTerms": true,
+          "movedMaturityRetainsDebt": true,
+          "undefinedNotZeroOrPass": true,
+          "downloadIdentity": true,
+          "keyboardSubmitDisclosureAdjacentScroll": true,
+          "backForward": true,
+          "unknownAmbiguousWithheld": true,
+          "recovery": true,
+          "pageErrors": []
+        }
+      ],
+      "nativeSelectPopup": "selectOption plus actual keyboard form/adjacent/disclosure/scroll tested; native popup and screen reader unverified"
+    },
+    "historical": "GF-M27 passed23/23 checks6cases9executions, original protocol/receipts unchanged;1.0.0 primary retained separately from1.1.0 qualification"
+  },
+  "independentObservations": {
+    "closingSourcesUsesMinor": "220=110+5+100+5",
+    "beforeLeverage": "8/5",
+    "afterLeverage": "39/10",
+    "beforeHeadroom": "12/5",
+    "afterHeadroom": "1/10",
+    "pairedMaturityEndCashMinor": [
+      "35",
+      "235"
+    ],
+    "pairedMaturityRemainingDebtMinor": [
+      "0",
+      "200"
+    ],
+    "cashLessDebtMinor": [
+      "35",
+      "35"
+    ],
+    "nonpositiveEbitda": "null ratios, no covenant pass"
+  },
+  "retainedFailures": [
+    "Initial full web run failed because isolated packages/schemas had no zod dependency links; completed dependency links then reran321/321.",
+    "Initial producer command had a nonexistent test_recapitalization_revision module; retained log; corrected to existing test_corporate_owner_acceptance,21/21.",
+    "Initial build failed sandbox Google Fonts fetch; retained log; standard build passed with network access.",
+    "Initial development assertion used owner.output instead of actual owner.observed receipt field; fixed test lookup, no fixture expectation/producer change."
+  ],
+  "preserved": [
+    "#805 declaration and all7 contract tests unchanged from809fdc0",
+    "#716 producer, input, output and receipt unchanged",
+    "Core recapitalization/debt/cash sources and historical studies unchanged from main"
+  ],
+  "remaining": [
+    "S01 approved model activation and authorized scoped dataset/configuration/environment/attempt/receipt readback; current catalogue has no recap entry",
+    "Approved lender EBITDA/addback/net-debt/covenant observation policy and old rate/reserve/draw/ownership terms; old maturity fixture is review metadata only",
+    "New1.1.0 shared experiment admission, authorized retry retention, hosted required-check result and deployed user acceptance",
+    "Native select-popup and screen-reader acceptance not established; no post-horizon refinancing or empirical/investment-utility evidence"
+  ],
+  "logNormalization": "Only new text logs: trailing spaces and final blank lines removed; earlier outcomes retained",
+  "files": {
+    "browser/base-1024.png": {
+      "bytes": 437277,
+      "sha256": "6a6e3ae754422fc07128d7ef555eabc985420680f50650d45a17fa61fea87cee"
+    },
+    "browser/base-1440.png": {
+      "bytes": 476114,
+      "sha256": "08d68cc02fff6362d1f306eb3c38a5198a1a617d6681a82552a9b13ed661fc2d"
+    },
+    "browser/base-390.png": {
+      "bytes": 361561,
+      "sha256": "96644d11b739a7d8efe7701667c531b236bfe64ab7c4ac3e9dfa2907104deaa5"
+    },
+    "browser/browser.json": {
+      "bytes": 1401,
+      "sha256": "6a5c56f1e7f923068d6211d5a99a56022da5bbdcd534775ceb8d160ea73db237"
+    },
+    "browser/moved-390.png": {
+      "bytes": 275202,
+      "sha256": "205b205854be5a984cfdf1897658cf8237ee8c1bd529df3924189d94c6f7541e"
+    },
+    "browser/undefined-390.png": {
+      "bytes": 274386,
+      "sha256": "fdb81c8ec9b71dcdc571f0857f0372210e6cd3118e3497e7c98e7a142ce6949d"
+    },
+    "browser-tests.txt": {
+      "bytes": 1123,
+      "sha256": "bc37e092dc19b3373cf7001fbb65cb79ec6133f4afda2decddb82ee8c8d2a2dc"
+    },
+    "build.txt": {
+      "bytes": 6657,
+      "sha256": "9e14d1fe9ae97a1de246293fee3f8fd120326d865e1f13d1f49af8b8519b7949"
+    },
+    "evaluation-tests.txt": {
+      "bytes": 2087,
+      "sha256": "0ac7f29a99238eb8888af2a5ed8f20479a6af63d709f9dd29dcb4141993ebefa"
+    },
+    "historical-experiment-replay.json": {
+      "bytes": 7443,
+      "sha256": "a35fc9b4d06503601acd9771011a62f484675e599929e46092163eaa752417d8"
+    },
+    "initial-build-font-network-failure.txt": {
+      "bytes": 2671,
+      "sha256": "5755533f0451975aeddb176641d65fb49df7851db4f30b9e5acff306954ae60c"
+    },
+    "initial-mistyped-module.txt": {
+      "bytes": 3028,
+      "sha256": "c7ceb1f06477719ee43dfec71271bd3d4f1d51487e9be0177a86795712182fb2"
+    },
+    "initial-web-dependency-failure.txt": {
+      "bytes": 68268,
+      "sha256": "010a0862706011cfab01e636bf06a9bba8afe0ab1daabd0854bb03426cd72541"
+    },
+    "lint.txt": {
+      "bytes": 303,
+      "sha256": "a51c0bac2d3e1dca09b60ef6585b29716652eda3e57870fe7c6a7ed03f3b7eb0"
+    },
+    "producer-tests.txt": {
+      "bytes": 3488,
+      "sha256": "747b84d2e1b38bdbd04222c5f50aa9f494a7f22afbf4b9baa457b24c8d0bb7f1"
+    },
+    "typecheck.txt": {
+      "bytes": 15,
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    },
+    "web-tests.txt": {
+      "bytes": 66469,
+      "sha256": "5eacfd01f0fabea8cf6508627c27ed04a8a9062bf42c53e30be6a8b4ce9cd37b"
+    }
+  }
+}

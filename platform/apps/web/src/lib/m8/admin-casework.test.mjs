@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ACTION_RULES, INITIAL_CASES, act, availableActions, casesIn, lastFor, startCasework } from "./admin-casework.ts";
+import { ACTION_RULES, INITIAL_CASES, SUPPORT_CASE_ID, act, availableActions, casesIn, lastFor, readSupportTab,
+  saveSupportTab, startCasework, supportCaseSelection } from "./admin-casework.ts";
 
 const outcome = (s, id) => lastFor(s, id)?.outcome;
 
@@ -36,6 +37,25 @@ test("moderation: reason required, appeal by the author only, decided by a diffe
   assert.equal(s.cases["MOD-0031"].status, "restored");
   assert.deepEqual(availableActions(s.cases["MOD-0031"]), []);
   assert.match(lastFor(s, "MOD-0031").message, /No notice was delivered/);
+});
+
+test("an appeal keeps the original decision, post and reason through a refused and successful review", () => {
+  const id = "MOD-0031";
+  const hidden = act(startCasework(), "kenji", id, { type: "hide", reason: "performance_claim" });
+  const decision = hidden.cases[id].moderationDecision;
+  assert.deepEqual(decision, { id: "MOD-0031-D1", resourceId: "POST-0412", moderatorId: "kenji", reason: "Unsupported performance claim" });
+  const appealed = act(hidden, "author", id, { type: "appeal" });
+  assert.equal(appealed.cases[id].appealOf, decision.id);
+  const refused = act(appealed, "kenji", id, { type: "uphold" });
+  assert.equal(refused.cases[id], appealed.cases[id]);
+  const restored = act(refused, "ana", id, { type: "restore" });
+  assert.deepEqual(restored.cases[id].moderationDecision, decision);
+  assert.equal(restored.cases[id].appealOf, decision.id);
+
+  const mismatched = { ...appealed, cases: { ...appealed.cases, [id]: { ...appealed.cases[id], appealOf: "another-decision" } } };
+  const result = act(mismatched, "ana", id, { type: "restore" });
+  assert.equal(outcome(result, id), "not_now");
+  assert.equal(result.cases[id].status, "appealed");
 });
 
 test("security: a stale case refuses writes until the latest state is read; the directory can fail and recover", () => {
@@ -86,4 +106,35 @@ test("no successful message claims a delivered notice, completed deletion or app
     assert.doesNotMatch(e.message, /\b(email sent|notified|was deleted|is suspended|verified identity)\b/i, e.message);
   }
   assert.equal(s.log.filter((e) => e.outcome === "done").length, steps.length);
+});
+
+test("support detail selects only the exact fixture ID and never falls back to a different case", () => {
+  assert.equal(supportCaseSelection(), "queues");
+  assert.equal(supportCaseSelection(SUPPORT_CASE_ID), "support");
+  for (const value of ["", "sup-0118", "SUP-0120", "SUP-9999", [SUPPORT_CASE_ID, "SUP-0120"]]) {
+    assert.equal(supportCaseSelection(value), "unavailable");
+  }
+});
+
+test("support tab readback preserves the exact case, completed timeline and action scope", () => {
+  const initial = startCasework();
+  const attempted = act({ ...initial, directoryAvailable: false }, "kenji", SUPPORT_CASE_ID, { type: "explain_access" });
+  assert.equal(readSupportTab(saveSupportTab(attempted, "viewer")).actorId, "viewer");
+  assert.deepEqual(readSupportTab(saveSupportTab(attempted, "viewer")).state.cases[SUPPORT_CASE_ID], initial.cases[SUPPORT_CASE_ID]);
+  const done = act({ ...attempted, directoryAvailable: true }, "kenji", SUPPORT_CASE_ID, { type: "explain_access" });
+  const unrelated = act(done, "sam", "SUP-0120", { type: "route_claim_review" });
+  const restored = readSupportTab(saveSupportTab(unrelated, "sam"));
+  assert.equal(restored.actorId, "sam");
+  assert.deepEqual(restored.state.cases[SUPPORT_CASE_ID], done.cases[SUPPORT_CASE_ID]);
+  assert.deepEqual(availableActions(restored.state.cases[SUPPORT_CASE_ID]), []);
+  assert.deepEqual(restored.state.cases["SUP-0120"], initial.cases["SUP-0120"]);
+  assert.equal(restored.state.log.length, 1);
+  assert.equal(restored.state.log[0].caseId, SUPPORT_CASE_ID);
+});
+
+test("malformed storage and responses without demo support permission cannot manufacture a completed case", () => {
+  for (const invalid of ["{", "null", JSON.stringify({ actorId: "stranger", response: { actorId: "viewer", action: "explain_access" } }),
+    JSON.stringify({ actorId: "stranger", response: { actorId: "kenji", action: "delete_profile_data" } })]) {
+    assert.deepEqual(readSupportTab(invalid), { actorId: "kenji", state: startCasework() });
+  }
 });

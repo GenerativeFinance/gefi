@@ -46,6 +46,10 @@ const resolutionSchema = z.object({ findingId: z.string().uuid(), action: z.enum
 const releaseSchema = z.object({ reviewId: z.string().uuid(), action: z.enum(['promote', 'retire', 'rollback']), environment: z.enum(['research', 'paper', 'live']), targetId: z.string().uuid().nullable(), reason }).strict();
 const canSubmit = (p: Principal) => ['owner', 'admin', 'analyst', 'developer'].includes(p.role);
 const canReview = (p: Principal) => ['owner', 'admin', 'analyst', 'developer', 'regulator', 'reviewer'].includes(p.role);
+const isScopedDecision = (review: GovernanceReview, event: GovernanceEvent) =>
+    event.kind === 'decision.recorded' && event.actorId !== review.requestedBy && review.reviewerIds.includes(event.actorId) &&
+    event.payload.scopeHash === review.scopeHash && (event.payload.decision === 'approve' || event.payload.decision === 'reject');
+
 export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Repository, tenantId: string | null, adapter: GovernanceAdapter = unavailable) {
     const transaction = <T>(c: Context<AppEnv>, work: (state: MemoryStore, actor: Principal) => Promise<T>) => repository.transaction(tenantId, async (state) => {
         const prior = c.get('principal');
@@ -98,7 +102,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         const blocked = !artifact || createHash('sha256').update(artifact.content).digest('hex') !== current.artifactDigest ||
             !current.observation.supported || !current.observation.manifestDigest || [current.observation.proof, current.observation.evaluation].some(e => e.status !== 'passed' || !e.artifactDigest);
         const unresolved = events.filter(e => e.kind === 'finding.opened' && e.payload.severity === 'blocking' && !events.some(r => r.kind === 'finding.resolved' && r.payload.findingId === e.id));
-        const decisions = events.filter(e => e.kind === 'decision.recorded');
+        const decisions = events.filter(e => isScopedDecision(review, e));
         const reviewerCurrent = (id: string) => {
             const user = state.users.find(candidate => candidate.id === id && !candidate.disabledAt);
             const member = state.memberships.find(candidate => candidate.userId === id && candidate.organizationId === review.organizationId);
@@ -189,8 +193,11 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         if (actor.userId === review.requestedBy || !review.reviewerIds.includes(actor.userId) || !canReview(actor))
             throw new AccessError(403, 'assigned_independent_reviewer_required');
         const assessment = assess(state, review, actor), prior = assessment.events.find(e => e.kind === 'decision.recorded' && e.actorId === actor.userId);
-        if (prior)
+        if (prior) {
+            if (!isScopedDecision(review, prior))
+                return { body: { error: 'review_decision_binding_invalid' }, status: 409 };
             return { body: prior.payload.decision === input.decision ? { decision: prior, effectiveStatus: assessment.status } : { error: 'immutable_decision' }, status: prior.payload.decision === input.decision ? 200 : 409 };
+        }
         if (input.decision === 'approve' && ['blocked', 'stale', 'findings_open', 'rejected'].includes(assessment.status)) {
             const blocked = event(state, review, actor, 'decision.blocked', input.reason, { cause: assessment.status });
             return { body: { error: `review_${assessment.status}`, eventId: blocked.id }, status: assessment.status === 'blocked' ? 503 : 409 };

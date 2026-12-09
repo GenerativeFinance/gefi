@@ -41,7 +41,7 @@ const actors = Object.fromEntries([["developer", "developer"], ["reviewer", "adm
 state.artifacts.push({ id: artifactId, organizationId, modelId, kind: "export", modelVersion: 1, content: artifact, sha256: sha(artifact), mediaType: "application/json", createdBy: actors.developer.id, createdAt });
 const observation = {
   supported: true, manifestDigest: sha("m"), datasetDigests: [sha("d")], policyDigest: sha("p"), monitoringPolicyDigest: sha("mon"),
-  proof: { status: "passed", artifactDigest: sha("proof") }, evaluation: { status: "passed", artifactDigest: sha("eval") }, allowedEnvironments: ["research"],
+  proof: { status: "passed", artifactDigest: sha("proof") }, evaluation: { status: "passed", artifactDigest: sha("eval") }, allowedEnvironments: ["research", "paper"],
 };
 // The deployment adapter is read at request time, so the check can remove it or script its reply.
 let deployMode = "throw";
@@ -51,6 +51,10 @@ const adapter = {
   async deploy(request) {
     deployRequests.push(request);
     if (deployMode === "throw") throw new Error("adapter reply lost");
+    if (deployMode === "fail")
+      return { state: "failed", executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: request.artifactDigest, deploymentRef: null, detailCode: "quota_exceeded" };
+    if (deployMode === "mismatch")
+      return { state: "completed", executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: sha("other artifact"), deploymentRef: "fixture/other", detailCode: "deployed" };
     return { state: "completed", executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: request.artifactDigest, deploymentRef: "fixture/research/1", detailCode: "deployed" };
   },
 };
@@ -212,9 +216,12 @@ try {
     // 3. Execution without an adapter is refused and dispatches nothing.
     adapter.deploy = undefined;
     const executeButton = () => page.getByRole("button", { name: "Execute release", exact: true });
+    const executionsBefore = state.releaseExecutions.length;
+    const callsBefore = deployRequests.length;
     text = await press(executeButton());
     assert.match(text, /No runtime deployment adapter is configured\. Nothing was dispatched/);
-    assert.equal(state.releaseExecutions.length, deployRequests.length, "nothing dispatched");
+    assert.equal(state.releaseExecutions.length, executionsBefore, "nothing dispatched");
+    assert.equal(deployRequests.length, callsBefore, "the adapter was not called");
 
     // 4. The adapter's reply is lost: dispatched, outcome unknown, then continued under the same execution id.
     adapter.deploy = deploy;
@@ -231,6 +238,46 @@ try {
     assert.equal(deployRequests.at(-1).executionId, firstExecution, "continuation reused the execution identity");
     await record.getByRole("heading", { name: "Execution reported completed" }).waitFor();
     assert.equal(await page.getByRole("button", { name: /Execute release|Continue execution/ }).count(), 0);
+
+    // 5. Targets, gates and recorded failures. Selects are set with selectOption; buttons by keyboard.
+    const first = releasesOf()[0];
+    const targetLabel = `promote · research · ${first.id.slice(0, 8)}`;
+    async function authorizeWith(action, environment, target, why) {
+      await page.getByRole("combobox", { name: /^Action/ }).selectOption(action);
+      await page.getByRole("combobox", { name: /^Environment/ }).selectOption(environment);
+      await page.getByRole("combobox", { name: /^Target authorization/ }).selectOption({ label: target });
+      return press(authorizeButton(), why);
+    }
+    // 5a. Retiring a paper release that does not exist is gated: recorded as blocked, not authorized.
+    text = await authorizeWith("retire", "paper", targetLabel, "Retire paper");
+    assert.match(text, /Release blocked · the blocked request was recorded/);
+    assert.match(text, /environment paper; the target authorization does not fit this action/);
+    assert.doesNotMatch(text, /awaiting execution:/);
+    assert.equal(releasesOf().filter((row) => row.status === "blocked").length, 1);
+    await record.getByRole("heading", { name: "Release blocked", exact: true }).waitFor();
+    assert.equal(await page.getByRole("button", { name: "Execute release", exact: true }).count(), 0, "a blocked authorization cannot be executed");
+
+    // 5b. Promotion to paper names the research release; a reported failure is recorded, not deployed.
+    text = await authorizeWith("promote", "paper", targetLabel, "Promote to paper");
+    assert.match(text, /Authorized, awaiting execution: promote to paper/);
+    deployMode = "fail";
+    text = await press(executeButton());
+    assert.match(text, /Execution failed · outcome recorded/);
+    assert.match(text, /quota_exceeded.*not deployed/);
+    assert.doesNotMatch(text, /reported completion/);
+    await record.getByRole("heading", { name: "Execution failed", exact: true }).waitFor();
+
+    // 5c. A rollback whose adapter reports another artifact is an identity mismatch, not a deployment.
+    text = await authorizeWith("rollback", "research", targetLabel, "Roll back research");
+    assert.match(text, /Authorized, awaiting execution: rollback to research/);
+    deployMode = "mismatch";
+    text = await press(executeButton());
+    assert.match(text, /Execution identity mismatch · outcome recorded/);
+    assert.doesNotMatch(text, /reported completion/);
+    await record.getByRole("heading", { name: "Execution identity mismatch", exact: true }).waitFor();
+    assert.equal(await page.getByRole("button", { name: /Execute release|Continue execution/ }).count(), 0);
+    const kinds = state.releaseExecutions.filter((row) => releasesOf().some((release) => release.id === row.authorizationId)).map((row) => row.kind);
+    assert.deepEqual(kinds.filter((kind) => kind !== "dispatched").sort(), ["completed", "failed", "identity_mismatch"]);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 0, `no horizontal overflow at ${width} (${overflow}px)`);

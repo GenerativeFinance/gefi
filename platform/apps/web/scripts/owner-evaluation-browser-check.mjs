@@ -116,6 +116,39 @@ try {
         /53fe1fe[0-9a-f]+\/platform\/evaluation\/owner_references\.py$/,
       );
     }
+    await page.getByRole("link", { name: "Carve-out", exact: true }).click();
+    const carveOut = page.getByRole("region", { name: "Carve-out reference evidence" });
+    const carveCase = carveOut.getByLabel("Carve-out reference case");
+    const carveRead = carveOut.getByRole("button", { name: "Read case" });
+    const recorded = async (label, value) => {
+      const field = carveOut.locator("dt").filter({ hasText: new RegExp("^" + label + "$") });
+      assert.equal(await field.locator("xpath=following-sibling::dd[1]").innerText(), value);
+    };
+    await carveOut.getByRole("heading", { name: "Shared pool · revenue allocation" }).waitFor();
+    await recorded("Reported direct contribution", "USD 2.00");
+    await recorded("Allocated to segment", "USD 0.40");
+    await recorded("Contribution after allocation", "USD 1.60");
+    await recorded("New standalone costs · supplied", "USD 0.30");
+    await recorded("Parent stranded subtotal", "USD 0.10");
+    await recorded("Recorded transition fee", "USD 0.20");
+    await carveCase.selectOption("unmapped-line-blocks");
+    await carveCase.focus();
+    await page.keyboard.press("Tab");
+    assert.ok(await carveRead.evaluate((element) => element === document.activeElement));
+    await page.keyboard.press("Enter");
+    await carveOut.getByRole("heading", { name: "Ledger reconciliation blocked" }).waitFor();
+    await carveOut.getByText(/Unmapped ledger lines: unknown/).waitFor();
+    assert.equal(await carveOut.getByRole("heading", { name: "Reported segment history" }).count(), 0);
+    await carveCase.selectOption("expired-transition");
+    await carveRead.click();
+    await carveOut.getByRole("heading", { name: "Expired transition period" }).waitFor();
+    await recorded("Transition in forecast period", "Expired");
+    await recorded("Recorded transition fee", "USD 0.00");
+    await recorded("Standalone operating cash", "USD 1.35");
+    await recorded("Parent stranded subtotal", "USD 0.10");
+    await carveOut.getByText(/system · Unresolved/).waitFor();
+    await carveOut.getByText(/Legal applicability, contract sufficiency/).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     await page.close();
     console.log("Recorded financial validation verified at " + width + "px");

@@ -1,0 +1,131 @@
+{
+  "baseSha": "a7dabc01b3706c414e294cb9a86d2db5c8548027",
+  "branch": "codex/s03/195-grouped-retention",
+  "commands": [
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/services/quant-engine/tests -p 'test_deposit*.py' -v",
+      "result": "16 passed:10new+6original"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/evaluation/tests -p 'test_deposit*declaration.py' -v",
+      "result": "8 passed:4new+4original"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/s03-phaseb-python/bin/python platform/services/quant-engine/tests/record_deposit_retention_reference.py --verify",
+      "result": "40cases/4414exact checks"
+    },
+    {
+      "command": "S03_PYTHON=/private/tmp/s03-phaseb-python/bin/python node --import <existing tsx4.23.15 loader> platform/evaluation/results/deposit-retention-2026-12-07/verify-consumer.mts",
+      "result": "7833assertions; complete source closure; separate_producer"
+    },
+    {
+      "command": "node --import <existing tsx4.23.15 loader> --test platform/ci/tests/model-declarations.test.mts",
+      "result": "4passed"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/services/quant-engine/tests -p 'test_*.py' -v",
+      "result": {
+        "collected": 1450,
+        "failed": 5,
+        "passed": 1445,
+        "scope": "Before final extra natural-fraction-limit test, which passes in focused rerun. Same old macOS archive failures fixed_income_arb,pairs,reversal,fund_pme,stat_arb."
+      }
+    },
+    {
+      "command": "Benchmark body retained at tests/benchmark_deposit_retention.py; PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/s03-phaseb-python/bin/python platform/services/quant-engine/tests/benchmark_deposit_retention.py",
+      "result": "50kaccount full-output digest and descriptive resources;5000old/new common curve exactly equal. Timing observations not pass criteria."
+    }
+  ],
+  "environment": {
+    "executable": "/private/tmp/s03-phaseb-python/bin/python",
+    "jsonschema": "4.26.0",
+    "node": "v26.8.1",
+    "numpy": "2.4.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "files": [
+    {
+      "path": "platform/evaluation/results/deposit-retention-2026-12-07/full-quant.log",
+      "sha256": "c23538c8388442081d123c9d3b5cde58c64d2bdb43f2b0bfde3e0334a3cbcc62"
+    },
+    {
+      "path": "platform/evaluation/results/deposit-retention-2026-12-07/performance.json",
+      "sha256": "66a20195cad8aefd6391f228e37c298e146bbfe9aa839303097e73aafcacbcc6"
+    },
+    {
+      "path": "platform/evaluation/results/deposit-retention-2026-12-07/python-tests.log",
+      "sha256": "4d95e8e5932ec194078c18202b4c43a4c73c51e96a985ea9b2d788c454ebfe01"
+    },
+    {
+      "path": "platform/evaluation/results/deposit-retention-2026-12-07/references.json",
+      "sha256": "d599c0ad45046b305d15b356ed363d0128fc0d6fece6e5d0ca2978e3ba907b02"
+    },
+    {
+      "path": "platform/evaluation/results/deposit-retention-2026-12-07/shared-checker-tests.log",
+      "sha256": "8571cd5b7f4ab73293d1fb0472ea1d8c42e80d6f5e978c5b4fbdd99b7abc9cfc"
+    },
+    {
+      "path": "platform/evaluation/results/deposit-retention-2026-12-07/typescript-consumer.json",
+      "sha256": "6a3407ed2a5ad4341fcbc9091443bbdaa0c76fbf20a44a2388041231344dc643"
+    },
+    {
+      "path": "platform/evaluation/results/deposit-retention-2026-12-07/verify-consumer.mts",
+      "sha256": "84d1dfddd79d46ed9f506ce82a129421b61a8f3a8b26237a08f7198ba72cc5f1"
+    }
+  ],
+  "initialFailure": "Initial2million exact text budget refused maximum50kbook. Final explicit4million budget,4096bitcap and natural/adapted exhaustion controls all tested before publication.",
+  "newExperiment": "not_run",
+  "originalRegisteredGF83": {
+    "cases": 7,
+    "executions": 12,
+    "status": "passed"
+  },
+  "scope": "Authored synthetic exact account-retention research. No institutional predictive, monetary runoff, regulatory or authorized-service conclusion. FZKML excluded.",
+  "sourceCommit": "7e02536002dd0335dc1bc4bf90d14e8a3c7de54c",
+  "sourceFiles": [
+    {
+      "path": "platform/evaluation/results/deposit-retention-2026-12-07/references.json",
+      "sha256": "d599c0ad45046b305d15b356ed363d0128fc0d6fece6e5d0ca2978e3ba907b02"
+    },
+    {
+      "path": "platform/evaluation/tests/test_deposit_retention_declaration.py",
+      "sha256": "073265d759a59b4ebf01da2ed032c1c795654697ffc165832248c784628435ec"
+    },
+    {
+      "path": "platform/services/quant-engine/DEPOSIT-RETENTION-HANDOFF.md",
+      "sha256": "eb80b05788da1c7eba3377848bc72973b90d2658737cf1c1e09b79b7ecb9d5e7"
+    },
+    {
+      "path": "platform/services/quant-engine/declarations/deposit-retention-grouped-1.0.0-example.json",
+      "sha256": "63d257ab4501545e0a27de58ea1ab9f0e4d9dea35ef160ac45359acc77bd6763"
+    },
+    {
+      "path": "platform/services/quant-engine/declarations/deposit-retention-grouped-1.0.0.json",
+      "sha256": "79ff4cfd4652b6658fa0b6b59cd513f89204231d077fb5a1d41d6a73db149c7b"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/deposit_retention.py",
+      "sha256": "c9351464f1fc574fb50af428c0a99661fd720c11838228eb00bd723b33f686e2"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/benchmark_deposit_retention.py",
+      "sha256": "cc0a98bd6eb8a87d1f9099f3c86024908c8a9662e4395e4c01f91597ac8a014f"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/build_deposit_retention_declaration.py",
+      "sha256": "7786bf69a8a4807b0e74c6fdac91c756461491296d9973ed30d85771d5fb3f4c"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/record_deposit_retention_reference.py",
+      "sha256": "0167b49d4de401681f5e111e88fdb8bf8309ec7f4e57d160640d8e93ea4e8577"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/test_deposit_retention.py",
+      "sha256": "ffe20469ed9a8a3758d2456765f3dc5e35ffe0458ee9db00eec482c5ba16a09a"
+    }
+  ],
+  "tolerance": "0 counts,ratios,states; no float observations in new producer"
+}
