@@ -7,7 +7,7 @@ async function fixture() {
   const bytes = new TextEncoder().encode("synthetic-release-policy-fixture"); const config = new TextEncoder().encode("redacted-config-fixture");
   const artifact = { id: "candidate", sha256: await bytesDigest(bytes), bytes: bytes.length, mediaType: "application/x-tar" };
   const configuration = { id: "configuration", sha256: await bytesDigest(config), bytes: config.length, mediaType: "application/json" };
-  const policy = { id: "policy-1", scope, version: 1, expiresAt: "2027-01-01T00:00:00Z", approvedConfigurationDigest: configuration.sha256, approvedVerifierContextDigest: "c".repeat(64), requiredProofScope: "numeric_statement_only" as const, migrationManifestDigest: "1".repeat(64), rollbackMigrationManifestDigest: "2".repeat(64), intendedPersistence: "postgres" as const, approvedStages: ["paper" as const] };
+  const policy = { id: "policy-1", scope, version: 1, expiresAt: "2027-01-01T00:00:00Z", approvedConfigurationDigest: configuration.sha256, approvedVerifierContextDigest: "c".repeat(64), requiredProofScope: "numeric_statement_only" as const, migrationManifestDigest: "1".repeat(64), rollbackMigrationManifestDigest: "2".repeat(64), maxEvidenceAgeSeconds: 60, intendedPersistence: "postgres" as const, approvedStages: ["paper" as const] };
   const target = { id: "prior-release", scope, snapshotDigest: "3".repeat(64),
     migrationManifestDigest: policy.rollbackMigrationManifestDigest, stateDigest: "d".repeat(64), auditDigest: "e".repeat(64) };
   const kinds = ["tests", "dependency_disposition", "genuine_verifier", "configuration", "recovery", "rollback", "smoke"] as const;
@@ -28,7 +28,7 @@ async function fixture() {
   const actor = { ...admission, permissions: [...admission.permissions, "artifacts:publish", "releases:assess"] };
   return { plan, policy, evidence, inventory, target, ports, actor, now: "2026-12-01T00:01:00Z" };
 }
-it("makes a fully bound policy fixture eligible only for review, never deployment or financial approval", async () => {
+it("accepts a fully bound fixture at the age limit for review only", async () => {
   const f = await fixture(); const result = await assessRelease(f.plan, f.actor, f.ports, f.now);
   expect(result).toMatchObject({ status: "eligible_for_review", rollbackTargetId: f.target.id,
     rollbackSnapshotDigest: f.target.snapshotDigest, publication: "not_run", deployment: "not_run", financialUseApproval: "not_run" });
@@ -114,6 +114,34 @@ it("blocks exact candidate evidence from a prior build", async () => {
   f.evidence.find((record) => record.kind === "smoke")!.buildId = "prior-build";
   expect(await assessRelease(f.plan, f.actor, f.ports, f.now)).toMatchObject({
     status: "blocked", failures: [expect.objectContaining({ gate: "smoke" })],
+  });
+});
+
+it("blocks old evidence that matches the exact candidate", async () => {
+  const f = await fixture();
+  f.evidence.find((record) => record.kind === "smoke")!.observedAt = "2026-11-30T23:59:59Z";
+  expect(await assessRelease(f.plan, f.actor, f.ports, f.now)).toMatchObject({
+    status: "blocked", failures: [{ gate: "smoke", reason: "report is older than the approved evidence age limit" }],
+  });
+});
+
+it("blocks a policy with no approved evidence age limit", async () => {
+  const f = await fixture();
+  Reflect.deleteProperty(f.policy, "maxEvidenceAgeSeconds");
+  f.plan.policyDigest = await digest("release-policy", f.policy);
+  expect(await assessRelease(f.plan, f.actor, f.ports, f.now)).toMatchObject({
+    status: "blocked", failures: expect.arrayContaining([expect.objectContaining({ gate: "policy" })]),
+  });
+});
+
+it("identifies a plan-listed report that the broker cannot resolve", async () => {
+  const f = await fixture();
+  f.ports.evidence = (id) => f.evidence.find((record) => record.id === id && id !== "smoke");
+  expect(await assessRelease(f.plan, f.actor, f.ports, f.now)).toMatchObject({
+    status: "blocked", failures: [
+      { gate: "evidence", reason: "required immutable report absent or malformed" },
+      { gate: "smoke", reason: "exactly one unambiguous accepted report is required" },
+    ],
   });
 });
 

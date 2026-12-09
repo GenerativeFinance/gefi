@@ -1,0 +1,65 @@
+{
+  "schema": "gefi.gfm65.inventory-reader-fixtures.v1",
+  "scope": "Public authored synthetic numerical reader controls. Not a rerun, new population or amendment of #817; no empirical profitability, fill calibration or authorized product run is measured.",
+  "producerVersion": "avellaneda-stoikov-replay-1.0.0",
+  "positionUnit": "instrument_units",
+  "timeUnit": "seconds",
+  "priceUnit": "synthetic_currency_per_instrument_unit",
+  "moneyUnit": "synthetic_currency_units",
+  "comparison": "Same four-event tape and one touch variant; only inventoryLimit changes from 1 to 2. No fitting or holdout. Integer position and exact cash expected below are hand-reconciled before producer execution.",
+  "baseInput": {
+    "instrumentId": "synthetic-inventory-reader",
+    "tickSize": "0.01",
+    "quoteSize": 1,
+    "inventoryLimit": 1,
+    "riskAversion": "0.1",
+    "volatility": "1",
+    "liquidityK": "1.5",
+    "horizonSeconds": "10",
+    "markoutSeconds": "0",
+    "initialCash": "0",
+    "initialInventory": 0,
+    "requestedAssurance": "none",
+    "events": [
+      { "seq": 1, "time": "0", "type": "mid", "price": "100" },
+      { "seq": 2, "time": "1", "type": "trade", "side": "sell", "price": "90", "quantity": 1 },
+      { "seq": 3, "time": "2", "type": "trade", "side": "sell", "price": "90", "quantity": 1 },
+      { "seq": 4, "time": "3", "type": "mid", "price": "100" }
+    ],
+    "variants": [{ "id": "touch", "cancelLatencySeconds": "0", "fillPolicy": "touch" }]
+  },
+  "cases": [
+    {
+      "id": "limit-one", "overrides": { "inventoryLimit": 1 }, "remove": [],
+      "expected": {
+        "status": "simulated", "limit": 1, "finalInventory": 1, "finalCash": "-98.85", "totalPnl": "1.15", "fillRate": "1/4",
+        "fills": [{ "eventSeq": 2, "time": "1", "quantity": 1, "price": "98.85" }],
+        "inventoryRefusals": [{ "id": "touch-q3", "time": "1", "inventory": 1 }, { "id": "touch-q5", "time": "3", "inventory": 1 }],
+        "quoteChanges": [{ "id": "touch-q3", "time": "1", "price": "98", "state": "suppressed_inventory_limit" }, { "id": "touch-q4", "time": "1", "price": "100.2", "state": "cancelled" }],
+        "noFillEvents": [{ "seq": 3, "time": "2", "reason": "no_live_quote_on_side" }],
+        "reference": "One purchase at 98.85 makes cash -98.85 and position +1. The +1 cap refuses further bid proposals at t=1 and t=3. At t=2 there is no live bid, a trade non-fill rather than a configuration failure. End mark 100 gives 1.15. Four posted unit quotes give fill rate 1/4. At t=1 reservation 99.1 and spread 2.190770422751423... imply outward ticks 98.00 / 100.20; the bid is suppressed."
+      }
+    },
+    {
+      "id": "limit-two", "overrides": { "inventoryLimit": 2 }, "remove": [],
+      "expected": {
+        "status": "simulated", "limit": 2, "finalInventory": 2, "finalCash": "-196.85", "totalPnl": "3.15", "fillRate": "1/3",
+        "fills": [{ "eventSeq": 2, "time": "1", "quantity": 1, "price": "98.85" }, { "eventSeq": 3, "time": "2", "quantity": 1, "price": "98" }],
+        "inventoryRefusals": [{ "id": "touch-q5", "time": "2", "inventory": 2 }, { "id": "touch-q7", "time": "3", "inventory": 2 }],
+        "quoteChanges": [{ "id": "touch-q3", "time": "1", "price": "98", "state": "filled" }, { "id": "touch-q4", "time": "1", "price": "100.2", "state": "cancelled" }, { "id": "touch-q6", "time": "2", "price": "99.45", "state": "cancelled" }],
+        "noFillEvents": [],
+        "reference": "Purchases 98.85 + 98.00 give cash -196.85 and position +2. End mark 100 gives 3.15. Six posted unit quotes give rate 2/6=1/3. The bid at t=1 is accepted under cap 2; after the second fill, bid proposals at t=2 and t=3 are suppressed. At t=2 reservation 98.4 and spread 2.090770422751423... place the ask at 99.45. This is arithmetic on a four-event authored tape, not profitability evidence."
+      }
+    },
+    {
+      "id": "configuration-refusal", "overrides": { "inventoryLimit": 1, "initialInventory": 2 }, "remove": [],
+      "expected": { "status": "configuration_refused", "errorCode": "INITIAL_INVENTORY_LIMIT", "errorField": "initialInventory", "eventTime": null,
+        "reference": "Initial inventory +2 exceeds the configured cap 1 before event replay. No quote, fill, zero fill rate or event-time refusal is produced." }
+    },
+    {
+      "id": "missing-limit", "overrides": {}, "remove": ["inventoryLimit"],
+      "expected": { "status": "configuration_refused", "errorCode": "INPUT_FIELDS", "errorField": "market_making", "eventTime": null,
+        "reference": "The closed producer input requires inventoryLimit. Absence is not a zero limit or an absent fill; validation refuses the whole configuration before event replay." }
+    }
+  ]
+}
