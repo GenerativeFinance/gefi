@@ -111,6 +111,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 </section>
 
 </details>
+      <p><Link href="/evaluation/quoting-reference">Inspect paper quote limits and refusals</Link></p>
     </Shell>
   );
 }
