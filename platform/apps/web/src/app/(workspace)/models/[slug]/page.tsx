@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FraudAlertReview } from "@/components/m8/fraud-alert-review";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
@@ -44,6 +45,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare local version records</Link>
     </section>}
     {model.experimentId === "GF-M14" && <PaymentReadback hasObservation={(await searchParams).settlement !== "absent"} />}
+    {model.slug === "fraud-graph" && <FraudAlertReview />}
     <StatePanel title="Executable version unavailable" tone="warning">
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
     </StatePanel>
