@@ -117,7 +117,7 @@ export default async function OwnerReference({
         </Link>
       </nav>
       {isCarveOut ? (
-        <CarveOutReferenceResult observation={observation} comparison={allocationComparison} context={carveContext} receipt={carveReceipt} line={carveLine} route={route} />
+        <CarveOutReferenceResult key={JSON.stringify([observation, allocationComparison, carveContext, carveReceipt, carveLine])} observation={observation} comparison={allocationComparison} context={carveContext} receipt={carveReceipt} line={carveLine} route={route} />
       ) : study && reading ? (
         <>
           <section

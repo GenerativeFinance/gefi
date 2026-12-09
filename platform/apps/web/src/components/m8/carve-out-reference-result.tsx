@@ -1,5 +1,4 @@
 import Form from "next/form";
-import Link from "next/link";
 import { CarveOutSourceContext } from "./carve-out-source-context";
 import { carveOutReviewHref, readCarveOutReviewContext } from "@/lib/m8/carve-out-review-context";
 import { CarveOutAllocationComparison } from "./carve-out-allocation-comparison";
@@ -82,11 +81,13 @@ function CarveOutCase({ view,comparison }: { view: NonNullable<ReturnType<typeof
       ["Currency and precision", `${result.currency} · ${result.minorDigits} decimal places`],
     ]} />
 
-    {result.unmappedLedgerIds.length > 0 && <StatePanel title="Ledger reconciliation blocked" tone="warning" action={{href:carveOutReviewHref(view,comparison,true,result.unmappedLedgerIds[0]),label:"Review the unmapped source line"}}>
+    {result.unmappedLedgerIds.length > 0 && <StatePanel title="Ledger reconciliation blocked" tone="warning">
       {result.unmappedLedgerIds.map(id=>{const source=view.input.ledgerLines.find(x=>x.id===id);return <p key={id}>Unmapped line <code>{id}</code>{source?` · ${source.kind} · ${source.amountMinor} minor units (${money(source.amountMinor)})`:" · source metadata unavailable"}.</p>;})}
+      <p><a className="btn" href={carveOutReviewHref(view,comparison,true,result.unmappedLedgerIds[0])}>Review the unmapped source line</a></p>
       Reported, allocated and standalone amounts are unavailable for this case. Review the original perimeter mapping; no zero amount or successful mapping is substituted.
     </StatePanel>}
-    {periods?.some(p=>p.transition==="Expired")&&<StatePanel title="Transition term ended before this forecast" tone="warning" action={{href:carveOutReviewHref(view,comparison,true),label:"Review the expired transition context"}}>
+    {periods?.some(p=>p.transition==="Expired")&&<StatePanel title="Transition term ended before this forecast" tone="warning">
+      <p><a className="btn" href={carveOutReviewHref(view,comparison,true)}>Review the expired transition context</a></p>
       The retained fee is zero because the supplied transition term has ended. Evidence validity is unavailable: this receipt has no dated evidence-expiry metadata.
     </StatePanel>}
     {result.computationStatus === "blocked_funding" && <StatePanel title="Standalone funding shortfall" tone="warning">
@@ -161,7 +162,7 @@ function CarveOutCase({ view,comparison }: { view: NonNullable<ReturnType<typeof
 
     <p>Legal applicability, contract sufficiency, and the completeness of the standalone cost base require separate review.</p>
     <p>The recorded case has experiment status <code>{result.experimentStatus}</code>. The registered GF-M26 study is separate.</p>
-    <p><Link href={carveOutReviewHref(view,comparison,true)}>Review source context</Link> · <Link href={carveOutReviewHref(view,comparison)}>Reopen this retained result</Link></p>
+    <p><a href={carveOutReviewHref(view,comparison,true)}>Review source context</a> · <a href={carveOutReviewHref(view,comparison)}>Reopen this retained result</a></p>
     <ul>
       <li><a href={carveOutStudySource}>Frozen synthetic reference receipt</a></li>
       <li><a href="https://github.com/GenerativeFinance/gefi/pull/407">Registered GF-M26 experiment evidence</a></li>

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { StatePanel } from "./state-panel";
 import { formatMinor } from "@/lib/m8/report-format";
 import { carveOutReviewHref, readCarveOutReviewContext } from "@/lib/m8/carve-out-review-context";
@@ -22,6 +21,6 @@ export function CarveOutSourceContext({view,receipt,line,comparison}:{view:NonNu
     {context.workedSource&&<p>The expiry replay retains a separate <a href={`https://github.com/GenerativeFinance/gefi/blob/${context.workedSource.revision}/${context.workedSource.definition}`}>change specification</a> and <a href={`https://github.com/GenerativeFinance/gefi/blob/${context.workedSource.revision}/${context.workedSource.observation}`}>observed output</a>; its input is the frozen reference plus that stated change.</p>}
     <details style={{overflowWrap:"anywhere"}}><summary>Retained result identity</summary><p>Case {context.identity.caseId}; model {context.identity.modelVersion}.</p>
       <p>Input SHA-256 <code>{context.identity.inputSha256}</code></p><p>Output SHA-256 <code>{context.identity.outputSha256}</code></p><p>Selection SHA-256 <code>{context.identity.selectionSha256}</code> (case, version, input and output; not authorization).</p></details>
-    <Link className="btn p" href={carveOutReviewHref(view,comparison)}>Return to this retained result</Link>
+    <a className="btn p" href={carveOutReviewHref(view,comparison)}>Return to this retained result</a>
   </section>;
 }
