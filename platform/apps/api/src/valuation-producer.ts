@@ -28,6 +28,13 @@ const catalogue = {
     declarationDigest: "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
     dependencies: ["debt"],
   },
+  "recapitalization-1_0_0": {
+    // GF-M27's admitted entry (`recapitalization`), declared at this revision.
+    sourceRevision: "8a502ff2525e40bcd326611435a98cbb90c45acc",
+    definitionId: "model-recapitalization-model", module: "recapitalization", tag: "recapitalization-1.0.0",
+    declarationDigest: "89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8",
+    dependencies: ["debt", "cap_table", "discounting"],
+  },
   "runway-1_0_0": {
     sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
     definitionId: "model-startup-runway-tracker", module: "runway", tag: "runway-1.0.0",
@@ -46,6 +53,7 @@ const moduleHashes = {
   discounting: "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
   waterfall: "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
+  recapitalization: "261a1cbe56f352781e25b85072efc2f3ce8f4179f74e247db5e5cee164620694",
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
   runway: "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
   runway_worker: "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
