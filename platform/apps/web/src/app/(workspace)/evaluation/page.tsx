@@ -21,6 +21,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <p><Link className="btn" href="/evaluation/growth-equity-reference">Inspect growth equity financing and exits</Link></p>
 <p><Link className="btn" href="/evaluation/allowance-bridge">Inspect versioned allowance bridges</Link></p>
 <p><Link className="btn" href="/scenarios/observed">Compare recorded cash scenarios</Link></p>
+<p><Link className="btn" href="/evaluation/startup-funding">Compare recorded startup funding scenarios</Link></p>
 <p><Link className="btn" href="/evaluation/infrastructure-reference">Inspect infrastructure maintenance and handback</Link></p>
 <p><Link className="btn" href="/evaluation/recapitalization-reference">Compare recorded recapitalization structures</Link></p>
 <FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
