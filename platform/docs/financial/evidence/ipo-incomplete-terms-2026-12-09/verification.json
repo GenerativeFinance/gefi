@@ -1,0 +1,122 @@
+{
+  "baseSha": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "testedApplicationSha": "04f3c13b78ef29336766ba8076d2fe8882c194e0",
+  "toolchains": {
+    "node": "v24.22.3",
+    "python": "Python 3.12.16",
+    "os": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "scope": "public synthetic input-context readback; no new calculation or experiment",
+  "sourceContainment": [
+    {
+      "sha": "aed224694ee24cf739b28369f335daac94388579",
+      "containedInMain": true
+    },
+    {
+      "sha": "7dba8767ae2eeae7c6705bffff0b77f27c2868df",
+      "containedInMain": true
+    }
+  ],
+  "unchanged": [
+    {
+      "path": "platform/services/quant-engine/gefi_quant/ipo.py",
+      "sha256": "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9",
+      "sameAsMain": true
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/ipo_result_validation.py",
+      "sha256": "574c379a04046a3c54275af1c3de6f058c7f622254193c7033bcd59a70e39651",
+      "sameAsMain": true
+    },
+    {
+      "path": "platform/apps/web/src/lib/m8/ipo-review-fixture.json",
+      "sha256": "9d3d600f6b174f6f097161bf5c6fae27ab9da944eb08be8beddd6511aeae6278",
+      "sameAsMain": true
+    },
+    {
+      "path": "platform/evaluation/gfm30_ipo_reviewer_fixture.py",
+      "sha256": "12e10e18709b1856e7357f3141498a776fc2cfb696d6b7a6dcdb3a37b0579a94",
+      "sameAsMain": true
+    },
+    {
+      "path": "platform/services/quant-engine/tests/reference_studies/ipo-2026-12-04-observed.json",
+      "sha256": "6bc3266c0dccd1c7adb9067acd8f1cdaf18697133d4597b9f98cdba1a476958b",
+      "sameAsMain": true
+    },
+    {
+      "path": "platform/services/quant-engine/tests/reference_studies/ipo-result-validation-v1-observed.json",
+      "sha256": "30a1f10b2d6c632ba7bce85cf669ea5db18b4b82a6b064c33de3811a44ed9ab0",
+      "sameAsMain": true
+    }
+  ],
+  "testedSource": [
+    {
+      "path": "platform/apps/web/src/app/(workspace)/evaluation/owner-reference/page.tsx",
+      "sha256": "e913b29c83b43bbf1a024d6d64d66491db15f5428257c4cb6ead4fb208ae621c"
+    },
+    {
+      "path": "platform/apps/web/src/components/m8/ipo-incomplete-terms.tsx",
+      "sha256": "0bc1413d3bc6b73d83c68cfe08e0e2dddd547c3c6cc599d353d0a291f7c0c270"
+    },
+    {
+      "path": "platform/apps/web/src/components/m8/ipo-recorded-review.tsx",
+      "sha256": "d50cc22901430bf967898714fa241d9b444bffae4b44ede53d5bc15d421c348a"
+    },
+    {
+      "path": "platform/apps/web/src/lib/m8/ipo-incomplete-terms-evidence.json",
+      "sha256": "3befd48e237e99c3a7825545f03825e6ea09cf3c4fa5ab52ad8b8c4c36f92bbc"
+    },
+    {
+      "path": "platform/apps/web/src/lib/m8/ipo-incomplete-terms.test.mjs",
+      "sha256": "b91be0745739e2d8e9aa23f9323833a708071efde32c30839c7df22d6120ddf6"
+    },
+    {
+      "path": "platform/apps/web/src/lib/m8/ipo-incomplete-terms.ts",
+      "sha256": "66633806b5aadc63b5d83062cf915ecbb2b9560ed0ea85e5f4464f6029a55508"
+    }
+  ],
+  "checks": {
+    "focused": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "web": {
+      "passed": 467,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pythonIpo": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "lint": "passed: 0 errors, 1 pre-existing unused dashes warning",
+    "productionBuild": "passed",
+    "browser": {
+      "passed": 28,
+      "failed": 0,
+      "widths": [
+        1440,
+        1024,
+        390
+      ],
+      "pageErrors": []
+    }
+  },
+  "initialFailures": [
+    {
+      "stage": "offline dependency install",
+      "error": "ERR_PNPM_NO_OFFLINE_TARBALL playwright-1.65.1; frozen online install succeeded"
+    },
+    {
+      "stage": "first focused invocation",
+      "error": "test-only source path went one parent too high; corrected to existing platform/services receipt and all 5 tests passed"
+    },
+    {
+      "stage": "first shell log redirections",
+      "error": "incorrect relative output directory; commands did not execute; reran using absolute evidence paths"
+    }
+  ]
+}
