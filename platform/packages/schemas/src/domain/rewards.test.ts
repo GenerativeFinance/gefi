@@ -115,3 +115,96 @@ describe("evaluation and approval are separate permissioned states", () => {
     expect(repo.receipt(reviewer, "reward-1").recipients[0]?.amountMinor).toBe("1250");
   });
 });
+
+describe("handoff case 5 completion: withdrawn evidence, stale approval and repeat reads", () => {
+  const evaluator = ctx("scorer", ["rewards:evaluate", "rewards:read"]);
+  const reader = ctx("auditor", ["rewards:read"]);
+  const at = "2026-12-09T13:00:00Z";
+  async function approved(change: object = {}) {
+    const repo = new RewardDecisionRepository(); const r = record(); await repo.recordEvaluation(producer, r);
+    const receipt = await repo.decide(reviewer, r.id, await decision(r, change));
+    return { repo, r, receipt };
+  }
+
+  it("case 5: evidence withdrawn after approval blocks dispatch and keeps the decision", async () => {
+    const { repo, r } = await approved();
+    expect(() => repo.hold(participant, r.id, { kind: "evidence_withdrawn", reason: "x", at })).toThrow("not_found");
+    const held = repo.hold(evaluator, r.id, { kind: "evidence_withdrawn", reason: "Synthetic evaluation evidence withdrawn", at });
+    expect(held.payoutAuthorization).toEqual({ status: "not_dispatchable", reason: "evidence_withdrawn" });
+    expect(held.decision?.outcome).toBe("approved");
+    expect(held.events.map((e) => e.kind)).toEqual(["evaluation_recorded", "approved", "evidence_withdrawn"]);
+  });
+
+  it("a blocked result stays blocked: approval retries, later holds and reads cannot restore dispatch", async () => {
+    for (const [kind, holder] of [["dispute", participant], ["revocation", reviewer], ["evidence_withdrawn", evaluator]] as const) {
+      const { repo, r } = await approved();
+      const blocked = repo.hold(holder, r.id, { kind, reason: "Synthetic hold", at });
+      // Identical approval retry returns the record, still blocked, without a second approval event.
+      const retried = await repo.decide(reviewer, r.id, await decision(r));
+      expect(retried.payoutAuthorization).toEqual(blocked.payoutAuthorization);
+      expect(retried.events).toEqual(blocked.events);
+      // No new decision under the same identity, from the same or another reviewer.
+      await expect(repo.decide(reviewer, r.id, await decision(r, { reason: "Re-approve after hold" }))).rejects.toThrow("reward_decision_exists");
+      await expect(repo.decide(ctx("reviewer-2", ["rewards:approve", "rewards:read"]), r.id, await decision(r))).rejects.toThrow("reward_decision_exists");
+      // A later hold is appended; the first hold still names the blocked state.
+      const second = repo.hold(participant, r.id, { kind: "dispute", reason: "Second synthetic hold", at: "2026-12-09T14:00:00Z" });
+      expect(second.payoutAuthorization).toEqual(blocked.payoutAuthorization);
+      expect(second.events).toHaveLength(4);
+      for (const asOf of [undefined, "2026-12-09T12:30:00Z", "2030-01-01T00:00:00Z"])
+        expect(repo.receipt(reader, r.id, asOf).payoutAuthorization.status).toBe("not_dispatchable");
+    }
+  });
+
+  it("stale approval: dispatch is refused at or after expiresAt and judged fail-closed without a time", async () => {
+    const expiresAt = "2026-12-10T12:00:00Z";
+    const { repo, r, receipt } = await approved({ expiresAt });
+    expect(receipt.payoutAuthorization).toEqual({ status: "approved_not_dispatched", reason: "no_payment_operation_in_reference" });
+    expect(repo.receipt(reader, r.id, "2026-12-10T11:59:59Z").payoutAuthorization.status).toBe("approved_not_dispatched");
+    for (const asOf of [expiresAt, "2026-12-11T00:00:00Z"]) {
+      const stale = repo.receipt(reader, r.id, asOf);
+      expect(stale.payoutAuthorization).toEqual({ status: "not_dispatchable", reason: "approval_expired" });
+      // The expired decision is preserved, not erased or downgraded.
+      expect(stale.decision).toMatchObject({ outcome: "approved", subjectId: "reviewer", expiresAt });
+    }
+    expect(repo.receipt(reader, r.id).payoutAuthorization).toEqual({ status: "not_dispatchable", reason: "approval_validity_unchecked" });
+    expect(() => repo.receipt(reader, r.id, "not-a-time")).toThrow();
+    // A stale approval is not renewed under the same identity; the identical retry returns the same decision.
+    await expect(repo.decide(reviewer, r.id, await decision(r, { expiresAt: "2027-01-01T00:00:00Z" }))).rejects.toThrow("reward_decision_exists");
+    expect((await repo.decide(reviewer, r.id, await decision(r, { expiresAt }))).decision).toEqual(receipt.decision);
+    // Expiry belongs to approvals and must follow the decision time.
+    for (const bad of [{ expiresAt: "2026-12-09T12:00:00Z" }, { expiresAt: "2026-12-09T11:00:00Z" }, { outcome: "rejected", expiresAt }]) {
+      const fresh = new RewardDecisionRepository(); await fresh.recordEvaluation(producer, r);
+      await expect(fresh.decide(reviewer, r.id, await decision(r, bad))).rejects.toThrow();
+      expect(fresh.receipt(reader, r.id).decision).toBeNull();
+    }
+  });
+
+  it("repeat reads are identical, append nothing and cannot change an approved decision", async () => {
+    const input = record();
+    const repo = new RewardDecisionRepository(); await repo.recordEvaluation(producer, input);
+    const approval = await repo.decide(reviewer, input.id, await decision(input));
+    const reads = Array.from({ length: 5 }, () => repo.receipt(reader, input.id));
+    for (const read of reads) expect(read).toEqual(approval);
+    expect(repo.receipt(reader, input.id).events).toHaveLength(2);
+    // Returned receipts are frozen copies; the caller's input object is not retained.
+    expect(() => { (reads[0] as { payoutAuthorization: unknown }).payoutAuthorization = { status: "dispatched" }; }).toThrow(TypeError);
+    expect(() => { (reads[0]!.decision as { outcome: string }).outcome = "rejected"; }).toThrow(TypeError);
+    input.recipients[0]!.amountMinor = "999999";
+    const after = repo.receipt(reader, input.id);
+    expect(after).toEqual(approval);
+    expect(after.recipients[0]?.amountMinor).toBe("1250");
+    // A reader without approval permission cannot decide, and reading changes nothing for later decisions.
+    await expect(repo.decide(reader, input.id, await decision(record()))).rejects.toThrow("not_found");
+  });
+
+  it("evaluation and approval stay distinct: approving leaves the evaluated record untouched", async () => {
+    const repo = new RewardDecisionRepository(); const r = record();
+    const evaluated = await repo.recordEvaluation(producer, r);
+    const { decision: _d, events: _e, payoutAuthorization: _p, ...evaluation } = evaluated;
+    const approvedReceipt = await repo.decide(reviewer, r.id, await decision(r));
+    expect(approvedReceipt).toMatchObject(evaluation);
+    expect(approvedReceipt.producerSubjectId).toBe("scorer");
+    expect(approvedReceipt.decision?.subjectId).toBe("reviewer");
+    expect(approvedReceipt.events).toEqual([evaluated.events[0], { kind: "approved", subjectId: "reviewer", reason: "Reviewed synthetic case", at: "2026-12-09T12:00:00Z" }]);
+  });
+});
