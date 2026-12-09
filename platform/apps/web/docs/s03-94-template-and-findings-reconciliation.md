@@ -1,0 +1,73 @@
+# #94 — route templates and the 3 December findings, against main `edd64744` (9 December 2026)
+
+## Route templates
+
+The 4 December coverage table ([#94 comment](https://github.com/GenerativeFinance/gefi/issues/94#issuecomment-7411988769), inventory at `5315326e`) listed **49** page templates: 12 public, 34 workspace and 3 service. Main `edd64744` has **81**. All 49 are still present. The 32 added since are mapped in `src/lib/m8/template-coverage.ts`, and 10 more proposed by open PRs are mapped there too, so those PRs stay covered when they merge.
+
+Rule for an added template, in order:
+
+1. **PR reference.** The introducing PR referenced a design module issue for that route (5 templates: `/data/provider-proposals` #100, `/evaluation/evidence` #103, `/evidence/operation` and `/reviews/operation` #105, `/marketplace/compare` #106).
+2. **Nearest covered route.** Otherwise the template takes the issue of its nearest ancestor in the 4 December table (27 templates). The model or product issue that the introducing PR worked on is kept as `sourceIssue`.
+
+| Design issue | 4 December | Added since | Open PRs |
+|---|---:|---:|---:|
+| #94 shared brief | 1 | 0 | 0 |
+| #95 shell and onboarding | 3 | 0 | 0 |
+| #96 design system | 1 | 0 | 0 |
+| #97 registry and builder | 6 | 5 | 1 |
+| #98 reviews | 1 | 1 | 0 |
+| #99 scenarios | 2 | 0 | 0 |
+| #100 data | 2 | 1 | 0 |
+| #101 evidence | 2 | 1 | 0 |
+| #102 federation | 2 | 0 | 0 |
+| #103 evaluation | 4 | 10 | 5 |
+| #104 governance | 2 | 0 | 1 |
+| #105 operations | 2 | 2 | 0 |
+| #106 marketplace | 1 | 1 | 0 |
+| #107 portfolio | 1 | 0 | 0 |
+| #108 reports | 2 | 4 | 0 |
+| #109 collaboration | 1 | 0 | 0 |
+| #110 funding | 1 | 0 | 0 |
+| #111 learning and resources | 3 | 5 | 2 |
+| #112 administration | 2 | 0 | 0 |
+| #328 public pages | 10 | 2 | 1 |
+| **Total** | **49** | **32** | **10** |
+
+Every design, model and product issue number was read through the GitHub API on 9 December 2026. Each introducing PR was found from the commit that added the page file.
+
+`template-coverage.test.mjs` walks `src/app` and fails in four situations:
+
+- a page file is unmapped;
+- a file or route is listed twice;
+- the 4 December counts change;
+- a mapping breaks its own rule. This covers an owner that is not a design issue, a parent that is not an ancestor or not the nearest covered ancestor, and an owner that differs from the parent.
+
+Each failure was confirmed by temporarily adding an unmapped page, a duplicate and a wrong parent.
+
+The route-map decisions for legacy URLs (#328, PR #1035) are separate and are not changed here.
+
+## The 17 findings of 3 December
+
+The [3 December audit](https://github.com/GenerativeFinance/gefi/issues/94#issuecomment-7390268759) is compared here against source on `edd64744`. These are source readings: no hosted deployment was checked, and "addressed" means the named defect is fixed in source.
+
+| Finding | State on main | Evidence | What remains |
+|---|---|---|---|
+| GF-P01 navigation changes the selected result | Partial | `lib/m8/contextual-navigation.ts` carries model/run/compare across the six financial routes. The sidebar uses `FinancialNavLink`, checked in `financial-browser-check.mjs` (#492, #816). | `/home`, `/data`, breadcrumbs and home actions still fall back to `RUN-2291` (`financial-journey.tsx`). There is no app-wide result identity. |
+| GF-P02 navigation discards local work | Addressed in source | `WorkspaceProvider` is in the root `app/layout.tsx`, so it survives the workspace → services crossing (#492). | No automated round-trip check. A reload still clears runs, which is the stated boundary. |
+| GF-P03 merged work missing from main | Addressed (ancestry) | All seven named API files exist. #331/#350 were re-landed, plus #514, #563 and #452. | The #359/#360/#362 merge commits are still not ancestors; their content was re-ported. |
+| GF-P04 account and project entry | Open | Onboarding still says "Persisted project creation unavailable". There are no sign-in, account or settings routes. | Browser sign-in (#61, open), project creation and joining, switching, expiry. |
+| GF-P05 navigation prioritises modules | Partial | Projects is distinct and Operations is secondary (#492, #612). | `lib/m8/navigation.ts` still has 21 destinations in 8 groups. Connections and Monitoring are still anchors (`/data#reg`, `/deployments#h-slo`). |
+| GF-P06 discovery does not explain outcome | Partial | The public "What is this company worth?" card links to `/explore/models?job=valuations` (#435), checked in `public-links-browser-check.mjs`. | The workspace catalogue still lists 92 unavailable specifications with no specification/sample/runnable breakdown. |
+| GF-P07 results split across mechanisms | Partial | `/reports` shares run/compare between the journey and the report builder (#1022). | The UUID reader, the cash-receipt reader and report reopening keep separate identities. There is no single result hub. |
+| GF-P08 interpretation weaker than inspection | Partial | Comparison outcome, first shortfall and changed-assumption list (#495). | No connected chart in the journey. |
+| GF-P09 privacy fragmented | Partial | A privacy and contents panel appears before authorized cash export (#448). | The dataset rights reader still leads with identities and digests. No summaries beside upload, run or share. |
+| GF-P10 privacy placeholders | Addressed | No bracketed placeholders and no `/app` on `/privacy`. Unconfirmed facts point to `/legal#open-items` (#593), asserted by `trust-path-browser-check.mjs`. | Actual retention and recipient facts need the policy owner. |
+| GF-P11 collaboration validation | Addressed | Separate invitation and task error state, with per-field task errors (#464). `collaboration-browser-check.mjs` asserts that the remediation field is invalid and the discussion field is not. | — |
+| GF-P12 draft and local-file clearing | Partial | Invitations use date, time and timezone controls (#464). "Clear selected files" exists in version comparison (#324). | The cash-receipt reader never clears selected files. There is no unified draft lifecycle. |
+| GF-P13 overlapping CSS primitives | Addressed in source | Primitives are scoped with `:where(.site)` and `:where(.app)`, and tokens sit on `.site`/`.app` (#645). | No shared component layer. No transition regression check. |
+| GF-P14 route recovery treatment | Partial | `(workspace)/not-found.tsx` exists (#999). | No `error.tsx`, `global-error.tsx`, `loading.tsx` or root `not-found.tsx`. |
+| GF-P15 readable report path | Largely addressed | The scenario report is bound to the selected run/compare. Print hides chrome and repeats headers (#1022, #951). | The default template is the fixture evidence report, and the journey download is still JSON only. |
+| GF-P16 density | Open | Workspace body text is 14px, `.sm` is 12px and `.xs` is 11px. Controls are 32–36px. | Comfortable default density. Reference compositions are still on task routes. |
+| GF-P17 decimal rates shown as percentages | Addressed | `formatAssumptionValue` renders 0.06 as "6% per month" in the frozen table, and the export carries `display`/`valueBasis` (#431). Covered by unit tests and `governance-review-browser-check.mjs`. | The text is "6%", not the "6.00%" the criterion names. There is no explicit zero or negative frozen-table test. |
+
+Summary: 6 addressed (P02, P03, P10, P11, P13, P17; P02 and P13 in source only), 1 largely addressed (P15), 8 partial (P01, P05, P06, P07, P08, P09, P12, P14) and 2 open (P04, P16).
