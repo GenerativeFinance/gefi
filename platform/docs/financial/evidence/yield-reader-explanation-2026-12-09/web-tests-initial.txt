@@ -1,0 +1,832 @@
+
+> @gefi/web@0.1.0 test /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web
+> node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs
+
+✔ the three queues are separate and every case names exact resources and a scope (0.9835ms)
+✔ moderation: reason required, appeal by the author only, decided by a different moderator (0.30375ms)
+✔ an appeal keeps the original decision, post and reason through a refused and successful review (0.114292ms)
+✔ security: a stale case refuses writes until the latest state is read; the directory can fail and recover (0.089458ms)
+✔ support: access is explained not granted, claims are routed, deletion is never performed (0.104084ms)
+✔ no successful message claims a delivered notice, completed deletion or applied suspension (0.203958ms)
+✔ support detail selects only the exact fixture ID and never falls back to a different case (0.056959ms)
+✔ support tab readback preserves the exact case, completed timeline and action scope (0.173667ms)
+✔ malformed storage and responses without demo support permission cannot manufacture a completed case (0.145625ms)
+(node:21600) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/admin-casework.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21600) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ versioned reference bridge keeps new exposure and stage transfer bound to source entries (12.040792ms)
+✔ monthly default windows and lifetime credit-impaired encoded zero stay distinct (1.02675ms)
+✔ CECL remains lifetime with supplied reversion and no stages (1.314167ms)
+✔ only identical non-policy inputs permit an explicitly scoped supplied-policy contrast (1.556ms)
+✔ cross-framework, cross-frequency and changed-exposure comparisons do not produce numeric deltas (3.524709ms)
+✔ wide currency amounts and signed policy delta never use unsafe numeric money (19.092917ms)
+✔ unknown or repeated selected/other records withhold the view (1.360125ms)
+✔ substituted readback, source identity or lost field cannot masquerade as frozen display data (2.845625ms)
+(node:21601) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/allowance-bridge.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21601) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ retained result context survives loss of current execution availability and uses recorded units (1.850708ms)
+✔ historical run selection rejects crossed project/model/scenario/version bindings (0.674875ms)
+✔ exact minor units keep sign, grouping and currency without floating point (0.247292ms)
+✔ browser digest matches node and every recorded identity must agree (6.801917ms)
+✔ owner refusals map to actionable recovery states (0.391208ms)
+✔ a refused decision asks for current authority without asserting that read access was revoked (0.123583ms)
+✔ review projection rejects an unknown status (0.483209ms)
+✔ RFC 6901 pointers resolve escapes, arrays and misses (1.064209ms)
+✔ first-shortfall citations are checked against the verified bytes, field by field (3.9665ms)
+✔ not-reached explanations and current revisions parse; recorded values are shown as stored (1.867916ms)
+✔ currency entry converts decimal text exactly within the recorded-assumption contract (0.204625ms)
+✔ recalculation uses current scenario bindings and preserves the verified historical input (1.091125ms)
+✔ zero and signed periodic bindings remain distinct and respect the current cash ranges (0.484708ms)
+✔ privacy answers: recorded facts, browser checks and explicit unknowns (2.269291ms)
+✔ privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields (2.024041ms)
+✔ supporting evidence binds the verified bytes, run, manifest, outcome and dataset snapshots (2.784ms)
+✔ selected cash evidence rejects substituted receipt ID and withholds outcomes (0.156791ms)
+✔ selected cash evidence rejects substituted receipt model version and withholds outcomes (0.118333ms)
+✔ selected cash evidence rejects substituted artifact ID and withholds outcomes (0.095209ms)
+✔ selected cash evidence rejects substituted artifact size and withholds outcomes (0.110416ms)
+✔ selected cash evidence rejects substituted artifact format and withholds outcomes (0.129417ms)
+✔ selected cash evidence rejects substituted verified artifact attempt and withholds outcomes (0.088542ms)
+✔ selected cash evidence rejects substituted receipt tenant and withholds outcomes (0.07025ms)
+✔ selected cash evidence rejects substituted selected project and withholds outcomes (0.089875ms)
+✔ selected cash evidence rejects substituted evidence project and withholds outcomes (0.108583ms)
+✔ selected cash evidence rejects substituted evidence ID and withholds outcomes (0.129167ms)
+✔ selected cash evidence rejects substituted evidence run and withholds outcomes (0.291958ms)
+✔ selected cash evidence rejects substituted evidence attempt and withholds outcomes (0.250542ms)
+✔ selected cash evidence rejects substituted evidence role and withholds outcomes (0.259541ms)
+✔ selected cash evidence rejects substituted duplicate cash result and withholds outcomes (0.314333ms)
+✔ selected cash evidence rejects substituted evidence outcome and withholds outcomes (0.156584ms)
+✔ selected cash evidence rejects substituted private producer claim and withholds outcomes (0.075959ms)
+✔ selected cash evidence rejects substituted proof acceptance producer claim and withholds outcomes (0.048583ms)
+✔ missing or malformed receipt and evidence fields cannot produce outcomes (0.237667ms)
+✔ matched stale or undated evidence retains its revision status and simulation supplies no formal outcome (0.159125ms)
+(node:21602) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/authorized-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21602) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every capability points at a real route and a real evidence script (1.127375ms)
+✔ observations are tied to a known capability, a commit and a command (0.284875ms)
+✔ a capability without an observation reports none rather than a default pass (0.097375ms)
+(node:21603) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21603) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ only a matching approved export contract opens the fixed selected-run result (0.978375ms)
+✔ matching bytes still need all three response scope headers (30.782709ms)
+(node:21604) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/cash-approved-export.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21604) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:21605) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21605) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/cash-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+✔ accepted domain digest binds actual permitted uses without implying training executed (12.022583ms)
+✔ substituted tenant, project, dataset, provider or snapshot does not disclose terms (3.536292ms)
+✔ tampered permitted uses and forged policy digest fail the accepted digest check (2.347916ms)
+✔ a valid changed policy cannot replace the historical bound version (0.832958ms)
+✔ matching revoked, expired, retention-ended and future policies remain restricted (2.802792ms)
+✔ missing and malformed metadata stay unavailable, then a fresh valid read recovers (1.038708ms)
+✔ reproduced only when the owner passes AND the digest equals the browser-verified receipt (2.142167ms)
+✔ in-progress, blocked, failed, mismatched and re-run receipts never read as reproduced (0.238042ms)
+✔ unknown reasons are shown verbatim rather than guessed (0.053917ms)
+✔ errors without a receipt: lost answers retry with the same key; refusals do not (0.205875ms)
+✔ replayCall keeps receipts on 202/422/503, rejects other statuses and malformed bodies (25.099042ms)
+(node:21606) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/cash-replay.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21606) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ declared currency scales zero through six preserve exact tiny and large signed amounts (0.489ms)
+(node:21607) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a full link round-trips and partial links keep order (6.051792ms)
+✔ the requested run survives empty/loading result data and supersedes the previous result (0.246042ms)
+✔ malformed parts are refused before any request (0.162667ms)
+✔ unlisted parts get a specific recovery that withholds content (0.103042ms)
+(node:21608) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/cash-review-link.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21608) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (1.393667ms)
+✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.274083ms)
+✔ a run from another project is not accepted as the source (0.133958ms)
+✔ invitation errors are per field and in on-screen order (32.455708ms)
+✔ expiry converts the chosen timezone to an exact UTC instant (1.011416ms)
+✔ revoked, expired, no access and offline each block, naming the project (0.117041ms)
+✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (0.346125ms)
+✔ editor state parsing tolerates missing or corrupt storage (0.122625ms)
+(node:21609) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21609) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a shortfall in one run names its first negative month and the inputs that differ (0.926583ms)
+✔ swapping the runs keeps the same facts with the roles exchanged (0.115166ms)
+✔ comparing a run with itself is stated, not shown as a zero difference (0.108375ms)
+(node:21610) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21610) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ financial navigation preserves both exact identities without carrying unrelated query data (1.060417ms)
+✔ nonfinancial routes and absent run identity never acquire a financial context (0.215417ms)
+✔ unknown object identities survive for explicit recovery rather than becoming another run (0.208083ms)
+(node:21611) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ metadata compatibility never establishes execution or an actual grant (1.523584ms)
+✔ metadata registration validates temporal availability, schema and required lineage (9.804541ms)
+✔ valid metadata is a separate immutable pending record, never an approved dataset (5.699791ms)
+✔ malformed, oversized and mismatched evidence stays distinct (0.150375ms)
+✔ forged verified fields cannot become a successful verification result (0.105ms)
+(node:21612) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21613) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21613) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/dataset-versions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+✔ every catalogue record satisfies the shared contracts and its digests reproduce (35.552125ms)
+✔ DS-0102 v3 answers from recorded terms and never claims current authorization (2.181084ms)
+✔ journey: a corrected version replaces an earlier one (0.596458ms)
+✔ journey: permission expires after a completed run (0.170958ms)
+✔ journey: a schema mismatch prevents a new calculation (0.160958ms)
+✔ journey: a predecessor is inaccessible to the current project (0.32875ms)
+✔ metadata drafts state what is retained and that no raw records are read (7.908042ms)
+✔ selected-version comparison stays inside the readable dataset and does not substitute an unavailable request (0.311625ms)
+✔ maturity dates, balance and concentration use one after-payment snapshot (20.769583ms)
+✔ a narrowed horizon retains outside principal and its concentration denominator (0.840292ms)
+✔ balloon shown before and after its exact repayment date, never treated as unpaid future debt (0.424459ms)
+✔ undrawn commitment is not principal exposure and arrears stay separate (2.515542ms)
+✔ unknown, repeated, unrecorded observation and invalid calendar/window choices withhold amounts (3.752875ms)
+✔ substituted version, output amounts, dates, source or case identity cannot be displayed (1.160917ms)
+✔ exact monetary units and half-even share formatting avoid large-integer float loss (7.416584ms)
+(node:21614) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/debt-maturity.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21614) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a trial for the runnable cash model opens the research workspace and nothing else (11.180292ms)
+✔ entitlement and execution are independent: a licensed version with no runtime cannot run (0.229042ms)
+✔ pause stops use without moving the end date; cancel keeps use until the end (0.251917ms)
+✔ reaching the end expires the entitlement and a second trial is refused (0.504667ms)
+✔ actions outside the current state are refused with the state named (0.058041ms)
+✔ no paid state is reachable and capital is never allocated (1.148666ms)
+(node:21615) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/demo-licence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21615) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (0.782291ms)
+✔ reason validation preserves bounds and rejects unknown state/operation (0.227166ms)
+✔ pause simulation binds exact context and never acknowledges a service action (0.427833ms)
+✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.361416ms)
+✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (0.284792ms)
+✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (0.225166ms)
+✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (0.241542ms)
+(node:21616) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21616) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:21617) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/disclosure-lineage.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21617) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ reviewed response binds original draft and distinct exported-byte digest (5.56975ms)
+✔ corrected source is another attempt/version with its own review history (0.603083ms)
+✔ citation revision has explicit parentDraftId and never inherits approval (0.699458ms)
+✔ requested recipient never becomes a recorded delivery destination (0.34875ms)
+✔ held and unavailable cases have no downloadable response package (0.073583ms)
+✔ changed archive, unknown and repeated selections withhold values (1.604792ms)
+✔ the committed extract equals what the recorded evidence files produce (3.166708ms)
+✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.383417ms)
+✔ a check whose recorded value differs, or is absent, does not match (0.945792ms)
+✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (0.241291ms)
+✔ recorded results parse with their units and refuse an unrecognised line (0.308917ms)
+✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.097208ms)
+✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.199ms)
+(node:21618) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21618) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (1.254625ms)
+✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (0.106625ms)
+✔ each fixed story has a unique identity, bounded round count and four independent lanes (0.190333ms)
+✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (0.249084ms)
+✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.098208ms)
+✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.1185ms)
+✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (0.086125ms)
+✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.082417ms)
+✔ dropout restore keeps the attempt and binding, then retry starts a new attempt under the same run (0.144958ms)
+✔ only the dropout fixture can restore and an altered restore cannot seed a retry (0.164208ms)
+(node:21619) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21619) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (1.001083ms)
+✔ each participant keeps its exact version, first failing condition, recovery and owner (0.140209ms)
+✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (0.181167ms)
+✔ requiring proof adds a separate unsupported-verification blocker (0.066209ms)
+✔ the policy separates participant-local inputs from what the coordinator receives (0.101667ms)
+(node:21620) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21620) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (0.528917ms)
+✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.097208ms)
+✔ C-01 reconciliation holds for both runs (0.112375ms)
+✔ PF-01 totals are derived from holdings (0.07775ms)
+✔ EVAL-0440 default count matches its rate (0.047083ms)
+(node:21621) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21621) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the example brief is valid and reviews with formatted USD and plain labels (33.317291ms)
+✔ an empty rights field and an invalid budget each get a field-specific message, in form order (0.2995ms)
+✔ amounts parse exactly into cents and respect the demo limit (0.27225ms)
+✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (0.635042ms)
+(node:21622) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21622) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ sponsorship amounts are derived from milestones and pledges, and the identities hold (1.832792ms)
+✔ an identity fails when a fixture claims more paid than committed (0.265708ms)
+✔ a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles (0.454083ms)
+✔ platform totals ignore the filter; a filtered empty list still reports the platform count (0.269583ms)
+✔ sponsor → contributor → reviewer with a change request ends accepted, never paid (21.363875ms)
+✔ refusals keep the status and say why: wrong role, ineligible, already claimed, deadline, unreachable artifact (0.540417ms)
+✔ a dispute needs a different reviewer, and only the claimant may submit or dispute (0.091458ms)
+✔ withdrawn and deadline-passed fixtures expose no actions (0.05675ms)
+✔ change requests name the selected bounty's actual acceptance, not another task (6.136208ms)
+✔ the declared one-request limit refuses another request without losing submissions or preventing dispute recovery (0.733125ms)
+(node:21623) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/funding-programme.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21623) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ forms follow the record state; stale, blocked and rejected close every action (0.844625ms)
+✔ requests carry exactly the owner API's fields and refuse blank reasons locally (0.566625ms)
+✔ only a confirmed 2xx body is recorded; each refusal code is named (1.121917ms)
+(node:21624) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/governance-actions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21624) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ missing permission to independently authorized research; policy change retains original decision (0.840542ms)
+✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.095333ms)
+✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.106791ms)
+(node:21625) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (0.739083ms)
+✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.076ms)
+(node:21626) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ release requests carry the owner fields; retire and rollback need a target (1.162583ms)
+✔ one key per attempt: the same details reuse it, changed details get a new one (0.149959ms)
+✔ authorization outcomes: only a current 202 is authorized; blocked, stale replay and refusals are named (4.04475ms)
+✔ execution outcomes: deployed only on a recorded completion with a reference (4.163375ms)
+✔ execution is offered for a current unexecuted authorization or to continue an unknown outcome (0.10025ms)
+(node:21627) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/governance-release-actions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21627) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:21628) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21628) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/governance-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+✔ current evidence and release state remain separate from submitted scope and retained decisions (8.307666ms)
+✔ reader rejects cross-review releases, contradictory current grants and independent-authority violations (17.331583ms)
+✔ scope tampering, version mismatch, foreign event and self-review cannot be presented as bound evidence (1.873ms)
+✔ older responses retain unknown current evidence and unknown release authorization (1.158042ms)
+✔ passing evidence, suggestions and partial or duplicate decisions cannot constitute approval (27.099833ms)
+✔ a rejected packet requires a recorded rejection for the submitted scope (16.442209ms)
+✔ author remediation leaves blockers open and advisory findings have their own state (0.971167ms)
+✔ foreign, hidden or still-open blocking findings fail packet binding (13.745291ms)
+✔ missing source and a changed revision keep their original evidence without current approval (25.444459ms)
+(node:21629) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/experiment-receipt.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21629) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ bound context keeps EVE full runoff distinct from one-period NII (31.048875ms)
+✔ retained EVE/NII and context survive a refresh without relabeling (38.901375ms)
+✔ editing valuationDate without rebuilding receipt is rejected (4.137583ms)
+✔ editing currency without rebuilding receipt is rejected (4.929541ms)
+✔ editing curveSnapshotId without rebuilding receipt is rejected (5.604291ms)
+✔ editing behavioralPolicyRevision without rebuilding receipt is rejected (2.162041ms)
+✔ wrong currency is unavailable even in a self-consistent manifest (2.940083ms)
+✔ substituted curve digest is unavailable even in a self-consistent manifest (2.53825ms)
+✔ unbound curve revision is unavailable even in a self-consistent manifest (4.837542ms)
+✔ unbound policy digest is unavailable even in a self-consistent manifest (11.179041ms)
+✔ unknown model version is unavailable even in a self-consistent manifest (10.520583ms)
+✔ impossible valuation date is unavailable even in a self-consistent manifest (7.842875ms)
+✔ unsupported policy withholds both financial horizon interpretations (10.542416ms)
+✔ unsupported policy withholds both financial horizon interpretations (11.637709ms)
+✔ NII horizon undefined stays unavailable, never zero or EVE runoff (4.188458ms)
+✔ NII horizon null stays unavailable, never zero or EVE runoff (1.072542ms)
+✔ NII horizon 4 stays unavailable, never zero or EVE runoff (0.632625ms)
+✔ legacy study lacks bindings; another model remains untouched (1.210292ms)
+✔ ALM comparison permits a recorded refresh, refusing unsupported or incomparable interpretations (4.415416ms)
+✔ bytes, seconds and cost are readable and null stays 'Not measured' (0.987667ms)
+✔ the next step and actor follow each recorded example (0.545917ms)
+✔ an overrun hidden by rounding is still reported exactly (0.201416ms)
+(node:21630) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21630) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ documentation search matches all terms across real reading content and recovers from empty results (0.920791ms)
+✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (0.113417ms)
+✔ displaying user zones preserves the instant across day rollover and DST (16.488292ms)
+(node:21631) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21631) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ an origin round-trips through help, example and return links with the same identity (1.032375ms)
+✔ without an origin the example link carries no return context (0.088917ms)
+✔ malformed or unknown origin fields are ignored, not guessed (0.072167ms)
+✔ an expired session run is reported as lost; a lost comparison is reported separately (0.062083ms)
+(node:21632) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21632) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ withdrawal blocks only the exact model/version and preserves the published evidence (0.896084ms)
+✔ redrafting or a refused review cannot erase withdrawal; exact independent publication can (0.386792ms)
+✔ unauthorized withdrawal cannot block discovery and repeated cycles keep one version entry (0.141542ms)
+✔ publishing another version does not reopen the withdrawn version (0.091125ms)
+✔ each version's states come from its own records (0.173542ms)
+✔ v0.5 passes once the unsupported claim is removed and the condition disclosed (0.116917ms)
+✔ approval refuses an expired grant while preserving the exact submission for review (0.098125ms)
+✔ publisher → reviewer → published → withdrawn, with refusals that change nothing (0.805ms)
+(node:21633) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/listing-publication.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21633) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every demo descriptor has exactly one listing with a question (0.774083ms)
+✔ only connected capabilities describe an output without marking it planned (0.121709ms)
+✔ an expired entitlement is a dated demo record, separate from price (0.070125ms)
+✔ filters and selection round-trip through the URL (6.844292ms)
+✔ unknown URL values fall back to defaults (0.115916ms)
+✔ facets are orthogonal: one value per descriptor, and no facet repeats model class (0.387084ms)
+✔ each option's count is exactly what choosing it returns, given the other filters (2.091542ms)
+✔ lending and runtime filters combine (0.239958ms)
+(node:21634) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21634) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ stored fractions display as percentages with two decimals (1.149791ms)
+✔ an analyst types 3 and the stored fraction is exactly 0.03 (0.275416ms)
+✔ money keeps sign and currency and rounds only for display (14.768458ms)
+✔ cards, chart and table come from the same rows (0.639292ms)
+✔ metric states stay distinct; only zero and measured read as numbers (0.229709ms)
+✔ table amounts drop the currency the heading names, nothing else (1.522708ms)
+✔ one money convention: shared formatters write a true minus and never a hyphen (#96) (2.135875ms)
+(node:21635) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/metric-display.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21635) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ an active activation is the only available state (4.667084ms)
+✔ revoked and superseded activations explain why they grant nothing (0.402583ms)
+✔ the redacted view without evidence:read still parses and shows no evidence (0.061792ms)
+✔ recorded GF-M38 owner responses parse, including revoked and superseded activations (17.3945ms)
+✔ metrics keep unit and population (0.101208ms)
+✔ activation evidence cannot attach to another version, definition or capability (0.738792ms)
+✔ recorded null and zero metrics remain distinct; invalid intervals are withheld (2.669292ms)
+(node:21636) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/model-activation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21636) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ persisted and unknown sources cannot fall back to fixtures (14.091417ms)
+✔ registry filters are jointly scoped, searchable and deterministically sorted (1.085833ms)
+✔ blank, non-finite, unsupported rates and margin cannot create a run (0.963334ms)
+✔ zero and negative-growth supported inputs remain valid without NaN (3.647167ms)
+✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (0.48275ms)
+✔ explanation and downloadable report reference the same actual run values and scope (4.113167ms)
+✔ extreme finite inputs cannot publish imprecise monetary outputs (0.099667ms)
+✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (0.311625ms)
+✔ empty, zero, invalid and fractional percentages (0.220958ms)
+✔ review, comparison and export read rates the same way (0.165375ms)
+✔ an unsubmitted review draft is exported only by explicit choice (2.287958ms)
+✔ swapping base and comparison runs reverses the signed closing difference (0.454709ms)
+(node:21637) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21637) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (0.696084ms)
+✔ draft deduplication is independent of field order and preserves exact source scope (9.898375ms)
+✔ guide search matches title or task and an empty query keeps every guide (2.484541ms)
+✔ a selection excluded by the filter is outside the results, never a result (25.886958ms)
+(node:21638) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21638) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ independent eight-loan fixture reads two elapsed months and leaves the missing third month unavailable (0.803333ms)
+✔ a terminal default remains one cumulative event after its loan leaves the risk set (0.117667ms)
+✔ missing outcome fields stay unavailable even when sibling, baseline and neighboring month values exist (0.123583ms)
+✔ whole months and numeric measures are required without coercing out-of-domain values (0.215ms)
+(node:21639) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/mortgage-outcome-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ local page search supports case, whitespace, multiple terms and recovery (0.873292ms)
+✔ every shared destination resolves to an existing route and anchor (2.73275ms)
+✔ known breadcrumb parents resolve to pages without fabricated hierarchy (0.9745ms)
+(node:21640) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21640) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ period deltas require identical units, numerics, and UTC period boundaries (0.46525ms)
+(node:21641) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21641) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every selected deployment state round-trips to review and evidence without invented run or artifact (1.058125ms)
+✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (0.294625ms)
+✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (0.137834ms)
+(node:21642) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21642) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the count states what it covers and what it does not (0.88875ms)
+✔ a case with a mismatch is not counted as fully matched (0.097875ms)
+✔ a criterion that applies to fewer cases says so (0.077542ms)
+✔ availability labels are independent (0.402292ms)
+✔ studies with different units or period basis are incompatible (0.15225ms)
+✔ a match flag without values is an evidence-blocked metadata record (0.128167ms)
+(node:21643) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21643) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ minor-unit presentation keeps zero, negative cents and amounts beyond Number precision exact (0.538208ms)
+✔ invalid amounts and unknown currencies do not silently become money (0.080417ms)
+✔ period rows retain a mismatch and missing observation without inventing a date or zero (0.488209ms)
+✔ dates, missing crossings, invalid leap dates and unbounded static status remain distinct (2.87075ms)
+✔ a missing NAV is never reconstructed from cash and holdings (0.10375ms)
+✔ rational multiples remain exact and undefined denominators never become infinity (0.120875ms)
+✔ all recorded cases remain immutable and unavailable artifact bytes are not synthesized (3.096459ms)
+(node:21644) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/owner-evaluation-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (1.479042ms)
+✔ invalid or unaffordable sizes produce no sample receipt (1.868542ms)
+(node:21645) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21645) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (1.181417ms)
+✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (0.241584ms)
+✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.176375ms)
+✔ insufficient cash blocks with the cash figures instead of trimming orders (0.102834ms)
+✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.104292ms)
+✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (0.292834ms)
+✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (0.715291ms)
+(node:21646) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21646) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ all four displayed records equal their pinned original retained inputs and outputs (15.879666ms)
+✔ 50/50 to 60/40 reconciles signed changes, 10% one-way versus 20% gross, and USD1.30 notional (0.362834ms)
+✔ a zero-weight asset remains a full exit row and starting allocations reconcile by asset ID (0.776833ms)
+✔ zero turnover is a measured zero while missing starting weights withhold changes, exits and notional (1.3295ms)
+✔ cost estimates remain unsupported for every case, even zero turnover or a supplied unsupported fee field (1.636875ms)
+✔ missing, duplicate and substituted target assets never silently become zero exits (1.998833ms)
+✔ mismatched unit, scale, currency and period context refuses the comparison (23.402875ms)
+✔ changed starting budget, output exposure and producer turnover are refused instead of normalized (0.598459ms)
+✔ only the supported optimal version is rendered; input records remain unchanged (4.605333ms)
+✔ half-even percentage/money display retains fractional minor values without unsafe Number conversion (0.142875ms)
+(node:21647) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/portfolio-transition.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21647) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a valid registry and version parse; the request is scoped to the project and version (26.077875ms)
+✔ each HTTP failure keeps its own meaning (0.608084ms)
+✔ a 200 that breaks the contract is malformed, not shown (0.520583ms)
+✔ a version answered under another id is refused (0.223458ms)
+✔ a network failure is unavailable, while an abort propagates so a stale read is dropped (0.212667ms)
+✔ identifiers that cannot be addressed are rejected before any request (0.17075ms)
+✔ execution is not inferred from a legacy response's active activation or available cash (0.199375ms)
+✔ available execution retains the exact declaration and measured runtime environment without mutating input (0.557ms)
+✔ revoked, superseded and mismatched activation claims cannot render available execution (0.854834ms)
+✔ every declaration identity field must match; missing or malformed execution never claims availability (0.767667ms)
+✔ actual service blocks remain distinct from unauthorized reads and preserve unknown reasons (0.646333ms)
+(node:21648) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/project-model-registry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21648) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ closing comparison uses current/proposed cash and exact ratios, not forecast end cash (23.351292ms)
+✔ moving maturity beyond forecast retains debt and dates, not debt repayment (1.385709ms)
+✔ undefined ratios cannot become zero or a covenant pass (0.346958ms)
+✔ unknown and repeated selection withholds values, reset recovers (5.369083ms)
+✔ substituted dates, versions, bytes and scenario identities are refused (3.855834ms)
+✔ monetary display preserves minor units and exact ratio has no misleading rounded pass (85.74275ms)
+(node:21649) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/recap-dated.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21649) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a recorded zero remains a measurement, while missing values and populations stay explicit (1.28875ms)
+✔ only declared fractions become percentages, and n stays separate from the measured value (0.097416ms)
+(node:21650) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/recorded-metric.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21650) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ monthly planning fixture shows exact 30-day inputs, annual policy and all source pointers (13.998875ms)
+✔ capacity review cannot relabel the old input, energy, finance or asset identity (79.033208ms)
+✔ missing operating outage is unavailable, not zero, and the retained record stays complete (3.822ms)
+✔ negative-price curtailment metadata remains distinct from energy/currency outputs (1.548125ms)
+✔ PPA block records never infer missing physical assumptions or accept a physical review draft (3.71425ms)
+✔ retained outage substitution or missing input paired with old result is rejected (0.898375ms)
+(node:21651) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/renewable-result.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21651) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:21652) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/renewable-result.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21652) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ all eight selected artifacts retain source, byte identity and complete result contracts (92.617917ms)
+✔ money stays exact above Number safe range; MWh and ratios are not currency (59.898333ms)
+✔ negative merchant-price case retains payment and supplied curtailed MWh (1.766166ms)
+✔ full supplied curtailment is zero generation, not missing data (0.813542ms)
+✔ construction interest paid and unpaid remain separate with outer default stop (1.468583ms)
+✔ merged separate PPA version displays its signed market/contract cash and negative coverage (1.056708ms)
+✔ case/version, owner money context and source substitutions are refused (3.867875ms)
+✔ lost outer default, truncated computed finance, physical changes and wrong periods are refused (1.186333ms)
+✔ PPA wrong period, omitted financing admission and substituted cash cannot display (1.020416ms)
+✔ missing ratio is unavailable while reported zero coverage stays zero (0.27275ms)
+✔ unknown/version-mismatched selections and unresolved run never silently fall back to fixtures (0.087167ms)
+✔ fetch failure, byte substitution, oversized and abort paths retain no fallback result (3.588875ms)
+✔ all original source pins still match repository bytes (1.792666ms)
+✔ a model-evidence report needs a purpose, then generates and exports with pinned versions (3.326625ms)
+✔ editing after generation means the file no longer exists until generated again (0.171833ms)
+✔ a missing source blocks the portfolio report until it is removed (0.177916ms)
+✔ a source change withholds the old report, then a regenerated file preserves its historical basis (0.598042ms)
+✔ visibility: public is refused, named needs people (0.305333ms)
+✔ VaR figures are grouped by horizon and confidence and never totalled (0.725ms)
+✔ a report cannot describe an evaluation without its model and evaluation citations (0.3035ms)
+(node:21653) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/report-builder.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21653) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a comparison report names both runs, the direction and the inputs that differ (17.186833ms)
+✔ swapping the runs reverses direction and sign but not the magnitude (0.305209ms)
+✔ required fields match for the demo runs; assumption snapshots are recorded, not blocking (0.145167ms)
+✔ a run over a different horizon is not compared and no difference is exported (0.873375ms)
+✔ a run in another currency is not compared (0.144625ms)
+✔ the same run twice is refused, and a single-run file has no comparison (0.165666ms)
+(node:21654) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21654) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ demo fixtures alone offer no local run (0.542625ms)
+✔ the most recent local run is offered, not the first (1.087292ms)
+✔ the 3% growth case summarizes to USD −927,715 and links to its own report (18.323041ms)
+✔ positive amounts carry no sign (0.089041ms)
+(node:21655) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21655) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ minor units format exactly, beyond the safe integer range (0.675125ms)
+✔ periods, growth and runway read as a finance lead would say them (0.16725ms)
+✔ the conclusion comes from the fixture's own result (0.17625ms)
+✔ the report states what it contains, ending with provenance (0.060417ms)
+✔ zero and threshold equality never become strict inequalities in report prose (0.143125ms)
+(node:21656) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21656) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the 3% export reopens to USD −927,715, 20 months and its own run (15.144041ms)
+✔ a comparison file reproduces the base side and the recorded delta (1.258667ms)
+✔ an edited file is reopened but reported as not reproduced (0.619334ms)
+✔ foreign or broken files are refused with a next step (1.480458ms)
+✔ draft inclusion is reported as recorded (0.834458ms)
+(node:21657) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21657) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the downside run carries a critical liquidity finding citing its first negative month (15.875625ms)
+✔ the baseline has no shortfall finding and its percentages read as percentages (0.1625ms)
+✔ a conditional approval is blocked until each critical finding is named (0.262084ms)
+✔ a decision on another run of the model is kept and reported, not reused (0.121417ms)
+✔ findings give unassigned next-action roles without inventing a resolution or reviewer (1.101458ms)
+✔ a reconciliation mismatch requires action, rather than inheriting the passing browser status (0.670833ms)
+✔ monthly finding checks the fixed horizon, finite values and strict USD 0.50 tolerance (0.417625ms)
+(node:21658) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21658) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:21659) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/runway-run.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ run request and exact reopened #726 receipt bind the same identities (39.6625ms)
+(node:21659) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+▶ zero burn and a first exact zero remain different results
+  ✔ zeroBurn (4.62625ms)
+  ✔ firstExactZero (13.152208ms)
+✔ zero burn and a first exact zero remain different results (18.193334ms)
+▶ stale-input refusal keeps the attempt and no receipt, while allowed stale values stay tagged
+  ✔ blocked (4.305458ms)
+  ✔ allowed with warning (13.983125ms)
+✔ stale-input refusal keeps the attempt and no receipt, while allowed stale values stay tagged (26.669042ms)
+▶ refuses wrong scope, changed bytes, crossing and balance substitutions
+  ✔ wrong project (0.623917ms)
+  ✔ changed bytes (0.692916ms)
+  ✔ rehashed bad crossing (0.696791ms)
+  ✔ rehashed bad balance (0.475083ms)
+  ✔ artifact denied after receipt metadata (0.333416ms)
+✔ refuses wrong scope, changed bytes, crossing and balance substitutions (3.324375ms)
+(node:21660) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21660) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ supplied worked bytes and both full input digests verify, preserving not_run scope (19.261959ms)
+✔ complete comparison validation never mutates either input or paths (5.84275ms)
+✔ matching input/history/seed and producer identity cannot be silently reassigned (16.502709ms)
+✔ incomplete, missing, negative and invalid int64 cash records are refused (9.548667ms)
+✔ independent exact cash, nearest-rank and crossing recomputation catch corrupt outputs (4.842166ms)
+✔ calendar cutoffs, reporting boundaries and each input/output condition are bound (3.702458ms)
+✔ rank convention includes zero and negative observations without Number conversion (0.144875ms)
+✔ altered, truncated or reformatted wire bytes fail before publishing any result (2.173959ms)
+✔ URL selection binds both comparison roles and the exact trajectory without consuming unrelated run hints (0.296916ms)
+✔ explicit incomplete, incompatible and ambiguous selections never fall back to a different comparison (0.134209ms)
+(node:21661) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21661) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/grounded-document.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+✔ reviewed historical narrative retains exact original comparison, figures and review after changed-source refusal (26.081875ms)
+✔ historic request never becomes current when owner resolver is absent (4.228ms)
+✔ fresh owner callback is required twice and submits its current request with retained parent lineage (3.282708ms)
+✔ revoked, changed, cross-project/model/period/register or wrong-lineage resolution never submits (4.733542ms)
+✔ cancelled selection prevents regeneration and stale reads lose authority (4.345792ms)
+✔ consistent record rehash cannot substitute scenario config or cross-run citations (5.004584ms)
+✔ provider-unavailable attempt stays blocked with no replacement and exact parent (0.773542ms)
+✔ the browser artifact preserves the exact int64 seed and every source value with checked digests (21.604333ms)
+✔ 18 exact monetary identities and three nearest-rank quantiles reconcile independently from flows (13.081958ms)
+✔ incomplete, malformed, mismatched, stale-cutoff and non-reconciling records are unavailable (8.750292ms)
+✔ chart geometry refuses unsafe integer conversion while exact money display remains available (0.304459ms)
+✔ request configuration refuses invalid counts, seeds, data/task and assurance without mutation (0.320416ms)
+✔ registered model/baseline comparison keeps unit, method, population and signed minor-unit delta (0.307417ms)
+✔ the chart description uses the retained window and exact terminal cash range (0.120833ms)
+✔ a complete shorter fixture uses its own ending month and describes tied endings (0.213542ms)
+✔ missing paths or truncated windows withhold the distribution with a coverage reason (0.42275ms)
+✔ equal terminal cash can still conceal variation earlier in the retained window (0.317083ms)
+(node:21662) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/scenario-reference.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21662) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ workspace table wrappers are named, focusable regions (24.702208ms)
+✔ deferred entries still exist, so the list cannot silently go stale (0.168542ms)
+✔ project hint rejects malformed, empty, oversized and duplicate identifiers (1.392291ms)
+✔ restore only a project returned by the current access response (0.183875ms)
+✔ shared project ID does not carry a previous user's or tenant's choice across identity changes (0.070166ms)
+✔ all supported reader links retain the exact valid project without extra scope claims (0.426042ms)
+(node:21664) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/workspace-project-link.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21664) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the published yield explanation copies the exact final record with tenor and horizon kept distinct (4.446708ms)
+✔ a passed joint criterion does not become a claim of improved point RMSE or interval calibration (2.638292ms)
+✔ underlying forecast and qualification links name immutable source revisions and exact bytes (3.970542ms)
+✔ missing or changed evidence fails the projection instead of publishing stale copied scores (1.071042ms)
+✔ Credit Oracle public summary does not claim real partner-lender training (0.958125ms)
+✔ Credit Oracle research route is discoverable from the model and resources (0.106458ms)
+✔ Credit Oracle method preserves synthetic and inconclusive evidence labels (0.094542ms)
+✔ public inventory keeps all 92 definitions with one availability each (0.723042ms)
+✔ the only runnable entry is the cash-flow & runway calculation (0.095291ms)
+✔ facet counts are derived from the same filtered list (6.600125ms)
+(node:21667) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21667) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every registry entry has an owner, a dated status and a meanwhile step (0.509167ms)
+✔ pages reference only registered facts, and every registered fact is shown somewhere (0.598ms)
+✔ no raw placeholders or internal review notes on public pages (0.6ms)
+✔ the legal page lists every open item and never presents an unpublished policy as a version (0.072916ms)
+(node:21668) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pages link to internal routes (0.364167ms)
+✔ every internal public link opens a defined page (0.641833ms)
+✔ the landing page and workspace shell link to each other (0.076375ms)
+✔ public and social identities use the production origin and retain the page meaning (0.890416ms)
+✔ rejects hosts, private query values, fragments and path normalization tricks (0.273416ms)
+✔ canonicalizes all current public template families without query parameters (0.101ms)
+✔ every catalogue identity has a supported canonical path, including aliases (0.321958ms)
+✔ omitted descriptions remain unavailable rather than fabricated (0.053708ms)
+(node:21670) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/site/public-metadata.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ published guides have unique canonical slugs and substantive sourced articles (0.563917ms)
+✔ guide search is case-insensitive and searches article content (0.607583ms)
+✔ public route and index provide working discoverability without announcing new executable models (1.338375ms)
+✔ worked runway comparison delta is scenario minus baseline (0.084ms)
+(node:21671) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/site/resource-guides.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21671) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the three sample runs give the published results (0.885958ms)
+✔ the public use-case comparison changes only monthly growth and matches the versioned fixture (1.344208ms)
+✔ each check is evaluated and fails on a broken run (7.949208ms)
+✔ the monthly table has one row per month and a column per scenario (0.676042ms)
+✔ no page hard-codes the check count or the hero results (1.033792ms)
+(node:21673) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21673) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ public three-percent input binds the result, explanation and export once (16.838667ms)
+✔ public baseline preserves the existing sample and formatted money inputs (1.200833ms)
+✔ decimal percentage text uses the shared exact conversion (1.004834ms)
+✔ invalid, missing and out-of-range public values cannot produce a run (0.406916ms)
+✔ zero and negative growth stay distinct and each monthly balance reconciles (0.566584ms)
+(node:21674) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/site/runway-inputs.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21674) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ five banking use cases map to real reviewed model identities (0.441166ms)
+✔ banking references are HTTPS sources, not arbitrary or untrusted uploads (0.085958ms)
+(node:21675) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21675) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ each use case has a unique canonical route, category and decision context (0.896042ms)
+✔ each model link resolves to a real public model; only runway points to a runnable model (1.693291ms)
+✔ navigation links to the directory while keeping the existing runnable route (0.909292ms)
+(node:21676) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-117-yield-reader-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21676) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+ℹ tests 466
+ℹ suites 0
+ℹ pass 466
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2261.847375
