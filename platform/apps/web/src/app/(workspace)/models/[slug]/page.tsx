@@ -38,6 +38,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       </dl>
       <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
       {model.experimentId === "GF-M28" && <Link className="btn" href={purchaseReviewHref}>Review recorded purchase price allocation</Link>}
+      {model.experimentId === "GF-M10" && <Link className="btn" href="/models/fraud-graph/alert-history">Inspect retained alert decision histories</Link>}
     </section>
     {model.experimentId === "GF-M09" && <VendorAlertReadback />}
     {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">
