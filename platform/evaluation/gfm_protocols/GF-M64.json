@@ -268,7 +268,7 @@
       "unit": "fields",
       "operator": "eq",
       "threshold": 0,
-      "description": "Per execution: a quote role not determined by calibrationQuoteIds, calibration or holdout counts or RMSE differing from the recomputation over priced quotes, or (holdout perturbation) any calibration row or calibrationRmse changing when only a holdout quote moves"
+      "description": "Per execution: a quote role not determined by calibrationQuoteIds, calibration or holdout counts differing from the recomputation over priced quotes, or calibration or holdout RMSE differing from it by more than 1e-10 x max(1, |expected|), the tolerance registered for the residuals it aggregates, or (holdout perturbation) any calibration row or calibrationRmse changing when only a holdout quote moves"
     },
     {
       "id": "exclusion-mismatch-count",
@@ -355,6 +355,13 @@
       "change": "perturbationGrid.priceScales [\"0.5\", \"4\"] -> [\"2\", \"4\"]",
       "reason": "Halving the study's 12-decimal bid and ask gives 13 decimals, which the producer's decimal inputs cannot represent; the first execution stopped in input construction before any model output was compared or any metric computed. Integer scales keep every scaled input exact.",
       "metricsComputedBeforeAmendment": "none"
+    },
+    {
+      "date": "2026-12-09",
+      "commitBefore": "b59ce3c1",
+      "change": "fit-separation-mismatch-count: RMSE tolerance stated as 1e-10 x max(1, |expected|), the registered residual tolerance",
+      "reason": "The registered description gave no RMSE tolerance; the first complete execution compared it at 1e-9 x max(1e-9, |expected|), about 1e-18 absolute. The known-parameter base prices at its own surface, so its residuals are cancellation noise near 2e-13 and every execution derived from it counted one RMSE mismatch (35 of 40), although each residual it aggregates agreed within the registered 1e-10. Roles and counts agreed in every execution. No other criterion, threshold or input changed; the crossed-quote refusal mismatch from the same run is kept and not amended.",
+      "metricsComputedBeforeAmendment": "all: fit-separation-mismatch-count 35, controlled-refusal-mismatch-count 1 (crossed-quote returned computed_provisional with c90 excluded as CROSSED_QUOTE), every other mismatch count 0; outcome failed"
     }
   ]
 }

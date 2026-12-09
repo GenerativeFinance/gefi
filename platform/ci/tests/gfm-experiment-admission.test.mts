@@ -34,8 +34,8 @@ function fixture(experimentId = "GF-M19") {
 test("loads exactly the registered Session 02, 03 and 04 protocols, each from its own file, with test-only splits", () => {
   const groups = [SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS];
   // Every branch's additions are kept: 6 + 8 + 27 + 1, no id in two groups, and the folder holds exactly these.
-  assert.deepEqual(groups.map(g => g.length), [6, 8, 27, 4]);
-  assert.equal(new Set(groups.flat()).size, 45);
+  assert.deepEqual(groups.map(g => g.length), [6, 8, 27, 5]);
+  assert.equal(new Set(groups.flat()).size, 46);
   assert.deepEqual(REGISTERED_EXPERIMENTS, groups.flat().sort());
   assert.deepEqual(protocols.map(p => p.protocol.experimentId), REGISTERED_EXPERIMENTS);
   const raw = (id: string) => JSON.parse(readFileSync(`${folder}${id}.json`, "utf8"));
@@ -59,7 +59,7 @@ test("loads exactly the registered Session 02, 03 and 04 protocols, each from it
   // must name that file), and no two protocols share a criteria list for the same model and study.
   const criteriaKeys = protocols.map(({ protocol }) =>
     JSON.stringify([protocol.modelDefinitionId, protocol.population.inputSha256, protocol.criteria]));
-  assert.equal(new Set(criteriaKeys).size, 45);
+  assert.equal(new Set(criteriaKeys).size, 46);
 });
 
 test("recomputes the outcome from the plan instead of trusting the producer", () => {
@@ -96,7 +96,7 @@ function protocolCopy(edit: (dir: string) => void) {
 }
 
 test("fails when a required protocol is omitted or an unregistered one appears", () => {
-  assert.equal(loadProtocols(protocolCopy(() => {})).length, 45);
+  assert.equal(loadProtocols(protocolCopy(() => {})).length, 46);
   for (const id of ["GF-M19", "GF-M85", "GF-M38"]) {
     const removed = mkdtempSync(join(tmpdir(), "gfm-protocols-"));
     for (const name of readdirSync(folder)) if (name !== `${id}.json`) copyFileSync(join(folder, name), join(removed, name));
