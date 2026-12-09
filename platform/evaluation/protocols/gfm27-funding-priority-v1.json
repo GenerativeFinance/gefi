@@ -1,0 +1,153 @@
+{
+  "experimentId": "GF-M27-FP",
+  "catalogueExperimentId": "GF-M27",
+  "version": "v1",
+  "issue": 140,
+  "registeredAt": "2026-12-09",
+  "registeredBy": "Session 04",
+  "declaredBeforeExecution": true,
+  "revisionOf": {
+    "protocol": "evaluation/gfm_protocols/GF-M27.json",
+    "protocolSha256": "6945f138bee982002946f9977386921863ea86eee9786b9dea1f6d6047e346a5",
+    "version": "v1",
+    "measures": "recapitalization-1.0.0",
+    "retention": "GF-M27 v1, its frozen study, observations and admitted outcome are unchanged; this protocol is a separate study and does not replace or re-score them."
+  },
+  "modelDefinitionId": "model-recapitalization-model",
+  "producer": {
+    "version": "recapitalization-1.1.0",
+    "module": "gefi_quant.recapitalization",
+    "entry": "gefi_quant.recapitalization.recapitalization_funding_priority",
+    "declaration": "services/quant-engine/declarations/recapitalization-1.1.0.json",
+    "comparisonEntry": "gefi_quant.recapitalization.recapitalization"
+  },
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the new synthetic study plus every case of the frozen GF-M27 v1 study",
+    "rationale": "Deterministic arithmetic: nothing is fitted or tuned, so there is no training, validation or holdout data."
+  },
+  "informationCutoff": "The new study's inputs and hand-derived checks are committed and pushed in the same commit as this protocol, before recapitalization_funding_priority is run on them. The v1 inputs are the frozen 2026-12-04 study.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, lender, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "population": {
+    "studies": [
+      {
+        "study": "recapitalization-funding-priority-2026-12-09",
+        "inputs": "services/quant-engine/tests/reference_studies/recapitalization-funding-priority-2026-12-09-inputs.json",
+        "inputSha256": "df30f5a5ad39d801263b32b9eca1e541faa43ee4701e1c8f9e9459b05a29ebe3",
+        "caseIds": [
+          "fp-no-distribution-requested",
+          "fp-distribution-covered",
+          "fp-withholding-restores-coverage",
+          "fp-interest-unpaid-after-withholding",
+          "fp-reserve-capped-distribution",
+          "fp-reserve-breach-withholds",
+          "fp-insufficient-refinancing",
+          "fp-blocked-without-distribution",
+          "fp-duplicate-payoff"
+        ]
+      },
+      {
+        "study": "recapitalization-2026-12-04",
+        "inputs": "services/quant-engine/tests/reference_studies/recapitalization-2026-12-04-inputs.json",
+        "inputSha256": "00292a04c1e5a97130e1abae69a54e90b5f6424f6c31aa637280ebfa337feb26",
+        "caseIds": [
+          "reference-full-refinance",
+          "distribution-capped",
+          "reserve-and-sweep",
+          "insufficient-refinancing",
+          "nonpositive-ebitda",
+          "duplicate-payoff"
+        ]
+      }
+    ],
+    "executions": "each of the 15 cases runs once through recapitalization_funding_priority (1.1.0) and, for comparison, through recapitalization (1.0.0) on the same input and on the same input with requestedDistributionMinor '0'"
+  },
+  "baseline": {
+    "kind": "independent hand derivation and the 1.0.0 entry",
+    "source": "reference text and checks of the new inputs, written before the 1.1.0 entry was run on them; the declared withholding rule applied to independent 1.0.0 executions"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 79,
+      "description": "Every hand-derived check of the new study matches the 1.1.0 output (79 checks over 9 cases, counted when the study was registered)."
+    },
+    {
+      "id": "v1-reference-check-agreement",
+      "metricId": "v1-reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 23,
+      "description": "Retention: every check of the frozen v1 study still matches the 1.0.0 entry (the 23 checks GF-M27 v1 registered)."
+    },
+    {
+      "id": "funding-balance-residual-max",
+      "metricId": "funding-balance-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "With S = openingCashMinor + equityInjectionMinor + sum of proposedDebt facility openingPrincipalMinor and M = sum over oldFacilities of (principalMinor + accruedInterestMinor + prepaymentFeeMinor) + transactionFeesMinor, from the input: max over 1.1.0 executions without errorCode of |sourcesMinor - S|, |payoffMinor - (M - transactionFeesMinor)|, |fundingGapMinor - max(0, M - S)| and |S + fundingGapMinor - M - distributionMinor - retainedCashMinor| (closingResidualMinor is not read)."
+    },
+    {
+      "id": "distribution-excess-count",
+      "metricId": "distribution-excess-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "1.1.0 executions without errorCode where distributionMinor < 0, distributionMinor > the input requestedDistributionMinor, distributionMinor > max(0, S - M - proposedDebt reserveCashMinor), distributionMinor > 0 while fundingGapMinor > 0, or distributionMinor + unfulfilledDistributionMinor != the input requestedDistributionMinor."
+    },
+    {
+      "id": "unfunded-distribution-count",
+      "metricId": "unfunded-distribution-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "1.1.0 executions without errorCode where distributionMinor > 0 and computationStatus is not 'computed' (a distribution paid while the refinancing or the new debt schedule is unfunded)."
+    },
+    {
+      "id": "withholding-rule-mismatch-count",
+      "metricId": "withholding-rule-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "With P the 1.0.0 output on the input and Z the 1.0.0 output on the input with requestedDistributionMinor '0': 1.1.0 executions without errorCode where distributionWithheldForDebtFunding != (P.computationStatus == 'blocked_debt_funding' and P.distributionMinor != '0'), proposedDistributionFundingStatus != P.computationStatus, requestedDistributionMinor != the input's, modelVersion != 'recapitalization-1.1.0', unfulfilledDistributionMinor != requested - distributionMinor, or any other 1.0.0 output field differs from Z when withheld or from P otherwise."
+    },
+    {
+      "id": "refusal-parity-mismatch-count",
+      "metricId": "refusal-parity-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions where exactly one of 1.1.0 and 1.0.0 refuses, or both refuse with a different (errorCode, field)."
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "withheld-execution-count",
+      "unit": "executions"
+    },
+    {
+      "metricId": "blocked-debt-funding-count",
+      "unit": "executions"
+    },
+    {
+      "metricId": "refused-execution-count",
+      "unit": "executions"
+    }
+  ],
+  "thresholdPolicy": "Only exact invariants and counts fixed at registration are thresholded. Withholding and blocked counts are reported descriptively.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends attempt-N+1 and never replaces a previous attempt.",
+  "computeBounds": {
+    "wallSeconds": 60,
+    "cpuSeconds": 60,
+    "memoryBytes": 536870912,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "notClaimed": "Exact funding arithmetic and the declared withholding rule on synthetic cases. Not a lender, covenant, legal or tenant result; not an activation of 1.1.0."
+}
