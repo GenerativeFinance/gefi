@@ -28,7 +28,9 @@ try {
     const text = async locator => (await locator.innerText()).replace(/\s+/g, " ").trim();
     await amounts.waitFor();
     assert.match(await text(comparison), /purchase-allocation-1\.0\.0 · USD.*2026-01-01/);
-    assert.match(await text(amounts), /Original 2026-02-12 Revised 2026-04-30/);
+    assert.match(await text(comparison), /Effective valuation date for both records: 2026-01-01/);
+    assert.match(await text(comparison), /Contingent consideration:.*USD 0\.10.*Technology:.*USD 1\.50.*Deferred tax:.*USD 0\.20/);
+    assert.match(await text(amounts), /Original · Provisional Source r1 2026-02-12 Revised · Review required Source r2 2026-04-30/);
     assert.deepEqual(await money("^Measurement total"), ["170", "180", "10"]);
     assert.deepEqual(await money("^Identifiable net assets"), ["70", "200", "130"]);
     assert.deepEqual(await money("^Signed residual"), ["100", "-20", "-120"]);

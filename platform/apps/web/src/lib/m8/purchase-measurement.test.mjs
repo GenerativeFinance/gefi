@@ -66,3 +66,19 @@ test("a valid content hash cannot substitute a wrong financial bridge or acquisi
   replaced.inputSha256 = await digest(replaced.input);
   assert.equal(await readMeasurementComparison(changedInput, frozen), null);
 });
+
+test("missing revision evidence is unavailable without replacing the retained provisional record", async () => {
+  const before = canonical(evidence);
+  for (const missing of [undefined, null, {}, { ...evidence, versions: [] },
+    { ...evidence, versions: [evidence.versions[0]] }]) {
+    assert.equal(await readMeasurementComparison(missing, frozen), null);
+  }
+  const noRevisedOutput = structuredClone(evidence);
+  delete noRevisedOutput.versions[1].observed;
+  assert.equal(await readMeasurementComparison(noRevisedOutput, frozen), null);
+  assert.equal(canonical(evidence), before);
+  const restored = await readMeasurementComparison(evidence, frozen);
+  assert.equal(restored.original.source.allocationId, "technology-allocation-v1");
+  assert.equal(restored.original.view.allocation.signedResidualMinor, "100");
+  assert.equal(restored.revised.view.allocation.signedResidualMinor, "-20");
+});

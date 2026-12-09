@@ -36,16 +36,16 @@ export async function PurchaseMeasurementReview({ revision, archive }: {
       <h2 id="ppa-measurement" className="b">Measurement-period adjustments</h2>
       <p className="sm">Synthetic acquisition-date revisions · <code>{before.modelVersion}</code> · {before.currency}</p>
       <p className="sm mu" style={{ maxWidth: "72ch" }}>
-        Both sources describe the same valuation date, <time dateTime={original.source.valuationDate}>{original.source.valuationDate}</time>.
-        Their release dates identify which figures were available for each allocation.
+        Effective valuation date for both records: <time dateTime={original.source.valuationDate}>{original.source.valuationDate}</time>.
+        Source release dates identify when each supplied revision became available.
       </p>
       <div className="tw" tabIndex={0} role="region" aria-label="Versioned goodwill bridge">
         <table className="tbl fit">
           <caption className="sm b" style={{ textAlign: "left", padding: "8px 10px" }}>Versioned goodwill bridge · {before.currency}</caption>
           <thead><tr>
             <th scope="col">Line item</th>
-            <th scope="col" className="r">Original<br /><time className="nw" dateTime={original.source.releasedOn}>{original.source.releasedOn}</time></th>
-            <th scope="col" className="r">Revised<br /><time className="nw" dateTime={revised.source.releasedOn}>{revised.source.releasedOn}</time></th>
+            <th scope="col" className="r">Original · Provisional<br />Source {original.source.reportRevision}<br /><time className="nw" dateTime={original.source.releasedOn}>{original.source.releasedOn}</time></th>
+            <th scope="col" className="r">Revised · Review required<br />Source {revised.source.reportRevision}<br /><time className="nw" dateTime={revised.source.releasedOn}>{revised.source.releasedOn}</time></th>
             <th scope="col" className="r">Change</th>
           </tr></thead>
           <tbody>{rows.map(([label, previous, current]) => {
@@ -59,6 +59,16 @@ export async function PurchaseMeasurementReview({ revision, archive }: {
           })}</tbody>
         </table>
       </div>
+      <section aria-label="Nature of the recorded adjustments" className="col sm">
+        <h3 className="b">What changed</h3>
+        <p>These are revisions to supplied acquisition-date inputs:</p>
+        <ul>
+          <li>Contingent consideration: a revised supplied fair-value amount changes consideration by {formatMinor((BigInt(revised.source.contingentFairValueMinor) - BigInt(original.source.contingentFairValueMinor)).toString(), before.minorDigits, before.currency)}.</li>
+          <li>Technology: a revised supplied fair-value estimate changes identifiable assets by {formatMinor((BigInt(revised.source.fairValueMinor) - BigInt(original.source.fairValueMinor)).toString(), before.minorDigits, before.currency)}.</li>
+          <li>Deferred tax: a revised supplied liability changes liabilities by {formatMinor((BigInt(revised.source.deferredTaxLiabilityMinor) - BigInt(original.source.deferredTaxLiabilityMinor)).toString(), before.minorDigits, before.currency)}.</li>
+        </ul>
+        <p>Accounting classification, valuation support and tax treatment require review. The source revisions do not record an approved or posted adjustment.</p>
+      </section>
       <p className="sm"><b>Signed residual change {formatMinor(signedResidualChangeMinor, before.minorDigits, before.currency)}.</b> The change in measurement less the change
         in identifiable net assets reconciles exactly.</p>
       <p className="sm">Original status · Provisional. Revised status · Bargain amount requires accounting review.</p>
@@ -77,6 +87,7 @@ export async function PurchaseMeasurementReview({ revision, archive }: {
         <dt>Allocation revision</dt><dd><code>{selected.source.allocationId}</code></dd>
         {selected.source.supersedes && <><dt>Revises</dt><dd><code>{selected.source.supersedes}</code></dd></>}
         <dt>Source schedule</dt><dd><code>{selected.source.reportId}</code> · {selected.source.reportRevision}</dd>
+        <dt>Effective valuation date</dt><dd><time dateTime={selected.source.valuationDate}>{selected.source.valuationDate}</time></dd>
         <dt>Source release date</dt><dd><time dateTime={selected.source.releasedOn}>{selected.source.releasedOn}</time></dd>
         <dt>Source SHA-256</dt><dd><code>{selected.sourceSha256}</code></dd>
         <dt>Input SHA-256</dt><dd><code>{selected.inputSha256}</code></dd>
