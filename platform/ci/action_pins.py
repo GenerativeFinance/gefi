@@ -25,6 +25,10 @@ _USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(?P<ref>[^\s#]+)\s*(?:#\s*(?P<comment>
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 _VERSION = re.compile(r"^v\d+(?:\.\d+){0,2}\b")
 _EXACT = re.compile(r"^\d+\.\d+\.\d+$")
+# dtolnay/rust-toolchain publishes one branch per Rust channel or release instead of vX.Y.Z tags; its pin comment
+# names that branch. A floating channel is reported as toolchain drift below.
+_CHANNEL_ACTIONS = {"dtolnay/rust-toolchain"}
+_CHANNEL = re.compile(r"^(?:stable|beta|nightly|\d+\.\d+(?:\.\d+)?)\b")
 
 
 def references(text):
@@ -51,6 +55,8 @@ def toolchain_notes(name, text):
                 value = stripped.split(":", 1)[1].strip().strip("'\"")
                 if not _EXACT.match(value) and "${{" not in value:
                     notes.append(f"{name}:{number}: {key[:-1]} {value!r} is not an exact X.Y.Z or a version file")
+        if stripped.startswith("toolchain:") and stripped.split(":", 1)[1].strip().strip("'\"") in ("stable", "beta", "nightly"):
+            notes.append(f"{name}:{number}: Rust toolchain {stripped.split(':', 1)[1].strip()} is a floating channel, not an exact X.Y.Z")
         if re.match(r"^runs-on:\s*ubuntu-latest\s*$", stripped):
             notes.append(f"{name}:{number}: runs-on ubuntu-latest is not an explicit runner image")
     return notes
@@ -74,7 +80,7 @@ def check(workflows=WORKFLOWS, exempt=EXEMPT):
             where = f"{path.name}:{number}: {action}@{ref}"
             if not _SHA.match(ref):
                 result["problems"].append(f"{where} is not pinned to a 40-hex commit SHA")
-            elif not _VERSION.match(comment):
+            elif not (_VERSION.match(comment) or (action in _CHANNEL_ACTIONS and _CHANNEL.match(comment))):
                 result["problems"].append(f"{where} has no version comment (# vX.Y.Z)")
             else:
                 result["pinned"] += 1

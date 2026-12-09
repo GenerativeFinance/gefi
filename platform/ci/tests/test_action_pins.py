@@ -23,9 +23,10 @@ jobs:
         with:
           node-version-file: platform/.node-version
 """
-# Pinned until a SHA can be looked up outside this repository (see #970): these three may remain, nothing else.
-PENDING = {"dependency-security.yml: ruby/setup-ruby@v1", "playground-ci.yml: ruby/setup-ruby@v1",
-           "service-contracts.yml: dtolnay/rust-toolchain@stable"}
+RUST = """      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+"""
 
 
 class ActionPinTests(unittest.TestCase):
@@ -77,11 +78,24 @@ class ActionPinTests(unittest.TestCase):
         self.assertEqual(self.check({"w.yml": drifted}, strict=True)[0], 1)
         self.assertEqual(self.check({"w.yml": PINNED.replace("node-version-file: platform/.node-version", 'node-version: "24.22.3"')}, strict=True)[0], 0)
 
-    def test_repository_has_no_unpinned_action_beyond_the_recorded_pending_three(self):
+    def test_rust_toolchain_channel_branch_comment(self):
+        code, result = self.check({"w.yml": PINNED + RUST})
+        self.assertEqual((code, result["problems"], result["pinned"]), (0, [], 3))
+        line = (PINNED + RUST).splitlines().index("          toolchain: stable") + 1
+        self.assertEqual(result["toolchain"], [f"w.yml:{line}: Rust toolchain stable is a floating channel, not an exact X.Y.Z"])
+        self.assertEqual(self.check({"w.yml": PINNED + RUST}, strict=True)[0], 1)
+        exact = PINNED + RUST.replace("# stable", "# 1.91.1").replace("toolchain: stable", "toolchain: 1.91.1")
+        self.assertEqual(self.check({"w.yml": exact}, strict=True)[0], 0)
+        # A channel name is a version comment only for the action that publishes channel branches.
+        other = PINNED.replace("# v4.2.2", "# stable")
+        self.assertIn("has no version comment", self.check({"w.yml": other})[1]["problems"][0])
+        self.assertIn("has no version comment",
+                      self.check({"w.yml": PINNED + RUST.replace("# stable", "# latest")})[1]["problems"][0])
+
+    def test_repository_pins_every_external_action(self):
         result = action_pins.check()
         self.assertEqual(set(result["exempt"]), set(action_pins.EXEMPT))
-        found = {problem.split(":", 1)[0] + ": " + problem.split(": ", 1)[1].split(" is not", 1)[0] for problem in result["problems"]}
-        self.assertLessEqual(found, PENDING, "a newly unpinned action; pin it to a commit SHA with a # vX.Y.Z comment")
+        self.assertEqual(result["problems"], [], "pin each external action to a commit SHA with a # vX.Y.Z comment")
 
 
 if __name__ == "__main__":
