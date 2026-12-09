@@ -18,6 +18,7 @@ try {
     assert.ok((await page.getByText("Synthetic studies and source metadata", { exact: true }).innerText()).includes("Synthetic"));
     const jump = page.getByRole("link", { name: "Read coverage and evidence", exact: true });
     await jump.focus(); await jump.press("Enter");
+    await page.waitForURL(url => url.hash === "#coverage");
     assert.equal(new URL(page.url()).hash, "#coverage");
     const panel = page.getByTestId("commodity-coverage");
     const text = await panel.innerText();
