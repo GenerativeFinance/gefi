@@ -124,3 +124,14 @@ it("refuses digest-valid bytes that are another version's or another cohort's ou
   await expect(readDepositResult(tampered.ports, select(tampered.resultId, "deposit-retention-grouped-1_0_0")))
     .rejects.toThrow("deposit_retention_carries_money");
 });
+
+it("returns a retained cohort only when it is the cohort the caller selected", async () => {
+  const f = await admitted(retention, example.input, outputs.retention, "selected");
+  const pick = (cohortId: string, modelVersionId: DepositModelVersionId = "deposit-retention-grouped-1_0_0") =>
+    readDepositResult(f.ports, { ...select(f.resultId, modelVersionId), cohortId });
+  expect(await pick("synthetic-cohort")).toMatchObject({ cohortId: "synthetic-cohort", receiptId: f.receipt.id });
+  await expect(pick("synthetic-cohort-b")).rejects.toThrow("deposit_cohort_selection");
+  const balance = await admitted(behaviour, balanceInput, outputs.balance, "balance-cohort");
+  await expect(readDepositResult(balance.ports, { ...select(balance.resultId, "deposit-behavior-1_0_0"), cohortId: "synthetic-cohort" }))
+    .rejects.toThrow("deposit_cohort_selection");
+});

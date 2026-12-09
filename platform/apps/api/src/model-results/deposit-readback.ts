@@ -26,6 +26,8 @@ const maxBytes = 8 * 1024 * 1024;
 const selectionSchema = z.object({
   scope: Scope, resultId: z.string().min(1),
   modelVersionId: z.enum(Object.keys(versions) as [DepositModelVersionId, ...DepositModelVersionId[]]),
+  // Optional: the retention cohort the caller selected. A balance forecast has none.
+  cohortId: z.string().min(1).optional(),
 }).strict();
 export type DepositSelection = z.infer<typeof selectionSchema>;
 const retentionOutput = z.object({
@@ -56,6 +58,7 @@ const fail = (code: string): never => { throw new Error(`deposit_${code}`); };
 export async function readDepositResult(ports: DepositReadPorts, rawSelection: DepositSelection) {
   const selected = selectionSchema.parse(rawSelection);
   const version = versions[selected.modelVersionId];
+  if (selected.cohortId !== undefined && selected.modelVersionId !== "deposit-retention-grouped-1_0_0") fail("cohort_selection");
   const { declaration } = version;
   const result = ExperimentResult.parse(await ports.getResult(selected.scope, selected.resultId));
   if (result.id !== selected.resultId || !same(result.scope, selected.scope)) fail("result_identity");
@@ -98,6 +101,7 @@ export async function readDepositResult(ports: DepositReadPorts, rawSelection: D
     || !same(output.segments.map(s => s.segment), input.segments)) fail("configuration_mismatch");
   if (selected.modelVersionId === "deposit-retention-grouped-1_0_0" && ("currency" in payload || "minorDigits" in payload)) fail("retention_carries_money");
   if ("cohortId" in output && (output.cohortId !== input.cohortId || output.sourceId !== input.sourceId)) fail("cohort_identity");
+  if (selected.cohortId !== undefined && (!("cohortId" in output) || output.cohortId !== selected.cohortId)) fail("cohort_selection");
   if ("currency" in output && (output.currency !== input.currency || output.minorDigits !== input.minorDigits)) fail("currency_identity");
 
   // Recheck current evidence permission after a possibly delayed byte read.
