@@ -1,11 +1,12 @@
-/** Public fixture composition through S01's existing durable ledger, never a new ledger. */
+/** Public fixture composition through S01's existing durable ledger, never a new ledger. The six cases live in
+ * ledger-cases.mts, which the counted PostgreSQL suite also runs; this CLI loads them from an explicit owner checkout. */
 import assert from 'node:assert/strict';
-import {createHash, randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
-import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
-import {spawnSync, execFileSync} from 'node:child_process';
+import {writeFileSync, mkdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {dirname, resolve, join} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {CASES, mechanismLedgerComposition} from './ledger-cases.mts';
 const here=dirname(fileURLToPath(import.meta.url));
 const [ownerArg, python, accountantPython, outputArg]=process.argv.slice(2);
 assert(ownerArg && python && accountantPython && outputArg, 'owner, mechanism Python, accountant Python and output required');
@@ -15,62 +16,18 @@ const sourceRevision=revision(here), ownerRevision=revision(owner);
 const url=new URL(process.env.TEST_MECHANISM_DATABASE_URL || '');
 assert(url.hostname==='127.0.0.1' && url.pathname==='/gefi_mechanism_test', 'dedicated loopback database required');
 const require=createRequire(join(owner,'packages/db/package.json'));
-const postgres=require('postgres');
-const {drizzle}=require('drizzle-orm/postgres-js');
-const {migrate}=require('drizzle-orm/postgres-js/migrator');
 const {postgresRepository}=await import(pathToFileURL(join(owner,'packages/db/src/repository.ts')).href);
 const {privacyExposureLedger,pythonReferenceAccountant,ACCOUNTANT_VERSION}=await import(pathToFileURL(join(owner,'apps/api/src/privacy-ledger.ts')).href);
 const {canonical}=await import(pathToFileURL(join(owner,'packages/schemas/src/domain/common.ts')).href);
-const sha=(value:string)=>createHash('sha256').update(value).digest('hex');
-const policy={clip_norm:1,noise_multiplier:2,dimensions:2,roster_size:3,query:'mean',profile:'gefi.central-gaussian.zero-out.v1',adjacency:'zero_out_one_participant_slot',sampling_rate:1};
-const produce=()=>{
- const child=spawnSync(python,[join(here,'mechanism.py')],{input:JSON.stringify({policy,vectors:[[3,4],[-3,4],[0,-1]],allowContrib:true}),encoding:'utf8',timeout:30000,maxBuffer:65536});
- assert.equal(child.status,0,child.stderr);assert.equal(child.stderr,'');
- const result=JSON.parse(child.stdout);assert.equal(result.mechanism.samplerExecuted,true);assert.equal(result.mechanism.rhoUpperBound<=.125,true);
- return {content:child.stdout,digest:sha(child.stdout),result};
-};
-const org=randomUUID(),user=randomUUID(),scope=randomUUID(),model=randomUUID(),round=randomUUID();
-const principal={organizationId:org,userId:user,subject:'github|mechanism-fixture',email:'mechanism@example.test',role:'admin'};
-const db=postgres(url.toString()), repo=postgresRepository(url.toString());
-const pureAccount=pythonReferenceAccountant({python:accountantPython,accountantRoot,expectedSourceRevision:sourceRevision});
-const accountantObservations:Array<{wallMs:number;status:string}>=[];
-const account=async(...args:Parameters<typeof pureAccount>)=>{const start=performance.now();try{const result=await pureAccount(...args);accountantObservations.push({wallMs:performance.now()-start,status:'passed'});return result;}catch(error){accountantObservations.push({wallMs:performance.now()-start,status:'unavailable'});throw error;}};
-const parallelism=2;
-const ledger=(repository=repo)=>privacyExposureLedger(repository,org,{account,verifyStagedArtifact:(state:any,modelId:string,digest:string)=>state.artifacts.some((a:any)=>a.modelId===modelId&&a.sha256===digest&&sha(a.content)===digest)});
+const composition=mechanismLedgerComposition({url:url.toString(),migrationsFolder:join(owner,'packages/db/drizzle'),mechanismPython:python,accountantPython,accountantRoot,sourceRevision,
+ postgres:require('postgres'),drizzle:require('drizzle-orm/postgres-js').drizzle,migrate:require('drizzle-orm/postgres-js/migrator').migrate,
+ postgresRepository,privacyExposureLedger,pythonReferenceAccountant,accountantVersion:ACCOUNTANT_VERSION,canonical});
 const cases:string[]=[];
-let reopened:any;
 try {
- await db.unsafe('DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE');
- await migrate(drizzle(db),{migrationsFolder:join(owner,'packages/db/drizzle')});
- await db`insert into organizations(id,name,slug) values(${org},'Public mechanism fixture','mechanism-fixture')`;
- await db`insert into users(id,email,display_name,identity_subject) values(${user},${principal.email},'Fixture',${principal.subject})`;
- await db`insert into memberships(organization_id,user_id,role) values(${org},${user},'admin')`;
- await db`insert into protected_privacy_scopes(id,organization_id,unit_identity_hash,delta,max_epsilon,accountant_version,revision) values(${scope},${org},${sha('public-fixture-only')},1e-5,100,${ACCOUNTANT_VERSION},1)`;
- await db`insert into models(id,organization_id,name,version) values(${model},${org},'Public Gaussian component',1)`;
- await db`insert into model_versions(model_id,version,content_hash) values(${model},1,${'a'.repeat(64)})`;
- await db`insert into training_rounds(id,model_id,model_version_hash,protocol_version,status,privacy) values(${round},${model},${'a'.repeat(64)},'public-conformance','enrolling','{}')`;
- await db`insert into model_privacy_policies(organization_id,scope_id,model_id,version,policy,policy_hash) values(${org},${scope},${model},1,${JSON.stringify(policy)}::jsonb,${sha(canonical(policy))})`;
- const first=produce();
- const stage=async(item:ReturnType<typeof produce>)=>db`insert into artifacts(organization_id,model_id,kind,model_version,content,sha256,media_type,created_by) values(${org},${model},'version_snapshot',1,${item.content},${item.digest},'application/json',${user})`;
- await stage(first);cases.push('actual_randomized_artifact_staged_and_digest_checked');
- const input={roundId:round,operationKey:'mechanism-public-release',artifactDigest:first.digest};
- const reservations=await Promise.all(Array.from({length:parallelism},()=>ledger().reserve(principal,input)));
- assert.equal(new Set(reservations.map(x=>x.id)).size,1);const release=reservations[0];
- assert.equal((await ledger().readCompleteProtectedScope(principal,scope)).reservations.length,1);cases.push('two_concurrent_identical_reservations_share_one_identity');
- const resampled=produce();assert.notEqual(first.digest,resampled.digest);await stage(resampled);
- await assert.rejects(ledger().reserve(principal,{...input,artifactDigest:resampled.digest}),/release_idempotency_conflict/);cases.push('new_randomized_bytes_cannot_reuse_release_identity');
- const possible=await Promise.all(Array.from({length:parallelism},()=>ledger().markPossible(principal,release.id)));
- assert.equal(possible.filter(x=>x.newlyMarked).length,1);cases.push('two_possible_disclosure_racers_charge_once');
- await ledger().markDisclosed(principal,release.id);
- await assert.rejects(ledger().cancelBeforeDispatch(principal,release.id),/possible_exposure_cannot_be_refunded/);
- const charged=await ledger().accountCurrent(principal,scope);
- assert.equal(charged.actual.exposure_count,1);assert(charged.actual.epsilon>0);assert.equal(charged.productionRelease,'blocked_sampler_unavailable');cases.push('failure_after_disclosure_does_not_refund');
- reopened=postgresRepository(url.toString());
- const retried=await ledger(reopened).reserve(principal,input);assert.equal(retried.id,release.id);
- assert.deepEqual((await ledger(reopened).accountCurrent(principal,scope)).actual,charged.actual);cases.push('new_repository_retry_preserves_receipt_and_expenditure');
- const events=await db`select kind from privacy_release_events where release_id=${release.id} order by created_at,id`;
- const rows=await db`select state,artifact_digest from privacy_releases where id=${release.id}`;
- mkdirSync(output,{recursive:false});writeFileSync(join(output,'public-release.json'),first.content);
- writeFileSync(join(output,'report.json'),JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases,skipped:0,accountant:charged.actual,releaseId:release.id,scopeId:scope,modelId:model,roundId:round,operationKey:input.operationKey,releaseState:rows[0].state,artifactSha256:first.digest,events:events.map((x:any)=>x.kind),parallelReservations:parallelism,parallelPossibleTransitions:parallelism,accountantObservations,mechanism:first.result.mechanism,scope:'public synthetic trusted-curator component plus actual PostgreSQL conditional ledger; fixture-approved accounting projection only',productionRelease:charged.productionRelease,limitations:['No enrolled protected data or production sampler approval.','No legacy-round counter replacement or application acceptance.','contrib opt-in remains explicit; a library privacy map is not deployment approval.']},null,2)+'\n');
- console.log(JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases:cases.length,skipped:0,epsilon:charged.actual.epsilon}));
-} finally {await reopened?.close();await repo.close();await db.end();}
+ await composition.setup();
+ for(const name of CASES){await composition.steps[name]();cases.push(name);}
+ const observed=await composition.report();
+ mkdirSync(output,{recursive:false});writeFileSync(join(output,'public-release.json'),composition.artifact());
+ writeFileSync(join(output,'report.json'),JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases,skipped:0,...observed,scope:'public synthetic trusted-curator component plus actual PostgreSQL conditional ledger; fixture-approved accounting projection only',limitations:['No enrolled protected data or production sampler approval.','No legacy-round counter replacement or application acceptance.','contrib opt-in remains explicit; a library privacy map is not deployment approval.']},null,2)+'\n');
+ console.log(JSON.stringify({sourceRevision,ownerRevision,status:'passed',cases:cases.length,skipped:0,epsilon:observed.accountant.epsilon}));
+} finally {await composition.close();}

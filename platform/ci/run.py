@@ -45,6 +45,9 @@ POSTGRES_FIXTURES = {
     "test-privacy-ledger.sh": {
         "postgres-privacy": "tests/privacy-ledger.test.ts",
     },
+    "test-privacy-mechanism.sh": {
+        "postgres-privacy-mechanism": "tests/privacy-mechanism-ledger.test.ts",
+    },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
     },

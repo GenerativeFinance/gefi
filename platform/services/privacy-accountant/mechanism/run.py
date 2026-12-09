@@ -26,7 +26,7 @@ def main():
     if any((args.owner,args.node,args.tsx,args.accountant_python)) and not all((args.owner,args.node,args.tsx,args.accountant_python)):
         raise SystemExit('all owner composition arguments are required together')
     revision = subprocess.check_output(['git','rev-parse','HEAD'],cwd=HERE,text=True).strip()
-    dirty = subprocess.check_output(['git','status','--porcelain','--','mechanism.py','run.py','ledger.mts','tests','requirements.lock'],cwd=HERE,text=True).strip()
+    dirty = subprocess.check_output(['git','status','--porcelain','--','mechanism.py','run.py','ledger.mts','ledger-cases.mts','tests','requirements.lock'],cwd=HERE,text=True).strip()
     if dirty:
         raise SystemExit('commit tested component source first')
     args.out.mkdir(parents=True,exist_ok=False)
@@ -67,7 +67,7 @@ sys.exit(0 if r.wasSuccessful() and not r.skipped and r.testsRun>=10 else 1)
             'runtime':{'python':platform.python_version(),'platform':platform.platform(),'backend':backend},
             'wallSeconds':time.monotonic()-started,'completedChildMaximumResidentBytes':rss if sys.platform=='darwin' else rss*1024,
             'memoryLimitEnforced':False,'perJobCpuSeconds':None,'costMicros':None,
-            'sourceSha256':{name:hashlib.sha256((HERE/name).read_bytes()).hexdigest() for name in ['mechanism.py','run.py','ledger.mts','requirements.lock','tests/test_mechanism.py']},
+            'sourceSha256':{name:hashlib.sha256((HERE/name).read_bytes()).hexdigest() for name in ['mechanism.py','run.py','ledger.mts','ledger-cases.mts','requirements.lock','tests/test_mechanism.py']},
             'scope':'public synthetic component conformance; contrib review, protected scope approval and production integration remain required',
             'productionRelease':'blocked_sampler_unavailable'}
     (args.out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
