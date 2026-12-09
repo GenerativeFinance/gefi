@@ -100,7 +100,7 @@
         }
       ],
       "priceScales": [
-        "0.5",
+        "2",
         "4"
       ],
       "roleVariants": [
@@ -346,6 +346,15 @@
       "metricId": "executable-edge",
       "unit": "currency",
       "availability": "unavailable: no venue, executable quotes or execution costs beyond the supplied flat rates; a residual is not evidence of mispricing"
+    }
+  ],
+  "amendments": [
+    {
+      "date": "2026-12-09",
+      "commitBefore": "8ae2fc28",
+      "change": "perturbationGrid.priceScales [\"0.5\", \"4\"] -> [\"2\", \"4\"]",
+      "reason": "Halving the study's 12-decimal bid and ask gives 13 decimals, which the producer's decimal inputs cannot represent; the first execution stopped in input construction before any model output was compared or any metric computed. Integer scales keep every scaled input exact.",
+      "metricsComputedBeforeAmendment": "none"
     }
   ]
 }
