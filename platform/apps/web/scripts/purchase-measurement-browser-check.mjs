@@ -48,7 +48,7 @@ try {
     const earlier = page.getByRole("link", { name: "Original provisional source", exact: true });
     await earlier.press("Enter");
     await page.waitForURL(/revision=technology-allocation-v1/);
-    await revision.getByText("technology-allocation-v1", { exact: true }).waitFor();
+    await revision.locator("dd").first().getByText("technology-allocation-v1", { exact: true }).waitFor();
     assert.match(await text(revision), /synthetic-technology-allocation-schedule · r1 Source release date 2026-02-12/);
     assert.notEqual(await revision.locator("dd").nth(-3).innerText(), revisedSha);
     await page.reload();
