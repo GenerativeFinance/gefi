@@ -46,6 +46,18 @@ export async function forwardControlRequest(request: Request, path: string[], en
         responseHeaders.set("content-disposition", disposition!);
         responseHeaders.set("x-content-type-options", "nosniff");
       }
+      const [api, domain, resource, runId, reviews, reviewId, operation] = path;
+      if (path.length === 7 && api === "v1" && domain === "financial" && resource === "cash-runs"
+          && reviews === "reviews" && operation === "export") {
+        const binding = upstream.headers.get("x-gefi-review-binding");
+        const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+        if (uuid.test(runId) && uuid.test(reviewId) && binding && /^[a-f0-9]{64}$/.test(binding)
+            && upstream.headers.get("x-gefi-cash-run") === runId && upstream.headers.get("x-gefi-cash-review") === reviewId) {
+          responseHeaders.set("x-gefi-cash-run", runId);
+          responseHeaders.set("x-gefi-cash-review", reviewId);
+          responseHeaders.set("x-gefi-review-binding", binding);
+        }
+      }
     }
     return new Response(upstream.body, { status: upstream.status, headers: responseHeaders });
   } catch {

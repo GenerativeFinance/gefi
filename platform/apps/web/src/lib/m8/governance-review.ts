@@ -87,6 +87,8 @@ const decisionPayload = z.object({
   decision: z.enum(["approve", "reject"]),
   scopeHash: digest,
 });
+const findingPayload = z.object({ severity: z.enum(["advisory", "blocking"]) });
+const findingReference = z.object({ findingId: z.uuid() });
 export type ReviewStatus = z.infer<typeof reviewResponse>["effectiveStatus"];
 
 export async function readReviewRecord(response: unknown, requestedId: string) {
@@ -107,6 +109,7 @@ export async function readReviewRecord(response: unknown, requestedId: string) {
     scopeHash !== review.scopeHash ||
     new Set(review.reviewerIds).size !== review.reviewerIds.length ||
     review.reviewerIds.includes(review.requestedBy) ||
+    new Set(packet.events.map(event => event.id)).size !== packet.events.length ||
     packet.events.some(
       (event) =>
         event.reviewId !== review.id ||
@@ -127,9 +130,43 @@ export async function readReviewRecord(response: unknown, requestedId: string) {
       }
       return { ...event, decision: payload.decision };
     });
-  if (packet.effectiveStatus === "approved" && packet.observation &&
-      canonical(packet.observation) !== canonical(review.scope.observation))
-    throw new Error("Current evidence contradicts the approved scope.");
+  const decisionByReviewer = new Map(decisions.map(decision => [decision.actorId, decision.decision]));
+  if (decisionByReviewer.size !== decisions.length) throw new Error("Duplicate reviewer decision.");
+  const rejected = decisions.some(decision => decision.decision === "reject");
+  if ((packet.effectiveStatus === "rejected" && !rejected) ||
+      (["pending", "findings_open"].includes(packet.effectiveStatus) && rejected))
+    throw new Error("Rejection does not match the recorded decisions.");
+
+  const findings = packet.events.filter(event => event.kind === "finding.opened").map(event => {
+    if (!review.reviewerIds.includes(event.actorId)) throw new Error("Finding owner was not assigned to this review.");
+    return { ...event, ...findingPayload.parse(event.payload), resolved: false };
+  });
+  const findingsById = new Map(findings.map(finding => [finding.id, finding]));
+  for (const event of packet.events) {
+    if (event.kind !== "finding.resolved" && event.kind !== "finding.remediated") continue;
+    const finding = findingsById.get(findingReference.parse(event.payload).findingId);
+    const resolves = event.kind === "finding.resolved";
+    if (!finding || event.actorId !== (resolves ? finding.actorId : review.requestedBy))
+      throw new Error("Finding action does not match the reviewed scope or owner.");
+    if (resolves) finding.resolved = true;
+  }
+  const openBlocking = findings.filter(finding => finding.severity === "blocking" && !finding.resolved);
+  const reportedOpen = new Set(packet.openFindings);
+  if (reportedOpen.size !== packet.openFindings.length || reportedOpen.size !== openBlocking.length ||
+      openBlocking.some(finding => !reportedOpen.has(finding.id)) ||
+      (packet.effectiveStatus === "findings_open" && !openBlocking.length) ||
+      (packet.effectiveStatus === "pending" && openBlocking.length))
+    throw new Error("Open blocking findings do not match the review events.");
+
+  if (packet.effectiveStatus === "approved") {
+    const submitted = review.scope.observation;
+    if (!review.reviewerIds.every(id => decisionByReviewer.get(id) === "approve") || openBlocking.length)
+      throw new Error("Approval requires a scoped decision from every assigned reviewer and no open blockers.");
+    if (!submitted.supported || !submitted.manifestDigest || [submitted.evaluation, submitted.proof].some(
+      evidence => evidence.status !== "passed" || !evidence.artifactDigest
+    ) || (packet.observation && canonical(packet.observation) !== canonical(submitted)))
+      throw new Error("Evidence contradicts the approved scope.");
+  }
   const releases = packet.releases ?? [];
   if (new Set(releases.map(r => r.id)).size !== releases.length || releases.some(r =>
     r.reviewId !== review.id || r.organizationId !== review.organizationId ||
@@ -140,6 +177,7 @@ export async function readReviewRecord(response: unknown, requestedId: string) {
   return {
     review,
     decisions,
+    findings,
     events: packet.events,
     observation: packet.observation ?? null,
     releases,
