@@ -9,6 +9,7 @@ import {
   type ReviewRecord,
   type ReviewStatus,
 } from "@/lib/m8/governance-review";
+import { effectiveDecision, reviewHistory, scopeChanges, withdrawnReleases } from "@/lib/m8/governance-review-history";
 import { readReviewLocation, readSubmittedReviewArtifact, reviewRecordHref, type ReviewLocation } from "@/lib/m8/governance-review-finding";
 import { ActionNotice, GovernanceReviewActions, type ActionNoticeValue } from "./governance-review-actions";
 import { StatePanel } from "./state-panel";
@@ -64,6 +65,10 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
   const evidence = scope.observation;
   const current = record.observation;
   const currentApproval = effectiveStatus === "approved" && current !== null;
+  const decision = effectiveDecision(record);
+  const changes = scopeChanges(record);
+  const withdrawn = new Set(withdrawnReleases(record).map(release => release.id));
+  const history = reviewHistory(record);
   return (
     <section className="card col" aria-label="Authorized review record" style={{ overflowWrap: "anywhere" }}>
       <h2>{effectiveStatus === "approved" && !currentApproval
@@ -76,6 +81,10 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
         <dt>Current use</dt><dd>{currentApproval ? "Review approved for its submitted scope. Inspect the separate authorization and execution records below before using the result." : "This packet does not establish current release permission."}</dd>
         <dt>Who acts next</dt><dd>{reviewNextActor(record)}</dd>
       </dl>
+      <section className="card col" aria-labelledby="review-effective-decision">
+        <h3 id="review-effective-decision">Effective decision · {decision.heading}</h3>
+        <p>{decision.detail}</p>
+      </section>
       <h3>Current evidence and blockers</h3>
       <p>The status and current evidence reflect the last service response. Refresh to recheck rights; submitted evidence below remains historical.</p>
       {current ? <ul>
@@ -86,6 +95,12 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
         <li>Allowed environments: {current.allowedEnvironments.join(", ") || "none"}.</li>
         <li>Dataset permission detail and individual dataset versions: unavailable in this response. No missing permission is inferred from a digest.</li>
       </ul> : <p>Current evidence detail is unavailable. The submitted snapshot is not a current rights check.</p>}
+      {(effectiveStatus === "stale" || effectiveStatus === "blocked") && <>
+        <h4>What changed since submission</h4>
+        {changes === null ? <p>This response has no current evidence, so the change cannot be itemized.</p>
+          : changes.length ? <ul aria-label="Changes since submission">{changes.map(change => <li key={change.kind}>{change.label}</li>)}</ul>
+          : <p>No itemized evidence difference in this response.</p>}
+      </>}
       <h3>Findings · submitted artifact revision</h3>
       <p>Open blocking findings: {openFindings.length}.</p>
       <p>Findings and automated evidence cannot record a reviewer decision.</p>
@@ -108,8 +123,10 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
       })}
       <h3>Release authorization and execution</h3>
       {releases.length ? releases.map(release => <article className="card col" key={release.id}>
-        <h4>{releaseLabel(release)}</h4>
-        <p>{release.action} · {release.environment}. {release.currentlyEffective ? "Authorization is currently effective." : "This record is not a current release permission."}</p>
+        <h4>{withdrawn.has(release.id) ? "Executed, then withdrawn" : releaseLabel(release)}</h4>
+        <p>{release.action} · {release.environment}. {release.currentlyEffective ? "Authorization is currently effective."
+          : withdrawn.has(release.id) ? "Execution was reported completed under the submitted scope. It stays recorded and is not a current release permission."
+          : "This record is not a current release permission."}</p>
         <p>{release.reason}</p>
         <p>No execution is inferred from approval. Authorization <code>{release.id}</code>.</p>
       </article>) : <p>No release authorization was supplied. Review approval does not establish execution.</p>}
@@ -144,7 +161,15 @@ function Packet({ record, location, navigate }: { record: ReviewRecord; location
         </dl></>}
         <p>Project and run identifiers, assumption values, formulas, source documents and individual dataset versions are unavailable in this response. The manifest and dataset digests identify submitted evidence.</p>
       </details>
-      <details className="card col"><summary>Inspect the audit history · {record.events.length} events</summary><ol className="col">{record.events.map(event => <li key={event.id}><b>{event.kind}</b> · {event.reason}<p><time dateTime={event.createdAt}>{event.createdAt}</time> UTC · actor <code>{event.actorId}</code> · event <code>{event.id}</code></p></li>)}</ol></details>
+      <section className="col" aria-labelledby="review-history-heading">
+        <h3 id="review-history-heading">Review history · {history.length} recorded entries</h3>
+        <p>Recorded entries are append-only. This reader does not edit, merge or remove them, and later reviews do not change them.</p>
+        <ol className="col" aria-label="Recorded review history">{history.map(entry => <li key={entry.source + entry.id} data-entry-id={entry.id}>
+          <b>{entry.label}</b> · {entry.detail}
+          <p><time dateTime={entry.at}>{entry.at}</time> UTC · actor <code>{entry.actorId}</code> · {entry.source === "release" ? "authorization" : "event"} <code>{entry.id}</code></p>
+        </li>)}</ol>
+        <p>Current assessment at this read: <b>{statuses[effectiveStatus]}</b>. This line is derived from the latest response and is not a recorded event.</p>
+      </section>
     </section>
   );
 }
