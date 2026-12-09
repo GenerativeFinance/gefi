@@ -20,6 +20,12 @@ as the original selection. Wrong/ambiguous digest or line identifiers show unava
 baseline substitution. The case picker remains the explicit recovery path. “Reopen this retained result”
 produces the same identity-bound link after ordinary navigation, reload, Back and Forward.
 
+The new source/return links and case-picker GET use document navigation. The initial production-browser
+run on `569b4f3a` found the retained-result URL showing the source-context subtree after history restoration;
+that failed observation is preserved. The keyed selection boundary and native navigation fixes are included
+in `4aab31750d2ee0b8c56322eede458eb1c7de802d`, which passed the full recovery matrix. The existing allocation
+comparison component and its submitted fields are unchanged.
+
 ## Expiry is not inferred
 
 #808's `expired-transition` is a **contractual TSA term** ending2026-01-01 at the forecast start. Its retained
@@ -51,6 +57,22 @@ identical output, missing/ambiguous context and immutability. The nine original 
 remain collected and unchanged. Independent fixed expectations are the already-retained unknown cost5,
 unmapped/null financial columns, unresolved ERP, expired term fee0 and standalone cash135. No producer,
 allocation comparison replay, registered experiment or holdout is rerun by the new checker.
+
+Actual final-source results: **477/477** normal web tests; **15/15** focused tests (six new, nine unchanged);
+**18/18** expected/observed retained-readback checks; **11/11** unchanged Python producer/declaration methods.
+Typecheck and production Next build pass (169 generated routes). Lint has zero errors and one existing
+unrelated unused-variable warning. Frozen offline install initially lacked a cached dependency; frozen
+network installation succeeded. The restricted build initially could not fetch Google Fonts; the authorized
+network-enabled production build passed. The initial new-helper type error was corrected before final execution.
+
+Supported in-app browser against the final production build passed at **1440/1024/390**: exact unmapped
+cost/source pointer, keyboard source/return focus, identity disclosure, same-result reload/Back/Forward,
+Evaluation-and-back reopening, mismatched identity withholding and explicit case-picker recovery. Expired-TSA
+context retains fee0/cash135 and missing evidence-validity state at every width. No page overflow or captured
+browser errors; narrow source table is keyboard scrollable. These are local public-fixture checks, not Pages
+or authenticated project acceptance. Full expected/observed values, commands/logs, failed initial observation,
+final browser observations, screenshots and digests are in
+`evidence/carve-out-reviewer-recovery/{readback,browser,verification,sha256}.json`.
 
 Original receipt SHA-256 remains `3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea`.
 Original comparison artifact remains `37134ea16bab20ddd101bb3bf9f6fd948400f198a4f448626374a5086d4414a9`.
