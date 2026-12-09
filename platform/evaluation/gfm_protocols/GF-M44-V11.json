@@ -1,0 +1,213 @@
+{
+  "experimentId": "GF-M44-V11",
+  "version": "v1",
+  "issue": 156,
+  "registeredAt": "2026-12-09",
+  "registeredBy": "Session 04",
+  "declaredBeforeExecution": true,
+  "revisionOf": {
+    "experimentId": "GF-M44",
+    "protocol": "evaluation/gfm_protocols/GF-M44.json",
+    "protocolSha256": "7b450d12e1fb0316d27b1d309410d7901125ca4c70f918ebff67089f18c9cce7",
+    "measures": "renewable-1.0.0",
+    "retention": "GF-M44 v1, its frozen study, observations and admitted report are unchanged and keep measuring renewable-1.0.0; this revision is a separate registered experiment and does not replace or re-score them."
+  },
+  "modelDefinitionId": "model-renewable-project-modeler",
+  "engine": "gefi_quant.renewable",
+  "producer": {
+    "version": "renewable-1.1.0",
+    "entry": "gefi_quant.renewable.renewable_v1_1",
+    "declaration": "services/quant-engine/declarations/renewable-1.1.0.json",
+    "comparisonEntry": "gefi_quant.renewable.renewable"
+  },
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic arithmetic models: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "The renewable-v1-1-2026-12-09 inputs and their hand-derived checks are committed and pushed with this protocol before renewable_v1_1 is run on them. The six frozen renewable-2026-12-04 cases are included with inputs unchanged; the worked cases come from #548's hand-calculated tests and the 1.1.0 rule tests.",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "population": {
+    "study": "renewable-v1-1-2026-12-09",
+    "inputSha256": "47b40251f94df8c7e37a78049414cb602f71e49a9879524eec39b279cad0f761",
+    "caseIds": [
+      "reference-two-year-wind-farm",
+      "negative-merchant-year-one",
+      "mid-year-cod",
+      "no-degradation",
+      "exceedance-policy",
+      "outage-exceeds-hours",
+      "construction-on-time",
+      "construction-delayed-cod",
+      "construction-interest-unfunded",
+      "construction-interest-capitalization-refused",
+      "negative-price-curtailment-0ppm",
+      "negative-price-curtailment-250000ppm",
+      "negative-price-curtailment-1000000ppm",
+      "credit-without-operation-refused",
+      "construction-without-credit",
+      "terminal-debt-blocked"
+    ],
+    "perturbationGrid": {
+      "capacityFactorPpm": [
+        225000,
+        275000
+      ],
+      "matchedWeatherPriceScenarios": [
+        {
+          "id": "low-resource-low-price",
+          "capacityFactorPpm": 200000,
+          "merchantPriceMinorPerMwh": "1000"
+        },
+        {
+          "id": "high-resource-negative-merchant",
+          "capacityFactorPpm": 300000,
+          "merchantPriceMinorPerMwh": "-1000"
+        }
+      ],
+      "leapYear": {
+        "startDate": "2028-01-01",
+        "endExclusive": "2029-01-01",
+        "periodDays": 366,
+        "commercialOperationDate": "2028-01-01",
+        "maturityDate": "2029-01-01"
+      },
+      "appliesTo": "reference-two-year-wind-farm only: (a) capacity-factor grid, 2 executions: capacityFactorPpm of both intervals replaced by each value; (b) matched weather/price scenarios, 2 executions: capacityFactorPpm and merchantPriceMinorPerMwh of both intervals replaced together by the listed pair, contract share and contract price unchanged; (c) leap year, 1 execution: only the first interval and the first project period are kept, that period's startDate/endExclusive become 2028-01-01/2029-01-01 (366 days, 8784 hours), project periodDays becomes 366, commercialOperationDate 2028-01-01 and the loan maturityDate 2029-01-01; every other field unchanged in every grid point"
+    }
+  },
+  "baseline": {
+    "kind": "independent hand derivation and the 1.0.0 entry",
+    "source": "reference text and checks of renewable-v1-1-2026-12-09-inputs.json, written before renewable_v1_1 was run on them; the two declared 1.1.0 rules applied to independent renewable (1.0.0) executions of the same inputs"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 77,
+      "description": "Every hand-derived check of renewable-v1-1-2026-12-09 matches renewable_v1_1 (77 checks over 16 cases, counted at registration): the 25 frozen v1 checks, modelVersion on the 4 non-refused v1 cases, and 48 checks of the #548 worked and 1.1.0 rule cases"
+    },
+    {
+      "id": "dimensional-conversion-violation-count",
+      "metricId": "dimensional-conversion-violation-count",
+      "unit": "intervals",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) where, with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer, any of: activeHours != H_k (8784 for the 366-day leap-year interval, never 8760); outageHours != input outageHours; completedDegradationYears != Y_k; retainedCapacityFraction != (1 - annualDegradationPpm/1000000)^Y_k; physicalEnvelopeMwh != capacityMilliMw/1000 x H_k; energyUnit != \"MWh\"; blendedPriceMinorPerMwh != P_k; or projectFinance period k phase is not operation when H_k > 0 and construction when H_k = 0; exact rationals (GF-M44 v1 definition, applied to every renewable_v1_1 execution of this population and grid)"
+    },
+    {
+      "id": "generation-recomputation-residual-max",
+      "metricId": "generation-recomputation-residual-max",
+      "unit": "MWh",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Energy error: max |generationMwh_k - G_k| over generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded), with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer; exact rationals, independent of the reference-check paths (GF-M44 v1 definition, applied to every renewable_v1_1 execution of this population and grid)"
+    },
+    {
+      "id": "envelope-exceedance-count",
+      "metricId": "envelope-exceedance-count",
+      "unit": "intervals",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Generation rows over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) whose generationMwh is negative or exceeds the independently recomputed physical envelope capacityMilliMw/1000 x H_k, or whose generationEnvelopeExcessMwh != max(0, generationMwh - capacityMilliMw/1000 x H_k); exact rationals (GF-M44 v1 definition, applied to every renewable_v1_1 execution of this population and grid)"
+    },
+    {
+      "id": "settlement-cash-bridge-residual-max",
+      "metricId": "settlement-cash-bridge-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) of, per generation row, |electricitySettlementExactMinor - G_k x P_k|, |electricitySettlementMinor - S_k|, |negativeSettlementPaymentMinor - max(0, -S_k)| and |realizedCreditCashMinor - input realizedCreditCashMinor|, and per projectFinance output period |cfadsMinor_k - (max(0, S_k) + realizedCreditCashMinor_k - (cashOperatingCostMinor_k + max(0, -S_k)) - taxPaidMinor_k - workingCapitalIncreaseMinor_k - maintenanceCapexMinor_k)| with drivers from the input project period (negative settlement is a payment, never clipped), with for interval k with project period dates [a_k, b_k) and COD = commercialOperationDate: H_k = max(0, (b_k - max(a_k, COD)) in days) x 24 hours; Y_k = max(0, a_k.year - COD.year - d_k) completed anniversaries of COD at interval start, d_k = 1 if (a_k.month, a_k.day) < (COD.month, COD.day) else 0; G_k = capacityMilliMw/1000 x (H_k - outageHours) x capacityFactorPpm/1000000 x (1 - curtailmentPpm/1000000) x (1 - annualDegradationPpm/1000000)^Y_k MWh; P_k = (contractSharePpm x contractPriceMinorPerMwh + (1000000 - contractSharePpm) x merchantPriceMinorPerMwh)/1000000 minor per MWh; S_k = G_k x P_k rounded half-even to an integer; exact rationals (GF-M44 v1 definition, applied to every renewable_v1_1 execution of this population and grid)"
+    },
+    {
+      "id": "cash-waterfall-residual-max",
+      "metricId": "cash-waterfall-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every executed path (study cases and grid points whose output has generation and projectFinance, including blocked_default_terms_required paths; rejected executions are excluded) of the projectFinance period cash residual |O_k + cfads_k - constructionCapexMinor_k + equityContributionMinor_k + sum drawMinor - sum (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - sponsorDistributionMinor_k - closingCashMinor_k| (O_0 = input openingCashMinor, O_k = closingCashMinor_{k-1}, cfads_k recomputed as in settlement-cash-bridge-residual-max), the facility principal roll-forward |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| with period 0 against the input facility openingPrincipalMinor and period k+1 against closingPrincipalMinor of period k, and |debtTailMinor - sum closingPrincipalMinor of the last output period|; integers, never the engine's cashResidualMinor or principalResidualMinor (GF-M44 v1 definition, applied to every renewable_v1_1 execution of this population and grid)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged (GF-M44 v1 definition, applied to every renewable_v1_1 execution of this population and grid)"
+    },
+    {
+      "id": "policy-rule-mismatch-count",
+      "metricId": "policy-rule-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions (cases and grid points) where renewable_v1_1 differs from the declared rules applied to renewable (1.0.0) on the same input: CREDIT_WITHOUT_OPERATION/realizedCreditCashMinor when 1.0.0 reports a generation row with activeHours 0 whose input interval has realizedCreditCashMinor > 0; otherwise the 1.0.0 output with modelVersion renewable-1.1.0 and, when 1.0.0 is computed with debtTailMinor != 0, computationStatus blocked_terminal_debt; a 1.0.0 refusal must be the same refusal"
+    },
+    {
+      "id": "terminal-debt-completion-count",
+      "metricId": "terminal-debt-completion-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "renewable_v1_1 executions reported computed with projectFinance.debtTailMinor != 0"
+    },
+    {
+      "id": "credit-without-operation-count",
+      "metricId": "credit-without-operation-count",
+      "unit": "intervals",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Non-refused renewable_v1_1 generation rows with activeHours 0 whose input interval has realizedCreditCashMinor > 0"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "minimum-operation-dscr",
+      "unit": "ratio",
+      "method": "smallest finite operation-period DSCR (exact rational from dscr numerator/denominator) over every executed path including grid points"
+    },
+    {
+      "metricId": "capacity-factor-dscr-sensitivity",
+      "unit": "ratio",
+      "method": "projectFinance.minimumOperationDscr at capacityFactorPpm 275000 minus at 225000 for reference-two-year-wind-farm, exact rationals"
+    },
+    {
+      "metricId": "funding-need-low-resource-low-price",
+      "unit": "USD minor units",
+      "method": "sum of projectFinance.periods fundingShortfallMinor of the low-resource-low-price matched scenario"
+    },
+    {
+      "metricId": "funding-need-max",
+      "unit": "USD minor units",
+      "method": "largest per-execution sum of projectFinance.periods fundingShortfallMinor over every executed path including grid points"
+    },
+    {
+      "metricId": "negative-settlement-payment-total",
+      "unit": "USD minor units",
+      "method": "sum of negativeSettlementPaymentMinor over every generation row of every executed path including grid points"
+    },
+    {
+      "metricId": "blocked-terminal-debt-count",
+      "unit": "executions",
+      "method": "renewable_v1_1 executions with computationStatus blocked_terminal_debt"
+    },
+    {
+      "metricId": "credit-refusal-count",
+      "unit": "executions",
+      "method": "renewable_v1_1 executions refused with CREDIT_WITHOUT_OPERATION"
+    }
+  ],
+  "thresholdPolicy": "Only exact invariants and pre-existing registered counts or limits are thresholded. Dispersion and sensitivity metrics are reported descriptively with no threshold, because the issue forbids inventing expected metrics.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "notClaimed": "Exact arithmetic and the two declared 1.1.0 rules on synthetic cases. No resource calibration, P50/P90, tax, lender or tenant result; not an activation or allowlisting of renewable-1_1_0."
+}
