@@ -1,0 +1,203 @@
+{
+  "experimentId": "GF-M48",
+  "experimentVersion": "v1",
+  "issue": 160,
+  "modelDefinitionId": "model-debt-schedule-engine",
+  "protocolSha256": "450a55fd342e3b8006360a0d4dfbd7baf7bc16395ee2d59121cd1eac3d6cc3d4",
+  "population": {
+    "study": "debt-2026-12-04",
+    "inputSha256": "1719bfd05066a1da02fd0a417916de1b66e3fca74fd2ab0a90e4323930f97e53",
+    "referenceCases": 7,
+    "modelExecutions": 17
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of debt-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen debt reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "principal-roll-forward-residual-max",
+      "metricId": "principal-roll-forward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over facility periods of computed executions (output without errorCode; reference cases and grid points) of |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor|, |openingPrincipalMinor - previous closingPrincipalMinor| (input openingPrincipalMinor in period 0), |principalBeforePaymentMinor - (openingPrincipalMinor + drawMinor)|, |unpaidInterestMinor - (interestDueMinor - interestPaidMinor)|, |unpaidFeesMinor - (feesDueMinor - feesPaidMinor)|, and per period |each remainingMaturityConcentrationMinor bucket - sum of closingPrincipalMinor of facilities with that maturityDate|; integers, never reading principalResidualMinor"
+    },
+    {
+      "id": "cash-roll-forward-residual-max",
+      "metricId": "cash-roll-forward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over periods of computed executions of |openingCashMinor + input operatingCashFlowMinor + sum of drawMinor - sum over facilities of (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor|, |openingCashMinor - previous closingCashMinor| (input openingCashMinor in period 0), |drawsMinor - sum of drawMinor|, |cashPaidMinor - sum of paid amounts| and |fundingShortfallMinor - (sum over facilities of unpaid fees, interest and mandatory principal due + max(0, reserveCashMinor - closingCashMinor))|; integers, never reading cashResidualMinor"
+    },
+    {
+      "id": "accrual-residual-max",
+      "metricId": "accrual-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over facility periods of computed executions of |accruedInterestMinor - half-even(sum over segments of P x (max(reference rate, referenceFloorPpm) + spreadPpm) / 1e6 x yf(segment))| and |accruedFeesMinor - (half-even(U x undrawnFeePpm / 1e6 x yf(period)) + input fixedFeeMinor)|, with P = openingPrincipalMinor + drawMinor, U = commitmentMinor - P (0 once maturityDate <= startDate), segments split at input ratePath effective dates strictly inside the period and the opening rate the last quote effective on or before startDate, yf from the facility dayCount (ACT/360 days/360, ACT/365F days/365, ACT/ACT_ISDA days in each calendar year over 365 or 366); plus |interestDueMinor - (previous unpaidInterestMinor + accruedInterestMinor)| and |feesDueMinor - (previous unpaidFeesMinor + accruedFeesMinor)| (input opening unpaid amounts in period 0); exact rationals"
+    },
+    {
+      "id": "commitment-limit-violation-count",
+      "metricId": "commitment-limit-violation-count",
+      "unit": "facility periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "facility periods of computed executions where principalBeforePaymentMinor > commitmentMinor, drawMinor != min(requested drawMinor, max(0, commitmentMinor - openingPrincipalMinor)) (capacity 0 once maturityDate <= startDate), deniedDrawMinor != requested drawMinor - drawMinor, closingPrincipalMinor < 0, or undrawnCapacityMinor != commitmentMinor - closingPrincipalMinor while maturityDate > endExclusive (0 otherwise)"
+    },
+    {
+      "id": "repayment-order-violation-count",
+      "metricId": "repayment-order-violation-count",
+      "unit": "facility periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "facility periods of computed executions whose paid amounts differ from the waterfall recomputed from inputs and due amounts: starting from A = openingCashMinor + operatingCashFlowMinor + sum of drawMinor and walking facilities by ascending priority, fees then interest then mandatory principal (the whole principal when maturityDate = endExclusive, else min(scheduledPrincipalMinor, principalBeforePaymentMinor)), each paid = min(due, max(0, remaining A)); then the sweep budget half-even(max(0, remaining A - reserveCashMinor) x sweepPpm / 1e6) is allocated by ascending priority to prepayAllowed facilities, each taking min(principal remaining after mandatory principal, remaining budget), and 0 to the others"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "criterionOutcomes": {
+    "reference-check-agreement": "passed",
+    "principal-roll-forward-residual-max": "passed",
+    "cash-roll-forward-residual-max": "passed",
+    "accrual-residual-max": "passed",
+    "commitment-limit-violation-count": "passed",
+    "repayment-order-violation-count": "passed",
+    "reexecution-mismatch-count": "passed"
+  },
+  "measurement": {
+    "module": "gfm_s03_venture.py",
+    "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e",
+    "dependencies": [
+      {
+        "module": "gfm_s03_common.py",
+        "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "value": 25.0,
+      "unit": "checks",
+      "denominator": 25,
+      "interval": null
+    },
+    {
+      "id": "principal-roll-forward-residual-max",
+      "value": 0.0,
+      "unit": "USD minor units",
+      "denominator": 32,
+      "interval": null
+    },
+    {
+      "id": "cash-roll-forward-residual-max",
+      "value": 0.0,
+      "unit": "USD minor units",
+      "denominator": 16,
+      "interval": null
+    },
+    {
+      "id": "accrual-residual-max",
+      "value": 0.0,
+      "unit": "USD minor units",
+      "denominator": 32,
+      "interval": null
+    },
+    {
+      "id": "commitment-limit-violation-count",
+      "value": 0.0,
+      "unit": "facility periods",
+      "denominator": 32,
+      "interval": null
+    },
+    {
+      "id": "repayment-order-violation-count",
+      "value": 0.0,
+      "unit": "facility periods",
+      "denominator": 32,
+      "interval": null
+    },
+    {
+      "id": "effective-financing-cost-senior",
+      "value": 0.15161290322580645,
+      "unit": "ratio",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "maturity-concentration-max-share",
+      "value": 0.8730941920287923,
+      "unit": "ratio",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "sweep-allocation-total",
+      "value": 11007.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "funding-shortfall-max",
+      "value": 6986.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "capacity-exhaustion-denied-draw",
+      "value": 10000.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "day-count-interest-sensitivity",
+      "value": -64.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 17,
+      "interval": null
+    }
+  ],
+  "unavailableMetrics": {},
+  "status": "passed",
+  "computation": "passed",
+  "proof": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "environment": {
+    "python": "3.12.14",
+    "implementation": "CPython"
+  },
+  "limitations": [
+    "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+    "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+    "Passing invariants is not evidence of predictive accuracy or investment utility."
+  ]
+}

@@ -1,0 +1,13 @@
+# Development phase overrun and absorption stress
+
+`gefi_quant.re_development_phase_stress.re_development_phase_stress` (`re-development-phase-stress-1.0.0`) applies caller-declared cost and timing stress to the existing GF-M45 monthly ledger. The caller identifies one phase per scenario and declares its cost change, completion delay and additional absorption delay. [GF-M45 issue](https://github.com/GenerativeFinance/gefi/issues/157)
+
+The model allocates the revised phase cost to the original payment months by taking differences of half-even rounded cumulative spend. This reconciles to the single rounded stressed total and keeps the original budget available for variance. The completion date shifts by calendar months, retaining the day where available or using month-end. Contracts for that phase and their identified receipts shift by the completion plus absorption delay. This preserves each collection lag. Cash outflows, debt actions and contributions outside the changed phase costs remain on their original dates.
+
+Due months on or after the horizon end remain separate from the processed ledger with their original contract and receipt identities. The existing financing model can stop earlier under contractual default. Planned receipt entries visible after a stop do not imply funded cash. Unsold stock, receivables or debt tail can keep profit, distribution and IRR unavailable. Any separate appraisal remains governed by its own explicit assumptions.
+
+## Synthetic worked example
+
+In the three-unit fixture, phase A costs 800,000 USD minor units on its original schedule. The downside increases that to 1,000,000 and adds one month of completion delay and one of absorption. Two contracts at 900,000 each and their associated receipts move to April and May, outside the March financing horizon. The first interval has 70,000 cash deficit plus 3,720 of unpaid interest, a 73,720 minor-unit funding shortfall. The independent phase B sale remains in the plan. The realized developer profit and distribution are unavailable. The base and 12.5% lower-cost scenarios complete with 1,219,200 and 1,319,200 of modeled profit respectively, with zero collection residual. [Complete synthetic inputs, expected identities and observed results](../../services/quant-engine/tests/reference_studies/re-development-phase-stress-2026-12-07-observed.json)
+
+The scenarios are deterministic sensitivity inputs, without calibrated cost or absorption probabilities, observed market prices, release approval, or project activation. The existing development, appraisal and registered experiment histories keep their identities.

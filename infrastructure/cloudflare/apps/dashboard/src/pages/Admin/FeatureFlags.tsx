@@ -11,7 +11,7 @@ const INITIAL_FLAGS: Flag[] = [
   { id:"fl-004", name:"live_ticker_websocket",      description:"Switch ticker from polling to WebSocket stream",           enabled:false, rollout:0,   env:"staging" },
   { id:"fl-005", name:"onboarding_v2",              description:"New 4-step onboarding flow with jurisdiction compliance",  enabled:true,  rollout:100, env:"all" },
   { id:"fl-006", name:"compliance_center_v2",       description:"New compliance center with proof viewer and audit export", enabled:true,  rollout:100, env:"prod" },
-  { id:"fl-007", name:"tmcshapley_leaderboard",     description:"Show TMC-Shapley contribution scores in federation UI",    enabled:true,  rollout:75,  env:"prod" },
+  { id:"fl-007", name:"tmcshapley_leaderboard",     description:"Show reference contribution evidence in federation UI",    enabled:true,  rollout:75,  env:"prod" },
   { id:"fl-008", name:"sovereign_terraform_module", description:"Expose sovereign tenant Terraform module download",        enabled:false, rollout:0,   env:"staging" },
 ];
 

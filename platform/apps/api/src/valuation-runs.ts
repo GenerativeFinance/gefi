@@ -20,8 +20,46 @@ export const ValuationRequest = z.object({
   modelId: z.uuid(), modelVersion: z.number().int().positive().safe(),
   input: z.record(z.string(), z.json()), proofRequired: z.boolean(), scenarioId: z.uuid().optional(),
 }).strict();
-const outputIdentity = z.object({ modelVersion: z.string(), currency: z.string(), minorDigits: z.number(),
-  computationStatus: z.enum(["computed", "blocked_unresolved_priorities"]) }).passthrough();
+const moneyContext = z.object({ currency: z.string(), minorDigits: z.number() });
+const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
+  // Recapitalization reports an unfunded refinancing or debt schedule as a blocked outcome, not an error.
+  computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_insufficient_refinancing", "blocked_debt_funding"]) });
+const runwayIdentity = z.object({
+  model: z.literal("GF-M38"),
+  modelVersion: z.string(),
+  projection: moneyContext,
+  experimentStatus: z.literal("not_run"),
+  alertDeliveryStatus: z.literal("not_measured"),
+  assurance: z.literal("unsupported_complete_workload"),
+});
+
+// GF-M31 projects startup statements; it reports no computation status and must never read as GF-M38 runway.
+const startupIdentity = moneyContext.extend({
+  model: z.literal("GF-M31"),
+  modelVersion: z.string(),
+  scenarioId: z.string(),
+  experimentStatus: z.literal("not_run"),
+  assurance: z.literal("unsupported_complete_workload"),
+});
+
+function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
+  const runway = versionId === "runway-1_0_0";
+  const expected = moneyContext.parse(runway ? input.cash : input);
+  if (versionId === "startup-1_0_0") {
+    const startup = startupIdentity.parse(output);
+    if (startup.modelVersion !== tag || startup.currency !== expected.currency || startup.minorDigits !== expected.minorDigits
+        || startup.scenarioId !== input.scenarioId) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return "computed";
+  }
+  const summary = runway ? runwayIdentity.parse(output) : outputIdentity.parse(output);
+  const actual = "projection" in summary ? summary.projection : summary;
+  if (summary.modelVersion !== tag || actual.currency !== expected.currency || actual.minorDigits !== expected.minorDigits) {
+    throw new Error("valuation_output_identity_mismatch");
+  }
+  return "computationStatus" in summary ? summary.computationStatus : "computed";
+}
 
 const scenarioInputs = {
   "liquidation-1_0_0": { key: "opening_cash_minor", field: "openingCashMinor" },
@@ -221,17 +259,14 @@ export async function executeValuation(repository: Repository, principal: Princi
       exitCode = outcome.exitCode;
       if ("reason" in outcome) reason = outcome.reason;
       else {
-        const summary = outputIdentity.parse(outcome.output);
-        if (summary.modelVersion !== producer.tag || summary.currency !== request.input.currency || summary.minorDigits !== request.input.minorDigits) {
-          throw new Error("valuation_output_identity_mismatch");
-        }
+        const computationStatus = checkedOutput(versionId, producer.tag, request.input, outcome.output);
         content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });
         const bytes = Buffer.from(content);
         if (bytes.length > valuationArtifactBytes) throw new Error("valuation_artifact_limit");
         receipt = OutputReceipt.parse({ id: randomUUID(), scope, runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId,
           createdAt: new Date().toISOString(), artifact: { id: randomUUID(), bytes: bytes.length, sha256: await bytesDigest(bytes), mediaType: "application/json" } });
-        status = summary.computationStatus === "computed" ? "passed" : "blocked";
-        reason = summary.computationStatus === "computed" ? "valuation_output_recorded" : summary.computationStatus;
+        status = computationStatus === "computed" ? "passed" : "blocked";
+        reason = computationStatus === "computed" ? "valuation_output_recorded" : computationStatus;
       }
     } catch {
       // Retain the attempt with its actual process status and no accepted artifact.

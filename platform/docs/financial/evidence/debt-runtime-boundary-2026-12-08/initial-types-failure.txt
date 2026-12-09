@@ -1,0 +1,29 @@
+
+> @gefi/db@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-160-construction-runtime-20261208/platform/packages/db
+> tsc --noEmit
+
+src/migration-state.test.ts(3,31): error TS2307: Cannot find module 'node:url' or its corresponding type declarations.
+src/migration-state.ts(2,31): error TS2307: Cannot find module 'node:url' or its corresponding type declarations.
+src/postgres.integration.ts(5,6): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/postgres.integration.ts(8,21): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/recovery-driver.ts(3,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/recovery-driver.ts(4,26): error TS2307: Cannot find module 'node:child_process' or its corresponding type declarations.
+src/recovery-driver.ts(5,26): error TS2307: Cannot find module 'node:fs/promises' or its corresponding type declarations.
+src/recovery-driver.ts(6,22): error TS2307: Cannot find module 'node:path' or its corresponding type declarations.
+src/recovery-driver.ts(7,27): error TS2307: Cannot find module 'node:util' or its corresponding type declarations.
+src/recovery-driver.ts(23,30): error TS2580: Cannot find name 'Buffer'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/repository.test.ts(5,67): error TS2307: Cannot find module 'node:fs/promises' or its corresponding type declarations.
+src/repository.test.ts(6,24): error TS2307: Cannot find module 'node:os' or its corresponding type declarations.
+src/repository.test.ts(7,31): error TS2307: Cannot find module 'node:url' or its corresponding type declarations.
+src/repository.test.ts(8,42): error TS2307: Cannot find module 'node:child_process' or its corresponding type declarations.
+src/repository.test.ts(9,28): error TS2307: Cannot find module 'node:crypto' or its corresponding type declarations.
+src/repository.test.ts(13,13): error TS2552: Cannot find name 'process'. Did you mean 'processes'?
+src/repository.test.ts(25,28): error TS2552: Cannot find name 'process'. Did you mean 'processes'?
+src/repository.test.ts(29,28): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/repository.test.ts(30,28): error TS7006: Parameter 'b' implicitly has an 'any' type.
+src/restore.test.ts(4,31): error TS2307: Cannot find module 'node:url' or its corresponding type declarations.
+src/restore.test.ts(8,13): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+src/restore.test.ts(9,20): error TS2580: Cannot find name 'process'. Do you need to install type definitions for node? Try `npm i --save-dev @types/node`.
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-160-construction-runtime-20261208/platform/packages/db:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/db@0.1.0 typecheck: `tsc --noEmit`
+Exit status 2

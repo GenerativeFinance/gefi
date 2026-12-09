@@ -1,0 +1,655 @@
+{
+  "capability": "prediction",
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M06",
+  "historicalEvidence": {
+    "outcome": "inconclusive",
+    "report": {
+      "path": "evaluation/results/gfm06-credit-calibration/final-attempt-1.json",
+      "sha256": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59"
+    },
+    "scope": "Original29400 synthetic loans, not this supplement",
+    "version": "credit-oracle-1.0.0"
+  },
+  "horizon": {
+    "informationCutoff": "Observation date must not be after decisionDate.",
+    "months": "Caller-declared 1\u2013120; the registered study covers 12 months and 90+ days past due only."
+  },
+  "inputSchema": {
+    "$defs": {
+      "decimalOutput": {
+        "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "minor": {
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "type": "string"
+      },
+      "number": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "applicant": {
+        "additionalProperties": false,
+        "properties": {
+          "decisionDate": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "features": {
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "observedAt": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/number"
+                    }
+                  },
+                  "required": [
+                    "value",
+                    "observedAt",
+                    "sourceId"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "propertyNames": {
+              "$ref": "#/$defs/id"
+            },
+            "type": "object"
+          },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "lenderId": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "required": [
+          "id",
+          "lenderId",
+          "decisionDate",
+          "features"
+        ],
+        "type": "object"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "ead": {
+        "additionalProperties": false,
+        "properties": {
+          "amountMinor": {
+            "$ref": "#/$defs/minor"
+          },
+          "sourceId": {
+            "$ref": "#/$defs/id"
+          },
+          "status": {
+            "enum": [
+              "estimated",
+              "assumed"
+            ]
+          }
+        },
+        "required": [
+          "amountMinor",
+          "status",
+          "sourceId"
+        ],
+        "type": "object"
+      },
+      "lgd": {
+        "additionalProperties": false,
+        "properties": {
+          "sourceId": {
+            "$ref": "#/$defs/id"
+          },
+          "status": {
+            "enum": [
+              "estimated",
+              "assumed"
+            ]
+          },
+          "value": {
+            "$ref": "#/$defs/number"
+          }
+        },
+        "required": [
+          "value",
+          "status",
+          "sourceId"
+        ],
+        "type": "object"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "policy": {
+        "additionalProperties": false,
+        "properties": {
+          "approveBelowPd": {
+            "$ref": "#/$defs/number"
+          },
+          "declineAtOrAbovePd": {
+            "$ref": "#/$defs/number"
+          },
+          "thinFileFeature": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "thinFileMinimum": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "approveBelowPd",
+          "declineAtOrAbovePd",
+          "thinFileFeature",
+          "thinFileMinimum"
+        ],
+        "type": "object"
+      },
+      "requestedAssurance": {
+        "const": "none"
+      },
+      "scorecard": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultDefinition": {
+            "$ref": "#/$defs/id"
+          },
+          "features": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "coefficient": {
+                  "$ref": "#/$defs/number"
+                },
+                "name": {
+                  "$ref": "#/$defs/id"
+                },
+                "postOutcome": {
+                  "const": false
+                },
+                "reference": {
+                  "$ref": "#/$defs/number"
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "name",
+                "coefficient",
+                "reference",
+                "required",
+                "postOutcome"
+              ],
+              "type": "object"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "horizonMonths": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "intercept": {
+            "$ref": "#/$defs/number"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "horizonMonths",
+          "defaultDefinition",
+          "intercept",
+          "features"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "scorecard",
+      "applicant",
+      "currency",
+      "minorDigits",
+      "lgd",
+      "ead",
+      "policy",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 119,
+  "limitations": [
+    "No automatic underwriting or fairness claim. LGD and EAD are supplied, not estimated by this operation.",
+    "Output does not contain individual probability intervals; cohort uncertainty is in the study.",
+    "The synthetic final study was inconclusive.",
+    "No coefficient fit, prediction on registered final populations, final holdout reuse, new empirical study, authorized API/registry admission or FZKML work.",
+    "New supplement experiment is not_run. This calculation correction cannot improve/reclassify the retained inconclusive outcome.",
+    "Structural schemas reuse the accepted typed shape, extending whole-observation null explicitly. Runtime still checks cross-field policy, dates, ranges and signed64 amounts."
+  ],
+  "missingValues": {
+    "identity": "Original submitted input digest is configurationSha256. Normalized computationInputSha256 is separate, with sorted optionalNullToAbsent names.",
+    "optional": "An omitted optional feature OR whole-observation null uses the explicit declared reference, marked missing_reference_imputed. Observed zero remains observed zero.",
+    "required": "Required omitted OR null observation keeps PD/expected loss unavailable and manual escalation. A nonnull observation with null value is invalid, not reference-imputed."
+  },
+  "modelDefinitionId": "model-credit-oracle",
+  "operationScope": "supplied_logistic_scorecard_with_explicit_optional_null_absence_equivalence_only",
+  "outputSchema": {
+    "$defs": {
+      "decimalOutput": {
+        "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+        "type": "string"
+      },
+      "id": {
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+        "type": "string"
+      },
+      "minor": {
+        "pattern": "^(0|[1-9][0-9]{0,18})$",
+        "type": "string"
+      },
+      "number": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,18})?$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "applicantId": {
+        "$ref": "#/$defs/id"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "computationStatus": {
+        "enum": [
+          "completed",
+          "unavailable"
+        ]
+      },
+      "configurationSha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "decisionDate": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "escalations": {
+        "items": {
+          "enum": [
+            "MISSING_REQUIRED_FEATURE",
+            "THIN_FILE",
+            "GREY_BAND_PD"
+          ]
+        },
+        "type": "array"
+      },
+      "expectedLossMinor": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/minor"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "experimentScope": {
+        "const": "unregistered_missingness_controls_supplement"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "exposureAtDefault": {
+        "additionalProperties": false,
+        "properties": {
+          "amountMinor": {
+            "$ref": "#/$defs/minor"
+          },
+          "sourceId": {
+            "$ref": "#/$defs/id"
+          },
+          "status": {
+            "enum": [
+              "estimated",
+              "assumed"
+            ]
+          }
+        },
+        "required": [
+          "amountMinor",
+          "status",
+          "sourceId"
+        ],
+        "type": "object"
+      },
+      "featureProvenance": {
+        "additionalProperties": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "observedAt": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "sourceId": {
+                  "$ref": "#/$defs/id"
+                },
+                "status": {
+                  "const": "observed"
+                }
+              },
+              "required": [
+                "status",
+                "observedAt",
+                "sourceId"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "status": {
+                  "enum": [
+                    "missing_required",
+                    "missing_reference_imputed"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "type": "object"
+      },
+      "lenderId": {
+        "$ref": "#/$defs/id"
+      },
+      "limitations": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "logOdds": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/decimalOutput"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "lossGivenDefault": {
+        "additionalProperties": false,
+        "properties": {
+          "sourceId": {
+            "$ref": "#/$defs/id"
+          },
+          "status": {
+            "enum": [
+              "estimated",
+              "assumed"
+            ]
+          },
+          "value": {
+            "$ref": "#/$defs/decimalOutput"
+          }
+        },
+        "required": [
+          "value",
+          "status",
+          "sourceId"
+        ],
+        "type": "object"
+      },
+      "missingRequired": {
+        "items": {
+          "$ref": "#/$defs/id"
+        },
+        "type": "array"
+      },
+      "missingnessPolicy": {
+        "const": "optional_null_equivalent_to_absence_at_declared_reference"
+      },
+      "model": {
+        "const": "GF-M06"
+      },
+      "modelVersion": {
+        "const": "credit-oracle-missing-1.0.0"
+      },
+      "normalization": {
+        "additionalProperties": false,
+        "properties": {
+          "computationInputSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "optionalNullToAbsent": {
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "maxItems": 30,
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "optionalNullToAbsent",
+          "computationInputSha256"
+        ],
+        "type": "object"
+      },
+      "policyCandidate": {
+        "enum": [
+          "manual_escalation",
+          "approve_candidate",
+          "decline_candidate"
+        ]
+      },
+      "probabilityOfDefault": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/decimalOutput"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "reasonCodes": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "feature": {
+              "$ref": "#/$defs/id"
+            },
+            "logOddsContribution": {
+              "$ref": "#/$defs/decimalOutput"
+            }
+          },
+          "required": [
+            "feature",
+            "logOddsContribution"
+          ],
+          "type": "object"
+        },
+        "maxItems": 4,
+        "type": "array"
+      },
+      "recommendationStatus": {
+        "const": "reviewer_decision_required"
+      },
+      "scorecard": {
+        "additionalProperties": false,
+        "properties": {
+          "defaultDefinition": {
+            "$ref": "#/$defs/id"
+          },
+          "horizonMonths": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "horizonMonths",
+          "defaultDefinition"
+        ],
+        "type": "object"
+      },
+      "sourceIdentityStatus": {
+        "const": "caller_declared_not_registry_verified"
+      },
+      "upstreamModelVersion": {
+        "const": "credit-oracle-1.0.0"
+      }
+    },
+    "required": [
+      "model",
+      "modelVersion",
+      "configurationSha256",
+      "experimentStatus",
+      "assurance",
+      "sourceIdentityStatus",
+      "computationStatus",
+      "scorecard",
+      "applicantId",
+      "lenderId",
+      "decisionDate",
+      "probabilityOfDefault",
+      "logOdds",
+      "lossGivenDefault",
+      "exposureAtDefault",
+      "expectedLossMinor",
+      "currency",
+      "reasonCodes",
+      "missingRequired",
+      "featureProvenance",
+      "policyCandidate",
+      "escalations",
+      "recommendationStatus",
+      "limitations",
+      "upstreamModelVersion",
+      "experimentScope",
+      "missingnessPolicy",
+      "normalization"
+    ],
+    "type": "object"
+  },
+  "permittedUse": [
+    "Supervised analysis of a supplied scorecard on permitted data; synthetic integration examples."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/credit_oracle.py",
+        "sha256": "f420d96bfc1ea6a7e8e320e00da0fcfb5db29a6ebeed2fa29f3c84e28c5b91f2"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/forecast_common.py",
+        "sha256": "ef8438dcbc7be2adc02c7bb952f5ee4d3058a35b41af9f8ef7192551f1590fb9"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/glm_fit.py",
+        "sha256": "68504c989576fe258942c7ee6f199e20ab07165fe77c87191ee718607163dc77"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.credit_oracle_missing.score_borrower_consistent_missing",
+    "modelVersionId": "credit-oracle-missing-1_0_0",
+    "module": "gefi_quant.credit_oracle_missing",
+    "path": "services/quant-engine/gefi_quant/credit_oracle_missing.py",
+    "sha256": "104b21a1ac105a39e750d3718782578583e8e78108e52199eeb043fc44144dca",
+    "version": "credit-oracle-missing-1.0.0"
+  },
+  "rounding": {
+    "cash": "Expected loss is PD \u00d7 LGD \u00d7 EAD, rounded half to even to a minor unit.",
+    "statistics": "12 decimal places, half to even."
+  },
+  "units": {
+    "pdAndLgd": "Dimensionless probabilities in [0,1], decimal strings. EAD and expected loss are exact minor-unit strings in the declared ISO-style currency. Feature units must match the admitted scorecard."
+  },
+  "upstreamContract": {
+    "path": "services/quant-engine/declarations/credit-oracle-1.0.0.json",
+    "sha256": "2f961bd5a04eb5b5725396acabfa248d5983e2ffb20af993937b78e9196978c1"
+  }
+}

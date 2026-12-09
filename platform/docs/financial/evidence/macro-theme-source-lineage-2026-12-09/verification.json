@@ -1,0 +1,255 @@
+{
+  "repository": "GenerativeFinance/gefi",
+  "scope": "archived_synthetic_theme_source_lineage_only",
+  "baseRevision": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "testedRevision": "cde450d1d5aac897d9aff5e891cb386672779d0d",
+  "initialPassingBrowserRevision": "3afaace9e31da68d2c399488ad57cf956c729985",
+  "route": "/evidence/experiment#macro-theme-lineage",
+  "tools": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "python": "3.12.14",
+    "next": "15.5.29",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6"
+  },
+  "checks": {
+    "normalWeb": {
+      "passed": 469,
+      "failed": 0,
+      "skipped": 0,
+      "newLineageTests": 7
+    },
+    "unchangedKernel": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "focusedEslint": "passed",
+    "productionBuild": "passed",
+    "exactGitSourceLinks": 4,
+    "browserWidths": [
+      1440,
+      1024,
+      390
+    ],
+    "visualConfirmationWidths": [
+      1440,
+      390
+    ],
+    "browserPageErrors": 0,
+    "browserApiRequests": 0,
+    "mobileArrowRightTableScrolling": "passed"
+  },
+  "cases": [
+    {
+      "id": "base",
+      "resultId": "theme-result-base",
+      "attemptId": "theme-attempt-base",
+      "artifactSha256": "314f7adf7e4b9e555d52204010a4aecfe37ed6a232775deba9fe149ac3882799",
+      "definitionVersion": "v1",
+      "signalOn": "2026-01-15",
+      "tradeOn": "2026-01-16",
+      "outcome": "passed",
+      "sourceRecordSha256": "4694d1bcfc8381f1ae94e2789591f095b35d0dbbf8bd22792663da32ba551091",
+      "themes": [
+        {
+          "theme": "growth",
+          "full": "7/20",
+          "knownPartial": "7/20",
+          "nativeAssetMap": "7/20"
+        },
+        {
+          "theme": "inflation",
+          "full": "1/2",
+          "knownPartial": "1/2",
+          "nativeAssetMap": "1/2"
+        }
+      ]
+    },
+    {
+      "id": "revised",
+      "resultId": "theme-result-revised",
+      "attemptId": "theme-attempt-revised",
+      "artifactSha256": "f1bdb25de4764e0778e854c7f179415b6306c5ac5c74d4e84232a13eafa471f4",
+      "definitionVersion": "v2",
+      "signalOn": "2026-02-14",
+      "tradeOn": "2026-02-15",
+      "outcome": "passed",
+      "sourceRecordSha256": "ee5ec6b555a6b1a2431b47aa9fd7df83933e9ee6ed19b669f2d092f592353c85",
+      "themes": [
+        {
+          "theme": "growth",
+          "full": "-3/8",
+          "knownPartial": "-3/8",
+          "nativeAssetMap": "-3/8"
+        },
+        {
+          "theme": "inflation",
+          "full": "-7/20",
+          "knownPartial": "-7/20",
+          "nativeAssetMap": "-7/20"
+        }
+      ]
+    },
+    {
+      "id": "unresolved",
+      "resultId": "theme-result-unresolved",
+      "attemptId": "theme-attempt-unresolved",
+      "artifactSha256": "caf6e8f8e4f7ba772d7c90e1c83eefe882c46403e2f6c79ed4d5dc12ae145c19",
+      "definitionVersion": "v1",
+      "signalOn": "2026-01-15",
+      "tradeOn": "2026-01-16",
+      "outcome": "inconclusive",
+      "sourceRecordSha256": "c1f51a5bf398d4f0a2b057ae84510ce4f02ae14dd814e55241e2a8b35c5832da",
+      "themes": [
+        {
+          "theme": "growth",
+          "full": null,
+          "knownPartial": "9/40",
+          "nativeAssetMap": "7/20"
+        },
+        {
+          "theme": "inflation",
+          "full": null,
+          "knownPartial": "7/16",
+          "nativeAssetMap": "1/2"
+        }
+      ]
+    }
+  ],
+  "retainedFailures": [
+    "Initial focused path check6pass/1fail, ENOENT; corrected relative path and7/7passed without changing pin/assertion.",
+    "Initial sandbox dependency/font fetch failures; authorized frozen install and build passed.",
+    "Initial projection key-order comparison refused; Node structural equality fixed display construction without arithmetic changes."
+  ],
+  "newQuantitativeStudy": false,
+  "uiRecalculatesExposure": false,
+  "uiSelectsVintages": false,
+  "uiPerformsAdmission": false,
+  "preservedOwnerScopes": [
+    "#389 calculation and original reference outputs",
+    "#411 reference admission and receipts",
+    "#865 vintage replay and retained failed outcome",
+    "#915 arithmetic/server validation and three original archived readbacks",
+    "shared API/schema/CI/activation"
+  ],
+  "limitations": [
+    "Local demo-configured production Next/headless Chromium only. No deployed Pages, authenticated runtime, screen-reader or cross-browser acceptance.",
+    "All release/consensus/issuer/country/loading references are synthetic. No vendor source, timestamp, current-use permission or economic-unit qualification is inferred.",
+    "Archive integrity and UI labels are not source-selection or execution proof, empirical forecast quality or authorized admission. Full GF-M55 remains not_run."
+  ],
+  "artifacts": [
+    {
+      "path": "browser-tests.txt",
+      "bytes": 1509,
+      "sha256": "2a01e6ca8714d2b8762fa7effe23ee309e5b777a7d5ba916a0ff6e697cd02974"
+    },
+    {
+      "path": "browser.json",
+      "bytes": 2009,
+      "sha256": "adbd7c89cd3b2e413e09e023cfac4bc22b5f278dc5a9b75fde0c79f385b66796"
+    },
+    {
+      "path": "build.txt",
+      "bytes": 7290,
+      "sha256": "1db6495da67c31da4136e4f4506eb3ef37bd5b83709f5d3cb9798d232a67b8a9"
+    },
+    {
+      "path": "focused-tests.txt",
+      "bytes": 896,
+      "sha256": "2b115bf6a90121641f8d62402c3004ccbc4ad32146c910359746f54ab0678b4e"
+    },
+    {
+      "path": "initial-browser-pass.json",
+      "bytes": 2009,
+      "sha256": "8767080cd7fae69298db96120fc10525209ef01fac646e8519d33f4f084c8de1"
+    },
+    {
+      "path": "initial-browser-pass.txt",
+      "bytes": 1509,
+      "sha256": "2a01e6ca8714d2b8762fa7effe23ee309e5b777a7d5ba916a0ff6e697cd02974"
+    },
+    {
+      "path": "install.txt",
+      "bytes": 1598,
+      "sha256": "98d9779657ac60c54c71c5941bbcc5202662b3f020c734e3290e2000656a657b"
+    },
+    {
+      "path": "kernel-tests.txt",
+      "bytes": 972,
+      "sha256": "3613b93250136e3cb04067e30b3a7cde528531caf083238380a9205be90c34e2"
+    },
+    {
+      "path": "lint.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "macro-theme-base-1024.png",
+      "bytes": 489345,
+      "sha256": "552bb7bc4f45b5d7118854fc4db5e21677ae5a86c5b85d23f90022fbed940f4e"
+    },
+    {
+      "path": "macro-theme-base-1440.png",
+      "bytes": 490446,
+      "sha256": "88ec2bfc5b28ef789127bc4485dbc1034e07081089364601d742f40835062c26"
+    },
+    {
+      "path": "macro-theme-base-390.png",
+      "bytes": 465752,
+      "sha256": "ae403c3da2dfd60081dd0077f8225b15d99dd428732cdb0bbf9e721edc79210a"
+    },
+    {
+      "path": "macro-theme-unresolved-1024.png",
+      "bytes": 445981,
+      "sha256": "a127dc5975f56bba7c6f9fcedf7811bf556fb72287906ed3fb266afa4530d914"
+    },
+    {
+      "path": "macro-theme-unresolved-1440.png",
+      "bytes": 451550,
+      "sha256": "94b1e5d2c44106b731840111c5ef836ac8fa1297a8e83b3386405a62f510e46d"
+    },
+    {
+      "path": "macro-theme-unresolved-390.png",
+      "bytes": 420382,
+      "sha256": "2a3389a1e5a2cb2c4103cae2610a380fd757f7c4a70f1dcbaca819cdc004b911"
+    },
+    {
+      "path": "retained-font-download-failure.txt",
+      "bytes": 2822,
+      "sha256": "367f775e0e89b3166af7199b2a8172b3c86e162e88229d408a11bcb60bcbbf3f"
+    },
+    {
+      "path": "retained-initial-test-path-failure.txt",
+      "bytes": 2192,
+      "sha256": "8931a337cc91272683024a38e83a9fc3351fe18eb128d504a53cd36d8da14c67"
+    },
+    {
+      "path": "retained-observations.md",
+      "bytes": 1502,
+      "sha256": "ca9bf7a3723e4f204ab19016f2fd6807ceef1efa86708a37ce80deb7a7d41c05"
+    },
+    {
+      "path": "retained-sandbox-install-failure.txt",
+      "bytes": 9659,
+      "sha256": "f50620ddb2c6673d15470e518cab07d8da724f938f5162ea8e63930d4be75ca3"
+    },
+    {
+      "path": "source-links.json",
+      "bytes": 1783,
+      "sha256": "ecf156357488f2221f89030a9c22f5395a77a207df24f5c9de194e5f033f9fe0"
+    },
+    {
+      "path": "typecheck.txt",
+      "bytes": 165,
+      "sha256": "56789c432879fbdc7675ecb6995d427dfba2bd44fcdb3e28b723c0f37b581e9c"
+    },
+    {
+      "path": "web-tests.txt",
+      "bytes": 96419,
+      "sha256": "454fb77c1908bec45e3d9e113def3b1f35201d4c2c37a4cc58542c1529a43fd5"
+    }
+  ]
+}

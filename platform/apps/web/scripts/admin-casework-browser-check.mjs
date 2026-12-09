@@ -7,19 +7,109 @@ const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-admin-casework";
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
-const page = await browser.newPage();
 const errors = [];
 const requests = [];
-page.on("pageerror", (error) => errors.push(String(error)));
-page.on("console", (m) => { if (m.type() === "error" && /hydrat|#418|#423/i.test(m.text())) errors.push(m.text()); });
-page.on("request", (request) => {
-  if (request.method() !== "GET") requests.push(`${request.method()} ${request.url()}`);
-});
+async function newPage(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  page.on("pageerror", (error) => errors.push(String(error)));
+  page.on("console", (m) => { if (m.type() === "error" && /hydrat|#418|#423/i.test(m.text())) errors.push(m.text()); });
+  page.on("request", (request) => {
+    if (request.method() !== "GET" || new URL(request.url()).pathname.endsWith("/v1/audit"))
+      requests.push(`${request.method()} ${request.url()}`);
+  });
+  return page;
+}
 const checks = [];
+
+async function verifySupportDetail(width) {
+  const page = await newPage(width);
+  const root = page.getByTestId("admin-casework");
+  const detail = root.getByTestId("case-SUP-0118");
+  const timeline = detail.getByTestId("timeline-SUP-0118");
+  const actions = detail.getByRole("group", { name: "Actions for SUP-0118" });
+  const focused = (id) => page.waitForFunction((value) => document.activeElement?.id === value, id);
+  const actor = root.getByLabel("Act as (demo perspective)");
+  const back = root.getByRole("link", { name: "Back to case queues" });
+  const press = async (control, key = "Enter") => {
+    await control.focus();
+    await page.keyboard.press(key);
+  };
+  const expectCase = async (entries, actionNames) => {
+    await page.waitForURL(url => url.pathname === "/admin" && url.searchParams.get("case") === "SUP-0118");
+    await root.getByRole("heading", { name: "Support case SUP-0118", exact: true }).waitFor();
+    await detail.waitFor();
+    for (const resource of ["FR-118", "guest-7731"]) await detail.getByText(resource, { exact: true }).waitFor();
+    assert.deepEqual(await timeline.getByRole("listitem").allInnerTexts(), entries);
+    assert.deepEqual(await actions.getByRole("button").allTextContents(), actionNames);
+    assert.equal(await root.getByTestId("case-SUP-0120").count(), 0);
+  };
+  const initialTimeline = ["1 Dec 2026, 08:30 UTC · Request opened in-app"];
+  const openActions = ["Check the requester's effective access", "Ask the project owner to decide"];
+
+  await page.goto(base + "/admin?case=SUP-9999");
+  await root.getByRole("heading", { name: "Case unavailable" }).waitFor();
+  await focused("ac-title");
+  assert.equal(await detail.count(), 0);
+  await page.keyboard.press("Tab");
+  assert.ok(await back.evaluate(el => document.activeElement === el));
+  await page.keyboard.press("Enter");
+  await focused("ac-open-support");
+  await page.keyboard.press("Enter");
+  await root.getByRole("heading", { name: "Support case SUP-0118", exact: true }).waitFor();
+  await focused("ac-title");
+  await expectCase(initialTimeline, openActions);
+
+  await press(actor, "End");
+  await root.getByText(/^Case restricted for this demo perspective/).waitFor();
+  assert.equal(await detail.count(), 0);
+  await page.reload();
+  await root.getByText(/^Case restricted for this demo perspective/).waitFor();
+  assert.equal(await detail.count(), 0);
+  await focused("ac-title");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await focused("ac-actor");
+  await page.keyboard.press("Home");
+  await expectCase(initialTimeline, openActions);
+
+  const directory = root.getByLabel("Simulate the directory being unavailable");
+  const result = detail.getByTestId("result-SUP-0118");
+  await press(directory, "Space");
+  await press(actions.getByRole("button", { name: openActions[0], exact: true }));
+  assert.equal(await result.getAttribute("data-outcome"), "service_unavailable");
+  assert.ok(await result.evaluate(el => document.activeElement === el));
+  await expectCase(initialTimeline, openActions);
+  await press(directory, "Space");
+  await press(detail.getByRole("button", { name: `Retry: ${openActions[0]}`, exact: true }));
+  assert.equal(await result.getAttribute("data-outcome"), "done");
+  assert.match(await result.innerText(), /no grant on FR-118.*cannot grant it/);
+  assert.ok(await result.evaluate(el => document.activeElement === el));
+  const completedTimeline = [...initialTimeline, "This tab · Kenji Mori explained the effective access: no FR-118 grant"];
+  await expectCase(completedTimeline, []);
+
+  await press(detail.getByRole("link", { name: "Federated round" }));
+  await page.waitForURL("**/federations");
+  await page.goBack();
+  await expectCase(completedTimeline, []);
+  await page.reload();
+  await focused("ac-title");
+  await expectCase(completedTimeline, []);
+  await page.keyboard.press("Tab");
+  assert.ok(await back.evaluate(el => document.activeElement === el));
+  await page.keyboard.press("Enter");
+  await focused("ac-open-support");
+  await page.keyboard.press("Enter");
+  await expectCase(completedTimeline, []);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  assert.ok(overflow <= 0, `support detail scrolls sideways by ${overflow}px at ${width}`);
+  await page.close();
+  return { caseId: "SUP-0118", resourceIds: ["FR-118", "guest-7731"], initialTimeline, completedTimeline, openActions,
+    recovery: ["unknown-case", "restricted-after-reload", "directory-unavailable", "retry", "resource-back", "reload", "queue-return"] };
+}
 
 try {
   for (const width of [1440, 1024, 390]) {
-    await page.setViewportSize({ width, height: 900 });
+    const page = await newPage(width);
     await page.goto(base + "/admin");
     const root = page.getByTestId("admin-casework");
     await root.waitFor();
@@ -124,12 +214,15 @@ try {
     );
     assert.deepEqual(clipped, [], `clipped controls at ${width}`);
     await root.screenshot({ path: `${output}/casework-${width}.png` });
-    checks.push({ width, steps, log });
+    await page.close();
+    const supportDetail = await verifySupportDetail(width);
+    checks.push({ width, steps, log, supportDetail });
   }
   assert.deepEqual(errors, []);
   assert.deepEqual(requests.filter((r) => !/\/_next\//.test(r)), []);
   writeFileSync(`${output}/admin-casework.json`, JSON.stringify({ checks, errors, requests }, null, 2));
-  console.log(JSON.stringify({ ok: true, widths: checks.map((c) => c.width), steps: checks[0].steps }, null, 2));
+  console.log(JSON.stringify({ ok: true, widths: checks.map((c) => c.width), steps: checks[0].steps,
+    supportDetail: checks[0].supportDetail }, null, 2));
 } finally {
   await browser.close();
 }

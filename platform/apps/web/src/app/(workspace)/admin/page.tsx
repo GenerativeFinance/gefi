@@ -5,9 +5,11 @@ import { Icon } from "@/components/m8/icon";
 import Link from "next/link";
 import { WorkspaceAccessPanel } from "@/components/m8/workspace-access-panel";
 import { AdminCasework } from "@/components/m8/admin-casework";
+import { caseSelection } from "@/lib/m8/admin-casework";
 
 // Design source: M8 canvas · D18-Admin
-export default function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const selection = caseSelection((await searchParams).case);
   return (
     <Shell active="admin" crumbs={["Northwind Analytics", "Administration"]} role="Platform admin" axes={[
       { icon: "db", label: "Data", value: "Current grants and labelled samples" },
@@ -23,7 +25,7 @@ export default function AdminPage() {
 <p className="sm">Available administrative actions: none. Role assignment, suspension, deletion, credentials and notices require their own authorized service interfaces. The sample selectors below cannot change effective access.</p>
 <nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/workspace/access">Open the dedicated access reader</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
 </section>
-<AdminCasework />
+<AdminCasework selection={selection} />
 <details className="card col"><summary>Sample account, identity and project-role proposals</summary><p className="sm">These independent fictional states are local design examples, not proposals submitted for the current service user or selected project. There is no approval, invitation or access-change receipt.</p><ModuleWorkbench key="admin" view="admin"/></details>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><h2>Administration</h2><p>Northwind Analytics (demo). These captured reference controls are not wired to current authorization or persistence. They change no account, grant or service state.</p></div>

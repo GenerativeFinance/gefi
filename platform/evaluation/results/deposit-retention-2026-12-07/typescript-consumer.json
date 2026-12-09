@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "node": "v26.8.1",
+  "checks": 7833,
+  "cases": 40,
+  "scope": "shared_checker_and_exact_rational_consumer_not_authorized_registry_admission",
+  "declaration": {
+    "file": "deposit-retention-grouped-1.0.0.json",
+    "sha256": "79ff4cfd4652b6658fa0b6b59cd513f89204231d077fb5a1d41d6a73db149c7b",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M83",
+    "modelDefinitionId": "model-deposit-behavior-model",
+    "version": "deposit-retention-grouped-1.0.0",
+    "modelVersionId": "deposit-retention-grouped-1_0_0",
+    "producer": {
+      "module": "gefi_quant.deposit_retention",
+      "path": "services/quant-engine/gefi_quant/deposit_retention.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "separate_producer",
+    "admittedModelVersionId": "deposit-behavior-1_0_0",
+    "revision": null,
+    "verifiedFiles": 5
+  }
+}

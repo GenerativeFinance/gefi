@@ -1,0 +1,93 @@
+{
+  "registeredStatus": "inconclusive",
+  "criteria": [
+    {
+      "id": "net-return-versus-cash-above-zero",
+      "metricId": "mean-net-return-versus-cash",
+      "unit": "fraction of USD 500 capital",
+      "operator": "gt",
+      "threshold": 0,
+      "description": "Registered inference rule verbatim: pass only when the 95% whole-case bootstrap lower bound is strictly above zero; fail when the upper bound is strictly below zero; otherwise inconclusive."
+    },
+    {
+      "id": "all-cases-retained",
+      "metricId": "retained-case-count",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 8,
+      "description": "Coverage: all registered synthetic cases are retained (six primary plus the matched delay and recall stresses)."
+    },
+    {
+      "id": "structural-break-stop",
+      "metricId": "structural-break-stop-exits",
+      "unit": "trades",
+      "operator": "gte",
+      "threshold": 1,
+      "description": "Coverage: the structural-break case exercises the stop."
+    },
+    {
+      "id": "delayed-fill-later",
+      "metricId": "delayed-fill-extra-entry-bars",
+      "unit": "bars",
+      "operator": "gt",
+      "threshold": 0,
+      "description": "Coverage: the matched delay keeps the same first decision and fills later than the ordinary case."
+    },
+    {
+      "id": "borrow-recall-early-close",
+      "metricId": "borrow-recall-early-exits",
+      "unit": "trades",
+      "operator": "gte",
+      "threshold": 1,
+      "description": "Coverage: the matched recall closes an entered trade before its scheduled exit on the short-leg availability timestamp."
+    }
+  ],
+  "metrics": [
+    {
+      "id": "mean-net-return-versus-cash",
+      "unit": "fraction of USD 500 capital",
+      "value": 0.001390308700209644,
+      "interval": [
+        -0.007397341299790356,
+        0.008725283333333334
+      ],
+      "denominator": 6
+    },
+    {
+      "id": "retained-case-count",
+      "unit": "cases",
+      "value": 8,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "structural-break-stop-exits",
+      "unit": "trades",
+      "value": 1,
+      "interval": null,
+      "denominator": 1
+    },
+    {
+      "id": "delayed-fill-extra-entry-bars",
+      "unit": "bars",
+      "value": 2,
+      "interval": null,
+      "denominator": null
+    },
+    {
+      "id": "borrow-recall-early-exits",
+      "unit": "trades",
+      "value": 1,
+      "interval": null,
+      "denominator": 2
+    }
+  ],
+  "limitations": [
+    "Projection of the immutable retained synthetic paper attempt (#835). Its bytes, protocol and recorded syntheticOutcome are unchanged.",
+    "The bootstrap interval is the attempt's own 95% nearest-rank whole-case interval (4096 resamples, seed 170) over six fixed synthetic cases; it carries no market coverage claim.",
+    "Coverage gates are counts read from the retained cases; ledger reconciliation and clock checks are enforced by the study runner, which refuses to write an attempt that fails them.",
+    "The registered empirical GF-M58 experiment stays not_run. This validates the evidence criteria only; it admits no dataset and activates no model."
+  ],
+  "sourceProtocolSha256": "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e",
+  "sourceReportSha256": "af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9"
+}
