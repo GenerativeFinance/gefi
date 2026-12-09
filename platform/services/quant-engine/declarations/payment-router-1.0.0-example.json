@@ -1,0 +1,657 @@
+{
+  "description": "Hand-derivable recommendation for 1,000.00 USD from US to DE in EUR at 2026-06-30T09:00:00Z (reference rate 0.92, min_cost). H1 direct: fee 500 + ceil(0.001 x 100000) = 600; 99400 x 10/11 = 90363 7/11 -> 90363 landed, cost 92000 - 90363 = 1637, arrives 11:00. H2>H3 via UK: fee 200, 99800 x 0.79 = 78842 GBP; fee 100 + ceil(0.0005 x 78842) = 140, 78702 x 1.17 = 92081.34 -> 92081 landed, cost -81, arrives 10:30 -> rank 1. H4 quote q4 was quoted after the request (withheld); H5 has no quote and is not sanctions-cleared; H6 starts after its 08:00 cut-off with a quote expiring at the start time.",
+  "input": {
+    "payment": {
+      "paymentId": "pay-1",
+      "sourceNode": "US",
+      "destinationNode": "DE",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "EUR",
+      "amountMinor": "100000",
+      "referenceRate": "0.92",
+      "requestTime": "2026-06-30T09:00:00Z",
+      "deadline": "2026-06-30T18:00:00Z"
+    },
+    "currencies": {
+      "USD": 2,
+      "EUR": 2,
+      "GBP": 2
+    },
+    "hops": [
+      {
+        "hopId": "H1",
+        "provider": "prov-h1",
+        "fromNode": "US",
+        "toNode": "DE",
+        "fromCurrency": "USD",
+        "toCurrency": "EUR",
+        "fixedFeeMinor": "500",
+        "percentageFee": "0.001",
+        "fxQuote": {
+          "quoteId": "q1",
+          "baseCurrency": "EUR",
+          "quoteCurrency": "USD",
+          "rate": "1.1",
+          "quotedAt": "2026-06-30T08:55:00Z",
+          "expiresAt": "2026-06-30T09:30:00Z"
+        },
+        "cutoffTime": "16:00",
+        "settlementMinutes": 120,
+        "complianceEligible": true,
+        "sanctionsCleared": true,
+        "available": true,
+        "maxAmountMinor": "500000"
+      },
+      {
+        "hopId": "H2",
+        "provider": "prov-h2",
+        "fromNode": "US",
+        "toNode": "UK",
+        "fromCurrency": "USD",
+        "toCurrency": "GBP",
+        "fixedFeeMinor": "200",
+        "percentageFee": "0",
+        "fxQuote": {
+          "quoteId": "q2",
+          "baseCurrency": "USD",
+          "quoteCurrency": "GBP",
+          "rate": "0.79",
+          "quotedAt": "2026-06-30T08:50:00Z",
+          "expiresAt": "2026-06-30T10:00:00Z"
+        },
+        "cutoffTime": "15:00",
+        "settlementMinutes": 30,
+        "complianceEligible": true,
+        "sanctionsCleared": true,
+        "available": true,
+        "maxAmountMinor": null
+      },
+      {
+        "hopId": "H3",
+        "provider": "prov-h3",
+        "fromNode": "UK",
+        "toNode": "DE",
+        "fromCurrency": "GBP",
+        "toCurrency": "EUR",
+        "fixedFeeMinor": "100",
+        "percentageFee": "0.0005",
+        "fxQuote": {
+          "quoteId": "q3",
+          "baseCurrency": "GBP",
+          "quoteCurrency": "EUR",
+          "rate": "1.17",
+          "quotedAt": "2026-06-30T08:50:00Z",
+          "expiresAt": "2026-06-30T10:00:00Z"
+        },
+        "cutoffTime": "16:00",
+        "settlementMinutes": 60,
+        "complianceEligible": true,
+        "sanctionsCleared": true,
+        "available": true,
+        "maxAmountMinor": null
+      },
+      {
+        "hopId": "H4",
+        "provider": "prov-h4",
+        "fromNode": "US",
+        "toNode": "DE",
+        "fromCurrency": "USD",
+        "toCurrency": "EUR",
+        "fixedFeeMinor": "0",
+        "percentageFee": "0",
+        "fxQuote": {
+          "quoteId": "q4",
+          "baseCurrency": "USD",
+          "quoteCurrency": "EUR",
+          "rate": "0.95",
+          "quotedAt": "2026-06-30T09:05:00Z",
+          "expiresAt": "2026-06-30T12:00:00Z"
+        },
+        "cutoffTime": "16:00",
+        "settlementMinutes": 10,
+        "complianceEligible": true,
+        "sanctionsCleared": true,
+        "available": true,
+        "maxAmountMinor": null
+      },
+      {
+        "hopId": "H5",
+        "provider": "prov-h5",
+        "fromNode": "US",
+        "toNode": "DE",
+        "fromCurrency": "USD",
+        "toCurrency": "EUR",
+        "fixedFeeMinor": "0",
+        "percentageFee": "0",
+        "fxQuote": null,
+        "cutoffTime": "16:00",
+        "settlementMinutes": 10,
+        "complianceEligible": true,
+        "sanctionsCleared": false,
+        "available": true,
+        "maxAmountMinor": null
+      },
+      {
+        "hopId": "H6",
+        "provider": "prov-h6",
+        "fromNode": "US",
+        "toNode": "UK",
+        "fromCurrency": "USD",
+        "toCurrency": "GBP",
+        "fixedFeeMinor": "0",
+        "percentageFee": "0",
+        "fxQuote": {
+          "quoteId": "q6",
+          "baseCurrency": "USD",
+          "quoteCurrency": "GBP",
+          "rate": "0.80",
+          "quotedAt": "2026-06-30T08:00:00Z",
+          "expiresAt": "2026-06-30T09:00:00Z"
+        },
+        "cutoffTime": "08:00",
+        "settlementMinutes": 15,
+        "complianceEligible": true,
+        "sanctionsCleared": true,
+        "available": true,
+        "maxAmountMinor": null
+      }
+    ],
+    "search": {
+      "maxHops": 3,
+      "maxPaths": 20
+    },
+    "objective": "min_cost",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M14",
+    "modelVersion": "payment-router-1.0.0",
+    "configurationSha256": "70cc2620932c222428c8d5f6da28d7362eab7a1401c38f94afd57a308c12f379",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "paymentInitiation": "not_supported_recommendation_only",
+    "units": {
+      "amounts": "integer minor units of the stated currency",
+      "fees": "integer minor units of the hop fromCurrency",
+      "fxRate": "quoteCurrency major units per 1 baseCurrency major unit (exact decimal)",
+      "cost": "destination-currency minor units, exact ratio: referenceLanded - landed",
+      "times": "UTC instants YYYY-MM-DDTHH:MM:SSZ; cut-offs HH:MM UTC",
+      "latency": "integer minutes",
+      "rates": "exact {numerator, denominator} ratios"
+    },
+    "rules": {
+      "enumeration": "depth-first over hops sorted by hopId from sourceNode; simple paths only (no repeated node); hop.fromCurrency must equal the running currency (sourceCurrency first); a candidate ends at destinationNode in destinationCurrency; at most maxHops hops; stop after maxPaths candidates (searchExhaustive=false if more existed)",
+      "fee": "fee = fixedFeeMinor + ceil(percentageFee * amountIn); net = amountIn - fee; net <= 0 -> fees_exceed_amount",
+      "conversion": "same currency: out = net; otherwise effective = rate if baseCurrency == fromCurrency else 1/rate; exact = net * effective * 10^(toDigits - fromDigits); out = floor(exact); residual = exact - out",
+      "quoteValidity": "quotes with quotedAt > requestTime are withheld (point in time); a quote is expired when hop start time >= expiresAt",
+      "timing": "hop starts at the previous arrival (requestTime first); start later than that UTC day cut-off -> missed_cutoff (no next-day rollover); arrival = start + settlementMinutes",
+      "eligibility": "available=false -> hop_unavailable; complianceEligible=false -> ineligible_compliance; sanctionsCleared=false -> ineligible_sanctions; amountIn > maxAmountMinor -> insufficient_liquidity",
+      "deadline": "final arrival > declared deadline -> misses_deadline",
+      "feasibility": "a route is feasible only with no rejection reason; all reasons on every hop are listed",
+      "cost": "referenceLanded = amountMinor * referenceRate * 10^(destDigits - sourceDigits); cost = referenceLanded - landed",
+      "ranking": "min_cost: (cost, arrival, hops, routeId); earliest_arrival: (arrival, cost, hops, routeId)",
+      "noRoute": "no feasible candidate -> result 'no_feasible_route', recommendedRoute null"
+    },
+    "paymentId": "pay-1",
+    "objective": "min_cost",
+    "sourceCurrency": "USD",
+    "destinationCurrency": "EUR",
+    "amountMinor": "100000",
+    "requestTime": "2026-06-30T09:00:00Z",
+    "deadline": "2026-06-30T18:00:00Z",
+    "search": {
+      "maxHops": 3,
+      "maxPaths": 20,
+      "candidatesEvaluated": 5,
+      "searchExhaustive": true
+    },
+    "withheldQuotes": {
+      "count": 1,
+      "quoteIds": [
+        "q4"
+      ]
+    },
+    "result": "route_recommended",
+    "recommendedRoute": {
+      "routeId": "H2>H3",
+      "hopCount": 2,
+      "hops": [
+        {
+          "hopId": "H2",
+          "provider": "prov-h2",
+          "fromNode": "US",
+          "toNode": "UK",
+          "fromCurrency": "USD",
+          "toCurrency": "GBP",
+          "startTime": "2026-06-30T09:00:00Z",
+          "cutoffTime": "15:00",
+          "amountInMinor": "100000",
+          "feeMinor": "200",
+          "netMinor": "99800",
+          "amountOutMinor": "78842",
+          "fxRoundingResidualMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "quote": {
+            "quoteId": "q2",
+            "baseCurrency": "USD",
+            "quoteCurrency": "GBP",
+            "rate": "0.79",
+            "effectiveRate": {
+              "numerator": "79",
+              "denominator": "100"
+            },
+            "quotedAt": "2026-06-30T08:50:00Z",
+            "expiresAt": "2026-06-30T10:00:00Z"
+          },
+          "arrivalTime": "2026-06-30T09:30:00Z",
+          "rejectionReasons": []
+        },
+        {
+          "hopId": "H3",
+          "provider": "prov-h3",
+          "fromNode": "UK",
+          "toNode": "DE",
+          "fromCurrency": "GBP",
+          "toCurrency": "EUR",
+          "startTime": "2026-06-30T09:30:00Z",
+          "cutoffTime": "16:00",
+          "amountInMinor": "78842",
+          "feeMinor": "140",
+          "netMinor": "78702",
+          "amountOutMinor": "92081",
+          "fxRoundingResidualMinor": {
+            "numerator": "17",
+            "denominator": "50"
+          },
+          "quote": {
+            "quoteId": "q3",
+            "baseCurrency": "GBP",
+            "quoteCurrency": "EUR",
+            "rate": "1.17",
+            "effectiveRate": {
+              "numerator": "117",
+              "denominator": "100"
+            },
+            "quotedAt": "2026-06-30T08:50:00Z",
+            "expiresAt": "2026-06-30T10:00:00Z"
+          },
+          "arrivalTime": "2026-06-30T10:30:00Z",
+          "rejectionReasons": []
+        }
+      ],
+      "departureTime": "2026-06-30T09:00:00Z",
+      "arrivalTime": "2026-06-30T10:30:00Z",
+      "elapsedMinutes": 90,
+      "landedAmountMinor": "92081",
+      "referenceLandedMinor": {
+        "numerator": "92000",
+        "denominator": "1"
+      },
+      "totalCostDestinationMinor": {
+        "numerator": "-81",
+        "denominator": "1"
+      },
+      "feesByCurrency": {
+        "GBP": "140",
+        "USD": "200"
+      },
+      "quoteExpiries": [
+        {
+          "hopId": "H2",
+          "quoteId": "q2",
+          "expiresAt": "2026-06-30T10:00:00Z"
+        },
+        {
+          "hopId": "H3",
+          "quoteId": "q3",
+          "expiresAt": "2026-06-30T10:00:00Z"
+        }
+      ],
+      "earliestQuoteExpiry": "2026-06-30T10:00:00Z",
+      "rank": 1
+    },
+    "feasibleRoutes": [
+      {
+        "routeId": "H2>H3",
+        "hopCount": 2,
+        "hops": [
+          {
+            "hopId": "H2",
+            "provider": "prov-h2",
+            "fromNode": "US",
+            "toNode": "UK",
+            "fromCurrency": "USD",
+            "toCurrency": "GBP",
+            "startTime": "2026-06-30T09:00:00Z",
+            "cutoffTime": "15:00",
+            "amountInMinor": "100000",
+            "feeMinor": "200",
+            "netMinor": "99800",
+            "amountOutMinor": "78842",
+            "fxRoundingResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "quote": {
+              "quoteId": "q2",
+              "baseCurrency": "USD",
+              "quoteCurrency": "GBP",
+              "rate": "0.79",
+              "effectiveRate": {
+                "numerator": "79",
+                "denominator": "100"
+              },
+              "quotedAt": "2026-06-30T08:50:00Z",
+              "expiresAt": "2026-06-30T10:00:00Z"
+            },
+            "arrivalTime": "2026-06-30T09:30:00Z",
+            "rejectionReasons": []
+          },
+          {
+            "hopId": "H3",
+            "provider": "prov-h3",
+            "fromNode": "UK",
+            "toNode": "DE",
+            "fromCurrency": "GBP",
+            "toCurrency": "EUR",
+            "startTime": "2026-06-30T09:30:00Z",
+            "cutoffTime": "16:00",
+            "amountInMinor": "78842",
+            "feeMinor": "140",
+            "netMinor": "78702",
+            "amountOutMinor": "92081",
+            "fxRoundingResidualMinor": {
+              "numerator": "17",
+              "denominator": "50"
+            },
+            "quote": {
+              "quoteId": "q3",
+              "baseCurrency": "GBP",
+              "quoteCurrency": "EUR",
+              "rate": "1.17",
+              "effectiveRate": {
+                "numerator": "117",
+                "denominator": "100"
+              },
+              "quotedAt": "2026-06-30T08:50:00Z",
+              "expiresAt": "2026-06-30T10:00:00Z"
+            },
+            "arrivalTime": "2026-06-30T10:30:00Z",
+            "rejectionReasons": []
+          }
+        ],
+        "departureTime": "2026-06-30T09:00:00Z",
+        "arrivalTime": "2026-06-30T10:30:00Z",
+        "elapsedMinutes": 90,
+        "landedAmountMinor": "92081",
+        "referenceLandedMinor": {
+          "numerator": "92000",
+          "denominator": "1"
+        },
+        "totalCostDestinationMinor": {
+          "numerator": "-81",
+          "denominator": "1"
+        },
+        "feesByCurrency": {
+          "GBP": "140",
+          "USD": "200"
+        },
+        "quoteExpiries": [
+          {
+            "hopId": "H2",
+            "quoteId": "q2",
+            "expiresAt": "2026-06-30T10:00:00Z"
+          },
+          {
+            "hopId": "H3",
+            "quoteId": "q3",
+            "expiresAt": "2026-06-30T10:00:00Z"
+          }
+        ],
+        "earliestQuoteExpiry": "2026-06-30T10:00:00Z",
+        "rank": 1
+      },
+      {
+        "routeId": "H1",
+        "hopCount": 1,
+        "hops": [
+          {
+            "hopId": "H1",
+            "provider": "prov-h1",
+            "fromNode": "US",
+            "toNode": "DE",
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "startTime": "2026-06-30T09:00:00Z",
+            "cutoffTime": "16:00",
+            "amountInMinor": "100000",
+            "feeMinor": "600",
+            "netMinor": "99400",
+            "amountOutMinor": "90363",
+            "fxRoundingResidualMinor": {
+              "numerator": "7",
+              "denominator": "11"
+            },
+            "quote": {
+              "quoteId": "q1",
+              "baseCurrency": "EUR",
+              "quoteCurrency": "USD",
+              "rate": "1.1",
+              "effectiveRate": {
+                "numerator": "10",
+                "denominator": "11"
+              },
+              "quotedAt": "2026-06-30T08:55:00Z",
+              "expiresAt": "2026-06-30T09:30:00Z"
+            },
+            "arrivalTime": "2026-06-30T11:00:00Z",
+            "rejectionReasons": []
+          }
+        ],
+        "departureTime": "2026-06-30T09:00:00Z",
+        "arrivalTime": "2026-06-30T11:00:00Z",
+        "elapsedMinutes": 120,
+        "landedAmountMinor": "90363",
+        "referenceLandedMinor": {
+          "numerator": "92000",
+          "denominator": "1"
+        },
+        "totalCostDestinationMinor": {
+          "numerator": "1637",
+          "denominator": "1"
+        },
+        "feesByCurrency": {
+          "USD": "600"
+        },
+        "quoteExpiries": [
+          {
+            "hopId": "H1",
+            "quoteId": "q1",
+            "expiresAt": "2026-06-30T09:30:00Z"
+          }
+        ],
+        "earliestQuoteExpiry": "2026-06-30T09:30:00Z",
+        "rank": 2
+      }
+    ],
+    "rejectedRoutes": [
+      {
+        "routeId": "H4",
+        "hopCount": 1,
+        "hops": [
+          {
+            "hopId": "H4",
+            "provider": "prov-h4",
+            "fromNode": "US",
+            "toNode": "DE",
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "startTime": "2026-06-30T09:00:00Z",
+            "cutoffTime": "16:00",
+            "amountInMinor": "100000",
+            "feeMinor": "0",
+            "netMinor": "100000",
+            "amountOutMinor": null,
+            "fxRoundingResidualMinor": null,
+            "quote": {
+              "quoteId": "q4",
+              "baseCurrency": "USD",
+              "quoteCurrency": "EUR",
+              "rate": "0.95",
+              "effectiveRate": {
+                "numerator": "19",
+                "denominator": "20"
+              },
+              "quotedAt": "2026-06-30T09:05:00Z",
+              "expiresAt": "2026-06-30T12:00:00Z"
+            },
+            "arrivalTime": "2026-06-30T09:10:00Z",
+            "rejectionReasons": [
+              "quote_withheld_after_request"
+            ]
+          }
+        ],
+        "departureTime": "2026-06-30T09:00:00Z",
+        "arrivalTime": "2026-06-30T09:10:00Z",
+        "elapsedMinutes": 10,
+        "rejectionReasons": [
+          {
+            "hopId": "H4",
+            "reason": "quote_withheld_after_request"
+          }
+        ]
+      },
+      {
+        "routeId": "H5",
+        "hopCount": 1,
+        "hops": [
+          {
+            "hopId": "H5",
+            "provider": "prov-h5",
+            "fromNode": "US",
+            "toNode": "DE",
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "startTime": "2026-06-30T09:00:00Z",
+            "cutoffTime": "16:00",
+            "amountInMinor": "100000",
+            "feeMinor": "0",
+            "netMinor": "100000",
+            "amountOutMinor": null,
+            "fxRoundingResidualMinor": null,
+            "quote": null,
+            "arrivalTime": "2026-06-30T09:10:00Z",
+            "rejectionReasons": [
+              "ineligible_sanctions",
+              "no_quote"
+            ]
+          }
+        ],
+        "departureTime": "2026-06-30T09:00:00Z",
+        "arrivalTime": "2026-06-30T09:10:00Z",
+        "elapsedMinutes": 10,
+        "rejectionReasons": [
+          {
+            "hopId": "H5",
+            "reason": "ineligible_sanctions"
+          },
+          {
+            "hopId": "H5",
+            "reason": "no_quote"
+          }
+        ]
+      },
+      {
+        "routeId": "H6>H3",
+        "hopCount": 2,
+        "hops": [
+          {
+            "hopId": "H6",
+            "provider": "prov-h6",
+            "fromNode": "US",
+            "toNode": "UK",
+            "fromCurrency": "USD",
+            "toCurrency": "GBP",
+            "startTime": "2026-06-30T09:00:00Z",
+            "cutoffTime": "08:00",
+            "amountInMinor": "100000",
+            "feeMinor": "0",
+            "netMinor": "100000",
+            "amountOutMinor": null,
+            "fxRoundingResidualMinor": null,
+            "quote": {
+              "quoteId": "q6",
+              "baseCurrency": "USD",
+              "quoteCurrency": "GBP",
+              "rate": "0.80",
+              "effectiveRate": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "quotedAt": "2026-06-30T08:00:00Z",
+              "expiresAt": "2026-06-30T09:00:00Z"
+            },
+            "arrivalTime": "2026-06-30T09:15:00Z",
+            "rejectionReasons": [
+              "missed_cutoff",
+              "expired_quote"
+            ]
+          },
+          {
+            "hopId": "H3",
+            "provider": "prov-h3",
+            "fromNode": "UK",
+            "toNode": "DE",
+            "fromCurrency": "GBP",
+            "toCurrency": "EUR",
+            "startTime": "2026-06-30T09:15:00Z",
+            "cutoffTime": "16:00",
+            "amountInMinor": null,
+            "feeMinor": null,
+            "netMinor": null,
+            "amountOutMinor": null,
+            "fxRoundingResidualMinor": null,
+            "quote": {
+              "quoteId": "q3",
+              "baseCurrency": "GBP",
+              "quoteCurrency": "EUR",
+              "rate": "1.17",
+              "effectiveRate": {
+                "numerator": "117",
+                "denominator": "100"
+              },
+              "quotedAt": "2026-06-30T08:50:00Z",
+              "expiresAt": "2026-06-30T10:00:00Z"
+            },
+            "arrivalTime": "2026-06-30T10:15:00Z",
+            "rejectionReasons": []
+          }
+        ],
+        "departureTime": "2026-06-30T09:00:00Z",
+        "arrivalTime": "2026-06-30T10:15:00Z",
+        "elapsedMinutes": 75,
+        "rejectionReasons": [
+          {
+            "hopId": "H6",
+            "reason": "missed_cutoff"
+          },
+          {
+            "hopId": "H6",
+            "reason": "expired_quote"
+          }
+        ]
+      }
+    ],
+    "limitations": [
+      "Recommendation only: no payment is authorised, initiated or transmitted.",
+      "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+      "No sanctions screening is performed; sanctionsCleared is an input flag.",
+      "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+      "Settlement latency is a declared constant per hop; no delay prediction or guarantee."
+    ]
+  }
+}
