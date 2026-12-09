@@ -7,7 +7,8 @@ uploading bundles or calling wrangler belongs to the workflow that uses this mod
   environment, wrangler's version, and per component the Worker name and the SHA-256 of its bundle and resolved
   configuration, plus the digest of each D1 database's migration list. `manifest_digest` covers all of it.
 - `verify`: before any wrangler call, the manifest must be intact and every bundle and configuration on disk
-  must be the bytes it records (`manifest_digest_mismatch` otherwise).
+  must be the bytes it records (`manifest_digest_mismatch` otherwise); given an expected source SHA or run id,
+  the manifest must name them (`manifest_identity_mismatch`).
 - `candidate`: only `refs/heads/main`, a SHA on main, `Platform / Required` and `verify` both a single
   completed success on that SHA; prod also needs a staging success with the same manifest digest.
 - `readback`: each component's `/health` must say `ok: true` and name this manifest's source SHA and digest;
@@ -94,12 +95,15 @@ def build_manifest(*, source_sha, run_id, run_attempt, environment, wrangler, co
     return manifest
 
 
-def verify(manifest, components):
-    """The manifest is intact and every component's bytes on disk are the ones it records."""
+def verify(manifest, components, *, source_sha=None, run_id=None):
+    """The manifest is intact, names the expected source and run, and every component's bytes on disk are the ones it records."""
     if not isinstance(manifest, dict) or manifest.get("schema") != SCHEMA:
         raise Refused("manifest_invalid", "not a release manifest")
     if not _DIGEST.match(str(manifest.get("manifest_digest"))) or body_digest(manifest) != manifest["manifest_digest"]:
         raise Refused("manifest_digest_mismatch", "the manifest was changed after it was written")
+    for field, expected in (("source_sha", source_sha), ("run_id", run_id)):
+        if expected is not None and manifest.get(field) != str(expected):
+            raise Refused("manifest_identity_mismatch", f"the manifest names {field} {manifest.get(field)!r}, expected {str(expected)!r}")
     recorded = {item["component"]: item for item in manifest["components"]}
     if set(components) != set(recorded):
         raise Refused("manifest_digest_mismatch", f"components on disk {sorted(components)} differ from the manifest {sorted(recorded)}")
@@ -182,6 +186,8 @@ def main(argv=None):
     check = commands.add_parser("verify")
     check.add_argument("--manifest", required=True)
     check.add_argument("--component", action="append", default=[])
+    check.add_argument("--source-sha", help="refuse unless the manifest names this source SHA")
+    check.add_argument("--run-id", help="refuse unless the manifest names this run id")
     gate = commands.add_parser("candidate")
     gate.add_argument("--input", required=True, help="JSON: ref, sha, on_main, check_runs, environment, manifest_digest, staged")
     back = commands.add_parser("readback")
@@ -196,7 +202,8 @@ def main(argv=None):
             Path(args.output).write_text(json.dumps(manifest, indent=2) + "\n")
             print(json.dumps({"status": "written", "manifest_digest": manifest["manifest_digest"]}))
         elif args.command == "verify":
-            digest = verify(json.loads(Path(args.manifest).read_text()), _components(args.component))
+            digest = verify(json.loads(Path(args.manifest).read_text()), _components(args.component),
+                            source_sha=args.source_sha, run_id=args.run_id)
             print(json.dumps({"status": "verified", "manifest_digest": digest}))
         elif args.command == "candidate":
             print(json.dumps(candidate(**json.loads(Path(args.input).read_text()))))
