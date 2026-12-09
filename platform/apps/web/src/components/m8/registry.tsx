@@ -4,6 +4,7 @@ import Form from "next/form";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  demoResearchAvailability,
   readRegistry,
   MODELS,
   type RegistryQuery,
@@ -157,13 +158,16 @@ export function Registry({
                       <td>v{model.version}</td>
                       <td>{model.lifecycle} · fixture</td>
                       <td>{model.review.replaceAll("_", " ")} · fixture</td>
-                      <td>{model.reason}</td>
+                      <td>
+                        <div className="b">{demoResearchAvailability(model.capability)}</div>
+                        {model.reason}
+                      </td>
                       <td>
                         <Link
                           className="btn s"
                           href={`/models/builder?model=${model.id}&source=demo`}
                         >
-                          Open model
+                          {model.capability === "local_fixture" ? "Open model" : "Inspect model availability"}
                         </Link>
                       </td>
                     </tr>
