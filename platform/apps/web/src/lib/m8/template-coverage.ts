@@ -105,6 +105,22 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/reviews/operation/page.tsx", 105, 572),
 ];
 
+/**
+ * The 17 templates the 9 December coordinator note counted beyond the 4 December table at main
+ * 8ff9ab76 (66 templates: 18 public, 44 workspace, 4 service). All are in ADDED_TEMPLATES; the
+ * other 15 entries there were added to main after 8ff9ab76.
+ */
+export const COORDINATOR_17_AT_8FF9AB76: readonly string[] = [
+  "(public)/resources/guides/[slug]/page.tsx", "(public)/resources/methods/accretion-dilution/page.tsx",
+  "(public)/resources/methods/credit-oracle/page.tsx", "(public)/resources/methods/real-options-valuation/page.tsx",
+  "(public)/use-cases/page.tsx", "(public)/use-cases/[slug]/page.tsx", "(services)/workspace/models/page.tsx",
+  "(workspace)/evaluation/allowance-bridge/page.tsx", "(workspace)/evaluation/debt-maturities/page.tsx",
+  "(workspace)/evaluation/evidence/page.tsx", "(workspace)/evaluation/recapitalization-reference/page.tsx",
+  "(workspace)/evidence/operation/page.tsx", "(workspace)/models/[slug]/results/page.tsx",
+  "(workspace)/reports/disclosure-lineage/page.tsx", "(workspace)/reports/scenario-narratives/page.tsx",
+  "(workspace)/reviews/cash/page.tsx", "(workspace)/reviews/operation/page.tsx",
+];
+
 /** Templates proposed by open PRs (9 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),

@@ -4,6 +4,18 @@
 
 The 4 December coverage table ([#94 comment](https://github.com/GenerativeFinance/gefi/issues/94#issuecomment-7411988769), inventory at `5315326e`) listed **49** page templates: 12 public, 34 workspace and 3 service. Main `edd64744` has **81**. All 49 are still present. The 32 added since are mapped in `src/lib/m8/template-coverage.ts`, and 10 more proposed by open PRs are mapped there too, so those PRs stay covered when they merge.
 
+**The coordinator's 17.** The 9 December coordinator note on #94 counted 66 templates at main `8ff9ab76` (18 public, 44 workspace, 4 service), which is the 49 plus 17. All 17 are still on `edd64744` and are mapped:
+
+- `/resources/guides/[slug]` and three `/resources/methods/*` pages (accretion-dilution, credit-oracle, real-options-valuation) → #111
+- `/use-cases` and `/use-cases/[slug]` → #328
+- `/workspace/models` and `/models/[slug]/results` → #97
+- `/evaluation/allowance-bridge`, `debt-maturities`, `evidence` and `recapitalization-reference` → #103
+- `/evidence/operation` and `/reviews/operation` → #105
+- `/reports/disclosure-lineage` and `/reports/scenario-narratives` → #108
+- `/reviews/cash` → #98
+
+The other 15 were added after `8ff9ab76`: `/resources/methods/portfolio-optimiser`, `/data/provider-proposals`, six `/evaluation/*` references, `/evidence/execution`, `/marketplace/compare`, three `/models/*` model pages, `/reports/documents` and `/reports/trade-document-evidence`. A unit test pins the 17.
+
 Rule for an added template, in order:
 
 1. **PR reference.** The introducing PR referenced a design module issue for that route (5 templates: `/data/provider-proposals` #100, `/evaluation/evidence` #103, `/evidence/operation` and `/reviews/operation` #105, `/marketplace/compare` #106).

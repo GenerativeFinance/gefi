@@ -4,7 +4,7 @@ import { dirname, join, relative } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import {
-  ADDED_TEMPLATES, DECEMBER_4_TEMPLATES, DESIGN_ISSUES, PENDING_TEMPLATES, areaOf, designIssueFor, templateOf,
+  ADDED_TEMPLATES, COORDINATOR_17_AT_8FF9AB76, DECEMBER_4_TEMPLATES, DESIGN_ISSUES, PENDING_TEMPLATES, areaOf, designIssueFor, templateOf,
 } from "./template-coverage.ts";
 
 // src/lib/m8 → src/app
@@ -70,4 +70,15 @@ test("templateOf strips route groups and the page file", () => {
   assert.equal(templateOf("(public)/page.tsx"), "/");
   assert.equal(templateOf("(workspace)/models/[slug]/versions/[versionId]/page.tsx"), "/models/[slug]/versions/[versionId]");
   assert.equal(designIssueFor("(workspace)/no-such-route/page.tsx"), null);
+});
+
+test("the 17 counted at 8ff9ab76 are all still on main and mapped as added", () => {
+  assert.equal(COORDINATOR_17_AT_8FF9AB76.length, 17);
+  assert.equal(new Set(COORDINATOR_17_AT_8FF9AB76).size, 17);
+  const added = new Set(ADDED_TEMPLATES.map((t) => t.file));
+  for (const file of COORDINATOR_17_AT_8FF9AB76) {
+    assert.ok(added.has(file), `${file} is not in ADDED_TEMPLATES`);
+    assert.ok(existsSync(join(app, file)), `${file} is no longer in the route tree`);
+  }
+  assert.equal(DECEMBER_4_TEMPLATES.length + COORDINATOR_17_AT_8FF9AB76.length, 66);
 });
