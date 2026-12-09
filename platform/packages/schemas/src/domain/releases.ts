@@ -11,7 +11,7 @@ export const ReleasePlan = z.object({ schemaVersion: z.literal(DOMAIN_VERSION), 
 export type ReleasePlan = z.infer<typeof ReleasePlan>;
 export const ReleasePolicy = z.object({ id: Id, scope: Scope, version: z.number().int().positive(), expiresAt: Timestamp,
   approvedConfigurationDigest: Digest, approvedVerifierContextDigest: Digest, requiredProofScope: z.enum(["numeric_statement_only", "application_round"]),
-  migrationManifestDigest: Digest, rollbackMigrationManifestDigest: Digest,
+  migrationManifestDigest: Digest, rollbackMigrationManifestDigest: Digest, maxEvidenceAgeSeconds: z.number().int().positive().safe(),
   intendedPersistence: z.literal("postgres"), approvedStages: z.array(z.enum(["research", "paper"])).min(1),
 }).strict();
 export type ReleasePolicy = z.infer<typeof ReleasePolicy>;
@@ -48,10 +48,11 @@ export interface ReleasePorts {
 
 export async function assessRelease(input: unknown, admission: Admission, ports: ReleasePorts, now: string) {
   const plan = ReleasePlan.parse(input); Timestamp.parse(now); authorize(admission, plan.scope, "releases:assess");
+  const assessedAt = Date.parse(now);
   const failures: { gate: string; reason: string }[] = [];
   const fail = (gate: string, reason: string) => failures.push({ gate, reason });
   const policy = ReleasePolicy.safeParse(ports.policy(plan.policyId));
-  if (!policy.success || policy.data.id !== plan.policyId || await digest("release-policy", policy.data) !== plan.policyDigest || Date.parse(policy.data.expiresAt) <= Date.parse(now)
+  if (!policy.success || policy.data.id !== plan.policyId || await digest("release-policy", policy.data) !== plan.policyDigest || Date.parse(policy.data.expiresAt) <= assessedAt
     || policy.data.scope.tenantId !== plan.scope.tenantId || policy.data.scope.projectId !== plan.scope.projectId
     || policy.data.approvedConfigurationDigest !== plan.configuration.sha256 || !policy.data.approvedStages.includes(plan.deploymentStage)) fail("policy", "current approved release/configuration policy unavailable or mismatched");
   for (const [kind, artifact] of [["artifact", plan.artifact], ["configuration", plan.configuration]] as const) {
@@ -79,8 +80,10 @@ export async function assessRelease(input: unknown, admission: Admission, ports:
     const parsed = ReleaseEvidence.safeParse(ports.evidence(id));
     if (!parsed.success || parsed.data.id !== id) { fail("evidence", "required immutable report absent or malformed"); continue; }
     const record = parsed.data;
+    const evidenceAgeSeconds = (assessedAt - Date.parse(record.observedAt)) / 1000;
     if (record.scope.tenantId !== plan.scope.tenantId || record.scope.projectId !== plan.scope.projectId || record.sourceRevision !== plan.sourceRevision || record.buildId !== plan.buildId || record.artifactDigest !== plan.artifact.sha256 || record.configurationDigest !== plan.configuration.sha256
-      || record.environmentDigest !== plan.environmentDigest || record.executionScope !== "actual_candidate" || record.status !== "passed" || Date.parse(record.observedAt) > Date.parse(now)) fail(record.kind, "report is stale, failed, skipped, fixture/dependency-only or belongs to another candidate");
+      || record.environmentDigest !== plan.environmentDigest || record.executionScope !== "actual_candidate" || record.status !== "passed" || evidenceAgeSeconds < 0) fail(record.kind, "report is future-dated, failed, skipped, fixture/dependency-only or belongs to another candidate");
+    if (policy.success && evidenceAgeSeconds > policy.data.maxEvidenceAgeSeconds) fail(record.kind, "report is older than the approved evidence age limit");
     evidence.push(record);
   }
   for (const kind of ["tests", "dependency_disposition", "genuine_verifier", "configuration", "recovery", "rollback", "smoke"] as const) {
