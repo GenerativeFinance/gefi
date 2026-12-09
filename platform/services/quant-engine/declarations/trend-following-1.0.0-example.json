@@ -1,0 +1,200 @@
+{
+  "input": {
+    "bars": [
+      {
+        "close": "100",
+        "contractId": "F1",
+        "date": "2027-01-04",
+        "rollFromClose": null
+      },
+      {
+        "close": "110",
+        "contractId": "F1",
+        "date": "2027-01-05",
+        "rollFromClose": null
+      },
+      {
+        "close": "99",
+        "contractId": "F1",
+        "date": "2027-01-06",
+        "rollFromClose": null
+      },
+      {
+        "close": "200",
+        "contractId": "F2",
+        "date": "2027-01-07",
+        "rollFromClose": "99"
+      },
+      {
+        "close": "220",
+        "contractId": "F2",
+        "date": "2027-01-08",
+        "rollFromClose": null
+      }
+    ],
+    "breakoutHoldPolicy": "hold_until_opposite",
+    "costBpsPerUnitTurnover": 10,
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "parameters": {
+      "fastBars": 1,
+      "rule": "time_series_momentum",
+      "slowBars": 1
+    },
+    "priceAdjustmentPolicy": "explicit_roll_closes",
+    "regimes": [
+      {
+        "endDate": "2027-01-08",
+        "id": "after_roll",
+        "startDate": "2027-01-07"
+      }
+    ],
+    "requestedAssurance": "none",
+    "sensitivityGrid": [
+      {
+        "fastBars": 1,
+        "rule": "channel_breakout",
+        "slowBars": 2
+      }
+    ],
+    "walkForward": {
+      "candidates": [
+        {
+          "fastBars": 1,
+          "rule": "time_series_momentum",
+          "slowBars": 1
+        },
+        {
+          "fastBars": 1,
+          "rule": "channel_breakout",
+          "slowBars": 2
+        }
+      ],
+      "folds": [
+        {
+          "id": "fold-1",
+          "testEnd": "2027-01-08",
+          "testStart": "2027-01-07",
+          "trainEnd": "2027-01-06",
+          "trainStart": "2027-01-05"
+        }
+      ],
+      "selectionCriterion": "train_net_return_then_grid_order"
+    }
+  },
+  "output": {
+    "assurance": "unsupported_complete_workload",
+    "bars": [
+      {
+        "date": "2027-01-04",
+        "exposureOverNextInterval": "0.000000000000",
+        "researchEquity": "1.000000000000",
+        "signal": null
+      },
+      {
+        "date": "2027-01-05",
+        "exposureOverNextInterval": "1.000000000000",
+        "researchEquity": "1.000000000000",
+        "signal": 1
+      },
+      {
+        "date": "2027-01-06",
+        "exposureOverNextInterval": "-1.000000000000",
+        "researchEquity": "0.899000000000",
+        "signal": -1
+      },
+      {
+        "date": "2027-01-07",
+        "exposureOverNextInterval": "0.000000000000",
+        "researchEquity": "0.897202000000",
+        "signal": 0
+      },
+      {
+        "date": "2027-01-08",
+        "exposureOverNextInterval": "1.000000000000",
+        "researchEquity": "0.896304798000",
+        "signal": 1
+      }
+    ],
+    "baseline": {
+      "averageAbsoluteExposure": "1.000000000000",
+      "averageNetExposure": "1.000000000000",
+      "grossReturn": "0.089000000000",
+      "id": "buy_and_hold_unit",
+      "intervals": 4,
+      "maxDrawdown": "0.100000000000",
+      "netReturn": "0.088010000000",
+      "turnover": "1.000000000000"
+    },
+    "computationStatus": "computed",
+    "configurationSha256": "44e79e5f7769778fb06ececeecfdca6042544807c673920ccc1395c0312d8d2b",
+    "costTotal": "0.004000000000",
+    "executionLagBars": 1,
+    "experimentStatus": "not_run",
+    "limitations": [
+      "Historical research simulation; not evidence of future returns or a trading instruction.",
+      "No orders are placed. Slippage beyond the declared turnover cost is not modelled.",
+      "Statistical acceptance requires preregistered data, cutoff, baseline and thresholds."
+    ],
+    "model": "GF-M51",
+    "modelVersion": "trend-following-1.0.0",
+    "output": "research_simulation_no_orders",
+    "regimes": [
+      {
+        "buyAndHoldNetReturn": "0.100000000000",
+        "id": "after_roll",
+        "intervals": 2,
+        "netReturn": "-0.002998000000"
+      }
+    ],
+    "sensitivity": {
+      "rows": [
+        {
+          "averageAbsoluteExposure": "0.500000000000",
+          "averageNetExposure": "-0.500000000000",
+          "grossReturn": "-0.100000000000",
+          "intervals": 4,
+          "maxDrawdown": "0.100900000000",
+          "netReturn": "-0.100900000000",
+          "parameters": {
+            "fastBars": 1,
+            "rule": "channel_breakout",
+            "slowBars": 2
+          },
+          "turnover": "1.000000000000"
+        }
+      ],
+      "scope": "in_sample_full_series_descriptive_only"
+    },
+    "signalTiming": "closed_bar_then_lagged_exposure",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "strategy": {
+      "averageAbsoluteExposure": "0.500000000000",
+      "averageNetExposure": "0.000000000000",
+      "grossReturn": "-0.100000000000",
+      "intervals": 4,
+      "maxDrawdown": "0.103695202000",
+      "netReturn": "-0.103695202000",
+      "turnover": "4.000000000000"
+    },
+    "walkForward": {
+      "folds": [
+        {
+          "id": "fold-1",
+          "selected": {
+            "fastBars": 1,
+            "rule": "channel_breakout",
+            "slowBars": 2
+          },
+          "testIntervals": 2,
+          "testNetReturn": "-0.100900000000",
+          "testOutcome": "loss",
+          "trainNetReturn": "0.000000000000"
+        }
+      ],
+      "foldsRetainedIncludingLosses": 1,
+      "status": "computed"
+    }
+  },
+  "scope": "Observed public synthetic interface example from the hand-checked fixture, not an independent oracle, authorized run or trading signal."
+}
