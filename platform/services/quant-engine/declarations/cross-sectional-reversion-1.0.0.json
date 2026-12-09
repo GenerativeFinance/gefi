@@ -1,0 +1,970 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "finalAttempt": {
+      "path": "evaluation/results/gfm52-nested-replay/attempt-1.json",
+      "sha256": "6f8529f2a7ee15ed2d4e5bdf8fd97a70569e5efd12128e793fa47fefa55a0714"
+    },
+    "finalOutcome": "passed_mechanical_criteria",
+    "fullModelExperimentStatus": "not_run",
+    "independentInputs": {
+      "path": "services/quant-engine/tests/cross-sectional-reversion-fixtures.json",
+      "sha256": "1915f34b6f23d6cfcba1a909f89f578de4f257fadc2c70af2dc2ca41b581e517"
+    },
+    "population": "synthetic",
+    "productAvailability": "planned",
+    "protocol": {
+      "path": "evaluation/protocols/gfm52-nested-replay-v1.json",
+      "sha256": "92c64d2ccc6ef6ae77f35c5e485ea771c7e888a263b9ab94b2b3e7962ad5e690"
+    },
+    "sharedAdmission": "not_admitted"
+  },
+  "experimentId": "GF-M52",
+  "horizon": {
+    "bounds": "lookbackDates and holdingDates 1..260, <=12 walk-forward candidates and folds, <=8 factor loadings per asset. No network calls.",
+    "calendar": "3..520 strictly increasing calendar dates (YYYY-MM-DD) with no session clock; each date holds 0..500 assets.",
+    "evaluation": "Walk-forward folds are panel indexes; each candidate is scored on a panel truncated at trainEndIndex, so no test date is visible to selection. Half-life is a pooled AR(1) diagnostic over the whole panel.",
+    "rebalancing": "A new formation happens holdingDates after the previous one, only when its trade date precedes the last panel date.",
+    "signalTiming": "Formation at date t reads returns of dates t-lookbackDates+1..t only; trades execute signalToTradeLagDates later and the realised horizon for rankIc is holdingDates after the trade date."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "borrowFeeBpsPerDate": {
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "costBpsPerUnitTurnover": {
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "halfLife": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "minimumObservations": {
+                "maximum": 100000,
+                "minimum": 10,
+                "type": "integer"
+              },
+              "tStatisticThreshold": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "minimumObservations",
+              "tStatisticThreshold"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "holdingDates": {
+        "maximum": 260,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "lookbackDates": {
+        "maximum": 260,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "minimumGroupSize": {
+        "maximum": 500,
+        "minimum": 2,
+        "type": "integer"
+      },
+      "neutralisation": {
+        "const": "group_demeaned_dollar_neutral_per_group"
+      },
+      "panel": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "assets": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "borrowable": {
+                    "type": "boolean"
+                  },
+                  "factorLoadings": {
+                    "additionalProperties": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "maxProperties": 8,
+                    "propertyNames": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "type": "object"
+                  },
+                  "group": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "id": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "returnSincePrior": {
+                    "oneOf": [
+                      {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "active",
+                      "unavailable",
+                      "delisted"
+                    ]
+                  }
+                },
+                "required": [
+                  "id",
+                  "group",
+                  "status",
+                  "returnSincePrior",
+                  "borrowable",
+                  "factorLoadings"
+                ],
+                "type": "object"
+              },
+              "maxItems": 500,
+              "minItems": 0,
+              "type": "array"
+            },
+            "date": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "assets"
+          ],
+          "type": "object"
+        },
+        "maxItems": 520,
+        "minItems": 3,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "returnPolicy": {
+        "const": "total_return_adjusted_simple_single_currency"
+      },
+      "signalToTradeLagDates": {
+        "maximum": 20,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "walkForward": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "candidates": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "holdingDates": {
+                      "maximum": 260,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "lookbackDates": {
+                      "maximum": 260,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "lookbackDates",
+                    "holdingDates"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "type": "array"
+              },
+              "folds": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "testEndIndex": {
+                      "maximum": 519,
+                      "minimum": 3,
+                      "type": "integer"
+                    },
+                    "trainEndIndex": {
+                      "maximum": 518,
+                      "minimum": 2,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "trainEndIndex",
+                    "testEndIndex"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 12,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "candidates",
+              "folds"
+            ],
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "returnPolicy",
+      "panel",
+      "lookbackDates",
+      "holdingDates",
+      "signalToTradeLagDates",
+      "minimumGroupSize",
+      "costBpsPerUnitTurnover",
+      "borrowFeeBpsPerDate",
+      "neutralisation",
+      "halfLife",
+      "walkForward",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 164,
+  "limitations": [
+    "Returns, groups, borrowability and factor loadings are caller-declared; no point-in-time universe, corporate-action, currency or borrow provenance is verified.",
+    "Linear turnover cost and a flat per-date borrow fee only: no market impact, borrow recall, short rebate, margin or capacity.",
+    "Factor exposure covers only supplied loadings; omitted factors are unmeasured. Half-life is a flagged diagnostic, not a stationarity proof.",
+    "The registered GF-M52-NESTED attempt 1 passes mechanical criteria on four synthetic panels and is not admitted; the full GF-M52 experiment stays not_run. This declaration claims no performance.",
+    "reversion_cost_sensitivity (cross-sectional-reversion-sensitivity-1.0.0) is a separate entry with its own version and is not covered here.",
+    "No registry version, activation, API producer or UI availability is created."
+  ],
+  "missingValues": {
+    "delistings": "A delisted asset needs its delisting return; it is booked once, the position moves to cash, and the asset cannot reappear. A held asset with a missing next return is an error (HELD_RETURN_MISSING).",
+    "diagnostics": "rankIc is null with fewer than 3 realised assets or tied-out ranks. Half-life is flagged with a null value when observations are insufficient, levels are degenerate or the declared t-statistic threshold is not met.",
+    "groups": "Groups with fewer than minimumGroupSize eligible assets are skipped. A group that cannot be dollar neutral (no long or no borrowable short) is dropped and flagged no_neutral_pair; unborrowable shorts are excluded and flagged.",
+    "returns": "A null returnSincePrior is an unavailable return. An asset missing, inactive or null anywhere in its lookback window is excluded from that formation, never imputed."
+  },
+  "modelDefinitionId": "model-cross-sectional-mean-reversion",
+  "operationScope": "supplied_dated_return_panel_group_neutral_reversal_weights_lagged_trades_exact_research_accounting_no_orders",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M52"
+          },
+          "modelVersion": {
+            "const": "cross-sectional-reversion-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "dated": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "borrowFee": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "date": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "delisted": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 500,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "grossReturn": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "netExposure": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "netReturn": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "researchEquity": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "tradeCost": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "turnover": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "grossReturn",
+                "borrowFee",
+                "tradeCost",
+                "turnover",
+                "netReturn",
+                "netExposure",
+                "researchEquity",
+                "date",
+                "delisted"
+              ],
+              "type": "object"
+            },
+            "maxItems": 519,
+            "minItems": 0,
+            "type": "array"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "halfLife": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "not_requested"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "halfLifeDates": {
+                    "type": "null"
+                  },
+                  "method": {
+                    "const": "pooled_ar1_on_group_relative_log_level"
+                  },
+                  "observations": {
+                    "maximum": 1000000000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "status": {
+                    "enum": [
+                      "flagged_insufficient_observations",
+                      "flagged_degenerate_levels"
+                    ]
+                  },
+                  "tStatisticThreshold": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "method",
+                  "observations",
+                  "tStatisticThreshold",
+                  "status",
+                  "halfLifeDates"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "beta": {
+                    "type": "number"
+                  },
+                  "halfLifeDates": {
+                    "type": "null"
+                  },
+                  "method": {
+                    "const": "pooled_ar1_on_group_relative_log_level"
+                  },
+                  "observations": {
+                    "maximum": 1000000000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "status": {
+                    "const": "flagged_unsupported_stationarity"
+                  },
+                  "tStatistic": {
+                    "oneOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "tStatisticThreshold": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "method",
+                  "observations",
+                  "tStatisticThreshold",
+                  "beta",
+                  "tStatistic",
+                  "status",
+                  "halfLifeDates"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "beta": {
+                    "type": "number"
+                  },
+                  "halfLifeDates": {
+                    "exclusiveMinimum": 0,
+                    "type": "number"
+                  },
+                  "method": {
+                    "const": "pooled_ar1_on_group_relative_log_level"
+                  },
+                  "observations": {
+                    "maximum": 1000000000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "status": {
+                    "const": "estimated_conditional_on_declared_threshold"
+                  },
+                  "tStatistic": {
+                    "type": "number"
+                  },
+                  "tStatisticThreshold": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "method",
+                  "observations",
+                  "tStatisticThreshold",
+                  "beta",
+                  "tStatistic",
+                  "status",
+                  "halfLifeDates"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M52"
+          },
+          "modelVersion": {
+            "const": "cross-sectional-reversion-1.0.0"
+          },
+          "output": {
+            "const": "research_simulation_no_orders"
+          },
+          "rankConvention": {
+            "const": "1_is_most_negative_group_relative_deviation_average_ties"
+          },
+          "rebalances": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "eligibleAssets": {
+                  "maximum": 500,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "factorExposure": {
+                  "additionalProperties": {
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                    "type": "string"
+                  },
+                  "maxProperties": 4000,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "factorLoadingsMissing": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 4000,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "flags": {
+                  "items": {
+                    "oneOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "group": {
+                            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                            "type": "string"
+                          },
+                          "unborrowableShortsExcluded": {
+                            "items": {
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                              "type": "string"
+                            },
+                            "maxItems": 500,
+                            "minItems": 1,
+                            "type": "array"
+                          }
+                        },
+                        "required": [
+                          "group",
+                          "unborrowableShortsExcluded"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "group": {
+                            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                            "type": "string"
+                          },
+                          "state": {
+                            "const": "no_neutral_pair"
+                          }
+                        },
+                        "required": [
+                          "group",
+                          "state"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "maxItems": 1000,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "formationDate": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "grossExposure": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "groupNetExposure": {
+                  "additionalProperties": {
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                    "type": "string"
+                  },
+                  "maxProperties": 500,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "groupRelativeDeviations": {
+                  "additionalProperties": {
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                    "type": "string"
+                  },
+                  "maxProperties": 500,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "netExposure": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "rankIc": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "ranks": {
+                  "additionalProperties": {
+                    "pattern": "^[1-9][0-9]*(/2)?$",
+                    "type": "string"
+                  },
+                  "maxProperties": 500,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "shortAvailability": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "shortCandidates": {
+                      "maximum": 500,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "shortsHeld": {
+                      "maximum": 500,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "shortCandidates",
+                    "shortsHeld"
+                  ],
+                  "type": "object"
+                },
+                "tradeDate": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "weights": {
+                  "additionalProperties": {
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                    "type": "string"
+                  },
+                  "maxProperties": 500,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                }
+              },
+              "required": [
+                "formationDate",
+                "tradeDate",
+                "eligibleAssets",
+                "weights",
+                "groupRelativeDeviations",
+                "ranks",
+                "grossExposure",
+                "netExposure",
+                "groupNetExposure",
+                "factorExposure",
+                "factorLoadingsMissing",
+                "shortAvailability",
+                "rankIc",
+                "flags"
+              ],
+              "type": "object"
+            },
+            "maxItems": 520,
+            "minItems": 0,
+            "type": "array"
+          },
+          "signalTiming": {
+            "const": "formation_close_then_lagged_trade"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "strategy": {
+            "additionalProperties": false,
+            "properties": {
+              "maxDrawdown": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "meanRankIc": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "netReturn": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              },
+              "rankIcObservations": {
+                "maximum": 520,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "turnover": {
+                "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "netReturn",
+              "maxDrawdown",
+              "turnover",
+              "meanRankIc",
+              "rankIcObservations"
+            ],
+            "type": "object"
+          },
+          "walkForward": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "status": {
+                    "const": "not_requested"
+                  }
+                },
+                "required": [
+                  "status"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "folds": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "id": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "selected": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "holdingDates": {
+                              "maximum": 260,
+                              "minimum": 1,
+                              "type": "integer"
+                            },
+                            "lookbackDates": {
+                              "maximum": 260,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          },
+                          "required": [
+                            "lookbackDates",
+                            "holdingDates"
+                          ],
+                          "type": "object"
+                        },
+                        "testEnd": {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        },
+                        "testNetReturn": {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        },
+                        "trainEnd": {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        },
+                        "trainNetReturn": {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "selected",
+                        "trainNetReturn",
+                        "testNetReturn",
+                        "trainEnd",
+                        "testEnd"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 12,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "selection": {
+                    "const": "train_net_return_then_candidate_order"
+                  },
+                  "status": {
+                    "const": "computed"
+                  }
+                },
+                "required": [
+                  "status",
+                  "selection",
+                  "folds"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "output",
+          "signalTiming",
+          "rankConvention",
+          "rebalances",
+          "dated",
+          "strategy",
+          "halfLife",
+          "walkForward",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline research simulation only. No order, routing, trading recommendation, borrow locate or market-data rights; outputs are labelled research_simulation_no_orders."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/directional_common.py",
+        "sha256": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.cross_sectional_reversion.cross_sectional_reversion",
+    "modelVersionId": "cross-sectional-reversion-1_0_0",
+    "module": "gefi_quant.cross_sectional_reversion",
+    "path": "services/quant-engine/gefi_quant/cross_sectional_reversion.py",
+    "sha256": "1eb43874e475c20eb2959dff0471514139c3f384800a6a368ba0529b9ea299d0",
+    "version": "cross-sectional-reversion-1.0.0"
+  },
+  "rounding": {
+    "display": "Exact quantities are reported as decimal strings rounded half-even to 12 places. rankIc, meanRankIc, beta and tStatistic are binary64 diagnostics rounded to 12, 12, 12 and 6 places; halfLifeDates to 6 places.",
+    "exact": "Weights, deviations, returns, costs and equity are exact Fractions until reported."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. The unchanged producer enforces policies, date order, asset ids and statuses, delisting rules, return floor of -1, integer ranges, factor limits, fold index order and the negative t-statistic threshold.",
+    "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer; a non-positive research equity curve is refused (RESEARCH_EQUITY_EXHAUSTED)."
+  ],
+  "units": {
+    "costs": "costBpsPerUnitTurnover is charged on summed |weight change| at the trade date; borrowFeeBpsPerDate is charged per date on gross short weight.",
+    "exposures": "grossExposure, netExposure, groupNetExposure and factorExposure are fractions of unit research equity; factorExposure uses caller-supplied loadings only.",
+    "performance": "netReturn, maxDrawdown, turnover and researchEquity are dimensionless fractions of a unit research equity curve starting at 1, not currency P&L. rankIc is a Spearman correlation in [-1, 1].",
+    "ranks": "ranks are 1 for the most negative group-relative deviation, average ranks for ties, written as an integer or n/2 string.",
+    "returns": "returnSincePrior is a caller-supplied total-return-adjusted simple return over (prior date, date] in one declared currency (returnPolicy); dimensionless.",
+    "signal": "Group-relative deviation = compounded lookback return minus the group mean; target weight is minus that deviation, scaled so each group is dollar neutral and total gross exposure is 1."
+  }
+}
