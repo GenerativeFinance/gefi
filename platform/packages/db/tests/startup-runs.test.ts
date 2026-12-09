@@ -8,9 +8,13 @@ import postgres from "postgres";
 import { expect, it } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createApp } from "../../../apps/api/src/index.js";
+import { reconcileValuationScenario, type ValuationScenarioPorts } from "../../../apps/api/src/model-results/valuation-scenario-reconciliation.js";
+import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
+import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
@@ -95,7 +99,8 @@ if (!database) {
         return bytes;
       }
       // One attempt's chain: stored input (scenario and funding) -> reviewed engine and declaration -> receipt -> exact bytes.
-      async function attemptChain(created: { manifest: unknown; attempt: unknown; receipt: unknown; artifact: { uri: string } }, input: unknown) {
+      async function attemptChain(created: { manifest: unknown; attempt: unknown; receipt: unknown; artifact: { uri: string };
+        result: { id: string } }, input: unknown) {
         const manifest = await verifyManifest(created.manifest as never);
         const attempt = Attempt.parse(created.attempt);
         const receipt = OutputReceipt.parse(created.receipt);
@@ -108,7 +113,7 @@ if (!database) {
         const envelope = JSON.parse(bytes.toString("utf8"));
         expect({ runId: envelope.runId, attemptId: envelope.attemptId, manifestId: envelope.manifestId, modelVersionId: envelope.modelVersionId })
           .toEqual({ runId: attempt.runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId });
-        return { manifest, attempt, receipt, bytes, output: envelope.output, uri: created.artifact.uri };
+        return { manifest, attempt, receipt, bytes, output: envelope.output, uri: created.artifact.uri, resultId: created.result.id };
       }
 
       if (reader) {
@@ -137,6 +142,63 @@ if (!database) {
           await sql`update domain_project_grants set permissions=${permissions} where organization_id=${org} and project_id=${projectId} and user_id=${owner}`;
         }
         expect(await counts()).toEqual(before);
+
+        // The shared server-side reader returns each retained result bound to its own funding input, the reviewed
+        // engine and declaration, its receipt and the exact retained output.
+        const principal = { subject: subjects[ownerToken], organizationId: org };
+        const services = { ...projectEvidenceServices(repo), checkBindings: () => true };
+        const runStore = createRunManifestRepository(repo, principal, services);
+        const evidenceStore = createExperimentEvidenceRepository(repo, principal, services);
+        const ports: ValuationScenarioPorts = { getResult: (s, id) => evidenceStore.get(s, id), getRun: (s, id) => runStore.run(s, id),
+          retrieveArtifact: (s, id, role) => evidenceStore.retrieveArtifact(s, id, role) };
+        type Kept = { key: string; input: Record<string, unknown>; receipt: OutputReceipt; manifestId: string; resultId: string };
+        const keptBy = (key: string) => prior.attempts.find((kept: Kept) => kept.key === key) as Kept;
+        const reconcile = (kept: Kept, historicalInput: Record<string, unknown>, modelVersionId = versionId) =>
+          reconcileValuationScenario(ports, { scope, resultId: kept.resultId, modelVersionId, historicalInput });
+        const retainedOutput = (kept: Kept) => JSON.parse(readFileSync(`${evidencePath}.${kept.key}.json`, "utf8")).output;
+        for (const kept of prior.attempts as Kept[]) {
+          const read = await reconcile(kept, kept.input);
+          expect(read).toMatchObject({ resultId: kept.resultId, manifestId: kept.manifestId, attemptId: kept.receipt.attemptId,
+            runId: kept.receipt.runId, modelVersionId: versionId, sourceRevision: producer.sourceRevision,
+            engineSha256: producer.engine.sha256, declarationSha256: producer.configuration.sha256, status: "passed",
+            input: { match: "exact", differences: [] },
+            output: { availability: "available", receiptId: kept.receipt.id, artifactSha256: kept.receipt.artifact.sha256 } });
+          expect(read.output.value).toEqual(retainedOutput(kept));
+        }
+        // Two distinct financing assumptions stay distinct: each result reports the other's funding as a difference.
+        const [committedRound, withoutRound, conditionalRound] = ["committed-round", "without-round", "with-conditional-round"].map(keptBy);
+        expect((await reconcile(committedRound, withoutRound.input)).input.differences).toEqual([
+          { path: "$.funding[0]", kind: "absent_in_history", historical: undefined, recorded: approved.input.funding[0] }]);
+        expect((await reconcile(conditionalRound, committedRound.input)).input.differences).toEqual([
+          { path: "$.funding[1]", kind: "absent_in_history", historical: undefined, recorded: (conditionalRound.input.funding as unknown[])[1] }]);
+        expect(retainedOutput(committedRound)).not.toEqual(retainedOutput(withoutRound));
+        // A result is never read as another model version.
+        await expect(reconcile(committedRound, committedRound.input, "runway-1_0_0")).rejects.toThrow("valuation_scenario_model_identity");
+
+        // Reproducibility after the restart: each financing assumption re-runs as a new attempt with identical output.
+        for (const kept of [committedRound, withoutRound, conditionalRound]) {
+          const rerun = await run(`after-restart-${kept.key}`, request(kept.input));
+          expect(rerun.status).toBe(201);
+          const chain = await attemptChain(await rerun.json(), kept.input);
+          expect(chain.attempt.id).not.toBe(kept.receipt.attemptId);
+          expect(chain.receipt.id).not.toBe(kept.receipt.id);
+          expect(chain.output).toEqual(retainedOutput(kept));
+          expect((await reconcile({ ...kept, resultId: chain.resultId }, kept.input)).output.value).toEqual(retainedOutput(kept));
+        }
+        // A changed input under a retained key, or a changed engine or declaration binding, is refused with no new attempt.
+        const settled = await counts();
+        expect((await run(withoutRound.key, request(committedRound.input))).status).toBe(409);
+        for (const changed of [{ ...producer, engine: { ...producer.engine, sha256: "0".repeat(64) } },
+          { ...producer, configuration: { ...producer.configuration, sha256: "0".repeat(64) } }]) {
+          const rebound = new Map(producers);
+          rebound.set(versionId, changed);
+          const reboundApp = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, rebound);
+          const refusedRun = await reboundApp.request(`${base}/runs`, { method: "POST",
+            headers: { ...as(ownerToken), "Idempotency-Key": "changed-binding" }, body: JSON.stringify(request(approved.input)) });
+          expect({ status: refusedRun.status, body: await refusedRun.json() })
+            .toEqual({ status: 409, body: { error: "valuation_version_binding_mismatch" } });
+        }
+        expect(await counts()).toEqual(settled);
         writeFileSync(evidencePath + ".readback.json", JSON.stringify({ readerPid: process.pid, writerPid: prior.writerPid,
           receipts: prior.attempts.map((kept: { key: string; receipt: { id: string; artifact: unknown } }) => ({ key: kept.key, id: kept.receipt.id, artifact: kept.receipt.artifact })),
           bytesEqual: true, replayStatus: 200, wrongProjectReadStatus: 404, downgradedReadStatus: 403, downgradedRunStatus: 404,
@@ -298,7 +360,8 @@ if (!database) {
         ["with-conditional-round", four, conditional]] as const;
       for (const [key, chain] of kept) writeFileSync(`${evidencePath}.${key}.json`, chain.bytes);
       writeFileSync(evidencePath, JSON.stringify({ writerPid: process.pid, evidenceBundleSha256: hash(bundle),
-        attempts: kept.map(([key, chain, input]) => ({ key, input, artifactUri: chain.uri, receipt: chain.receipt, manifestId: chain.manifest.manifestId })),
+        attempts: kept.map(([key, chain, input]) => ({ key, input, artifactUri: chain.uri, receipt: chain.receipt,
+          manifestId: chain.manifest.manifestId, resultId: chain.resultId })),
       }, null, 2) + "\n");
     } finally {
       await Promise.all([repo.close(), sql.end()]);

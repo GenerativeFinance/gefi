@@ -16,10 +16,15 @@ from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artif
 PR_LANES = required_lanes("pr")
 
 
+NOT_AFFECTED = {"affected": False, "images": {}, "changed_paths": 1,
+                "reason": "not affected: 0 of 1 changed paths in any Docker context"}
+
+
 def passing_reports(lanes):
     return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"},
                    "status": "passed", "dirty": False, "checks": [
-                       {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None}
+                       {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None,
+                        **(NOT_AFFECTED if name == "container-applicability" else {})}
                        for name in sorted(MEASURED[lane] | COMMANDS.get(lane, set()))]} for lane in lanes}
 
 
@@ -216,7 +221,7 @@ class RunnerTests(unittest.TestCase):
     def test_pull_requests_and_main_pushes_require_financial_conformance(self):
         # #617 merged green and #624 then broke the financial tier, because the financial job ran only on a
         # manual dispatch. The "pr" tier (pull requests and pushes to main) now requires it like a base lane.
-        self.assertEqual(PR_LANES, (*BASE_LANES, "financial"))
+        self.assertEqual(PR_LANES, (*BASE_LANES, "financial", "containers"))
         self.assertEqual(required_lanes("financial"), (*BASE_LANES, "financial"))
         self.assertEqual(required_lanes("research"), (*BASE_LANES, "research"))
         self.assertEqual(required_lanes("genuine"), BASE_LANES)
@@ -228,7 +233,7 @@ class RunnerTests(unittest.TestCase):
                 checks = assess(passing_reports(PR_LANES), failed, "candidate", "same-source", "pr")
                 self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
         checks = assess(passing_reports(BASE_LANES), jobs, "candidate", "same-source", "pr")
-        self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
+        self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial", "containers"])
 
     def test_only_selected_profile_requires_a_successful_counted_receipt(self):
         for tier in ("financial", "research"):
@@ -336,7 +341,8 @@ class RunnerTests(unittest.TestCase):
                   patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))),
                   patch.object(run, "execute", side_effect=lambda command, *a, **k:
                                (regenerated, "") if command[-1] == "evaluation/eng28_handoff.py" else (0, "")) as execute,
-                  patch.object(run, "write_report", return_value=1) as report):
+                  patch.object(run, "write_report", return_value=1) as report,
+                  tempfile.TemporaryDirectory() as results, patch.object(run, "RESULTS", Path(results))):
                 run.financial()
                 calls = execute.call_args_list
                 self.assertEqual(calls[0].args[0][-1], "evaluation/eng28_handoff.py")
@@ -354,8 +360,12 @@ class RunnerTests(unittest.TestCase):
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
               patch.object(run, "execute", return_value=(0, "")) as execute,
-              patch.object(run, "write_report", return_value=1) as report):
+              patch.object(run, "write_report", return_value=1) as report,
+              tempfile.TemporaryDirectory() as results, patch.object(run, "RESULTS", Path(results))):
             self.assertEqual(run.financial(), 1)
+            # #967: the block is recorded as absent evidence, never as a stand-in summary.json.
+            absent = json.loads((Path(results) / "financial-conformance/not-run.json").read_text())
+            self.assertFalse((Path(results) / "financial-conformance/summary.json").exists())
         # One regeneration of the ENG-28 handoff, then each helper suite; nothing past the preflight.
         self.assertEqual(len(execute.call_args_list), 1 + len(run.FINANCIAL_HELPER_SUITES))
         lane, checks = report.call_args.args
@@ -364,6 +374,11 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(by_name["financial-owner-evidence-tests"], "failed")
         self.assertEqual(by_name["financial-typescript"], "blocked")
         self.assertEqual(by_name["financial-python"], "blocked")
+        self.assertEqual((absent["stage"], absent["blocking_check"]), ("preflight", "financial-owner-evidence-tests"))
+        self.assertEqual(absent["sourceRevision"], subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=run.ROOT, text=True).strip())
+        reasons = {check["name"]: check["reason"] for check in checks if check["name"].startswith("financial-")}
+        self.assertEqual(reasons["financial-typescript"], "preflight_failed:financial-owner-evidence-tests")
+        self.assertEqual(reasons["financial-owner-evidence-tests"], "counts_invalid")
 
     def test_named_security_gate_cannot_disappear_or_become_skip_only(self):
         self.assertFalse(run.named_gate_passed({}, "apps/api/src/security.test.ts"))

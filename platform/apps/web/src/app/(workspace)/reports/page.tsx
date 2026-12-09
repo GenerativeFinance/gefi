@@ -23,7 +23,7 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 <p><Link className="btn" href="/reports/documents">Read source-bound documents</Link></p>
 <p><Link className="btn" href="/reports/scenario-narratives">Inspect retained scenario narratives</Link></p>
 <ReportReopen />
-<ReportBuilder />
+<ReportBuilder runId={value("run")} compareId={value("compare")} />
 <p><Link href="/reports/disclosure-lineage">Inspect disclosure revision and delivery evidence · public synthetic reference</Link></p>
 <p><Link href="/reports/trade-document-evidence">Inspect trade document discrepancies · public synthetic reference</Link></p>
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
