@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useRef, useState } from "react";
 import { baselineDraft } from "@/lib/m8/model-workspace";
 import {
   workspaceAccess,
@@ -46,6 +46,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard }: { confirmAssumption
   const [state, setState] = useState<AccessState>({ kind: "loading" });
   const pending = useRef<AbortController | null>(null);
   const requested = useRef<Selection | null>(null);
+  const statusId = useId();
   const retryButton = useRef<HTMLButtonElement>(null);
   const projectPicker = useRef<HTMLSelectElement>(null);
   const switchDialog = useRef<HTMLDialogElement>(null);
@@ -193,6 +194,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard }: { confirmAssumption
         <button
           ref={retryButton}
           type="button"
+          aria-describedby={statusId}
           className="rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300"
           onClick={() => {
             focusAfterCheck.current = "retry";
@@ -202,7 +204,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard }: { confirmAssumption
           Check access again
         </button>
       </div>
-      <p role="status" className="break-words">
+      <p id={statusId} role="status" className="break-words">
         {message}{recovery && ` ${recovery}`}
       </p>
       {ready && (
@@ -239,6 +241,7 @@ function WorkspaceAccessReader({ confirmAssumptionDiscard }: { confirmAssumption
         <select
           ref={projectPicker}
           id="authorized-project"
+          aria-describedby={statusId}
           className="w-full min-w-0 rounded-md border border-slate-500 bg-slate-950 px-3 py-2 text-slate-100 sm:max-w-md"
           disabled={!ready?.access.projectIds.length}
           value={ready?.selection?.projectId ?? ""}
