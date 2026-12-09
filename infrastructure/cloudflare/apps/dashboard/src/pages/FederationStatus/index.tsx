@@ -3,7 +3,7 @@
  *
  * Sections:
  *   - Active rounds visualisation with status chips
- *   - Privacy budget gauges per data source
+ *   - Privacy accounting availability
  *   - Tenant contribution evidence for the selected round
  *   - Network topology SVG (stub — force-directed deferred post-launch)
  *   - Security capability status (each capability separately; see ../../assurance.ts)
@@ -15,12 +15,11 @@ import { useAuth } from "../../auth/AuthContext.js";
 import { RoundContributionEvidence } from "./RoundContributionEvidence.js";
 import { stubClient } from "../../api/stub-client.js";
 import { MetricCard } from "@gefi/ui/primitives/MetricCard.js";
-import { Gauge } from "@gefi/ui/primitives/Gauge.js";
 import { JurisdictionBadge } from "@gefi/ui/primitives/JurisdictionBadge.js";
 import { Button } from "@gefi/ui/Button.js";
 import { Spinner } from "@gefi/ui/Spinner.js";
 import { Badge } from "@gefi/ui/Badge.js";
-import { CAPABILITY_ROWS, DASHBOARD_ASSURANCE, STATUS_TEXT, REFERENCE_BUDGET_NOTICE, attestationClaim } from "../../assurance.js";
+import { CAPABILITY_ROWS, DASHBOARD_ASSURANCE, STATUS_TEXT, PRIVACY_ACCOUNTING_NOTICE, attestationClaim } from "../../assurance.js";
 
 const STATUS_COLOR: Record<string, string> = {
   init:       "var(--color-muted)",
@@ -86,7 +85,6 @@ function TopologyGraph(): React.ReactElement {
 
 export default function FederationStatus(): React.ReactElement {
   const rounds      = useApi(() => stubClient.getFederationRounds(10));
-  const datasets    = useApi(() => stubClient.getDatasets());
   const [selRound, setSelRound]  = useState<string | null>(null);
   const tenantId = useAuth().user?.tenantId;
   const selectedRound = rounds.data?.find((round) => round.id === selRound);
@@ -116,7 +114,9 @@ export default function FederationStatus(): React.ReactElement {
         <div>
           <div className="section__header"><h2 className="section__title">Active Rounds</h2></div>
           {rounds.isLoading && <Spinner />}
-          {rounds.data && (
+          {rounds.error && <p role="alert">Reference rounds are unavailable.</p>}
+          {rounds.data?.length === 0 && <p role="status">No rounds in this reference history.</p>}
+          {!!rounds.data?.length && (
             <div className="gf-card" style={{ padding:0 }}>
               <table className="gf-table">
                 <thead><tr><th>Round</th><th>Model</th><th>Status</th><th style={{ textAlign:"right" }}>Nodes</th><th>Actions</th></tr></thead>
@@ -192,21 +192,10 @@ export default function FederationStatus(): React.ReactElement {
             </div>
           </div>
 
-          {/* Privacy budgets */}
-          {datasets.data && (
-            <div className="gf-card">
-              <div className="gf-card__header"><h3 className="gf-card__title">Privacy Budgets</h3></div>
-              <p>{REFERENCE_BUDGET_NOTICE}</p>
-              <div style={{ display:"flex", gap:"var(--space-4)", justifyContent:"center", flexWrap:"wrap" }}>
-                {datasets.data.map((d) => (
-                  <div key={d.id} style={{ textAlign:"center" }}>
-                    <Gauge value={d.privacyBudgetUsed} max={d.privacyBudgetMax} size={72} />
-                    <div style={{ fontSize:"9px", color:"var(--color-muted)", marginTop:"var(--space-1)", maxWidth:80 }}>{d.name}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <div className="gf-card">
+            <div className="gf-card__header"><h3 className="gf-card__title">Privacy accounting</h3></div>
+            <p>{PRIVACY_ACCOUNTING_NOTICE}</p>
+          </div>
         </div>
       </div>
     </div>

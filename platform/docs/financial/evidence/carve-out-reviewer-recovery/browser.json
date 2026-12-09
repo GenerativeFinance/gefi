@@ -1,0 +1,197 @@
+{
+  "sourceRevision": "4aab31750d2ee0b8c56322eede458eb1c7de802d",
+  "mode": "local_production_next_demo_public_synthetic_only",
+  "status": "passed",
+  "initialFailureRetained": "initial-restoration-failure.json",
+  "navigation": [
+    {
+      "width": 1440,
+      "sourceFocus": "carve-source-context",
+      "source": {
+        "detailsOpen": true,
+        "focus": "SUMMARY",
+        "overflow": false
+      },
+      "result": {
+        "context": false,
+        "focus": "case-result",
+        "overflow": false
+      },
+      "reopened": "/evaluation/owner-reference?profile=carve-out-reference&observation=unmapped-line-blocks&carveReceipt=c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe&comparison=independent-ledger#case-result",
+      "reload": true,
+      "backForward": true,
+      "evaluationReturn": true,
+      "status": "passed"
+    },
+    {
+      "width": 1024,
+      "sourceFocus": "carve-source-context",
+      "source": {
+        "detailsOpen": true,
+        "focus": "SUMMARY",
+        "overflow": false
+      },
+      "result": {
+        "context": false,
+        "focus": "case-result",
+        "overflow": false
+      },
+      "reopened": "/evaluation/owner-reference?profile=carve-out-reference&observation=unmapped-line-blocks&carveReceipt=c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe&comparison=independent-ledger#case-result",
+      "reload": true,
+      "backForward": true,
+      "evaluationReturn": true,
+      "status": "passed"
+    },
+    {
+      "width": 390,
+      "sourceFocus": "carve-source-context",
+      "source": {
+        "detailsOpen": true,
+        "focus": "SUMMARY",
+        "overflow": false
+      },
+      "result": {
+        "context": false,
+        "focus": "case-result",
+        "overflow": false
+      },
+      "reopened": "/evaluation/owner-reference?profile=carve-out-reference&observation=unmapped-line-blocks&carveReceipt=c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe&comparison=independent-ledger#case-result",
+      "reload": true,
+      "backForward": true,
+      "evaluationReturn": true,
+      "status": "passed"
+    }
+  ],
+  "recovery": [
+    {
+      "width": 1440,
+      "withheld": {
+        "caseVisible": false,
+        "comparisonVisible": false,
+        "overflow": false
+      },
+      "recovery": "explicit_case_selection",
+      "focus": "case-result",
+      "status": "passed"
+    },
+    {
+      "width": 1024,
+      "withheld": {
+        "caseVisible": false,
+        "comparisonVisible": false,
+        "overflow": false
+      },
+      "recovery": "explicit_case_selection",
+      "focus": "case-result",
+      "status": "passed"
+    },
+    {
+      "width": 390,
+      "withheld": {
+        "caseVisible": false,
+        "comparisonVisible": false,
+        "overflow": false
+      },
+      "recovery": "explicit_case_selection",
+      "focus": "case-result",
+      "status": "passed"
+    }
+  ],
+  "contractExpiry": [
+    {
+      "width": 1440,
+      "amounts": {
+        "Eliminated pool cost · supplied": "USD 0.10",
+        "New standalone costs · supplied": "USD 0.30",
+        "Parent retained pool cost · supplied": "USD 0.70",
+        "Parent stranded portion of pool · supplied": "USD 0.10",
+        "Parent stranded subtotal": "USD 0.10",
+        "Recorded transition fee": "USD 0.00",
+        "Standalone closing cash": "USD 1.35",
+        "Standalone direct costs · supplied": "USD 2.00",
+        "Standalone funding shortfall": "USD 0.00",
+        "Standalone one-time costs · supplied": "USD 0.15",
+        "Standalone operating cash": "USD 1.35",
+        "Standalone pool cost · supplied": "USD 0.20",
+        "Supplied transition term": "2026-01-01 to 2026-01-01 (exclusive)",
+        "Transition in forecast period": "Expired"
+      },
+      "overflow": false,
+      "sourceReferences": [
+        "https://github.com/GenerativeFinance/gefi/blob/2e538e0d0af9a87951ffed444c9d149575a1bedf/platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+        "https://github.com/GenerativeFinance/gefi/blob/c8360ce354641c89e46a1a028e3ddbd9149aa44d/platform/apps/web/src/lib/m8/carve-out-expiry-case.json",
+        "https://github.com/GenerativeFinance/gefi/blob/c8360ce354641c89e46a1a028e3ddbd9149aa44d/platform/apps/web/src/lib/m8/carve-out-expiry-observed.json",
+        "/evaluation/owner-reference?profile=carve-out-reference&observation=expired-transition&carveReceipt=8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba&comparison=independent-ledger#case-result"
+      ],
+      "returned": "/evaluation/owner-reference?profile=carve-out-reference&observation=expired-transition&carveReceipt=8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba&comparison=independent-ledger#case-result",
+      "status": "passed",
+      "evidenceValidity": "unavailable_no_dated_validity_metadata"
+    },
+    {
+      "width": 1024,
+      "amounts": {
+        "Eliminated pool cost · supplied": "USD 0.10",
+        "New standalone costs · supplied": "USD 0.30",
+        "Parent retained pool cost · supplied": "USD 0.70",
+        "Parent stranded portion of pool · supplied": "USD 0.10",
+        "Parent stranded subtotal": "USD 0.10",
+        "Recorded transition fee": "USD 0.00",
+        "Standalone closing cash": "USD 1.35",
+        "Standalone direct costs · supplied": "USD 2.00",
+        "Standalone funding shortfall": "USD 0.00",
+        "Standalone one-time costs · supplied": "USD 0.15",
+        "Standalone operating cash": "USD 1.35",
+        "Standalone pool cost · supplied": "USD 0.20",
+        "Supplied transition term": "2026-01-01 to 2026-01-01 (exclusive)",
+        "Transition in forecast period": "Expired"
+      },
+      "overflow": false,
+      "sourceReferences": [
+        "https://github.com/GenerativeFinance/gefi/blob/2e538e0d0af9a87951ffed444c9d149575a1bedf/platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+        "https://github.com/GenerativeFinance/gefi/blob/c8360ce354641c89e46a1a028e3ddbd9149aa44d/platform/apps/web/src/lib/m8/carve-out-expiry-case.json",
+        "https://github.com/GenerativeFinance/gefi/blob/c8360ce354641c89e46a1a028e3ddbd9149aa44d/platform/apps/web/src/lib/m8/carve-out-expiry-observed.json",
+        "/evaluation/owner-reference?profile=carve-out-reference&observation=expired-transition&carveReceipt=8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba&comparison=independent-ledger#case-result"
+      ],
+      "returned": "/evaluation/owner-reference?profile=carve-out-reference&observation=expired-transition&carveReceipt=8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba&comparison=independent-ledger#case-result",
+      "status": "passed",
+      "evidenceValidity": "unavailable_no_dated_validity_metadata"
+    },
+    {
+      "width": 390,
+      "amounts": {
+        "Eliminated pool cost · supplied": "USD 0.10",
+        "New standalone costs · supplied": "USD 0.30",
+        "Parent retained pool cost · supplied": "USD 0.70",
+        "Parent stranded portion of pool · supplied": "USD 0.10",
+        "Parent stranded subtotal": "USD 0.10",
+        "Recorded transition fee": "USD 0.00",
+        "Standalone closing cash": "USD 1.35",
+        "Standalone direct costs · supplied": "USD 2.00",
+        "Standalone funding shortfall": "USD 0.00",
+        "Standalone one-time costs · supplied": "USD 0.15",
+        "Standalone operating cash": "USD 1.35",
+        "Standalone pool cost · supplied": "USD 0.20",
+        "Supplied transition term": "2026-01-01 to 2026-01-01 (exclusive)",
+        "Transition in forecast period": "Expired"
+      },
+      "overflow": false,
+      "sourceReferences": [
+        "https://github.com/GenerativeFinance/gefi/blob/2e538e0d0af9a87951ffed444c9d149575a1bedf/platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+        "https://github.com/GenerativeFinance/gefi/blob/c8360ce354641c89e46a1a028e3ddbd9149aa44d/platform/apps/web/src/lib/m8/carve-out-expiry-case.json",
+        "https://github.com/GenerativeFinance/gefi/blob/c8360ce354641c89e46a1a028e3ddbd9149aa44d/platform/apps/web/src/lib/m8/carve-out-expiry-observed.json",
+        "/evaluation/owner-reference?profile=carve-out-reference&observation=expired-transition&carveReceipt=8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba&comparison=independent-ledger#case-result"
+      ],
+      "returned": "/evaluation/owner-reference?profile=carve-out-reference&observation=expired-transition&carveReceipt=8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba&comparison=independent-ledger#case-result",
+      "status": "passed",
+      "evidenceValidity": "unavailable_no_dated_validity_metadata"
+    }
+  ],
+  "errors": [],
+  "actualEvidenceExpiry": "not_testable_missing_validity_contract",
+  "narrowTableKeyboard": {
+    "clientWidth": 322,
+    "focused": true,
+    "scrollLeft": 5.5,
+    "scrollWidth": 640
+  }
+}

@@ -1,0 +1,5 @@
+.reader { display: grid; gap: 1rem; min-width: 0; }
+.reader select { width: 100%; max-width: 100%; min-width: 0; padding: .65rem; color: var(--tx); background: var(--s1); border: 1px solid var(--control-border); border-radius: .4rem; }
+.reader dd, .reader code, .reader li { overflow-wrap: anywhere; min-width: 0; }
+.reader h2:focus { outline: 2px solid currentColor; outline-offset: .3rem; }
+@media (max-width: 640px) { .reader dl { display: block; } .reader dt { margin-top: .7rem; } .reader dd { margin: .2rem 0; } }
