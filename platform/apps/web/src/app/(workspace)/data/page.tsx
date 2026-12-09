@@ -10,7 +10,10 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
   return (
     <Shell project="SME Credit Pilot" active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
 <div className="ph"><div><h1>Dataset inputs</h1><p>Choose the exact dataset version for a new analysis: its task, permitted output, when permission was evaluated, and what you can do next. Synthetic catalogue; labelled local demo.</p></div></div>
-<p><Link className="btn" href="/data/rights">Check dataset rights</Link></p>
+<nav className="acts" aria-label="Dataset review tools">
+  <Link className="btn" href="/data/rights">Check dataset rights</Link>
+  <Link className="btn" href="/data/provider-proposals">Inspect provider proposal fixture</Link>
+</nav>
 <DataWorkbench key={(selected??"default")+"|"+(compare??"")} view="data" selected={selected} compare={compare}/>
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Data</h2><p>Registered datasets, immutable versions, connections and the agreements that say where computation may run.</p></div>
