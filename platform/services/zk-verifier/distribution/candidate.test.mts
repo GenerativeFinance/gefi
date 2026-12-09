@@ -64,6 +64,18 @@ test('same-length different tar bytes are refused',()=>{
   }finally{rmSync(f.root,{recursive:true,force:true});}
 });
 
+test('an inventory from another build is refused even when the report matches the tar',()=>{
+  const f=fixture();
+  try{
+    const tar=Buffer.from('a rebuilt candidate\n');
+    writeFileSync(join(f.out,'inspection-only.tar'),tar);
+    rewrite(join(f.out,'report.json'),(r)=>{r.artifactSha256=createHash('sha256').update(tar).digest('hex');});
+    refused(f.checkout,f.out,'candidate_bytes_mismatch');
+    rewrite(join(f.out,'inventory.json'),(r)=>{r.candidate={sha256:createHash('sha256').update(tar).digest('hex'),bytes:tar.length+1};});
+    refused(f.checkout,f.out,'candidate_bytes_mismatch');
+  }finally{rmSync(f.root,{recursive:true,force:true});}
+});
+
 test('a report from another candidate is refused',()=>{
   const f=fixture();
   try{
