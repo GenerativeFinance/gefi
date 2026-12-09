@@ -131,7 +131,7 @@ class GfmExperimentTests(unittest.TestCase):
             external = gfm.importlib.util.find_spec(module) is not None
             self.assertTrue(builtin != external, experiment)
             sources[experiment] = gfm.measure_for(experiment)
-        self.assertEqual(len(sources), 42)
+        self.assertEqual(len(sources), 43)
         with patch.dict(gfm.MEASURES, {'GF-M85': gfm.MEASURES['GF-M19']}):
             with self.assertRaisesRegex(RuntimeError, 'measured both'):
                 gfm.measure_for('GF-M85')
