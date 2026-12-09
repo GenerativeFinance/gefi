@@ -1,0 +1,203 @@
+{
+  "experimentId": "GF-M79",
+  "experimentVersion": "v1",
+  "issue": 191,
+  "modelDefinitionId": "model-scenario-narrative-engine",
+  "protocolSha256": "c9238277d537cbc112b4e2976004912f44dbc267c609c027903586f5266eaedc",
+  "population": {
+    "study": "scenario-comparison-2026-12-04",
+    "inputSha256": "2a872eb00fe82ecd144ff755384312edfdb225a2d71df67dbfa1e59f322359fb",
+    "referenceCases": 6,
+    "modelExecutions": 12
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of scenario-comparison-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen scenario-comparison reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "quantitative-statement-mismatch-count",
+      "metricId": "quantitative-statement-mismatch-count",
+      "unit": "facts",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), non-null facts of baselinePayload and scenarioPayload whose value differs from the text recomputed from the supplied run results rendered half-even at places: <metric>-level of each run; the delta fact equals scenario - baseline; <metric>-delta-percent equals (scenario - baseline) / baseline * 100; contributor-<id> equals the supplied contribution; threshold-<id> equals the supplied limit string; attribution-residual equals (scenario - baseline of attributionMetric) - sum of contributions"
+    },
+    {
+      "id": "exact-delta-residual-max",
+      "metricId": "exact-delta-residual-max",
+      "unit": "metric units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (reference cases and grid points) of |deltas[i].delta - (scenario value - baseline value)| and |attribution.residual - ((scenario - baseline) - sum of contributions)|, each in its metric own unit (percentage points for percent metrics, currency for currency amounts), supplied decimal strings parsed as exact rationals"
+    },
+    {
+      "id": "sign-unit-error-count",
+      "metricId": "sign-unit-error-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), per metric: delta kind not delta_percentage_point with unit percentage_point for percent metrics or not delta_absolute in the metric unit otherwise, or both kinds emitted; currency not the run currency for currency amounts (null otherwise); direction qualifier or deltas[i].direction not matching the sign of the recomputed delta; signReversal not equal to (baseline > 0 > scenario or baseline < 0 < scenario); delta-percent non-null at a zero, negative or sign-changing baseline, or its missing reason not zero_baseline or sign_change_or_negative_baseline as recomputed; a non-null delta-percent without a direction qualifier"
+    },
+    {
+      "id": "critical-warning-omission-count",
+      "metricId": "critical-warning-omission-count",
+      "unit": "items",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed execution (reference cases and grid points), recomputed warnings without a critical fact: each sign reversal needs its delta fact critical with sign_reversal; each threshold whose recomputed state (within_both, breached_in_scenario, restored_in_scenario, breached_in_both from the supplied limit and comparison) is not within_both needs threshold-<id> critical with that state, and thresholds[i].status must equal the recomputed state; a non-zero recomputed attribution residual needs attribution-residual critical with attribution_contradiction and attribution.status contradictory_totals"
+    },
+    {
+      "id": "unsupported-emission-count",
+      "metricId": "unsupported-emission-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions over every execution (reference cases and grid points) that return computationStatus computed although baseline and scenario differ in numericalSemanticsId, period, horizonMonths or currency, either run status is not completed, or requestedAssurance is proof_required; plus computed executions without supplied contributors that emit any contributor or attribution-residual fact or an attribution status other than unavailable"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "criterionOutcomes": {
+    "reference-check-agreement": "passed",
+    "quantitative-statement-mismatch-count": "passed",
+    "exact-delta-residual-max": "passed",
+    "sign-unit-error-count": "passed",
+    "critical-warning-omission-count": "passed",
+    "unsupported-emission-count": "passed",
+    "reexecution-mismatch-count": "passed"
+  },
+  "measurement": {
+    "module": "gfm_s03_grounding.py",
+    "sha256": "1dc7302fc3dbcf58c2d75b1c1cd1a9a80e41576f1245e43a5af1ebf927c38306",
+    "dependencies": [
+      {
+        "module": "gfm_s03_common.py",
+        "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "value": 25.0,
+      "unit": "checks",
+      "denominator": 25,
+      "interval": null
+    },
+    {
+      "id": "quantitative-statement-mismatch-count",
+      "value": 0.0,
+      "unit": "facts",
+      "denominator": 71,
+      "interval": null
+    },
+    {
+      "id": "exact-delta-residual-max",
+      "value": 0.0,
+      "unit": "metric units",
+      "denominator": 19,
+      "interval": null
+    },
+    {
+      "id": "sign-unit-error-count",
+      "value": 0.0,
+      "unit": "items",
+      "denominator": 15,
+      "interval": null
+    },
+    {
+      "id": "critical-warning-omission-count",
+      "value": 0.0,
+      "unit": "items",
+      "denominator": 12,
+      "interval": null
+    },
+    {
+      "id": "unsupported-emission-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 8,
+      "interval": null
+    },
+    {
+      "id": "sign-reversal-count",
+      "value": 5.0,
+      "unit": "metrics",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "unavailable-relative-change-count",
+      "value": 10.0,
+      "unit": "facts",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "threshold-breach-count",
+      "value": 4.0,
+      "unit": "thresholds",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "attribution-residual-contradictory",
+      "value": -0.2,
+      "unit": "percentage points",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "cet1-delta-reference",
+      "value": -2.5,
+      "unit": "percentage points",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "rejected-or-blocked-count",
+      "value": 7.0,
+      "unit": "executions",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 12,
+      "interval": null
+    }
+  ],
+  "unavailableMetrics": {},
+  "status": "passed",
+  "computation": "passed",
+  "proof": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "environment": {
+    "python": "3.12.14",
+    "implementation": "CPython"
+  },
+  "limitations": [
+    "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+    "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+    "Passing invariants is not evidence of predictive accuracy or investment utility."
+  ]
+}

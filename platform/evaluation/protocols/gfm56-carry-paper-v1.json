@@ -1,0 +1,144 @@
+{
+  "experimentId": "GF-M56-PAPER",
+  "experimentVersion": "paper-scenarios-v1",
+  "issue": 168,
+  "scope": "synthetic_fx_carry_accounting_and_paper_stress_not_market_performance",
+  "fullModelExperimentStatus": "not_run",
+  "registeredAt": "2026-12-08",
+  "registration": "First Git commit adding exact protocol and fixture bytes before any scoring; retain commit and UTC committer timestamp. No fitting, tuning, holdout selection or market data.",
+  "population": {
+    "path": "platform/evaluation/fixtures/gfm56-carry-paper-v1.json",
+    "sha256": "6c23cb2f458996a7d93df982060045c681d2f59118ad25161f1ce8ba83f0b418",
+    "cases": 16,
+    "policy": "All cases including unavailable, infeasible, truncated and invalid inputs remain in the denominator; compare only compatible horizons. No probability-weighted expected return."
+  },
+  "producer": {
+    "module": "gefi_quant.carry_trade",
+    "entry": "carry_trade",
+    "version": "carry-trade-1.0.0",
+    "sourcePins": {
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "carry_trade.py": "b552617b785df0c4e463f1c85e442607400dbb997e640218fbe94de7d73f0d29",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  },
+  "referenceAdmission": {
+    "pr": 411,
+    "head": "03fcbf6ab4fa3113c8e1aae96e87047da008c59b",
+    "profile": "carry-trade-2026-12-04",
+    "fixtureSha256": "d78712195bdb8d59c2c3224ed02b3379dd427eb67271d6a5b382c880e13746c9",
+    "archiveSha256": "4a4ce7d51e5176727fb861fb2f33ab5360f2596563aca896e6f9131002139e3a",
+    "rule": "Preserve and replay as-is; do not alter financial-owner reference plans or adapter."
+  },
+  "baselines": [
+    "idle_collateral_no_interest_zero_net_pnl",
+    "fixed_entry_forward_on_expected_maturity_base_holdings",
+    "unchanged_rate_and_flat_spot_matched_case"
+  ],
+  "comparator": {
+    "currencyQuote": "quote currency per base currency; all cash components in quote major units; minor digits used only at final posting",
+    "interest": "Simple interest on original base notional and quote principal; rates observed at a mark apply only to the following interval. No compounding. Actual calendar days with each supplied ACT/360 or ACT/365F basis.",
+    "forward": "F_theory=S0*(1+rq*Tq)/(1+rb*Tb). Freeze quoted F and hedge amount H=N*(1+rb*Tb) at entry; never resize them using realized marks/rates.",
+    "fixedForwardTerminalPnl": "H*F + (N+realizedBaseInterest-H)*terminalSpot - N*S0 - realizedQuoteFunding - entryCost - hedgeCost - residualCloseCost. residualCloseCost=abs((N+realizedBaseInterest-H)*terminalSpot)*exitBps/10000.",
+    "idle": "Capital collateral is not invested and earns no interest/rebate. No automatic margin calls or liquidation.",
+    "staticProducerHedge": "Existing hedged output is an entry-rate/entry-forward illustration, not the realized floating-funding comparator. Report their gap, do not overwrite source output.",
+    "truncation": "If final mark precedes maturity, report observed-prefix accrual/PnL; maturity comparator and mature-return claims are unavailable, not extrapolated."
+  },
+  "drawdown": {
+    "allInPath": "Start0, immediate-entry debit, cumulative mark gains/carry less funding, then final exit debit. Maximum running peak minus subsequent trough, in quote major units and as fraction of initial capital. Marks only, no intraday claim.",
+    "legacyComparison": "Preserve legacy reported drawdown separately; report omitted entry/exit debit timing as a descriptive scope gap, not an invented identity pass."
+  },
+  "leverage": {
+    "gate": "Exact entry notionalQuote/capital <= declared maxLeverage. Boundary and immediately-over cases fixed in fixture. Stale quote precedence is preserved.",
+    "diagnostic": "Report mark-time principal-plus-interest exposure divided by capital plus net observed PnL, unavailable if equity <=0. No unstated ongoing margin/liquidation contract is invented."
+  },
+  "tail": {
+    "formula": "Quote notional * annualVol * sqrt(actual quote year fraction) * declared tailZ * scenario volatilityMultiplier. Use Decimal sqrt as independent reference.",
+    "interpretation": "Declared Gaussian-z sensitivity only; no calibrated VaR, empirical quantile, coverage or crisis probability claim. Vol-only matched case has exactly3x tail and unchanged cash path.",
+    "scenarios": "unchanged; funding+200bps; volatility*3; combined spot-15%, funding+500bps, volatility*3, exactly as frozen per case."
+  },
+  "rounding": {
+    "cash": "Exact Fractions independently; posted minor units half-even with Decimal; no intermediate posting.",
+    "comparison": "Minor strings and exact conversion/ownership residuals tolerance0; producer float money absolute tolerance0.000001 quote units, tail absolute tolerance0.000001, float dimensionless tolerance0.0000000001."
+  },
+  "metrics": [
+    "per-case deposit interest base and quote accrual",
+    "principal spot vs accrued-interest FX revaluation vs funding and fees",
+    "unhedged gross/net PnL, posted minor units and capital return",
+    "fixed forward coverage, terminal funding and residual FX cost",
+    "initial quote age, stale/leverage classifications and inputs unchanged",
+    "cost-inclusive vs producer-reported drawdown, quote units and capital fraction",
+    "per-case stressed leverage diagnostics",
+    "declared-z normal tail and fixed-input volatility/funding sensitivity",
+    "all source/fixture/attempt/environment/artifact digests and controlled unavailable states"
+  ],
+  "criteria": [
+    {
+      "id": "accounting-errors",
+      "metricId": "accounting-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Exact interval accrual, cash conversion, PnL and final posting agree with independent references"
+    },
+    {
+      "id": "control-errors",
+      "metricId": "control-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Stale/age/leverage/invalid cases and horizon restrictions retain intended states"
+    },
+    {
+      "id": "manual-reference-errors",
+      "metricId": "manual-reference-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Hand-authored exact reference fields agree"
+    },
+    {
+      "id": "input-mutation-errors",
+      "metricId": "input-mutation-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "No supplied input changes"
+    },
+    {
+      "id": "forward-freeze-errors",
+      "metricId": "forward-freeze-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Entry forward coverage does not depend on future marks"
+    },
+    {
+      "id": "tail-reference-errors",
+      "metricId": "tail-reference-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Independent Decimal tail and declared multipliers reconcile"
+    }
+  ],
+  "unmeasured": [
+    "historical predictive performance",
+    "market-data authenticity and use rights",
+    "calibrated crash probabilities and tail coverage",
+    "intermediate forward-curve/hedged-path drawdown",
+    "dynamic margin, liquidity, counterparty and execution behavior",
+    "authorized durable run admission and shared product availability"
+  ],
+  "computeBounds": {
+    "wallSeconds": 60,
+    "network": "none",
+    "gpuCount": 0,
+    "cases": 16,
+    "maxMarksPerCase": 5,
+    "maxScenariosPerCase": 4
+  },
+  "attemptPolicy": "Append new numbered attempt JSON files, never overwrite; require clean committed source and verified protocol/fixture/source pins; retain failures with actual observations. Shared discovery exposes only synthetic study status, never full GF-M56 acceptance."
+}

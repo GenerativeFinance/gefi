@@ -1,0 +1,25 @@
+{
+  "failedHostedRun": "https://github.com/GenerativeFinance/gefi/actions/runs/47887556036",
+  "pythonJobId": 146868654777,
+  "testedHead": "7f26e8ff2d0782928b73a128e413791c31ced632",
+  "actualFailure": "Two new CLI subprocess tests started from platform/ without an importable quant-engine cwd. CI runner sets parent sys.path, not PYTHONPATH.",
+  "fix": "Set cwd to the absolute quant-engine root for every CLI test subprocess; no worker, oracle, tolerance or archived result changed.",
+  "localFocused": {
+    "methods": 14,
+    "passed": 14,
+    "cwd": "platform/",
+    "PYTHONPATH": null
+  },
+  "localExactCiQuantGroup": {
+    "collected": 1326,
+    "passed": 1321,
+    "failed": 5,
+    "failures": "The same five known macOS archived float comparisons; both new CLI tests pass.",
+    "hostedGroupAtPriorHead": {
+      "collected": 1338,
+      "passed": 1336,
+      "failed": 2
+    },
+    "countDifference": "Hosted merge ref includes concurrent main changes; local source head is the original isolated candidate."
+  }
+}
