@@ -80,4 +80,4 @@ def _split(cases):
 
 def run_gfm44_v11_reference():
     return frozen_report(PROFILE, STUDY["input_digest"], STUDY["archive_digest"], STUDY["units"], _split,
-                         "GF-M44-V11", STUDY["producer"])
+                         "GF-M44", STUDY["producer"])

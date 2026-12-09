@@ -69,14 +69,16 @@ class GfM44V11Tests(unittest.TestCase):
 
     def test_reference_study_replays_its_archive_and_matches_its_plan(self):
         r = ref.run_gfm44_v11_reference()
-        self.assertEqual((r['status'], r['experiment_id'], r['producer']), ('passed', 'GF-M44-V11', PLAN['producer']))
+        # The owner reference binds the model identity (GF-M44) and the version the revision measures.
+        self.assertEqual((r['status'], r['experiment_id'], r['producer']), ('passed', 'GF-M44', PLAN['producer']))
         self.assertEqual((PLAN['fixtureSha256'], PLAN['archivedObservationsSha256'], PLAN['protocolDigest']),
                          (r['fixture_sha256'], r['archived_observations_sha256'], r['protocol']['protocol_digest']))
         self.assertEqual(PLAN['population'], r['protocol']['splits']['test'])
         self.assertEqual({k: {'unit': v['unit'], 'denominator': v['denominator']} for k, v in r['metrics'].items()}, PLAN['metrics'])
         self.assertEqual(sum(m['matched'] for m in r['metrics'].values()), 77)
         self.assertEqual((PLAN['unitBinding']['experimentId'], PLAN['unitBinding']['algorithmVersion']),
-                         ('GF-M44-V11', 'renewable-1.1.0'))
+                         ('GF-M44', 'renewable-1.1.0'))
+        self.assertTrue(all(row['observed'].get('modelVersion', 'renewable-1.1.0') == 'renewable-1.1.0' for row in r['observations']))
         self.assertEqual(PLAN['fixtureSha256'], self.protocol['population']['inputSha256'])
 
     def test_inputs_were_committed_before_the_observations(self):
