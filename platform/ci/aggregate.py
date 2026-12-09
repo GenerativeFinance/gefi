@@ -11,7 +11,9 @@ from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANG
 BASE_LANES = ("typescript", "python", "rust", "contracts")
 # Lanes a tier adds to BASE_LANES. Financial conformance runs on every pull request and push to main (the
 # "pr" tier), so a change that breaks it cannot merge green; it used to run only on a manual dispatch.
-TIER_LANES = {"pr": ("financial",), "financial": ("financial",), "research": ("research",)}
+# The container lane (#963) runs there too: it smoke-tests the stack when a change reaches a Docker context and
+# otherwise passes with a stated "not affected" reason, so it never leaves Required pending.
+TIER_LANES = {"pr": ("financial", "containers"), "financial": ("financial",), "research": ("research",)}
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
                    "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests", *POSTGRES_SUITES},
@@ -25,6 +27,7 @@ MEASURED = {
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
                   *(f"financial-{name}" for name in FINANCIAL_LANGUAGES)},
     "research": {"synthetic-fedavg-seeds", "public-contribution-sensitivity"},
+    "containers": set(),
 }
 COMMANDS = {
     "typescript": {"typescript-typecheck", "web-lint", "platform-build", "rejected-verifier-transport", "cross-language-wire-contracts"},
@@ -32,7 +35,9 @@ COMMANDS = {
     "rust": {f"{crate}-{check}" for crate in ("secure-aggregation", "zk-verifier", "service-contracts") for check in ("format", "clippy")},
     "contracts": {"verifier-build"},
     "financial": {"eng28-handoff-regenerate"},
+    "containers": {"container-applicability"},
 }
+GENERIC_REASON = "The job and every required check must pass on the checked-out candidate."
 
 
 def required_lanes(tier):
@@ -60,13 +65,38 @@ def report_passed(report, lane, revision, source):
     return (MEASURED[lane] | COMMANDS.get(lane, set())) <= by_name.keys() and all(by_name[name] is not None for name in MEASURED[lane])
 
 
+def containers_decision(report):
+    """(passed, reason) for the container lane's applicability decision and the smoke it requires.
+
+    Affected: a passed `container-smoke` with exit code 0 must be present. Not affected: the decision must say
+    so in its reason. Anything else, including a missing or malformed decision, fails.
+    """
+    by_name = {check.get("name"): check for check in report.get("checks", []) if isinstance(check, dict)} if isinstance(report, dict) else {}
+    decision = by_name.get("container-applicability")
+    if not isinstance(decision, dict) or type(decision.get("affected")) is not bool:
+        return False, "container applicability decision missing or malformed"
+    reason = decision.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        return False, "container applicability decision has no reason"
+    if not decision["affected"]:
+        return reason.startswith("not affected:"), reason
+    smoke = by_name.get("container-smoke")
+    smoked = isinstance(smoke, dict) and smoke.get("status") == "passed" and type(smoke.get("exit_code")) is int and smoke["exit_code"] == 0
+    return smoked and reason.startswith("affected:"), reason if smoked else f"{reason}; container-smoke missing or failed"
+
+
 def assess(reports, jobs, revision, source, tier="pr"):
     checks = []
     for lane in required_lanes(tier):
         job = jobs.get(lane)
         okay = isinstance(job, dict) and job.get("result") == "success" and report_passed(reports.get(lane), lane, revision, source)
-        checks.append({"name": lane, "status": "passed" if okay else "failed", "counts": None,
-                       "reason": "The job and every required check must pass on the checked-out candidate."})
+        reason = GENERIC_REASON
+        if lane == "containers":
+            decided, detail = containers_decision(reports.get(lane))
+            okay = okay and decided
+            result = job.get("result") if isinstance(job, dict) else "missing"
+            reason = detail if okay else f"job {result}; {detail}"
+        checks.append({"name": lane, "status": "passed" if okay else "failed", "counts": None, "reason": reason})
     return checks
 
 
@@ -109,7 +139,8 @@ def main():
         with open(summary, "a") as stream:
             stream.write("## Canonical platform CI\n\n")
             for check in checks:
-                stream.write(f'- {check["name"]}: {check["status"]}\n')
+                detail = f' ({check["reason"]})' if check.get("reason") not in (None, GENERIC_REASON) else ""
+                stream.write(f'- {check["name"]}: {check["status"]}{detail}\n')
             stream.write("\nRelease blockers are recorded in platform/ci/gates.json; PR checks do not certify production proof readiness.\n")
     return code
 

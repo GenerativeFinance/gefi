@@ -10,8 +10,10 @@ import {
   PEOPLE,
   reportingMethodology,
   RISK_FIGURES,
+  selectionMoved,
+  selectionMovedMessage,
   SOURCE_CHANGE,
-  SOURCES,
+  sourceCatalog,
   sourceChanged,
   startDraft,
   TEMPLATES,
@@ -20,9 +22,11 @@ import {
   type Change,
   type Draft,
   type Preview,
+  type ScenarioContext,
   type SourceId,
   type TemplateId,
 } from "@/lib/m8/report-builder";
+import { useWorkspace } from "./workspace-provider";
 
 import styles from "./report-builder.module.css";
 
@@ -32,7 +36,10 @@ const TONE = { blocked: "bad", not_generated: "", stale: "wa", ready: "ok" } as 
  * Report builder (#108). Audience, sources at pinned versions, period and methodology come first;
  * the preview and its download follow from them. Local to this tab: nothing is sent or published.
  */
-export function ReportBuilder() {
+export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: string; compareId?: string } = {}) {
+  const { runs } = useWorkspace();
+  // The same default pair the financial journey above selects (#108 scenario comparison).
+  const scenario: ScenarioContext = { base: runId, comparison: compareId ?? (runId === "RUN-2292" ? "RUN-2291" : "RUN-2292"), runs };
   const [draft, setDraft] = useState<Draft>(() => startDraft("model_evidence"));
   const [preview, setPreview] = useState<Preview | null>(null);
   const [changes, setChanges] = useState<Change[]>([]);
@@ -49,19 +56,23 @@ export function ReportBuilder() {
   const moveFocus = (target: "issues" | "preview" | "note") => setFocus((f) => ({ target, tick: (f?.tick ?? 0) + 1 }));
 
   const template = TEMPLATES[draft.template];
-  const issues = draftIssues(draft);
+  const catalog = sourceCatalog(scenario, draft.sources);
+  const isScenario = draft.template === "scenario_comparison";
+  const templateSources: readonly SourceId[] = isScenario ? draft.sources : template.sources;
+  const issues = draftIssues(draft, scenario);
   const shown = attempted ? issues : [];
   const invalid = (field: string) => shown.some((i) => i.field === field);
-  const state = exportState(draft, preview, changes);
+  const state = exportState(draft, preview, changes, scenario);
+  const moved = selectionMoved(draft, scenario);
   const lastChange = changes.findLast((c) => sourceChanged(draft, c));
-  const file = preview ? draftFile(preview, changes) : null;
+  const file = preview ? draftFile(preview, changes, scenario) : null;
   const shownFile = state === "ready" || state === "stale" ? file : null;
   const set = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
   const toggle = <T,>(list: readonly T[], item: T, on: boolean) => (on ? [...list, item] : list.filter((x) => x !== item));
   const recipientSources = state === "ready" || state === "stale" ? preview?.draft.sources : undefined;
 
   function chooseTemplate(id: TemplateId) {
-    setDraft(startDraft(id));
+    setDraft(startDraft(id, scenario));
     setPreview(null);
     setAttempted(false);
     setNote("");
@@ -78,6 +89,7 @@ export function ReportBuilder() {
     moveFocus("preview");
   }
   function simulateChange() {
+    if (draft.template === "scenario_comparison") return;
     const change = { seq: changes.length + 1, ...SOURCE_CHANGE[draft.template] };
     setChanges((c) => [...c, change]);
     setNote(`Source changed: ${change.message}`);
@@ -108,7 +120,7 @@ export function ReportBuilder() {
         {Object.values(TEMPLATES).map((t) => (
           <label key={t.id} className="row sm" style={{ gap: 8, flexWrap: "nowrap", alignItems: "flex-start" }}>
             <input type="radio" name="rb-template" checked={draft.template === t.id} onChange={() => chooseTemplate(t.id)} style={{ marginTop: 3, flexShrink: 0 }} />
-            <span><b>{t.label}</b><span className="xs mu" style={{ display: "block" }}>{t.sources.join(", ")} · starts a new draft</span></span>
+            <span><b>{t.label}</b><span className="xs mu" style={{ display: "block" }}>{t.id === "scenario_comparison" ? `${scenario.base} against ${scenario.comparison}, the runs selected above` : t.sources.join(", ")} · starts a new draft</span></span>
           </label>
         ))}
       </fieldset>
@@ -154,7 +166,7 @@ export function ReportBuilder() {
                 <>
                   {state === "stale" ? <span>Superseded preview</span> : null}
                   <ul style={{ margin: 0, paddingLeft: 18 }}>
-                    {recipientSources.map((id) => <li key={id}>{id} · {SOURCES[id].version}</li>)}
+                    {recipientSources.map((id) => <li key={id}>{id} · {catalog[id]?.version ?? "not in this tab"}</li>)}
                   </ul>
                 </>
               ) : "No preview for the current draft"}</dd>
@@ -167,11 +179,14 @@ export function ReportBuilder() {
 
       <fieldset className="col" style={{ border: 0, padding: 0, margin: 0, gap: 6 }} data-testid="rb-sources">
         <legend className="sec" style={{ marginBottom: 6 }}>3 · Sources, pinned versions</legend>
-        {template.sources.map((id: SourceId) => {
-          const s = SOURCES[id];
+        {isScenario && <p className="xs mu" style={{ margin: 0 }}>Cited in order: base, then comparison, as selected above. Changing that selection marks this draft for a restart.</p>}
+        {templateSources.map((id: SourceId, index) => {
+          const s = catalog[id];
           return (
             <label key={id} className="row sm" style={{ gap: 8, flexWrap: "nowrap", alignItems: "flex-start" }} data-source={id} data-exists={s.exists}>
-              <input type="checkbox" checked={draft.sources.includes(id)} onChange={(e) => set({ sources: toggle(draft.sources, id, e.target.checked) })} style={{ marginTop: 3, flexShrink: 0 }} />
+              {isScenario
+                ? <span className="chip" style={{ flexShrink: 0 }}>{index === 0 ? "Base" : "Comparison"}</span>
+                : <input type="checkbox" checked={draft.sources.includes(id)} onChange={(e) => set({ sources: toggle(draft.sources, id, e.target.checked) })} style={{ marginTop: 3, flexShrink: 0 }} />}
               <span>
                 <b className="mono">{s.id}</b> · {s.kind} · {s.label}{" "}
                 {s.exists ? <span className="xs mu">({s.version})</span> : <span className="chip bad">Missing</span>}
@@ -184,6 +199,12 @@ export function ReportBuilder() {
           <dt>Reporting period</dt><dd>{template.period}</dd>
           <dt>Methodology</dt><dd>{reportingMethodology(draft)}</dd>
         </dl>
+        {moved && (
+          <div className="call wa sm col" data-testid="rb-selection-moved" style={{ gap: 6 }}>
+            <span><b>Selection changed.</b> {selectionMovedMessage(draft, scenario)}</span>
+            <span><button type="button" className="btn s" onClick={() => chooseTemplate("scenario_comparison")}>Start a comparison of {scenario.base} against {scenario.comparison}</button></span>
+          </div>
+        )}
       </fieldset>
 
       {draft.template === "portfolio_scenario" && (
@@ -210,7 +231,7 @@ export function ReportBuilder() {
 
       <div className="acts" role="group" aria-label="Report actions">
         <button type="button" className="btn p" onClick={generate}>{lastChange ? "Generate historical preview" : preview ? "Generate preview again" : "Generate preview"}</button>
-        <button type="button" className="btn" onClick={simulateChange}>Simulate a source change</button>
+        {!isScenario && <button type="button" className="btn" onClick={simulateChange}>Simulate a source change</button>}
         {state === "ready" && (
           <>
             <button type="button" className="btn" onClick={download}>Download preview (JSON)</button>
@@ -228,7 +249,12 @@ export function ReportBuilder() {
       {shownFile && (
         <article className={`card ${styles.preview}`} data-testid="rb-preview" data-stale={state === "stale"} aria-labelledby="rb-preview-h">
           <header className={styles.identity}>
-            {state === "stale" && lastChange && (
+            {state === "stale" && moved && (
+              <p className="call wa sm" data-testid="rb-stale">
+                <span><b>Stale.</b> {selectionMovedMessage(draft, scenario)} Figures below are kept readable and marked superseded; no download is offered.</span>
+              </p>
+            )}
+            {state === "stale" && !moved && lastChange && (
               <p className="call wa sm" data-testid="rb-stale">
                 <span><b>Stale.</b> {lastChange.message} Figures below are kept readable and marked superseded. Generate a historical preview to download the original pinned versions with this warning.</span>
               </p>
@@ -249,7 +275,7 @@ export function ReportBuilder() {
                   {shownFile.sources.map((source) => (
                     <li key={source.id}>
                       <span className="mono">{source.id}</span> · {source.kind} · {source.version}
-                      <span className={styles.sourceLabel}>{SOURCES[source.id].label}</span>
+                      <span className={styles.sourceLabel}>{source.label}</span>
                     </li>
                   ))}
                 </ul>
@@ -259,6 +285,16 @@ export function ReportBuilder() {
               <dt>Labels</dt><dd>{shownFile.labels.join(" · ")}</dd>
               <dt>Authorized report version</dt><dd>Unavailable in this local builder</dd>
             </dl>
+            {shownFile.comparison && (
+              <div data-testid="rb-comparison">
+                <p className="sm b">{shownFile.comparison.headline}</p>
+                <dl className={styles.facts}>
+                  <dt>Closing-cash difference</dt><dd className="mono">USD {usd(shownFile.comparison.closingDifferenceUsd)}</dd>
+                  <dt>Convention</dt><dd>{shownFile.comparison.convention}</dd>
+                  <dt>Changed inputs</dt><dd>{shownFile.comparison.changedInputs.length ? shownFile.comparison.changedInputs.map((c) => `${c.name}: ${c.base} → ${c.comparison}`).join("; ") : "None"}</dd>
+                </dl>
+              </div>
+            )}
             {shownFile.riskFigures.map((g) => (
               <div key={g.basis} className={styles.riskGroup}>
                 <p className="xs mu">{g.basis} · each figure stands alone, no total</p>
