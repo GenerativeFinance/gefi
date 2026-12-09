@@ -6,6 +6,8 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 from jsonschema import Draft202012Validator, FormatChecker, ValidationError
@@ -58,6 +60,14 @@ class PurchaseAllocationDeclaration(unittest.TestCase):
         plan = next(p for p in (plans if isinstance(plans, list) else plans["plans"]) if p["id"] == registered["profile"])
         self.assertEqual(plan["unitBinding"]["algorithmVersion"], producer["version"])
         self.assertEqual(plan["producer"], producer["entry"])
+
+    def test_dependencies_are_the_producer_import_closure(self):
+        producer = self.declaration["producer"]
+        relative = producer["path"].removeprefix("services/quant-engine/")
+        report = subprocess.run([sys.executable, str(PLATFORM / "ci/import_closure.py"), str(PLATFORM / "services/quant-engine"),
+                                 relative], check=True, capture_output=True, text=True).stdout
+        closure = {f"services/quant-engine/{p}" for p in json.loads(report)[relative]}
+        self.assertEqual({d["path"] for d in producer["dependencies"]}, closure)
 
     def test_every_frozen_case_conforms_or_is_a_declared_refusal(self):
         codes = set(self.declaration["errors"]["modelCodes"]) | set(self.declaration["errors"]["sharedCodes"])
