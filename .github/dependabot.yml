@@ -1,0 +1,24 @@
+# Weekly action updates (#970 scope 4). Each update is an ordinary pull request through Platform / Required.
+# The four native workflows are excluded: their tag references belong to the native track
+# (the same list as platform/ci/action_pins.py EXEMPT; platform/ci/dependency_updates.py keeps them equal).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "04:17"
+      timezone: Etc/UTC
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    exclude-paths:
+      - .github/workflows/admitted-native-artifact.yml
+      - .github/workflows/durable-native-job.yml
+      - .github/workflows/native-resource-limits.yml
+      - .github/workflows/native-service-distribution.yml
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci

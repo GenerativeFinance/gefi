@@ -6,10 +6,19 @@ on:
   push:
     branches: [main]
     paths: ["platform/**", ".github/workflows/platform-dependency-security.yml"]
+  # Weekly advisory drift run on main (#970 scope 5), independent of whether anything changed.
+  schedule:
+    - cron: "41 5 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  # Only scheduled runs share a group; every other run keeps its own (as before this block existed), so no
+  # push or pull request run can queue behind, replace or cancel the weekly run, or the reverse.
+  group: platform-dependency-security-${{ github.event_name == 'schedule' && 'schedule' || github.run_id }}
+  cancel-in-progress: false
 
 defaults:
   run:

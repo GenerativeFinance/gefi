@@ -34,13 +34,17 @@ on:
       - "Gemfile*"
       - ".ruby-version"
       - ".github/workflows/dependency-security.yml"
+  # Weekly advisory drift run on main (#970 scope 5), independent of whether anything changed.
+  schedule:
+    - cron: "23 5 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: dependency-security-${{ github.ref }}
+  # Keyed by event so a push to main never cancels the scheduled run on the same ref.
+  group: dependency-security-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
