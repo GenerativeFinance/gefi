@@ -1,0 +1,306 @@
+{
+  "input": {
+    "separation": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "historicalPeriodStart": "2025-01-01",
+      "historicalPeriodEndExclusive": "2026-01-01",
+      "history": {
+        "parentRevenueMinor": "600",
+        "spinRevenueMinor": "400",
+        "parentDirectCostMinor": "300",
+        "spinDirectCostMinor": "200",
+        "reportedRevenueMinor": "1000",
+        "reportedCostMinor": "600"
+      },
+      "pools": [
+        {
+          "id": "it",
+          "costMinor": "100",
+          "basis": "revenue",
+          "parentDriver": "600",
+          "spinDriver": "400"
+        }
+      ],
+      "parentOpeningCashMinor": "193",
+      "spinOpeningCashMinor": "32",
+      "transitionStartDate": "2026-01-01",
+      "transitionEndExclusive": "2027-01-01",
+      "periods": [
+        {
+          "startDate": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "parentRevenueMinor": "600",
+          "spinRevenueMinor": "400",
+          "parentDirectCostMinor": "300",
+          "spinDirectCostMinor": "200",
+          "poolOutcomes": [
+            {
+              "poolId": "it",
+              "unseparatedCostMinor": "100",
+              "parentCostMinor": "70",
+              "spinCostMinor": "20",
+              "eliminatedMinor": "10",
+              "parentStrandedSubsetMinor": "10"
+            }
+          ],
+          "spinNewCostMinor": "30",
+          "parentOneTimeCostMinor": "5",
+          "spinOneTimeCostMinor": "15",
+          "fullPeriodTransitionFeeMinor": "20"
+        }
+      ]
+    },
+    "balanceSheet": {
+      "asOf": "2026-01-01",
+      "combinedEquityMinor": "415",
+      "lines": [
+        {
+          "id": "cash",
+          "category": "cash",
+          "amountMinor": "205",
+          "method": "pro_rata_driver",
+          "basis": "revenue",
+          "parentDriver": "600",
+          "spinDriver": "400",
+          "parentMinor": null,
+          "spinMinor": null,
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "receivables",
+          "category": "operating_asset",
+          "amountMinor": "100",
+          "method": "pro_rata_driver",
+          "basis": "usage",
+          "parentDriver": "1",
+          "spinDriver": "2",
+          "parentMinor": null,
+          "spinMinor": null,
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "plant",
+          "category": "operating_asset",
+          "amountMinor": "300",
+          "method": "specific_spin",
+          "basis": null,
+          "parentDriver": null,
+          "spinDriver": null,
+          "parentMinor": null,
+          "spinMinor": null,
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "headquarters",
+          "category": "operating_asset",
+          "amountMinor": "150",
+          "method": "specific_parent",
+          "basis": null,
+          "parentDriver": null,
+          "spinDriver": null,
+          "parentMinor": null,
+          "spinMinor": null,
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "payables",
+          "category": "operating_liability",
+          "amountMinor": "90",
+          "method": "explicit_amounts",
+          "basis": null,
+          "parentDriver": null,
+          "spinDriver": null,
+          "parentMinor": "50",
+          "spinMinor": "40",
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "term-loan",
+          "category": "debt",
+          "amountMinor": "200",
+          "method": "specific_parent",
+          "basis": null,
+          "parentDriver": null,
+          "spinDriver": null,
+          "parentMinor": null,
+          "spinMinor": null,
+          "repaidAtSeparationMinor": "80"
+        },
+        {
+          "id": "revolver",
+          "category": "debt",
+          "amountMinor": "50",
+          "method": "pro_rata_driver",
+          "basis": "headcount",
+          "parentDriver": "3",
+          "spinDriver": "2",
+          "parentMinor": null,
+          "spinMinor": null,
+          "repaidAtSeparationMinor": "0"
+        }
+      ],
+      "spinNewDebtMinor": "100",
+      "spinDistributionToParentMinor": "150"
+    }
+  },
+  "output": {
+    "model": "GF-M25",
+    "modelVersion": "spin-off-1.1.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "spinOff": {
+      "model": "GF-M25",
+      "modelVersion": "spin-off-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "historicalAllocations": [
+        {
+          "id": "it",
+          "basis": "revenue",
+          "parentAllocatedMinor": "60",
+          "spinAllocatedMinor": "40"
+        }
+      ],
+      "historicalResidualMinor": "0",
+      "periods": [
+        {
+          "endExclusive": "2027-01-01",
+          "parentOperatingCashMinor": "245",
+          "spinOperatingCashMinor": "115",
+          "unseparatedOperatingCashMinor": "400",
+          "documentedSeparationAdjustmentMinor": "-40",
+          "combinedResidualMinor": "0",
+          "parentStrandedCostMinor": "10",
+          "transitionFeeMinor": "20",
+          "parentClosingCashMinor": "438",
+          "spinClosingCashMinor": "147",
+          "parentFundingGapMinor": "0",
+          "spinFundingGapMinor": "0"
+        }
+      ],
+      "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+      "computationStatus": "computed"
+    },
+    "perimeterStatus": "computed",
+    "unmappedBalanceIds": [],
+    "perimeter": {
+      "asOf": "2026-01-01",
+      "lines": [
+        {
+          "id": "cash",
+          "category": "cash",
+          "method": "pro_rata_driver",
+          "basis": "revenue",
+          "parentDriver": "600",
+          "spinDriver": "400",
+          "parentMinor": "123",
+          "spinMinor": "82",
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "receivables",
+          "category": "operating_asset",
+          "method": "pro_rata_driver",
+          "basis": "usage",
+          "parentDriver": "1",
+          "spinDriver": "2",
+          "parentMinor": "33",
+          "spinMinor": "67",
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "plant",
+          "category": "operating_asset",
+          "method": "specific_spin",
+          "basis": null,
+          "parentDriver": null,
+          "spinDriver": null,
+          "parentMinor": "0",
+          "spinMinor": "300",
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "headquarters",
+          "category": "operating_asset",
+          "method": "specific_parent",
+          "basis": null,
+          "parentDriver": null,
+          "spinDriver": null,
+          "parentMinor": "150",
+          "spinMinor": "0",
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "payables",
+          "category": "operating_liability",
+          "method": "explicit_amounts",
+          "basis": null,
+          "parentDriver": null,
+          "spinDriver": null,
+          "parentMinor": "50",
+          "spinMinor": "40",
+          "repaidAtSeparationMinor": "0"
+        },
+        {
+          "id": "term-loan",
+          "category": "debt",
+          "method": "specific_parent",
+          "basis": null,
+          "parentDriver": null,
+          "spinDriver": null,
+          "parentMinor": "120",
+          "spinMinor": "0",
+          "repaidAtSeparationMinor": "80"
+        },
+        {
+          "id": "revolver",
+          "category": "debt",
+          "method": "pro_rata_driver",
+          "basis": "headcount",
+          "parentDriver": "3",
+          "spinDriver": "2",
+          "parentMinor": "30",
+          "spinMinor": "20",
+          "repaidAtSeparationMinor": "0"
+        }
+      ],
+      "combined": {
+        "cashMinor": "205",
+        "operatingAssetsMinor": "550",
+        "operatingLiabilitiesMinor": "90",
+        "debtMinor": "250",
+        "equityMinor": "415"
+      },
+      "separationFinancing": {
+        "debtRepaidAtSeparationMinor": "80",
+        "spinNewDebtMinor": "100",
+        "spinDistributionToParentMinor": "150"
+      },
+      "parent": {
+        "cashMinor": "193",
+        "operatingAssetsMinor": "183",
+        "operatingLiabilitiesMinor": "50",
+        "debtMinor": "150",
+        "netDebtMinor": "-43",
+        "netAssetsMinor": "176"
+      },
+      "spin": {
+        "cashMinor": "32",
+        "operatingAssetsMinor": "367",
+        "operatingLiabilitiesMinor": "40",
+        "debtMinor": "120",
+        "netDebtMinor": "88",
+        "netAssetsMinor": "239"
+      },
+      "equityTransferToParentMinor": "150",
+      "combinedBalanceResidualMinor": "0",
+      "equityConservationResidualMinor": "0",
+      "cashLinkResidualMinor": "0"
+    }
+  }
+}
