@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
+import { MacroThemeLineage } from "@/components/m8/macro-theme-lineage";
 import { ExperimentReceiptReader } from "@/components/m8/experiment-receipt-reader";
 import { CommodityFlowReader } from "@/components/m8/commodity-flow-reader";
 import commodityStudy from "@/lib/m8/fixtures/gfm05-missing-quantity-final.json";
@@ -28,7 +29,9 @@ export default function ExperimentEvidencePage() {
           </p>
         </div>
       </div>
+      <a className="btn" href="#macro-theme-lineage">Inspect synthetic macro theme sources</a>
       <ExperimentReceiptReader example={example} />
+      <MacroThemeLineage />
       <CommodityFlowReader study={commodityStudy} lineage={commodityLineage} />
       <p><Link className="btn" href="/evidence/execution">Inspect retained paper execution quantities</Link></p>
       <Link className="btn" href="/evidence">
