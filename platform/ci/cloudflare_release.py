@@ -18,6 +18,12 @@ uploading bundles or calling wrangler belongs to the workflow that uses this mod
   and then applies `candidate`. It always writes its decision, refusals included.
 - `readback`: each component's `/health` must say `ok: true` and name this manifest's source SHA and digest;
   `ok: true` from another version is `version_mismatch`.
+- `record`: a deploy's outcome (row 8) for `candidate-check --staged`: `success` only for verified downloaded bytes
+  (`record_unverified_bytes`) and a full readback; otherwise `failure` with the refusal code.
+- `prior`: each component's live version before a deploy (`prior_version_unknown` if any is missing).
+- `drill`: the staging partial-deployment drill (row 9): approved monitoring (`drill_monitoring_absent`), staging only
+  (`drill_environment_not_staging`), a deploy stopped before the edge (`drill_order_invalid`), and every component
+  reading back its recorded prior version (`restore_incomplete`) give `rolled_back`; the run stays failed.
 
 Each refusal is a stable code. Exit status 0 means accepted, 1 refused, 2 unusable input.
 """
@@ -222,6 +228,80 @@ def readback(manifest, health):
     return lines
 
 
+def _identity(body):
+    release = body.get("release") if isinstance(body, dict) and isinstance(body.get("release"), dict) else {}
+    sha, digest = release.get("source_sha"), release.get("manifest_digest")
+    if not (isinstance(body, dict) and body.get("ok") is True and _SHA.match(str(sha)) and _DIGEST.match(str(digest))):
+        return None
+    return {"source_sha": sha, "manifest_digest": digest}
+
+
+def deployment_record(manifest, health, *, verified_digest, run_id):
+    """Row 8: the outcome a deploy run records and `candidate --staged` later reads.
+
+    Only bytes that `verify_downloaded` accepted (`verified_digest`) and a full readback of this manifest give
+    `outcome: success`; any other result is recorded as `failure` with its refusal code, never dropped."""
+    record = {"environment": manifest["environment"], "source_sha": manifest["source_sha"],
+              "manifest_digest": manifest["manifest_digest"], "run_id": str(run_id), "readback": []}
+    try:
+        if verified_digest != manifest["manifest_digest"]:
+            raise Refused("record_unverified_bytes", f"deployed bytes verified as {verified_digest!r}, not {manifest['manifest_digest']}")
+        record["readback"] = readback(manifest, health if isinstance(health, dict) else {})
+    except Refused as refusal:
+        return {**record, "outcome": "failure", "code": refusal.code, "detail": refusal.detail}
+    return {**record, "outcome": "success"}
+
+
+def prior_versions(environment, health):
+    """Before a deploy: each component's live version, the target a rollback restores and reads back."""
+    if environment not in ENVIRONMENTS:
+        raise Refused("environment_invalid", f"{environment!r} is not one of {ENVIRONMENTS}")
+    health, prior = health if isinstance(health, dict) else {}, {}
+    for name in COMPONENTS[environment]:
+        identity = _identity(health.get(name))
+        if identity is None:
+            raise Refused("prior_version_unknown", f"{name} has no ok:true /health naming a source SHA and manifest digest")
+        prior[name] = identity
+    return prior
+
+
+def drill_decision(manifest, *, prior, deployed, restored, monitoring):
+    """Row 9: the staging partial-deployment drill, decided from what the run recorded.
+
+    `prior`: `prior_versions` before the deploy; `deployed`: components the run deployed before it stopped;
+    `restored`: {component: /health body} after the restore; `monitoring`: the owner's approval for this drill,
+    `{"approved": true, "reference": ...}`. The deploy must stop before the edge; every component, deployed or not,
+    must read back its recorded prior version. The run itself stays failed; D1 is forward-only and only recorded."""
+    environment = manifest["environment"]
+    if environment != "staging":
+        raise Refused("drill_environment_not_staging", f"drills run in staging only, not {environment}")
+    if not (isinstance(monitoring, dict) and monitoring.get("approved") is True and str(monitoring.get("reference") or "").strip()):
+        raise Refused("drill_monitoring_absent", "no approved monitoring reference for this drill")
+    order = COMPONENTS[environment]
+    prior = {name: _identity({"ok": True, "release": prior.get(name)}) for name in order} if isinstance(prior, dict) else {}
+    if not prior or None in prior.values():
+        raise Refused("prior_version_unknown", "the drill needs every component's prior version recorded before the deploy")
+    if any(prior[name]["manifest_digest"] == manifest["manifest_digest"] for name in order):
+        raise Refused("drill_prior_is_candidate", "a component already ran this manifest, so restoring it proves nothing")
+    deployed = list(deployed)
+    if not deployed or deployed != list(order[:len(deployed)]) or len(deployed) >= len(order):
+        raise Refused("drill_order_invalid", f"the drill deploys a non-empty prefix of {order} and stops before the edge {order[-1]}, got {deployed}")
+    restored = restored if isinstance(restored, dict) else {}
+    lines, incomplete = [], []
+    for item in manifest["components"]:
+        name = item["component"]
+        if _identity(restored.get(name)) != prior[name]:
+            incomplete.append(name)
+        else:
+            lines.append(f"readback {item['worker']} version={prior[name]['source_sha']} prior match")
+    if incomplete:
+        raise Refused("restore_incomplete", f"{', '.join(incomplete)} did not read back the recorded prior version")
+    return {"environment": environment, "status": "failed", "outcome": "rolled_back", "source_sha": manifest["source_sha"],
+            "manifest_digest": manifest["manifest_digest"], "deployed": deployed, "stopped_before": order[len(deployed)],
+            "prior": prior, "readback": lines, "monitoring": str(monitoring["reference"]),
+            "d1": {"policy": "forward_only", "migrations": manifest["d1_migrations"]}}
+
+
 def _components(values):
     found = {}
     for value in values:
@@ -266,6 +346,19 @@ def main(argv=None):
     back = commands.add_parser("readback")
     back.add_argument("--manifest", required=True)
     back.add_argument("--health", required=True, help="JSON: {component: /health body}")
+    rec = commands.add_parser("record")
+    rec.add_argument("--manifest", required=True)
+    rec.add_argument("--health", required=True, help="JSON: {component: /health body} after the deploy")
+    rec.add_argument("--verified-digest", required=True, help="the manifest digest verify_downloaded accepted")
+    rec.add_argument("--run-id", required=True)
+    rec.add_argument("--output", required=True)
+    before = commands.add_parser("prior")
+    before.add_argument("--environment", required=True)
+    before.add_argument("--health", required=True)
+    drill = commands.add_parser("drill")
+    for flag in ("--manifest", "--prior", "--deployed", "--restored", "--output"):
+        drill.add_argument(flag, required=True)
+    drill.add_argument("--monitoring", help="JSON: the owner's monitoring approval; absent refuses")
     args = parser.parse_args(argv)
     try:
         if args.command == "manifest":
@@ -296,6 +389,25 @@ def main(argv=None):
             Path(args.output).write_text(json.dumps(decision, indent=2) + "\n")
             print(json.dumps(decision))
             return 0 if decision["status"] == "accepted" else 1
+        elif args.command == "record":
+            record = deployment_record(json.loads(Path(args.manifest).read_text()), _load(args.health),
+                                       verified_digest=args.verified_digest, run_id=args.run_id)
+            Path(args.output).write_text(json.dumps(record, indent=2) + "\n")
+            print(json.dumps(record))
+            return 0 if record["outcome"] == "success" else 1
+        elif args.command == "prior":
+            print(json.dumps(prior_versions(args.environment, _load(args.health))))
+        elif args.command == "drill":
+            manifest = json.loads(Path(args.manifest).read_text())
+            context = {"environment": manifest.get("environment"), "manifest_digest": manifest.get("manifest_digest")}
+            try:
+                decision = drill_decision(manifest, prior=_load(args.prior), deployed=json.loads(args.deployed),
+                                          restored=_load(args.restored), monitoring=_load(args.monitoring) if args.monitoring else None)
+            except Refused as refusal:
+                decision = {**context, "status": "refused", "code": refusal.code, "detail": refusal.detail}
+            Path(args.output).write_text(json.dumps(decision, indent=2) + "\n")
+            print(json.dumps(decision))
+            return 0 if decision.get("outcome") == "rolled_back" else 1
         elif args.command == "candidate":
             print(json.dumps(candidate(**json.loads(Path(args.input).read_text()))))
         else:
