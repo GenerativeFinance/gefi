@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
+import { MacroThemeLineage } from "@/components/m8/macro-theme-lineage";
 import { ExperimentReceiptReader } from "@/components/m8/experiment-receipt-reader";
 import experiment from "../../../../../../../domain/examples/experiment-evidence.v1.json";
 import run from "../../../../../../../domain/examples/run-manifest.v1.json";
@@ -25,7 +26,9 @@ export default function ExperimentEvidencePage() {
           </p>
         </div>
       </div>
+      <a className="btn" href="#macro-theme-lineage">Inspect synthetic macro theme sources</a>
       <ExperimentReceiptReader example={example} />
+      <MacroThemeLineage />
       <Link className="btn" href="/evidence">
         Back to evidence
       </Link>
