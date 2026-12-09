@@ -8,10 +8,14 @@
  * Everything is local to this tab. Nothing is sent, scheduled or published.
  */
 import { PF_01, usd } from "./fixtures.ts";
+import type { RunSnapshot } from "./model-workspace.ts";
+import { comparisonReport, type ComparisonReport } from "./report-comparison.ts";
 
 export const REPORT_DRAFT_FORMAT = "gefi.local-report-draft.v1";
 
-export type SourceId = "MDL-0012" | "EVAL-0440" | "REV-0058" | "PF-01" | "RB-0012";
+export type FixtureSourceId = "MDL-0012" | "EVAL-0440" | "REV-0058" | "PF-01" | "RB-0012";
+/** A fixture record, or a cash-flow run ID cited by the scenario comparison template. */
+export type SourceId = string;
 export type Source = Readonly<{
   id: SourceId;
   kind: string;
@@ -22,7 +26,7 @@ export type Source = Readonly<{
   note: string;
 }>;
 
-export const SOURCES: Readonly<Record<SourceId, Source>> = {
+export const SOURCES: Readonly<Record<FixtureSourceId, Source>> = {
   "MDL-0012": { id: "MDL-0012", kind: "Model", version: "v0.5 · sha256:7d1a…3c", label: "SME 12-month default classifier", exists: true, note: "Registered model version." },
   "EVAL-0440": { id: "EVAL-0440", kind: "Evaluation", version: "run 1 · evaluates MDL-0012 v0.5", label: "Out-of-time evaluation, Jan–Jun 2025 test set", exists: true, note: "Demo evaluation record; AUC 0.781 on a fixture split. Not a validated result." },
   "REV-0058": { id: "REV-0058", kind: "Review", version: "round 2 · open", label: "Independent review of MDL-0012 v0.5", exists: true, note: "Round 2 still open; one condition (DS-0115 consent) under case GOV-0019." },
@@ -30,7 +34,7 @@ export const SOURCES: Readonly<Record<SourceId, Source>> = {
   "RB-0012": { id: "RB-0012", kind: "Rebalance proposal", version: "draft of Nov 30, 2026", label: "Rebalance proposal for PF-01", exists: false, note: "Discarded with the demo session reset; it cannot be cited." },
 };
 
-export type TemplateId = "model_evidence" | "portfolio_scenario";
+export type TemplateId = "model_evidence" | "portfolio_scenario" | "scenario_comparison";
 export type Template = Readonly<{
   id: TemplateId;
   label: string;
@@ -57,7 +61,42 @@ export const TEMPLATES: Readonly<Record<TemplateId, Template>> = {
     methodology: "Historical-simulation risk figures for the frozen PF-01 snapshot.",
     defaultTitle: "PF-01 scenario note",
   },
+  scenario_comparison: {
+    id: "scenario_comparison",
+    label: "Scenario comparison report",
+    // Filled from the base and comparison runs selected on the page when the draft starts.
+    sources: [],
+    period: "Monthly horizon of the two cited runs, as recorded in their snapshots",
+    methodology: "Deterministic comparison of two cash-flow runs. A difference is stated only when model, version, currency, horizon and period basis match.",
+    defaultTitle: "Runway scenario comparison",
+  },
 };
+
+/** The base and comparison runs selected on the page, and every run that exists in this tab. */
+export type ScenarioContext = Readonly<{ base: string; comparison: string; runs: readonly RunSnapshot[] }>;
+
+const runSource = (id: string, runs: readonly RunSnapshot[]): Source => {
+  const run = runs.find((r) => r.id === id);
+  return run
+    ? { id, kind: "Cash-flow run", version: `${run.modelId} v${run.modelVersion} · ${run.assumptionVersion} · ${run.origin.replaceAll("_", " ")}`, label: `${run.scenario} scenario`, exists: true, note: run.origin === "local_session" ? "Calculated in this tab; cleared on reload." : "Demo fixture run." }
+    : { id, kind: "Cash-flow run", version: "not in this tab", label: "Run not found", exists: false, note: "Browser-local runs are cleared on reload, and this ID is not a demo fixture. Choose runs that exist, then start the comparison again." };
+};
+
+/** Fixture records plus the cited runs, resolved against the runs that exist in this tab now. */
+export function sourceCatalog(scenario?: ScenarioContext, cited: readonly string[] = []): Readonly<Record<string, Source>> {
+  const catalog: Record<string, Source> = { ...SOURCES };
+  if (scenario)
+    for (const id of new Set([scenario.base, scenario.comparison, ...cited]))
+      if (!(id in SOURCES)) catalog[id] = runSource(id, scenario.runs);
+  return catalog;
+}
+
+/** The comparison of the two cited runs, or null unless both exist in this tab. */
+export function scenarioComparison(d: Draft, scenario?: ScenarioContext): ComparisonReport | null {
+  if (d.template !== "scenario_comparison" || !scenario || d.sources.length !== 2) return null;
+  const [base, comparison] = d.sources.map((id) => scenario.runs.find((r) => r.id === id));
+  return base && comparison ? comparisonReport(base, comparison) : null;
+}
 
 export type Visibility = "private" | "named" | "workspace" | "public";
 export const VISIBILITY: ReadonlyArray<{ id: Visibility; label: string; detail: string; supported: boolean }> = [
@@ -115,7 +154,7 @@ export type Draft = Readonly<{
   risk: readonly string[];
 }>;
 
-export function startDraft(template: TemplateId): Draft {
+export function startDraft(template: TemplateId, scenario?: Pick<ScenarioContext, "base" | "comparison">): Draft {
   const t = TEMPLATES[template];
   return {
     template,
@@ -123,7 +162,7 @@ export function startDraft(template: TemplateId): Draft {
     purpose: "",
     visibility: "private",
     recipients: [],
-    sources: [...t.sources],
+    sources: template === "scenario_comparison" && scenario ? [scenario.base, scenario.comparison] : [...t.sources],
     risk: template === "portfolio_scenario" ? ["VAR-1D-95"] : [],
   };
 }
@@ -131,7 +170,8 @@ export function startDraft(template: TemplateId): Draft {
 export type Issue = Readonly<{ field: "title" | "purpose" | "visibility" | "recipients" | "sources"; message: string }>;
 
 /** Everything that blocks generation, each with the field it belongs to and the way out. */
-export function draftIssues(d: Draft): Issue[] {
+export function draftIssues(d: Draft, scenario?: ScenarioContext): Issue[] {
+  const catalog = sourceCatalog(scenario, d.sources);
   const issues: Issue[] = [];
   if (!d.title.trim()) issues.push({ field: "title", message: "Give the report a title." });
   if (!d.purpose.trim()) issues.push({ field: "purpose", message: "Say what decision or audience this report is for." });
@@ -140,10 +180,15 @@ export function draftIssues(d: Draft): Issue[] {
   if (d.sources.length === 0) issues.push({ field: "sources", message: "Cite at least one source." });
   else if (d.template === "model_evidence" && (!d.sources.includes("MDL-0012") || !d.sources.includes("EVAL-0440")))
     issues.push({ field: "sources", message: "The model-evidence report requires both MDL-0012 and its evaluation EVAL-0440." });
+  else if (d.template === "scenario_comparison" && d.sources.length !== 2)
+    issues.push({ field: "sources", message: "A scenario comparison cites exactly two runs, a base and a comparison. Start the comparison again from the runs selected above." });
   for (const id of d.sources) {
-    const s = SOURCES[id];
-    if (!s.exists) issues.push({ field: "sources", message: `${s.id} (${s.kind.toLowerCase()}) no longer exists: ${s.note} Remove it from the report to continue.` });
+    const s = catalog[id];
+    if (!s) issues.push({ field: "sources", message: `${id} is not a source this builder can cite.` });
+    else if (!s.exists) issues.push({ field: "sources", message: `${s.id} (${s.kind.toLowerCase()}) no longer exists: ${s.note}${d.template === "scenario_comparison" ? "" : " Remove it from the report to continue."}` });
   }
+  const comparison = scenarioComparison(d, scenario);
+  if (comparison && comparison.state !== "comparable") issues.push({ field: "sources", message: comparison.message });
   return issues;
 }
 
@@ -157,19 +202,28 @@ export type Preview = Readonly<{
 export type Change = Readonly<{ seq: number; template: TemplateId; source: SourceId; message: string }>;
 
 /** The one simulated change per template: a source moves on after the preview was made. */
-export const SOURCE_CHANGE: Readonly<Record<TemplateId, Omit<Change, "seq">>> = {
+export const SOURCE_CHANGE: Readonly<Record<Exclude<TemplateId, "scenario_comparison">, Omit<Change, "seq">>> = {
   model_evidence: { template: "model_evidence", source: "MDL-0012", message: "MDL-0012 v0.6-draft was registered. EVAL-0440 and REV-0058 still describe v0.5 only." },
   portfolio_scenario: { template: "portfolio_scenario", source: "PF-01", message: "PF-01 fixture prices were re-frozen at Dec 7, 2026. The Nov 30 risk figures no longer describe the account." },
 };
 
 export type ExportState = "blocked" | "not_generated" | "stale" | "ready";
 
-export function exportState(d: Draft, preview: Preview | null, changes: readonly Change[]): ExportState {
-  if (draftIssues(d).length) return "blocked";
+export function exportState(d: Draft, preview: Preview | null, changes: readonly Change[], scenario?: ScenarioContext): ExportState {
+  if (draftIssues(d, scenario).length) return "blocked";
   if (!preview || JSON.stringify(preview.draft) !== JSON.stringify(d)) return "not_generated";
   if (changes.some((c) => c.seq > preview.changesSeen && sourceChanged(d, c))) return "stale";
+  if (selectionMoved(d, scenario)) return "stale";
   return "ready";
 }
+
+/** True when the page now selects different runs from the ones this comparison draft cites. */
+export function selectionMoved(d: Draft, scenario?: ScenarioContext): boolean {
+  return d.template === "scenario_comparison" && !!scenario && (d.sources[0] !== scenario.base || d.sources[1] !== scenario.comparison);
+}
+
+export const selectionMovedMessage = (d: Draft, scenario: Pick<ScenarioContext, "base" | "comparison">) =>
+  `The page now selects ${scenario.base} against ${scenario.comparison}. This preview still cites ${d.sources.join(" against ")}.`;
 
 export const EXPORT_LABEL: Record<ExportState, string> = {
   blocked: "Blocked · fix the items above",
@@ -189,9 +243,11 @@ export function reportingMethodology(draft: Draft): string {
 }
 
 /** The downloadable file: what was cited, at which versions, for whom, with its demo labels. */
-export function draftFile(preview: Preview, changes: readonly Change[]) {
+export function draftFile(preview: Preview, changes: readonly Change[], scenario?: ScenarioContext) {
   const d = preview.draft;
   const t = TEMPLATES[d.template];
+  const catalog = sourceCatalog(scenario, d.sources);
+  const comparison = scenarioComparison(d, scenario);
   const sourceChanges = changes.filter((c) => c.seq <= preview.changesSeen && sourceChanged(d, c));
   return {
     format: REPORT_DRAFT_FORMAT,
@@ -205,7 +261,17 @@ export function draftFile(preview: Preview, changes: readonly Change[]) {
     },
     period: t.period,
     methodology: reportingMethodology(d),
-    sources: d.sources.map((id) => ({ id, kind: SOURCES[id].kind, version: SOURCES[id].version })),
+    sources: d.sources.map((id) => ({ id, kind: catalog[id].kind, version: catalog[id].version, label: catalog[id].label })),
+    comparison: comparison?.state === "comparable"
+      ? {
+          base: d.sources[0],
+          comparison: d.sources[1],
+          headline: comparison.headline,
+          closingDifferenceUsd: comparison.closingDifference,
+          convention: comparison.convention,
+          changedInputs: comparison.changedInputs,
+        }
+      : null,
     sourceStatus: sourceChanges.length ? "historical" : "as_recorded",
     sourceWarnings: [...new Set(sourceChanges.map((change) => change.message))],
     riskFigures: riskGroups(d.risk).map((g) => ({
