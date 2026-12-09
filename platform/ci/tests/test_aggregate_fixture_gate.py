@@ -5,6 +5,8 @@ these cases cover what must fail there without one.
 """
 import json
 from pathlib import Path
+import subprocess
+import sys
 import tempfile
 import textwrap
 import unittest
@@ -47,6 +49,26 @@ class ReferenceTests(unittest.TestCase):
         self.assertEqual(len(FIXTURE.reference_mismatches([], expected)), len(expected))
 
 
+class RunnerRefusalTests(unittest.TestCase):
+    def test_checkout_at_another_revision_is_refused_before_any_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            upstream = root / "upstream"
+            upstream.mkdir()
+            git = ["git", "-C", str(upstream), "-c", "user.email=fixture@example.invalid", "-c", "user.name=fixture"]
+            subprocess.run([*git[:3], "init", "-q"], check=True)
+            (upstream / "README").write_text("not the pinned upstream\n")
+            subprocess.run([*git, "add", "README"], check=True)
+            subprocess.run([*git, "commit", "-q", "-m", "synthetic"], check=True)
+            (upstream / gate.BINARY).parent.mkdir(parents=True)
+            (upstream / gate.BINARY).write_bytes(b"")
+            result = subprocess.run([sys.executable, str(gate.FIXTURE), "--upstream", str(upstream), "--output", str(root / "out")],
+                                    capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("exact clean upstream revision required", result.stderr)
+            self.assertFalse((root / "out").exists())
+
+
 class GateTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
@@ -56,8 +78,8 @@ class GateTests(unittest.TestCase):
     def tearDown(self):
         self.directory.cleanup()
 
-    def stub_fixture(self, report, exit_code):
-        """A fixture runner that keeps the real reference but emits the given native report and exit code."""
+    def stub_fixture(self, report, exit_code, measurements=None, sleep=0):
+        """A fixture runner that keeps the real reference but emits the given native report, measurements and exit code."""
         stub = self.root / "stub_fixture.py"
         stub.write_text(textwrap.dedent(f"""
             import importlib.util, json, sys
@@ -67,7 +89,9 @@ class GateTests(unittest.TestCase):
             PIN, independent_reference, reference_mismatches = real.PIN, real.independent_reference, real.reference_mismatches
             if __name__ == "__main__":
                 out = Path(sys.argv[sys.argv.index("--output") + 1]); out.mkdir()
+                import time; time.sleep({sleep})
                 (out / "stdout.json").write_text({json.dumps(report)!r})
+                if {measurements is not None}: (out / "measurements.json").write_text({json.dumps(measurements)!r})
                 sys.exit({exit_code})
         """))
         return stub
@@ -109,6 +133,49 @@ class GateTests(unittest.TestCase):
         entry, _ = gate.check(self.upstream, self.root / "out", fixture_path=stub)
         self.assertEqual(entry["mismatches"], [])
         self.assertEqual(entry["status"], "failed")
+
+    def passing_measurements(self, **overrides):
+        _, expected = FIXTURE.independent_reference()
+        return {"upstreamRevision": FIXTURE.PIN, "expected": expected, "binarySha256": "0" * 64, "reportSha256": "1" * 64,
+                "nativeExitCode": 0, "transport": "not exercised", "productionAcceptance": "unavailable", **overrides}
+
+    def test_exact_synthetic_run_passes_with_scope_and_evidence(self):
+        self.binary()
+        _, expected = FIXTURE.independent_reference()
+        entry, evidence = gate.check(self.upstream, self.root / "out",
+                                     fixture_path=self.stub_fixture(expected, 0, self.passing_measurements()))
+        self.assertEqual(entry["status"], "passed")
+        self.assertEqual(entry["counts"], {"collected": 1, "passed": 1, "failed": 0, "skipped": 0})
+        self.assertEqual(entry["mismatches"], [])
+        self.assertTrue(entry["scope"].startswith("single-process fixture"))
+        self.assertEqual(evidence["transport"], "not exercised")
+        self.assertEqual(evidence["productionAcceptance"], "unavailable")
+
+    def test_measurements_from_another_upstream_revision_fail(self):
+        self.binary()
+        _, expected = FIXTURE.independent_reference()
+        entry, _ = gate.check(self.upstream, self.root / "out", fixture_path=self.stub_fixture(
+            expected, 0, self.passing_measurements(upstreamRevision="f" * 40)))
+        self.assertEqual(entry["status"], "failed")
+        self.assertEqual(entry["mismatches"], [])
+
+    def test_native_failure_with_a_matching_report_fails(self):
+        self.binary()
+        _, expected = FIXTURE.independent_reference()
+        entry, _ = gate.check(self.upstream, self.root / "out",
+                              fixture_path=self.stub_fixture(expected, 1, self.passing_measurements()))
+        self.assertEqual(entry["status"], "failed")
+        self.assertEqual(entry["exit_code"], 1)
+        self.assertEqual(entry["mismatches"], [])
+
+    def test_wall_deadline_fails(self):
+        self.binary()
+        _, expected = FIXTURE.independent_reference()
+        entry, _ = gate.check(self.upstream, self.root / "out",
+                              fixture_path=self.stub_fixture(expected, 0, self.passing_measurements(), sleep=5), timeout=1)
+        self.assertEqual(entry["status"], "failed")
+        self.assertIn("deadline", entry["reason"])
+        self.assertEqual(entry["counts"]["failed"], 1)
 
     def test_absent_native_report_is_not_passed(self):
         self.binary()
