@@ -12,7 +12,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 QUANT = HERE.parent / "services/quant-engine"
 PROTOCOL = HERE / "protocols/gfm59-convertible-paper-stress-v1.json"
-RESULT = HERE / "results/gfm59-convertible-paper-stress-v1.json"
+RESULT = HERE / "results/gfm59-convertible-paper-stress/attempt-1.json"
 DECLARATION = QUANT / "declarations/convertible-arb-1.0.0.json"
 EXAMPLE = QUANT / "declarations/convertible-arb-1.0.0-example.json"
 REGISTRATION = "6b69597cd583a660ff77a09c8a478d107ef66a24"

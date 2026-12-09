@@ -21,6 +21,8 @@ export type CatalogueVersion = {
   snapshot: { snapshotDigest: string; body: SnapshotBody };
   supersededBy?: string;
   predecessor?: { key: string; snapshotId: string; correctionReason: string };
+  /** A later version of the recorded policy with `revoked: true`, as this synthetic catalogue recorded it. */
+  revocation?: { policy: DataPolicy; policyDigest: string; recordedAt: string; reason: string };
 };
 export type CompletedResult = {
   id: string;
@@ -87,6 +89,12 @@ export function recordedDecision(v: CatalogueVersion, at: string) {
 }
 
 /** Outputs the recorded terms allow for the intended use; raw records never leave a participant-local source. */
+/** The later revocation of `v`'s recorded policy, when this catalogue recorded one on or before `at`. */
+export function revocationAt(v: CatalogueVersion, at: string) {
+  const r = v.revocation;
+  return r && r.policy.revoked && Date.parse(r.recordedAt) <= Date.parse(at) ? r : null;
+}
+
 export function permittedOutputs(v: CatalogueVersion) {
   if (!v.recordedPolicy.permittedUses.includes(TASK.intendedUse)) return [];
   return v.recordedPolicy.permittedOutputs.filter(
@@ -126,6 +134,11 @@ export function inputStatus(v: CatalogueVersion, today: string) {
     if (missing.length) blockers.push(`Schema mismatch: ${TASK.model} needs ${missing.join(", ")}, which this version does not have.`);
     const recorded = recordedDecision(v, today);
     if (recorded.status === "blocked") blockers.push(`Recorded permission no longer covers it: ${recorded.reason}.`);
+    const revoked = revocationAt(v, today);
+    if (revoked)
+      blockers.push(
+        `Revoked: ${revoked.policy.id} v${revoked.policy.version} revokes the terms this snapshot was created under (recorded ${revoked.recordedAt.slice(0, 10)}). ${revoked.reason}.`,
+      );
   }
   return {
     recordedAllows: blockers.length === 0,
@@ -183,9 +196,15 @@ export function resultLineage(r: CompletedResult, today: string) {
     atCompletion: consumed && canRead ? recordedDecision(consumed, r.completedAt) : null,
     today: consumed ? inputStatus(consumed, today) : null,
     existingArtifactAction:
-      consumed && canRead && recordedDecision(consumed, today).status === "blocked"
-        ? consumed.recordedPolicy.existingArtifactAction
-        : null,
+      consumed && canRead && revocationAt(consumed, today)
+        ? revocationAt(consumed, today)!.policy.existingArtifactAction
+        : consumed && canRead && recordedDecision(consumed, today).status === "blocked"
+          ? consumed.recordedPolicy.existingArtifactAction
+          : null,
+    /** The later revoking policy that sets the action, when there is one; otherwise the recorded terms set it. */
+    revokedBy: consumed && canRead ? revocationAt(consumed, today) : null,
+    /** True when the result completed before the revocation was recorded: it used the version while it was permitted. */
+    revokedAfterCompletion: !!(consumed && canRead && revocationAt(consumed, today) && !revocationAt(consumed, r.completedAt)),
   };
 }
 export const resultsFor = (datasetId: string) => RESULTS.filter((r) => r.binding.datasetId === datasetId);

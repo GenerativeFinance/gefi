@@ -178,3 +178,40 @@ also verify the binding:
 - against a changed record re-handed-off with consistent digests (`generated_binding_content_digest`);
 - against a tampered platform digest and a forged provenance entry;
 - after the research policy is revoked.
+
+## Python consumers (#85)
+
+A Python worker that receives a run's `DatasetBinding` checks it with
+`gefi_contracts.dataset_rights` (`services/contracts`) before it reads any
+record. The module does not read the database or call the API. The caller
+supplies the dataset, the policy version named in the snapshot, the current
+policy and the snapshot body.
+
+- `canonical` and `digest` reproduce domain canonical JSON v1. They refuse the
+  same numbers as TypeScript.
+- `parse_dataset`, `parse_data_policy` and `parse_snapshot_body` apply the zod
+  shapes and refinements. Timestamps compare at `Date.parse` millisecond
+  precision.
+- `verify_binding` recomputes the snapshot, schema and admitted-policy digests.
+- `verify_correction` checks one correction step.
+- `admit_snapshot_for_use` returns the same decision as `admitUse`. Raised
+  errors:
+  - `not_found` for another scope;
+  - `snapshot_binding_mismatch` for a current policy of another dataset or a
+    version below the admitted one.
+- `require_central_records_allowed` refuses participant-local records in a
+  central worker. It also refuses any snapshot without a permitted decision.
+
+`packages/schemas/src/domain/dataset-rights-python-parity.test.ts` generates
+`services/contracts/tests/fixtures/dataset-rights-vectors.json` from the
+TypeScript implementation. It fails when the committed file differs; rewrite
+the file with `vitest run -u`. The Python suite checks the following against
+those vectors:
+- canonical JSON;
+- 34 shape cases;
+- the digests of three synthetic scenarios: a tenant dataset, a
+  participant-local dataset, and the same identifiers in a second tenant;
+- 1,350 `admitUse` decisions over every use, output, snapshot and policy stage.
+
+A matching digest shows only that the metadata is consistent. It does not
+show truthful records, representativeness or a lawful data right.
