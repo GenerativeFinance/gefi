@@ -1,0 +1,336 @@
+{
+  "issue": 192,
+  "scope": "public_synthetic_route_and_reader_conformance_only",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "protocolCommit": "9bdb0460",
+  "testedRevision": "ccb6f5d4534e909afac657752dc10c91f8b31726",
+  "implementationCommit": "bff09e1cfb2bf56d5a01f1aefd38b87f48faa93f",
+  "laterSourceChanges": "Browser serving-mode/refusal locators and independent Reports link placement only; application component/helper/API test unchanged since bff09e1c. Final web tests/types/build/browser and focused6+5 run on final source.",
+  "sourceFiles": {
+    "platform/apps/api/src/generative/disclosure-lineage-route.test.ts": {
+      "sha256": "89a19357c8f2373721bb4916ace484b25eb848df127c973187b4bdf2a0bb91eb",
+      "bytes": 15596
+    },
+    "platform/apps/web/src/components/m8/disclosure-lineage-view.tsx": {
+      "sha256": "2a8cb9edddbbbe4a425f4c0f8ad41e2355b9cd08a50a4ca8a52f81fa27d1c2d5",
+      "bytes": 7754
+    },
+    "platform/apps/web/src/lib/m8/disclosure-lineage.ts": {
+      "sha256": "52d2b458ea8b463c8e0ae0668a029123d15ba818dfe496692e9cd432d0373c42",
+      "bytes": 5112
+    },
+    "platform/apps/web/src/lib/m8/disclosure-lineage.test.mjs": {
+      "sha256": "0ee4f9fb356f99e53913f4b02b3e48010fb57ef5b018847525ca7fc12ec7e3b4",
+      "bytes": 3043
+    },
+    "platform/apps/web/src/lib/m8/disclosure-lineage-manifest.json": {
+      "sha256": "b2b1dcade5e6f7cc57702f41629edabbe69d9c9ba6bb28c49681e7f597fed414",
+      "bytes": 153
+    },
+    "platform/apps/web/scripts/disclosure-lineage-browser-check.mjs": {
+      "sha256": "aee04d98f759be6f60d8649262e3d95446377f86280cb12388e71b849c8b0e5b",
+      "bytes": 5878
+    },
+    "platform/apps/web/src/app/(workspace)/reports/disclosure-lineage/page.tsx": {
+      "sha256": "26d4597ce6993bd3903219ea030982dcdf15a37c1bdf69a52c757a202329c592",
+      "bytes": 1112
+    },
+    "platform/apps/web/src/app/(workspace)/reports/page.tsx": {
+      "sha256": "890a5671cdd3849fd11671f5e017a2ede9f124ebe333ef67243214f186b92aad",
+      "bytes": 9753
+    }
+  },
+  "unchangedOwnerFiles": {
+    "platform/apps/api/src/generative/service.ts": {
+      "sha256": "c793c30f77e7abc344c88c72dccffba05ed37a2b893de285f58b60d30a96971d",
+      "bytes": 16064,
+      "unchangedFromBase": true
+    },
+    "platform/apps/api/src/generative/routes.ts": {
+      "sha256": "78ad3b3ddc2bd4f6f47334e7d18b3e6cf5ff154e18fb7347dda1754ce46214a5",
+      "bytes": 2411,
+      "unchangedFromBase": true
+    },
+    "platform/packages/db/drizzle/0025_grounded_records.sql": {
+      "sha256": "5dbf7eb96c32c5715cf02e792a224c0c7faf7b095744c4fc0759155ad9bbeaee",
+      "bytes": 2528,
+      "unchangedFromBase": true
+    },
+    "platform/docs/financial/examples/disclosure-approved-chain.json": {
+      "sha256": "4ec1821235db9257490715d042f327568f8b92bd9b1540b91ebd1918c1f1d9e2",
+      "bytes": 14596,
+      "unchangedFromBase": true
+    },
+    "platform/services/quant-engine/declarations/disclosure-facts-1.1.0.json": {
+      "sha256": "fb45d7cf8f27d2f6306687e37d967349c5e7379972a112632c989dee5a0b2249",
+      "bytes": 34381,
+      "unchangedFromBase": true
+    },
+    "platform/services/quant-engine/gefi_quant/disclosure_facts.py": {
+      "sha256": "5eb944bb277d1b94418c19055984cf3b2be42ed34bbff44bcee6a52eef217f98",
+      "bytes": 12675,
+      "unchangedFromBase": true
+    },
+    "platform/evaluation/gfm_protocols/GF-M80.json": {
+      "sha256": "daa4f7364a25ab0008e710ae2c09e9c24e2755e04c2081f2ef1fe66ad6e1edd4",
+      "bytes": 8327,
+      "unchangedFromBase": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/disclosure-facts-2026-12-04-inputs.json": {
+      "sha256": "59112f5fe889a3cf7606072b9365cebff0a64eddb9ce382ae7980dd9fe70daf7",
+      "bytes": 22618,
+      "unchangedFromBase": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/disclosure-facts-2026-12-04-observed.json": {
+      "sha256": "9b5cfdf5fff81578af65f61277ce0dc99855fb8dcb389e88fd74c09740bf22d6",
+      "bytes": 60563,
+      "unchangedFromBase": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/disclosure-facts-2026-12-04-tests.txt": {
+      "sha256": "d8b1f898315663398820c7211dd35f15c347be4865688ff7e6a0ff1eae001b9f",
+      "bytes": 778,
+      "unchangedFromBase": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-inputs.json": {
+      "sha256": "921945ec73266cef1ce26bf8c6f0d5d89c2c21b10d0fb177db7c7a3c42610fcd",
+      "bytes": 39298,
+      "unchangedFromBase": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-observed.json": {
+      "sha256": "479540f8bde81505445af0a65cb3d9e59a3b66b9ed497ca092a1cc0290af890d",
+      "bytes": 78478,
+      "unchangedFromBase": true
+    },
+    "platform/services/quant-engine/tests/reference_studies/disclosure-facts-supersession-2026-12-04-tests.txt": {
+      "sha256": "795232c4751b6fbf78fcb9e1bf9a9a477be27ad87ddeecadcd19817ab40d33f4",
+      "bytes": 1554,
+      "unchangedFromBase": true
+    }
+  },
+  "upstream": {
+    "795": {
+      "head": "1212f6b1c6ad92f3ecb2e6d162420ad754fd66e5",
+      "state": "open",
+      "outcome": "failed omission-detection supplement, retained; not rescored"
+    },
+    "584": {
+      "head": "f53a7d6aea8884fe93732fad093d620fc2941bf7",
+      "merged": true
+    },
+    "580": "Merged into historical workflow stack, not current main"
+  },
+  "counts": {
+    "web": {
+      "passed": 321,
+      "new": 6,
+      "skipped": 0,
+      "failed": 0
+    },
+    "groundedApi": {
+      "passed": 53,
+      "new": 5,
+      "skipped": 0,
+      "failed": 0
+    },
+    "declarationPython": {
+      "passed": 6,
+      "skipped": 0,
+      "failed": 0
+    },
+    "producerPython": {
+      "passed": 5,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "toolchain": {
+    "node": "24.22.3",
+    "pnpmActual": "11.25.0",
+    "pnpmDeclared": "10.33.3",
+    "next": "15.5.29",
+    "python": "3.12.14",
+    "chrome": "158.0.8127.108",
+    "playwright": "1.63.0"
+  },
+  "archive": {
+    "path": "/evidence/disclosures/lineage-v1.json",
+    "sha256": "06be434b5a1df6f40b85622085dc5067eaa2c021e905733b6dcabb468fb87cfe",
+    "bytes": 195206
+  },
+  "downloadedCorrectedDraftSha256": "4690616a6ad8c82e058c47997520fbe2e701b81182c37e12f3a38bc24fc789c2",
+  "browser": {
+    "environment": "Local Chrome against Next production server at ccb6f5d4; public retained component fixture only",
+    "results": [
+      {
+        "width": 1440,
+        "success": true,
+        "selectedDownloadSha256": "4690616a6ad8c82e058c47997520fbe2e701b81182c37e12f3a38bc24fc789c2",
+        "overflow": 0,
+        "keyboardForm": true,
+        "history": true,
+        "unavailableAndSubstitutedRecovery": true
+      },
+      {
+        "width": 1024,
+        "success": true,
+        "selectedDownloadSha256": "4690616a6ad8c82e058c47997520fbe2e701b81182c37e12f3a38bc24fc789c2",
+        "overflow": 0,
+        "keyboardForm": true,
+        "history": true,
+        "unavailableAndSubstitutedRecovery": true
+      },
+      {
+        "width": 390,
+        "success": true,
+        "selectedDownloadSha256": "4690616a6ad8c82e058c47997520fbe2e701b81182c37e12f3a38bc24fc789c2",
+        "overflow": 0,
+        "keyboardForm": true,
+        "history": true,
+        "unavailableAndSubstitutedRecovery": true
+      }
+    ],
+    "errors": [],
+    "limitations": [
+      "No production tenant/identity or legal approval",
+      "Native select popup and screen reader not evaluated"
+    ]
+  },
+  "checks": {
+    "webTypecheck": "passed",
+    "apiTypecheck": "passed",
+    "lint": "passed with one existing unrelated unused variable warning",
+    "build": "passed standard build with network enabled; initial restricted Google Fonts failure retained",
+    "localServer": "127.0.0.1:45692, task-owned; stopped after verification"
+  },
+  "retainedFailures": [
+    "browser-initial-selector-failure.txt",
+    "browser-production-announcer-selector-failure.txt",
+    "build-restricted-network-failure.txt"
+  ],
+  "earlierDevelopmentCorrections": [
+    "Missing Node JSON import attribute and unsupported Shell project label were caught and corrected before final tests; not financial outcomes."
+  ],
+  "mergeSimulation": {
+    "888": {
+      "head": "6ce89ad521ff77f42012ec84dac545eb1ef66fcf",
+      "tree": "ce83a2753360a57f687900bd926dcef9cbb4a3d8",
+      "status": "clean read-only merge-tree"
+    },
+    "804": {
+      "head": "56b537ade1eaed5852f2dcc186160659231d2d62",
+      "tree": "05cdf4c640d40e1c44d7d65c45b4f17cc1627f75",
+      "status": "clean after Reports link moved; no merge performed"
+    }
+  },
+  "remainingGates": [
+    "S01 durable generated-artifact and destination/readback port; current schema has only attempt/draft/review",
+    "S01 production jurisdiction/current source and recipient authority, registry activation, durable authorized attempts and retries",
+    "795 omitted-risk-section detection; evaluated provider/permitted corpus; independent human/applicability/legal review",
+    "Required hosted checks, deployed authenticated tenant/preview, native select popup and screen reader acceptance"
+  ],
+  "limitations": [
+    "In-process authenticated Hono handlers with synthetic identity/scope/planner and serialized in-memory fixture repository; no PostgreSQL deployment acceptance",
+    "Case archive is build-pinned public evidence, not tenant readback, a new shared serializer/admission, or a private-result fallback",
+    "Requested recipient is not recorded destination; file digest is not a durable artifact/delivery receipt; all distribution states not_performed",
+    "Outer REVIEWED is independent fixture workflow only, with embedded draft DRAFT; no legal authorization or final filing",
+    "No language quality score, holdout, live delivery, accounting or compliance claim"
+  ],
+  "files": {
+    "api-tests.txt": {
+      "sha256": "0e8524723a58f157e7cc14994d69737efd14a1a850e9b58d4bde4decb6d154c1",
+      "bytes": 314
+    },
+    "api-typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    },
+    "browser/browser.json": {
+      "sha256": "419b7ed4a26d61d6a198b81608d25153de56bd58f4708ec3a05e67e47153e3a6",
+      "bytes": 1121
+    },
+    "browser/corrected-draft-1024.json": {
+      "sha256": "4690616a6ad8c82e058c47997520fbe2e701b81182c37e12f3a38bc24fc789c2",
+      "bytes": 5821
+    },
+    "browser/corrected-draft-1024.png": {
+      "sha256": "53b3fb926ccdc3724ff008da998b7f411f309f6d55c4c621902097223c1e48fc",
+      "bytes": 213115
+    },
+    "browser/corrected-draft-1440.json": {
+      "sha256": "4690616a6ad8c82e058c47997520fbe2e701b81182c37e12f3a38bc24fc789c2",
+      "bytes": 5821
+    },
+    "browser/corrected-draft-1440.png": {
+      "sha256": "ccf9d18a3673d1e0f4a0bafea24333ad754bd8e5a6edbf9b4fd1a99d681533f5",
+      "bytes": 251340
+    },
+    "browser/corrected-draft-390.json": {
+      "sha256": "4690616a6ad8c82e058c47997520fbe2e701b81182c37e12f3a38bc24fc789c2",
+      "bytes": 5821
+    },
+    "browser/corrected-draft-390.png": {
+      "sha256": "ab6ceb5dc4626d95447ee2e4a71b6eca34696bd50e377cd2f36f90c660c79465",
+      "bytes": 191452
+    },
+    "browser-dev/browser.json": {
+      "sha256": "a3d9b8bb8f7b6b76279f56df32504e6f8d1561064a07e79000e62db4b7e89321",
+      "bytes": 1095
+    },
+    "browser-dev/tests.txt": {
+      "sha256": "363ad2954d06a347e640ac7e59d69d0e688f5354788ff6716231fde04ea82e84",
+      "bytes": 632
+    },
+    "browser-initial-selector-failure.txt": {
+      "sha256": "a0f1b5a6c0314209bbe0ef974023fe679413a2b90a7bb8792f5a5910dbe38951",
+      "bytes": 864
+    },
+    "browser-production-announcer-selector-failure.txt": {
+      "sha256": "53233ec17c7926e64d0295b02c939dba77086ff8ed87d23a837519ffd35e51da",
+      "bytes": 711
+    },
+    "browser-tests.txt": {
+      "sha256": "363ad2954d06a347e640ac7e59d69d0e688f5354788ff6716231fde04ea82e84",
+      "bytes": 632
+    },
+    "build-restricted-network-failure.txt": {
+      "sha256": "5755533f0451975aeddb176641d65fb49df7851db4f30b9e5acff306954ae60c",
+      "bytes": 2671
+    },
+    "build.txt": {
+      "sha256": "425ebcad8a96373916f885f6654a3c06a2508437a34b5b9e09e6ab4acce4d3ab",
+      "bytes": 6664
+    },
+    "declaration-tests.txt": {
+      "sha256": "61b761955a7b2d19ef1d5a85b3563a60c9d0aa6810cbd1b9bedde7f189f5930b",
+      "bytes": 1290
+    },
+    "focused-api.txt": {
+      "sha256": "28b347b8789d2940bd0c1015e385a16897f191e9992d3a3514700d805fbb0b3f",
+      "bytes": 312
+    },
+    "focused-lint.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "focused-web.txt": {
+      "sha256": "1f07647966f24cc6e8577699af061e510713490fd24ea1b4be51046ff0ebc5d1",
+      "bytes": 1277
+    },
+    "lint.txt": {
+      "sha256": "330fb559ac0e4759fc429b699e7101bc9e0b7ed65f217a71e22e4e2ce2083117",
+      "bytes": 315
+    },
+    "producer-tests.txt": {
+      "sha256": "88430cb7a3426e18516426e1e924cb407ad67e1ad52adf7eb6f8a870d8b7010b",
+      "bytes": 778
+    },
+    "web-tests.txt": {
+      "sha256": "0da9a2ca5d9826431f647b1a8dd6e84e4bc100183ae9a653958d23e6e1fe9d52",
+      "bytes": 67819
+    },
+    "web-typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    }
+  }
+}

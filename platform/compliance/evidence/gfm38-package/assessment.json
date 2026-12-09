@@ -1,0 +1,138 @@
+{
+  "inventory": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "gfm38-admission-inspection-v1",
+    "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+    "candidate": {
+      "id": "gfm38-admission-evidence-tar",
+      "sha256": "243eebfb9e313d808aaec681b824de930c518e6d5db7d33543adc7dd00d55319",
+      "bytes": 40960,
+      "mediaType": "application/x-tar"
+    },
+    "components": [
+      {
+        "id": "gfm38-synthetic-admission-evidence",
+        "name": "GF-M38 synthetic experiment admission",
+        "kind": "public_evidence",
+        "version": "v1",
+        "scope": {
+          "tenantId": "synthetic",
+          "projectId": "financial-conformance"
+        },
+        "source": {
+          "repository": "https://github.com/GenerativeFinance/gefi",
+          "revision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+          "artifactDigest": "3b8a0cc17fde58bfcbad9cdadc20cc495e7f614a1f67b7470bac12d6f8c7b810",
+          "path": "platform/ci/fixtures/gfm-admission-GF-M38.json"
+        },
+        "payloadPaths": [
+          "GF-M38.json"
+        ],
+        "embeddedIn": null,
+        "softwareLicenseExpression": null,
+        "requiredTexts": [
+          {
+            "path": "NOTICE.txt",
+            "sha256": "3e8544e4227b0d59de8f0cbdd2bcb12a765cdd2b2414f9c6aacb827c7e620839",
+            "role": "notice"
+          }
+        ],
+        "intendedUses": [
+          "publish_evidence"
+        ],
+        "rightsDecisionId": null,
+        "datasetPolicyDigest": null,
+        "limitations": [
+          "Contains a synthetic result envelope. Publication requires a separate candidate-bound content decision."
+        ]
+      }
+    ],
+    "files": [
+      {
+        "path": "GF-M38.json",
+        "sha256": "3b8a0cc17fde58bfcbad9cdadc20cc495e7f614a1f67b7470bac12d6f8c7b810",
+        "bytes": 28137,
+        "componentIds": [
+          "gfm38-synthetic-admission-evidence"
+        ]
+      },
+      {
+        "path": "NOTICE.txt",
+        "sha256": "3e8544e4227b0d59de8f0cbdd2bcb12a765cdd2b2414f9c6aacb827c7e620839",
+        "bytes": 614,
+        "componentIds": [
+          "gfm38-synthetic-admission-evidence"
+        ]
+      }
+    ]
+  },
+  "retainedReport": {
+    "sourceRevision": "eba7d6e4d614d648ef9e279d142485987cde373e",
+    "producerPath": "platform/services/quant-engine/gefi_quant/runway.py",
+    "producerVersion": "runway-1.0.0",
+    "producerSha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+    "reportSha256": "686ba9dd94cbdbaf00b8a23f69b7e8236eda8d8c559b93e15d7a493dd38358f3",
+    "reportBytes": 7360,
+    "receiptId": "GF-M38-receipt-1"
+  },
+  "result": {
+    "inventoryId": "gfm38-admission-inspection-v1",
+    "candidateDigest": "243eebfb9e313d808aaec681b824de930c518e6d5db7d33543adc7dd00d55319",
+    "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+    "status": "blocked",
+    "failures": [
+      {
+        "componentId": "gfm38-synthetic-admission-evidence",
+        "reason": "exact_component_rights_unresolved_or_prohibited"
+      }
+    ],
+    "limitations": [
+      "Exact-package coverage and recorded permission checks are not legal advice or a universal compatibility opinion.",
+      "No code license grants dataset/model permissions; unresolved interpretation requires review."
+    ]
+  },
+  "withoutNotice": {
+    "inventoryId": "gfm38-admission-inspection-v1",
+    "candidateDigest": "c61c3f536b16c29acabcc8b5de679ca3cb2bc458060d46c88c2555725edda30e",
+    "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+    "status": "blocked",
+    "failures": [
+      {
+        "componentId": null,
+        "reason": "declared_file_absent_from_artifact"
+      },
+      {
+        "componentId": "gfm38-synthetic-admission-evidence",
+        "reason": "required_license_notice_or_attribution_missing"
+      },
+      {
+        "componentId": "gfm38-synthetic-admission-evidence",
+        "reason": "exact_component_rights_unresolved_or_prohibited"
+      }
+    ],
+    "limitations": [
+      "Exact-package coverage and recorded permission checks are not legal advice or a universal compatibility opinion.",
+      "No code license grants dataset/model permissions; unresolved interpretation requires review."
+    ]
+  },
+  "changedPayload": {
+    "inventoryId": "gfm38-admission-inspection-v1",
+    "candidateDigest": "2b1fbc111113b3d8dda54d1b899ebe1d7c5235813f46d4019935bcf23dd2c04a",
+    "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+    "status": "blocked",
+    "failures": [
+      {
+        "componentId": null,
+        "reason": "uninventoried_or_changed_packaged_file"
+      },
+      {
+        "componentId": "gfm38-synthetic-admission-evidence",
+        "reason": "exact_component_rights_unresolved_or_prohibited"
+      }
+    ],
+    "limitations": [
+      "Exact-package coverage and recorded permission checks are not legal advice or a universal compatibility opinion.",
+      "No code license grants dataset/model permissions; unresolved interpretation requires review."
+    ]
+  }
+}

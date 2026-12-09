@@ -9,6 +9,8 @@ import {
   datasetPreflight,
   inspectEvidence,
   metadataIdentity,
+  proposalPurposes,
+  proposalStorageBoundaries,
   type MetadataDraftInput,
 } from "@/lib/m8/data-workspace";
 import { useWorkspace } from "./workspace-provider";
@@ -52,6 +54,7 @@ export function DataWorkbench({
   const dataset = records.find((dataset) => datasetKey(dataset) === selected);
   function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    setReceipt("");
     const raw = Object.fromEntries(
       new FormData(event.currentTarget),
     ) as MetadataDraftInput;
@@ -200,15 +203,14 @@ export function DataWorkbench({
         <form noValidate ref={form} className="card col" onSubmit={register}>
           <h2 className="b">Prepare metadata draft</h2>
           <ul className="sm">
-            <li><b>Retained:</b> the eight values below, in this browser tab&apos;s memory only. Refreshing the tab discards them.</li>
+            <li><b>Retained:</b> the proposal fields below, in this browser tab&apos;s memory only. Refreshing the tab discards them.</li>
             <li><b>Reads raw records:</b> no. Nothing is uploaded, and no file or connector is read.</li>
             <li><b>Session-local:</b> the LOCAL-DATA identifier, version 1 and the pending-review status.</li>
-            <li><b>Before it can be used:</b> provider enrollment, registration with typed fields, a versioned rights policy, a bound snapshot and current authorization. No HTTP contract for these exists yet, so no step below contacts a server.</li>
+            <li><b>Before it can be used:</b> provider enrollment, an authorized project, a verified source artifact, a rights policy and a bound snapshot. The provider registration write is unavailable here.</li>
           </ul>
           <p className="sm mu">
-            Creates a separate LOCAL-DATA record in browser memory; it does not
-            alter DS-0102, grant rights or register a connector. Do not enter
-            credentials, personal records or secret URLs.
+            Keeps a LOCAL-DATA proposal for local review. The proposed time and requested purpose record intent.
+            Use a non-secret artifact reference. Keep credentials and personal records out of the form.
           </p>
           {Object.keys(errors).length > 0 && (
             <div role="alert" className="call bad">
@@ -219,9 +221,11 @@ export function DataWorkbench({
             {Object.entries({
               name: "Dataset name",
               owner: "Metadata owner",
-              columns: "Schema column names, comma-separated",
+              columns: "Typed schema (name:type:unit, comma-separated)",
               eventTime: "Event time (ISO UTC)",
               availableTime: "Availability time (ISO UTC)",
+              publicationTime: "Proposed publication time (ISO UTC)",
+              artifactOrigin: "Artifact origin reference",
               location: "Location description",
               license: "Rights / license reference",
             }).map(([key, label]) => (
@@ -246,7 +250,10 @@ export function DataWorkbench({
                 />
                 <p className="xs mu" id={`meta-help-${key}`}>
                   {errors[key] ??
-                    "Illustrative metadata only; subject to custodian review."}
+                    (key === "columns" ? "For example: amount:number:USD, repaid:boolean:flag."
+                      : key === "artifactOrigin" ? "Use a provider batch or source-version identifier. The artifact is not fetched."
+                        : key === "publicationTime" ? "Proposed publication must be at or after source availability."
+                          : "Proposal metadata for local review.")}
                 </p>
               </div>
             ))}
@@ -258,9 +265,31 @@ export function DataWorkbench({
               <option>EUR</option>
             </select>
           </label>
-          <button className="btn p" type="submit">
-            Keep unregistered metadata draft
-          </button>
+          <div className="col sm">
+            <label htmlFor="meta-storage">Proposed storage boundary</label>
+            <select id="meta-storage" name="storageBoundary" className="btn" defaultValue="" aria-invalid={!!errors.storageBoundary} aria-describedby="meta-storage-help">
+              <option value="">Choose a storage boundary</option>
+              {proposalStorageBoundaries.map((value) => (
+                <option key={value} value={value}>{value === "participant_local" ? "Provider-local" : "Tenant storage"}</option>
+              ))}
+            </select>
+            <span id="meta-storage-help" className="xs mu">{errors.storageBoundary ?? "This describes the intended source location."}</span>
+          </div>
+          <div className="col sm">
+            <label htmlFor="meta-purpose">Requested purpose</label>
+            <select id="meta-purpose" name="requestedPurpose" className="btn" defaultValue="" aria-invalid={!!errors.requestedPurpose} aria-describedby="meta-purpose-help">
+              <option value="">Choose a purpose</option>
+              {proposalPurposes.map((value) => (
+                <option key={value} value={value}>{value.replaceAll("_", " ")}</option>
+              ))}
+            </select>
+            <span id="meta-purpose-help" className="xs mu">{errors.requestedPurpose ?? "A requested purpose requires separate rights approval."}</span>
+          </div>
+          <div className="row">
+            <button className="btn p" type="submit">Keep unregistered metadata draft</button>
+            <button className="btn" type="button" disabled aria-describedby="provider-submit-help">Submit to provider review · unavailable</button>
+          </div>
+          <p className="xs mu" id="provider-submit-help">Provider review submissions need an authenticated registration endpoint. A draft stays unpublished.</p>
           {receipt && (
             <p role="status" className="call inf">
               {receipt}
@@ -273,7 +302,7 @@ export function DataWorkbench({
                   <Link href={`/data?dataset=${datasetKey(record)}`}>
                     {record.id} v1 · {record.name}
                   </Link>{" "}
-                  · pending review, not connected
+                  · pending local review, unsubmitted
                 </li>
               ))}
             </ul>
@@ -522,7 +551,7 @@ function DraftReadiness({ dataset }: { dataset: Parameters<typeof draftReadiness
         Reads raw records: <b>{r.readsRawRecords ? "yes" : "no"}</b>. Only the values typed into the form were kept.
       </p>
       <dl className="kvs xs">
-        {r.retained.map(([label, value]) => (
+        {[...r.retained, ...r.proposalDetails].map(([label, value]) => (
           <div key={label} style={{ display: "contents" }}>
             <dt>{label}</dt>
             <dd>{value}</dd>
@@ -531,13 +560,13 @@ function DraftReadiness({ dataset }: { dataset: Parameters<typeof draftReadiness
       </dl>
       <h4 className="xs b">Session-local only</h4>
       <ul className="xs">{r.sessionLocal.map((line) => <li key={line}>{line}</li>)}</ul>
-      <h4 className="xs b">Missing for the shared Dataset contract</h4>
+      <h4 className="xs b">Still required for registration and use</h4>
       <ul className="xs">{r.missingForContract.map((line) => <li key={line}>{line}</li>)}</ul>
       <h4 className="xs b">Before it can be used in an analysis</h4>
       <ol className="xs">
         {r.steps.map((s) => (
           <li key={s.step}>
-            {s.step}. <span className="mu">Server contract: {s.contract}; not connected.</span>
+            {s.step}. <span className="mu">Server contract: {s.contract}.</span>
           </li>
         ))}
       </ol>

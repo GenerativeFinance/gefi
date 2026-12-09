@@ -21,7 +21,8 @@ import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { DemoLicence } from "./demo-licence";
 import { startLicence } from "@/lib/m8/demo-licence";
-import { newListingUseRestriction, type Publication } from "@/lib/m8/listing-publication";
+import { marketplaceComparisonHref } from "@/lib/m8/marketplace-comparison";
+import { LISTING, newListingUseRestriction, type Publication } from "@/lib/m8/listing-publication";
 
 /**
  * Marketplace discovery for a finance team choosing a model for one question (#106).
@@ -50,13 +51,14 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
     setClass(state.class);
     setFacets(Object.fromEntries(FACETS.map(({ key }) => [key, state[key]])) as FacetFilters);
     if (state.model) setModelId(state.model);
+    setFocusDetail(window.location.hash === "#marketplace-selection");
     setRestored(true);
   }, []);
   useEffect(() => {
     if (!restored) return;
     const next = marketSearch({ q: search, class: modelClass, ...facets, model: modelId });
     if (next !== window.location.search) {
-      window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}`);
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}${window.location.hash}`);
     }
   }, [restored, search, modelClass, facets, modelId]);
 
@@ -71,11 +73,11 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
   const placement = selectionPlacement(results, model.id);
   // After an explicit return, focus the restored heading once it has rendered as a result.
   useEffect(() => {
-    if (focusDetail && placement === "result") {
+    if (restored && focusDetail && placement === "result") {
       detailHeading.current?.focus();
       setFocusDetail(false);
     }
-  }, [focusDetail, placement]);
+  }, [restored, focusDetail, placement]);
   const sampleMonths = runwayMonths(BASELINE);
   const licenceDrafts = moduleDrafts.filter((draft) => draft.kind === "license");
 
@@ -225,7 +227,7 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
         </section>
       ) : (
         <section className="card col" aria-label="Selected descriptor">
-          <h2 className="b" ref={detailHeading} tabIndex={-1}>{model.name} v{model.version}</h2>
+          <h2 id="marketplace-selection" className="b" ref={detailHeading} tabIndex={-1}>{model.name} v{model.version}</h2>
           <p className="sm">{listing.question}</p>
           <dl className="kvs sm">
             <dt>Expected output</dt><dd>{listing.output}</dd>
@@ -238,6 +240,11 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
               Review state is a fixture: {model.review.replaceAll("_", " ")}.
             </dd>
           </dl>
+          {model.id === LISTING.model && (
+            <Link className="btn" href={marketplaceComparisonHref({ ...filters, model: model.id })}>
+              Compare versions
+            </Link>
+          )}
           <DemoLicence
             name={`${model.name} v${model.version}`}
             licence={licence}
