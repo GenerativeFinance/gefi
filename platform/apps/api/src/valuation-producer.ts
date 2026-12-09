@@ -15,6 +15,13 @@ const catalogue = {
     declarationDigest: "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
     dependencies: ["debt", "cap_table", "discounting", "waterfall"],
   },
+  "irrbb-1_0_0": {
+    // GF-M82's admitted producer; the declaration and producer were last changed at this revision.
+    sourceRevision: "259c6c911fcd33b817720668969efa3b73ba52c1",
+    definitionId: "model-irrbb-alm-modeler", module: "irrbb", tag: "irrbb-1.0.0",
+    declarationDigest: "8c30a2799fe67f545da0def004f3e98a81490818414ec18c5f86488e56aa2ce7",
+    dependencies: ["grounding", "reference_common"],
+  },
   "real-options-1_0_0": {
     sourceRevision: valuationSourceRevision,
     definitionId: "model-real-options-valuation", module: "real_options", tag: "real-options-1.0.0",
@@ -31,6 +38,9 @@ const catalogue = {
 const moduleHashes = {
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
   cash: "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+  grounding: "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8",
+  irrbb: "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099",
+  reference_common: "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
   debt: "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
   cap_table: "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
   discounting: "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
