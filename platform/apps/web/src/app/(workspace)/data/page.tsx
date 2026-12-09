@@ -20,7 +20,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 <div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Connections 2</span><a className="btn p" href="#reg"><Icon name="plus" size={14} />Register dataset</a></div>
 </div>
 <div className="g4">
-<div className="kpi"><div className="kl">Registered datasets</div><div className="kv">4</div><div className="ks">3 compute-only · 1 downloadable</div></div>
+<div className="kpi"><div className="kl">Registered datasets</div><div className="kv">4</div><div className="ks">4 compute-only · none downloadable</div></div>
 <div className="kpi"><div className="kl">Versions</div><div className="kv">11</div><div className="ks">across 4 datasets · immutable</div></div>
 <div className="kpi"><div className="kl">Active access agreements</div><div className="kv">5</div><div className="ks">1 expiring Dec 6, 2026</div></div>
 <div className="kpi"><div className="kl">Provider earnings</div><div className="kv">—</div><div className="ks">Payments not implemented · illustrative records below</div></div>
@@ -39,7 +39,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 <section className="card wide" id="reg" aria-labelledby="h-reg">
 <div className="ch"><h3 id="h-reg">Register a dataset · step 1 of 4: where does the data stay?</h3><ol className="steps" style={{listStyle: "none", margin: "0", padding: "0"}} aria-label="Registration steps"><li className="stp on" aria-current="step"><b>1</b>Location</li><li className="stp"><b>2</b>Schema</li><li className="stp"><b>3</b>Rights</li><li className="stp"><b>4</b>Approval</li></ol></div>
 <div className="g2">
-<label className="card" style={{background: "#181D33", borderColor: "#B3AAFF", cursor: "pointer"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="loc" defaultChecked /><b>Connect data in place</b><span className="chip ok">Supported in demo</span></div>
+<label className="card" style={{background: "#181D33", borderColor: "#B3AAFF", cursor: "pointer"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="loc" defaultChecked /><b>Connect data in place</b><span className="chip">Not connected</span></div>
 <p className="sm mu" style={{marginTop: "8px"}}>A local connector runs in your environment. Records stay there.</p>
 <dl className="kvs xs" style={{marginTop: "8px"}}><dt>Leaves your site</dt><dd>Schema, row counts, quality summary, and — only during an approved run — model updates</dd><dt>Never leaves</dt><dd>Raw records (design intent only; not a runtime guarantee)</dd></dl></label>
 <label className="card" style={{background: "#0B0E1A", cursor: "pointer"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="loc" /><b>Upload permitted data</b><span className="chip">Planned</span></div>
