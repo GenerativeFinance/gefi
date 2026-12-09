@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import gfm44_v11_reference as ref
 import gfm_experiments as gfm
+import renewable_v1_1_study as study
 from gefi_quant import renewable
 
 PLATFORM = Path(__file__).resolve().parents[2]
@@ -27,7 +28,7 @@ def report_with(entry):
         real(self, spec)
         self.function = entry
     with patch.object(gfm.Runner, '__init__', swapped):
-        return gfm.run_experiment('GF-M44-V11')
+        return study.run_study()
 
 
 def values(report):
@@ -37,8 +38,8 @@ def values(report):
 class GfM44V11Tests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.report = gfm.run_experiment('GF-M44-V11')
-        cls.protocol = json.loads((PROTOCOLS / 'GF-M44-V11.json').read_bytes())
+        cls.report = study.run_study()
+        cls.protocol = json.loads(study.PROTOCOL.read_bytes())
         cls.spec = json.loads((STUDIES / f'{ref.PROFILE}-inputs.json').read_bytes())
 
     def test_registered_outcome(self):
@@ -52,6 +53,18 @@ class GfM44V11Tests(unittest.TestCase):
             self.assertEqual(v[name], 0, name)
         # The terminal-debt case and the v1 leap-year grid point (computed with debt left under 1.0.0) are blocked.
         self.assertEqual((v['blocked-terminal-debt-count'], v['credit-refusal-count']), (2, 1))
+
+    def test_retained_attempt_replays_byte_for_byte_and_binds_its_protocol(self):
+        retained = study.RESULT.read_bytes()
+        self.assertEqual(study.encode(self.report), retained)
+        attempt = json.loads(retained)
+        self.assertEqual((attempt['experimentId'], attempt['protocolSha256'], attempt['status'], attempt['admission']),
+                         ('GF-M44-V11', sha256(study.PROTOCOL.read_bytes()).hexdigest(), 'passed', 'not_admitted'))
+        self.assertEqual(attempt['contract']['states']['computation'], 'passed')
+        self.assertEqual(gfm.evaluate(attempt['contract']['criteria'], attempt['contract']['metrics']),
+                         ('passed', attempt['criterionOutcomes']))
+        # A revision study, not a catalogue experiment: GF-M44 alone stays registered for this model.
+        self.assertFalse((PROTOCOLS / 'GF-M44-V11.json').exists())
 
     def test_v1_protocol_population_and_report_are_retained(self):
         v1 = (PROTOCOLS / 'GF-M44.json').read_bytes()
@@ -81,16 +94,19 @@ class GfM44V11Tests(unittest.TestCase):
         self.assertTrue(all(row['observed'].get('modelVersion', 'renewable-1.1.0') == 'renewable-1.1.0' for row in r['observations']))
         self.assertEqual(PLAN['fixtureSha256'], self.protocol['population']['inputSha256'])
 
-    def test_inputs_were_committed_before_the_observations(self):
+    def test_inputs_and_protocol_were_committed_before_the_observations(self):
         archive = json.loads((STUDIES / f'{ref.PROFILE}-observed.json').read_bytes())
         self.assertEqual((archive['inputSha256'], archive['status']), (ref.STUDY['input_digest'], 'passed'))
-        rev = archive['sourceRevision']
+        self.assertEqual(archive['sourceRevision'], study.REGISTRATION)
         base = 'platform/services/quant-engine/tests/reference_studies/' + ref.PROFILE
-        present = subprocess.run(['git', 'cat-file', '-e', f'{rev}^{{commit}}'], cwd=PLATFORM, capture_output=True)
+        present = subprocess.run(['git', 'cat-file', '-e', f'{study.REGISTRATION}^{{commit}}'], cwd=PLATFORM, capture_output=True)
         if present.returncode == 0:  # a shallow CI checkout may not hold the recorded commit; the archive still names it
-            found = [subprocess.run(['git', 'cat-file', '-e', f'{rev}:{path}'], cwd=PLATFORM, capture_output=True).returncode
-                     for path in (f'{base}-inputs.json', 'platform/evaluation/gfm_protocols/GF-M44-V11.json', f'{base}-observed.json')]
-            self.assertEqual([code == 0 for code in found], [True, True, False])
+            show = lambda path: subprocess.run(['git', 'show', f'{study.REGISTRATION}:{path}'], cwd=PLATFORM, capture_output=True)
+            inputs, protocol, observed = show(f'{base}-inputs.json'), show(study.REGISTERED_PATH), show(f'{base}-observed.json')
+            self.assertEqual((inputs.returncode, protocol.returncode, observed.returncode != 0), (0, 0, True))
+            # The protocol registered then is the one measured now, moved byte for byte.
+            self.assertEqual(sha256(protocol.stdout).hexdigest(), study.PROTOCOL_SHA256)
+            self.assertEqual(sha256(inputs.stdout).hexdigest(), ref.STUDY['input_digest'])
 
     def test_the_1_0_0_entry_fails_the_revision(self):
         report = report_with(renewable.renewable)

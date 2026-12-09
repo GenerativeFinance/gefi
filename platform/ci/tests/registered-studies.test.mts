@@ -158,6 +158,17 @@ test("discovers the repository's registered studies with every retained contract
   }
 });
 
+// #156: GF-M44-V11, the separate GF-M44 revision measuring renewable-1.1.0, reads back beside the unchanged v1.
+test("reads back the GF-M44 renewable-1.1.0 revision study as passed, not admitted", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  const study = result.studies.find(s => s.studyId === "gfm44-renewable-v1-1")!;
+  assert.deepEqual([study.experimentId, study.catalogueExperimentId, study.protocolSha256, study.resultsFolder, study.admission],
+    ["GF-M44-V11", "GF-M44", "dc36debf520761bc8f5c5c3cfbe9ac22251c49fcb0132bcd5c560052f5da5361", "gfm44-renewable-v1-1", "not_admitted"]);
+  assert.deepEqual(study.attempts.map(a => [a.file, a.sha256, a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract?.recomputedStatus]),
+    [["attempt-1.json", "13be9e7125dde90be07b048fd4fa1d1ad9e0242bb613fb79f89c4939ef4ab769", "passed", "bound", "bytes", "passed"]]);
+  assert.deepEqual(study.outcome, { attempt: "attempt-1.json", recordedStatus: "passed", kind: "single" });
+});
+
 // #171: the retained #832 convertible paper-stress report, moved unchanged into its study's results folder, reads back.
 test("reads back the retained GF-M59 convertible paper-stress study at its exact bytes as passed, not admitted", () => {
   const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });

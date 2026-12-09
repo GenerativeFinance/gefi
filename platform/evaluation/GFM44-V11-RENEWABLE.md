@@ -1,13 +1,20 @@
 # GF-M44-V11: renewable-1.1.0 revision (Refs #156)
 
 GF-M44 v1 (`gfm_protocols/GF-M44.json`, sha256 `7b450d12…`), its frozen study `renewable-2026-12-04` and its
-admitted report keep measuring `renewable` (1.0.0). They are unchanged. GF-M44-V11 is a separate registered
-experiment that measures `renewable_v1_1` (1.1.0).
+admitted report keep measuring `renewable` (1.0.0). They are unchanged, and GF-M44 remains the model's only catalogue
+experiment.
+
+GF-M44-V11 is a separate registered study (`protocols/gfm44-renewable-v1-1-v1.json`) that measures
+`renewable_v1_1` (1.1.0). Its attempt is `results/gfm44-renewable-v1-1/attempt-1.json` (sha256 `13be9e71…`). The
+shared study reader lists it beside GF-M44 as `not_admitted`. Admitting or allowlisting `renewable-1_1_0` belongs to
+the registry and runtime owners.
 
 ## Order of work
 
 1. `3784b3cc` registered the following before `renewable_v1_1` was run on any of these cases:
-   - the protocol `gfm_protocols/GF-M44-V11.json`;
+   - the protocol, registered at `gfm_protocols/GF-M44-V11.json` (sha256 `dc36debf…`). It was later moved byte for
+     byte to `protocols/gfm44-renewable-v1-1-v1.json`, because a second catalogue experiment for one model would make
+     the coverage view's current attempt ambiguous;
    - the inputs `services/quant-engine/tests/reference_studies/renewable-v1-1-2026-12-09-inputs.json` (sha256
      `47b40251…`), with 16 cases and 77 hand-derived checks:
      - the six v1 cases with unchanged inputs and checks, plus a `modelVersion` check on the four that compute;
@@ -23,9 +30,10 @@ experiment that measures `renewable_v1_1` (1.1.0).
        - debt left after the last period blocks the result.
 2. `76fe2182` recorded the observations once (`-observed.json`, sha256 `a3a10b8f…`). All 77 checks matched.
 3. `gfm44_v11_reference.py` replays that archive byte for byte. The `renewable-v1-1-2026-12-09` owner-reference
-   plan pins it with algorithm version `renewable-1.1.0`.
+   plan pins it with model GF-M44 and algorithm version `renewable-1.1.0`.
+4. `renewable_v1_1_study.py --out` wrote the attempt. `--verify` reruns it and requires identical bytes.
 
-## Outcome (`python3 evaluation/gfm_experiments.py GF-M44-V11`)
+## Outcome (`python3 evaluation/renewable_v1_1_study.py --verify results/gfm44-renewable-v1-1/attempt-1.json`)
 
 **Status: passed.** The run covers 16 cases and 21 executions. The extra executions are the v1 perturbation grid,
 unchanged.
@@ -79,7 +87,8 @@ the 1.1.0 rule changes one v1 grid outcome. The v1 report is retained as recorde
   - GF-M44 still passes with 1.0.0;
   - GF-M44-V11 passes with 1.1.0.
 - The v1 protocol bytes, inputs, checks and grid are reused unchanged.
-- The inputs and the protocol exist at the recorded revision, and the observations do not.
+- The inputs and the protocol exist at the recorded revision, with the same bytes, and the observations do not.
+- The retained attempt replays byte for byte. Its embedded contract recomputes `passed` under the shared rule.
 - The 1.0.0 entry fails the revision:
   - 2 terminal-debt completions;
   - 1 unearned credit interval;
