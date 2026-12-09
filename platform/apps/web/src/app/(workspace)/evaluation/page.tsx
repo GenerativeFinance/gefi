@@ -18,6 +18,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <p><Link className="btn" href="/evaluation/debt-maturities">Inspect recorded debt maturities</Link></p>
 <p><Link className="btn p" href={`/evaluation/evidence${value("run") ? `?run=${encodeURIComponent(value("run")!)}` : ""}`}>Evidence and checks for the selected run</Link></p>
 <p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
+<p><Link className="btn" href="/evaluation/allowance-bridge">Inspect versioned allowance bridges</Link></p>
 <p><Link className="btn" href="/scenarios/observed">Compare recorded cash scenarios</Link></p>
 <p><Link className="btn" href="/evaluation/recapitalization-reference">Compare recorded recapitalization structures</Link></p>
 <FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />

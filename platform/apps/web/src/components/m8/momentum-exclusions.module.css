@@ -1,0 +1,62 @@
+.reader,
+.result {
+  min-width: 0;
+}
+
+.reader h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.reader h3,
+.reader h4 {
+  font-weight: 600;
+}
+
+.reader p {
+  max-width: 74ch;
+}
+
+.reader code,
+.reader dd {
+  overflow-wrap: anywhere;
+}
+
+.form,
+.result,
+.reason {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.form {
+  max-width: 480px;
+}
+
+.form input,
+.form select {
+  min-height: 44px;
+  width: 100%;
+  border: 1px solid var(--control-border);
+  border-radius: var(--rc);
+  background: var(--s1);
+  padding: 8px 10px;
+}
+
+.membership {
+  display: contents;
+}
+
+.result,
+.reason {
+  border-top: 1px solid var(--ln2);
+  padding-top: 16px;
+}
+
+.reader summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 0;
+}

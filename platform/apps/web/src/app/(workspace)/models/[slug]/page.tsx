@@ -2,9 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { Shell } from "@/components/m8/shell";
+import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
 import { StatePanel } from "@/components/m8/state-panel";
 import { VcValuationResults } from "@/components/m8/vc-valuation-results";
 import { acceptedDefinitions, findDefinition } from "@/lib/m8/catalogue";
+import { purchaseReviewHref } from "@/lib/m8/purchase-review";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ settlement?: string | string[] }> };
 
@@ -34,6 +36,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
         <dt>Programme area</dt><dd>{model.wing}</dd>
       </dl>
       <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
+      {model.experimentId === "GF-M28" && <Link className="btn" href={purchaseReviewHref}>Review recorded purchase price allocation</Link>}
     </section>
     {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">
       <h2 id="renewable-recorded-results">Recorded renewable results</h2>
@@ -52,12 +55,16 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare local version records</Link>
     </section>}
     {model.experimentId === "GF-M14" && <PaymentReadback hasObservation={(await searchParams).settlement !== "absent"} />}
+    {model.slug === "momentum-factor-screener" && <MomentumExclusions />}
     {!vc && <StatePanel title="Executable version unavailable" tone="warning">
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
     </StatePanel>}
     <section className="card col" aria-labelledby="distribution-heading">
       <h2 id="distribution-heading">Distribution</h2>
       <dl className="kvs"><dt>Deployment</dt><dd>Unavailable</dd><dt>Marketplace listing</dt><dd>Unavailable</dd></dl>
+      {model.experimentId === "GF-M30" && (
+        <Link className="btn" href="/evaluation/owner-reference?ipoScenario=mixed-conversion-endpoints">Review recorded IPO scenarios</Link>
+      )}
       <Link className="btn" href="/models">Back to the catalogue</Link>
     </section>
   </Shell>;
