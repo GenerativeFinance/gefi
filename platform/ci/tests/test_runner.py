@@ -341,7 +341,8 @@ class RunnerTests(unittest.TestCase):
                   patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))),
                   patch.object(run, "execute", side_effect=lambda command, *a, **k:
                                (regenerated, "") if command[-1] == "evaluation/eng28_handoff.py" else (0, "")) as execute,
-                  patch.object(run, "write_report", return_value=1) as report):
+                  patch.object(run, "write_report", return_value=1) as report,
+                  tempfile.TemporaryDirectory() as results, patch.object(run, "RESULTS", Path(results))):
                 run.financial()
                 calls = execute.call_args_list
                 self.assertEqual(calls[0].args[0][-1], "evaluation/eng28_handoff.py")
@@ -359,8 +360,12 @@ class RunnerTests(unittest.TestCase):
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
               patch.object(run, "execute", return_value=(0, "")) as execute,
-              patch.object(run, "write_report", return_value=1) as report):
+              patch.object(run, "write_report", return_value=1) as report,
+              tempfile.TemporaryDirectory() as results, patch.object(run, "RESULTS", Path(results))):
             self.assertEqual(run.financial(), 1)
+            # #967: the block is recorded as absent evidence, never as a stand-in summary.json.
+            absent = json.loads((Path(results) / "financial-conformance/not-run.json").read_text())
+            self.assertFalse((Path(results) / "financial-conformance/summary.json").exists())
         # One regeneration of the ENG-28 handoff, then each helper suite; nothing past the preflight.
         self.assertEqual(len(execute.call_args_list), 1 + len(run.FINANCIAL_HELPER_SUITES))
         lane, checks = report.call_args.args
@@ -369,6 +374,11 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(by_name["financial-owner-evidence-tests"], "failed")
         self.assertEqual(by_name["financial-typescript"], "blocked")
         self.assertEqual(by_name["financial-python"], "blocked")
+        self.assertEqual((absent["stage"], absent["blocking_check"]), ("preflight", "financial-owner-evidence-tests"))
+        self.assertEqual(absent["sourceRevision"], subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=run.ROOT, text=True).strip())
+        reasons = {check["name"]: check["reason"] for check in checks if check["name"].startswith("financial-")}
+        self.assertEqual(reasons["financial-typescript"], "preflight_failed:financial-owner-evidence-tests")
+        self.assertEqual(reasons["financial-owner-evidence-tests"], "counts_invalid")
 
     def test_named_security_gate_cannot_disappear_or_become_skip_only(self):
         self.assertFalse(run.named_gate_passed({}, "apps/api/src/security.test.ts"))
