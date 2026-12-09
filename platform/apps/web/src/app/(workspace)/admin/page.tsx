@@ -5,11 +5,11 @@ import { Icon } from "@/components/m8/icon";
 import Link from "next/link";
 import { WorkspaceAccessPanel } from "@/components/m8/workspace-access-panel";
 import { AdminCasework } from "@/components/m8/admin-casework";
-import { supportCaseSelection } from "@/lib/m8/admin-casework";
+import { caseSelection } from "@/lib/m8/admin-casework";
 
 // Design source: M8 canvas · D18-Admin
 export default async function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const selection = supportCaseSelection((await searchParams).case);
+  const selection = caseSelection((await searchParams).case);
   return (
     <Shell active="admin" crumbs={["Northwind Analytics", "Administration"]} role="Platform admin" axes={[
       { icon: "db", label: "Data", value: "Current grants and labelled samples" },

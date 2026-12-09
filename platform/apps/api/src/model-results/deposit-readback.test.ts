@@ -1,0 +1,137 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { beforeAll, expect, it } from "vitest";
+import { DOMAIN_VERSION, authorize, bytesDigest, canonical, digest, type Admission } from "@gefi/schemas/domain/common";
+import { EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "@gefi/schemas/domain/evidence";
+import { ManifestRepository, buildManifest, type OutputReceipt } from "@gefi/schemas/domain/manifests";
+import { DEPOSIT_ARTIFACT_ROLE, readDepositResult, type DepositModelVersionId, type DepositReadPorts } from "./deposit-readback.js";
+
+// Uses the actual shared manifest/evidence validators with in-memory stores.
+// The PostgreSQL restart and revocation path is packages/db/tests/deposit-retention-evidence.test.ts.
+const quant = new URL("../../../../services/quant-engine/", import.meta.url);
+const declarations = Object.fromEntries((["deposit-retention-grouped-1.0.0", "deposit-behavior-1.0.0"] as const).map(name => {
+  const bytes = readFileSync(new URL(`declarations/${name}.json`, quant));
+  return [name, { bytes, declaration: JSON.parse(bytes.toString("utf8")) }];
+}));
+const retention = declarations["deposit-retention-grouped-1.0.0"], behaviour = declarations["deposit-behavior-1.0.0"];
+const example = JSON.parse(readFileSync(new URL("declarations/deposit-retention-grouped-1.0.0-example.json", quant), "utf8"));
+const balanceInput = JSON.parse(readFileSync(new URL("tests/reference_studies/deposit-behavior-2026-12-04-inputs.json", quant), "utf8"))
+  .cases.find((row: { id: string }) => row.id === "reference-beta-km-balances").input;
+const scope = { tenantId: "synthetic-deposit-tenant", projectId: "synthetic-deposit-project" };
+const context: Admission = { subjectId: "synthetic-deposit-reader", tenantId: scope.tenantId, projectIds: [scope.projectId],
+  permissions: ["runs:read", "runs:write", "evidence:read", "evidence:write"] };
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+const outputs: Record<string, Uint8Array> = {};
+
+function produce(entry: string, input: unknown) {
+  const cut = entry.lastIndexOf(".");
+  return new Uint8Array(execFileSync(process.env.TEST_DEPOSIT_PYTHON ?? "python3", ["-B", "-c", [
+    "import importlib, json, sys",
+    `r = getattr(importlib.import_module(${JSON.stringify(entry.slice(0, cut))}), ${JSON.stringify(entry.slice(cut + 1))})(json.load(sys.stdin))`,
+    "json.dump(r, sys.stdout, sort_keys=True, separators=(',', ':'), allow_nan=False)",
+  ].join("\n")], { cwd: fileURLToPath(quant), input: JSON.stringify(input), timeout: 15_000,
+    env: { ...process.env, PYTHONDONTWRITEBYTECODE: "1", PYTHONPATH: "." } }));
+}
+beforeAll(() => {
+  outputs.retention = produce(retention.declaration.producer.entry, example.input);
+  outputs.balance = produce(behaviour.declaration.producer.entry, balanceInput);
+});
+
+async function admitted(which: typeof retention, input: unknown, bytes: Uint8Array, key: string) {
+  const { declaration } = which;
+  const producer = readFileSync(new URL(declaration.producer.path.replace("services/quant-engine/", ""), quant));
+  const configuration = { id: `${declaration.producer.modelVersionId}-declaration`, sha256: await bytesDigest(which.bytes),
+    bytes: which.bytes.length, mediaType: "application/json" };
+  const manifest = await buildManifest({ schemaVersion: DOMAIN_VERSION, scope, modelDefinitionId: declaration.modelDefinitionId,
+    modelVersionId: declaration.producer.modelVersionId, sourceRevision: "0".repeat(40),
+    sourceDigest: await digest("deposit-source-pins", { producer: declaration.producer.sha256 }),
+    environmentDigest: await digest("environment", { python: "synthetic" }),
+    engine: { id: declaration.producer.module.replaceAll(".", "-"), sha256: await bytesDigest(producer), bytes: producer.length, mediaType: "text/x-python" },
+    datasets: [], transforms: [], numericalSemanticsId: declaration.producer.modelVersionId, parameters: { input, configuration },
+    policies: [configuration.sha256], ceilings: { cpuSeconds: 10, memoryBytes: 268435456, wallSeconds: 15, artifactBytes: 1048576,
+      gpuCount: 0, spendingMicros: "0" }, requestedAssurance: "none" });
+  const runs = new ManifestRepository(), evidence = new EvidenceRepository(runs);
+  await runs.admit(context, clone(manifest));
+  const attempt = { id: `attempt-${key}`, runId: `run-${key}`, manifestId: manifest.manifestId, parentAttemptId: null,
+    createdAt: "2026-12-09T00:00:00.000Z" };
+  runs.attempt(context, clone(attempt));
+  const receipt: OutputReceipt = { id: `receipt-${key}`, scope, runId: attempt.runId, attemptId: attempt.id,
+    manifestId: manifest.manifestId, modelVersionId: manifest.body.modelVersionId,
+    artifact: { id: `artifact-${key}`, sha256: await bytesDigest(bytes), bytes: bytes.length, mediaType: "application/json" },
+    createdAt: "2026-12-09T00:00:01.000Z" };
+  await runs.recordOutput(context, clone(receipt), bytes);
+  const plan: ExperimentPlan = { schemaVersion: DOMAIN_VERSION, id: `deposit-readback-${key}`, version: "v1", scope,
+    manifestId: manifest.manifestId, criteria: [{ id: "producer-output", metricId: "producer-output", unit: "outputs",
+      operator: "eq", threshold: 1, description: "A serialized producer output, not GF-M83 acceptance." }],
+    requiredArtifactRoles: [DEPOSIT_ARTIFACT_ROLE], requiredSuite: false };
+  const criteriaDigest = await evidence.registerPlan(context, clone(plan));
+  const result: ExperimentResult = { schemaVersion: DOMAIN_VERSION, id: `result-${key}`, experimentId: plan.id,
+    experimentVersion: plan.version, scope,
+    wire: { schemaVersion: "gefi.contracts.v1", runId: attempt.runId, status: "passed", sourceRevision: manifest.body.sourceRevision },
+    attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId, environmentDigest: manifest.body.environmentDigest,
+    dataVersions: [], configurationDigest: await digest("configuration", manifest.body.parameters), criteriaDigest,
+    metrics: [{ id: "producer-output", value: 1, unit: "outputs", denominator: 1, interval: null }],
+    artifacts: [{ role: DEPOSIT_ARTIFACT_ROLE, receiptId: receipt.id }], suite: null, processExitCode: 0,
+    startedAt: attempt.createdAt, completedAt: receipt.createdAt,
+    states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+    limitations: ["Synthetic consumer-test attempt; not GF-M83's registered experiment or a forecast."] };
+  await evidence.ingest(context, clone(result));
+  let access = context;
+  const ports: DepositReadPorts = {
+    getResult: async (s, id) => { authorize(access, s, "evidence:read"); return evidence.get(access, id); },
+    getRun: async (s, runId) => {
+      authorize(access, s, "runs:read");
+      if (runId !== attempt.runId) throw new Error("not_found");
+      return { manifest: runs.get(access, manifest.manifestId), attempts: runs.lineage(access, manifest.manifestId) };
+    },
+    retrieveReceipt: async (s, id) => { authorize(access, s, "evidence:read"); return { receipt: runs.receipt(access, id), bytes }; },
+  };
+  return { ports, resultId: result.id, receipt, setAccess: (value: Admission) => { access = value; } };
+}
+const select = (resultId: string, modelVersionId: DepositModelVersionId) => ({ scope, resultId, modelVersionId });
+
+it("reads a retained cohort only as the grouped-retention version, with its exact bytes and receipt", async () => {
+  const f = await admitted(retention, example.input, outputs.retention, "cohort");
+  const read = await readDepositResult(f.ports, select(f.resultId, "deposit-retention-grouped-1_0_0"));
+  expect(read).toMatchObject({ receiptId: f.receipt.id, artifactSha256: f.receipt.artifact.sha256, cohortId: "synthetic-cohort",
+    modelVersion: "deposit-retention-grouped-1.0.0", target: "account_count_retention_not_balance_runoff" });
+  expect(canonical(read.output)).toBe(canonical(example.output));
+  expect(read.output).not.toHaveProperty("currency");
+  await expect(readDepositResult(f.ports, select(f.resultId, "deposit-behavior-1_0_0"))).rejects.toThrow("deposit_model_identity");
+  f.setAccess({ ...context, permissions: ["runs:read"] });
+  await expect(readDepositResult(f.ports, select(f.resultId, "deposit-retention-grouped-1_0_0"))).rejects.toThrow();
+});
+
+it("keeps the balance forecast a separate version", async () => {
+  const f = await admitted(behaviour, balanceInput, outputs.balance, "balance");
+  const read = await readDepositResult(f.ports, select(f.resultId, "deposit-behavior-1_0_0"));
+  expect(read).toMatchObject({ cohortId: null, modelVersion: "deposit-behavior-1.0.0", target: "balance_and_rate_forecast",
+    output: { currency: "EUR", minorDigits: 2 } });
+  await expect(readDepositResult(f.ports, select(f.resultId, "deposit-retention-grouped-1_0_0"))).rejects.toThrow("deposit_model_identity");
+});
+
+it("refuses digest-valid bytes that are another version's or another cohort's output", async () => {
+  const crossed = await admitted(behaviour, balanceInput, outputs.retention, "crossed");
+  await expect(readDepositResult(crossed.ports, select(crossed.resultId, "deposit-behavior-1_0_0"))).rejects.toThrow("deposit_output_version");
+  const otherCohort = { ...example.input, cohortId: "synthetic-cohort-b" };
+  const relabelled = await admitted(retention, otherCohort, outputs.retention, "relabelled");
+  await expect(readDepositResult(relabelled.ports, select(relabelled.resultId, "deposit-retention-grouped-1_0_0")))
+    .rejects.toThrow("deposit_configuration_mismatch");
+  const money = JSON.parse(new TextDecoder().decode(outputs.retention));
+  const withMoney = new TextEncoder().encode(JSON.stringify({ ...money, currency: "EUR" }));
+  const tampered = await admitted(retention, example.input, withMoney, "money");
+  await expect(readDepositResult(tampered.ports, select(tampered.resultId, "deposit-retention-grouped-1_0_0")))
+    .rejects.toThrow("deposit_retention_carries_money");
+});
+
+it("returns a retained cohort only when it is the cohort the caller selected", async () => {
+  const f = await admitted(retention, example.input, outputs.retention, "selected");
+  const pick = (cohortId: string, modelVersionId: DepositModelVersionId = "deposit-retention-grouped-1_0_0") =>
+    readDepositResult(f.ports, { ...select(f.resultId, modelVersionId), cohortId });
+  expect(await pick("synthetic-cohort")).toMatchObject({ cohortId: "synthetic-cohort", receiptId: f.receipt.id });
+  await expect(pick("synthetic-cohort-b")).rejects.toThrow("deposit_cohort_selection");
+  const balance = await admitted(behaviour, balanceInput, outputs.balance, "balance-cohort");
+  await expect(readDepositResult(balance.ports, { ...select(balance.resultId, "deposit-behavior-1_0_0"), cohortId: "synthetic-cohort" }))
+    .rejects.toThrow("deposit_cohort_selection");
+});

@@ -9,6 +9,7 @@ import {
   PERMISSION_LABEL,
   QUEUE_INFO,
   STATUS_LABEL,
+  SECURITY_CASE_ID,
   SUPPORT_CASE_ID,
   SUPPORT_TAB_KEY,
   act,
@@ -37,6 +38,7 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
   const [ready, setReady] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const openSupportLink = useRef<HTMLAnchorElement>(null);
+  const openSecurityLink = useRef<HTMLAnchorElement>(null);
   const previousSelection = useRef(selection);
   // Counter, not a boolean: focus must move after every action even when two land in one render.
   const [focus, setFocus] = useState<{ caseId: string; tick: number }>({ caseId: "", tick: 0 });
@@ -56,6 +58,7 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
   useEffect(() => {
     if (!ready) return;
     if (selection !== "queues") heading.current?.focus();
+    else if (previousSelection.current === "security" || window.location.hash === "#ac-open-security") openSecurityLink.current?.focus();
     else if (previousSelection.current !== "queues" || window.location.hash === "#ac-open-support") openSupportLink.current?.focus();
     previousSelection.current = selection;
   }, [ready, selection]);
@@ -70,16 +73,23 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
   }
   const current = ACTORS.find((a) => a.id === actor)!;
   const canReadSupport = current.permissions.includes("handle_support");
+  const canReadSecurity = current.permissions.includes("handle_security");
+  const canReadDetail = selection === "support" ? canReadSupport : selection === "security" ? canReadSecurity : false;
   const title = selection === "queues" ? "Casework prototype · moderation, security and support"
-    : selection === "support" ? `Support case ${SUPPORT_CASE_ID}` : "Support case unavailable";
+    : selection === "support" ? `Support case ${SUPPORT_CASE_ID}`
+      : selection === "security" ? `Security case ${SECURITY_CASE_ID}` : "Case unavailable";
   const renderCase = (c: AdminCase, detail = false) => (
     <CaseCard key={c.id} c={c} state={state} reason={reason} setReason={setReason} run={run}
       detail={detail}
-      opener={!detail && c.id === SUPPORT_CASE_ID && (
+      opener={!detail && (c.id === SUPPORT_CASE_ID ? (
         <Link className="btn s" ref={openSupportLink} id="ac-open-support" scroll={false} href={`/admin?case=${SUPPORT_CASE_ID}`}>
           Open support case {SUPPORT_CASE_ID}
         </Link>
-      )}
+      ) : c.id === SECURITY_CASE_ID ? (
+        <Link className="btn s" ref={openSecurityLink} id="ac-open-security" scroll={false} href={`/admin?case=${SECURITY_CASE_ID}`}>
+          Open security case {SECURITY_CASE_ID}
+        </Link>
+      ) : null)}
       resultRef={(el) => { results.current[c.id] = el; }}
     />
   );
@@ -88,14 +98,14 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
     <section className="card col" aria-labelledby="ac-title" data-testid="admin-casework" style={{ gap: 14 }}>
       <h2 className="b" id="ac-title" tabIndex={-1} ref={heading}>{title}</h2>
       {selection !== "queues" && (
-        <div><Link className="btn s" scroll={false} href="/admin#ac-open-support">Back to case queues</Link></div>
+        <div><Link className="btn s" scroll={false} href={selection === "security" ? "/admin#ac-open-security" : "/admin#ac-open-support"}>Back to case queues</Link></div>
       )}
       <div className="call sim">
         <Icon name="info" size={14} />
         <span className="sm">
           <b>Simulation in this tab.</b> “Act as” chooses a demo perspective for these sample cases. It is not your
           access: your effective grants are only in the read-only panel above. The demo perspective and any completed
-          response to {SUPPORT_CASE_ID} are kept for this tab when browser storage is available. Refreshing resets the
+          response to {SUPPORT_CASE_ID} and completed {SECURITY_CASE_ID} steps are kept for this tab when browser storage is available. Refreshing resets the
           other cases and simulated directory. No account, grant, post, notice or deletion is written.
         </span>
       </div>
@@ -110,7 +120,7 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
             {current.permissions.length ? current.permissions.map((p) => PERMISSION_LABEL[p]).join(", ") : "none"}.
           </p>
         </div>
-        {(selection === "queues" || (selection === "support" && ready && canReadSupport)) && <div className="col">
+        {(selection === "queues" || (selection !== "unavailable" && ready && canReadDetail)) && <div className="col">
           <span className="sm b" id="ac-dir">Account directory (simulated)</span>
           <label className="sm row" style={{ gap: 6 }}>
             <input
@@ -124,11 +134,16 @@ export function AdminCasework({ selection }: { selection: CaseSelection }) {
           <p className="xs mu">Actions that read account state fail and offer a retry while this is on.</p>
         </div>}
       </div>
-      {selection === "unavailable" && <p role="status">This link does not identify the available support detail. Return to the case queues to choose it.</p>}
+      {selection === "unavailable" && <p role="status">This link does not identify an available case detail. Return to the case queues to choose it.</p>}
       {selection === "support" && (
         !ready ? <p role="status">Loading this tab’s sample case…</p> :
           canReadSupport ? renderCase(state.cases[SUPPORT_CASE_ID], true) :
             <p role="status">Case restricted for this demo perspective. Choose a perspective with support permission or return to the case queues.</p>
+      )}
+      {selection === "security" && (
+        !ready ? <p role="status">Loading this tab’s sample case…</p> :
+          canReadSecurity ? renderCase(state.cases[SECURITY_CASE_ID], true) :
+            <p role="status">Case restricted for this demo perspective. {current.name} does not have “{PERMISSION_LABEL.handle_security}”, so no resources, timeline or actions are shown. Choose a perspective with security permission or return to the case queues.</p>
       )}
       {selection === "queues" && QUEUES.map((q) => (
         <section key={q} className="col" aria-labelledby={`ac-q-${q}`} data-testid={`queue-${q}`} style={{ gap: 10 }}>

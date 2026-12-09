@@ -1,0 +1,2016 @@
+{
+  "admissionStatus": "not_admitted",
+  "bridgeTransactions": [
+    {
+      "case": "base",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2028-01-01",
+        "exitEquityProceedsMinor": "1100",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "20",
+        "secondaryUnits": "0"
+      },
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "5b1b84df26905d1d9bc0119552f2e2c39e966e869b9cba452db9030438cade5d",
+        "configurationSha256": "9c4af73a6482ce9c17e8d7ba0cea9d1c772e15178eb4c9cfbd7b151deb36e03f",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "preference",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "200"
+                },
+                "payoutMinor": "200",
+                "preferenceClaimMinor": "200"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "900"
+                },
+                "payoutMinor": "900",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "1100",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": "200",
+          "investorIrr": {
+            "annualRate": -9.094947017725146e-13,
+            "dayCount": "ACT/365F",
+            "iterations": 46,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "3.637978807095021674110370366876511039051263805769754782440E-10",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "0"
+          },
+          "investorMoic": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "200",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "120",
+          "remainingCommonDilutionFraction": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "0"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "case": "upside",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2028-01-01",
+        "exitEquityProceedsMinor": "2150",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "20",
+        "secondaryUnits": "0"
+      },
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "4d846468054ddf390360fd1871cba8ad2eb1cf66f0670594f6844140db9c7197",
+        "configurationSha256": "d1bf665273a565cc2f0937055703a5e8ce44a24d5c0fb13dcc5561670d3367b2",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "converted_common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "3",
+                  "numerator": "1075"
+                },
+                "payoutMinor": "358",
+                "preferenceClaimMinor": "200"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "3",
+                  "numerator": "5375"
+                },
+                "payoutMinor": "1792",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "2150",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": "358",
+          "investorIrr": {
+            "annualRate": 0.33790881602607775,
+            "dayCount": "ACT/365F",
+            "iterations": 47,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "0.337908816025469342653484134801551797540064410330875648194790035713944",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "-3.36500183758911740318827375021748886815714033003259178772E-11",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "0.337908816026077753143299501014002474713816679325544769050565777879995"
+          },
+          "investorMoic": {
+            "denominator": "100",
+            "numerator": "179"
+          },
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "200",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "120",
+          "remainingCommonDilutionFraction": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "0"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "case": "downside",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2028-01-01",
+        "exitEquityProceedsMinor": "0",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "20",
+        "secondaryUnits": "0"
+      },
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "539bce8301895919f5bc0bbb90904caa2535ed865e79cc3d45c1bc2c86c1b748",
+        "configurationSha256": "660814e7f9afa922c9c1bbce8e6befc0bfdb582bfa27592dceb68fa2e1f713bc",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "preference",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "0"
+                },
+                "payoutMinor": "0",
+                "preferenceClaimMinor": "200"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "0"
+                },
+                "payoutMinor": "0",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "0",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": "0",
+          "investorIrr": {
+            "annualRate": null,
+            "method": "single_sign_change_ACT_365F",
+            "reason": "no_opposite_sign_cashflows",
+            "status": "undefined"
+          },
+          "investorMoic": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "200",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "120",
+          "remainingCommonDilutionFraction": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "0"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    }
+  ],
+  "cases": [
+    {
+      "classPayouts": {
+        "investorPrimary": "200",
+        "remainingCommon": "1000"
+      },
+      "expected": {
+        "fundingResidualMinor": "0",
+        "investorAsConvertedOwnership": {
+          "denominator": "6",
+          "numerator": "1"
+        },
+        "investorExitProceedsMinor": "200",
+        "investorMoic": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "issuerClosingCashMinor": "250",
+        "issuerGrossPrimaryMinor": "200",
+        "postRoundUnits": "120",
+        "secondarySellerProceedsMinor": "0"
+      },
+      "id": "primary-only",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "1200",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "20",
+        "secondaryUnits": "0"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorPrimary": "200",
+        "remainingCommon": "1000"
+      },
+      "observedReferenceFields": {
+        "fundingResidualMinor": "0",
+        "investorAsConvertedOwnership": {
+          "denominator": "6",
+          "numerator": "1"
+        },
+        "investorExitProceedsMinor": "200",
+        "investorMoic": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "issuerClosingCashMinor": "250",
+        "issuerGrossPrimaryMinor": "200",
+        "postRoundUnits": "120",
+        "secondarySellerProceedsMinor": "0"
+      },
+      "reference": "Accepted primary/secondary fixture; company cash opening+new primary-price-fees; sellers receive transferred units*price, and only primary issuance changes denominator.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "68874871a1a22a4d9c77a7af98b43599d40641dbf75eae42f1f7310361aaeb1c",
+        "configurationSha256": "fc4b501a004611dc613989d7d34c6411c85490707a3ff7cb4d2b0183ae46451d",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "preference",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "200"
+                },
+                "payoutMinor": "200",
+                "preferenceClaimMinor": "200"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "1000"
+                },
+                "payoutMinor": "1000",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "1200",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": "200",
+          "investorIrr": {
+            "annualRate": -9.094947017725146e-13,
+            "dayCount": "ACT/365F",
+            "iterations": 46,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "1.818989403546683656442631403446999584170423976666004298334E-10",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "0"
+          },
+          "investorMoic": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "200",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "120",
+          "remainingCommonDilutionFraction": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "0"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": {
+        "investorSecondary": "240",
+        "remainingCommon": "960"
+      },
+      "expected": {
+        "investorAsConvertedOwnership": {
+          "denominator": "5",
+          "numerator": "1"
+        },
+        "investorExitProceedsMinor": "240",
+        "investorMoic": {
+          "denominator": "5",
+          "numerator": "6"
+        },
+        "issuerClosingCashMinor": "50",
+        "issuerGrossPrimaryMinor": "0",
+        "postRoundUnits": "100",
+        "secondarySellerProceedsMinor": "200"
+      },
+      "id": "secondary-only",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "1200",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "not_applicable",
+          "kind": "none",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 0
+        },
+        "primaryUnits": "0",
+        "secondaryUnits": "20"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorSecondary": "240",
+        "remainingCommon": "960"
+      },
+      "observedReferenceFields": {
+        "investorAsConvertedOwnership": {
+          "denominator": "5",
+          "numerator": "1"
+        },
+        "investorExitProceedsMinor": "240",
+        "investorMoic": {
+          "denominator": "5",
+          "numerator": "6"
+        },
+        "issuerClosingCashMinor": "50",
+        "issuerGrossPrimaryMinor": "0",
+        "postRoundUnits": "100",
+        "secondarySellerProceedsMinor": "200"
+      },
+      "reference": "Accepted primary/secondary fixture; company cash opening+new primary-price-fees; sellers receive transferred units*price, and only primary issuance changes denominator.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "9d6f91bdcf6bf8ef8c7bd679084ce930969595b4a42700a64cc2ccef210018ca",
+        "configurationSha256": "2ea994cea1877a75cfe48f3711e8e56c0448e22e26ea63c468c16b63810b97ee",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorSecondary",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "240"
+                },
+                "payoutMinor": "240",
+                "preferenceClaimMinor": "0"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "960"
+                },
+                "payoutMinor": "960",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 1,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "1200",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "5",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": "240",
+          "investorIrr": {
+            "annualRate": 0.20000000000035417,
+            "dayCount": "ACT/365F",
+            "iterations": 47,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "0.199999999999808479076093090145633317938240041852093050939763588798475",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "-5.90293161927965896727221046639177473137548748279991549429E-11",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "0.200000000000354175897156884071841438333566347578718342608630204540068"
+          },
+          "investorMoic": {
+            "denominator": "5",
+            "numerator": "6"
+          },
+          "issuerClosingCashMinor": "50",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "0",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "100",
+          "remainingCommonDilutionFraction": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "200"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": {
+        "investorPrimary": "100",
+        "investorSecondary": "100",
+        "remainingCommon": "900"
+      },
+      "expected": {
+        "investorAsConvertedOwnership": {
+          "denominator": "11",
+          "numerator": "2"
+        },
+        "investorExitProceedsMinor": "200",
+        "investorMoic": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "issuerClosingCashMinor": "150",
+        "issuerGrossPrimaryMinor": "100",
+        "postRoundUnits": "110",
+        "secondarySellerProceedsMinor": "100"
+      },
+      "id": "mixed",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "1100",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "10",
+        "secondaryUnits": "10"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorPrimary": "100",
+        "investorSecondary": "100",
+        "remainingCommon": "900"
+      },
+      "observedReferenceFields": {
+        "investorAsConvertedOwnership": {
+          "denominator": "11",
+          "numerator": "2"
+        },
+        "investorExitProceedsMinor": "200",
+        "investorMoic": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "issuerClosingCashMinor": "150",
+        "issuerGrossPrimaryMinor": "100",
+        "postRoundUnits": "110",
+        "secondarySellerProceedsMinor": "100"
+      },
+      "reference": "Accepted primary/secondary fixture; company cash opening+new primary-price-fees; sellers receive transferred units*price, and only primary issuance changes denominator.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "634e8abccfb40e65ace8d0b30c49c1a18b1820e9b97e63742812aa182a6cdee4",
+        "configurationSha256": "d1f3fecfef6b1748b745af044af2affcb309af431319222f412c56ad3424c165",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "preference",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "100"
+                },
+                "payoutMinor": "100",
+                "preferenceClaimMinor": "100"
+              },
+              {
+                "classId": "investorSecondary",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "100"
+                },
+                "payoutMinor": "100",
+                "preferenceClaimMinor": "0"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "900"
+                },
+                "payoutMinor": "900",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "1100",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "11",
+            "numerator": "2"
+          },
+          "investorExitProceedsMinor": "200",
+          "investorIrr": {
+            "annualRate": -9.094947017725146e-13,
+            "dayCount": "ACT/365F",
+            "iterations": 46,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "1.818989403546683656442631403446999584170423976666004298334E-10",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "0"
+          },
+          "investorMoic": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "issuerClosingCashMinor": "150",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "100",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "110",
+          "remainingCommonDilutionFraction": {
+            "denominator": "11",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "100"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": {
+        "investorPrimary": "200",
+        "remainingCommon": "400"
+      },
+      "expected": {
+        "investorExitProceedsMinor": "200",
+        "issuerClosingCashMinor": "250",
+        "issuerGrossPrimaryMinor": "200",
+        "postRoundUnits": "120",
+        "secondarySellerProceedsMinor": "0"
+      },
+      "id": "primary-below-breakpoint",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "600",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "20",
+        "secondaryUnits": "0"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorPrimary": "200",
+        "remainingCommon": "400"
+      },
+      "observedReferenceFields": {
+        "investorExitProceedsMinor": "200",
+        "issuerClosingCashMinor": "250",
+        "issuerGrossPrimaryMinor": "200",
+        "postRoundUnits": "120",
+        "secondarySellerProceedsMinor": "0"
+      },
+      "reference": "1x claim200 beats conversion100; residual600-200=400 stays common.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "3d1e2f16a2b0a00ec096655f650be731e09349da3c2a148099947aa106b9dbda",
+        "configurationSha256": "b0fa357f7bb39efefd54f9d8ad75472c3e5c9423eddf6f4cda381e15cd667ceb",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "preference",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "200"
+                },
+                "payoutMinor": "200",
+                "preferenceClaimMinor": "200"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "400"
+                },
+                "payoutMinor": "400",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "600",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": "200",
+          "investorIrr": {
+            "annualRate": -9.094947017725146e-13,
+            "dayCount": "ACT/365F",
+            "iterations": 46,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "1.818989403546683656442631403446999584170423976666004298334E-10",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "0"
+          },
+          "investorMoic": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "200",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "120",
+          "remainingCommonDilutionFraction": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "0"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": {
+        "investorPrimary": "50",
+        "investorSecondary": "0",
+        "remainingCommon": "0"
+      },
+      "expected": {
+        "investorExitProceedsMinor": "50",
+        "investorMoic": {
+          "denominator": "4",
+          "numerator": "1"
+        },
+        "issuerClosingCashMinor": "150",
+        "secondarySellerProceedsMinor": "100"
+      },
+      "id": "mixed-preference-shortfall",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "50",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "10",
+        "secondaryUnits": "10"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorPrimary": "50",
+        "investorSecondary": "0",
+        "remainingCommon": "0"
+      },
+      "observedReferenceFields": {
+        "investorExitProceedsMinor": "50",
+        "investorMoic": {
+          "denominator": "4",
+          "numerator": "1"
+        },
+        "issuerClosingCashMinor": "150",
+        "secondarySellerProceedsMinor": "100"
+      },
+      "reference": "Only primary has preference100. Available50 is all preferred; purchased secondary common gets zero, unlike treating both checks as preferred.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "c9ec021f9f233bbb04f97e8483d1c8393d9675a78298d95393e860bb81364147",
+        "configurationSha256": "5d3ae65544c76b34fc0865e0f5cef227e4c876ba8eb0f6cc5cc1062039c0af8f",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "preference",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "50"
+                },
+                "payoutMinor": "50",
+                "preferenceClaimMinor": "100"
+              },
+              {
+                "classId": "investorSecondary",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "0"
+                },
+                "payoutMinor": "0",
+                "preferenceClaimMinor": "0"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "0"
+                },
+                "payoutMinor": "0",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "50",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "11",
+            "numerator": "2"
+          },
+          "investorExitProceedsMinor": "50",
+          "investorIrr": {
+            "annualRate": -0.7500000000000862,
+            "dayCount": "ACT/365F",
+            "iterations": 44,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "-0.7500000000000861972226280593139434399388930005348733239834114846603321",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "6.89577781024712270305560912180446970530129654596751136526E-11",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "-0.7499999999991767025208537902984724444313009809447927197437176652443519"
+          },
+          "investorMoic": {
+            "denominator": "4",
+            "numerator": "1"
+          },
+          "issuerClosingCashMinor": "150",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "100",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "110",
+          "remainingCommonDilutionFraction": {
+            "denominator": "11",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "100"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": {
+        "investorPrimary": "400",
+        "remainingCommon": "2000"
+      },
+      "expected": {
+        "investorExitProceedsMinor": "400",
+        "investorMoic": {
+          "denominator": "1",
+          "numerator": "2"
+        }
+      },
+      "id": "primary-converts",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "2400",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "20",
+        "secondaryUnits": "0"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorPrimary": "400",
+        "remainingCommon": "2000"
+      },
+      "observedReferenceFields": {
+        "investorExitProceedsMinor": "400",
+        "investorMoic": {
+          "denominator": "1",
+          "numerator": "2"
+        }
+      },
+      "reference": "Conversion20/120*2400=400 exceeds claim200.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "36611338228a5df09d4abdcb4261fc87b7e65f67b57cca204528248c35401140",
+        "configurationSha256": "7aeba5d417af7c320eeb3fedb6572b7a1d5729e68aa59856e91cf8ce118a7846",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "converted_common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "400"
+                },
+                "payoutMinor": "400",
+                "preferenceClaimMinor": "200"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "2000"
+                },
+                "payoutMinor": "2000",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "2400",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": "400",
+          "investorIrr": {
+            "annualRate": 0.9999999999994353,
+            "dayCount": "ACT/365F",
+            "iterations": 47,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "0.999999999999435294188739448180711548910999918862302647522283631777105",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "5.64705811260711265615086853007167509219790217614823853916E-11",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "1.000000000000344788890512326415308025275837131999154635320218066332564"
+          },
+          "investorMoic": {
+            "denominator": "1",
+            "numerator": "2"
+          },
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "200",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "120",
+          "remainingCommonDilutionFraction": {
+            "denominator": "6",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "0"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": {
+        "investorPrimary": "100",
+        "investorSecondary": "50",
+        "remainingCommon": "450"
+      },
+      "expected": {
+        "investorExitProceedsMinor": "150",
+        "investorMoic": {
+          "denominator": "41",
+          "numerator": "30"
+        },
+        "issuerClosingCashMinor": "125",
+        "issuerGrossPrimaryMinor": "100",
+        "secondarySellerProceedsMinor": "100"
+      },
+      "id": "separate-fees",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "600",
+        "investorFeesMinor": "5",
+        "issuerFeesMinor": "25",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "10",
+        "secondaryUnits": "10"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorPrimary": "100",
+        "investorSecondary": "50",
+        "remainingCommon": "450"
+      },
+      "observedReferenceFields": {
+        "investorExitProceedsMinor": "150",
+        "investorMoic": {
+          "denominator": "41",
+          "numerator": "30"
+        },
+        "issuerClosingCashMinor": "125",
+        "issuerGrossPrimaryMinor": "100",
+        "secondarySellerProceedsMinor": "100"
+      },
+      "reference": "Company50+100-25=125; seller100 unaffected by investor fee5; investor pays205, receives100 preferred + (600-100)*10/100=150; MOIC150/205.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "3fe40b7fa3d016d6d393656a8775d516f02d0aa497ae163443cc575694137e35",
+        "configurationSha256": "146a5e6adca74434ea45d924f2a13605186222ffb89b8a93a938751803ffaf27",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "preference",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "100"
+                },
+                "payoutMinor": "100",
+                "preferenceClaimMinor": "100"
+              },
+              {
+                "classId": "investorSecondary",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "50"
+                },
+                "payoutMinor": "50",
+                "preferenceClaimMinor": "0"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "450"
+                },
+                "payoutMinor": "450",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "600",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "11",
+            "numerator": "2"
+          },
+          "investorExitProceedsMinor": "150",
+          "investorIrr": {
+            "annualRate": -0.2682926829270207,
+            "dayCount": "ACT/365F",
+            "iterations": 46,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "-0.2682926829270207042053619388986802107640627326249255722661820236979830",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "5.36339615355839136509544949616152159720755463249705510826E-11",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "-0.2682926829263552202772352775245641441269279641689617746644884373277076"
+          },
+          "investorMoic": {
+            "denominator": "41",
+            "numerator": "30"
+          },
+          "issuerClosingCashMinor": "125",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "100",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "110",
+          "remainingCommonDilutionFraction": {
+            "denominator": "11",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "100"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": {
+        "investorPrimary": "0",
+        "investorSecondary": "0",
+        "remainingCommon": "0"
+      },
+      "expected": {
+        "investorExitProceedsMinor": "0",
+        "investorMoic": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "id": "zero-exit",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "0",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "elect_common",
+          "kind": "non_participating",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 1000000
+        },
+        "primaryUnits": "10",
+        "secondaryUnits": "10"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorPrimary": "0",
+        "investorSecondary": "0",
+        "remainingCommon": "0"
+      },
+      "observedReferenceFields": {
+        "investorExitProceedsMinor": "0",
+        "investorMoic": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "reference": "Zero proceeds is resolved zero recovery; preference cannot create cash.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "20302ceaf8efb9e7d1837e0d70d696f9931148f9491deb532649c39fea9058f5",
+        "configurationSha256": "6997cd6547d4d13d897dbdb9fa4999595e8040843aedbbe12b822c1ae7300fd1",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "election": "preference",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "0"
+                },
+                "payoutMinor": "0",
+                "preferenceClaimMinor": "100"
+              },
+              {
+                "classId": "investorSecondary",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "0"
+                },
+                "payoutMinor": "0",
+                "preferenceClaimMinor": "0"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "0"
+                },
+                "payoutMinor": "0",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 2,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "0",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "11",
+            "numerator": "2"
+          },
+          "investorExitProceedsMinor": "0",
+          "investorIrr": {
+            "annualRate": null,
+            "method": "single_sign_change_ACT_365F",
+            "reason": "no_opposite_sign_cashflows",
+            "status": "undefined"
+          },
+          "investorMoic": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "issuerClosingCashMinor": "150",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "100",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "110",
+          "remainingCommonDilutionFraction": {
+            "denominator": "11",
+            "numerator": "1"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "100"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": null,
+      "expected": {
+        "computationStatus": "blocked_issuer_funding",
+        "exitWaterfall": null,
+        "investorExitProceedsMinor": null,
+        "investorIrr": null,
+        "investorMoic": null,
+        "issuerClosingCashMinor": "-1",
+        "issuerFundingGapMinor": "1",
+        "secondarySellerProceedsMinor": "200"
+      },
+      "id": "secondary-cannot-fund-issuer-gap",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "1200",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "51",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "10",
+        "primaryPreference": {
+          "conversionRight": "not_applicable",
+          "kind": "none",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 0
+        },
+        "primaryUnits": "0",
+        "secondaryUnits": "20"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": null,
+      "observedReferenceFields": {
+        "computationStatus": "blocked_issuer_funding",
+        "exitWaterfall": null,
+        "investorExitProceedsMinor": null,
+        "investorIrr": null,
+        "investorMoic": null,
+        "issuerClosingCashMinor": "-1",
+        "issuerFundingGapMinor": "1",
+        "secondarySellerProceedsMinor": "200"
+      },
+      "reference": "Secondary cheque200 goes to sellers. Company50-51=-1; missing issuer funding blocks return outputs rather than using seller cash.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "21f3a6a585afee7624a30f0ccc5749cbd99deba10035ad7fdb3c81311e538700",
+        "configurationSha256": "ac9a99c1ad897e215aac004c31813e5be6d256ba5198a9859400dbf4d589c8fc",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "blocked_issuer_funding",
+          "currency": "USD",
+          "exitWaterfall": null,
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "5",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": null,
+          "investorIrr": null,
+          "investorMoic": null,
+          "issuerClosingCashMinor": "-1",
+          "issuerFundingGapMinor": "1",
+          "issuerGrossPrimaryMinor": "0",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "100",
+          "remainingCommonDilutionFraction": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "200"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    },
+    {
+      "classPayouts": {
+        "investorSecondary": "36028797018963972",
+        "remainingCommon": "144115188075855888"
+      },
+      "expected": {
+        "investorExitProceedsMinor": "36028797018963972",
+        "investorMoic": {
+          "denominator": "5",
+          "numerator": "1"
+        },
+        "issuerClosingCashMinor": "50",
+        "issuerGrossPrimaryMinor": "0",
+        "postRoundUnits": "100",
+        "secondarySellerProceedsMinor": "180143985094819860"
+      },
+      "id": "wide-secondary",
+      "input": {
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights",
+        "currency": "USD",
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "exitEquityProceedsMinor": "180143985094819860",
+        "investorFeesMinor": "0",
+        "issuerFeesMinor": "0",
+        "issuerOpeningCashMinor": "50",
+        "minorDigits": 2,
+        "preRoundCommonUnits": "100",
+        "priceMinorPerUnit": "9007199254740993",
+        "primaryPreference": {
+          "conversionRight": "not_applicable",
+          "kind": "none",
+          "participationCapMultiplePpm": null,
+          "preferenceMultiplePpm": 0
+        },
+        "primaryUnits": "0",
+        "secondaryUnits": "20"
+      },
+      "inputUnchanged": true,
+      "observedClassPayouts": {
+        "investorSecondary": "36028797018963972",
+        "remainingCommon": "144115188075855888"
+      },
+      "observedReferenceFields": {
+        "investorExitProceedsMinor": "36028797018963972",
+        "investorMoic": {
+          "denominator": "5",
+          "numerator": "1"
+        },
+        "issuerClosingCashMinor": "50",
+        "issuerGrossPrimaryMinor": "0",
+        "postRoundUnits": "100",
+        "secondarySellerProceedsMinor": "180143985094819860"
+      },
+      "reference": "Price=2^53+1;20*price=180143985094819860 seller cash; secondary20/100 receives one-fifth exit. Decimal strings and exact integers are required.",
+      "validation": {
+        "acceptedProducerReplay": "passed",
+        "accountingChecks": "passed",
+        "artifactSha256": "02bb19728a13722d3ffcb20272832946e2af7c1cd52a012749c622086d1e76df",
+        "configurationSha256": "0c16df2dba63fca05de062abab6f5a5a89c774589efe8b61701e447c24d27716",
+        "output": {
+          "assurance": "unsupported_complete_workload",
+          "computationStatus": "computed",
+          "currency": "USD",
+          "exitWaterfall": {
+            "assurance": "unsupported_complete_workload",
+            "classes": [
+              {
+                "classId": "investorSecondary",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "36028797018963972"
+                },
+                "payoutMinor": "36028797018963972",
+                "preferenceClaimMinor": "0"
+              },
+              {
+                "classId": "remainingCommon",
+                "election": "common",
+                "participationCapMinor": null,
+                "payoutExactMinor": {
+                  "denominator": "1",
+                  "numerator": "144115188075855888"
+                },
+                "payoutMinor": "144115188075855888",
+                "preferenceClaimMinor": "0"
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "currency": "USD",
+            "electionProfilesEvaluated": 1,
+            "exactConservationResidualMinor": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "experimentStatus": "not_run",
+            "minorDigits": 2,
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "proceedsMinor": "180143985094819860",
+            "unresolvedClauseCount": 0
+          },
+          "experimentStatus": "not_run",
+          "fundingResidualMinor": "0",
+          "investorAsConvertedOwnership": {
+            "denominator": "5",
+            "numerator": "1"
+          },
+          "investorExitProceedsMinor": "36028797018963972",
+          "investorIrr": {
+            "annualRate": -0.8,
+            "dayCount": "ACT/365F",
+            "iterations": 89,
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "lowerAnnualRate": "-0.8000000000000000000000000173927327773120812734251889653319198692975819",
+            "method": "single_sign_change_ACT_365F",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "npvResidualMinor": "-2.9604705213381103994473763658189931930100718E-9",
+            "rateAbsoluteTolerance": "1e-12",
+            "status": "unique",
+            "upperAnnualRate": "-0.7999999999999999999999999967132174634863894016399723928433835817902294"
+          },
+          "investorMoic": {
+            "denominator": "5",
+            "numerator": "1"
+          },
+          "issuerClosingCashMinor": "50",
+          "issuerFundingGapMinor": "0",
+          "issuerGrossPrimaryMinor": "0",
+          "minorDigits": 2,
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "postRoundUnits": "100",
+          "remainingCommonDilutionFraction": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast",
+          "secondarySellerProceedsMinor": "180143985094819860"
+        },
+        "scope": "synthetic_numerical_conformance_not_admitted_result",
+        "validatorVersion": "growth-equity-result-validation-1.0.0"
+      }
+    }
+  ],
+  "command": "platform/evaluation/growth_equity_result_validation.py platform/evaluation/results/growth-equity-result-validation/observed-7cb87dcf.json",
+  "experimentStatus": "not_run",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]",
+  "refusals": [
+    {
+      "artifactSha256": "68f79aa9e99e1e5f7139bffdc5bfce47377d8b2dc6f164c4b0227cef3c09b972",
+      "case": "wrong-model",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "model"
+    },
+    {
+      "artifactSha256": "dac80b96209600e4f5eb97de788bc74b8866375f69adea5d8350f70cba018336",
+      "case": "wrong-version",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "modelVersion"
+    },
+    {
+      "artifactSha256": "5425298a550e74460246025bf8fe2bd44420eb4e6a3c00736db36167c8d8c4c0",
+      "case": "wrong-currency",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "currency"
+    },
+    {
+      "artifactSha256": "f2c8f3ba153b0e71e68685a20a3a5a7f8f84ea6f99780f40daffb5d81949243c",
+      "case": "wrong-minor-digits",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "minorDigits"
+    },
+    {
+      "artifactSha256": "bbcfa95bc31e5fc12c2a88bbfcfd001ff9f290d0d8c197340335509fbb25c3c1",
+      "case": "invented-study-status",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "experimentStatus"
+    },
+    {
+      "artifactSha256": "e31f4302debaabb5dda662693fab8dabb0573db247a4e03abc613139a2f2d436",
+      "case": "seller-cash-as-company-funding",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "issuerGrossPrimaryMinor"
+    },
+    {
+      "artifactSha256": "69febf00c1e2c9e2495f35eefc6633af6d69047dcf2addaf1867a555330d86ec",
+      "case": "secondary-issues-new-units",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "postRoundUnits"
+    },
+    {
+      "artifactSha256": "f9be57406b5d72fef79e52c27bbac301720238fb2ee1cca46b12188c65204e0e",
+      "case": "seller-cash-lost",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "secondarySellerProceedsMinor"
+    },
+    {
+      "artifactSha256": "37a0d3c1b3b8085453d740e0bb0d9d06c353b36a2a326629ea3f71fbd3eab254",
+      "case": "inventor-closing-plug",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "issuerClosingCashMinor"
+    },
+    {
+      "artifactSha256": "72946a3d6cc87d6455c79a5aeab57332b0bfc75786a7ebb0a9e8ed6a23f4d806",
+      "case": "wrong-ownership",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "ownership"
+    },
+    {
+      "artifactSha256": "aa6cc4768a7ccbe9ca72670ceb537c984fbaa46aff23e4bdbddbc864bd537a8b",
+      "case": "secondary-dilutes",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "dilution"
+    },
+    {
+      "artifactSha256": "f949f855d3b17bf96820be9c668d499dd0f3307b83a3c288016b03a3628cc227",
+      "case": "numeric-money",
+      "code": "INVALID_AMOUNT",
+      "field": "issuerGrossPrimaryMinor"
+    },
+    {
+      "artifactSha256": "9e9a97ba69cc7088f8e60c764bb192acd1169cb3f2035ea056908a5886e9c41c",
+      "case": "numeric-boolean-minor-digits",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "minorDigits"
+    },
+    {
+      "artifactSha256": "fb710c4c53f9ed4c27954de94e608fe669b74be9d9fb6d52f05e772ffee109e3",
+      "case": "wrong-investor-total",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "investor.proceeds"
+    },
+    {
+      "artifactSha256": "e119ff3394ddec4411b09b652fe91c24b36b74c16044a1975ef0421e9c492cb9",
+      "case": "wrong-moic",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "investor.moic"
+    },
+    {
+      "artifactSha256": "06633527421dfa0bc41c29698f4a91a84bba4201c3f587b3d5549df72c0db1a6",
+      "case": "changed-irr",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "accepted_producer_replay"
+    },
+    {
+      "artifactSha256": "35a71bf54852add981f63cbf745a5d651908c218ff8b3cb070adb6a6c634f8fd",
+      "case": "missing-waterfall",
+      "code": "GROWTH_RESULT_STRUCTURE",
+      "field": "payload"
+    },
+    {
+      "artifactSha256": "abf721b214ac29ac2344b5f8a156a294d3fb3e1e80e4f55174fd5d01d1e88469",
+      "case": "missing-version",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "output.fields"
+    },
+    {
+      "artifactSha256": "12838517dffbe2dee681b61da7226a7e0e96fc1fe25f60630a0cc2b09ad71425",
+      "case": "changed-election",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "accepted_producer_replay"
+    },
+    {
+      "artifactSha256": "051931febf55e112c69c1295e5cd70cd6dd14c1475414268902d29405b813441",
+      "case": "shifted-class-payouts-zero-residual",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "accepted_producer_replay"
+    },
+    {
+      "artifactSha256": "5f6c2458903f4bc8f6362ad979fb6e52db242e84f8a578c9ea46607c061d8434",
+      "case": "duplicate-class",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "waterfall.classes"
+    },
+    {
+      "artifactSha256": "b06132b54f3386c33e71da9c2eef7dfc8925ff556d0c2ed8b19902afd6cca325",
+      "case": "duplicate-json-key",
+      "code": "GROWTH_RESULT_DUPLICATE_KEY",
+      "field": "model"
+    },
+    {
+      "artifactSha256": "9854d95dfc8232a2b53e375567c27f787f4f39e7975acbd564706daa0ba1fbd3",
+      "case": "nonfinite-json",
+      "code": "GROWTH_RESULT_NONFINITE",
+      "field": "NaN"
+    },
+    {
+      "artifactSha256": "760696e4f5064c39c2a21dc6b9c7370660111b73c11cf4930c39e131135ed452",
+      "case": "overflow-json-number",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "output.fields"
+    },
+    {
+      "artifactSha256": "a8100ae6aa1940d0b663bb31cd466142ebbdbd5187131b92d93818987832eb89",
+      "case": "invalid-utf8",
+      "code": "GROWTH_RESULT_STRUCTURE",
+      "field": "payload"
+    },
+    {
+      "artifactSha256": "8ed0928c2bc976af3fe6cdddc26a000b7ecab020b571b0914987e73ecfd725e2",
+      "case": "truncated-json",
+      "code": "GROWTH_RESULT_STRUCTURE",
+      "field": "payload"
+    },
+    {
+      "artifactSha256": "2650f5452459081abf6602c1620ef8c809a8a1887a2f4692369575bd10ea2b85",
+      "case": "oversized-json",
+      "code": "GROWTH_RESULT_BYTES",
+      "field": "payload"
+    },
+    {
+      "artifactSha256": "45ce70d7ea6e8d940ea8220c6ecbc8697bbadcb41abc818d5c16b02958b1cfc2",
+      "case": "fabricated-blocked-return",
+      "code": "GROWTH_RESULT_MISMATCH",
+      "field": "blocked.returns"
+    }
+  ],
+  "scope": "public_authored_synthetic_numerical_conformance",
+  "sourceRevision": "7cb87dcf1973ba1efb004b94fd639111218b8111",
+  "sources": {
+    "platform/evaluation/growth_equity_result_validation.py": "0504b17f7ed4369d8f77535059ec6d2182d3bfa40f3a2f48c271ad3770cbb1cc",
+    "platform/evaluation/results/growth-equity-result-validation/PLAN.md": "6c5f381a9ea5575d2e379ec8dd0202ed9731e6519650161063d72911f2a75f4e",
+    "platform/services/quant-engine/gefi_quant/__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "platform/services/quant-engine/gefi_quant/cap_table.py": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/gefi_quant/dated_returns.py": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
+    "platform/services/quant-engine/gefi_quant/debt.py": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "platform/services/quant-engine/gefi_quant/discounting.py": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+    "platform/services/quant-engine/gefi_quant/fund_performance.py": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23",
+    "platform/services/quant-engine/gefi_quant/growth_equity.py": "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
+    "platform/services/quant-engine/gefi_quant/growth_equity_exit.py": "67760b2cd0188e4d17f5fa2c916eea8cd9851b943852d4b0c8a3b227c72fe139",
+    "platform/services/quant-engine/gefi_quant/growth_equity_result_validation.py": "9d733a4ebc4c0fe7132d94f459df2a8feb39c8d5b5e396cc6f2f4f05d53b0bab",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/sparse_dated_returns.py": "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31",
+    "platform/services/quant-engine/gefi_quant/waterfall.py": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
+    "platform/services/quant-engine/tests/growth-equity-fixtures.json": "86409022b1ed86d65238381a26e74e97b87da8a82a415dabc8cb9ad7d2671a26",
+    "platform/services/quant-engine/tests/growth-equity-result-validation-fixtures.json": "e051aed17656064859f3269cff4cf25f432aad7d69c1299617a2da333de0100f",
+    "platform/services/quant-engine/tests/reference_studies/growth-equity-2026-12-04-inputs.json": "7433a86833a0f8bd4efe10bb3b8507395646b576179b46bbd33104f4e7b9c6fa",
+    "platform/services/quant-engine/tests/reference_studies/growth-equity-2026-12-04-observed.json": "85db4a954cf37176978bd6c69c9d880c3d93cc3fe7071b2f1a97360f29ebf905",
+    "platform/services/quant-engine/tests/reference_studies/growth-equity-exit-2026-12-07-observed.json": "49399b1ac8354ab61e613a065c40734f9bbc8a0a7abf7b08c85ebaa434ed900d"
+  },
+  "summary": {
+    "bridgeTransactions": 3,
+    "minorUnitTolerance": "0",
+    "ratioTolerance": "0",
+    "referenceCases": 10,
+    "refusedCorruptions": 28
+  }
+}

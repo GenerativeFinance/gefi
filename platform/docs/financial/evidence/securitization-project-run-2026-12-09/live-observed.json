@@ -1,0 +1,552 @@
+{
+  "scope": "synthetic_identity_real_postgresql_canonical_app_request_no_listener",
+  "sourceRevision": "92348a16dbe51f0afd39117500e137fa8a667fd1",
+  "postgres": "PostgreSQL 18.6 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+  "configuredRuntime": [
+    {
+      "versionId": "liquidation-1_0_0",
+      "environmentDigest": "b90b12d46645282e42c0aa732dfa3c827388028eb94aab31a1f01f8dc1844b50"
+    },
+    {
+      "versionId": "real-options-1_0_0",
+      "environmentDigest": "b90b12d46645282e42c0aa732dfa3c827388028eb94aab31a1f01f8dc1844b50"
+    },
+    {
+      "versionId": "runway-1_0_0",
+      "environmentDigest": "b90b12d46645282e42c0aa732dfa3c827388028eb94aab31a1f01f8dc1844b50"
+    }
+  ],
+  "selected": {
+    "versionId": "securitization-waterfall-1_1_0",
+    "declarationVersion": "securitization-waterfall-1.1.0",
+    "implementationVersion": "securitization-1.1.0",
+    "entry": "gefi_quant.securitization.model_securitization",
+    "caseId": "oc_breach_turbo_writedown_delayed_recovery",
+    "declarationSha256": "1e2d209e5993d061b204cee30d27906180bae7ff201fc35aeae59713a722020f",
+    "inputSha256": "8b0d71684f29a2b4ee2946863adab24754018a44113ee0fb71450e6d9dd73760",
+    "fixtureSha256": "0e239700ddb4b171061d19bf1efd43dd4d94efb356e53abbb8d6dbc7848630a1"
+  },
+  "researchEvidence": {
+    "primary": {
+      "experimentId": "GF-M50-WF",
+      "sha256": "c816ca2196be26040d928886bccf40c82c7b4c89dc78699edfb0ddbadc6f4b40",
+      "status": "passed"
+    },
+    "supplemental": {
+      "experimentId": "GF-M50-SC",
+      "sha256": "6910c26d84f28818923c69815ce4ecffaa463b0b6f37dec4bb604ab1378915f4",
+      "status": "passed"
+    },
+    "admittedForProjectExecution": false
+  },
+  "registryAdmission": {
+    "primaryError": "model_version_evidence_unavailable",
+    "supplementalError": "model_version_evidence_unavailable"
+  },
+  "directEligibilityCheck": {
+    "status": "blocked",
+    "reason": "valuation_version_unsupported"
+  },
+  "registryDiscovery": {
+    "definitions": [
+      {
+        "id": "model-securitization-modeler",
+        "slug": "securitization-modeler",
+        "experimentId": "GF-M50",
+        "name": "Securitization Modeler",
+        "availability": "planned",
+        "projectAvailability": "planned",
+        "activeCapabilities": []
+      }
+    ],
+    "versions": [],
+    "activations": []
+  },
+  "observations": [
+    {
+      "id": "original",
+      "request": {
+        "modelId": "21391e58-1714-4526-838f-86432e5c375f",
+        "modelVersion": 1,
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "closingDate": "2027-01-01",
+          "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+          "dayCountConvention": "actual_365_fixed",
+          "fees": {
+            "servicingFeePpmAnnual": 10000,
+            "trusteeFeeMinorPerPeriod": "5"
+          },
+          "reserve": {
+            "openingMinor": "0",
+            "targetMinor": "20"
+          },
+          "triggers": [
+            {
+              "id": "A_OC",
+              "kind": "overcollateralization",
+              "trancheId": "A",
+              "thresholdPpm": 1200000
+            }
+          ],
+          "requestedAssurance": "none",
+          "tranches": [
+            {
+              "id": "A",
+              "priority": 1,
+              "openingBalanceMinor": "700",
+              "couponPpmAnnual": 50000
+            },
+            {
+              "id": "B",
+              "priority": 2,
+              "openingBalanceMinor": "200",
+              "couponPpmAnnual": 100000
+            }
+          ],
+          "pool": {
+            "kind": "explicit_schedule",
+            "openingBalanceMinor": "1000",
+            "periods": [
+              {
+                "date": "2028-01-01",
+                "interestMinor": "100",
+                "scheduledPrincipalMinor": "100",
+                "prepaymentMinor": "0",
+                "defaultMinor": "0",
+                "recoveries": []
+              },
+              {
+                "date": "2028-12-31",
+                "interestMinor": "90",
+                "scheduledPrincipalMinor": "100",
+                "prepaymentMinor": "0",
+                "defaultMinor": "200",
+                "recoveries": []
+              },
+              {
+                "date": "2029-12-31",
+                "interestMinor": "60",
+                "scheduledPrincipalMinor": "600",
+                "prepaymentMinor": "0",
+                "defaultMinor": "0",
+                "recoveries": [
+                  {
+                    "defaultPeriodIndex": 1,
+                    "amountMinor": "50"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "proofRequired": false
+      },
+      "versionId": "securitization-waterfall-1_1_0",
+      "requestDigest": "378c29cd9a92721593c1653e7391b3da48d45684851831d1b0d60a52fa1ce9b6",
+      "status": 404,
+      "body": {
+        "error": "not_found"
+      },
+      "stage": "model_registry_lookup",
+      "executionBegan": false,
+      "newAttempt": null,
+      "newReceipt": null
+    },
+    {
+      "id": "identical-retry",
+      "request": {
+        "modelId": "21391e58-1714-4526-838f-86432e5c375f",
+        "modelVersion": 1,
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "closingDate": "2027-01-01",
+          "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+          "dayCountConvention": "actual_365_fixed",
+          "fees": {
+            "servicingFeePpmAnnual": 10000,
+            "trusteeFeeMinorPerPeriod": "5"
+          },
+          "reserve": {
+            "openingMinor": "0",
+            "targetMinor": "20"
+          },
+          "triggers": [
+            {
+              "id": "A_OC",
+              "kind": "overcollateralization",
+              "trancheId": "A",
+              "thresholdPpm": 1200000
+            }
+          ],
+          "requestedAssurance": "none",
+          "tranches": [
+            {
+              "id": "A",
+              "priority": 1,
+              "openingBalanceMinor": "700",
+              "couponPpmAnnual": 50000
+            },
+            {
+              "id": "B",
+              "priority": 2,
+              "openingBalanceMinor": "200",
+              "couponPpmAnnual": 100000
+            }
+          ],
+          "pool": {
+            "kind": "explicit_schedule",
+            "openingBalanceMinor": "1000",
+            "periods": [
+              {
+                "date": "2028-01-01",
+                "interestMinor": "100",
+                "scheduledPrincipalMinor": "100",
+                "prepaymentMinor": "0",
+                "defaultMinor": "0",
+                "recoveries": []
+              },
+              {
+                "date": "2028-12-31",
+                "interestMinor": "90",
+                "scheduledPrincipalMinor": "100",
+                "prepaymentMinor": "0",
+                "defaultMinor": "200",
+                "recoveries": []
+              },
+              {
+                "date": "2029-12-31",
+                "interestMinor": "60",
+                "scheduledPrincipalMinor": "600",
+                "prepaymentMinor": "0",
+                "defaultMinor": "0",
+                "recoveries": [
+                  {
+                    "defaultPeriodIndex": 1,
+                    "amountMinor": "50"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "proofRequired": false
+      },
+      "versionId": "securitization-waterfall-1_1_0",
+      "requestDigest": "378c29cd9a92721593c1653e7391b3da48d45684851831d1b0d60a52fa1ce9b6",
+      "status": 404,
+      "body": {
+        "error": "not_found"
+      },
+      "stage": "model_registry_lookup",
+      "executionBegan": false,
+      "newAttempt": null,
+      "newReceipt": null
+    },
+    {
+      "id": "changed-input-retry",
+      "request": {
+        "modelId": "21391e58-1714-4526-838f-86432e5c375f",
+        "modelVersion": 1,
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "closingDate": "2027-01-01",
+          "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+          "dayCountConvention": "actual_365_fixed",
+          "fees": {
+            "servicingFeePpmAnnual": 10000,
+            "trusteeFeeMinorPerPeriod": "5"
+          },
+          "reserve": {
+            "openingMinor": "0",
+            "targetMinor": "20"
+          },
+          "triggers": [
+            {
+              "id": "A_OC",
+              "kind": "overcollateralization",
+              "trancheId": "A",
+              "thresholdPpm": 1200000
+            }
+          ],
+          "requestedAssurance": "none",
+          "tranches": [
+            {
+              "id": "A",
+              "priority": 1,
+              "openingBalanceMinor": "700",
+              "couponPpmAnnual": 50000
+            },
+            {
+              "id": "B",
+              "priority": 2,
+              "openingBalanceMinor": "200",
+              "couponPpmAnnual": 100000
+            }
+          ],
+          "pool": {
+            "kind": "explicit_schedule",
+            "openingBalanceMinor": "1000",
+            "periods": [
+              {
+                "date": "2028-01-01",
+                "interestMinor": "101",
+                "scheduledPrincipalMinor": "100",
+                "prepaymentMinor": "0",
+                "defaultMinor": "0",
+                "recoveries": []
+              },
+              {
+                "date": "2028-12-31",
+                "interestMinor": "90",
+                "scheduledPrincipalMinor": "100",
+                "prepaymentMinor": "0",
+                "defaultMinor": "200",
+                "recoveries": []
+              },
+              {
+                "date": "2029-12-31",
+                "interestMinor": "60",
+                "scheduledPrincipalMinor": "600",
+                "prepaymentMinor": "0",
+                "defaultMinor": "0",
+                "recoveries": [
+                  {
+                    "defaultPeriodIndex": 1,
+                    "amountMinor": "50"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "proofRequired": false
+      },
+      "versionId": "securitization-waterfall-1_1_0",
+      "requestDigest": "73c6f675b1164bc425377c27c6fe249af903b2867930485e5c1f496d8b8754e6",
+      "status": 404,
+      "body": {
+        "error": "not_found"
+      },
+      "stage": "model_registry_lookup",
+      "executionBegan": false,
+      "newAttempt": null,
+      "newReceipt": null
+    },
+    {
+      "id": "wrong-supplemental-selector",
+      "request": {
+        "modelId": "21391e58-1714-4526-838f-86432e5c375f",
+        "modelVersion": 1,
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "closingDate": "2027-01-01",
+          "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+          "dayCountConvention": "actual_365_fixed",
+          "fees": {
+            "servicingFeePpmAnnual": 10000,
+            "trusteeFeeMinorPerPeriod": "5"
+          },
+          "reserve": {
+            "openingMinor": "0",
+            "targetMinor": "20"
+          },
+          "triggers": [
+            {
+              "id": "A_OC",
+              "kind": "overcollateralization",
+              "trancheId": "A",
+              "thresholdPpm": 1200000
+            }
+          ],
+          "requestedAssurance": "none",
+          "tranches": [
+            {
+              "id": "A",
+              "priority": 1,
+              "openingBalanceMinor": "700",
+              "couponPpmAnnual": 50000
+            },
+            {
+              "id": "B",
+              "priority": 2,
+              "openingBalanceMinor": "200",
+              "couponPpmAnnual": 100000
+            }
+          ],
+          "pool": {
+            "kind": "explicit_schedule",
+            "openingBalanceMinor": "1000",
+            "periods": [
+              {
+                "date": "2028-01-01",
+                "interestMinor": "100",
+                "scheduledPrincipalMinor": "100",
+                "prepaymentMinor": "0",
+                "defaultMinor": "0",
+                "recoveries": []
+              },
+              {
+                "date": "2028-12-31",
+                "interestMinor": "90",
+                "scheduledPrincipalMinor": "100",
+                "prepaymentMinor": "0",
+                "defaultMinor": "200",
+                "recoveries": []
+              },
+              {
+                "date": "2029-12-31",
+                "interestMinor": "60",
+                "scheduledPrincipalMinor": "600",
+                "prepaymentMinor": "0",
+                "defaultMinor": "0",
+                "recoveries": [
+                  {
+                    "defaultPeriodIndex": 1,
+                    "amountMinor": "50"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "proofRequired": false
+      },
+      "versionId": "securitization-1_1_0",
+      "requestDigest": "ab5f6bd6b226bfe2df7dfad57a6388c2ab9b6ab6583c642b7b34455d185b326a",
+      "status": 404,
+      "body": {
+        "error": "not_found"
+      },
+      "stage": "model_registry_lookup",
+      "executionBegan": false,
+      "newAttempt": null,
+      "newReceipt": null
+    }
+  ],
+  "authorization": {
+    "unauthenticated": {
+      "status": 401,
+      "body": {
+        "error": "unauthorized"
+      }
+    },
+    "revoked": {
+      "status": 404,
+      "body": {
+        "error": "not_found"
+      },
+      "stage": "current_project_authorization"
+    }
+  },
+  "before": [
+    {
+      "attempts": 0,
+      "results": 0,
+      "receipts": 0
+    }
+  ],
+  "after": [
+    {
+      "attempts": 0,
+      "results": 0,
+      "receipts": 0
+    }
+  ],
+  "retainedDraftSnapshot": {
+    "sha256": "ea86535023a05e458e433c0515b0c32302de4c00a3b90334d31458c80ccdcaf9",
+    "content": {
+      "caseId": "oc_breach_turbo_writedown_delayed_recovery",
+      "declarationSha256": "1e2d209e5993d061b204cee30d27906180bae7ff201fc35aeae59713a722020f",
+      "declaredVersion": "securitization-waterfall-1.1.0",
+      "entry": "gefi_quant.securitization.model_securitization",
+      "implementationVersion": "securitization-1.1.0",
+      "input": {
+        "closingDate": "2027-01-01",
+        "currency": "USD",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 10000,
+          "trusteeFeeMinorPerPeriod": "5"
+        },
+        "minorDigits": 2,
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "1000",
+          "periods": [
+            {
+              "date": "2028-01-01",
+              "defaultMinor": "0",
+              "interestMinor": "100",
+              "prepaymentMinor": "0",
+              "recoveries": [],
+              "scheduledPrincipalMinor": "100"
+            },
+            {
+              "date": "2028-12-31",
+              "defaultMinor": "200",
+              "interestMinor": "90",
+              "prepaymentMinor": "0",
+              "recoveries": [],
+              "scheduledPrincipalMinor": "100"
+            },
+            {
+              "date": "2029-12-31",
+              "defaultMinor": "0",
+              "interestMinor": "60",
+              "prepaymentMinor": "0",
+              "recoveries": [
+                {
+                  "amountMinor": "50",
+                  "defaultPeriodIndex": 1
+                }
+              ],
+              "scheduledPrincipalMinor": "600"
+            }
+          ]
+        },
+        "requestedAssurance": "none",
+        "reserve": {
+          "openingMinor": "0",
+          "targetMinor": "20"
+        },
+        "tranches": [
+          {
+            "couponPpmAnnual": 50000,
+            "id": "A",
+            "openingBalanceMinor": "700",
+            "priority": 1
+          },
+          {
+            "couponPpmAnnual": 100000,
+            "id": "B",
+            "openingBalanceMinor": "200",
+            "priority": 2
+          }
+        ],
+        "triggers": [
+          {
+            "id": "A_OC",
+            "kind": "overcollateralization",
+            "thresholdPpm": 1200000,
+            "trancheId": "A"
+          }
+        ],
+        "waterfallVersion": "sequential_pay_oc_ic_turbo_v1"
+      },
+      "researchReportSha256": "c816ca2196be26040d928886bccf40c82c7b4c89dc78699edfb0ddbadc6f4b40",
+      "scope": "synthetic_draft_not_execution_admission",
+      "selectedVersionId": "securitization-waterfall-1_1_0"
+    }
+  },
+  "limitations": [
+    "No project attempt was admitted; project attempt input-retention acceptance remains untested/blocked.",
+    "Snapshot and request digest are fixture metadata, not independently approved source rights or result admission.",
+    "Pre-admission retries do not test execution idempotency or conflict rejection.",
+    "Research outcomes remain separate from project availability. No deployment, production identity, database restart/restore or UI acceptance."
+  ]
+}
