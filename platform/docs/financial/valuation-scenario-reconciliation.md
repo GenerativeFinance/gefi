@@ -34,8 +34,10 @@ once that version is dispatchable.
 
 `packages/db/tests/valuation-scenario-reconciliation.test.ts` runs against real PostgreSQL and the
 real producer. It uses the GF-M19 liquidation version, because the development, acquisition and
-lease-buy versions are not dispatchable on `main`: lease-buy is in the open #704 stack, and
-development and acquisition have no declaration.
+lease-buy versions are not dispatchable on `main`. Lease-buy (GF-M47) has a declaration pinned to
+the producer bytes and an admitted lane bundle, but no entry in the valuation catalogue
+(`valuation-producer.ts`). Adding one is deferred while #704, #736, #775 and #777 edit that file
+(see #159). Development and acquisition (GF-M45, GF-M46) have no declaration.
 
 - Exact input on a passed run gives `exact`, equal digests and the frozen output.
 - A historical input with a null estate cost, a zero recovery and an extra asset reports
