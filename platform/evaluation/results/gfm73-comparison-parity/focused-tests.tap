@@ -1,0 +1,230 @@
+TAP version 13
+# (node:41325) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-185-execution-receipt-reader/platform/apps/web/src/lib/m8/execution-receipt.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-185-execution-receipt-reader/platform/apps/web/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:41325) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# Subtest: accepted paper comparison preserves independently reconciled incomplete learned, arrival and TWAP results
+ok 1 - accepted paper comparison preserves independently reconciled incomplete learned, arrival and TWAP results
+  ---
+  duration_ms: 8.395791
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: different initial parent quantity
+ok 2 - existing reader withholds incomparable configuration: different initial parent quantity
+  ---
+  duration_ms: 2.403833
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: different horizon bucket count
+ok 3 - existing reader withholds incomparable configuration: different horizon bucket count
+  ---
+  duration_ms: 1.445417
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: same bucket count with a different elapsed horizon
+ok 4 - existing reader withholds incomparable configuration: same bucket count with a different elapsed horizon
+  ---
+  duration_ms: 1.869875
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: zero-spread substitute
+ok 5 - existing reader withholds incomparable configuration: zero-spread substitute
+  ---
+  duration_ms: 1.616833
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: changed fee model
+ok 6 - existing reader withholds incomparable configuration: changed fee model
+  ---
+  duration_ms: 1.578666
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: changed response delay
+ok 7 - existing reader withholds incomparable configuration: changed response delay
+  ---
+  duration_ms: 1.332667
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: removed residual penalty
+ok 8 - existing reader withholds incomparable configuration: removed residual penalty
+  ---
+  duration_ms: 1.516791
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: changed terminal mark for incomplete shares
+ok 9 - existing reader withholds incomparable configuration: changed terminal mark for incomplete shares
+  ---
+  duration_ms: 1.335791
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: filled-notional denominator
+ok 10 - existing reader withholds incomparable configuration: filled-notional denominator
+  ---
+  duration_ms: 1.584166
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: complete-orders-only benchmark population
+ok 11 - existing reader withholds incomparable configuration: complete-orders-only benchmark population
+  ---
+  duration_ms: 1.29475
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: missing incomplete benchmark records
+ok 12 - existing reader withholds incomparable configuration: missing incomplete benchmark records
+  ---
+  duration_ms: 1.359375
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: same-scenario TWAP from a different simulator
+ok 13 - existing reader withholds incomparable configuration: same-scenario TWAP from a different simulator
+  ---
+  duration_ms: 1.228583
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: per-benchmark configuration override
+ok 14 - existing reader withholds incomparable configuration: per-benchmark configuration override
+  ---
+  duration_ms: 1.358292
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: absent spread information
+ok 15 - existing reader withholds incomparable configuration: absent spread information
+  ---
+  duration_ms: 1.382875
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: absent incomplete-order policy
+ok 16 - existing reader withholds incomparable configuration: absent incomplete-order policy
+  ---
+  duration_ms: 1.559167
+  type: 'test'
+  ...
+# Subtest: existing reader withholds incomparable configuration: different \#755 test population with the same 7/10 fill count
+ok 17 - existing reader withholds incomparable configuration: different \#755 test population with the same 7/10 fill count
+  ---
+  duration_ms: 0.704
+  type: 'test'
+  ...
+# Subtest: incomparability checks preserve complete historical source objects and accepted costs
+ok 18 - incomparability checks preserve complete historical source objects and accepted costs
+  ---
+  duration_ms: 17.802792
+  type: 'test'
+  ...
+# Subtest: web-only build assets retain the exact original bytes without external build-context imports
+ok 19 - web-only build assets retain the exact original bytes without external build-context imports
+  ---
+  duration_ms: 3.185416
+  type: 'test'
+  ...
+# (node:41326) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-185-execution-receipt-reader/platform/apps/web/src/lib/m8/execution-receipt.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-185-execution-receipt-reader/platform/apps/web/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:41326) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+# Subtest: all twelve retained learned rows keep parent quantities, horizon and exact policy identity together
+ok 20 - all twelve retained learned rows keep parent quantities, horizon and exact policy identity together
+  ---
+  duration_ms: 5.191
+  type: 'test'
+  ...
+# Subtest: an incomplete replay is not an interrupted attempt, and expired intent is not a second parent order
+ok 21 - an incomplete replay is not an interrupted attempt, and expired intent is not a second parent order
+  ---
+  duration_ms: 2.250625
+  type: 'test'
+  ...
+# Subtest: interrupted fixture keeps its open remainder and has no benchmark, cost, or admitted attempt
+ok 22 - interrupted fixture keeps its open remainder and has no benchmark, cost, or admitted attempt
+  ---
+  duration_ms: 1.542209
+  type: 'test'
+  ...
+# Subtest: round-trip preserves one selected result and every ratio without number coercion
+ok 23 - round-trip preserves one selected result and every ratio without number coercion
+  ---
+  duration_ms: 1.748709
+  type: 'test'
+  ...
+# Subtest: missing report withholds the entire result
+ok 24 - missing report withholds the entire result
+  ---
+  duration_ms: 0.54325
+  type: 'test'
+  ...
+# Subtest: missing protocol withholds the entire result
+ok 25 - missing protocol withholds the entire result
+  ---
+  duration_ms: 1.243417
+  type: 'test'
+  ...
+# Subtest: missing worked withholds the entire result
+ok 26 - missing worked withholds the entire result
+  ---
+  duration_ms: 1.375958
+  type: 'test'
+  ...
+# Subtest: missing reference withholds the entire result
+ok 27 - missing reference withholds the entire result
+  ---
+  duration_ms: 1.400167
+  type: 'test'
+  ...
+# Subtest: mismatched policy version is refused, without silently relabeling retained evidence
+ok 28 - mismatched policy version is refused, without silently relabeling retained evidence
+  ---
+  duration_ms: 1.231792
+  type: 'test'
+  ...
+# Subtest: mismatched horizon is refused, without silently relabeling retained evidence
+ok 29 - mismatched horizon is refused, without silently relabeling retained evidence
+  ---
+  duration_ms: 1.095833
+  type: 'test'
+  ...
+# Subtest: mismatched parent quantity is refused, without silently relabeling retained evidence
+ok 30 - mismatched parent quantity is refused, without silently relabeling retained evidence
+  ---
+  duration_ms: 1.375042
+  type: 'test'
+  ...
+# Subtest: mismatched executed quantity is refused, without silently relabeling retained evidence
+ok 31 - mismatched executed quantity is refused, without silently relabeling retained evidence
+  ---
+  duration_ms: 1.085542
+  type: 'test'
+  ...
+# Subtest: mismatched invented interrupted benchmark is refused, without silently relabeling retained evidence
+ok 32 - mismatched invented interrupted benchmark is refused, without silently relabeling retained evidence
+  ---
+  duration_ms: 1.564417
+  type: 'test'
+  ...
+# Subtest: mismatched substituted policy export is refused, without silently relabeling retained evidence
+ok 33 - mismatched substituted policy export is refused, without silently relabeling retained evidence
+  ---
+  duration_ms: 1.394417
+  type: 'test'
+  ...
+# Subtest: selection miss and rapid switches cannot keep another record's quantities or benchmark
+ok 34 - selection miss and rapid switches cannot keep another record's quantities or benchmark
+  ---
+  duration_ms: 1.491792
+  type: 'test'
+  ...
+# Subtest: readback leaves frozen artifacts and experiment outcomes unchanged
+ok 35 - readback leaves frozen artifacts and experiment outcomes unchanged
+  ---
+  duration_ms: 2.018834
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 286.558208
