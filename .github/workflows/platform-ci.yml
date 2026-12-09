@@ -40,6 +40,11 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          # The allocation-stability study (#90) checks its registered protocol and kernels against their commits.
+          # Full commit history; file contents of older commits are fetched only when read.
+          fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: "24.22.3"

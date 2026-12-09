@@ -353,6 +353,15 @@ def typescript():
     value = node_test_counts(output, review_suite)
     checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
                           failures.from_output(output)))
+    # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
+    # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
+    stability_suite = "allocation-stability.test.mts"
+    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                            "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
+    value = node_test_counts(output, stability_suite)
+    checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
+                           "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
+                          failures.from_output(output)))
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]

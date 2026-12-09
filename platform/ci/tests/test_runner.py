@@ -356,6 +356,7 @@ class RunnerTests(unittest.TestCase):
         self.assertIn("eng28-handoff-regenerate", COMMANDS["financial"])
         self.assertIn("gfm-research-handoff-tests", MEASURED["financial"])
         self.assertIn("contribution-review-tests", MEASURED["typescript"])
+        self.assertIn("contribution-allocation-stability-tests", MEASURED["typescript"])
 
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
