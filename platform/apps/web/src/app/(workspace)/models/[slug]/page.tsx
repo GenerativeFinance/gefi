@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FactorConfigurationPolicy } from "@/components/m8/factor-configuration-policy";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
@@ -32,6 +33,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       <p>Inspect accepted synthetic generation, negative-price cash and construction financing cases. Recorded evidence is available; an authorized project run is not supplied by this view.</p>
       <Link className="btn" href="/models/renewable-project-modeler/results">Inspect recorded renewable results</Link>
     </section>}
+    {model.slug === "multifactor-ranking-engine" && <FactorConfigurationPolicy />}
     {definition && <section className="card col" aria-labelledby="accepted-definition">
       <h2 id="accepted-definition">Registry requirements</h2>
       <p>{definition.purpose}</p>

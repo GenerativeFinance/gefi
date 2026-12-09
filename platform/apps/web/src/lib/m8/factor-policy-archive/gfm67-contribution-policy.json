@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "gefi.gfm67-contribution-policy.v1",
+  "scope": "public_synthetic_numerical_reference_not_holdout",
+  "reference": "Independent population: value observations -1,0,+1 have mean0 and population SD sqrt(2/3); quality -1,+1 has mean0 and SD1. A/C scores are -(sqrt(3/2)+1)/2 and +(sqrt(3/2)+1)/2. B has value z0, no quality observation and effective value weight1 under renormalization. Excluding B changes only its eligibility and A's competition rank3->2, not the normalization population or A/C contributions. This deliberately tests normalization before coverage exclusion in producer1.0.0.",
+  "absoluteTolerance": 1e-12,
+  "baseInput": {
+    "asOfDate": "2027-03-01",
+    "universe": [
+      {"id":"A","sector":"synthetic","eligibleFrom":"2020-01-01","eligibleTo":null},
+      {"id":"B","sector":"synthetic","eligibleFrom":"2020-01-01","eligibleTo":null},
+      {"id":"C","sector":"synthetic","eligibleFrom":"2020-01-01","eligibleTo":null}
+    ],
+    "factors":[{"id":"value","direction":"higher_better","weight":"0.5"},{"id":"quality","direction":"higher_better","weight":"0.5"}],
+    "weightsApprovedBy":"synthetic-fixture-policy-author-not-real-authority",
+    "policy":{"winsorizeLowerQuantile":"0","winsorizeUpperQuantile":"1","standardization":"population_zscore","sectorNeutral":false,"minimumFactorCoverage":1,"missingPolicy":"renormalize_available_weights","maxObservationAgeDays":365},
+    "observations":[
+      {"securityId":"A","factor":"value","value":"-1","periodEnd":"2026-12-31","publishedDate":"2027-02-15","sourceId":"synthetic-A-value"},
+      {"securityId":"B","factor":"value","value":"0","periodEnd":"2026-12-31","publishedDate":"2027-02-15","sourceId":"synthetic-B-value"},
+      {"securityId":"C","factor":"value","value":"1","periodEnd":"2026-12-31","publishedDate":"2027-02-15","sourceId":"synthetic-C-value"},
+      {"securityId":"A","factor":"quality","value":"-1","periodEnd":"2026-12-31","publishedDate":"2027-02-15","sourceId":"synthetic-A-quality"},
+      {"securityId":"C","factor":"quality","value":"1","periodEnd":"2026-12-31","publishedDate":"2027-02-15","sourceId":"synthetic-C-quality"}
+    ],
+    "evaluation":null,"requestedAssurance":"none"
+  },
+  "variants":[
+    {"id":"policy-renormalize","missingPolicy":"renormalize_available_weights","expected":{"rankedOrder":["C","B","A"],"ranking.0.score":1.1123724356957945,"ranking.0.contributions.value":0.6123724356957945,"ranking.0.contributions.quality":0.5,"ranking.1.score":0,"ranking.1.effectiveWeights":{"value":{"numerator":"1","denominator":"1"}},"ranking.1.coverage":{"available":1,"required":2},"ranking.2.rank":3,"excluded":[]}},
+    {"id":"policy-exclude","missingPolicy":"exclude_security","expected":{"rankedOrder":["C","A"],"ranking.0.score":1.1123724356957945,"ranking.0.contributions.value":0.6123724356957945,"ranking.0.contributions.quality":0.5,"ranking.1.rank":2,"ranking.1.score":-1.1123724356957945,"excluded":[{"id":"B","reason":"insufficient_factor_coverage","availableFactors":["value"]}]}}
+  ]
+}
