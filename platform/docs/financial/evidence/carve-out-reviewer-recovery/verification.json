@@ -1,0 +1,88 @@
+{
+  "issue": 139,
+  "pr": 808,
+  "sourceRevision": "4aab31750d2ee0b8c56322eede458eb1c7de802d",
+  "baseMain": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "preservedPrHead": "c8360ce354641c89e46a1a028e3ddbd9149aa44d",
+  "scope": "public_synthetic_retained_readback_only",
+  "node": "24.22.3",
+  "python": "3.12.16",
+  "next": "15.5.29",
+  "checks": [
+    {
+      "command": "npm test",
+      "cwd": "platform/apps/web",
+      "passed": 477,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/carve-out-review-context.test.mjs src/lib/m8/carve-out-reference.test.mjs src/lib/m8/carve-out-allocation-comparison.test.mjs",
+      "cwd": "platform/apps/web",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs scripts/check-carve-out-review-context.mjs",
+      "cwd": "platform/apps/web",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "command": "npm run typecheck",
+      "cwd": "platform/apps/web",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run lint",
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "warnings": [
+        "Existing unused dashes variable in scripts/state-contrast-browser-check.mjs:109"
+      ]
+    },
+    {
+      "command": "npm run build",
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "pagesGenerated": 169
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation:platform/evaluation/tests python -B -m unittest test_carve_out test_separation_declarations -q",
+      "cwd": ".",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "browser": "supported in-app browser, production Next server, GEFI_MODE=demo, localhost:4408",
+  "browserWidths": [
+    1440,
+    1024,
+    390
+  ],
+  "browserErrors": 0,
+  "noPageOverflow": true,
+  "historyRestoration": "passed",
+  "initialFailure": {
+    "revision": "569b4f3a74fcd0d6c31e9f95685aceac6b4e79cb",
+    "record": "initial-restoration-failure.json",
+    "resolution": "Scoped native links and GET case picker; keyed selection boundary. Earlier navigation failure retained, fixed source4aab3175 passes all three widths."
+  },
+  "setupLimitations": [
+    "Frozen offline dependency installation lacked playwright1.65.1; frozen network installation succeeded.",
+    "Restricted build could not fetch Google Fonts; authorized network-enabled production build passed.",
+    "Standalone typecheck initially found Set typing issue in new helper; corrected before final source, final typecheck and build pass.",
+    "Early soft-navigation recovery and browser navigation waits failed; final native GET form and links passed in supported browser."
+  ],
+  "notExecuted": [
+    "No actual evidence-expiry policy check: retained record lacks source-validity dates, as-of clock and reviewed policy.",
+    "No authenticated tenant API or deployment acceptance.",
+    "No numerical allocation replay, model tuning or holdout rescoring."
+  ],
+  "originalReceiptSha256": "3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea",
+  "originalComparisonSha256": "37134ea16bab20ddd101bb3bf9f6fd948400f198a4f448626374a5086d4414a9",
+  "logNormalization": "Only this worktree absolute path replaced with <worktree> in text logs.",
+  "browserVersion": "not exposed by the supported in-app browser API"
+}
