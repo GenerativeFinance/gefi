@@ -176,6 +176,14 @@ test("reads back the retained GF-M54, GF-M56 and GF-M58 studies at their exact b
   }
 });
 
+test("verifies the GF-M58 attempt contract: the shared rule recomputes the recorded inconclusive (#170)", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  const study = result.studies.find(s => s.studyId === "gfm58-frozen-pairs")!;
+  assert.deepEqual(study.attempts.map(a => [a.file, a.sha256.slice(0, 8), a.recordedStatus, a.contract]), [["attempt-1.json", "af0be139", "inconclusive",
+    { file: "attempt-1.contract.json", registeredStatus: "inconclusive", recomputedStatus: "inconclusive", strictCriteria: { exact: [], inexact: [], unmapped: [] } }]]);
+  assert.deepEqual([study.outcome?.recordedStatus, study.admission], ["inconclusive", "not_admitted"]);
+});
+
 test("reads a synthetic study's recorded outcome without inventing one, and refuses a changed GF-M58 protocol", () => {
   const PROTOCOL_58 = JSON.stringify({ studyId: "gfm58-frozen-pairs" }) + "\n";
   const attempt = (extra: Record<string, unknown>) => ({ protocolSha256: sha(PROTOCOL_58), ...extra });
