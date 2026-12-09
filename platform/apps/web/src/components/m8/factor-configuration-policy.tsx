@@ -14,7 +14,7 @@ export function FactorConfigurationPolicy() {
     <div className={styles.guidance}>
       <section id="factor-normalization-policy" aria-labelledby="factor-normalization-heading">
         <h3 id="factor-normalization-heading">Normalization changes what a score means</h3>
-        <p>Version 1.0.0 uses type-7 quantile clipping followed by population z-scores, globally or within supplied sectors. A constant population receives z-score0. Changing the universe or group can change every score; within-sector standardization does not guarantee sector-neutral portfolio exposure.</p>
+        <p>Version 1.0.0 uses type-7 quantile clipping followed by population z-scores, globally or within supplied sectors. A constant population receives z-score 0. Changing the universe or group can change every score; within-sector standardization does not guarantee sector-neutral portfolio exposure.</p>
         <a href={factorPolicySources[0].url}>{factorPolicySources[0].label}</a>
       </section>
       <section id="factor-missing-policy" aria-labelledby="factor-missing-heading">

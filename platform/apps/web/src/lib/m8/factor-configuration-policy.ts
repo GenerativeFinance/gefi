@@ -7,29 +7,29 @@ export const factorPolicySources = [
 ].map(source => ({ ...source, url: `https://github.com/GenerativeFinance/gefi/blob/${source.revision}/${source.path}` }));
 
 export const normalizationChoices = [
-  { id: "global_winsor", label: "Global 10th/90th clipping + population z-score", supported: true,
+  { id: "global_winsor", label: "Global 10/90 clipping + z-score", supported: true,
     explanation: "Clip available observations at type-7 10th/90th percentiles, then use the whole supplied cross-section's population mean and standard deviation." },
-  { id: "global_unclipped", label: "Global unclipped population z-score", supported: true,
+  { id: "global_unclipped", label: "Global unclipped z-score", supported: true,
     explanation: "Use quantiles 0 and 1, so extremes are not clipped, then apply the same population z-score. Outliers can change every name's score." },
-  { id: "sector_winsor", label: "Within-sector 10th/90th clipping + population z-score", supported: true,
+  { id: "sector_winsor", label: "Sector 10/90 clipping + z-score", supported: true,
     explanation: "Clip and standardize separately inside each supplied sector. This does not construct a sector-neutral portfolio." },
-  { id: "percentile_rank", label: "Percentile-rank scores · unsupported in 1.0.0", supported: false,
+  { id: "percentile_rank", label: "Percentile scores · unsupported", supported: false,
     explanation: "The current producer accepts population_zscore, not percentile-rank score normalization. Ordinal output ranks do not make this transform supported." },
 ] as const;
 export const missingChoices = [
   { id: "renormalize_available_weights", label: "Renormalize available weights", supported: true,
     explanation: "Omit missing factors and rescale available nonnegative weights to sum to one. Exclude a name below minimum coverage or with no positive available weight; missing is not measured zero." },
-  { id: "exclude_security", label: "Exclude any security with a missing factor", supported: true,
+  { id: "exclude_security", label: "Exclude incomplete securities", supported: true,
     explanation: "Exclude a name unless every configured factor is available, including configured zero-weight factors. The accepted implementation normalizes the available population before this security exclusion." },
-  { id: "fill_zero", label: "Fill missing observations with zero · unsupported", supported: false,
+  { id: "fill_zero", label: "Zero-fill missing · unsupported", supported: false,
     explanation: "Zero imputation is not an accepted missingPolicy. A genuinely observed zero is different from an absent, future or stale observation." },
 ] as const;
 export const timingChoices = [
   { id: "explicit_dates", label: "Explicit dated offline periods", supported: true,
     explanation: "Supply strictly increasing rebalance as-of dates. Each forward outcome starts strictly after its own cutoff; the harness flags overlap with the next rebalance. No market calendar or order scheduler is supplied." },
-  { id: "same_day_outcome", label: "Outcome starts on its cutoff date · refused", supported: false,
+  { id: "same_day_outcome", label: "Same-day outcomes · refused", supported: false,
     explanation: "An outcome starting on the as-of date fails OUTCOME_NOT_AFTER_AS_OF. The date-only contract cannot establish an intraday ordering." },
-  { id: "automatic_intraday", label: "Automatic intraday rebalance · unavailable", supported: false,
+  { id: "automatic_intraday", label: "Intraday scheduler · unavailable", supported: false,
     explanation: "The offline harness does not schedule or execute rebalances and has no intraday publication/receipt or trading-calendar contract." },
 ] as const;
 export type FactorPolicySelection = { normalization: string; missing: string; timing: string };
