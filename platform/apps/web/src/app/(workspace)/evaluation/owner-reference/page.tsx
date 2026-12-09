@@ -6,6 +6,8 @@ import { EvaluationResultKinds } from "@/components/m8/evaluation-result-kinds";
 import { CarveOutReferenceResult } from "@/components/m8/carve-out-reference-result";
 import { carveOutProfile } from "@/lib/m8/carve-out-reference";
 import { OwnerCaseValues } from "@/components/m8/owner-case-values";
+import { PurchaseReview } from "@/components/m8/purchase-review";
+import { purchaseReviewHref } from "@/lib/m8/purchase-review";
 import {
   criterionLabels,
   ownerEvaluation,
@@ -40,9 +42,15 @@ export default async function OwnerReference({
     carveContext?: string | string[];
     carveReceipt?: string | string[];
     carveLine?: string | string[];
+    view?: string | string[];
+    revision?: string | string[];
   }>;
 }) {
-  const { profile, observation, compare, ipoScenario, comparison: allocationComparison,carveContext,carveReceipt,carveLine } = await searchParams;
+  const {
+    profile, observation, compare, ipoScenario,
+    comparison: allocationComparison, carveContext, carveReceipt, carveLine,
+    view, revision,
+  } = await searchParams;
   if (ipoScenario !== undefined) {
     return (
       <Shell active="eval" crumbs={["Evaluation", "Recorded financial validation", "IPO offering"]}>
@@ -50,6 +58,16 @@ export default async function OwnerReference({
         <Link className="btn" href={route}>Back to recorded financial validation</Link>
       </Shell>
     );
+  }
+  if (profile === "purchase-price-allocation") {
+    return <Shell active="eval" crumbs={["Evaluation", "Purchase price allocation"]} axes={[
+      { icon: "db", label: "Data", value: "Public synthetic fixtures" },
+      { icon: "cpu", label: "Compute", value: "Recorded owner observations" },
+      { icon: "shield", label: "Verification", value: "Financial reference checks" },
+      { icon: "flag", label: "Environment", value: "Research" },
+    ]}>
+      <PurchaseReview view={view} observation={observation} revision={revision} />
+    </Shell>;
   }
   const isCarveOut = profile === carveOutProfile;
   const study = ownerEvaluation.profiles.find(
@@ -98,6 +116,7 @@ export default async function OwnerReference({
       </div>
       <EvaluationResultKinds />
       <nav aria-label="Reference studies" className="card row">
+        <Link className="btn" href={purchaseReviewHref}>Purchase price allocation</Link>
         {ownerEvaluation.profiles.map((item) => (
           <Link
             key={item.profile}
