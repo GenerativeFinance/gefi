@@ -1,0 +1,116 @@
+{
+  "id": "partial-residuals:0:partial:0",
+  "sourcePointer": "/cases/partial-residuals/cycles/0/partialLedgers/0",
+  "state": "available",
+  "currency": "USD",
+  "rows": [
+    {
+      "index": 1,
+      "from": "USD",
+      "to": "EUR",
+      "quoteId": "eurusd",
+      "debit": {
+        "numerator": "-300",
+        "denominator": "1"
+      },
+      "grossOutput": {
+        "numerator": "240",
+        "denominator": "1"
+      },
+      "fee": {
+        "numerator": "-12",
+        "denominator": "5"
+      },
+      "feeCurrency": "EUR",
+      "netCredit": {
+        "numerator": "1188",
+        "denominator": "5"
+      }
+    },
+    {
+      "index": 2,
+      "from": "EUR",
+      "to": "GBP",
+      "quoteId": "eurgbp",
+      "debit": {
+        "numerator": "-594",
+        "denominator": "5"
+      },
+      "grossOutput": {
+        "numerator": "2376",
+        "denominator": "25"
+      },
+      "fee": {
+        "numerator": "-297",
+        "denominator": "1250"
+      },
+      "feeCurrency": "GBP",
+      "netCredit": {
+        "numerator": "118503",
+        "denominator": "1250"
+      }
+    },
+    {
+      "index": 3,
+      "from": "GBP",
+      "to": "USD",
+      "quoteId": "gbpusd",
+      "debit": {
+        "numerator": "-355509",
+        "denominator": "5000"
+      },
+      "grossOutput": {
+        "numerator": "355509",
+        "denominator": "3125"
+      },
+      "fee": {
+        "numerator": "-355509",
+        "denominator": "3125000"
+      },
+      "feeCurrency": "USD",
+      "netCredit": {
+        "numerator": "355153491",
+        "denominator": "3125000"
+      }
+    }
+  ],
+  "endingCash": {
+    "numerator": "2542653491",
+    "denominator": "3125000"
+  },
+  "cashChange": {
+    "numerator": "-582346509",
+    "denominator": "3125000"
+  },
+  "allocatedWalletCash": {
+    "numerator": "589528491",
+    "denominator": "3125000"
+  },
+  "unspentAllocated": {
+    "numerator": "75",
+    "denominator": "1"
+  },
+  "returnedCash": {
+    "numerator": "355153491",
+    "denominator": "3125000"
+  },
+  "foreignExposure": [
+    {
+      "currency": "EUR",
+      "amount": {
+        "numerator": "594",
+        "denominator": "5"
+      }
+    },
+    {
+      "currency": "GBP",
+      "amount": {
+        "numerator": "118503",
+        "denominator": "5000"
+      }
+    }
+  ],
+  "economicPnL": null,
+  "grossMargin": null,
+  "feeErasesMargin": null
+}
