@@ -91,6 +91,14 @@ image build. CLI download of the uploaded hosted failure artifact returned HTTP4
 the connector job log was available and inspected. The original hosted failure and artifact remain retained
 on GitHub. Full image/startup acceptance requires the subsequent hosted container-stack result.
 
+The subsequent run [48194837049](https://github.com/GenerativeFinance/gefi/actions/runs/48194837049/job/147931772786)
+again failed web compilation, now with the existing allocation-comparison module in its import chain. That
+module also imports `evaluation/fixtures/carve-out-allocation-policies-v1.json` outside the copied app. The
+follow-up includes only that exact second public JSON file. A complete scan of relative static JSON imports
+under `apps/web/src` now verifies that every target exists and is covered by a Docker COPY source; the three
+external consumer imports resolve to these two files. This is a static packaging check, not a substitute for
+the next actual hosted image build. Both prior failed runs remain visible.
+
 Original receipt SHA-256 remains `3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea`.
 Original comparison artifact remains `37134ea16bab20ddd101bb3bf9f6fd948400f198a4f448626374a5086d4414a9`.
 All source/result metadata is public synthetic evidence, not a fallback for an unavailable tenant result.

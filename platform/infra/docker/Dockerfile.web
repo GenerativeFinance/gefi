@@ -6,6 +6,7 @@ COPY packages ./packages
 COPY contracts ./contracts
 COPY domain/examples ./domain/examples
 COPY services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json ./services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json
+COPY evaluation/fixtures/carve-out-allocation-policies-v1.json ./evaluation/fixtures/carve-out-allocation-policies-v1.json
 COPY apps/web ./apps/web
 RUN pnpm install --frozen-lockfile --filter @gefi/web...
 ENV NEXT_TELEMETRY_DISABLED=1
