@@ -1,0 +1,146 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createHash, randomUUID } from "node:crypto";
+import { fileURLToPath } from "node:url";
+import postgres from "postgres";
+import { drizzle } from "drizzle-orm/postgres-js";
+import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { postgresRepository } from "../src/repository";
+import { createApp } from "../../../apps/api/src/index";
+
+// #83/#112: GET /v1/audit returns only events whose subject the caller may read now. Synthetic identities only.
+const url = process.env.TEST_AUDIT_SCOPE_DATABASE_URL;
+const org = randomUUID(), other = randomUUID();
+const member = randomUUID(), viewer = randomUUID(), owner = randomUUID(), outsider = randomUUID();
+const subjects: Record<string, string> = { gho_member: "github|9101", gho_viewer: "github|9102", gho_owner: "github|9103", gho_outsider: "github|9104" };
+const mAlpha = randomUUID(), mArchived = randomUUID(), mRevoked = randomUUID(), mLegacy = randomUUID(), mOther = randomUUID();
+const artAlpha = randomUUID(), reviewMember = randomUUID(), reviewOwner = randomUUID();
+const HIDDEN = 150;
+let admin: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>;
+let verifierDown = false;
+
+const security = { mode: "authenticated" as const, audience: "audit-scope:test", verifyIdentity: async (req: Request) => {
+  if (verifierDown) throw new Error("verifier offline");
+  const now = Math.floor(Date.now() / 1000);
+  const sub = subjects[(req.headers.get("authorization") ?? "").replace("Bearer ", "")] ?? "github|9999";
+  return { active: true, credential_type: "user", claims: { iss: "https://github.com", sub, aud: "audit-scope:test", iat: now - 1, exp: now + 60 } };
+} };
+const call = async (token: string, path = "/v1/audit", repository = repo) =>
+  createApp(repository, org, security).request(path, { headers: { Authorization: `Bearer ${token}` } });
+const feed = async (token: string) => {
+  const response = await call(token);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
+  return ((await response.json()) as { items: { kind: string; subjectType: string; subjectId: string }[] }).items;
+};
+const kinds = (items: { kind: string }[]) => items.map(item => item.kind);
+
+describe.skipIf(!url)("subject-scoped audit feed against PostgreSQL", () => {
+  beforeAll(async () => {
+    if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
+    admin = postgres(url!, { onnotice: () => {} }); repo = postgresRepository(url!);
+    await admin.unsafe("DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE");
+    await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    await admin`insert into organizations(id,name,slug) values(${org},'Fixture','fixture'),(${other},'Other','other')`;
+    await admin`insert into users(id,email,display_name,identity_subject) values
+      (${member},'member@example.test','Member','github|9101'),(${viewer},'viewer@example.test','Viewer','github|9102'),
+      (${owner},'owner@example.test','Owner','github|9103'),(${outsider},'outsider@example.test','Outsider','github|9104')`;
+    await admin`insert into memberships(organization_id,user_id,role) values
+      (${org},${member},'analyst'),(${org},${viewer},'viewer'),(${org},${owner},'owner'),(${other},${outsider},'owner')`;
+    await admin`insert into domain_projects(organization_id,id,archived_at) values
+      (${org},'alpha',null),(${org},'archived',now()),(${org},'revoked',null),(${other},'alpha',null)`;
+    await admin`insert into domain_project_grants(organization_id,project_id,user_id,permissions,expires_at,revoked_at) values
+      (${org},'alpha',${member},ARRAY['models:read','runs:read','evidence:read'],null,null),
+      (${org},'archived',${member},ARRAY['models:read','runs:read','evidence:read'],null,null),
+      (${org},'revoked',${member},ARRAY['models:read','runs:read','evidence:read'],null,now()),
+      (${other},'alpha',${outsider},ARRAY['models:read'],null,null)`;
+    await admin`insert into models(id,organization_id,project_id,name) values
+      (${mAlpha},${org},'alpha','Alpha'),(${mArchived},${org},'archived','Archived'),(${mRevoked},${org},'revoked','Revoked'),
+      (${mLegacy},${org},null,'Legacy'),(${mOther},${other},'alpha','Other tenant')`;
+    await admin`insert into artifacts(id,organization_id,model_id,kind,model_version,content,sha256,media_type,created_by) values
+      (${artAlpha},${org},${mAlpha},'export',1,'{}',${createHash("sha256").update("{}").digest("hex")},'application/json',${owner})`;
+    await admin`insert into governance_reviews(id,organization_id,model_id,artifact_id,scope_hash,scope,requested_by,reviewer_ids,reason) values
+      (${reviewMember},${org},${mAlpha},${artAlpha},${"b".repeat(64)},'{}',${owner},${JSON.stringify([member])},'fixture'),
+      (${reviewOwner},${org},${mAlpha},${artAlpha},${"c".repeat(64)},'{}',${owner},${JSON.stringify([owner])},'fixture')`;
+    const at = (i: number) => new Date(Date.UTC(2026, 11, 1, 0, 0, i)).toISOString();
+    const events: [string, string, string, string][] = [
+      ["fixture.review.member", "governance_review", reviewMember, owner],
+      ["fixture.review.owner", "governance_review", reviewOwner, owner],
+      ["fixture.review.deleted", "governance_review", randomUUID(), owner],
+      ["fixture.model.alpha", "model", mAlpha, owner],
+      ["fixture.model.archived", "model", mArchived, owner],
+      ["fixture.model.revoked", "model", mRevoked, owner],
+      ["fixture.model.legacy", "model", mLegacy, owner],
+      ["fixture.model.other-tenant", "model", mOther, owner],
+      ["fixture.artifact.alpha", "artifact", artAlpha, owner],
+      ["fixture.billing", "billing_operation", randomUUID(), "provider"],
+      ["fixture.cash", "cash_run", randomUUID(), owner],
+      ["fixture.tool.member", "tool_call", randomUUID(), member],
+      ["fixture.future", "future_subject", randomUUID(), owner],
+    ];
+    for (let i = 0; i < HIDDEN; i++) events.push(["fixture.hidden", "governance_review", reviewOwner, owner]);
+    events.push(["fixture.model.last", "model", mLegacy, owner]);
+    for (const [i, [kind, subjectType, subjectId, actorId]] of events.entries())
+      await admin`insert into audit_events(organization_id,actor_id,kind,subject_type,subject_id,payload,created_at)
+        values(${org},${actorId},${kind},${subjectType},${subjectId},'{}',${at(i)})`;
+  });
+  afterAll(async () => { await repo?.close(); await admin?.end(); });
+
+  it("member: returns exactly the subjects its readers allow, after the 100-event limit is no longer crowded out", async () => {
+    const items = await feed("gho_member");
+    expect(kinds(items)).toEqual(["fixture.review.member", "fixture.model.alpha", "fixture.model.legacy", "fixture.artifact.alpha",
+      "fixture.tool.member", "fixture.model.last"]);
+    expect(items).toHaveLength(6);
+    // The review reader agrees with the feed for both reviews.
+    expect((await call("gho_member", `/v1/governance/reviews/${reviewOwner}`)).status).toBe(403);
+    expect(await (await call("gho_member", `/v1/governance/reviews/${reviewOwner}`)).json()).toEqual({ error: "review_scope_required" });
+    expect(await (await call("gho_member", `/v1/governance/reviews/${reviewMember}`)).json()).not.toEqual({ error: "review_scope_required" });
+  });
+
+  it("viewer: a member without grants or review scope sees only organization-level subjects", async () => {
+    const items = await feed("gho_viewer");
+    expect(kinds(items)).toEqual(["fixture.model.legacy", "fixture.model.last"]);
+    expect(items.some(item => item.subjectType === "governance_review")).toBe(false);
+    expect(await (await call("gho_viewer", `/v1/governance/reviews/${reviewMember}`)).json()).toEqual({ error: "review_scope_required" });
+  });
+
+  it("owner: review scope without project data, limited to the newest 100 visible events", async () => {
+    const items = await feed("gho_owner");
+    expect(items).toHaveLength(100);
+    // 155 events are visible to the owner; the newest 100 are 99 owner-scoped reviews and the final model event.
+    expect(items.filter(item => item.kind === "fixture.hidden")).toHaveLength(99);
+    expect(kinds(items).at(-1)).toBe("fixture.model.last");
+    expect(kinds(items)).not.toContain("fixture.model.alpha");
+  });
+
+  it("unavailable: archived, revoked, deleted, cash, unknown and other-tenant subjects are withheld from every caller", async () => {
+    const withheld = ["fixture.model.archived", "fixture.model.revoked", "fixture.review.deleted", "fixture.cash", "fixture.future",
+      "fixture.model.other-tenant"];
+    const all = [...await feed("gho_member"), ...await feed("gho_viewer"), ...await feed("gho_owner")];
+    expect(kinds(all).filter(kind => withheld.includes(kind))).toEqual([]);
+    // A grant revoked between requests takes effect on the next read.
+    await admin`update domain_project_grants set revoked_at=now() where organization_id=${org} and user_id=${member} and project_id='alpha'`;
+    try {
+      expect(kinds(await feed("gho_member"))).toEqual(["fixture.review.member", "fixture.model.legacy", "fixture.tool.member", "fixture.model.last"]);
+    } finally {
+      await admin`update domain_project_grants set revoked_at=null where organization_id=${org} and user_id=${member} and project_id='alpha'`;
+    }
+  });
+
+  it("unavailable: a non-member, the identity verifier or the database being unavailable returns no items", async () => {
+    const outsiderResponse = await call("gho_outsider");
+    expect(outsiderResponse.status).toBe(403);
+    expect(await outsiderResponse.json()).toEqual({ error: "membership_required" });
+    verifierDown = true;
+    try {
+      const down = await call("gho_member");
+      expect(down.status).toBe(503);
+      expect(await down.json()).toEqual({ error: "identity_verifier_unavailable" });
+    } finally { verifierDown = false; }
+    const offline = postgresRepository("postgres://gefi:fixture-only@127.0.0.1:9/gefi_offline_test");
+    try {
+      const response = await call("gho_member", "/v1/audit", offline);
+      expect(response.status).toBeGreaterThanOrEqual(500);
+      expect(await response.text()).not.toContain("fixture.");
+    } finally { await offline.close(); }
+  });
+});

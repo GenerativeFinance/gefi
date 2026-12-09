@@ -30,6 +30,10 @@ TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_auth
 docker exec "$container" createdb -U gefi gefi_route_auth_test
 TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_route_auth_test" \
   run_suite postgres-route-authorization tests/route-authorization.test.ts
+# #83/#112 subject-scoped audit feed: member, viewer and unavailable cases filter before the 100-event limit.
+docker exec "$container" createdb -U gefi gefi_audit_scope_test
+TEST_AUDIT_SCOPE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_scope_test" \
+  run_suite postgres-audit-scope tests/audit-scope.test.ts
 # Recovery reconciliation across additive migrations (#93): only a rewrite or backfill reads as changed state.
 docker exec "$container" createdb -U gefi gefi_recovery_driver_test
 TEST_RECOVERY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_recovery_driver_test" \
