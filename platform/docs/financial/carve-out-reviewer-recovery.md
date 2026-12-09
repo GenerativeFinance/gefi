@@ -74,6 +74,23 @@ or authenticated project acceptance. Full expected/observed values, commands/log
 final browser observations, screenshots and digests are in
 `evidence/carve-out-reviewer-recovery/{readback,browser,verification,sha256}.json`.
 
+## Hosted packaging follow-up
+
+The first published head `304c259076df88f4c34f206376ccbe18f38fcce1` failed the
+[container-stack job](https://github.com/GenerativeFinance/gefi/actions/runs/48194168558/job/147929453265)
+at **clean-build / web Next webpack compilation**, before service startup or outage smoke. API199+web-runtime4
+checks had passed in that job (one separate API integration test was skipped). The runner's emitted error tail
+identifies the Carve-Out import chain. Both the original #808 reader and new source-context helper import the
+same frozen public receipt outside `apps/web`; `Dockerfile.web` did not copy `services` into its build context.
+The bounded fix copies only that exact JSON receipt into its required path. No runtime capability, workflow,
+numerical calculation, registry or authorization is changed.
+
+The exact receipt SHA-256 and both relative import targets were independently checked against the Docker COPY
+source/destination. Local Docker is unavailable (`command not found`), so that check is static, not a claimed
+image build. CLI download of the uploaded hosted failure artifact returned HTTP403 (user API rate limit);
+the connector job log was available and inspected. The original hosted failure and artifact remain retained
+on GitHub. Full image/startup acceptance requires the subsequent hosted container-stack result.
+
 Original receipt SHA-256 remains `3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea`.
 Original comparison artifact remains `37134ea16bab20ddd101bb3bf9f6fd948400f198a4f448626374a5086d4414a9`.
 All source/result metadata is public synthetic evidence, not a fallback for an unavailable tenant result.
