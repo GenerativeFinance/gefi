@@ -1,0 +1,315 @@
+"""Offline component inventory for one container image (#92).
+
+Reads an OCI image layout (``oci-layout``, ``index.json``, ``blobs/sha256/*``), as written by
+``docker buildx build --output type=oci`` or ``skopeo copy ... oci:``. No daemon or network is used.
+
+Every blob is bound by digest before it is read: the index names one manifest; the manifest, config and
+each layer must hash to the digest and size their descriptor states; and each uncompressed layer must hash
+to the config's ``rootfs.diff_ids`` entry. Layers are applied in order, with OCI whiteouts, into a flat
+regular-file root filesystem tar (``gefi-bundle-tar-v1``, sorted, fixed metadata), which is the candidate the
+shared scanner (``scan_release.py``) and assessor (``components.ts``) read. Symlinks and directories are not
+regular files; they are listed in ``image-binding.json`` as excluded, not packaged.
+
+Components use the current inventory contract (``ComponentInventory``):
+- the image itself, a ``native_package`` that owns every file no Debian package lists;
+- each installed Debian package (``var/lib/dpkg/status``), embedded in the image, owning the files its
+  ``var/lib/dpkg/info/<package>.list`` names, with ``usr/share/doc/<package>/copyright`` as its required
+  license text when the image ships it.
+
+No license is declared for any component. Debian copyright files are shipped and their ``License:`` short
+names are recorded as evidence for review, but choosing an expression is a licence decision, so the
+assessor reports ``software_license_unresolved``. No rights decision is supplied, so every component also
+reports ``exact_component_rights_unresolved_or_prohibited``. A package without its copyright file is a
+producer finding, ``required_notice_unavailable``.
+
+Stdlib only.
+"""
+import argparse
+import gzip
+import hashlib
+import io
+import json
+from pathlib import Path, PurePosixPath
+import re
+import tarfile
+
+DOMAIN_VERSION = "gefi.domain.v1"
+SCOPE = {"tenantId": "service-release", "projectId": "platform-containers"}
+MANIFEST_TYPES = ("application/vnd.oci.image.manifest.v1+json", "application/vnd.docker.distribution.manifest.v2+json")
+CONFIG_TYPES = ("application/vnd.oci.image.config.v1+json", "application/vnd.docker.container.image.v1+json")
+LAYER_TYPES = {
+    "application/vnd.oci.image.layer.v1.tar": False,
+    "application/vnd.oci.image.layer.v1.tar+gzip": True,
+    "application/vnd.docker.image.rootfs.diff.tar": False,
+    "application/vnd.docker.image.rootfs.diff.tar.gzip": True,
+}
+MAX_BLOB_BYTES = 512 * 1024 * 1024
+LIMITATION = "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+
+
+class InventoryRefused(ValueError):
+    """The layout cannot be bound to exact bytes; nothing is inventoried."""
+
+    def __init__(self, reason, detail=""):
+        super().__init__(f"{reason}: {detail}" if detail else reason)
+        self.reason = reason
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def _json(data, reason):
+    try:
+        return json.loads(data)
+    except (UnicodeDecodeError, ValueError) as error:
+        raise InventoryRefused(reason, str(error)) from None
+
+
+def read_blob(layout, descriptor, allowed_types):
+    """Read one blob, refusing it unless its bytes hash to the descriptor's digest and size."""
+    media_type, digest, size = descriptor.get("mediaType"), descriptor.get("digest"), descriptor.get("size")
+    if media_type not in allowed_types:
+        raise InventoryRefused("oci_media_type_unsupported", str(media_type))
+    if not isinstance(digest, str) or not re.fullmatch(r"sha256:[a-f0-9]{64}", digest) or type(size) is not int or not 0 <= size <= MAX_BLOB_BYTES:
+        raise InventoryRefused("oci_descriptor_invalid", str(descriptor))
+    path = layout/"blobs"/"sha256"/digest.removeprefix("sha256:")
+    if not path.is_file() or path.is_symlink():
+        raise InventoryRefused("oci_blob_missing", digest)
+    data = path.read_bytes()
+    if len(data) != size:
+        raise InventoryRefused("oci_blob_size_mismatch", f"{digest} is {len(data)} bytes, descriptor says {size}")
+    if "sha256:" + sha(data) != digest:
+        raise InventoryRefused("oci_blob_digest_mismatch", digest)
+    return data
+
+
+def canonical(name):
+    """A layer member name as a canonical relative path, or a refusal for one that escapes the root."""
+    parts = [part for part in PurePosixPath(name.lstrip("/")).parts if part != "."]
+    if not parts or any(part == ".." for part in parts) or "\\" in name or "\0" in name:
+        raise InventoryRefused("oci_layer_path_unsafe", name)
+    return "/".join(parts)
+
+
+def bind_layout(layout):
+    """Resolve the single image in an OCI layout to its manifest, config and verified layer bytes."""
+    layout = Path(layout)
+    marker = _json((layout/"oci-layout").read_bytes() if (layout/"oci-layout").is_file() else b"null", "oci_layout_invalid")
+    if not isinstance(marker, dict) or marker.get("imageLayoutVersion") != "1.0.0":
+        raise InventoryRefused("oci_layout_invalid", "oci-layout must declare imageLayoutVersion 1.0.0")
+    index = _json((layout/"index.json").read_bytes() if (layout/"index.json").is_file() else b"null", "oci_layout_invalid")
+    manifests = index.get("manifests") if isinstance(index, dict) else None
+    if not isinstance(manifests, list) or len(manifests) != 1:
+        raise InventoryRefused("oci_index_ambiguous", "the layout must name exactly one image manifest")
+    manifest_bytes = read_blob(layout, manifests[0], MANIFEST_TYPES)
+    manifest = _json(manifest_bytes, "oci_manifest_invalid")
+    config_bytes = read_blob(layout, manifest.get("config") or {}, CONFIG_TYPES)
+    config = _json(config_bytes, "oci_config_invalid")
+    diff_ids = (config.get("rootfs") or {}).get("diff_ids")
+    descriptors = manifest.get("layers")
+    if not isinstance(descriptors, list) or not descriptors or not isinstance(diff_ids, list) or len(diff_ids) != len(descriptors):
+        raise InventoryRefused("oci_diff_id_mismatch", "config rootfs.diff_ids must name every layer")
+    layers = []
+    for descriptor, diff_id in zip(descriptors, diff_ids):
+        blob = read_blob(layout, descriptor, tuple(LAYER_TYPES))
+        try:
+            data = gzip.decompress(blob) if LAYER_TYPES[descriptor["mediaType"]] else blob
+        except (OSError, EOFError) as error:
+            raise InventoryRefused("oci_layer_unreadable", f"{descriptor['digest']}: {error}") from None
+        if "sha256:" + sha(data) != diff_id:
+            raise InventoryRefused("oci_diff_id_mismatch", f"{descriptor['digest']} does not decompress to {diff_id}")
+        layers.append({"digest": descriptor["digest"], "diffId": diff_id, "mediaType": descriptor["mediaType"], "tar": data})
+    return {"manifestDigest": manifests[0]["digest"], "configDigest": manifest["config"]["digest"],
+            "reference": (manifests[0].get("annotations") or {}).get("org.opencontainers.image.ref.name"), "layers": layers}
+
+
+def flatten(layers):
+    """Apply layers in order with OCI whiteouts; return regular files and the entries left out."""
+    files, other = {}, {}
+
+    def remove(prefix, keep_self=False):
+        for table in (files, other):
+            for path in [p for p in table if p == prefix or p.startswith(prefix + "/")]:
+                if not (keep_self and path == prefix):
+                    del table[path]
+
+    for layer in layers:
+        with tarfile.open(fileobj=io.BytesIO(layer["tar"]), mode="r:") as archive:
+            for member in archive:
+                path = canonical(member.name)
+                parent, _, base = path.rpartition("/")
+                if base == ".wh..wh..opq":
+                    remove(parent, keep_self=True) if parent else (files.clear(), other.clear())
+                    continue
+                if base.startswith(".wh."):
+                    remove((parent + "/" if parent else "") + base[4:])
+                    continue
+                remove(path)
+                if member.isfile():
+                    files[path] = archive.extractfile(member).read()
+                elif member.islnk():
+                    target = canonical(member.linkname)
+                    if target not in files:
+                        raise InventoryRefused("oci_hardlink_target_missing", f"{path} -> {target}")
+                    files[path] = files[target]
+                elif member.isdir():
+                    other[path] = "directory"
+                elif member.issym():
+                    other[path] = "symlink"
+                else:
+                    raise InventoryRefused("oci_entry_unsupported", path)
+    return files, {path: kind for path, kind in other.items() if kind != "directory"}
+
+
+def flat_tar(files):
+    output = io.BytesIO()
+    with tarfile.open(fileobj=output, mode="w", format=tarfile.USTAR_FORMAT) as bundle:
+        for name in sorted(files):
+            info = tarfile.TarInfo(name)
+            info.size, info.mode, info.mtime, info.uid, info.gid = len(files[name]), 0o644, 0, 0, 0
+            bundle.addfile(info, io.BytesIO(files[name]))
+    return output.getvalue()
+
+
+def dpkg_packages(files):
+    """Installed packages from var/lib/dpkg/status, each with its listed regular files."""
+    status = files.get("var/lib/dpkg/status")
+    if status is None:
+        return []
+    packages = []
+    for stanza in status.decode("utf-8", "replace").split("\n\n"):
+        fields, key = {}, None
+        for line in stanza.splitlines():
+            if line[:1] in (" ", "\t") and key:
+                continue
+            key, _, value = line.partition(":")
+            fields[key.strip()] = value.strip()
+        if not fields.get("Package") or fields.get("Status", "").split()[-1:] != ["installed"]:
+            continue
+        name, arch, version = fields["Package"], fields.get("Architecture", "all"), fields.get("Version", "")
+        listing = files.get(f"var/lib/dpkg/info/{name}:{arch}.list") or files.get(f"var/lib/dpkg/info/{name}.list") or b""
+        owned = sorted({canonical(line) for line in listing.decode("utf-8", "replace").splitlines() if line.strip() not in ("", "/.")} & set(files))
+        packages.append({"name": name, "architecture": arch, "version": version, "files": owned})
+    return sorted(packages, key=lambda p: (p["name"], p["architecture"]))
+
+
+def copyright_licenses(text):
+    """`License:` short names a Debian copyright file names; recorded for review, never declared."""
+    return sorted({line.split(":", 1)[1].strip() for line in text.decode("utf-8", "replace").splitlines()
+                   if line.startswith("License:") and line.split(":", 1)[1].strip()})
+
+
+def build(layout, source_revision, image_name, dockerfile, repository="https://github.com/GenerativeFinance/gefi"):
+    if not re.fullmatch(r"[a-f0-9]{40}", source_revision or ""):
+        raise InventoryRefused("source_revision_invalid", str(source_revision))
+    if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", image_name):
+        raise InventoryRefused("image_name_invalid", image_name)
+    bound = bind_layout(layout)
+    files, excluded = flatten(bound["layers"])
+    if not files:
+        raise InventoryRefused("rootfs_empty")
+    archive = flat_tar(files)
+    file_sha = {path: sha(data) for path, data in files.items()}
+    image_id = "image-" + image_name
+    owners = {path: [] for path in files}
+    components, evidence, findings = [], [], []
+
+    def component(identity, name, kind, version, digest, path, payload, embedded, texts):
+        components.append({"id": identity, "name": name, "kind": kind, "version": version, "scope": SCOPE,
+                           "source": {"repository": repository, "revision": source_revision if kind == "native_package" else None,
+                                      "artifactDigest": digest, "path": path},
+                           "payloadPaths": payload, "embeddedIn": embedded, "softwareLicenseExpression": None,
+                           "requiredTexts": [{"path": p, "sha256": file_sha[p], "role": "license"} for p in texts],
+                           "intendedUses": ["execute", "redistribute_code"], "rightsDecisionId": None, "datasetPolicyDigest": None,
+                           "limitations": [LIMITATION]})
+        for path in set(payload) | set(texts):
+            owners[path].append(identity)
+
+    packages = dpkg_packages(files)
+    owned = set()
+    for package in packages:
+        identity = "deb-" + sha(f"{package['name']}:{package['architecture']}:{package['version']}".encode())[:16]
+        copyright_path = f"usr/share/doc/{package['name']}/copyright"
+        texts = [copyright_path] if copyright_path in files and files[copyright_path] else []
+        payload = [p for p in package["files"] if p not in texts] or texts
+        if not payload:
+            findings.append({"component": identity, "reason": "package_files_absent"})
+            continue
+        owned |= set(payload) | set(texts)
+        component(identity, package["name"], "dependency", package["version"],
+                  sha(json.dumps({p: file_sha[p] for p in payload + texts}, sort_keys=True).encode()),
+                  f"deb:{package['name']}:{package['architecture']}", payload, image_id, texts)
+        unresolved = ["software_license_not_declared"] + ([] if texts else ["required_notice_unavailable"])
+        findings.extend({"component": identity, "reason": reason} for reason in unresolved)
+        evidence.append({"componentId": identity, "name": package["name"], "version": package["version"],
+                         "architecture": package["architecture"], "copyright": copyright_path if texts else None,
+                         "copyrightLicenseNames": copyright_licenses(files[copyright_path]) if texts else [],
+                         "unresolvedInterpretation": unresolved})
+    image_payload = sorted(set(files) - owned)
+    if not image_payload:
+        raise InventoryRefused("image_payload_empty", "every file belongs to a package; nothing identifies the image")
+    component(image_id, image_name, "native_package", bound["manifestDigest"], bound["manifestDigest"].removeprefix("sha256:"),
+              dockerfile, image_payload, None, [])
+    components.insert(0, components.pop())  # the image first, then its packages
+    findings.insert(0, {"component": image_id, "reason": "software_license_not_declared"})
+    evidence.insert(0, {"componentId": image_id, "name": image_name, "version": bound["manifestDigest"], "copyright": None,
+                        "copyrightLicenseNames": [], "unresolvedInterpretation": ["software_license_not_declared"]})
+    inventory = {"schemaVersion": DOMAIN_VERSION, "id": f"container-{image_name}", "sourceRevision": source_revision,
+                 "candidate": {"id": f"container-{image_name}-rootfs", "sha256": sha(archive), "mediaType": "application/x-tar", "bytes": len(archive)},
+                 "components": components,
+                 "files": [{"path": p, "sha256": file_sha[p], "bytes": len(files[p]), "componentIds": sorted(owners[p])} for p in sorted(files)]}
+    binding = {"sourceRevision": source_revision, "image": image_name, "dockerfile": dockerfile, "reference": bound["reference"],
+               "manifestDigest": bound["manifestDigest"], "configDigest": bound["configDigest"],
+               "layers": [{"digest": l["digest"], "diffId": l["diffId"], "mediaType": l["mediaType"]} for l in bound["layers"]],
+               "rootfsSha256": sha(archive), "rootfsBytes": len(archive), "regularFiles": len(files),
+               "excluded": [{"path": p, "kind": k} for p, k in sorted(excluded.items())]}
+    return archive, inventory, binding, {"components": evidence, "findings": findings}
+
+
+OUTPUTS = ("rootfs.tar", "inventory.json", "image-binding.json", "license-evidence.json")
+
+
+def render(archive, inventory, binding, evidence):
+    text = lambda value: (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
+    return dict(zip(OUTPUTS, (archive, text(inventory), text(binding), text(evidence))))
+
+
+def write(out, outputs):
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=False)
+    for name, data in outputs.items():
+        (out/name).write_bytes(data)
+
+
+def check(out, outputs):
+    """Refuse a retained inventory that no longer matches what the layout produces now."""
+    out = Path(out)
+    stale = [name for name, data in outputs.items() if not (out/name).is_file() or (out/name).read_bytes() != data]
+    if stale:
+        raise InventoryRefused("container_inventory_stale", ", ".join(stale))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("layout", type=Path, help="OCI image layout directory")
+    parser.add_argument("--source-revision", required=True)
+    parser.add_argument("--image", required=True, help="image name, e.g. verifier")
+    parser.add_argument("--dockerfile", required=True, help="repository path of the Dockerfile that built it")
+    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--check", action="store_true", help="compare with a retained output instead of writing")
+    args = parser.parse_args(argv)
+    try:
+        outputs = render(*build(args.layout, args.source_revision, args.image, args.dockerfile))
+        check(args.out, outputs) if args.check else write(args.out, outputs)
+    except InventoryRefused as error:
+        print(json.dumps({"status": "refused", "reason": error.reason, "detail": str(error)}))
+        return 2
+    binding = json.loads(outputs["image-binding.json"])
+    print(json.dumps({"status": "checked" if args.check else "written", "manifestDigest": binding["manifestDigest"],
+                      "rootfsSha256": binding["rootfsSha256"], "components": len(json.loads(outputs["inventory.json"])["components"])}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
