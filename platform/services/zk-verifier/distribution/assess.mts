@@ -1,14 +1,15 @@
-// Consume Session02's existing inventory and exact-artifact assessment unchanged.
+// Assess the exact candidate with its own component rules and scanner (#92).
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const [contractsArg,outArg,python]=process.argv.slice(2);
-if(!contractsArg||!outArg||!python)throw new Error('contracts checkout, evidence directory and actual Python required');
-const contracts=resolve(contractsArg),out=resolve(outArg);
-const source=execFileSync('git',['rev-parse','HEAD'],{cwd:contracts,encoding:'utf8'}).trim();
-if(source!=='4e29ade5200b4ac1ec609635ce3b775d53eca13f')throw new Error('owner contract source mismatch');
-if(execFileSync('git',['status','--porcelain','--','platform/packages/schemas/src/domain'],{cwd:contracts,encoding:'utf8'}).trim())throw new Error('owner contract source modified');
+import {bindCandidate} from './candidate.mts';
+const [checkoutArg,outArg,python]=process.argv.slice(2);
+if(!checkoutArg||!outArg||!python)throw new Error('candidate checkout, evidence directory and actual Python required');
+const contracts=resolve(checkoutArg),out=resolve(outArg);
+// Refuses a stale or mismatched candidate before any rule is loaded.
+const binding=bindCandidate(contracts,out);
+const source=binding.ruleSource;
 const {ComponentInventory,assessDistribution}=await import(pathToFileURL(join(contracts,'platform/packages/schemas/src/domain/components.ts')).href);
 const inventory=ComponentInventory.parse(JSON.parse(readFileSync(join(out,'inventory.json'),'utf8')));
 const reader={async scan(){
@@ -19,5 +20,5 @@ const reader={async scan(){
 const result=await assessDistribution(inventory,reader,{decision:()=>undefined,datasetPolicy:()=>undefined},new Date().toISOString(),
   {subjectId:'controlled-inspection',tenantId:'service-release',projectIds:['native-service'],permissions:['artifacts:publish']});
 if(result.status!=='blocked'||!result.failures.some((f:any)=>f.reason==='software_license_unresolved')||!result.failures.some((f:any)=>f.reason==='exact_component_rights_unresolved_or_prohibited'))throw new Error('unresolved real distribution unexpectedly accepted');
-writeFileSync(join(out,'owner-assessment.json'),JSON.stringify({...result,sharedContractSource:source,scope:'Controlled local inspection; no production grant or publication decision.'},null,2)+'\n');
+writeFileSync(join(out,'owner-assessment.json'),JSON.stringify({...result,assessmentRuleSource:source,candidateBinding:binding,scope:'Controlled local inspection; no production grant or publication decision.'},null,2)+'\n');
 console.log(JSON.stringify({sourceRevision:inventory.sourceRevision,status:result.status,components:inventory.components.length,failures:result.failures.length,node:process.versions.node}));

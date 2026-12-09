@@ -14,7 +14,7 @@ import subprocess
 import tarfile
 import tomllib
 
-CONTRACT_SOURCE = '4e29ade5200b4ac1ec609635ce3b775d53eca13f'
+SCANNER_PATH = 'platform/ci/scan_release.py'
 UPSTREAM = '1a8192fb1552ae4e124ef305841e81f540079d43'
 HERE = Path(__file__).resolve().parent
 SCOPE = {'tenantId': 'service-release', 'projectId': 'native-service'}
@@ -33,11 +33,16 @@ def command(argv, cwd=HERE):
     return subprocess.check_output(argv, cwd=cwd, text=True, timeout=120).strip()
 
 
-def scanner(checkout):
-    if command(['git', 'rev-parse', 'HEAD'], checkout) != CONTRACT_SOURCE:
+def repository_root():
+    return Path(command(['git', 'rev-parse', '--show-toplevel']))
+
+
+def scanner(checkout, revision):
+    """The candidate's own flat-tar scanner: the checkout at the candidate revision, file unmodified (#92)."""
+    if command(['git', 'rev-parse', 'HEAD'], checkout) != revision:
         raise ValueError('shared_scanner_source_mismatch')
-    path = checkout/'platform/ci/scan_release.py'
-    original = subprocess.check_output(['git','show',CONTRACT_SOURCE+':platform/ci/scan_release.py'],cwd=checkout)
+    path = checkout/SCANNER_PATH
+    original = subprocess.check_output(['git','show',revision+':'+SCANNER_PATH],cwd=checkout)
     if path.read_bytes() != original:
         raise ValueError('shared_scanner_modified')
     spec = importlib.util.spec_from_file_location('owner_release_scanner',path)
@@ -103,15 +108,15 @@ def verify(archive, inventory, expected, reader):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--contracts',type=Path,required=True)
+    parser.add_argument('--contracts',type=Path,default=None,help='candidate checkout holding the scanner; defaults to this repository')
     parser.add_argument('--upstream',type=Path,required=True)
     parser.add_argument('--toolchain',default='1.91.1')
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args(); out=args.out.resolve(); out.mkdir(parents=True,exist_ok=False)
     root=Path(command(['git','rev-parse','--show-toplevel'])); source=command(['git','rev-parse','HEAD'],root)
-    if command(['git','status','--porcelain','--','platform/services/zk-verifier','platform/packages/service-contracts'],root):
+    if command(['git','status','--porcelain','--','platform/services/zk-verifier','platform/packages/service-contracts',SCANNER_PATH],root):
         raise SystemExit('commit service/packaging source before retaining evidence')
-    contracts=args.contracts.resolve(); upstream=args.upstream.resolve(); reader=scanner(contracts)
+    contracts=(args.contracts or root).resolve(); upstream=args.upstream.resolve(); reader=scanner(contracts,source)
     if command(['git','rev-parse','HEAD'],upstream)!=UPSTREAM: raise ValueError('upstream_source_mismatch')
     manifest=HERE.parent/'Cargo.toml'; cargo=['cargo','+'+args.toolchain]
     # Default normal binary, no fault feature, no inherited feature selection.
@@ -214,7 +219,7 @@ def main():
       'cargoLockSha256':sha((manifest.parent/'Cargo.lock').read_bytes()),'normalBinarySha256':sha(binary),'normalBinaryBytes':len(binary),
       'artifactSha256':sha(archive),'artifactBytes':len(archive),'componentCount':len(components),'packagedFiles':len(files),
       'compilerArtifactPackageCount':len(compiled),'recoveredNotices':sorted(recovered_used),
-      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
+      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),'sharedScannerSource':source,'upstreamSource':UPSTREAM,
       'integrity':'passed','releaseEligibility':'blocked','blockingFindings':problems,
       'rights':'No exact-candidate trusted software rights decisions supplied. Dataset/model permissions are separate; none are packaged.',
       'roles':['root verifier','resident native worker dispatched by the SAME normal executable'],
