@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PaymentQuoteRecovery } from "@/components/m8/payment-quote-recovery";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { Shell } from "@/components/m8/shell";
 import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
@@ -58,6 +59,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     </section>}
     {model.slug === "re-acquisition-underwriter" && <Link className="btn" href="/models/re-acquisition-underwriter/refinance">Inspect retained refinance context</Link>}
     {model.experimentId === "GF-M14" && <PaymentReadback hasObservation={(await searchParams).settlement !== "absent"} />}
+    {model.experimentId === "GF-M14" && <PaymentQuoteRecovery />}
     {model.slug === "momentum-factor-screener" && <MomentumExclusions />}
     {!vc && <StatePanel title="Executable version unavailable" tone="warning">
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.

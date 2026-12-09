@@ -1,0 +1,78 @@
+{
+  "dataKind": "synthetic",
+  "source": {
+    "revision": "b95e13346ea72ddfff326a00c03911298be273d8",
+    "protocolRevision": "c23b2546bed5b1298d4cafc04a97b5efac95fc8e",
+    "profile": "gfm14-quote-decision-v1",
+    "modelVersion": "payment-quote-decision-1.0.0",
+    "result": "platform/evaluation/results/gfm14-quote-decision/attempt-1/result.json",
+    "resultSha256": "34a18d5bb11cf5be589dee328780a1e8f6fc817d1d597f6dd9ad1517ca181936",
+    "resultCanonicalSha256": "4511941757e2c57a53930d6f2d3b55332117a01c1b94c9776006bf84d9ec7b56"
+  },
+  "selection": {
+    "kind": "decision",
+    "caseId": "quote-expiry-at-request",
+    "inputSha256": "35eaca23964098ee72ae03f6750b3be0a7e77d9fbf7934e3f82ea71f1ee10603",
+    "result": "no_feasible_route",
+    "paymentId": "synthetic-payment",
+    "decisionAt": "2026-03-02T09:00:00Z",
+    "requestTime": "2026-03-02T09:00:00Z",
+    "sourceCurrency": "USD",
+    "destinationCurrency": "EUR",
+    "amountMinor": "10000",
+    "minorDigits": {
+      "source": 2,
+      "destination": 2
+    },
+    "paymentInitiation": "not_supported_recommendation_only",
+    "executionStatus": "not_requested",
+    "fxStalenessPolicy": "quoted_at_and_expires_at_only",
+    "recommendedRoute": null,
+    "rejectedRoutes": [
+      {
+        "routeId": "D",
+        "hops": [
+          {
+            "hopId": "D",
+            "provider": "provider-D",
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "quoteId": "QD",
+            "quotedAt": "2026-03-02T08:55:00Z",
+            "expiresAt": "2026-03-02T09:00:00Z",
+            "startTime": "2026-03-02T09:00:00Z"
+          }
+        ],
+        "rejections": [
+          "expired_quote"
+        ]
+      }
+    ],
+    "limitations": [
+      "Recommendation only: no payment is authorised, initiated or transmitted.",
+      "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified."
+    ]
+  },
+  "replies": [
+    {
+      "id": "fresh-quote",
+      "label": "Fresh quote on the same route",
+      "caseId": "quote-valid-one-second"
+    },
+    {
+      "id": "fallback-route",
+      "label": "Fallback route while the direct quote stays expired",
+      "caseId": "stale-expired-fx"
+    },
+    {
+      "id": "refused-direction",
+      "label": "Reply with a quote in the wrong currency direction",
+      "caseId": "invalid-quote-direction"
+    },
+    {
+      "id": "refused-tier-table",
+      "label": "Reply with an unsupported fee tier table",
+      "caseId": "unsupported-tier-table"
+    }
+  ]
+}

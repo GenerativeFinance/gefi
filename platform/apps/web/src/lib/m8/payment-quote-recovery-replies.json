@@ -1,0 +1,141 @@
+{
+  "dataKind": "synthetic",
+  "resultCanonicalSha256": "4511941757e2c57a53930d6f2d3b55332117a01c1b94c9776006bf84d9ec7b56",
+  "replies": [
+    {
+      "id": "fresh-quote",
+      "label": "Fresh quote on the same route",
+      "kind": "decision",
+      "caseId": "quote-valid-one-second",
+      "inputSha256": "87a7897a8a87521e7fc62ad890317eb0bb8e7cb4e0b44377c16144ef05e062b0",
+      "result": "route_recommended",
+      "paymentId": "synthetic-payment",
+      "decisionAt": "2026-03-02T09:00:00Z",
+      "requestTime": "2026-03-02T09:00:00Z",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "EUR",
+      "amountMinor": "10000",
+      "minorDigits": {
+        "source": 2,
+        "destination": 2
+      },
+      "paymentInitiation": "not_supported_recommendation_only",
+      "executionStatus": "not_requested",
+      "fxStalenessPolicy": "quoted_at_and_expires_at_only",
+      "recommendedRoute": {
+        "routeId": "D",
+        "hops": [
+          {
+            "hopId": "D",
+            "provider": "provider-D",
+            "fromCurrency": "USD",
+            "toCurrency": "EUR",
+            "quoteId": "QD",
+            "quotedAt": "2026-03-02T08:55:00Z",
+            "expiresAt": "2026-03-02T09:00:01Z",
+            "startTime": "2026-03-02T09:00:00Z"
+          }
+        ],
+        "rejections": [],
+        "landedAmountMinor": "7912",
+        "arrivalTime": "2026-03-02T09:30:00Z"
+      },
+      "rejectedRoutes": [],
+      "limitations": [
+        "Recommendation only: no payment is authorised, initiated or transmitted.",
+        "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified."
+      ]
+    },
+    {
+      "id": "fallback-route",
+      "label": "Fallback route while the direct quote stays expired",
+      "kind": "decision",
+      "caseId": "stale-expired-fx",
+      "inputSha256": "6c07b36569c6d363e1ef47ddc0708b4dadbb24b6b7666642239b6ac4c45b38f6",
+      "result": "route_recommended",
+      "paymentId": "synthetic-payment",
+      "decisionAt": "2026-03-02T09:00:00Z",
+      "requestTime": "2026-03-02T09:00:00Z",
+      "sourceCurrency": "USD",
+      "destinationCurrency": "EUR",
+      "amountMinor": "10000",
+      "minorDigits": {
+        "source": 2,
+        "destination": 2
+      },
+      "paymentInitiation": "not_supported_recommendation_only",
+      "executionStatus": "not_requested",
+      "fxStalenessPolicy": "quoted_at_and_expires_at_only",
+      "recommendedRoute": {
+        "routeId": "H1>H2",
+        "hops": [
+          {
+            "hopId": "H1",
+            "provider": "provider-H1",
+            "fromCurrency": "USD",
+            "toCurrency": "GBP",
+            "quoteId": "QH1",
+            "quotedAt": "2026-03-02T08:55:00Z",
+            "expiresAt": "2026-03-02T11:00:00Z",
+            "startTime": "2026-03-02T09:00:00Z"
+          },
+          {
+            "hopId": "H2",
+            "provider": "provider-H2",
+            "fromCurrency": "GBP",
+            "toCurrency": "EUR",
+            "quoteId": "QH2",
+            "quotedAt": "2026-03-02T08:55:00Z",
+            "expiresAt": "2026-03-02T11:00:00Z",
+            "startTime": "2026-03-02T09:10:00Z"
+          }
+        ],
+        "rejections": [],
+        "landedAmountMinor": "7960",
+        "arrivalTime": "2026-03-02T09:30:00Z"
+      },
+      "rejectedRoutes": [
+        {
+          "routeId": "D",
+          "hops": [
+            {
+              "hopId": "D",
+              "provider": "provider-D",
+              "fromCurrency": "USD",
+              "toCurrency": "EUR",
+              "quoteId": "QD",
+              "quotedAt": "2026-03-01T08:00:00Z",
+              "expiresAt": "2026-03-02T08:59:00Z",
+              "startTime": "2026-03-02T09:00:00Z"
+            }
+          ],
+          "rejections": [
+            "expired_quote"
+          ]
+        }
+      ],
+      "limitations": [
+        "Recommendation only: no payment is authorised, initiated or transmitted.",
+        "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified."
+      ]
+    },
+    {
+      "id": "refused-direction",
+      "label": "Reply with a quote in the wrong currency direction",
+      "kind": "refused",
+      "caseId": "invalid-quote-direction",
+      "inputSha256": "6cd4f4745c353897c4563fec2ddcdaa2e86b270a1e73f42797adb771adf78045",
+      "code": "QUOTE_CURRENCY_MISMATCH",
+      "field": "hops[0].fxQuote"
+    },
+    {
+      "id": "refused-tier-table",
+      "label": "Reply with an unsupported fee tier table",
+      "kind": "refused",
+      "caseId": "unsupported-tier-table",
+      "inputSha256": "06133d8eabf705694bbd2061a9d5bf18576d0ca92bfd05e219f0446c40499400",
+      "code": "INPUT_FIELDS",
+      "field": "hops[0]"
+    }
+  ]
+}
