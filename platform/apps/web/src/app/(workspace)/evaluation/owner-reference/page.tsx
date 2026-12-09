@@ -34,13 +34,14 @@ export default async function OwnerReference({
     observation?: string | string[];
     compare?: string | string[];
     ipoScenario?: string | string[];
+    ipoTerms?: string | string[];
   }>;
 }) {
-  const { profile, observation, compare, ipoScenario } = await searchParams;
+  const { profile, observation, compare, ipoScenario, ipoTerms } = await searchParams;
   if (ipoScenario !== undefined) {
     return (
       <Shell active="eval" crumbs={["Evaluation", "Recorded financial validation", "IPO offering"]}>
-        <IpoRecordedReview scenarioId={ipoScenario} />
+        <IpoRecordedReview scenarioId={ipoScenario} terms={ipoTerms} />
         <Link className="btn" href={route}>Back to recorded financial validation</Link>
       </Shell>
     );
