@@ -37,6 +37,11 @@ try {
       assert.ok((await theme.locator("summary").first().innerText()).includes(row.full));
       const table = theme.getByRole("region"); await table.focus();
       assert.equal(await table.evaluate(element => element === document.activeElement), true);
+      if (width === 390) {
+        await table.press("ArrowRight");
+        await page.waitForFunction(element => element.scrollLeft > 0, await table.elementHandle());
+        await table.evaluate(element => { element.scrollLeft = 0; });
+      }
     }
     const unsupported = panel.getByTestId("macro-theme-unsupported");
     await unsupported.locator("summary").focus(); await unsupported.locator("summary").press("Enter");

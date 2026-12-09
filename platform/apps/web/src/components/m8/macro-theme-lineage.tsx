@@ -45,7 +45,8 @@ export function MacroThemeLineage() {
                 <dt>First publication used</dt><dd><time dateTime={source.firstPublishedOn}>{source.firstPublishedOn}</time> · value {source.first.value}</dd>
                 <dt>Recorded vintage at signal</dt><dd><time dateTime={source.latestVintageOn}>{source.latestVintageOn}</time> · value {source.vintage.value}</dd>
                 <dt>Consensus snapshot</dt><dd><time dateTime={source.consensus.snapshotOn}>{source.consensus.snapshotOn}</time> · value {source.consensus.value}</dd>
-                <dt>Recorded surprise / scale</dt><dd>{source.standardisedSurprise} / declared scale {source.declaredScale}</dd>
+                <dt>Recorded standardized surprise</dt><dd>{source.standardisedSurprise}</dd>
+                <dt>Declared scale</dt><dd>{source.declaredScale}</dd>
               </dl>
               <p className="xs"><a href={sourceHref}>Inspect {source.series} source fields in this retained record</a> · <code>{source.first.pointer}</code></p>
               {source.otherSuppliedVintages.length > 0 && <details data-testid={`macro-revision-${row.theme}-${source.series}`}>
@@ -58,6 +59,7 @@ export function MacroThemeLineage() {
           </ul>
           <h3 className="b">Recorded constituent calculation</h3>
           <p className="sm">{evidence.formula}. These are existing #915 outputs; this page does not recalculate them. Supplied issuer, country and loading definitions are synthetic, not reviewed market classifications.</p>
+          <p className={`sm mu ${styles.scrollHint}`}>Scroll the calculation table horizontally to inspect every column; keyboard users can focus it and use the arrow keys.</p>
           <div className={`tw ${styles.table}`} role="region" aria-label={`${themeLabel(row.theme)} constituent calculation`} tabIndex={0}>
             <table className="tbl">
               <caption>{themeLabel(row.theme)} · contributions in capital fraction × theme loading</caption>

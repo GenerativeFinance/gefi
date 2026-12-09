@@ -85,3 +85,18 @@
 .table th {
   white-space: normal;
 }
+
+.reader h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.scrollHint {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .scrollHint {
+    display: block;
+  }
+}
