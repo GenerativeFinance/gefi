@@ -569,11 +569,41 @@ def financial():
     return write_report("financial", checks)
 
 
+def containers(event=None, smoke=None):
+    """#963: build and smoke the container stack when the change reaches a Docker context, else say why not.
+
+    The applicability check always passes and always carries a reason; Required rejects an affected change
+    whose smoke is missing or failed. A manual dispatch (or any event other than a PR or a push) runs the
+    full smoke, because HEAD^1..HEAD does not describe what it is validating.
+    """
+    import containers as context
+
+    event = os.environ.get("GITHUB_EVENT_NAME", "") if event is None else event
+    force = None if event in ("", "pull_request", "push") else f"{event} event"
+    decision = context.assess(force_reason=force)
+    checks = [{"name": "container-applicability", "status": "passed", "counts": None, **decision}]
+    if decision["affected"]:
+        output = Path(os.environ.get("CI_CONTAINER_SMOKE_OUTPUT", RESULTS / "containers-smoke"))
+        command = smoke or [sys.executable, "scripts/docker-smoke.py", "--output", str(output)]
+        code, _ = execute(command, timeout=2700)
+        checks.append({"name": "container-smoke", "status": "passed" if code == 0 else "failed", "exit_code": code,
+                       "counts": None, "reason": f"docker-smoke.py exited {code}; step reports in {output.name}/"})
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a") as stream:
+            stream.write(f"## Platform / Containers\n\n{decision['reason']}\n")
+            for image, paths in decision["images"].items():
+                stream.write(f"- {image}: {len(paths)} matched path(s)\n")
+            if decision["affected"]:
+                stream.write(f"\ncontainer-smoke: {checks[-1]['status']} (exit {checks[-1]['exit_code']})\n")
+    return write_report("containers", checks)
+
+
 def main():
     from benchmark_profiles import PROFILES, run_profile
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "release", "research", "financial", "benchmark"])
+    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "containers", "release", "research", "financial", "benchmark"])
     parser.add_argument("--profile", choices=sorted(PROFILES), help="Explicit optional benchmark profile")
     parser.add_argument("--enable-benchmark", action="store_true", help="Measure the selected benchmark; otherwise retain skipped/unmeasured evidence")
     args = parser.parse_args()
@@ -583,7 +613,7 @@ def main():
         return run_profile(args.profile, args.enable_benchmark, root=ROOT, results=RESULTS, execute=execute, identity=identity)
     if args.profile or args.enable_benchmark:
         parser.error("benchmark flags require the benchmark lane")
-    return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts,
+    return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts, "containers": containers,
             "release": release, "research": research, "financial": financial}[args.lane]()
 
 
