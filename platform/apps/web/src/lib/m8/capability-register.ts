@@ -111,7 +111,7 @@ export const CAPABILITIES: Capability[] = [
     endpoint: null,
     evidence: "scripts/job-history-browser-check.mjs",
     environment: "browser-local demo",
-    operatorAction: "No job-history service is read; the page renders typed snapshot examples (#71 is closed and concerns billing). The evidence check's entry link was renamed on /deployments and must be updated before this page can be observed again.",
+    operatorAction: "No job-history service is read; the page renders typed snapshot examples (#71 is closed and concerns billing). The evidence check now follows the renamed 'Inspect recovered job sample' entry on /deployments.",
   },
   {
     id: "experiment-receipt",
@@ -136,5 +136,6 @@ export const CAPABILITIES: Capability[] = [
 export const OBSERVATIONS = observations as Observation[];
 
 export function latestObservation(id: string): Observation | null {
-  return OBSERVATIONS.filter((o) => o.capability === id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+  // Observations are appended in order, so on the same date the later entry is the newer reading.
+  return [...OBSERVATIONS].reverse().filter((o) => o.capability === id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
 }

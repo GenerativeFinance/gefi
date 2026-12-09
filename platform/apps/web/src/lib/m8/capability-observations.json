@@ -134,5 +134,21 @@
     "command": "WEB_TEST_URL=<next start at 513a50c5> node scripts/reflow-browser-check.mjs",
     "result": "passed",
     "summary": "33 routes at 1440/1024/720/390/320 px (165 combinations), 0 failures; 2 deferred unreachable table regions on /evaluation and /reviews (#434)."
+  },
+  {
+    "capability": "job-history",
+    "revision": "b4fc33bb",
+    "date": "2026-12-09",
+    "command": "WEB_TEST_URL=<next start at main b4fc33bb + #1033> node scripts/job-history-browser-check.mjs",
+    "result": "passed",
+    "summary": "After updating the check's entry link to 'Inspect recovered job sample' (it opens the same retry-running example): snapshot, history, measurements, keyboard order, missing-example recovery at 1440, 1024, 768, 390 and 320 px; no page errors."
+  },
+  {
+    "capability": "authorized-cash-review",
+    "revision": "b4fc33bb",
+    "date": "2026-12-09",
+    "command": "GEFI_CASH_DATABASE_URL=<empty local PostgreSQL 16 database> GEFI_CASH_PYTHON=/usr/bin/python3 GEFI_CASH_API_PORT=4401 WEB_TEST_URL=<next start at main b4fc33bb + #1033> pnpm --dir api exec tsx ../web/scripts/authorized-cash-browser-check.mjs",
+    "result": "passed",
+    "summary": "Real owner API on PostgreSQL with fixture bearer identities at 1440 and 390 px: pending download refused, two fixture reviewers approve, approved bytes match review and receipt digests, revoked grant clears values, restored grant downloads the same bytes; 0 page errors. The check's input-use assertion was updated to the policy-terms wording from 3cd28b79 (#101)."
   }
 ]

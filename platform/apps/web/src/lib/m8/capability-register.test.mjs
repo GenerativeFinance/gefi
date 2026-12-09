@@ -36,3 +36,9 @@ test("a capability without an observation reports none rather than a default pas
   if (unobserved) assert.equal(latestObservation(unobserved.id), null);
   assert.equal(latestObservation("no-such-capability"), null);
 });
+
+test("a later observation on the same date supersedes an earlier one", () => {
+  const sameDay = OBSERVATIONS.filter((o) => o.capability === "job-history" && o.date === "2026-12-09");
+  assert.ok(sameDay.length >= 2);
+  assert.deepEqual(latestObservation("job-history"), sameDay.at(-1));
+});
