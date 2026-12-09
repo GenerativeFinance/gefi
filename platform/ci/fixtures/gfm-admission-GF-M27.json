@@ -20,7 +20,7 @@
     }
   },
   "source": {
-    "revision": "f512d0e6f735745573d382b107306f62d1400f97",
+    "revision": "f29f644d426e8b667fbff1ba7a42cc2347c063a1",
     "digest": "557a3ae6cb935524d2aa56ba8c6f8e291ba753f2f79e764f9fd331493b4d26d8"
   },
   "environment": {
@@ -34,7 +34,7 @@
     }
   },
   "manifest": {
-    "manifestId": "6c4efc43a0ca47db0b85cdee169bfccfb2071b4c6a5f99866296f26be375c4ba",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
     "body": {
       "schemaVersion": "gefi.domain.v1",
       "scope": {
@@ -43,7 +43,7 @@
       },
       "modelDefinitionId": "model-recapitalization-model",
       "modelVersionId": "recapitalization-1_0_0",
-      "sourceRevision": "f512d0e6f735745573d382b107306f62d1400f97",
+      "sourceRevision": "f29f644d426e8b667fbff1ba7a42cc2347c063a1",
       "sourceDigest": "557a3ae6cb935524d2aa56ba8c6f8e291ba753f2f79e764f9fd331493b4d26d8",
       "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
       "engine": {
@@ -114,7 +114,7 @@
       "tenantId": "synthetic",
       "projectId": "financial-conformance"
     },
-    "manifestId": "6c4efc43a0ca47db0b85cdee169bfccfb2071b4c6a5f99866296f26be375c4ba",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
     "criteria": [
       {
         "id": "reference-check-agreement",
@@ -174,9 +174,9 @@
   "attempt": {
     "id": "GF-M27-attempt-1",
     "runId": "GF-M27",
-    "manifestId": "6c4efc43a0ca47db0b85cdee169bfccfb2071b4c6a5f99866296f26be375c4ba",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
     "parentAttemptId": null,
-    "createdAt": "2026-12-09T00:09:23.705Z"
+    "createdAt": "2026-12-09T00:20:01.352Z"
   },
   "receipt": {
     "id": "GF-M27-receipt-1",
@@ -186,7 +186,7 @@
     },
     "runId": "GF-M27",
     "attemptId": "GF-M27-attempt-1",
-    "manifestId": "6c4efc43a0ca47db0b85cdee169bfccfb2071b4c6a5f99866296f26be375c4ba",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
     "modelVersionId": "recapitalization-1_0_0",
     "artifact": {
       "id": "gfm-experiment-GF-M27",
@@ -194,7 +194,7 @@
       "mediaType": "application/json",
       "bytes": 7443
     },
-    "createdAt": "2026-12-09T00:09:30.633Z"
+    "createdAt": "2026-12-09T00:20:09.465Z"
   },
   "result": {
     "schemaVersion": "gefi.domain.v1",
@@ -209,11 +209,11 @@
       "schemaVersion": "gefi.contracts.v1",
       "runId": "GF-M27",
       "status": "passed",
-      "sourceRevision": "f512d0e6f735745573d382b107306f62d1400f97"
+      "sourceRevision": "f29f644d426e8b667fbff1ba7a42cc2347c063a1"
     },
     "attemptId": "GF-M27-attempt-1",
     "parentAttemptId": null,
-    "manifestId": "6c4efc43a0ca47db0b85cdee169bfccfb2071b4c6a5f99866296f26be375c4ba",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
     "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
     "dataVersions": [],
     "configurationDigest": "9a63f68ca4ce8f0c0fc5a7ddebf9b88c494a31be426c1db76ef4acae75ad447c",
@@ -312,8 +312,8 @@
     ],
     "suite": null,
     "processExitCode": 0,
-    "startedAt": "2026-12-09T00:09:23.705Z",
-    "completedAt": "2026-12-09T00:09:30.633Z",
+    "startedAt": "2026-12-09T00:20:01.352Z",
+    "completedAt": "2026-12-09T00:20:09.465Z",
     "states": {
       "computation": "passed",
       "proof": "not_run",
@@ -333,8 +333,8 @@
     "experimentVersion": "v1",
     "attemptId": "GF-M27-attempt-1",
     "status": "passed",
-    "sourceRevision": "f512d0e6f735745573d382b107306f62d1400f97",
-    "manifestId": "6c4efc43a0ca47db0b85cdee169bfccfb2071b4c6a5f99866296f26be375c4ba",
+    "sourceRevision": "f29f644d426e8b667fbff1ba7a42cc2347c063a1",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
     "parentAttemptId": null,
     "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
     "dataVersions": [],
