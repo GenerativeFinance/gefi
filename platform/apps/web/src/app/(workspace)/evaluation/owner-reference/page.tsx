@@ -4,6 +4,8 @@ import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
 import { EvaluationResultKinds } from "@/components/m8/evaluation-result-kinds";
 import { OwnerCaseValues } from "@/components/m8/owner-case-values";
+import { PurchaseReview } from "@/components/m8/purchase-review";
+import { purchaseReviewHref } from "@/lib/m8/purchase-review";
 import {
   criterionLabels,
   ownerEvaluation,
@@ -16,6 +18,7 @@ import {
   studyReading,
 } from "@/lib/m8/owner-evaluation-readable";
 import styles from "./owner-reference.module.css";
+import { IpoRecordedReview } from "@/components/m8/ipo-recorded-review";
 
 export const metadata = { title: "Recorded financial validation — GeFi" };
 const route = "/evaluation/owner-reference";
@@ -32,9 +35,30 @@ export default async function OwnerReference({
     profile?: string | string[];
     observation?: string | string[];
     compare?: string | string[];
+    ipoScenario?: string | string[];
+    view?: string | string[];
+    revision?: string | string[];
   }>;
 }) {
-  const { profile, observation, compare } = await searchParams;
+  const { profile, observation, compare, ipoScenario, view, revision } = await searchParams;
+  if (ipoScenario !== undefined) {
+    return (
+      <Shell active="eval" crumbs={["Evaluation", "Recorded financial validation", "IPO offering"]}>
+        <IpoRecordedReview scenarioId={ipoScenario} />
+        <Link className="btn" href={route}>Back to recorded financial validation</Link>
+      </Shell>
+    );
+  }
+  if (profile === "purchase-price-allocation") {
+    return <Shell active="eval" crumbs={["Evaluation", "Purchase price allocation"]} axes={[
+      { icon: "db", label: "Data", value: "Public synthetic fixtures" },
+      { icon: "cpu", label: "Compute", value: "Recorded owner observations" },
+      { icon: "shield", label: "Verification", value: "Financial reference checks" },
+      { icon: "flag", label: "Environment", value: "Research" },
+    ]}>
+      <PurchaseReview view={view} observation={observation} revision={revision} />
+    </Shell>;
+  }
   const study = ownerEvaluation.profiles.find(
     (item) => item.profile === (profile ?? ownerEvaluation.profiles[0].profile),
   );
@@ -81,6 +105,7 @@ export default async function OwnerReference({
       </div>
       <EvaluationResultKinds />
       <nav aria-label="Reference studies" className="card row">
+        <Link className="btn" href={purchaseReviewHref}>Purchase price allocation</Link>
         {ownerEvaluation.profiles.map((item) => (
           <Link
             key={item.profile}

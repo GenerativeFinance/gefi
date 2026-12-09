@@ -1,0 +1,3395 @@
+{
+  "schema": "gfm16-boundary-matrix-1",
+  "dataKind": "synthetic",
+  "labelAuthority": "Author-derived arithmetic and hypothetical decision-table expectations; no qualified legal review",
+  "cases": [
+    {
+      "id": "threshold-182",
+      "input": {
+        "asOfDate": "2027-01-15",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 183
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 183
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-07-01",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2027-01-15"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-07-02",
+              "departure": "2026-12-31",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2027-01-15"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "not_resident_in_declared_jurisdictions",
+        "residentJurisdiction": null,
+        "decisiveRule": "day_count_tests",
+        "periodDays": 365,
+        "unaccountedDays": 0,
+        "countedDays": [
+          182,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "not_met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "January-June 181 days, plus July1/2/3. ZZ covers remaining days."
+    },
+    {
+      "id": "threshold-183",
+      "input": {
+        "asOfDate": "2027-01-15",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 183
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 183
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-07-02",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2027-01-15"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-07-03",
+              "departure": "2026-12-31",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2027-01-15"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 365,
+        "unaccountedDays": 0,
+        "countedDays": [
+          183,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "January-June 181 days, plus July1/2/3. ZZ covers remaining days."
+    },
+    {
+      "id": "threshold-184",
+      "input": {
+        "asOfDate": "2027-01-15",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 183
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 183
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-07-03",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2027-01-15"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-07-04",
+              "departure": "2026-12-31",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2027-01-15"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 365,
+        "unaccountedDays": 0,
+        "countedDays": [
+          184,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "January-June 181 days, plus July1/2/3. ZZ covers remaining days."
+    },
+    {
+      "id": "leap-pair-2028",
+      "input": {
+        "asOfDate": "2029-01-15",
+        "period": {
+          "start": "2028-01-01",
+          "end": "2028-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 183
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 200
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2028-01-01",
+              "departure": "2028-07-01",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2029-01-15"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2028-07-02",
+              "departure": "2028-12-31",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2029-01-15"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 366,
+        "unaccountedDays": 0,
+        "countedDays": [
+          183,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Same endpoint, February adds one day in2028."
+    },
+    {
+      "id": "leap-pair-2027",
+      "input": {
+        "asOfDate": "2028-01-15",
+        "period": {
+          "start": "2027-01-01",
+          "end": "2027-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 183
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 200
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2027-01-01",
+              "departure": "2027-07-01",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2028-01-15"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2027-07-02",
+              "departure": "2027-12-31",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2028-01-15"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "not_resident_in_declared_jurisdictions",
+        "residentJurisdiction": null,
+        "decisiveRule": "day_count_tests",
+        "periodDays": 365,
+        "unaccountedDays": 0,
+        "countedDays": [
+          182,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "not_met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Same endpoint, February adds one day in2028."
+    },
+    {
+      "id": "century-1900",
+      "input": {
+        "asOfDate": "1901-01-15",
+        "period": {
+          "start": "1900-01-01",
+          "end": "1900-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 60
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 200
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "1900-01-01",
+              "departure": "1900-02-28",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "1901-01-15"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "1900-03-01",
+              "departure": "1900-12-31",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "1901-01-15"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "not_resident_in_declared_jurisdictions",
+        "residentJurisdiction": null,
+        "decisiveRule": "day_count_tests",
+        "periodDays": 365,
+        "unaccountedDays": 0,
+        "countedDays": [
+          59,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "not_met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Gregorian century exception:1900 common,2000 leap."
+    },
+    {
+      "id": "century-2000",
+      "input": {
+        "asOfDate": "2001-01-15",
+        "period": {
+          "start": "2000-01-01",
+          "end": "2000-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 60
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 200
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2000-01-01",
+              "departure": "2000-02-29",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2001-01-15"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2000-03-01",
+              "departure": "2000-12-31",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2001-01-15"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 366,
+        "unaccountedDays": 0,
+        "countedDays": [
+          60,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Gregorian century exception:1900 common,2000 leap."
+    },
+    {
+      "id": "strict-interior-4",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": false,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-06",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-07",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "not_resident_in_declared_jurisdictions",
+        "residentJurisdiction": null,
+        "decisiveRule": "day_count_tests",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          4,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "not_met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "January2..5=4 or2..6=5. Excluded endpoints remain accounted."
+    },
+    {
+      "id": "strict-interior-5",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": false,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-07",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-08",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "January2..5=4 or2..6=5. Excluded endpoints remain accounted."
+    },
+    {
+      "id": "clip-prior-year",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2025-12-20",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Only January1..5 falls inside assessment."
+    },
+    {
+      "id": "clip-next-year",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-06",
+              "departure": "2027-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Only January6..10 counts."
+    },
+    {
+      "id": "shared-boundary-no-home",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 5
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "BB",
+              "arrival": "2026-01-05",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "insufficient_information",
+        "residentJurisdiction": null,
+        "decisiveRule": null,
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          6
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "met"
+          ],
+          [
+            "tie_breaker:permanent_home",
+            "missing_fact"
+          ]
+        ],
+        "missingFacts": [
+          "permanentHome"
+        ],
+        "withheldFactIds": []
+      },
+      "rationale": "January5 is a permitted shared travel boundary. No home evidence."
+    },
+    {
+      "id": "both-homes-vital-BB",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 5
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "BB",
+              "arrival": "2026-01-05",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": {
+            "id": "ph",
+            "value": [
+              "AA",
+              "BB"
+            ],
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "centreOfVitalInterests": {
+            "id": "cv",
+            "value": "BB",
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "BB",
+        "decisiveRule": "tie_breaker:centre_of_vital_interests",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          6
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "met"
+          ],
+          [
+            "tie_breaker:permanent_home",
+            "not_decisive"
+          ],
+          [
+            "tie_breaker:centre_of_vital_interests",
+            "decided"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Both homes cannot select one state; declared BB vital interests resolves."
+    },
+    {
+      "id": "conflicting-home-missing-vital",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 5
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "BB",
+              "arrival": "2026-01-05",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": {
+            "id": "ph",
+            "value": [
+              "AA",
+              "BB"
+            ],
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "insufficient_information",
+        "residentJurisdiction": null,
+        "decisiveRule": null,
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          6
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "met"
+          ],
+          [
+            "tie_breaker:permanent_home",
+            "not_decisive"
+          ],
+          [
+            "tie_breaker:centre_of_vital_interests",
+            "missing_fact"
+          ]
+        ],
+        "missingFacts": [
+          "centreOfVitalInterests"
+        ],
+        "withheldFactIds": []
+      },
+      "rationale": "Both-home declaration and missing decisive fact require abstention."
+    },
+    {
+      "id": "all-ties-unresolved",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 5
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "BB",
+              "arrival": "2026-01-05",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": {
+            "id": "ph",
+            "value": [],
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "centreOfVitalInterests": {
+            "id": "cv",
+            "value": "undeterminable",
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "habitualAbode": {
+            "id": "ha",
+            "value": "both",
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "nationality": {
+            "id": "nat",
+            "value": [
+              "AA",
+              "BB"
+            ],
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          }
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "unresolved_mutual_agreement_required",
+        "residentJurisdiction": null,
+        "decisiveRule": "tie_breaker:mutual_agreement",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          6
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "met"
+          ],
+          [
+            "tie_breaker:permanent_home",
+            "not_decisive"
+          ],
+          [
+            "tie_breaker:centre_of_vital_interests",
+            "not_decisive"
+          ],
+          [
+            "tie_breaker:habitual_abode",
+            "not_decisive"
+          ],
+          [
+            "tie_breaker:nationality",
+            "not_decisive"
+          ],
+          [
+            "tie_breaker:mutual_agreement",
+            "not_decidable_by_rules"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "No decisive supplied fact; mutual agreement remains unavailable."
+    },
+    {
+      "id": "ordered-facts-home-first",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 5
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "BB",
+              "arrival": "2026-01-05",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": {
+            "id": "ph",
+            "value": [
+              "AA"
+            ],
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "centreOfVitalInterests": {
+            "id": "cv",
+            "value": "BB",
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "tie_breaker:permanent_home",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          6
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "met"
+          ],
+          [
+            "tie_breaker:permanent_home",
+            "decided"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Different ordered tests can name different states. This is not resolving competing evidence for the same fact."
+    },
+    {
+      "id": "future-home-withheld",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 5
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "BB",
+              "arrival": "2026-01-05",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": {
+            "id": "ph",
+            "value": [
+              "AA"
+            ],
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-11"
+          },
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "insufficient_information",
+        "residentJurisdiction": null,
+        "decisiveRule": null,
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          6
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "met"
+          ],
+          [
+            "tie_breaker:permanent_home",
+            "missing_fact"
+          ]
+        ],
+        "missingFacts": [
+          "permanentHome"
+        ],
+        "withheldFactIds": [
+          "ph"
+        ]
+      },
+      "rationale": "Resolving declaration after cutoff must not be used."
+    },
+    {
+      "id": "dual-without-treaty",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 5
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": false,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "BB",
+              "arrival": "2026-01-05",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "dual_resident",
+        "residentJurisdiction": null,
+        "decisiveRule": "day_count_tests",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          6
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "No hypothetical treaty declared: retain dual state."
+    },
+    {
+      "id": "decisive-gap",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-04",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "insufficient_information",
+        "residentJurisdiction": null,
+        "decisiveRule": null,
+        "periodDays": 10,
+        "unaccountedDays": 1,
+        "countedDays": [
+          4,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "indeterminate"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [
+          "presence"
+        ],
+        "withheldFactIds": []
+      },
+      "rationale": "Unknown January5 can raise AA from4 to5."
+    },
+    {
+      "id": "nondecisive-gap",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-07",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 10,
+        "unaccountedDays": 1,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Unknown January6 cannot alter AA met or BB below7."
+    },
+    {
+      "id": "empty-travel",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "insufficient_information",
+        "residentJurisdiction": null,
+        "decisiveRule": null,
+        "periodDays": 10,
+        "unaccountedDays": 10,
+        "countedDays": [
+          0,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "indeterminate"
+          ],
+          [
+            "day_count:BB",
+            "indeterminate"
+          ]
+        ],
+        "missingFacts": [
+          "presence"
+        ],
+        "withheldFactIds": []
+      },
+      "rationale": "No known dates is not observed absence."
+    },
+    {
+      "id": "future-presence-withheld",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-11"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "insufficient_information",
+        "residentJurisdiction": null,
+        "decisiveRule": null,
+        "periodDays": 10,
+        "unaccountedDays": 5,
+        "countedDays": [
+          0,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "indeterminate"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [
+          "presence"
+        ],
+        "withheldFactIds": [
+          "s0"
+        ]
+      },
+      "rationale": "Five late-recorded days are unknown."
+    },
+    {
+      "id": "fact-at-cutoff",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Recorded exactly at cutoff is available."
+    },
+    {
+      "id": "effective-inclusive-start",
+      "input": {
+        "asOfDate": "2026-01-01",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "2026-01-01",
+            "effectiveTo": "2026-01-10",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2025-12-31"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2025-12-31"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Accepted contract binds effective dates to asOfDate inclusive. Pre-recorded travel is caller declaration, not independently observed travel."
+    },
+    {
+      "id": "effective-inclusive-end",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "2026-01-01",
+            "effectiveTo": "2026-01-10",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2025-12-31"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2025-12-31"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Accepted contract binds effective dates to asOfDate inclusive. Pre-recorded travel is caller declaration, not independently observed travel."
+    },
+    {
+      "id": "effective-open-end",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": null,
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "decisiveRule": "day_count:AA",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Null effectiveTo explicitly means open-ended."
+    },
+    {
+      "id": "selected-v2-threshold",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          },
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v2",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 6
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v2"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "outcome": "not_resident_in_declared_jurisdictions",
+        "residentJurisdiction": null,
+        "decisiveRule": "day_count_tests",
+        "periodDays": 10,
+        "unaccountedDays": 0,
+        "countedDays": [
+          5,
+          0
+        ],
+        "trace": [
+          [
+            "day_count:AA",
+            "not_met"
+          ],
+          [
+            "day_count:BB",
+            "not_met"
+          ]
+        ],
+        "missingFacts": [],
+        "withheldFactIds": []
+      },
+      "rationale": "Explicitly selected v2 threshold6 must not silently fall back to v1 threshold5."
+    },
+    {
+      "id": "ineffective-before",
+      "input": {
+        "asOfDate": "2025-12-31",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "2026-01-01",
+            "effectiveTo": "2026-01-10",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "RULE_SET_NOT_EFFECTIVE",
+        "field": "asOfDate"
+      },
+      "rationale": "Outside selected effective dates must fail closed."
+    },
+    {
+      "id": "ineffective-after",
+      "input": {
+        "asOfDate": "2026-01-11",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "2026-01-01",
+            "effectiveTo": "2026-01-10",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "RULE_SET_NOT_EFFECTIVE",
+        "field": "asOfDate"
+      },
+      "rationale": "Outside selected effective dates must fail closed."
+    },
+    {
+      "id": "unknown-rule-version",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "unknown-v9"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "UNKNOWN_RULE_SET",
+        "field": "ruleSetRef"
+      },
+      "rationale": "No fallback to known version."
+    },
+    {
+      "id": "null-arrival",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": null,
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "INVALID_DATE",
+        "field": "facts.presence.arrival"
+      },
+      "rationale": "Malformed date is invalid input, distinct from valid incomplete evidence."
+    },
+    {
+      "id": "missing-departure",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "INPUT_FIELDS",
+        "field": "facts.presence"
+      },
+      "rationale": "Cannot impute omitted date field."
+    },
+    {
+      "id": "invalid-nonleap-date",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-02-29",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "INVALID_DATE",
+        "field": "facts.presence.arrival"
+      },
+      "rationale": "2026 is not leap."
+    },
+    {
+      "id": "conflicting-presence",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-04",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "OVERLAPPING_STAYS",
+        "field": "facts.presence"
+      },
+      "rationale": "January4..5 claimed in two jurisdictions is rejected."
+    },
+    {
+      "id": "duplicate-home",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 5
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "BB",
+              "arrival": "2026-01-05",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": {
+            "id": "ph",
+            "value": [
+              "AA",
+              "AA"
+            ],
+            "sourceId": "synthetic-declaration",
+            "recordedDate": "2026-01-10"
+          },
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "INVALID_FACT_VALUE",
+        "field": "permanentHome.value"
+      },
+      "rationale": "Duplicate list entry not independent evidence."
+    },
+    {
+      "id": "duplicate-rule-identity",
+      "input": {
+        "asOfDate": "2026-01-10",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-01-10"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          },
+          {
+            "id": "SYN-AB",
+            "version": "hypothetical-v1",
+            "effectiveFrom": "1800-01-01",
+            "effectiveTo": "2100-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 5
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 7
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "s0",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-01-05",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            },
+            {
+              "id": "s1",
+              "jurisdiction": "ZZ",
+              "arrival": "2026-01-06",
+              "departure": "2026-01-10",
+              "sourceId": "synthetic-travel",
+              "recordedDate": "2026-01-10"
+            }
+          ],
+          "permanentHome": null,
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "DUPLICATE_RULE_SET",
+        "field": "ruleSets"
+      },
+      "rationale": "Ambiguous same identity rejected."
+    }
+  ]
+}

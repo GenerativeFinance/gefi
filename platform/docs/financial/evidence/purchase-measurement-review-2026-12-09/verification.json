@@ -1,0 +1,92 @@
+{
+  "issue": 141,
+  "pr": 772,
+  "scope": "public_synthetic_retained_revision_review_only",
+  "applicationSourceRevision": "8d4814b246609886c000b1102b91670fc78ce4da",
+  "baseMain": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "preservedPrHead": "a3f0175c0eae990255c64ad9a9f4d0a0a1f00456",
+  "preservedFiles": [
+    "platform/apps/web/src/lib/m8/purchase-measurement-evidence.json",
+    "platform/apps/web/src/lib/m8/purchase-measurement.ts",
+    "platform/apps/web/src/lib/m8/purchase-review.ts",
+    "platform/apps/web/src/components/m8/purchase-review.tsx",
+    "platform/evaluation/gfm28_measurement_period_evidence.py",
+    "platform/evaluation/protocols/gfm28-measurement-period-fixture-v1.json"
+  ],
+  "node": "24.22.3",
+  "python": "Python 3.12.16",
+  "next": "15.5.29",
+  "commands": [
+    {
+      "command": "npm test",
+      "cwd": "platform/apps/web",
+      "passed": 472,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/purchase-review.test.mjs src/lib/m8/purchase-measurement.test.mjs",
+      "cwd": "platform/apps/web",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs scripts/check-purchase-measurement-readback.mjs",
+      "cwd": "platform/apps/web",
+      "passed": 25,
+      "failed": 0
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -B -m unittest test_purchase_allocation test_purchase_allocation_stepup test_purchase_journals -q",
+      "cwd": ".",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "npm run typecheck",
+      "cwd": "platform/apps/web",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run lint",
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "warnings": [
+        "Pre-existing unused dashes in scripts/state-contrast-browser-check.mjs:109"
+      ]
+    },
+    {
+      "command": "npm run build",
+      "cwd": "platform/apps/web",
+      "exitCode": 0
+    }
+  ],
+  "browser": {
+    "engine": "supported ChatGPT in-app browser; exact version not exposed",
+    "server": "production Next build with GEFI_MODE=demo on localhost:4412",
+    "widths": [
+      1440,
+      1024,
+      390
+    ],
+    "errors": 0,
+    "overflow": false,
+    "sourceAndOriginalReopening": "passed",
+    "unknownRevisionRecovery": "passed",
+    "missingReceiptEvidence": "focused readback regression; no production artifact altered"
+  },
+  "limitations": [
+    "No authorized project run, durable source-revision admission or per-attempt envelope acceptance",
+    "No accounting, valuation or tax approval or posted adjustment",
+    "No deployed browser acceptance",
+    "No new registered experiment or holdout scoring",
+    "Local Docker unavailable: exact static JSON import/COPY check only, hosted image validation pending"
+  ],
+  "setupObservations": [
+    "Frozen offline install failed on missing cached playwright1.65.1; the following focused command could not load unlinked workspace packages. Frozen online install succeeded before all reported final checks.",
+    "Browser harness now waits for the selected allocation-ID field, avoiding an earlier match on the revised record supersedes field."
+  ],
+  "logNormalization": "Only this worktree absolute path replaced by <worktree> in logs."
+}

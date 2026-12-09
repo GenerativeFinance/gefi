@@ -1,0 +1,43 @@
+{
+  "id": "gfm04-publication-qualification-v1",
+  "modelId": "GF-M04",
+  "producerVersion": "yield-curve-1.0.0",
+  "bridgeVersion": "ecb-curve-inputs-1.0.0",
+  "population": {
+    "kind": "invented_conformance_cases",
+    "firstMonth": "2020-03",
+    "lastMonth": "2020-05",
+    "tenorMonths": [12, 24, 60, 120, 240, 360],
+    "curveRows": [
+      {"date": "2020-03-27", "from": "2020-03-30T10:00:00Z", "rates": ["-0.37500", "0.00000", "0.25", "0.5", "1", "1.5"]},
+      {"date": "2020-03-31", "from": "2020-04-01T10:00:00Z", "rates": ["8", "8", "8", "8", "8", null]},
+      {"date": "2020-03-31", "from": "2020-04-06T00:00:01Z", "rates": [null, null, null, null, null, "8"]},
+      {"date": "2020-04-29", "from": "2020-04-30T10:00:00Z", "rates": ["0", "0", "0", "0", "0", null]},
+      {"date": "2020-04-30", "from": "2020-05-04T10:00:00Z", "rates": [null, "0", "0", "0", "0", "0"]},
+      {"date": "2020-05-29", "from": "2020-06-01T10:00:00Z", "rates": [null, "0", "1", "2", "3", "4"]},
+      {"date": "2020-05-29", "from": "2020-06-01T10:00:00Z", "to": "2020-06-06T00:00:00Z", "rates": ["-0.5", null, null, null, null, null]},
+      {"date": "2020-05-29", "from": "2020-06-06T00:00:00Z", "rates": ["-0.625000", null, null, null, null, null]}
+    ],
+    "oneYearPrices": [
+      {"face": "100", "price": "101.375", "discount": "1.01375", "yieldSign": -1},
+      {"face": "100", "price": "100", "discount": "1", "yieldSign": 0},
+      {"face": "100", "price": "96.75", "discount": "0.9675", "yieldSign": 1}
+    ]
+  },
+  "reference": {
+    "selected": [
+      {"period": "2020-03", "date": "2020-03-27", "cutoff": "2020-04-06T00:00:00Z", "availableAt": "2020-03-30T10:00:00Z", "rates": ["-0.37500", "0.00000", "0.25", "0.5", "1", "1.5"]},
+      {"period": "2020-05", "date": "2020-05-29", "cutoff": "2020-06-06T00:00:00Z", "availableAt": "2020-06-06T00:00:00Z", "rates": ["-0.625000", "0", "1", "2", "3", "4"]}
+    ],
+    "unavailable": [{"period": "2020-04", "asOf": "2020-05-06T00:00:00Z", "reason": "complete_curve_unavailable_at_cutoff"}],
+    "curveDiscountOracle": "80-digit Decimal exp of the frozen annual percent token times negative months/1200",
+    "zeroCouponOracle": "rational discount = price / face; rational price = face * discount"
+  },
+  "thresholds": {
+    "selectionMismatches": 0,
+    "exactPriceDiscountMismatches": 0,
+    "curveDiscountAbsoluteErrorMaximum": "0.0000000000000000005",
+    "discountYieldDiscountAbsoluteErrorMaximum": "1e-36"
+  },
+  "scope": "conformance_only_no_training_or_holdout_scoring"
+}

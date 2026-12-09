@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+import {createHash} from 'node:crypto';
+import {readFileSync,mkdirSync,writeFileSync} from 'node:fs';
+const base=process.env.WEB_TEST_URL??'http://127.0.0.1:45691',out=process.env.WEB_TEST_EVIDENCE??'/private/tmp/gefi-193-browser';mkdirSync(out,{recursive:true});
+const manifest=JSON.parse(readFileSync(new URL('../src/lib/m8/allowance-bridge-manifest.json',import.meta.url))),browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_EXECUTABLE_PATH}),cases=[];
+try{
+ for(const width of [1440,1024,390]){
+  const page=await browser.newPage({viewport:{width,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/evaluation');await page.getByRole('link',{name:'Inspect versioned allowance bridges'}).click();
+  const s=page.getByRole('region',{name:'Versioned allowance bridge'}),bridge=s.getByRole('region',{name:'Allowance change bridge'}),horizons=s.getByRole('region',{name:'Exposure stages and framework horizons'});
+  await s.getByRole('heading',{name:'IFRS 9 · ecl-1.0.0 · 2026-12-31',exact:true}).waitFor();assert.equal(await s.getByTestId('closing-allowance').innerText(),'EUR 4,748.43');assert.equal(await s.getByTestId('modeled-opening').innerText(),'EUR 300.00');
+  const b=await bridge.innerText();for(const t of ['New to supplied prior-allowance set','EUR 4,400.00','Stage 1 → 2 · combined allowance change','EUR 83.88','EUR −50.00'])assert.ok(b.includes(t),t);
+  assert.ok((await horizons.innerText()).includes('loan-b'));assert.ok((await horizons.innerText()).includes('1 → 2'));assert.ok((await horizons.innerText()).includes('Special credit-impaired branch · encoded 0 periods'));
+  await s.getByRole('heading',{name:'Comparable-period report total unavailable',exact:true}).waitFor();
+  const details=s.getByText('Selected version and retained source identity',{exact:true});await details.focus();await page.keyboard.press('Enter');assert.ok((await s.innerText()).includes(manifest.artifactSha256));
+  const [download]=await Promise.all([page.waitForEvent('download'),s.getByRole('link',{name:'Download retained allowance reference archive'}).click()]);const bytes=readFileSync(await download.path());assert.equal(createHash('sha256').update(bytes).digest('hex'),manifest.artifactSha256);assert.equal(JSON.parse(bytes).cases.length,8);
+  await bridge.focus();if(width===390){await page.keyboard.press('ArrowRight');await page.waitForTimeout(100);assert.ok(await bridge.evaluate(e=>e.scrollLeft>0));}
+  const layout=async()=>{const d=await page.evaluate(()=>({width:innerWidth,scrollWidth:document.documentElement.scrollWidth}));assert.ok(d.scrollWidth<=width,JSON.stringify(d));return d;};const dims=await layout();await page.screenshot({path:`${out}/ifrs-reference-${width}.png`,fullPage:true});
+  const selected=s.getByLabel('Retained allowance result'),other=s.getByLabel('Other record to check for compatibility'),submit=s.getByRole('button',{name:'Read allowance bridge'});
+  await selected.selectOption('ifrs9-monthly-horizons');await other.focus();await page.keyboard.press('Tab');assert.ok(await submit.evaluate(e=>e===document.activeElement));await page.keyboard.press('Enter');await s.getByTestId('closing-allowance').filter({hasText:/^EUR 0\.52$/}).waitFor();
+  assert.equal(await s.getByTestId('modeled-opening').innerText(),'EUR 0.00');assert.ok((await s.innerText()).includes('not an observed zero prior allowance'));for(const t of ['12 periods · 12 modeled months','24 periods · 24 modeled months','EUR 0.50'])assert.ok((await horizons.innerText()).includes(t),t);await layout();
+  if(width===390)await page.screenshot({path:`${out}/missing-comparable-${width}.png`,fullPage:true});
+  await selected.selectOption('cecl-straight-line-reversion');await other.selectOption('cecl-immediate-reversion');await submit.click();await s.getByTestId('compatible-difference').filter({hasText:/^USD −66\.67$/}).waitFor();
+  assert.equal(await s.getByTestId('closing-allowance').innerText(),'USD 416.67');assert.ok((await horizons.innerText()).includes('Not applicable · CECL has no stages'));assert.ok((await horizons.innerText()).includes('4 periods · 48 modeled months'));await layout();
+  if(width===390)await page.screenshot({path:`${out}/cecl-policy-${width}.png`,fullPage:true});
+  await selected.selectOption('reference-ifrs9-stages-bridge');await other.selectOption('cecl-straight-line-reversion');await submit.click();const comparison=s.getByRole('region',{name:'Allowance record compatibility'});await comparison.getByRole('heading',{name:'Not a like-for-like allowance comparison',exact:true}).waitFor();assert.ok((await comparison.innerText()).includes('Different accounting frameworks'));assert.equal(await s.getByTestId('compatible-difference').count(),0);await layout();
+  await page.goBack();await s.getByTestId('compatible-difference').filter({hasText:/^USD −66\.67$/}).waitFor();await page.goForward();await comparison.getByRole('heading',{name:'Not a like-for-like allowance comparison',exact:true}).waitFor();
+  await selected.selectOption('cecl-wide-minor');await other.selectOption('ifrs9-wide-minor');await submit.click();await s.getByTestId('closing-allowance').filter({hasText:/^USD 90,071,992,547,409\.93$/}).waitFor();await comparison.getByRole('heading',{name:'Not a like-for-like allowance comparison',exact:true}).waitFor();assert.equal(await s.getByTestId('compatible-difference').count(),0);await layout();
+  for(const query of ['case=missing','compare=missing','case=cecl-wide-minor&case=ifrs9-wide-minor','compare=cecl-wide-minor&compare=ifrs9-wide-minor']){await page.goto(base+'/evaluation/allowance-bridge?'+query);await s.getByRole('heading',{name:'Allowance bridge unavailable',exact:true}).waitFor();assert.equal(await s.locator('table').count(),0);assert.equal(await s.getByRole('link',{name:'Download retained allowance reference archive'}).count(),0);await s.getByRole('link',{name:'Reset to retained IFRS 9 reference'}).click();await s.getByTestId('closing-allowance').filter({hasText:/^EUR 4,748\.43$/}).waitFor();}
+  assert.deepEqual(errors,[]);cases.push({width,...dims,versionedNewExposureTransfer:true,missingComparableNotZero:true,ifrsDefaultWindowNotCashflowCutoff:true,stage3ZeroNotZeroLoss:true,ceclLifetimeAndNoStages:true,policyOnlyDelta:true,incompatibleFrameworkNoDelta:true,wideExactAmount:true,downloadDigest:true,keyboardSubmitDisclosureScroll:true,backForward:true,unknownAmbiguousRecovery:true,pageErrors:errors});await page.close();
+ }
+ writeFileSync(out+'/browser.json',JSON.stringify({base,cases,nativeSelectPopup:'selectOption plus actual keyboard form/disclosure/table tested; native popup and screen-reader behavior unverified'},null,2)+'\n');console.log(JSON.stringify(cases,null,2));
+}finally{await browser.close();}

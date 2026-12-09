@@ -13,6 +13,37 @@ const variant = z.object({ input, output, outputSha256: digest });
 const schema = z.object({ id: z.literal("eng28-existing-fixture-stress-pair-1"), scope: z.literal("computed worked example from the repository's invented unit-test history"), usedRegisteredHoldout: z.literal(false), sourceRevision: z.literal(CONTROLLED_PAIR_SOURCE), sourceFiles: z.record(z.string(), digest), runtime: z.object({ implementation: z.string(), python: z.string(), system: z.string(), machine: z.string() }), producer: z.object({ entry: z.literal("gefi_quant.cashflow_generator.generate_cash_flow_scenarios"), version: z.literal("cashflow-generator-1.3.1") }), onlyChangedField: z.literal("condition"), sharedHistorySha256: digest, meanSixMonthReceiptsMinor: z.object({ normal: rational, stress: rational }), stressToNormalMeanReceiptsRatio: rational, variants: z.object({ normal: variant, stress: variant }) });
 export type ControlledPair = z.infer<typeof schema>;
 export type PairOutput = ControlledPair["variants"]["normal"]["output"];
+export type PairCondition = keyof ControlledPair["variants"];
+
+export const PAIR_QUERY = { base: "workedBase", comparison: "workedCompare", path: "workedPath" } as const;
+const isPairCondition = (value: string): value is PairCondition => value === "normal" || value === "stress";
+
+export type PairSelection =
+  | { kind: "ready"; base: PairCondition; comparison: PairCondition; path: number }
+  | { kind: "incomplete" | "incompatible"; message: string };
+
+/** Explicit invalid selections must never publish the default comparison. */
+export function readPairSelection(query: Pick<URLSearchParams, "getAll">): PairSelection {
+  const base = query.getAll(PAIR_QUERY.base);
+  const comparison = query.getAll(PAIR_QUERY.comparison);
+  const paths = query.getAll(PAIR_QUERY.path);
+  if (base.length > 1 || comparison.length > 1 || paths.length > 1) {
+    return { kind: "incompatible", message: "The comparison link contains multiple values for a selection." };
+  }
+  if (base.length !== comparison.length || base[0] === "" || comparison[0] === "") {
+    return { kind: "incomplete", message: "Choose both recorded conditions to complete the comparison." };
+  }
+  const first = base[0] ?? "stress";
+  const second = comparison[0] ?? "normal";
+  if (!isPairCondition(first) || !isPairCondition(second) || first === second) {
+    return { kind: "incompatible", message: "Incompatible comparison. Choose the recorded no-stress and stress conditions once each." };
+  }
+  const path = paths[0] ?? "1";
+  if (!/^(?:[1-9]|[1-3][0-9]|40)$/.test(path)) {
+    return { kind: "incompatible", message: "This trajectory is outside the 40 recorded paths." };
+  }
+  return { kind: "ready", base: first, comparison: second, path: Number(path) };
+}
 
 /** Integer/string input canonicalization matches this fixture's documented Python JSON digest. */
 function canonical(value: unknown): string {

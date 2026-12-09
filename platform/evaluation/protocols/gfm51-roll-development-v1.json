@@ -1,0 +1,97 @@
+{
+  "id": "GF-M51-ROLL-DEV-v1",
+  "issue": 163,
+  "stage": "development_only",
+  "classification": "synthetic numerical sensitivity; no predictive acceptance",
+  "population": {
+    "fixture": "fixtures/gfm51-roll-development-v1.json",
+    "sha256": "f811f4dbb3bb4dc0ba5eea0af48a8c0879a9401d0838f9212a5cfc5b997b95b6",
+    "panels": 5,
+    "sessions": 13,
+    "conventions": 3,
+    "seed": null,
+    "generation": "authored fixed quotes; no random sampling",
+    "selection": "all panels and all conventions retained; no optimization or holdout"
+  },
+  "producer": {
+    "version": "trend-following-1.0.0",
+    "entrypoint": "gefi_quant.trend_following.trend_following",
+    "files": {
+      "platform/services/quant-engine/gefi_quant/trend_following.py": "5442d2491e629357d4d6330125d010a3106f925c65f4b1eee128b275c045d711",
+      "platform/services/quant-engine/gefi_quant/directional_common.py": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e",
+      "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  },
+  "fixed": {
+    "parameters": {
+      "rule": "time_series_momentum",
+      "fastBars": 1,
+      "slowBars": 3
+    },
+    "executionLagBars": 1,
+    "exposurePolicy": "long_short_unit",
+    "breakoutHoldPolicy": "signal_bar_only",
+    "costBpsPerUnitTurnover": 5,
+    "initialEquityUSD": "100000",
+    "requestedAssurance": "none"
+  },
+  "rollConventions": [
+    {
+      "id": "early",
+      "closeBarIndex": 4
+    },
+    {
+      "id": "nominal",
+      "closeBarIndex": 6
+    },
+    {
+      "id": "late",
+      "closeBarIndex": 8
+    }
+  ],
+  "baseline": "nominal close roll at bar6, same quotes/strategy/lag/cost; producer buy-and-hold also retained",
+  "timing": {
+    "interval": "close t to close t+1; exposure signal available at closed t for lag1",
+    "roll": "outgoing same-day close ends incoming roll bar return; incoming close bases following return; no cross-contract mark gap P&L",
+    "trades": "roll at close t: close old weight[t-1] in front, open new weight[t] in deferred; never use a later quote",
+    "fees": "Producer normalized account charges5bps*abs(new-old) exposure. Separate fixed-one-contract futures cash ledger charges5bps times actual traded price*multiplier*contracts: same-contract abs(new-old), on roll abs(old)*frontPrice + abs(new)*deferredPrice. Fee booked at start of following interval, no terminal liquidation. These are distinct sizing accounts, never numerically equated.",
+    "sizing": "Producer: long/short unit equity exposure as accepted. Independent money ledger: each signed unit signal maps to exactly1 futures contract, multiplier10 USD/price-point, initial cash100000 USD; daily variation-margin P&L, cash fees, no exchange of contract principal, no margin/interest model. Contract count is fixed policy; price notional may change across rolls."
+  },
+  "attribution": "Fixed-order exact USD telescope vs nominal: change same-contract price movements at nominal contract positions, then candidate positions, then subtract cash-fee difference. All terms sum to net cash P&L delta. Producer normalized return deltas are reported separately, not equated to fixed-contract cash returns.",
+  "metrics": [
+    "gross/net compounded return",
+    "USD gross P&L/cost/net P&L/cash identity",
+    "physical and exposure-only turnover",
+    "max drawdown",
+    "positions and held-contract returns around each roll",
+    "roll-cost overlay impact",
+    "fixed-order roll convention delta attribution"
+  ],
+  "criteria": {
+    "independentPositionAndReturnMismatches": 0,
+    "exactCashOrAttributionResiduals": "0",
+    "roundedProducerTolerance": "0.0000000000005",
+    "holdoutWrites": 0,
+    "parallelControlProducerReturnDifferences": "0"
+  },
+  "contextOnly": {
+    "pr": 803,
+    "head": "026e15d13fa874d4865dfb2573afcc9bae686654",
+    "finalStatus": "inconclusive",
+    "filesSha256": {
+      "platform/evaluation/protocols/gfm51-trend-following-v1.json": "e211a4030183334c9aae7ddd0ab3393d967306d52b46dca0331f2bc5128c161e",
+      "platform/evaluation/results/gfm51-trend-following/development-attempt-1.json": "9bd0e86861bebff81f3c248b93af6481592d0a894c76130b830a584b4c680279",
+      "platform/evaluation/results/gfm51-trend-following/final-attempt-1.json": "21243cceb3db70c443bcb0d124bbf7c45dac4d61f33286588092d3c88ecd7258"
+    },
+    "rule": "Never import original experiment runner, generate its population, score its final holdout, or alter its retained protocol/attempts."
+  },
+  "limits": [
+    "No market data, fitted model, holdout or statistical inference.",
+    "Short momentum window3 is a new hand-auditable development setting, not a replacement for #803 momentum250 nomination.",
+    "5bps is an invented flat paper cost; no measured financing, borrow, margin, capacity, latency or fills.",
+    "All rolls precede authored expiry; no real exchange/delivery calendar.",
+    "No shared registry/admission/activation or execution claim.",
+    "Parallel2x contract-price controls must preserve normalized producer returns; one-contract USD P&L can differ because contract notional changes. Do not call that a P&L identity failure or a free roll gain."
+  ]
+}

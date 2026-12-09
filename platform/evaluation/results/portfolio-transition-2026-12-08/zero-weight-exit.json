@@ -1,0 +1,287 @@
+{
+  "id": "synthetic-zero-weight-exit",
+  "scope": "public_synthetic_continuous_proposal_not_trades",
+  "recordedAt": "2026-12-08T07:18:29.273641+00:00",
+  "fixture": {
+    "path": "evaluation/fixtures/portfolio-transition-v1.json",
+    "sha256": "767054413777435e5dd59062fe23afba2166871a5cc4f00478ca32f4b4a6d2d9",
+    "bytes": 1966
+  },
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/portfolio_optimiser.py",
+    "sha256": "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3",
+    "bytes": 3648
+  },
+  "input": {
+    "market": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "asOfDate": "2026-01-01",
+      "period": {
+        "start": "2026-01-01",
+        "endExclusive": "2026-02-01",
+        "returnType": "simple"
+      },
+      "covarianceAsOfDate": "2025-12-31",
+      "covariancePeriod": {
+        "start": "2026-01-01",
+        "endExclusive": "2026-02-01",
+        "returnType": "simple"
+      },
+      "returnUnit": "decimal_return",
+      "covarianceUnit": "decimal_return_squared",
+      "assetIds": [
+        "a",
+        "b"
+      ],
+      "assetCurrencies": [
+        "USD",
+        "USD"
+      ],
+      "expectedReturns": [
+        "0.1",
+        "0.2"
+      ],
+      "covarianceAssetIds": [
+        "a",
+        "b"
+      ],
+      "covariance": [
+        [
+          "0.04",
+          "0.04"
+        ],
+        [
+          "0.04",
+          "0.04"
+        ]
+      ],
+      "expectedReturnsSourceId": "supplied-mu-v1",
+      "covarianceSourceId": "supplied-cov-v1",
+      "ridge": "0"
+    },
+    "capitalMinor": "1300",
+    "objective": "minimum_variance",
+    "riskAversion": "2",
+    "limits": {
+      "lower": [
+        "0",
+        "0"
+      ],
+      "upper": [
+        "1",
+        "1"
+      ],
+      "groups": [],
+      "currentWeights": [
+        "0.5",
+        "0.5"
+      ],
+      "maxTurnover": "1"
+    },
+    "requestedAssurance": "none"
+  },
+  "observed": {
+    "model": "GF-M02",
+    "modelVersion": "portfolio-optimiser-1.0.0",
+    "configurationSha256": "dccb5dcbed944db66fa926d97145aabf69837e74566bb5909da565a0f9790e28",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "period": {
+      "start": "2026-01-01",
+      "endExclusive": "2026-02-01",
+      "returnType": "simple"
+    },
+    "solver": "exact_rational_active_faces_max4",
+    "psdTolerance": "0",
+    "symmetryTolerance": "0",
+    "regularization": "0",
+    "objectiveKind": "minimum_variance",
+    "feasibleCandidatesEvaluated": 4,
+    "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+    "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+    "computationStatus": "optimal",
+    "objective": {
+      "numerator": "1",
+      "denominator": "25"
+    },
+    "weights": [
+      {
+        "assetId": "a",
+        "weight": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "exposureMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      {
+        "assetId": "b",
+        "weight": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "exposureMinor": {
+          "numerator": "1300",
+          "denominator": "1"
+        }
+      }
+    ],
+    "expectedReturn": {
+      "numerator": "1",
+      "denominator": "5"
+    },
+    "variance": {
+      "numerator": "1",
+      "denominator": "25"
+    },
+    "effectiveVariance": {
+      "numerator": "1",
+      "denominator": "25"
+    },
+    "volatility": 0.2,
+    "budgetResidual": {
+      "numerator": "0",
+      "denominator": "1"
+    },
+    "constraintReport": [
+      {
+        "id": "lower:a",
+        "lhs": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "binding": true
+      },
+      {
+        "id": "lower:b",
+        "lhs": {
+          "numerator": "-1",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "binding": false
+      },
+      {
+        "id": "upper:a",
+        "lhs": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "binding": false
+      },
+      {
+        "id": "upper:b",
+        "lhs": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "binding": true
+      },
+      {
+        "id": "turnover:--",
+        "lhs": {
+          "numerator": "-1",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:-+",
+        "lhs": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:+-",
+        "lhs": {
+          "numerator": "-1",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "binding": false
+      },
+      {
+        "id": "turnover:++",
+        "lhs": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "upper": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "slack": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "binding": false
+      }
+    ],
+    "oneWayTurnover": {
+      "numerator": "1",
+      "denominator": "2"
+    }
+  }
+}
