@@ -4,7 +4,7 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
-import pytest
+import unittest
 
 from gefi_quant.cash import NumericalError
 from gefi_quant.spin_off import spin_off
@@ -52,27 +52,35 @@ def case():
     }
 
 
-def test_v1_bytes_unchanged():
+def _v1_bytes_unchanged():
     path = ROOT / "gefi_quant/spin_off.py"
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
     assert digest == V1["producer"]["sha256"] == OBSERVED["moduleSha256"]
 
 
-@pytest.mark.parametrize("record", INPUTS["cases"], ids=lambda r: r["id"])
-def test_frozen_v1_cases_replay_verbatim(record):
+def _replay(record):
     try:
         expected = spin_off(copy.deepcopy(record["input"]))
     except NumericalError as error:
-        with pytest.raises(NumericalError) as raised:
+        try:
             spin_off_perimeter({"separation": copy.deepcopy(record["input"]), "balanceSheet": None})
-        assert (raised.value.code, raised.value.field) == (error.code, error.field)
+        except NumericalError as raised:
+            assert (raised.code, raised.field) == (error.code, error.field)
+        else:
+            raise AssertionError("1.1.0 accepted an input that 1.0.0 refuses")
         return
     out = spin_off_perimeter({"separation": copy.deepcopy(record["input"]), "balanceSheet": None})
     assert out["spinOff"] == expected
     assert out["perimeterStatus"] == "not_supplied" and out["perimeter"] is None
 
 
-def test_hand_reconciled_perimeter():
+def _frozen_v1_cases_replay_verbatim():
+    assert len(INPUTS["cases"]) == 6
+    for record in INPUTS["cases"]:
+        _replay(record)
+
+
+def _hand_reconciled_perimeter():
     out = spin_off_perimeter(case())
     assert out["modelVersion"] == "spin-off-1.1.0" and out["perimeterStatus"] == "computed"
     assert out["spinOff"] == spin_off(separation())
@@ -102,7 +110,7 @@ def test_hand_reconciled_perimeter():
     assert out["spinOff"]["periods"][0]["spinClosingCashMinor"] == "147"
 
 
-def test_independent_fraction_reconciliation():
+def _independent_fraction_reconciliation():
     c = case()
     out = spin_off_perimeter(c)["perimeter"]
     for source, row in zip(c["balanceSheet"]["lines"], out["lines"]):
@@ -114,7 +122,7 @@ def test_independent_fraction_reconciliation():
             assert abs(int(row["spinMinor"]) - exact) < 1
 
 
-def test_unmapped_line_blocks_perimeter_without_zero_fill():
+def _unmapped_line_blocks_perimeter_without_zero_fill():
     c = case()
     c["balanceSheet"]["lines"][2] = line("plant", "operating_asset", "300", "unmapped")
     out = spin_off_perimeter(c)
@@ -146,22 +154,26 @@ REFUSALS = [
 ]
 
 
-@pytest.mark.parametrize("code,change", REFUSALS)
-def test_refusals(code, change):
-    with pytest.raises(NumericalError) as raised:
-        spin_off_perimeter(mutate(change))
-    assert raised.value.code == code
+def _refused(value):
+    try:
+        spin_off_perimeter(value)
+    except NumericalError as error:
+        return error.code
+    raise AssertionError("expected a NumericalError")
 
 
-def test_v1_refusal_precedes_perimeter():
+def _refusals():
+    for code, change in REFUSALS:
+        assert _refused(mutate(change)) == code, code
+
+
+def _v1_refusal_precedes_perimeter():
     c = case()
     c["separation"]["history"]["reportedCostMinor"] = "599"
-    with pytest.raises(NumericalError) as raised:
-        spin_off_perimeter(c)
-    assert raised.value.code == "REPORTED_HISTORY_RECONCILIATION"
+    assert _refused(c) == "REPORTED_HISTORY_RECONCILIATION"
 
 
-def test_funding_block_is_kept_alongside_computed_perimeter():
+def _funding_block_is_kept_alongside_computed_perimeter():
     # A perimeter that leaves SpinCo with negative opening cash still links; v1 reports blocked_funding.
     c = case()
     c["balanceSheet"]["spinDistributionToParentMinor"] = "300"
@@ -169,3 +181,33 @@ def test_funding_block_is_kept_alongside_computed_perimeter():
     out = spin_off_perimeter(c)
     assert out["perimeterStatus"] == "computed" and out["spinOff"]["computationStatus"] == "blocked_funding"
     assert out["perimeter"]["spin"]["cashMinor"] == "-118"
+
+
+class SpinOffPerimeterTests(unittest.TestCase):
+    def test_v1_bytes_unchanged(self):
+        _v1_bytes_unchanged()
+
+    def test_frozen_v1_cases_replay_verbatim(self):
+        _frozen_v1_cases_replay_verbatim()
+
+    def test_hand_reconciled_perimeter(self):
+        _hand_reconciled_perimeter()
+
+    def test_independent_fraction_reconciliation(self):
+        _independent_fraction_reconciliation()
+
+    def test_unmapped_line_blocks_perimeter_without_zero_fill(self):
+        _unmapped_line_blocks_perimeter_without_zero_fill()
+
+    def test_refusals(self):
+        _refusals()
+
+    def test_v1_refusal_precedes_perimeter(self):
+        _v1_refusal_precedes_perimeter()
+
+    def test_funding_block_is_kept_alongside_computed_perimeter(self):
+        _funding_block_is_kept_alongside_computed_perimeter()
+
+
+if __name__ == "__main__":
+    unittest.main()
