@@ -5,6 +5,7 @@ import { RecordedMetric } from "@/components/m8/recorded-metric";
 import { OptionsResearchEvidence } from "@/components/m8/options-research-evidence";
 import { EvaluationSelectedRun } from "@/components/m8/evaluation-selected-run";
 import { MortgageOutcomeEvidence } from "@/components/m8/mortgage-outcome-evidence";
+import { YieldCurveEvidence } from "@/components/m8/yield-curve-evidence";
 import evidence from "@/lib/m8/evaluation-evidence.json";
 import { filterPublishedStudies, studyFilterOptions } from "@/lib/m8/evaluation-evidence-list";
 
@@ -74,6 +75,8 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
       <section className="col" aria-labelledby="published-heading" style={{ gap: 16, minWidth: 0 }}>
         <h2 id="published-heading">Published study evidence · not computed from your run</h2>
         <OptionsResearchEvidence study={params.optionsStudy} attempt={params.optionsAttempt} runId={runId} />
+
+        <YieldCurveEvidence />
 
         <Form action={path} className="card col" aria-label="Filter published studies">
           {runId && <input type="hidden" name="run" value={runId} />}
