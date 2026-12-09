@@ -180,8 +180,12 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertLess(download, check)
         self.assertIn("if-no-files-found: error", self.verify[upload:download])
         names = [line.split("name:", 1)[1].strip() for line in self.verify[upload:check].splitlines() if line.strip().startswith("name: cloudflare-bundles")]
-        self.assertEqual(2, len(names))
-        self.assertEqual(names[0], names[1])
+        self.assertEqual(3, len(names))  # upload, download, and the one retry
+        self.assertEqual(1, len(set(names)))
+        retry = self.verify[upload:check]
+        self.assertIn("continue-on-error: true", retry)
+        self.assertEqual(2, retry.count("if: steps.download.outcome == 'failure'"))
+        self.assertNotIn("continue-on-error", retry.split("(retry)", 1)[1])
         self.assertIn('"$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"', self.verify)
         self.assertIn('"$(git rev-parse HEAD)" "$GITHUB_RUN_ID"', self.verify[download:])
 
