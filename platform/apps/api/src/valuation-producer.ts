@@ -27,6 +27,13 @@ const catalogue = {
     declarationDigest: "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
     dependencies: ["runway_worker"],
   },
+  "startup-1_0_0": {
+    // GF-M31's admitted producer (entry `startup_model`); declaration and producer last changed at this revision.
+    sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db",
+    definitionId: "model-startup-financial-model", module: "startup", entry: "startup_model", tag: "startup-1.0.0",
+    declarationDigest: "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
+    dependencies: ["debt", "runway", "working_capital"],
+  },
 } as const;
 const moduleHashes = {
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
@@ -39,6 +46,8 @@ const moduleHashes = {
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
   runway: "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
   runway_worker: "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
+  startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
+  working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 } as const;
 const run = `
 import importlib, json, sys
@@ -46,7 +55,7 @@ sys.path.insert(0, sys.argv[1])
 from gefi_quant.cash import NumericalError
 module = importlib.import_module("gefi_quant." + sys.argv[2])
 try:
-    result = getattr(module, sys.argv[2])(json.load(sys.stdin))
+    result = getattr(module, sys.argv[3])(json.load(sys.stdin))
     json.dump(result, sys.stdout, separators=(",", ":"), allow_nan=False)
 except NumericalError as error:
     print(error.code, file=sys.stderr)
@@ -110,7 +119,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           await mkdir(packagePath, { mode: 0o700 });
           await Promise.all(entries.map(([name, content]) => writeFile(join(packagePath, `${name}.py`), content, { mode: 0o600 })));
           const entrypoint = spec.module === "runway" ? runRunway : run;
-          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module],
+          const entry = "entry" in spec ? spec.entry : spec.module;
+          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module, entry],
             valuationArtifactBytes, canonical(input));
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();

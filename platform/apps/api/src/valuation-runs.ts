@@ -29,9 +29,26 @@ const runwayIdentity = z.object({
   assurance: z.literal("unsupported_complete_workload"),
 });
 
+// GF-M31 projects startup statements; it reports no computation status and must never read as GF-M38 runway.
+const startupIdentity = moneyContext.extend({
+  model: z.literal("GF-M31"),
+  modelVersion: z.string(),
+  scenarioId: z.string(),
+  experimentStatus: z.literal("not_run"),
+  assurance: z.literal("unsupported_complete_workload"),
+});
+
 function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   const runway = versionId === "runway-1_0_0";
   const expected = moneyContext.parse(runway ? input.cash : input);
+  if (versionId === "startup-1_0_0") {
+    const startup = startupIdentity.parse(output);
+    if (startup.modelVersion !== tag || startup.currency !== expected.currency || startup.minorDigits !== expected.minorDigits
+        || startup.scenarioId !== input.scenarioId) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return "computed";
+  }
   const summary = runway ? runwayIdentity.parse(output) : outputIdentity.parse(output);
   const actual = "projection" in summary ? summary.projection : summary;
   if (summary.modelVersion !== tag || actual.currency !== expected.currency || actual.minorDigits !== expected.minorDigits) {
