@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FactorConfigurationPolicy } from "@/components/m8/factor-configuration-policy";
 import { PaymentQuoteStates } from "@/components/m8/payment-quote-states";
 import { PaymentReadback } from "@/components/m8/payment-readback";
 import { GrowthEquityDefinitionHelp } from "@/components/m8/growth-equity-definition-help";
@@ -49,6 +50,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       <p>Inspect accepted synthetic generation, negative-price cash and construction financing cases. Recorded evidence is available; an authorized project run is not supplied by this view.</p>
       <Link className="btn" href="/models/renewable-project-modeler/results">Inspect recorded renewable results</Link>
     </section>}
+    {model.slug === "multifactor-ranking-engine" && <FactorConfigurationPolicy />}
     {model.slug === "growth-equity-model" && <GrowthEquityDefinitionHelp />}
     {definition && <section className="card col" aria-labelledby="accepted-definition">
       <h2 id="accepted-definition">{vc ? "Original registry requirements" : "Registry requirements"}</h2>
