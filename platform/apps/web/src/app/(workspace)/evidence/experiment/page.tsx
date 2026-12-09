@@ -30,6 +30,7 @@ export default function ExperimentEvidencePage() {
       </div>
       <ExperimentReceiptReader example={example} />
       <CommodityFlowReader study={commodityStudy} lineage={commodityLineage} />
+      <p><Link className="btn" href="/evidence/execution">Inspect retained paper execution quantities</Link></p>
       <Link className="btn" href="/evidence">
         Back to evidence
       </Link>

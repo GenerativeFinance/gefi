@@ -1,0 +1,176 @@
+{
+  "schemaVersion": "gfm73.execution-reader-reference.v1",
+  "scope": "public_synthetic_reader_validation_not_admission",
+  "sources": [
+    {
+      "path": "evaluation/results/gfm73-paper-transfer-v1.json",
+      "sha256": "8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8",
+      "canonicalSha256": "36934e0b08539e202907a018efa617f03d94fcb3bd425e22e5e1ebc99c209333"
+    },
+    {
+      "path": "evaluation/protocols/gfm73-paper-transfer-v1.json",
+      "sha256": "11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b",
+      "canonicalSha256": "d1ce64494ebfb908cc33e4cfcbd3be45faa056382f5783fe8aaef35af38bd477"
+    },
+    {
+      "path": "services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
+      "sha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "canonicalSha256": "7d98b8fbdccd8d9957f0583f9f78e3a5817c67413bf16d3abd156553bb625b82"
+    }
+  ],
+  "clock": {
+    "bucketDurationMs": 250,
+    "horizonBuckets": 2,
+    "source": "#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2",
+    "absoluteStart": null
+  },
+  "expected": [
+    {
+      "key": "deep-flat/linear-impact",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "deep-flat/displayed-book",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "shallow-rally/linear-impact",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "shallow-rally/displayed-book",
+      "requestedQuantity": 10,
+      "executedQuantity": 7,
+      "unfilledQuantity": 3,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "latency-selloff/linear-impact",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "latency-selloff/displayed-book",
+      "requestedQuantity": 10,
+      "executedQuantity": 10,
+      "unfilledQuantity": 0,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "no-liquidity/linear-impact",
+      "requestedQuantity": 10,
+      "executedQuantity": 0,
+      "unfilledQuantity": 10,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "no-liquidity/displayed-book",
+      "requestedQuantity": 10,
+      "executedQuantity": 0,
+      "unfilledQuantity": 10,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "participation-squeeze/linear-impact",
+      "requestedQuantity": 10,
+      "executedQuantity": 7,
+      "unfilledQuantity": 3,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "participation-squeeze/displayed-book",
+      "requestedQuantity": 10,
+      "executedQuantity": 7,
+      "unfilledQuantity": 3,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "outage-recovery/linear-impact",
+      "requestedQuantity": 10,
+      "executedQuantity": 5,
+      "unfilledQuantity": 5,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    },
+    {
+      "key": "outage-recovery/displayed-book",
+      "requestedQuantity": 10,
+      "executedQuantity": 5,
+      "unfilledQuantity": 5,
+      "horizonBuckets": 2,
+      "horizonMs": 500,
+      "policyVersion": "execution-completion-policy-1.0.0"
+    }
+  ],
+  "interrupted": {
+    "id": "independent-interrupted-reader-fixture-v1",
+    "classification": "independent_synthetic_contract_fixture_not_a_producer_attempt",
+    "reason": "Paper fixture interrupted after the first bucket; no benchmark execution was retained.",
+    "policyVersion": "execution-completion-policy-1.0.0",
+    "policySourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+    "policyWorkedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+    "status": "interrupted",
+    "unit": "shares",
+    "requestedQuantity": 10,
+    "executedQuantity": 2,
+    "unfilledQuantity": 8,
+    "plannedHorizonBuckets": 2,
+    "bucketDurationMs": 250,
+    "observedBuckets": 1,
+    "fills": [
+      {
+        "bucket": 0,
+        "quantity": 2
+      }
+    ],
+    "benchmark": null,
+    "shortfall": null,
+    "resultStatus": null
+  },
+  "independentArithmetic": [
+    "Deep-flat both simulators: 10 + 0 = 10 shares.",
+    "Shallow rally displayed book: 2 + 5 = 7 executed, 10 - 7 = 3 residual.",
+    "Participation squeeze both: 2 + 5 = 7 executed, residual 3.",
+    "Outage recovery both: 0 + 5 = 5 executed, residual 5.",
+    "No liquidity: 0 executed, 10 residual.",
+    "Interrupted reader fixture: 2 first-bucket shares, 8 still open; 1 of 2 planned 250 ms buckets observed. No benchmark or result outcome inferred."
+  ],
+  "limitations": [
+    "No new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.",
+    "The interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.",
+    "Native report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.",
+    "250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent."
+  ]
+}

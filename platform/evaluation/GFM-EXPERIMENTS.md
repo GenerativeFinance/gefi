@@ -91,7 +91,31 @@ The usual rejections still apply: `research_holdout_leak` and `research_entity_l
 
 The admission returns each cohort with `sharesFittingEntities` and `inFittingPeriod`. Every cohort that shares entities or falls in the fitting period also gets a limitation saying what it does not measure. A cohort is never relabelled as a fresh entity or out-of-time holdout, and the populations are never merged into one test set.
 
-Rolling forecast origins (`context`, `origins`) are not combined with cohorts.
+**Per-origin cohort admission (GF-M08, #121).** A new registration can set `dataSplit.profile: "cohort-origins-v1"`
+to combine cohorts with rolling forecast origins. Each final origin derives one cohort from its target records.
+Targets spanning cohorts are refused. Timed cohorts start at or after `holdout.cutoff`; entity-only cohorts can
+start earlier. A time cohort may read its own entity's fitting history only if it was published by that origin.
+Entity-held cohorts still exclude fitting entities. Every history record must have been available at `originAt`;
+future targets must follow the origin and their publication must fall within `snapshot.asOf`. Without the profile,
+the earlier admission rules still apply.
+
+The shared admission report includes `split.originScope` with the profile, snapshot as-of time, global holdout cutoff,
+and each cohort's final-origin count and cutoff range. `split.originsDigest` binds the exact origin times and membership.
+Given an output receipt, resolve its `manifestId`, check the snapshot binding and recompute `gfm-research-split` over
+the registered split. It must match the manifest's `parameters.splitDigest`, which binds the profile, cutoffs, and
+group membership. Check the retained artifact's SHA-256 and byte count against the receipt. Existing receipts and
+report bytes use their original format. The report's cutoff ranges summarize the split; the registered split supplies
+the exact per-origin metadata for readback.
+
+The synthetic shared fixture from [#837](https://github.com/GenerativeFinance/gefi/pull/837) admitted three final origins
+and six history reads with the opt-in profile. The `later-vintage` and `held-servicer` cutoffs were 2024-03-01 UTC,
+and the `future-origin` cutoff was 2024-05-01 UTC. Outcome availability was bounded by the 2024-07-01 UTC snapshot.
+The fixture SHA-256 was `25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e`;
+its admitted split digest was `acc1ee596cd946b205932986ef755f1e06bd69bdb3864f157983ffdebe0d667e`.
+This eligibility check ran on synthetic metadata under reference policy. The archived GF-M08 final remains
+`failed`. Project admission still requires a reviewed loan-to-servicer and origination-vintage mapping, currently
+permitted point-in-time servicing snapshots, and durable attempt, rights and receipt binding. Historical attempts
+keep their original timestamps and outcomes.
 
 Entity membership and record contents remain provider declarations; the admitted limitations say so. Tests: `ci/tests/gfm-research-admission.test.mts`, run as a financial helper suite.
 

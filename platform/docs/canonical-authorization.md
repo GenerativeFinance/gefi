@@ -55,6 +55,20 @@ private relay. The production startup guard remains a separate deployment gate.
 This repository’s workspace access route consumes the handoff. Hosted session
 issuance and OAuth exchange are operator dependencies.
 
+Use these diagnostics during staging qualification:
+
+| Observation | Meaning |
+| --- | --- |
+| Web control proxy returns `503 runtime_not_configured` | Web mode or owner origin configuration failed validation. In controlled demo mode, set `API_INTERNAL_URL` explicitly for staging because omitting it selects the local demo default. |
+| Web control proxy returns `503 control_api_unavailable` | The configured owner could not be reached through the proxy. |
+| Owner startup reports missing OAuth app or audience configuration | The private relay answered the credential-free probe and the Worker reported missing bindings. Check `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` and `AUTH_USER_AUDIENCE` on the private Worker. |
+| Owner startup reports an unavailable relay or invalid startup response | Check the socket and the fixed private `POST /v1/verify` relay. |
+| The private probe succeeds, but a known current fixture user gets `503 identity_verifier_unavailable` from owner `/v1/auth/me` during the controlled outage | The credentialed verifier call failed. A successful readiness probe checks the relay and bindings without calling GitHub. Use the staged fixture to confirm a provider outage and recovery. |
+
+The browser workspace access route still returns a generic, non-cacheable
+503 for infrastructure failure. Capture status and error code only. Keep bearer
+tokens, OAuth secrets, connection strings and request headers out of logs.
+
 For the local qualification, build the web app first. From its directory run:
 
 ```bash
