@@ -1,0 +1,67 @@
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42622',
+  message: 'identifier "domain_cash_review_decisions_organization_id_organizations_id_fk" will be truncated to "domain_cash_review_decisions_organization_id_organizations_id_f"',
+  file: 'scansup.c',
+  line: '102',
+  routine: 'truncate_identifier'
+}
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42622',
+  message: 'identifier "domain_model_activation_revocations_organization_id_organizations_id_fk" will be truncated to "domain_model_activation_revocations_organization_id_organizatio"',
+  file: 'scansup.c',
+  line: '102',
+  routine: 'truncate_identifier'
+}
+{
+  "checks": [
+    {
+      "width": 1440,
+      "workspaceStatuses": [
+        200,
+        200,
+        200,
+        401,
+        401,
+        200,
+        200,
+        401,
+        401,
+        401
+      ],
+      "renewal": "rotated opaque cookie; selection retained",
+      "expiry": "exact boundary; protected state cleared",
+      "logout": "fixture entry; reload and old reference denied",
+      "entryRoute": "/__fixture/session/entry",
+      "protectedRoute": "/workspace/access",
+      "browserBearerRequests": 0
+    },
+    {
+      "width": 390,
+      "workspaceStatuses": [
+        200,
+        200,
+        200,
+        401,
+        401,
+        200,
+        200,
+        401,
+        401,
+        401
+      ],
+      "renewal": "rotated opaque cookie; selection retained",
+      "expiry": "exact boundary; protected state cleared",
+      "logout": "fixture entry; reload and old reference denied",
+      "entryRoute": "/__fixture/session/entry",
+      "protectedRoute": "/workspace/access",
+      "browserBearerRequests": 0
+    }
+  ],
+  "providerCalls": 20,
+  "serviceCredentialsRefused": 2,
+  "provider": "fixture GitHub HTTP"
+}

@@ -1,0 +1,1757 @@
+{
+  "scope": "retained_synthetic_ranking_absence_explanation",
+  "sources": [
+    {
+      "id": "guarded",
+      "path": "evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+      "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386",
+      "revision": "9ed73a1594c3c183196fe627add1766035c16279",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/9ed73a1594c3c183196fe627add1766035c16279/platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json"
+    },
+    {
+      "id": "failed",
+      "path": "evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+      "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f",
+      "revision": "9ed73a1594c3c183196fe627add1766035c16279",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/9ed73a1594c3c183196fe627add1766035c16279/platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json"
+    },
+    {
+      "id": "manifest",
+      "path": "evaluation/results/gfm68-point-in-time-replay/manifest.json",
+      "sha256": "3b2e53439d24c42b1cc36c0cf350364a716c9089229134dde2582b2039ca9b94",
+      "revision": "9ed73a1594c3c183196fe627add1766035c16279",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/9ed73a1594c3c183196fe627add1766035c16279/platform/evaluation/results/gfm68-point-in-time-replay/manifest.json"
+    },
+    {
+      "id": "kernel",
+      "path": "services/quant-engine/gefi_quant/momentum_screener.py",
+      "sha256": "2851407c66935b3a911cf180a8e07b21c687df992ba501564d344a7cd28db55d",
+      "revision": "9ed73a1594c3c183196fe627add1766035c16279",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/9ed73a1594c3c183196fe627add1766035c16279/platform/services/quant-engine/gefi_quant/momentum_screener.py"
+    }
+  ],
+  "failedOutcome": "failed",
+  "recoveryOutcome": "passed",
+  "records": [
+    {
+      "id": "attempt-2:p1",
+      "attempt": 2,
+      "originId": "p1",
+      "asOfDate": "2026-07-01",
+      "cutoff": "2026-07-01T16:00:00Z",
+      "outcome": "passed",
+      "modelVersion": "momentum-screener-1.0.0",
+      "configurationSha256": "7ed82600c7a7e38cc2657779db4efb28159a14ba5f6eecdad3a370312ac37ead",
+      "pointer": "/observations/0/screen",
+      "windowStart": "2026-05-02",
+      "inputUniverse": [
+        {
+          "delistDate": null,
+          "id": "A",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/0/screen/input/securities/0"
+        },
+        {
+          "delistDate": null,
+          "id": "B",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/0/screen/input/securities/1"
+        },
+        {
+          "delistDate": null,
+          "id": "C",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/0/screen/input/securities/2"
+        },
+        {
+          "delistDate": null,
+          "id": "D",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/0/screen/input/securities/3"
+        },
+        {
+          "delistDate": null,
+          "id": "DELAY",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/0/screen/input/securities/4"
+        },
+        {
+          "delistDate": null,
+          "id": "DELIST",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/0/screen/input/securities/5"
+        },
+        {
+          "delistDate": null,
+          "id": "E",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/0/screen/input/securities/6"
+        },
+        {
+          "delistDate": null,
+          "id": "F",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/0/screen/input/securities/7"
+        },
+        {
+          "delistDate": null,
+          "id": "G",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/0/screen/input/securities/8"
+        },
+        {
+          "delistDate": null,
+          "id": "H",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/0/screen/input/securities/9"
+        },
+        {
+          "delistDate": null,
+          "id": "I",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/0/screen/input/securities/10"
+        },
+        {
+          "delistDate": null,
+          "id": "J",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/0/screen/input/securities/11"
+        },
+        {
+          "delistDate": null,
+          "id": "SPLIT",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/0/screen/input/securities/12"
+        },
+        {
+          "delistDate": null,
+          "id": "NEW",
+          "listedFrom": "2026-06-20",
+          "sector": "industrial",
+          "pointer": "/observations/0/screen/input/securities/13"
+        }
+      ],
+      "rankings": {
+        "combined": [
+          "A",
+          "B",
+          "SPLIT",
+          "D",
+          "DELIST",
+          "H",
+          "C",
+          "F",
+          "G",
+          "E",
+          "J",
+          "I"
+        ],
+        "priceOnly": [
+          "DELIST",
+          "A",
+          "B",
+          "SPLIT",
+          "C",
+          "DELAY",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J"
+        ],
+        "surpriseOnly": [
+          "A",
+          "D",
+          "H",
+          "B",
+          "SPLIT",
+          "F",
+          "J",
+          "G",
+          "C",
+          "I",
+          "E",
+          "DELIST"
+        ]
+      },
+      "components": [
+        {
+          "id": "A",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/0"
+        },
+        {
+          "id": "B",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/1"
+        },
+        {
+          "id": "C",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/2"
+        },
+        {
+          "id": "D",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/3"
+        },
+        {
+          "id": "DELAY",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": false,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": false,
+          "combinedPercentileRecorded": false,
+          "pointer": "/observations/0/screen/securities/4"
+        },
+        {
+          "id": "DELIST",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/5"
+        },
+        {
+          "id": "E",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/6"
+        },
+        {
+          "id": "F",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/7"
+        },
+        {
+          "id": "G",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/8"
+        },
+        {
+          "id": "H",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/9"
+        },
+        {
+          "id": "I",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/10"
+        },
+        {
+          "id": "J",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/11"
+        },
+        {
+          "id": "SPLIT",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/0/screen/securities/12"
+        }
+      ],
+      "excluded": [
+        {
+          "id": "NEW",
+          "reason": "insufficient_listing_history",
+          "pointer": "/observations/0/screen/excluded/0"
+        }
+      ]
+    },
+    {
+      "id": "attempt-2:p2",
+      "attempt": 2,
+      "originId": "p2",
+      "asOfDate": "2026-08-01",
+      "cutoff": "2026-08-01T16:00:00Z",
+      "outcome": "passed",
+      "modelVersion": "momentum-screener-1.0.0",
+      "configurationSha256": "e4ae3196742c979830ac56b70f8d73cb7b0dd251090c6aa0ced5d2d79c3c1815",
+      "pointer": "/observations/1/screen",
+      "windowStart": "2026-06-02",
+      "inputUniverse": [
+        {
+          "delistDate": null,
+          "id": "A",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/1/screen/input/securities/0"
+        },
+        {
+          "delistDate": null,
+          "id": "B",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/1/screen/input/securities/1"
+        },
+        {
+          "delistDate": null,
+          "id": "C",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/1/screen/input/securities/2"
+        },
+        {
+          "delistDate": null,
+          "id": "D",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/1/screen/input/securities/3"
+        },
+        {
+          "delistDate": null,
+          "id": "DELAY",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/1/screen/input/securities/4"
+        },
+        {
+          "delistDate": null,
+          "id": "DELIST",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/1/screen/input/securities/5"
+        },
+        {
+          "delistDate": null,
+          "id": "E",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/1/screen/input/securities/6"
+        },
+        {
+          "delistDate": null,
+          "id": "F",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/1/screen/input/securities/7"
+        },
+        {
+          "delistDate": null,
+          "id": "G",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/1/screen/input/securities/8"
+        },
+        {
+          "delistDate": null,
+          "id": "H",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/1/screen/input/securities/9"
+        },
+        {
+          "delistDate": null,
+          "id": "I",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/1/screen/input/securities/10"
+        },
+        {
+          "delistDate": null,
+          "id": "J",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/1/screen/input/securities/11"
+        },
+        {
+          "delistDate": null,
+          "id": "SPLIT",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/1/screen/input/securities/12"
+        },
+        {
+          "delistDate": null,
+          "id": "NEW",
+          "listedFrom": "2026-06-20",
+          "sector": "industrial",
+          "pointer": "/observations/1/screen/input/securities/13"
+        }
+      ],
+      "rankings": {
+        "combined": [
+          "A",
+          "DELAY",
+          "SPLIT",
+          "J",
+          "D",
+          "B",
+          "I",
+          "DELIST",
+          "H",
+          "C",
+          "F",
+          "G",
+          "E"
+        ],
+        "priceOnly": [
+          "DELIST",
+          "I",
+          "J",
+          "SPLIT",
+          "A",
+          "DELAY",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "surpriseOnly": [
+          "A",
+          "D",
+          "DELAY",
+          "H",
+          "B",
+          "SPLIT",
+          "F",
+          "J",
+          "G",
+          "C",
+          "I",
+          "E",
+          "DELIST"
+        ]
+      },
+      "components": [
+        {
+          "id": "A",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/0"
+        },
+        {
+          "id": "B",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/1"
+        },
+        {
+          "id": "C",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/2"
+        },
+        {
+          "id": "D",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/3"
+        },
+        {
+          "id": "DELAY",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/4"
+        },
+        {
+          "id": "DELIST",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/5"
+        },
+        {
+          "id": "E",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/6"
+        },
+        {
+          "id": "F",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/7"
+        },
+        {
+          "id": "G",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/8"
+        },
+        {
+          "id": "H",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/9"
+        },
+        {
+          "id": "I",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/10"
+        },
+        {
+          "id": "J",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/11"
+        },
+        {
+          "id": "SPLIT",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/1/screen/securities/12"
+        }
+      ],
+      "excluded": [
+        {
+          "id": "NEW",
+          "reason": "insufficient_listing_history",
+          "pointer": "/observations/1/screen/excluded/0"
+        }
+      ]
+    },
+    {
+      "id": "attempt-2:p3",
+      "attempt": 2,
+      "originId": "p3",
+      "asOfDate": "2026-09-01",
+      "cutoff": "2026-09-01T16:00:00Z",
+      "outcome": "passed",
+      "modelVersion": "momentum-screener-1.0.0",
+      "configurationSha256": "18b2624f778dc66d08c2f5741e63d785182e7640aaa5d574661c67541bd9f23b",
+      "pointer": "/observations/2/screen",
+      "windowStart": "2026-07-03",
+      "inputUniverse": [
+        {
+          "delistDate": null,
+          "id": "A",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/2/screen/input/securities/0"
+        },
+        {
+          "delistDate": null,
+          "id": "B",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/2/screen/input/securities/1"
+        },
+        {
+          "delistDate": null,
+          "id": "C",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/2/screen/input/securities/2"
+        },
+        {
+          "delistDate": null,
+          "id": "D",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/2/screen/input/securities/3"
+        },
+        {
+          "delistDate": null,
+          "id": "DELAY",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/2/screen/input/securities/4"
+        },
+        {
+          "delistDate": null,
+          "id": "DELIST",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/2/screen/input/securities/5"
+        },
+        {
+          "delistDate": null,
+          "id": "E",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/2/screen/input/securities/6"
+        },
+        {
+          "delistDate": null,
+          "id": "F",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/2/screen/input/securities/7"
+        },
+        {
+          "delistDate": null,
+          "id": "G",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/2/screen/input/securities/8"
+        },
+        {
+          "delistDate": null,
+          "id": "H",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/2/screen/input/securities/9"
+        },
+        {
+          "delistDate": null,
+          "id": "I",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/2/screen/input/securities/10"
+        },
+        {
+          "delistDate": null,
+          "id": "J",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/2/screen/input/securities/11"
+        },
+        {
+          "delistDate": null,
+          "id": "SPLIT",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/2/screen/input/securities/12"
+        },
+        {
+          "delistDate": null,
+          "id": "NEW",
+          "listedFrom": "2026-06-20",
+          "sector": "industrial",
+          "pointer": "/observations/2/screen/input/securities/13"
+        }
+      ],
+      "rankings": {
+        "combined": [
+          "H",
+          "DELAY",
+          "A",
+          "SPLIT",
+          "G",
+          "D",
+          "DELIST",
+          "B",
+          "J",
+          "NEW",
+          "I",
+          "F",
+          "C",
+          "E"
+        ],
+        "priceOnly": [
+          "DELIST",
+          "G",
+          "H",
+          "SPLIT",
+          "DELAY",
+          "I",
+          "J",
+          "A",
+          "NEW",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "surpriseOnly": [
+          "A",
+          "D",
+          "DELAY",
+          "H",
+          "B",
+          "SPLIT",
+          "F",
+          "NEW",
+          "J",
+          "G",
+          "C",
+          "I",
+          "E",
+          "DELIST"
+        ]
+      },
+      "components": [
+        {
+          "id": "A",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/0"
+        },
+        {
+          "id": "B",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/1"
+        },
+        {
+          "id": "C",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/2"
+        },
+        {
+          "id": "D",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/3"
+        },
+        {
+          "id": "DELAY",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/4"
+        },
+        {
+          "id": "DELIST",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/5"
+        },
+        {
+          "id": "E",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/6"
+        },
+        {
+          "id": "F",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/7"
+        },
+        {
+          "id": "G",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/8"
+        },
+        {
+          "id": "H",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/9"
+        },
+        {
+          "id": "I",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/10"
+        },
+        {
+          "id": "J",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/11"
+        },
+        {
+          "id": "NEW",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/12"
+        },
+        {
+          "id": "SPLIT",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/2/screen/securities/13"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "id": "attempt-2:p4",
+      "attempt": 2,
+      "originId": "p4",
+      "asOfDate": "2026-10-01",
+      "cutoff": "2026-10-01T16:00:00Z",
+      "outcome": "passed",
+      "modelVersion": "momentum-screener-1.0.0",
+      "configurationSha256": "b9159ce8c8f126d8b2725fe193a1556347ea52a83f00943f3c74d2b8295f7dc7",
+      "pointer": "/observations/3/screen",
+      "windowStart": "2026-08-02",
+      "inputUniverse": [
+        {
+          "delistDate": null,
+          "id": "A",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/3/screen/input/securities/0"
+        },
+        {
+          "delistDate": null,
+          "id": "B",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/3/screen/input/securities/1"
+        },
+        {
+          "delistDate": null,
+          "id": "C",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/3/screen/input/securities/2"
+        },
+        {
+          "delistDate": null,
+          "id": "D",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/3/screen/input/securities/3"
+        },
+        {
+          "delistDate": null,
+          "id": "DELAY",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/3/screen/input/securities/4"
+        },
+        {
+          "delistDate": "2026-10-05",
+          "id": "DELIST",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/3/screen/input/securities/5"
+        },
+        {
+          "delistDate": null,
+          "id": "E",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/3/screen/input/securities/6"
+        },
+        {
+          "delistDate": null,
+          "id": "F",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/3/screen/input/securities/7"
+        },
+        {
+          "delistDate": null,
+          "id": "G",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/3/screen/input/securities/8"
+        },
+        {
+          "delistDate": null,
+          "id": "H",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/3/screen/input/securities/9"
+        },
+        {
+          "delistDate": null,
+          "id": "I",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/3/screen/input/securities/10"
+        },
+        {
+          "delistDate": null,
+          "id": "J",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/3/screen/input/securities/11"
+        },
+        {
+          "delistDate": null,
+          "id": "SPLIT",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/3/screen/input/securities/12"
+        },
+        {
+          "delistDate": null,
+          "id": "NEW",
+          "listedFrom": "2026-06-20",
+          "sector": "industrial",
+          "pointer": "/observations/3/screen/input/securities/13"
+        }
+      ],
+      "rankings": {
+        "combined": [
+          "A",
+          "SPLIT",
+          "D",
+          "J",
+          "B",
+          "DELIST",
+          "H",
+          "NEW",
+          "C",
+          "F",
+          "DELAY",
+          "G",
+          "E",
+          "I"
+        ],
+        "priceOnly": [
+          "DELIST",
+          "J",
+          "A",
+          "SPLIT",
+          "DELAY",
+          "B",
+          "C",
+          "D",
+          "NEW",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I"
+        ],
+        "surpriseOnly": [
+          "A",
+          "D",
+          "H",
+          "B",
+          "SPLIT",
+          "F",
+          "NEW",
+          "J",
+          "G",
+          "C",
+          "I",
+          "DELAY",
+          "E",
+          "DELIST"
+        ]
+      },
+      "components": [
+        {
+          "id": "A",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/0"
+        },
+        {
+          "id": "B",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/1"
+        },
+        {
+          "id": "C",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/2"
+        },
+        {
+          "id": "D",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/3"
+        },
+        {
+          "id": "DELAY",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/4"
+        },
+        {
+          "id": "DELIST",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/5"
+        },
+        {
+          "id": "E",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/6"
+        },
+        {
+          "id": "F",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/7"
+        },
+        {
+          "id": "G",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/8"
+        },
+        {
+          "id": "H",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/9"
+        },
+        {
+          "id": "I",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/10"
+        },
+        {
+          "id": "J",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/11"
+        },
+        {
+          "id": "NEW",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/12"
+        },
+        {
+          "id": "SPLIT",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/3/screen/securities/13"
+        }
+      ],
+      "excluded": []
+    },
+    {
+      "id": "attempt-2:p5",
+      "attempt": 2,
+      "originId": "p5",
+      "asOfDate": "2026-11-01",
+      "cutoff": "2026-11-01T16:00:00Z",
+      "outcome": "passed",
+      "modelVersion": "momentum-screener-1.0.0",
+      "configurationSha256": "0667f8a80df16ff5d080469b570f2510f9dadeef1d290f6cd6c112672715c382",
+      "pointer": "/observations/4/screen",
+      "windowStart": "2026-09-02",
+      "inputUniverse": [
+        {
+          "delistDate": null,
+          "id": "A",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/4/screen/input/securities/0"
+        },
+        {
+          "delistDate": null,
+          "id": "B",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/4/screen/input/securities/1"
+        },
+        {
+          "delistDate": null,
+          "id": "C",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/4/screen/input/securities/2"
+        },
+        {
+          "delistDate": null,
+          "id": "D",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/4/screen/input/securities/3"
+        },
+        {
+          "delistDate": null,
+          "id": "DELAY",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/4/screen/input/securities/4"
+        },
+        {
+          "delistDate": "2026-10-05",
+          "id": "DELIST",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/4/screen/input/securities/5"
+        },
+        {
+          "delistDate": null,
+          "id": "E",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/4/screen/input/securities/6"
+        },
+        {
+          "delistDate": null,
+          "id": "F",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/4/screen/input/securities/7"
+        },
+        {
+          "delistDate": null,
+          "id": "G",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/4/screen/input/securities/8"
+        },
+        {
+          "delistDate": null,
+          "id": "H",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/4/screen/input/securities/9"
+        },
+        {
+          "delistDate": null,
+          "id": "I",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/4/screen/input/securities/10"
+        },
+        {
+          "delistDate": null,
+          "id": "J",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/4/screen/input/securities/11"
+        },
+        {
+          "delistDate": null,
+          "id": "SPLIT",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/4/screen/input/securities/12"
+        },
+        {
+          "delistDate": null,
+          "id": "NEW",
+          "listedFrom": "2026-06-20",
+          "sector": "industrial",
+          "pointer": "/observations/4/screen/input/securities/13"
+        }
+      ],
+      "rankings": {
+        "combined": [
+          "A",
+          "B",
+          "SPLIT",
+          "D",
+          "H",
+          "C",
+          "F",
+          "NEW",
+          "DELAY",
+          "G",
+          "E",
+          "J",
+          "I"
+        ],
+        "priceOnly": [
+          "A",
+          "B",
+          "SPLIT",
+          "DELAY",
+          "C",
+          "D",
+          "E",
+          "NEW",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J"
+        ],
+        "surpriseOnly": [
+          "A",
+          "D",
+          "H",
+          "B",
+          "SPLIT",
+          "F",
+          "NEW",
+          "J",
+          "G",
+          "C",
+          "I",
+          "DELAY",
+          "E"
+        ]
+      },
+      "components": [
+        {
+          "id": "A",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/0"
+        },
+        {
+          "id": "B",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/1"
+        },
+        {
+          "id": "C",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/2"
+        },
+        {
+          "id": "D",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/3"
+        },
+        {
+          "id": "DELAY",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/4"
+        },
+        {
+          "id": "E",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/5"
+        },
+        {
+          "id": "F",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/6"
+        },
+        {
+          "id": "G",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/7"
+        },
+        {
+          "id": "H",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/8"
+        },
+        {
+          "id": "I",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/9"
+        },
+        {
+          "id": "J",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/10"
+        },
+        {
+          "id": "NEW",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/11"
+        },
+        {
+          "id": "SPLIT",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/4/screen/securities/12"
+        }
+      ],
+      "excluded": [
+        {
+          "id": "DELIST",
+          "reason": "delisted_by_as_of",
+          "pointer": "/observations/4/screen/excluded/0"
+        }
+      ]
+    },
+    {
+      "id": "attempt-2:p6",
+      "attempt": 2,
+      "originId": "p6",
+      "asOfDate": "2026-12-01",
+      "cutoff": "2026-12-01T16:00:00Z",
+      "outcome": "passed",
+      "modelVersion": "momentum-screener-1.0.0",
+      "configurationSha256": "5d973e13cfcb263f9d6091565a746a84644d1e91235e040e358d535920b2ec83",
+      "pointer": "/observations/5/screen",
+      "windowStart": "2026-10-02",
+      "inputUniverse": [
+        {
+          "delistDate": null,
+          "id": "A",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/5/screen/input/securities/0"
+        },
+        {
+          "delistDate": null,
+          "id": "B",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/5/screen/input/securities/1"
+        },
+        {
+          "delistDate": null,
+          "id": "C",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/5/screen/input/securities/2"
+        },
+        {
+          "delistDate": null,
+          "id": "D",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/5/screen/input/securities/3"
+        },
+        {
+          "delistDate": null,
+          "id": "DELAY",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/5/screen/input/securities/4"
+        },
+        {
+          "delistDate": "2026-10-05",
+          "id": "DELIST",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/5/screen/input/securities/5"
+        },
+        {
+          "delistDate": null,
+          "id": "E",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/5/screen/input/securities/6"
+        },
+        {
+          "delistDate": null,
+          "id": "F",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/5/screen/input/securities/7"
+        },
+        {
+          "delistDate": null,
+          "id": "G",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/5/screen/input/securities/8"
+        },
+        {
+          "delistDate": null,
+          "id": "H",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/5/screen/input/securities/9"
+        },
+        {
+          "delistDate": null,
+          "id": "I",
+          "listedFrom": "2020-01-01",
+          "sector": "energy",
+          "pointer": "/observations/5/screen/input/securities/10"
+        },
+        {
+          "delistDate": null,
+          "id": "J",
+          "listedFrom": "2020-01-01",
+          "sector": "tech",
+          "pointer": "/observations/5/screen/input/securities/11"
+        },
+        {
+          "delistDate": null,
+          "id": "SPLIT",
+          "listedFrom": "2020-01-01",
+          "sector": "industrial",
+          "pointer": "/observations/5/screen/input/securities/12"
+        },
+        {
+          "delistDate": null,
+          "id": "NEW",
+          "listedFrom": "2026-06-20",
+          "sector": "industrial",
+          "pointer": "/observations/5/screen/input/securities/13"
+        }
+      ],
+      "rankings": {
+        "combined": [
+          "H",
+          "SPLIT",
+          "A",
+          "B",
+          "D",
+          "J",
+          "I",
+          "NEW",
+          "DELAY",
+          "F",
+          "C",
+          "G",
+          "E"
+        ],
+        "priceOnly": [
+          "H",
+          "SPLIT",
+          "I",
+          "DELAY",
+          "J",
+          "A",
+          "B",
+          "NEW",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G"
+        ],
+        "surpriseOnly": [
+          "A",
+          "D",
+          "H",
+          "B",
+          "SPLIT",
+          "F",
+          "NEW",
+          "J",
+          "G",
+          "C",
+          "I",
+          "DELAY",
+          "E"
+        ]
+      },
+      "components": [
+        {
+          "id": "A",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/0"
+        },
+        {
+          "id": "B",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/1"
+        },
+        {
+          "id": "C",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/2"
+        },
+        {
+          "id": "D",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/3"
+        },
+        {
+          "id": "DELAY",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/4"
+        },
+        {
+          "id": "E",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/5"
+        },
+        {
+          "id": "F",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/6"
+        },
+        {
+          "id": "G",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/7"
+        },
+        {
+          "id": "H",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/8"
+        },
+        {
+          "id": "I",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/9"
+        },
+        {
+          "id": "J",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/10"
+        },
+        {
+          "id": "NEW",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/11"
+        },
+        {
+          "id": "SPLIT",
+          "priceMomentumRecorded": true,
+          "earningsSurpriseRecorded": true,
+          "pricePercentileRecorded": true,
+          "surprisePercentileRecorded": true,
+          "combinedPercentileRecorded": true,
+          "pointer": "/observations/5/screen/securities/12"
+        }
+      ],
+      "excluded": [
+        {
+          "id": "DELIST",
+          "reason": "delisted_by_as_of",
+          "pointer": "/observations/5/screen/excluded/0"
+        }
+      ]
+    }
+  ]
+}

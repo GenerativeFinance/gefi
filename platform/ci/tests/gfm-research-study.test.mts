@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
+import { digest } from "../../packages/schemas/src/domain/common.ts";
 import { DatasetRepository } from "../../packages/schemas/src/domain/datasets.ts";
-import { RESEARCH_CONTEXT, admitResearchStudy, loadStudy, registerStudySnapshot, retainedRole, type ResearchStudy } from "../gfm-research-study.mts";
+import { EvidenceRepository } from "../../packages/schemas/src/domain/evidence.ts";
+import { ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
+import { RESEARCH_CONTEXT, admissionReport, admitResearchStudy, loadStudy, registerStudySnapshot, retainedRole, type ResearchStudy } from "../gfm-research-study.mts";
 
 /**
  * A seeded synthetic population with rolling forecast origins. Entities a and b fit and select (before the 2026-06-01
@@ -73,6 +76,32 @@ async function study(change: (s: ResearchStudy & { split: Record<string, any> })
 const refuses = async (s: Promise<ResearchStudy>, reason: string) =>
   assert.rejects(async () => admitResearchStudy(RESEARCH_CONTEXT, await s), new RegExp(`^Error: ${reason}`), reason);
 
+function cohortStudy(change?: Parameters<typeof study>[0]) {
+  return study(s => {
+    s.snapshot.rows = rows([...ROWS, ...[
+      ["a-may", "2026-05-15", "2026-05-25"], ["a-jul", "2026-07-15", "2026-07-25"],
+    ].map(([id, event, available]) => JSON.stringify({
+      id, eventTime: `${event}T00:00:00Z`, availableAt: `${available}T00:00:00Z`, vintageId: "seed-20261201", net_cash: 96,
+    }))]);
+    s.snapshot.declaredRowsSha256 = sha(s.snapshot.rows);
+    s.split.profile = "cohort-origins-v1";
+    s.split.holdout.kind = "cohorts";
+    s.split.holdout.entities.a.push("a-may", "a-jul");
+    s.split.holdout.cohorts = [
+      { id: "later-same-entity", rule: "time", records: ["a-jul"] },
+      { id: "held-entity", rule: "entity", records: ["c-may"] },
+      { id: "held-joint", rule: "entity_and_time", records: ["c-jul", "c-aug"] },
+    ];
+    s.split.test.push("c-may", "a-jul");
+    s.split.context = ["c-apr", "a-may"];
+    s.split.origins.push(
+      { unitId: "final-c-early", entity: "c", stage: "final", originAt: "2026-04-28T00:00:00Z", history: ["c-apr"], targets: ["c-may"] },
+      { unitId: "final-a-late", entity: "a", stage: "final", originAt: "2026-06-02T00:00:00Z", history: ["a-mar", "a-may"], targets: ["a-jul"] },
+    );
+    change?.(s);
+  });
+}
+
 test("admits a rolling-origin study with its snapshot, protocol, model version and every retained attempt", async () => {
   const admitted = await admitResearchStudy(RESEARCH_CONTEXT, await study());
   assert.equal(admitted.result.wire.status, "passed");
@@ -88,6 +117,80 @@ test("admits a rolling-origin study with its snapshot, protocol, model version a
   assert.deepEqual(admitted.plan.requiredArtifactRoles, ["research-report", retainedRole("dev-attempt-1"), retainedRole("dev-attempt-2")]);
   assert.deepEqual(admitted.result.artifacts.map(a => a.role), admitted.plan.requiredArtifactRoles);
   assert.ok(admitted.result.limitations.some(l => l.includes("dev-attempt-1 (incomplete)")));
+  assert.equal(admitted.split.originScope, undefined);
+});
+
+test("the opted-in cohort scope and cutoff read back through the existing study and receipt bindings", async () => {
+  const candidate = await cohortStudy(s => {
+    // A synthetic final report may bind the admission without changing a measured failure.
+    s.final.metrics[0] = { ...s.final.metrics[0], value: 1.3, denominator: 4, interval: [1.15, 1.45] };
+    s.final.registeredStatus = s.attempts[2].registeredStatus = "failed";
+  });
+  const reportPins = candidate.attempts.map(a => sha(a.report));
+  const runs = new ManifestRepository();
+  const admitted = await admitResearchStudy(RESEARCH_CONTEXT, candidate, {
+    runs, evidence: new EvidenceRepository(runs), datasets: new DatasetRepository(),
+  });
+  assert.equal(admitted.result.wire.status, "failed");
+  assert.equal(admitted.result.states.proof, "not_run");
+  assert.deepEqual(admissionReport(candidate, admitted).split.originScope, {
+    profile: "cohort-origins-v1",
+    snapshotAsOf: "2026-09-01T00:00:00Z",
+    holdoutCutoff: "2026-06-01T00:00:00Z",
+    cohorts: [
+      { id: "later-same-entity", finalOrigins: 1, earliestOriginAt: "2026-06-02T00:00:00Z", latestOriginAt: "2026-06-02T00:00:00Z" },
+      { id: "held-entity", finalOrigins: 1, earliestOriginAt: "2026-04-28T00:00:00Z", latestOriginAt: "2026-04-28T00:00:00Z" },
+      { id: "held-joint", finalOrigins: 2, earliestOriginAt: "2026-06-01T00:00:00Z", latestOriginAt: "2026-07-28T00:00:00Z" },
+    ],
+  });
+  assert.deepEqual(admitted.split.cohorts?.map(c => [c.id, c.sharesFittingEntities, c.inFittingPeriod]),
+    [["later-same-entity", true, false], ["held-entity", false, true], ["held-joint", false, false]]);
+  assert.equal(admitted.split.originsDigest, await digest("gfm-research-origins", candidate.split.origins));
+  assert.deepEqual(admitted.retained.map(a => a.reportSha256), reportPins);
+  assert.deepEqual(candidate.attempts.map(a => sha(a.report)), reportPins);
+  for (const { role, receiptId } of admitted.result.artifacts) {
+    const receipt = runs.receipt(RESEARCH_CONTEXT, receiptId);
+    const manifest = runs.get(RESEARCH_CONTEXT, receipt.manifestId);
+    const expected = role === "research-report" ? candidate.attempts[2] : candidate.attempts.find(a => retainedRole(a.id) === role)!;
+    assert.equal(receipt.artifact.sha256, sha(expected.report));
+    assert.equal(receipt.artifact.bytes, expected.report.length);
+    assert.equal(manifest.body.datasets[0].snapshotDigest, admitted.snapshot.snapshotDigest);
+    assert.equal(manifest.body.parameters.splitDigest, await digest("gfm-research-split", candidate.split));
+    assert.equal(admitted.result.configurationDigest, await digest("configuration", manifest.body.parameters));
+  }
+  const altered = structuredClone(candidate.split);
+  altered.origins[5].originAt = "2026-06-03T00:00:00Z";
+  assert.notEqual(await digest("gfm-research-split", altered), admitted.split.splitDigest);
+  altered.origins[5].originAt = candidate.split.origins[5].originAt;
+  altered.holdout.cohorts[0].id = "another-group";
+  assert.notEqual(await digest("gfm-research-split", altered), admitted.split.splitDigest);
+});
+
+test("cohort origins require an explicit compatible profile and one target group per final origin", async () => {
+  await refuses(cohortStudy(s => { delete s.split.profile; }), "research_split_invalid:research-rolling-fixture:context");
+  await refuses(cohortStudy(s => { s.split.profile = "cohort-origins-v2"; }), "research_split_invalid");
+  await refuses(cohortStudy(s => { s.split.holdout.kind = "entity_and_time"; delete s.split.holdout.cohorts; }), "research_split_invalid");
+  await refuses(cohortStudy(s => { s.split.origins = []; }), "research_split_invalid");
+  await refuses(cohortStudy(s => {
+    s.split.origins[4].targets.push("c-jul");
+  }), "research_origin_cohort:research-rolling-fixture:final-c-early");
+  await refuses(cohortStudy(s => {
+    s.split.holdout.cohorts[0].rule = "entity_and_time";
+  }), "research_entity_leak:research-rolling-fixture:a");
+  await refuses(cohortStudy(s => {
+    s.split.origins[5].originAt = "2026-05-30T00:00:00Z";
+  }), "research_origin_partition:research-rolling-fixture:final-a-late");
+});
+
+test("the opt-in keeps reporting lag, entity, coverage, rights and reused-test guards", async () => {
+  await refuses(cohortStudy(s => { s.split.origins[3].originAt = "2026-07-20T00:00:00Z"; }), "research_history_unavailable:research-rolling-fixture:final-c-2:c-jul");
+  await refuses(cohortStudy(s => { s.split.origins[5].history.push("b-feb"); }), "research_origin_invalid:research-rolling-fixture:final-a-late:b-feb");
+  await refuses(cohortStudy(s => { s.split.origins.pop(); }), "research_test_unscored:research-rolling-fixture:a-jul");
+  await refuses(cohortStudy(s => { s.split.origins[5].history = ["a-mar"]; }), "research_context_unread:research-rolling-fixture:a-may");
+  await refuses(cohortStudy(s => { s.rights.revoked = true; }), "research_rights_blocked");
+  await refuses(cohortStudy(s => {
+    s.prior = [{ experimentVersion: "v0", snapshotId: s.snapshot.id, test: ["c-may"] }];
+  }), "research_test_reuse_undeclared");
 });
 
 test("a valid study whose criterion fails is admitted as failed", async () => {

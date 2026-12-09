@@ -52,6 +52,9 @@ POSTGRES_FIXTURES = {
     "test-runway-runs.sh": {
         "postgres-runway": "tests/runway-runs.test.ts",
     },
+    "test-portfolio-runs.sh": {
+        "postgres-portfolio": "tests/portfolio-runs.test.ts",
+    },
     "test-dataset-rights.sh": {
         "postgres-datasets": "tests/dataset-rights.test.ts",
         "postgres-generated-snapshots": "tests/generated-snapshots.test.ts",
@@ -567,9 +570,19 @@ def financial():
 
 
 def main():
+    from benchmark_profiles import PROFILES, run_profile
+
     parser = argparse.ArgumentParser()
-    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "release", "research", "financial"])
+    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "release", "research", "financial", "benchmark"])
+    parser.add_argument("--profile", choices=sorted(PROFILES), help="Explicit optional benchmark profile")
+    parser.add_argument("--enable-benchmark", action="store_true", help="Measure the selected benchmark; otherwise retain skipped/unmeasured evidence")
     args = parser.parse_args()
+    if args.lane == "benchmark":
+        if not args.profile:
+            parser.error("benchmark requires --profile (see --help)")
+        return run_profile(args.profile, args.enable_benchmark, root=ROOT, results=RESULTS, execute=execute, identity=identity)
+    if args.profile or args.enable_benchmark:
+        parser.error("benchmark flags require the benchmark lane")
     return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts,
             "release": release, "research": research, "financial": financial}[args.lane]()
 

@@ -44,6 +44,33 @@ only named normalized JSON summaries are uploaded for seven days. Raw test outpu
 private records/witnesses, credentials and application stores are not artifacts.
 No shared cache, paid API or infrastructure is introduced.
 
+## Optional GF-M66 host benchmark (#178)
+
+The separate `Optional HFT benchmark` workflow is manual-only and defaults to
+disabled. It uses the existing canonical runner and pinned #815 benchmark:
+
+```sh
+python ci/run.py benchmark --profile gfm66-exact-clock-benchmark-v1
+python ci/run.py benchmark --profile gfm66-exact-clock-benchmark-v1 --enable-benchmark
+```
+
+The first command writes `not_run` / `skipped` / `unmeasured`, null performance
+and no native artifact, without invoking a benchmark process. The second runs
+the registered 432-event synthetic workload (three timing children, one separate
+RSS child) and verifies the newly retained bytes with the existing readback.
+Run and verification each have a 30-second process bound; each child has the
+original 5-second bound. No throughput or memory performance threshold exists.
+
+Each invocation retains its summary and any native artifact under a fresh
+`ci-results/benchmarks/<profile>/<invocation>/`; `ci-results/benchmark.json` is
+only the latest index. File checksums, exact source identity, workload/clock
+profile, native environment and all original observations stay inspectable.
+The manual job uploads both paths for seven days even when skipped or failed,
+and labels measurement state in the job summary. Its five-minute timeout is
+independent of required PR checks. No existing Required, PR or research-tier
+lane depends on this benchmark. Ordinary collected tests use fixed contract
+fixtures, not host timing. See [scope, reproduction and actual results](../evaluation/GFM66-BENCHMARK-LANE.md).
+
 ## Handoff / external requirements
 
 The required PostgreSQL fixtures exercise authorization, identity,

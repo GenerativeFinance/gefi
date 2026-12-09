@@ -1,0 +1,188 @@
+{
+  "calibration": {
+    "title": "Surface calibration",
+    "experimentId": "GF-M64",
+    "version": "v1",
+    "attempt": "1",
+    "sourceRevision": "e6fa6a6be159f5b47e4d86492a7d580eb87c1899",
+    "status": "passed",
+    "description": "240 synthetic quotes: 135 calibration, 75 held out, 30 excluded.",
+    "limit": "The same synthetic expiries supply both fits and held-out strikes. The fixed shock diagnostic and assumed convergence costs provide no dated hedge P&L.",
+    "observations": [
+      {
+        "label": "Noisy holdout price RMSE",
+        "value": "0.017534109922226697 USD per underlying unit"
+      },
+      {
+        "label": "Noisy holdout volatility RMSE",
+        "value": "0.06771393386065824 volatility points"
+      }
+    ],
+    "settings": [
+      {
+        "label": "Surface fitter",
+        "value": "vol-surface-svi-fit-1.0.0"
+      },
+      {
+        "label": "Fitting objective",
+        "value": "uniform weighted squared total-variance error on calibration quotes ONLY; existing constrained grid plus Nelder-Mead, no model or hyperparameter selection"
+      },
+      {
+        "label": "Baseline",
+        "value": "fixed ATM-flat rule: use the eligible calibration K=100 implied volatility for every strike of the same tenor; no holdout access"
+      },
+      {
+        "label": "Calibration strikes",
+        "value": "60, 70, 80, 90, 100, 110, 120, 130, 145"
+      },
+      {
+        "label": "Held-out strikes",
+        "value": "85, 95, 105, 115, 135"
+      },
+      {
+        "label": "Tenors",
+        "value": "91, 183, 365 calendar days"
+      },
+      {
+        "label": "Information cutoff",
+        "value": "2026-12-08T12:00:00Z"
+      },
+      {
+        "label": "Maximum quote age",
+        "value": "60 seconds"
+      },
+      {
+        "label": "Quote assumptions",
+        "value": "USD, forward 100, discount rate 0.03, ACT/365F, multiplier 100"
+      },
+      {
+        "label": "Synthetic noise",
+        "value": "noisy-a/b: independent uniform IV jitter [-0.001,+0.001] on every fresh calibration and holdout quote; raw jitter archived. Other profiles zero jitter. Dislocated holdout K=115 additionally +0.02 IV per tenor. Truth parameters never enter the fitting call."
+      },
+      {
+        "label": "Fixed shock diagnostic",
+        "value": "Reuse #715 public component on every fitted holdout: fixed time/discount, forward shift +/-0.01 paired volatility shift +/-0.01, initial PV-delta hedge, one contract; subtract declared round-trip costs. A static shock diagnostic only, no dynamic hedging PnL."
+      },
+      {
+        "label": "Assumed convergence costs",
+        "value": "abs(model-mid)-(ask-bid)-0.02-0.05*100*5/365"
+      }
+    ],
+    "artifacts": [
+      {
+        "label": "Registered protocol",
+        "href": "https://github.com/GenerativeFinance/gefi/blob/7157b6512cd4d92386e05b7f19c70afb8957f13d/platform/evaluation/protocols/gfm64-svi-synthetic-holdout-v1.json",
+        "sha256": "3dfabe3c987b78cdc3c1a6c6107a46e3b8168af6f1222ec2ff2d4c89935262d0"
+      },
+      {
+        "label": "Recorded inputs",
+        "href": "https://github.com/GenerativeFinance/gefi/blob/7157b6512cd4d92386e05b7f19c70afb8957f13d/platform/evaluation/results/gfm64-svi-synthetic-holdout/inputs.json",
+        "sha256": "e542b4baeae1c4da6e439cf89a51c72c5ca12b89d657e5a14723d1eb679c8bee"
+      },
+      {
+        "label": "Final attempt 1 artifact",
+        "href": "https://github.com/GenerativeFinance/gefi/blob/7157b6512cd4d92386e05b7f19c70afb8957f13d/platform/evaluation/results/gfm64-svi-synthetic-holdout/final-attempt-1.json",
+        "sha256": "e12250ba7a9137a2225f8ba806c25b642f82e18cce2faf637186bff08073119f"
+      }
+    ]
+  },
+  "paper-hedge": {
+    "title": "Paper-hedge P&L",
+    "experimentId": "GF-M64-HEDGE",
+    "version": "v1",
+    "attempt": "1",
+    "sourceRevision": "afd8b77498d1af341d0930fe470b875d3f45d3ae",
+    "status": "passed",
+    "description": "Three engineered paths with a delta hedge and an unhedged control on each path.",
+    "limit": "The paths use invented marks, spreads and financing. This exercise provides neither a surface fit nor evidence of realized returns.",
+    "observations": [
+      {
+        "label": "quiet · hedged",
+        "value": "10.36983458806539453822106221632778197944 USD"
+      },
+      {
+        "label": "quiet · unhedged",
+        "value": "9.6878844225167046927617777208207001272 USD"
+      },
+      {
+        "label": "gap · hedged",
+        "value": "-407.2193487185260158908405667535604268725 USD"
+      },
+      {
+        "label": "gap · unhedged",
+        "value": "-978.3751203743575653072382222791792998728 USD"
+      },
+      {
+        "label": "gap-wide · hedged",
+        "value": "-478.5139908732157126943714261115105715747 USD"
+      },
+      {
+        "label": "gap-wide · unhedged",
+        "value": "-1014.375120374357565307238222279179299873 USD"
+      }
+    ],
+    "settings": [
+      {
+        "label": "Mark and Greeks",
+        "value": "black76-forward-greeks-1.0.0"
+      },
+      {
+        "label": "Close dates",
+        "value": "2026-09-16, 2026-09-17, 2026-09-18, 2026-09-21, 2026-09-22"
+      },
+      {
+        "label": "Information cutoff and hedge timing",
+        "value": "One synthetic 20:00 UTC close on each declared date. At every close the existing positions first absorb price changes. The new hedge uses only that close and applies to the next interval. No weekend marks, gap fills or future inputs."
+      },
+      {
+        "label": "Position",
+        "value": "-1 contract, European call on dividend-free cash spot, strike 100 USD, expiry 2026-10-16, multiplier 100"
+      },
+      {
+        "label": "Initial cash",
+        "value": "0 USD"
+      },
+      {
+        "label": "Pricing rate",
+        "value": "0.03 continuously compounded per year"
+      },
+      {
+        "label": "Option mark",
+        "value": "Black-76 forward PV with F = spot × exp(r × remaining ACT/365F years), D = exp(−r × remaining ACT/365F years), and the supplied close's volatility. Derived forward, discount and time inputs use 12 half-even decimal places, the accepted calculator's precision bound."
+      },
+      {
+        "label": "Hedge rule",
+        "value": "Sell the call on entry. Target minus signed position forward PV delta × exp(r × remaining ACT/365F years) cash spot units at entry and the next three closes. Fractional spot units are allowed. Buy back the option and sell any hedge at the final close before expiry."
+      },
+      {
+        "label": "Comparator",
+        "value": "Hold the same short call with no spot trades. Use identical option executions, date grid, starting cash, carry rules, and fees."
+      },
+      {
+        "label": "Fill costs",
+        "value": "0.50 USD per option contract and 0.004 USD per underlying unit per fill. Entry, rebalance and exit execute against the side of the mark implied by the signed trade. Buys pay mid plus the supplied half-spread; sells receive mid less it. A market mark alone pays no spread."
+      },
+      {
+        "label": "Financing",
+        "value": "Credit 0.02, debit 0.05 per year. Cash after the previous close accrues simple interest at the credit rate if positive and the debit rate if negative, using elapsed calendar days divided by 365. Apply this cash carry before the current close's trades. Includes the three-day Friday–Monday gap."
+      }
+    ],
+    "artifacts": [
+      {
+        "label": "Registered protocol",
+        "href": "https://github.com/GenerativeFinance/gefi/blob/d48f714ca1071078390d6e0353816966259b62e3/platform/evaluation/protocols/gfm64-dated-paper-hedge-v1.json",
+        "sha256": "8ab9503ec998a7e66dce98acbbe135512a268ba5bdd9f9185242df9c174a48c3"
+      },
+      {
+        "label": "Recorded inputs",
+        "href": "https://github.com/GenerativeFinance/gefi/blob/d48f714ca1071078390d6e0353816966259b62e3/platform/evaluation/fixtures/gfm64-dated-paper-hedge-v1.csv",
+        "sha256": "32806c0b45060ee38e3ef611fb1c22977df0e90630695377c9a6b3a98c78fa06"
+      },
+      {
+        "label": "Final attempt 1 artifact",
+        "href": "https://github.com/GenerativeFinance/gefi/blob/d48f714ca1071078390d6e0353816966259b62e3/platform/evaluation/results/gfm64-dated-paper-hedge/final-attempt-1.json",
+        "sha256": "d850aad15bb8f242d9e19aff823aa0505c01bcfc6fd9bc3450ad18a3f5fba026"
+      }
+    ]
+  }
+}

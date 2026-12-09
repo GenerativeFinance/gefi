@@ -1,0 +1,124 @@
+{
+  "scope": "retained_synthetic_roll_cost_readback_not_holdout_rescoring_or_admission",
+  "sourceRevision": "5ec2e47a4644a137f1166ea89b87c11c6b1e3951",
+  "node": "v24.22.3",
+  "mainBase": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+  "previousPrHead": "0924a5280ab9296de8bb6212e28aa71ba0eb5bab",
+  "referenceCommit": "46c379bf",
+  "expectedObservedChecks": 53,
+  "priorPayloadLeavesPreserved": 1440,
+  "commands": [
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/calendar-cost-readback.test.mjs src/lib/m8/calendar-contracts.test.mjs",
+      "exitCode": 0,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "f1589e7efa5188f8ce3366614eaeba49956f50d00a3d1c60cf94e12100e3b654",
+      "observedTail": [
+        "\u2714 excluded and blocked runs cannot turn known costs into a completed or zero result (0.826792ms)",
+        "\u2714 missing fees, funding mismatch, wrong unit, missing mark and false carry availability refuse (2.578ms)",
+        "\u2714 signed marks, exact denominators and result identity are pinned; old projection cannot masquerade as v2 (14.474ms)",
+        "\u2714 exact cost readback is immutable in effect and preserves complete values under serialization (0.625917ms)",
+        "\u2139 tests 22",
+        "\u2139 suites 0",
+        "\u2139 pass 22",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 345.230792"
+      ]
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 472,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "dc16bb81a77749469f22baa99e94546a448c014edf5020d5e2bc32569d9afa7f",
+      "observedTail": [
+        "Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
+        "To eliminate this warning, add \"type\": \"module\" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-175-contract-exit-reader/platform/apps/web/package.json.",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "(node:96938) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time",
+        "\u2139 tests 472",
+        "\u2139 suites 0",
+        "\u2139 pass 472",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 2430.484625"
+      ]
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": null,
+      "logSha256": "536535e5519ac263f03bf287e061a1d750858fe2748d10a5ed3fbdf4ff77ec01",
+      "observedTail": [
+        "",
+        "> @gefi/web@0.1.0 typecheck",
+        "> tsc --noEmit",
+        ""
+      ]
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": null,
+      "logSha256": "9aab85467d96797dc2774cc93b74bb08e34b536d893eae199affb9b1c6e6452d",
+      "observedTail": [
+        "",
+        "> @gefi/web@0.1.0 lint",
+        "> eslint",
+        "",
+        "",
+        "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-175-contract-exit-reader/platform/apps/web/scripts/state-contrast-browser-check.mjs",
+        "  109:15  warning  'dashes' is assigned a value but never used  @typescript-eslint/no-unused-vars",
+        "",
+        "\u2716 1 problem (0 errors, 1 warning)",
+        ""
+      ]
+    }
+  ],
+  "cwd": "platform/apps/web",
+  "preservedObjects": [
+    {
+      "path": "platform/services/quant-engine/gefi_quant/futures_calendar_marks.py",
+      "gitObject": "00fb1227bbc97dca7eb275f207e11b51607ed4aa"
+    },
+    {
+      "path": "platform/evaluation/gfm63_calendar_rule_replay.py",
+      "gitObject": "427c7b3bb8019cab610d5f9fd164ea13fd8e7d69"
+    },
+    {
+      "path": "platform/evaluation/protocols/gfm63-fixed-calendar-replay-v1.json",
+      "gitObject": "c6448b1d32185e8f0158440404efe0ec94075063"
+    },
+    {
+      "path": "platform/evaluation/fixtures/gfm63-calendar-replay-v1.json",
+      "gitObject": "5476f091742139c940c468bc8b147ccbddc5ab82"
+    },
+    {
+      "path": "platform/evaluation/results/gfm63-fixed-calendar-replay",
+      "gitObject": "f04e6898ffd7ad3cbe1b086325e8e43a6a9ec929"
+    },
+    {
+      "path": "platform/evaluation/results/gfm63-contract-reader",
+      "gitObject": "7023f6fc6508d21cf4cd30478a0a745bb20b98bf"
+    },
+    {
+      "path": "platform/apps/web/src/components/m8/calendar-contracts.tsx",
+      "gitObject": "057eb08372af0cd035abaff27e0614f7fd9cc352"
+    }
+  ],
+  "empiricalStatus": "not_run",
+  "authorizedAdmission": "not_admitted",
+  "browserStatus": "not_rerun_contract_reader_only_UI_unchanged"
+}

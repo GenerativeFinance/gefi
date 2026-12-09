@@ -1,0 +1,6261 @@
+{
+ "artifactSha256": {
+  "protocol": "6da379fc2d0cc9b8e7ea4ef8502e52df1d3288c4cfdf33cac7b168dbacae6879",
+  "report": "14fea334358a814d331eca0d3532bf04b85003d0ab9633ce5549dfd2202e23fc"
+ },
+ "deals": 7,
+ "empiricalStatus": "not_run",
+ "futureInformationLeaks": 0,
+ "issue": 173,
+ "labelCutoff": "2027-09-01",
+ "limitations": [
+  "Synthetic deals and sources from #823; no genuine release feed, licence or authorized runtime.",
+  "Retrieval reads retained records only; it does not recompute signals, spreads or Brier scores."
+ ],
+ "retrievals": 48,
+ "scope": "as_of_retrieval_of_retained_scenarios_not_a_new_study",
+ "scoredAtLabelCutoff": [
+  "completed",
+  "delayed-completed",
+  "repriced-completed",
+  "repriced-withdrawn",
+  "withdrawn"
+ ],
+ "signalUnavailableAtEveryDate": {
+  "pre-public-announcement": "no_public_announcement"
+ },
+ "sourcePR": 823,
+ "studyStatus": "passed",
+ "unavailableRenderedAsValue": 0,
+ "unscoredAtLabelCutoff": {
+  "delayed-unresolved": "terminal_label_unpublished",
+  "pre-public-announcement": "no_signal_at_cutoff"
+ },
+ "views": [
+  {
+   "asOf": "2027-01-05",
+   "cohort": "completed",
+   "dealId": "completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-01-06",
+   "cohort": "completed",
+   "dealId": "completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-02-28",
+     "outsideDate": "2027-05-31",
+     "publishedDate": "2027-01-06"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-01-05",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-06"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-01-31",
+   "cohort": "completed",
+   "dealId": "completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-02-28",
+     "outsideDate": "2027-05-31",
+     "publishedDate": "2027-01-06"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-01-05",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-06"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-02-01",
+   "cohort": "completed",
+   "dealId": "completed",
+   "forecast": {
+    "probability": "0.80",
+    "publishedDate": "2027-02-01"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-02-01",
+    "quoteDate": "2027-02-01",
+    "targetPrice": "48"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-02-28",
+     "outsideDate": "2027-05-31",
+     "publishedDate": "2027-01-06"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "41"
+        },
+        "value": 0.41
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-761"
+        },
+        "value": -7.61
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "25",
+         "numerator": "11"
+        },
+        "value": 0.44
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "25",
+         "numerator": "-116"
+        },
+        "value": -4.64
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "47"
+        },
+        "value": 0.47
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-167"
+        },
+        "value": -1.67
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "10",
+       "numerator": "13"
+      },
+      "value": 1.3
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "-529"
+      },
+      "value": -10.58
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-02-01",
+    "sha256": "7e6351a7e9c7e13b8e6052022a1252a8f4cf2144209d74714e6c27c2a7dd00ce",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "648",
+       "numerator": "365"
+      },
+      "value": 0.5632716049382716
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2856",
+       "numerator": "365"
+      },
+      "value": 0.12780112044817926
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "20"
+      },
+      "value": 20.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "50"
+      },
+      "value": 50.0
+     },
+     "daysToExpectedClose": 27,
+     "daysToOutsideDate": 119,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "24",
+       "numerator": "1"
+      },
+      "value": 0.041666666666666664
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "48"
+      },
+      "value": 48.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-01-05",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-06"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-02-28",
+   "cohort": "completed",
+   "dealId": "completed",
+   "forecast": {
+    "probability": "0.80",
+    "publishedDate": "2027-02-01"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-02-01",
+    "quoteDate": "2027-02-01",
+    "targetPrice": "48"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-02-28",
+     "outsideDate": "2027-05-31",
+     "publishedDate": "2027-01-06"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "41"
+        },
+        "value": 0.41
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-761"
+        },
+        "value": -7.61
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "25",
+         "numerator": "11"
+        },
+        "value": 0.44
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "25",
+         "numerator": "-116"
+        },
+        "value": -4.64
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "47"
+        },
+        "value": 0.47
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-167"
+        },
+        "value": -1.67
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "10",
+       "numerator": "13"
+      },
+      "value": 1.3
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "-529"
+      },
+      "value": -10.58
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-02-01",
+    "sha256": "7e6351a7e9c7e13b8e6052022a1252a8f4cf2144209d74714e6c27c2a7dd00ce",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "648",
+       "numerator": "365"
+      },
+      "value": 0.5632716049382716
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2856",
+       "numerator": "365"
+      },
+      "value": 0.12780112044817926
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "20"
+      },
+      "value": 20.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "50"
+      },
+      "value": 50.0
+     },
+     "daysToExpectedClose": 27,
+     "daysToOutsideDate": 119,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "24",
+       "numerator": "1"
+      },
+      "value": 0.041666666666666664
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "48"
+      },
+      "value": 48.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-01-05",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-06"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-03-01",
+   "cohort": "completed",
+   "dealId": "completed",
+   "forecast": {
+    "probability": "0.80",
+    "publishedDate": "2027-02-01"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-02-01",
+    "quoteDate": "2027-02-01",
+    "targetPrice": "48"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-02-28",
+     "outsideDate": "2027-05-31",
+     "publishedDate": "2027-01-06"
+    }
+   ],
+   "scoring": {
+    "brier": {
+     "exact": {
+      "denominator": "25",
+      "numerator": "1"
+     },
+     "value": 0.04
+    },
+    "dealId": "completed",
+    "eligibleHistoryDealIds": [],
+    "forecast": {
+     "exact": {
+      "denominator": "5",
+      "numerator": "4"
+     },
+     "value": 0.8
+    },
+    "forecastDate": "2027-02-01",
+    "labelPublishedDate": "2027-03-01",
+    "status": "retained",
+    "target": 1,
+    "walkForwardBrier": {
+     "exact": {
+      "denominator": "4",
+      "numerator": "1"
+     },
+     "value": 0.25
+    },
+    "walkForwardHistoryCount": 0,
+    "walkForwardProbability": {
+     "exact": {
+      "denominator": "2",
+      "numerator": "1"
+     },
+     "value": 0.5
+    }
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "41"
+        },
+        "value": 0.41
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-761"
+        },
+        "value": -7.61
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "25",
+         "numerator": "11"
+        },
+        "value": 0.44
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "25",
+         "numerator": "-116"
+        },
+        "value": -4.64
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "47"
+        },
+        "value": 0.47
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-167"
+        },
+        "value": -1.67
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "10",
+       "numerator": "13"
+      },
+      "value": 1.3
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "-529"
+      },
+      "value": -10.58
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-02-01",
+    "sha256": "7e6351a7e9c7e13b8e6052022a1252a8f4cf2144209d74714e6c27c2a7dd00ce",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "648",
+       "numerator": "365"
+      },
+      "value": 0.5632716049382716
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2856",
+       "numerator": "365"
+      },
+      "value": 0.12780112044817926
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "20"
+      },
+      "value": 20.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "50"
+      },
+      "value": 50.0
+     },
+     "daysToExpectedClose": 27,
+     "daysToOutsideDate": 119,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "24",
+       "numerator": "1"
+      },
+      "value": 0.041666666666666664
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "48"
+      },
+      "value": 48.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "effectiveDate": "2027-02-28",
+    "publishedDate": "2027-03-01",
+    "settledValuePerShare": "51",
+    "status": "completed"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-01-05",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-06"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-01-09",
+   "cohort": "withdrawn",
+   "dealId": "withdrawn",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-01-10",
+   "cohort": "withdrawn",
+   "dealId": "withdrawn",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-04-30",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-10"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "18",
+     "effectiveDate": "2027-01-09",
+     "exchangeRatio": "0.6",
+     "id": "v1",
+     "publishedDate": "2027-01-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-02-28",
+   "cohort": "withdrawn",
+   "dealId": "withdrawn",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-04-30",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-10"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "18",
+     "effectiveDate": "2027-01-09",
+     "exchangeRatio": "0.6",
+     "id": "v1",
+     "publishedDate": "2027-01-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-03-01",
+   "cohort": "withdrawn",
+   "dealId": "withdrawn",
+   "forecast": {
+    "probability": "0.70",
+    "publishedDate": "2027-03-01"
+   },
+   "marketMark": {
+    "acquirerPrice": "56",
+    "publishedDate": "2027-03-01",
+    "quoteDate": "2027-03-01",
+    "targetPrice": "47"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-04-30",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-10"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "783"
+        },
+        "value": 0.3915
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "-16883"
+        },
+        "value": -8.4415
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "249"
+        },
+        "value": 12.45
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "1000",
+         "numerator": "433"
+        },
+        "value": 0.433
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "1000",
+         "numerator": "-4333"
+        },
+        "value": -4.333
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "10",
+         "numerator": "83"
+        },
+        "value": 8.3
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "949"
+        },
+        "value": 0.4745
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "-449"
+        },
+        "value": -0.2245
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "83"
+        },
+        "value": 4.15
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "250",
+       "numerator": "971"
+      },
+      "value": 3.884
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "20",
+       "numerator": "-251"
+      },
+      "value": -12.55
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "23"
+      },
+      "value": 4.6
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-03-01",
+    "sha256": "171e37835f0dfac751581a86ca5b9ad6a8ce25d27d7730fb3f266f9c3b97e496",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "2820",
+       "numerator": "1679"
+      },
+      "value": 0.5953900709219858
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "5687",
+       "numerator": "1679"
+      },
+      "value": 0.2952347459117285
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "18"
+      },
+      "value": 18.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "258"
+      },
+      "value": 51.6
+     },
+     "daysToExpectedClose": 60,
+     "daysToOutsideDate": 121,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "23"
+      },
+      "value": 4.6
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "235",
+       "numerator": "23"
+      },
+      "value": 0.09787234042553192
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "168"
+      },
+      "value": 33.6
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "47"
+      },
+      "value": 47.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "18",
+     "effectiveDate": "2027-01-09",
+     "exchangeRatio": "0.6",
+     "id": "v1",
+     "publishedDate": "2027-01-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-03-31",
+   "cohort": "withdrawn",
+   "dealId": "withdrawn",
+   "forecast": {
+    "probability": "0.70",
+    "publishedDate": "2027-03-01"
+   },
+   "marketMark": {
+    "acquirerPrice": "56",
+    "publishedDate": "2027-03-01",
+    "quoteDate": "2027-03-01",
+    "targetPrice": "47"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-04-30",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-10"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "783"
+        },
+        "value": 0.3915
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "-16883"
+        },
+        "value": -8.4415
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "249"
+        },
+        "value": 12.45
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "1000",
+         "numerator": "433"
+        },
+        "value": 0.433
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "1000",
+         "numerator": "-4333"
+        },
+        "value": -4.333
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "10",
+         "numerator": "83"
+        },
+        "value": 8.3
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "949"
+        },
+        "value": 0.4745
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "-449"
+        },
+        "value": -0.2245
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "83"
+        },
+        "value": 4.15
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "250",
+       "numerator": "971"
+      },
+      "value": 3.884
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "20",
+       "numerator": "-251"
+      },
+      "value": -12.55
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "23"
+      },
+      "value": 4.6
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-03-01",
+    "sha256": "171e37835f0dfac751581a86ca5b9ad6a8ce25d27d7730fb3f266f9c3b97e496",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "2820",
+       "numerator": "1679"
+      },
+      "value": 0.5953900709219858
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "5687",
+       "numerator": "1679"
+      },
+      "value": 0.2952347459117285
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "18"
+      },
+      "value": 18.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "258"
+      },
+      "value": 51.6
+     },
+     "daysToExpectedClose": 60,
+     "daysToOutsideDate": 121,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "23"
+      },
+      "value": 4.6
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "235",
+       "numerator": "23"
+      },
+      "value": 0.09787234042553192
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "168"
+      },
+      "value": 33.6
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "47"
+      },
+      "value": 47.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "18",
+     "effectiveDate": "2027-01-09",
+     "exchangeRatio": "0.6",
+     "id": "v1",
+     "publishedDate": "2027-01-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-04-01",
+   "cohort": "withdrawn",
+   "dealId": "withdrawn",
+   "forecast": {
+    "probability": "0.70",
+    "publishedDate": "2027-03-01"
+   },
+   "marketMark": {
+    "acquirerPrice": "56",
+    "publishedDate": "2027-03-01",
+    "quoteDate": "2027-03-01",
+    "targetPrice": "47"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-04-30",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-10"
+    }
+   ],
+   "scoring": {
+    "brier": {
+     "exact": {
+      "denominator": "100",
+      "numerator": "49"
+     },
+     "value": 0.49
+    },
+    "dealId": "withdrawn",
+    "eligibleHistoryDealIds": [],
+    "forecast": {
+     "exact": {
+      "denominator": "10",
+      "numerator": "7"
+     },
+     "value": 0.7
+    },
+    "forecastDate": "2027-03-01",
+    "labelPublishedDate": "2027-04-01",
+    "status": "retained",
+    "target": 0,
+    "walkForwardBrier": {
+     "exact": {
+      "denominator": "4",
+      "numerator": "1"
+     },
+     "value": 0.25
+    },
+    "walkForwardHistoryCount": 0,
+    "walkForwardProbability": {
+     "exact": {
+      "denominator": "2",
+      "numerator": "1"
+     },
+     "value": 0.5
+    }
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "783"
+        },
+        "value": 0.3915
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "-16883"
+        },
+        "value": -8.4415
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "249"
+        },
+        "value": 12.45
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "1000",
+         "numerator": "433"
+        },
+        "value": 0.433
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "1000",
+         "numerator": "-4333"
+        },
+        "value": -4.333
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "10",
+         "numerator": "83"
+        },
+        "value": 8.3
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "949"
+        },
+        "value": 0.4745
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "2000",
+         "numerator": "-449"
+        },
+        "value": -0.2245
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "23"
+        },
+        "value": 4.6
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "83"
+        },
+        "value": 4.15
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "250",
+       "numerator": "971"
+      },
+      "value": 3.884
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "20",
+       "numerator": "-251"
+      },
+      "value": -12.55
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "23"
+      },
+      "value": 4.6
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-03-01",
+    "sha256": "171e37835f0dfac751581a86ca5b9ad6a8ce25d27d7730fb3f266f9c3b97e496",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "2820",
+       "numerator": "1679"
+      },
+      "value": 0.5953900709219858
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "5687",
+       "numerator": "1679"
+      },
+      "value": 0.2952347459117285
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "18"
+      },
+      "value": 18.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "258"
+      },
+      "value": 51.6
+     },
+     "daysToExpectedClose": 60,
+     "daysToOutsideDate": 121,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "23"
+      },
+      "value": 4.6
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "235",
+       "numerator": "23"
+      },
+      "value": 0.09787234042553192
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "5",
+       "numerator": "168"
+      },
+      "value": 33.6
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "47"
+      },
+      "value": 47.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "effectiveDate": "2027-03-30",
+    "publishedDate": "2027-04-01",
+    "settledValuePerShare": "36",
+    "status": "withdrawn"
+   },
+   "terms": [
+    {
+     "cashPerShare": "18",
+     "effectiveDate": "2027-01-09",
+     "exchangeRatio": "0.6",
+     "id": "v1",
+     "publishedDate": "2027-01-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-01-11",
+   "cohort": "delayed",
+   "dealId": "delayed-completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-01-12",
+   "cohort": "delayed",
+   "dealId": "delayed-completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-05-15",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-12"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-01-12",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-12"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-03-17",
+   "cohort": "delayed",
+   "dealId": "delayed-completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-05-15",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-12"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-01-12",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-12"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-03-18",
+   "cohort": "delayed",
+   "dealId": "delayed-completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-05-15",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-12"
+    },
+    {
+     "expectedCloseDate": "2027-07-10",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-03-18"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-01-12",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-12"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-03-19",
+   "cohort": "delayed",
+   "dealId": "delayed-completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-05-15",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-12"
+    },
+    {
+     "expectedCloseDate": "2027-07-10",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-03-18"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-01-12",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-12"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-03-20",
+   "cohort": "delayed",
+   "dealId": "delayed-completed",
+   "forecast": {
+    "probability": "0.60",
+    "publishedDate": "2027-03-20"
+   },
+   "marketMark": {
+    "acquirerPrice": "64",
+    "publishedDate": "2027-03-20",
+    "quoteDate": "2027-03-20",
+    "targetPrice": "45"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-05-15",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-12"
+    },
+    {
+     "expectedCloseDate": "2027-07-10",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-03-18"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "39"
+        },
+        "value": 0.39
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-659"
+        },
+        "value": -6.59
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "50",
+         "numerator": "21"
+        },
+        "value": 0.42
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "50",
+         "numerator": "-181"
+        },
+        "value": -3.62
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "9"
+        },
+        "value": 0.45
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "-13"
+        },
+        "value": -0.65
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "25",
+       "numerator": "58"
+      },
+      "value": 2.32
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "25",
+       "numerator": "-239"
+      },
+      "value": -9.56
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "3"
+      },
+      "value": 3.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-03-20",
+    "sha256": "f8781f3b1c2b8bd48a29bc529278fa2dcbcb5268c710cd45b1c2d77bab43b8f2",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "336",
+       "numerator": "73"
+      },
+      "value": 0.21726190476190477
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "492",
+       "numerator": "73"
+      },
+      "value": 0.1483739837398374
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "16"
+      },
+      "value": 16.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "48"
+      },
+      "value": 48.0
+     },
+     "daysToExpectedClose": 112,
+     "daysToOutsideDate": 164,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "3"
+      },
+      "value": 3.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "15",
+       "numerator": "1"
+      },
+      "value": 0.06666666666666667
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "32"
+      },
+      "value": 32.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "45"
+      },
+      "value": 45.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-01-12",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-12"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-07-14",
+   "cohort": "delayed",
+   "dealId": "delayed-completed",
+   "forecast": {
+    "probability": "0.60",
+    "publishedDate": "2027-03-20"
+   },
+   "marketMark": {
+    "acquirerPrice": "64",
+    "publishedDate": "2027-03-20",
+    "quoteDate": "2027-03-20",
+    "targetPrice": "45"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-05-15",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-12"
+    },
+    {
+     "expectedCloseDate": "2027-07-10",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-03-18"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "39"
+        },
+        "value": 0.39
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-659"
+        },
+        "value": -6.59
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "50",
+         "numerator": "21"
+        },
+        "value": 0.42
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "50",
+         "numerator": "-181"
+        },
+        "value": -3.62
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "9"
+        },
+        "value": 0.45
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "-13"
+        },
+        "value": -0.65
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "25",
+       "numerator": "58"
+      },
+      "value": 2.32
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "25",
+       "numerator": "-239"
+      },
+      "value": -9.56
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "3"
+      },
+      "value": 3.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-03-20",
+    "sha256": "f8781f3b1c2b8bd48a29bc529278fa2dcbcb5268c710cd45b1c2d77bab43b8f2",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "336",
+       "numerator": "73"
+      },
+      "value": 0.21726190476190477
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "492",
+       "numerator": "73"
+      },
+      "value": 0.1483739837398374
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "16"
+      },
+      "value": 16.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "48"
+      },
+      "value": 48.0
+     },
+     "daysToExpectedClose": 112,
+     "daysToOutsideDate": 164,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "3"
+      },
+      "value": 3.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "15",
+       "numerator": "1"
+      },
+      "value": 0.06666666666666667
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "32"
+      },
+      "value": 32.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "45"
+      },
+      "value": 45.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-01-12",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-12"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-07-15",
+   "cohort": "delayed",
+   "dealId": "delayed-completed",
+   "forecast": {
+    "probability": "0.60",
+    "publishedDate": "2027-03-20"
+   },
+   "marketMark": {
+    "acquirerPrice": "64",
+    "publishedDate": "2027-03-20",
+    "quoteDate": "2027-03-20",
+    "targetPrice": "45"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-05-15",
+     "outsideDate": "2027-06-30",
+     "publishedDate": "2027-01-12"
+    },
+    {
+     "expectedCloseDate": "2027-07-10",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-03-18"
+    }
+   ],
+   "scoring": {
+    "brier": {
+     "exact": {
+      "denominator": "25",
+      "numerator": "4"
+     },
+     "value": 0.16
+    },
+    "dealId": "delayed-completed",
+    "eligibleHistoryDealIds": [
+     "completed"
+    ],
+    "forecast": {
+     "exact": {
+      "denominator": "5",
+      "numerator": "3"
+     },
+     "value": 0.6
+    },
+    "forecastDate": "2027-03-20",
+    "labelPublishedDate": "2027-07-15",
+    "status": "retained",
+    "target": 1,
+    "walkForwardBrier": {
+     "exact": {
+      "denominator": "9",
+      "numerator": "1"
+     },
+     "value": 0.1111111111111111
+    },
+    "walkForwardHistoryCount": 1,
+    "walkForwardProbability": {
+     "exact": {
+      "denominator": "3",
+      "numerator": "2"
+     },
+     "value": 0.6666666666666666
+    }
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "39"
+        },
+        "value": 0.39
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-659"
+        },
+        "value": -6.59
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "50",
+         "numerator": "21"
+        },
+        "value": 0.42
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "50",
+         "numerator": "-181"
+        },
+        "value": -3.62
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "9"
+        },
+        "value": 0.45
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "20",
+         "numerator": "-13"
+        },
+        "value": -0.65
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "25",
+       "numerator": "58"
+      },
+      "value": 2.32
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "25",
+       "numerator": "-239"
+      },
+      "value": -9.56
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "3"
+      },
+      "value": 3.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-03-20",
+    "sha256": "f8781f3b1c2b8bd48a29bc529278fa2dcbcb5268c710cd45b1c2d77bab43b8f2",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "336",
+       "numerator": "73"
+      },
+      "value": 0.21726190476190477
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "492",
+       "numerator": "73"
+      },
+      "value": 0.1483739837398374
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "16"
+      },
+      "value": 16.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "48"
+      },
+      "value": 48.0
+     },
+     "daysToExpectedClose": 112,
+     "daysToOutsideDate": 164,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "3"
+      },
+      "value": 3.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "15",
+       "numerator": "1"
+      },
+      "value": 0.06666666666666667
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "32"
+      },
+      "value": 32.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "45"
+      },
+      "value": 45.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "effectiveDate": "2027-07-14",
+    "publishedDate": "2027-07-15",
+    "settledValuePerShare": "49",
+    "status": "completed"
+   },
+   "terms": [
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-01-12",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-01-12"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-03-31",
+   "cohort": "repriced",
+   "dealId": "repriced-completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-04-01",
+   "cohort": "repriced",
+   "dealId": "repriced-completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-06-30",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-04-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-04-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-04-01"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-05-09",
+   "cohort": "repriced",
+   "dealId": "repriced-completed",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-06-30",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-04-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-04-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-04-01"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-05-10",
+   "cohort": "repriced",
+   "dealId": "repriced-completed",
+   "forecast": {
+    "probability": "0.55",
+    "publishedDate": "2027-05-10"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-05-10",
+    "quoteDate": "2027-05-10",
+    "targetPrice": "44"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-06-30",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-04-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v2",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "37"
+        },
+        "value": 0.37
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-757"
+        },
+        "value": -7.57
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "2"
+        },
+        "value": 0.4
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "-23"
+        },
+        "value": -4.6
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "43"
+        },
+        "value": 0.43
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-163"
+        },
+        "value": -1.63
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "67"
+      },
+      "value": 1.34
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "-527"
+      },
+      "value": -10.54
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-05-10",
+    "sha256": "f4612acdcb0cbe7febb626593170a2f52cd3ff202010d6257fe0066a50e99227",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "1122",
+       "numerator": "365"
+      },
+      "value": 0.3253119429590018
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2486",
+       "numerator": "365"
+      },
+      "value": 0.14682220434432824
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "16"
+      },
+      "value": 16.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "46"
+      },
+      "value": 46.0
+     },
+     "daysToExpectedClose": 51,
+     "daysToOutsideDate": 113,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "22",
+       "numerator": "1"
+      },
+      "value": 0.045454545454545456
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "44"
+      },
+      "value": 44.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-04-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-04-01"
+    },
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-05-02",
+     "exchangeRatio": "0.5",
+     "id": "v2",
+     "publishedDate": "2027-05-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-30",
+   "cohort": "repriced",
+   "dealId": "repriced-completed",
+   "forecast": {
+    "probability": "0.55",
+    "publishedDate": "2027-05-10"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-05-10",
+    "quoteDate": "2027-05-10",
+    "targetPrice": "44"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-06-30",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-04-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v2",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "37"
+        },
+        "value": 0.37
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-757"
+        },
+        "value": -7.57
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "2"
+        },
+        "value": 0.4
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "-23"
+        },
+        "value": -4.6
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "43"
+        },
+        "value": 0.43
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-163"
+        },
+        "value": -1.63
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "67"
+      },
+      "value": 1.34
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "-527"
+      },
+      "value": -10.54
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-05-10",
+    "sha256": "f4612acdcb0cbe7febb626593170a2f52cd3ff202010d6257fe0066a50e99227",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "1122",
+       "numerator": "365"
+      },
+      "value": 0.3253119429590018
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2486",
+       "numerator": "365"
+      },
+      "value": 0.14682220434432824
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "16"
+      },
+      "value": 16.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "46"
+      },
+      "value": 46.0
+     },
+     "daysToExpectedClose": 51,
+     "daysToOutsideDate": 113,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "22",
+       "numerator": "1"
+      },
+      "value": 0.045454545454545456
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "44"
+      },
+      "value": 44.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-04-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-04-01"
+    },
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-05-02",
+     "exchangeRatio": "0.5",
+     "id": "v2",
+     "publishedDate": "2027-05-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-07-01",
+   "cohort": "repriced",
+   "dealId": "repriced-completed",
+   "forecast": {
+    "probability": "0.55",
+    "publishedDate": "2027-05-10"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-05-10",
+    "quoteDate": "2027-05-10",
+    "targetPrice": "44"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-06-30",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-04-01"
+    }
+   ],
+   "scoring": {
+    "brier": {
+     "exact": {
+      "denominator": "400",
+      "numerator": "81"
+     },
+     "value": 0.2025
+    },
+    "dealId": "repriced-completed",
+    "eligibleHistoryDealIds": [
+     "completed",
+     "withdrawn"
+    ],
+    "forecast": {
+     "exact": {
+      "denominator": "20",
+      "numerator": "11"
+     },
+     "value": 0.55
+    },
+    "forecastDate": "2027-05-10",
+    "labelPublishedDate": "2027-07-01",
+    "status": "retained",
+    "target": 1,
+    "walkForwardBrier": {
+     "exact": {
+      "denominator": "4",
+      "numerator": "1"
+     },
+     "value": 0.25
+    },
+    "walkForwardHistoryCount": 2,
+    "walkForwardProbability": {
+     "exact": {
+      "denominator": "2",
+      "numerator": "1"
+     },
+     "value": 0.5
+    }
+   },
+   "signal": {
+    "activeTermsId": "v2",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "37"
+        },
+        "value": 0.37
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-757"
+        },
+        "value": -7.57
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "9"
+        },
+        "value": 9.0
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "2"
+        },
+        "value": 0.4
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "-23"
+        },
+        "value": -4.6
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "6"
+        },
+        "value": 6.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "43"
+        },
+        "value": 0.43
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "100",
+         "numerator": "-163"
+        },
+        "value": -1.63
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "2"
+        },
+        "value": 2.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "3"
+        },
+        "value": 3.0
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "67"
+      },
+      "value": 1.34
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "50",
+       "numerator": "-527"
+      },
+      "value": -10.54
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-05-10",
+    "sha256": "f4612acdcb0cbe7febb626593170a2f52cd3ff202010d6257fe0066a50e99227",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "1122",
+       "numerator": "365"
+      },
+      "value": 0.3253119429590018
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2486",
+       "numerator": "365"
+      },
+      "value": 0.14682220434432824
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "16"
+      },
+      "value": 16.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "46"
+      },
+      "value": 46.0
+     },
+     "daysToExpectedClose": 51,
+     "daysToOutsideDate": 113,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "2"
+      },
+      "value": 2.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "22",
+       "numerator": "1"
+      },
+      "value": 0.045454545454545456
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "44"
+      },
+      "value": 44.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "effectiveDate": "2027-06-30",
+    "publishedDate": "2027-07-01",
+    "settledValuePerShare": "47",
+    "status": "completed"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-04-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-04-01"
+    },
+    {
+     "cashPerShare": "16",
+     "effectiveDate": "2027-05-02",
+     "exchangeRatio": "0.5",
+     "id": "v2",
+     "publishedDate": "2027-05-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-04-30",
+   "cohort": "repriced",
+   "dealId": "repriced-withdrawn",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-05-01",
+   "cohort": "repriced",
+   "dealId": "repriced-withdrawn",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-01"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-04",
+   "cohort": "repriced",
+   "dealId": "repriced-withdrawn",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-01"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-05",
+   "cohort": "repriced",
+   "dealId": "repriced-withdrawn",
+   "forecast": {
+    "probability": "0.45",
+    "publishedDate": "2027-06-05"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-06-05",
+    "quoteDate": "2027-06-05",
+    "targetPrice": "46"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "149"
+        },
+        "value": 0.3725
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-3729"
+        },
+        "value": -9.3225
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "51"
+        },
+        "value": 12.75
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "83"
+        },
+        "value": 0.415
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-1023"
+        },
+        "value": -5.115
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "17"
+        },
+        "value": 8.5
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "183"
+        },
+        "value": 0.4575
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-363"
+        },
+        "value": -0.9075
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "17"
+        },
+        "value": 4.25
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "10",
+       "numerator": "33"
+      },
+      "value": 3.3
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "-1353"
+      },
+      "value": -13.53
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-06-05",
+    "sha256": "287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "644",
+       "numerator": "365"
+      },
+      "value": 0.5667701863354038
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2691",
+       "numerator": "730"
+      },
+      "value": 0.27127461910070605
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "20"
+      },
+      "value": 20.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "50"
+      },
+      "value": 50.0
+     },
+     "daysToExpectedClose": 56,
+     "daysToOutsideDate": 117,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "23",
+       "numerator": "2"
+      },
+      "value": 0.08695652173913043
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "46"
+      },
+      "value": 46.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-01"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-09",
+   "cohort": "repriced",
+   "dealId": "repriced-withdrawn",
+   "forecast": {
+    "probability": "0.45",
+    "publishedDate": "2027-06-05"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-06-05",
+    "quoteDate": "2027-06-05",
+    "targetPrice": "46"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "149"
+        },
+        "value": 0.3725
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-3729"
+        },
+        "value": -9.3225
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "51"
+        },
+        "value": 12.75
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "83"
+        },
+        "value": 0.415
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-1023"
+        },
+        "value": -5.115
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "17"
+        },
+        "value": 8.5
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "183"
+        },
+        "value": 0.4575
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-363"
+        },
+        "value": -0.9075
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "17"
+        },
+        "value": 4.25
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "10",
+       "numerator": "33"
+      },
+      "value": 3.3
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "-1353"
+      },
+      "value": -13.53
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-06-05",
+    "sha256": "287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "644",
+       "numerator": "365"
+      },
+      "value": 0.5667701863354038
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2691",
+       "numerator": "730"
+      },
+      "value": 0.27127461910070605
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "20"
+      },
+      "value": 20.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "50"
+      },
+      "value": 50.0
+     },
+     "daysToExpectedClose": 56,
+     "daysToOutsideDate": 117,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "23",
+       "numerator": "2"
+      },
+      "value": 0.08695652173913043
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "46"
+      },
+      "value": 46.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-01"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-10",
+   "cohort": "repriced",
+   "dealId": "repriced-withdrawn",
+   "forecast": {
+    "probability": "0.45",
+    "publishedDate": "2027-06-05"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-06-05",
+    "quoteDate": "2027-06-05",
+    "targetPrice": "46"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "149"
+        },
+        "value": 0.3725
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-3729"
+        },
+        "value": -9.3225
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "51"
+        },
+        "value": 12.75
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "83"
+        },
+        "value": 0.415
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-1023"
+        },
+        "value": -5.115
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "17"
+        },
+        "value": 8.5
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "183"
+        },
+        "value": 0.4575
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-363"
+        },
+        "value": -0.9075
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "17"
+        },
+        "value": 4.25
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "10",
+       "numerator": "33"
+      },
+      "value": 3.3
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "-1353"
+      },
+      "value": -13.53
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-06-05",
+    "sha256": "287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "644",
+       "numerator": "365"
+      },
+      "value": 0.5667701863354038
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2691",
+       "numerator": "730"
+      },
+      "value": 0.27127461910070605
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "20"
+      },
+      "value": 20.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "50"
+      },
+      "value": 50.0
+     },
+     "daysToExpectedClose": 56,
+     "daysToOutsideDate": 117,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "23",
+       "numerator": "2"
+      },
+      "value": 0.08695652173913043
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "46"
+      },
+      "value": 46.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-01"
+    },
+    {
+     "cashPerShare": "14",
+     "effectiveDate": "2027-06-01",
+     "exchangeRatio": "0.5",
+     "id": "v2",
+     "publishedDate": "2027-06-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-07-31",
+   "cohort": "repriced",
+   "dealId": "repriced-withdrawn",
+   "forecast": {
+    "probability": "0.45",
+    "publishedDate": "2027-06-05"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-06-05",
+    "quoteDate": "2027-06-05",
+    "targetPrice": "46"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-01"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "149"
+        },
+        "value": 0.3725
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-3729"
+        },
+        "value": -9.3225
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "51"
+        },
+        "value": 12.75
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "83"
+        },
+        "value": 0.415
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-1023"
+        },
+        "value": -5.115
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "17"
+        },
+        "value": 8.5
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "183"
+        },
+        "value": 0.4575
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-363"
+        },
+        "value": -0.9075
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "17"
+        },
+        "value": 4.25
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "10",
+       "numerator": "33"
+      },
+      "value": 3.3
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "-1353"
+      },
+      "value": -13.53
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-06-05",
+    "sha256": "287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "644",
+       "numerator": "365"
+      },
+      "value": 0.5667701863354038
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2691",
+       "numerator": "730"
+      },
+      "value": 0.27127461910070605
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "20"
+      },
+      "value": 20.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "50"
+      },
+      "value": 50.0
+     },
+     "daysToExpectedClose": 56,
+     "daysToOutsideDate": 117,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "23",
+       "numerator": "2"
+      },
+      "value": 0.08695652173913043
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "46"
+      },
+      "value": 46.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-01"
+    },
+    {
+     "cashPerShare": "14",
+     "effectiveDate": "2027-06-01",
+     "exchangeRatio": "0.5",
+     "id": "v2",
+     "publishedDate": "2027-06-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-08-01",
+   "cohort": "repriced",
+   "dealId": "repriced-withdrawn",
+   "forecast": {
+    "probability": "0.45",
+    "publishedDate": "2027-06-05"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-06-05",
+    "quoteDate": "2027-06-05",
+    "targetPrice": "46"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-01"
+    }
+   ],
+   "scoring": {
+    "brier": {
+     "exact": {
+      "denominator": "400",
+      "numerator": "81"
+     },
+     "value": 0.2025
+    },
+    "dealId": "repriced-withdrawn",
+    "eligibleHistoryDealIds": [
+     "completed",
+     "withdrawn"
+    ],
+    "forecast": {
+     "exact": {
+      "denominator": "20",
+      "numerator": "9"
+     },
+     "value": 0.45
+    },
+    "forecastDate": "2027-06-05",
+    "labelPublishedDate": "2027-08-01",
+    "status": "retained",
+    "target": 0,
+    "walkForwardBrier": {
+     "exact": {
+      "denominator": "4",
+      "numerator": "1"
+     },
+     "value": 0.25
+    },
+    "walkForwardHistoryCount": 2,
+    "walkForwardProbability": {
+     "exact": {
+      "denominator": "2",
+      "numerator": "1"
+     },
+     "value": 0.5
+    }
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "149"
+        },
+        "value": 0.3725
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-3729"
+        },
+        "value": -9.3225
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "51"
+        },
+        "value": 12.75
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "83"
+        },
+        "value": 0.415
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-1023"
+        },
+        "value": -5.115
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "17"
+        },
+        "value": 8.5
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "183"
+        },
+        "value": 0.4575
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "400",
+         "numerator": "-363"
+        },
+        "value": -0.9075
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "4",
+         "numerator": "17"
+        },
+        "value": 4.25
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "10",
+       "numerator": "33"
+      },
+      "value": 3.3
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "-1353"
+      },
+      "value": -13.53
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-06-05",
+    "sha256": "287ea7467b652e7421a3caa3f8e5d6be9e90c00633db514b0cb6a2442990bd70",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "644",
+       "numerator": "365"
+      },
+      "value": 0.5667701863354038
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "2691",
+       "numerator": "730"
+      },
+      "value": 0.27127461910070605
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "20"
+      },
+      "value": 20.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "50"
+      },
+      "value": 50.0
+     },
+     "daysToExpectedClose": 56,
+     "daysToOutsideDate": 117,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "23",
+       "numerator": "2"
+      },
+      "value": 0.08695652173913043
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "30"
+      },
+      "value": 30.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "46"
+      },
+      "value": 46.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "effectiveDate": "2027-07-30",
+    "publishedDate": "2027-08-01",
+    "settledValuePerShare": "32",
+    "status": "withdrawn"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-01"
+    },
+    {
+     "cashPerShare": "14",
+     "effectiveDate": "2027-06-01",
+     "exchangeRatio": "0.5",
+     "id": "v2",
+     "publishedDate": "2027-06-10"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-05-14",
+   "cohort": "delayed",
+   "dealId": "delayed-unresolved",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-05-15",
+   "cohort": "delayed",
+   "dealId": "delayed-unresolved",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-08-01",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-05-15"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "22",
+     "effectiveDate": "2027-05-15",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-15"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-21",
+   "cohort": "delayed",
+   "dealId": "delayed-unresolved",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-08-01",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-05-15"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "22",
+     "effectiveDate": "2027-05-15",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-15"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-22",
+   "cohort": "delayed",
+   "dealId": "delayed-unresolved",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-08-01",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-05-15"
+    },
+    {
+     "expectedCloseDate": "2027-09-30",
+     "outsideDate": "2027-11-30",
+     "publishedDate": "2027-06-22"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "22",
+     "effectiveDate": "2027-05-15",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-15"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-24",
+   "cohort": "delayed",
+   "dealId": "delayed-unresolved",
+   "forecast": {
+    "reason": "forecast_unpublished",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-08-01",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-05-15"
+    },
+    {
+     "expectedCloseDate": "2027-09-30",
+     "outsideDate": "2027-11-30",
+     "publishedDate": "2027-06-22"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "before_signal_cutoff",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "22",
+     "effectiveDate": "2027-05-15",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-15"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-06-25",
+   "cohort": "delayed",
+   "dealId": "delayed-unresolved",
+   "forecast": {
+    "probability": "0.65",
+    "publishedDate": "2027-06-25"
+   },
+   "marketMark": {
+    "acquirerPrice": "50",
+    "publishedDate": "2027-06-25",
+    "quoteDate": "2027-06-25",
+    "targetPrice": "43"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-08-01",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-05-15"
+    },
+    {
+     "expectedCloseDate": "2027-09-30",
+     "outsideDate": "2027-11-30",
+     "publishedDate": "2027-06-22"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "73"
+        },
+        "value": 0.365
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-1413"
+        },
+        "value": -7.065
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "21"
+        },
+        "value": 10.5
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "2"
+        },
+        "value": 0.4
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "-18"
+        },
+        "value": -3.6
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "7"
+        },
+        "value": 7.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "87"
+        },
+        "value": 0.435
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-27"
+        },
+        "value": -0.135
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "7"
+        },
+        "value": 3.5
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "333"
+      },
+      "value": 3.33
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "-1053"
+      },
+      "value": -10.53
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-06-25",
+    "sha256": "7970ed33c813deb1ef19d5be662c3c431c09067179adbb37af6a1e041e72f608",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "4171",
+       "numerator": "1460"
+      },
+      "value": 0.35003596259889713
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "3397",
+       "numerator": "730"
+      },
+      "value": 0.2148954960259052
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "22"
+      },
+      "value": 22.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "47"
+      },
+      "value": 47.0
+     },
+     "daysToExpectedClose": 97,
+     "daysToOutsideDate": 158,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "43",
+       "numerator": "4"
+      },
+      "value": 0.09302325581395349
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "25"
+      },
+      "value": 25.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "43"
+      },
+      "value": 43.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "22",
+     "effectiveDate": "2027-05-15",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-15"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-09-30",
+   "cohort": "delayed",
+   "dealId": "delayed-unresolved",
+   "forecast": {
+    "probability": "0.65",
+    "publishedDate": "2027-06-25"
+   },
+   "marketMark": {
+    "acquirerPrice": "50",
+    "publishedDate": "2027-06-25",
+    "quoteDate": "2027-06-25",
+    "targetPrice": "43"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-08-01",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-05-15"
+    },
+    {
+     "expectedCloseDate": "2027-09-30",
+     "outsideDate": "2027-11-30",
+     "publishedDate": "2027-06-22"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "73"
+        },
+        "value": 0.365
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-1413"
+        },
+        "value": -7.065
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "21"
+        },
+        "value": 10.5
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "2"
+        },
+        "value": 0.4
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "-18"
+        },
+        "value": -3.6
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "7"
+        },
+        "value": 7.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "87"
+        },
+        "value": 0.435
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-27"
+        },
+        "value": -0.135
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "7"
+        },
+        "value": 3.5
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "333"
+      },
+      "value": 3.33
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "-1053"
+      },
+      "value": -10.53
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-06-25",
+    "sha256": "7970ed33c813deb1ef19d5be662c3c431c09067179adbb37af6a1e041e72f608",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "4171",
+       "numerator": "1460"
+      },
+      "value": 0.35003596259889713
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "3397",
+       "numerator": "730"
+      },
+      "value": 0.2148954960259052
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "22"
+      },
+      "value": 22.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "47"
+      },
+      "value": 47.0
+     },
+     "daysToExpectedClose": 97,
+     "daysToOutsideDate": 158,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "43",
+       "numerator": "4"
+      },
+      "value": 0.09302325581395349
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "25"
+      },
+      "value": 25.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "43"
+      },
+      "value": 43.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "22",
+     "effectiveDate": "2027-05-15",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-15"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-10-01",
+   "cohort": "delayed",
+   "dealId": "delayed-unresolved",
+   "forecast": {
+    "probability": "0.65",
+    "publishedDate": "2027-06-25"
+   },
+   "marketMark": {
+    "acquirerPrice": "50",
+    "publishedDate": "2027-06-25",
+    "quoteDate": "2027-06-25",
+    "targetPrice": "43"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-08-01",
+     "outsideDate": "2027-08-31",
+     "publishedDate": "2027-05-15"
+    },
+    {
+     "expectedCloseDate": "2027-09-30",
+     "outsideDate": "2027-11-30",
+     "publishedDate": "2027-06-22"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_after_evaluation_cutoff",
+    "status": "unavailable"
+   },
+   "signal": {
+    "activeTermsId": "v1",
+    "economics": {
+     "baselineSensitivity": {
+      "0.25": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "73"
+        },
+        "value": 0.365
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-1413"
+        },
+        "value": -7.065
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "21"
+        },
+        "value": 10.5
+       }
+      },
+      "0.50": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "2"
+        },
+        "value": 0.4
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "-18"
+        },
+        "value": -3.6
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "7"
+        },
+        "value": 7.0
+       }
+      },
+      "0.75": {
+       "discountDrag": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "87"
+        },
+        "value": 0.435
+       },
+       "expectedNetPerShare": {
+        "exact": {
+         "denominator": "200",
+         "numerator": "-27"
+        },
+        "value": -0.135
+       },
+       "fixedCost": {
+        "exact": {
+         "denominator": "5",
+         "numerator": "1"
+        },
+        "value": 0.2
+       },
+       "grossSpread": {
+        "exact": {
+         "denominator": "1",
+         "numerator": "4"
+        },
+        "value": 4.0
+       },
+       "weightedFailureHaircut": {
+        "exact": {
+         "denominator": "2",
+         "numerator": "7"
+        },
+        "value": 3.5
+       }
+      }
+     },
+     "closeNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "333"
+      },
+      "value": 3.33
+     },
+     "failureNetPerShare": {
+      "exact": {
+       "denominator": "100",
+       "numerator": "-1053"
+      },
+      "value": -10.53
+     },
+     "grossSpread": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "mismatches": 0
+    },
+    "informationCutoff": "2027-06-25",
+    "sha256": "7970ed33c813deb1ef19d5be662c3c431c09067179adbb37af6a1e041e72f608",
+    "signalStatus": "computed_provisional",
+    "spread": {
+     "annualisedSpreadToExpectedClose": {
+      "exact": {
+       "denominator": "4171",
+       "numerator": "1460"
+      },
+      "value": 0.35003596259889713
+     },
+     "annualisedSpreadToOutsideDate": {
+      "exact": {
+       "denominator": "3397",
+       "numerator": "730"
+      },
+      "value": 0.2148954960259052
+     },
+     "cashPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "22"
+      },
+      "value": 22.0
+     },
+     "considerationPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "47"
+      },
+      "value": 47.0
+     },
+     "daysToExpectedClose": 97,
+     "daysToOutsideDate": 158,
+     "spreadPerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "4"
+      },
+      "value": 4.0
+     },
+     "spreadPercent": {
+      "exact": {
+       "denominator": "43",
+       "numerator": "4"
+      },
+      "value": 0.09302325581395349
+     },
+     "stockValuePerShare": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "25"
+      },
+      "value": 25.0
+     },
+     "targetPrice": {
+      "exact": {
+       "denominator": "1",
+       "numerator": "43"
+      },
+      "value": 43.0
+     }
+    },
+    "status": "retained"
+   },
+   "terminal": {
+    "effectiveDate": "2027-09-30",
+    "publishedDate": "2027-10-01",
+    "settledValuePerShare": "48",
+    "status": "completed"
+   },
+   "terms": [
+    {
+     "cashPerShare": "22",
+     "effectiveDate": "2027-05-15",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-15"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-05-01",
+   "cohort": "completed",
+   "dealId": "pre-public-announcement",
+   "forecast": {
+    "reason": "no_supplied_forecast",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "reason": "market_mark_unpublished",
+    "status": "unavailable"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-05-02",
+   "cohort": "completed",
+   "dealId": "pre-public-announcement",
+   "forecast": {
+    "reason": "no_supplied_forecast",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-05-02",
+    "quoteDate": "2027-05-02",
+    "targetPrice": "42"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-05-04",
+   "cohort": "completed",
+   "dealId": "pre-public-announcement",
+   "forecast": {
+    "reason": "no_supplied_forecast",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-05-02",
+    "quoteDate": "2027-05-02",
+    "targetPrice": "42"
+   },
+   "schedule": {
+    "reason": "schedule_unpublished",
+    "status": "unavailable"
+   },
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   }
+  },
+  {
+   "asOf": "2027-05-05",
+   "cohort": "completed",
+   "dealId": "pre-public-announcement",
+   "forecast": {
+    "reason": "no_supplied_forecast",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-05-02",
+    "quoteDate": "2027-05-02",
+    "targetPrice": "42"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-05"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-05"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-07-31",
+   "cohort": "completed",
+   "dealId": "pre-public-announcement",
+   "forecast": {
+    "reason": "no_supplied_forecast",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-05-02",
+    "quoteDate": "2027-05-02",
+    "targetPrice": "42"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-05"
+    }
+   ],
+   "scoring": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "reason": "terminal_label_unpublished",
+    "status": "unavailable"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-05"
+    }
+   ]
+  },
+  {
+   "asOf": "2027-08-01",
+   "cohort": "completed",
+   "dealId": "pre-public-announcement",
+   "forecast": {
+    "reason": "no_supplied_forecast",
+    "status": "unavailable"
+   },
+   "marketMark": {
+    "acquirerPrice": "60",
+    "publishedDate": "2027-05-02",
+    "quoteDate": "2027-05-02",
+    "targetPrice": "42"
+   },
+   "schedule": [
+    {
+     "expectedCloseDate": "2027-07-31",
+     "outsideDate": "2027-09-30",
+     "publishedDate": "2027-05-05"
+    }
+   ],
+   "scoring": {
+    "reason": "no_signal_at_cutoff",
+    "status": "unavailable"
+   },
+   "signal": {
+    "reason": "no_public_announcement",
+    "status": "unavailable"
+   },
+   "terminal": {
+    "effectiveDate": "2027-07-28",
+    "publishedDate": "2027-08-01",
+    "settledValuePerShare": "50",
+    "status": "completed"
+   },
+   "terms": [
+    {
+     "cashPerShare": "20",
+     "effectiveDate": "2027-05-01",
+     "exchangeRatio": "0.5",
+     "id": "v1",
+     "publishedDate": "2027-05-05"
+    }
+   ]
+  }
+ ]
+}

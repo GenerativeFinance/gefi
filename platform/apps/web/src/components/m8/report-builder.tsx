@@ -24,6 +24,8 @@ import {
   type TemplateId,
 } from "@/lib/m8/report-builder";
 
+import styles from "./report-builder.module.css";
+
 const TONE = { blocked: "bad", not_generated: "", stale: "wa", ready: "ok" } as const;
 
 /**
@@ -209,7 +211,12 @@ export function ReportBuilder() {
       <div className="acts" role="group" aria-label="Report actions">
         <button type="button" className="btn p" onClick={generate}>{lastChange ? "Generate historical preview" : preview ? "Generate preview again" : "Generate preview"}</button>
         <button type="button" className="btn" onClick={simulateChange}>Simulate a source change</button>
-        {state === "ready" && <button type="button" className="btn" onClick={download}>Download preview (JSON)</button>}
+        {state === "ready" && (
+          <>
+            <button type="button" className="btn" onClick={download}>Download preview (JSON)</button>
+            <button type="button" className="btn" onClick={() => window.print()}>Print local preview</button>
+          </>
+        )}
       </div>
       <p className="sm" data-testid="rb-export" data-state={state}>
         <b>File:</b> <span className={`chip ${TONE[state]}`}>{EXPORT_LABEL[state]}</span>
@@ -219,36 +226,52 @@ export function ReportBuilder() {
       <p ref={noteRef} tabIndex={-1} role="status" className="sm" data-testid="rb-note">{note}</p>
 
       {shownFile && (
-        <article className="card col" style={{ background: "#0B0E1A", gap: 8 }} data-testid="rb-preview" data-stale={state === "stale"} aria-labelledby="rb-preview-h">
-          {state === "stale" && lastChange && (
-            <p className="call wa sm" data-testid="rb-stale">
-              <span><b>Stale.</b> {lastChange.message} Figures below are kept readable and marked superseded. Generate a historical preview to download the original pinned versions with this warning.</span>
-            </p>
-          )}
-          <h3 id="rb-preview-h" ref={previewRef} tabIndex={-1} className="b">{shownFile.title}{state === "stale" ? " · superseded" : shownFile.sourceStatus === "historical" ? " · historical sources" : ""}</h3>
-          {shownFile.sourceWarnings.map((warning) => <p className="sm" key={warning}>{warning}</p>)}
-          <dl className="kvs sm">
-            <dt>Purpose</dt><dd>{shownFile.purpose}</dd>
-            <dt>Intended visibility</dt>
-            <dd>{VISIBILITY.find((v) => v.id === shownFile.audience.visibility)!.label}{shownFile.audience.visibility === "named" ? `: ${shownFile.audience.recipients.join(", ")}` : ""} · not sent</dd>
-            <dt>Period</dt><dd>{shownFile.period}</dd>
-            <dt>Methodology</dt><dd>{shownFile.methodology}</dd>
-            <dt>Sources</dt>
-            <dd><ul style={{ margin: 0, paddingLeft: 18 }}>{shownFile.sources.map((source) => <li key={source.id}><span className="mono">{source.id}</span> · {source.kind} · {source.version}</li>)}</ul></dd>
-            <dt>Labels</dt><dd>{shownFile.labels.join(" · ")}</dd>
-          </dl>
-          {shownFile.riskFigures.map((g) => (
-            <div key={g.basis} className="col" style={{ gap: 4 }}>
-              <p className="xs mu" style={{ margin: 0 }}>{g.basis} · each figure stands alone, no total</p>
-              <div className="tw" role="region" aria-label={`Risk figures, ${g.basis}`} tabIndex={0}>
-              <table className="tbl fit sm" data-basis={g.basis}>
-                <thead><tr><th scope="col">Figure · scope</th><th scope="col" className="r">USD</th></tr></thead>
-                <tbody>{g.figures.map((f) => <tr key={f.id}><th scope="row" style={{ whiteSpace: "normal" }}>{f.label}<span className="xs mu" style={{ display: "block" }}>{f.scope} · {f.method}</span></th><td className="r mono">{usd(f.valueUsd)}</td></tr>)}</tbody>
-              </table>
+        <article className={`card ${styles.preview}`} data-testid="rb-preview" data-stale={state === "stale"} aria-labelledby="rb-preview-h">
+          <header className={styles.identity}>
+            {state === "stale" && lastChange && (
+              <p className="call wa sm" data-testid="rb-stale">
+                <span><b>Stale.</b> {lastChange.message} Figures below are kept readable and marked superseded. Generate a historical preview to download the original pinned versions with this warning.</span>
+              </p>
+            )}
+            <h3 id="rb-preview-h" ref={previewRef} tabIndex={-1} className="b">{shownFile.title}{state === "stale" ? " · superseded" : shownFile.sourceStatus === "historical" ? " · historical sources" : ""}</h3>
+            <dl className={styles.facts}>
+              <dt>Period</dt><dd>{shownFile.period}</dd>
+              <dt>Intended visibility</dt>
+              <dd>{VISIBILITY.find((v) => v.id === shownFile.audience.visibility)!.label}{shownFile.audience.visibility === "named" ? `: ${shownFile.audience.recipients.join(", ")}` : ""} · not sent</dd>
+            </dl>
+          </header>
+          <div className={styles.reportBody}>
+            {shownFile.sourceWarnings.map((warning) => <p className="sm" key={warning}>{warning}</p>)}
+            <dl className={styles.facts}>
+              <dt>Sources</dt>
+              <dd>
+                <ul>
+                  {shownFile.sources.map((source) => (
+                    <li key={source.id}>
+                      <span className="mono">{source.id}</span> · {source.kind} · {source.version}
+                      <span className={styles.sourceLabel}>{SOURCES[source.id].label}</span>
+                    </li>
+                  ))}
+                </ul>
+              </dd>
+              <dt>Purpose</dt><dd>{shownFile.purpose}</dd>
+              <dt>Methodology</dt><dd>{shownFile.methodology}</dd>
+              <dt>Labels</dt><dd>{shownFile.labels.join(" · ")}</dd>
+              <dt>Authorized report version</dt><dd>Unavailable in this local builder</dd>
+            </dl>
+            {shownFile.riskFigures.map((g) => (
+              <div key={g.basis} className={styles.riskGroup}>
+                <p className="xs mu">{g.basis} · each figure stands alone, no total</p>
+                <div className="tw" role="region" aria-label={`Risk figures, ${g.basis}`} tabIndex={0}>
+                  <table className="tbl fit sm" data-basis={g.basis}>
+                    <thead><tr><th scope="col">Figure · scope</th><th scope="col" className="r">USD</th></tr></thead>
+                    <tbody>{g.figures.map((f) => <tr key={f.id}><th scope="row" style={{ whiteSpace: "normal" }}>{f.label}<span className="xs mu" style={{ display: "block" }}>{f.scope} · {f.method}</span></th><td className="r mono">{usd(f.valueUsd)}</td></tr>)}</tbody>
+                  </table>
+                </div>
               </div>
-            </div>
-          ))}
-          <p className="xs mu">Redaction: {shownFile.redaction}</p>
+            ))}
+            <p className="xs mu">Redaction: {shownFile.redaction}</p>
+          </div>
         </article>
       )}
     </section>
