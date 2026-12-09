@@ -18,6 +18,7 @@ import {
   readable,
   recordedDecision,
   resultLineage,
+  revocationAt,
   resultsFor,
   versionByKey,
   versionLabel,
@@ -165,6 +166,14 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
             ) : (
               <span><b>Recorded policy:</b> not readable by {PROJECT_LABEL}.</span>
             )}
+            {accessible && today && revocationAt(v, today) && (
+              <span data-testid="policy-revocation">
+                <b>Later policy:</b> <span className="chip bad">Revoked</span>{" "}
+                <span className="mono">{v.revocation!.policy.id} v{v.revocation!.policy.version}</span>, recorded{" "}
+                {day(v.revocation!.recordedAt)} in this synthetic catalogue. {v.revocation!.reason}. Existing outputs that used this
+                version now need: {v.revocation!.policy.existingArtifactAction.replaceAll("_", " ")}.
+              </span>
+            )}
             <span>
               <b>Current authorization</b> for {PROJECT_LABEL} · {TASK.intendedUse} · {OUTPUT_LABEL[TASK.intendedOutput]}:{" "}
               <span className="chip wa">Not evaluated</span>
@@ -308,7 +317,15 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
                             <ul className={`xs ${styles.bullets}`}>
                               {(l.today.blockers.length ? l.today.blockers : ["Recorded terms allow it; current authorization not evaluated."]).map((b) => <li key={b}>{b}</li>)}
                               {l.existingArtifactAction && (
-                                <li>Under the recorded terms, {r.id}&apos;s outputs now need: {l.existingArtifactAction.replaceAll("_", " ")}.</li>
+                                l.revokedBy ? (
+                                  <li>
+                                    Under the revocation ({l.revokedBy.policy.id} v{l.revokedBy.policy.version}), {r.id}&apos;s outputs now need:{" "}
+                                    {l.existingArtifactAction.replaceAll("_", " ")}.
+                                    {l.revokedAfterCompletion && ` ${r.id} completed while the recorded terms permitted it; the result's binding is unchanged.`}
+                                  </li>
+                                ) : (
+                                  <li>Under the recorded terms, {r.id}&apos;s outputs now need: {l.existingArtifactAction.replaceAll("_", " ")}.</li>
+                                )
                               )}
                             </ul>
                           </>

@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -294,6 +294,17 @@ describe("GF-M83 retained deposit evidence", () => {
       await admin`delete from memberships where organization_id = ${org} and user_id = ${user}`;
       expect((await get(`/receipts/${a.receiptId}/artifact`)).status).not.toBe(200);
       expect((await get(`/evidence/${a.resultId}`)).status).not.toBe(200);
+
+      // Hand the retained identities to the reader phase that runs after a
+      // real PostgreSQL server restart (deposit-readback-restart.test.ts).
+      const handoff = process.env.TEST_DEPOSIT_RESTART_EVIDENCE;
+      if (handoff) {
+        const [{ started }] = await admin`select pg_postmaster_start_time()::text as started`;
+        writeFileSync(handoff, JSON.stringify({ org, user, scope, principal, permissions, postmasterStartedAt: started,
+          retained: retained.map(({ key, manifest, runId, attemptId, receiptId, resultId, artifact }) =>
+            ({ key, manifestId: manifest.manifestId, modelVersionId: manifest.body.modelVersionId,
+              runId, attemptId, receiptId, resultId, artifact })) }));
+      }
     } finally {
       await Promise.all([repo.close(), admin.end()]);
     }

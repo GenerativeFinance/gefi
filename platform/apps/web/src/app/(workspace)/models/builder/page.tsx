@@ -1,4 +1,5 @@
 import { FinancialJourney } from "@/components/m8/financial-journey";
+import { demoResearchAvailability, MODELS } from "@/lib/m8/model-workspace";
 export const metadata = {"title": "Atlas cash-flow & runway \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -8,11 +9,25 @@ import { Icon } from "@/components/m8/icon";
 export default async function ModelBuilderPage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
   const params=await searchParams;
   const value=(key:string)=>typeof params[key] === "string" ? params[key] as string : undefined;
-  if ((value("model") && value("model") !== "MDL-0007") || (value("source") && value("source") !== "demo")) return <Shell project="Atlas Runway Plan" active="builder" crumbs={["Northwind Analytics", "Models", "Model selection"]}><h1>Model selection</h1><FinancialJourney view="builder" modelId={value("model")} source={value("source")} /></Shell>;
+  const modelId = value("model");
+  const source = value("source");
+  const selected = !source || source === "demo" ? MODELS.find(model => model.id === (modelId ?? "MDL-0007")) : undefined;
+  if ((modelId && modelId !== "MDL-0007") || (source && source !== "demo")) {
+    const project = selected?.project === "PRJ-011" ? "SME Credit Pilot"
+      : selected?.project === "PRJ-016" ? "Synthetic Ledger Study"
+      : selected?.project === "PRJ-014" ? "Atlas Runway Plan" : undefined;
+    return (
+      <Shell project={project} active="builder" crumbs={["Northwind Analytics", "Models", "Model selection"]}>
+        <h1>Model selection</h1>
+        {selected && <p className="sm">{demoResearchAvailability(selected.capability)}</p>}
+        <FinancialJourney view="builder" modelId={modelId} source={source} />
+      </Shell>
+    );
+  }
   return (
     <Shell project="Atlas Runway Plan" active="builder" crumbs={["Atlas Runway Plan", "Models", "MDL-0007", "Build"]}>
 <div className="ph">
-<div><div className="row"><span className="chip inf"><Icon name="build" size={12} />Deterministic · Cash flow / runway</span><span className="tag">MDL-0007</span><span className="chip">v1.3 · fixed demo graph</span><span className="mu2 xs">review not recorded for local runs</span></div>
+<div><div className="row"><span className="chip inf"><Icon name="build" size={12} />Deterministic · Cash flow / runway</span><span className="tag">MDL-0007</span><span className="chip">v1.3 · fixed demo graph</span>{selected && <span className="chip">{demoResearchAvailability(selected.capability)}</span>}<span className="mu2 xs">review not recorded for local runs</span></div>
 <h1 style={{marginTop: "8px"}}>Atlas cash-flow & runway</h1><p>Monthly USD plan, Jan 2027 – Dec 2028 (24 periods). Owner Ana Ribeiro · purpose: board runway review.</p></div>
 
 </div>

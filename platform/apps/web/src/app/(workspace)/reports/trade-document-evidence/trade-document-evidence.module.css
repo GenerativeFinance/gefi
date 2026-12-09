@@ -1,0 +1,40 @@
+.reader {
+    display: grid;
+    gap: 16px;
+    min-width: 0;
+}
+
+.identity,
+.reader code {
+    overflow-wrap: anywhere;
+}
+
+.discrepancies {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding-inline-start: 20px;
+}
+
+.locator {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+}
+
+.pageOutline {
+    position: relative;
+    width: 96px;
+    aspect-ratio: 1 / 1.3;
+    border: 1px solid var(--control-border);
+    border-radius: var(--rc);
+    background: var(--s2);
+}
+
+.fieldBox {
+    position: absolute;
+    border: 1px solid var(--prit);
+    background: color-mix(in srgb, var(--prit) 22%, transparent);
+}

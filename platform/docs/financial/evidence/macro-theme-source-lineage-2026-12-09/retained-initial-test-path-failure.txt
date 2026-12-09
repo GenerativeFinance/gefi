@@ -1,0 +1,35 @@
+✔ theme lineage preserves the exact pinned January and February result identities (2.886709ms)
+✔ a later December payroll revision cannot relabel the January first publication or used vintage (1.195959ms)
+✔ every visible exposure and contribution is copied from its own recorded artifact, with source pointers (0.887292ms)
+✔ unresolved constituent detail remains unavailable while known partial and native aggregate stay distinct (0.732667ms)
+✔ date-only synthetic records cannot invent provider timestamps, vintage IDs or source document links (0.972917ms)
+✔ changed or unavailable archive bytes refuse projection rather than replacing recorded source dates (0.401083ms)
+✖ all three saved-record pins and the unchanged kernel source match their exact bytes (0.671917ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 128.879334
+
+✖ failing tests:
+
+test at src/lib/m8/macro-theme-lineage.test.mjs:102:1
+✖ all three saved-record pins and the unchanged kernel source match their exact bytes (0.671917ms)
+  Error: ENOENT: no such file or directory, open '/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-167-theme-source-lineage-20261209/services/quant-engine/gefi_quant/macro_signal.py'
+      at Object.openSync (node:fs:621:18)
+      at readFileSync (node:fs:487:35)
+      at TestContext.<anonymous> (file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-167-theme-source-lineage-20261209/platform/apps/web/src/lib/m8/macro-theme-lineage.test.mjs:105:18)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-167-theme-source-lineage-20261209/services/quant-engine/gefi_quant/macro_signal.py'
+  }
