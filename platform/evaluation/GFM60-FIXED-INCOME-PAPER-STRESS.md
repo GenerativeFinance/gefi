@@ -16,7 +16,7 @@ The #730 independent Decimal reference matched 441 numerical fields across 26 ma
 
 All amounts are in common synthetic currency units. The curve twist widens the annual yield difference from 10 to 40 bps. The wide execution spread raises entry and exit costs from 1/1 to 6/14 bps on identical marks, coupons, financing and margin. The funding shock is declared on April 1, so the first interval still accrues −402.24 under opening terms. Later intervals apply 9% repo and 2.5% reverse repo to the original principals. Higher haircuts raise marked margin, which remains separate from P&L.
 
-The funded paper paths include declared entry/exit costs in net outcome and use gross opening dirty market value as the return denominator. The withdrawn-funding path stops at the August 14 diagnostic mark. The no-exit path retains its August 17 mark. Both retain non-convergence, coupon and funding history and margin demand, while exit cost, terminal net outcome and return remain null. [Full date-by-date evidence](results/gfm60-fixed-income-paper-stress-v1.json)
+The funded paper paths include declared entry/exit costs in net outcome and use gross opening dirty market value as the return denominator. The withdrawn-funding path stops at the August 14 diagnostic mark. The no-exit path retains its August 17 mark. Both retain non-convergence, coupon and funding history and margin demand, while exit cost, terminal net outcome and return remain null. [Full date-by-date evidence](results/gfm60-fixed-income-paper-stress/attempt-1.json)
 
 ## Verify and replay
 
@@ -25,10 +25,10 @@ Registration `f5e0744dd366fd0b58c7f520883303355e1763b1` was published before sco
 ```bash
 PYTHONPATH=evaluation python -m unittest discover -s evaluation/tests -p 'test_fixed_income_paper_stress.py'
 PYTHONPATH=services/quant-engine python -m unittest discover -s services/quant-engine/tests -p 'test_fixed_income_arb.py'
-python evaluation/fixed_income_paper_stress.py --verify evaluation/results/gfm60-fixed-income-paper-stress-v1.json
+python evaluation/fixed_income_paper_stress.py --verify evaluation/results/gfm60-fixed-income-paper-stress/attempt-1.json
 out=$(mktemp -d)
 timeout 20s python evaluation/fixed_income_paper_stress.py --out "$out/replay.json"
-cmp "$out/replay.json" evaluation/results/gfm60-fixed-income-paper-stress-v1.json
+cmp "$out/replay.json" evaluation/results/gfm60-fixed-income-paper-stress/attempt-1.json
 ```
 
 Empirical GF-M60 remains `not_run`. It requires permitted, time-stamped bond marks, executable bid/ask costs, observed repo availability and financing terms, and independent market validation that includes unpriced exits and non-convergence. Authorized execution, immutable per-attempt evidence and workspace availability and failure states also remain open. [#172](https://github.com/GenerativeFinance/gefi/issues/172)
