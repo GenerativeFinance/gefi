@@ -75,6 +75,11 @@ logical bytes exclude TLS, key/context distribution, retries and storage;
 network bytes are unknown, not zero. This is not the separated-process pilot
 required by #79 and upstream's SQLite is not GeFi's accepted-state transaction.
 
+A mismatch names every differing field with its expected and observed value.
+The opt-in `genuine` CI tier builds the binary at the same pin and counts this
+single-process fixture through `ci/aggregate_fixture_gate.py`; a missing
+binary or a mismatch fails that tier.
+
 Build a clean exact upstream checkout first, with its pinned Rust 1.85.1:
 
 ```sh
