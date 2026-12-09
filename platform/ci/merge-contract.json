@@ -264,6 +264,25 @@
         }
       }
     },
+    "pages-verify.yml": {
+      "triggers": [
+        "check_run",
+        "schedule"
+      ],
+      "paths": {},
+      "jobs": {
+        "verify": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Posts the Cloudflare Pages / fork preview status when Cloudflare completes a pages-fork-pr-* check run (#965); outside the ruleset."
+        },
+        "sweep": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Hourly sweeper that errors expired or superseded fork preview statuses (#965); outside the ruleset."
+        }
+      }
+    },
     "platform-ci.yml": {
       "triggers": [
         "pull_request",
