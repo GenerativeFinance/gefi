@@ -16,10 +16,15 @@ from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artif
 PR_LANES = required_lanes("pr")
 
 
+NOT_AFFECTED = {"affected": False, "images": {}, "changed_paths": 1,
+                "reason": "not affected: 0 of 1 changed paths in any Docker context"}
+
+
 def passing_reports(lanes):
     return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"},
                    "status": "passed", "dirty": False, "checks": [
-                       {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None}
+                       {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None,
+                        **(NOT_AFFECTED if name == "container-applicability" else {})}
                        for name in sorted(MEASURED[lane] | COMMANDS.get(lane, set()))]} for lane in lanes}
 
 
@@ -216,7 +221,7 @@ class RunnerTests(unittest.TestCase):
     def test_pull_requests_and_main_pushes_require_financial_conformance(self):
         # #617 merged green and #624 then broke the financial tier, because the financial job ran only on a
         # manual dispatch. The "pr" tier (pull requests and pushes to main) now requires it like a base lane.
-        self.assertEqual(PR_LANES, (*BASE_LANES, "financial"))
+        self.assertEqual(PR_LANES, (*BASE_LANES, "financial", "containers"))
         self.assertEqual(required_lanes("financial"), (*BASE_LANES, "financial"))
         self.assertEqual(required_lanes("research"), (*BASE_LANES, "research"))
         self.assertEqual(required_lanes("genuine"), BASE_LANES)
@@ -228,7 +233,7 @@ class RunnerTests(unittest.TestCase):
                 checks = assess(passing_reports(PR_LANES), failed, "candidate", "same-source", "pr")
                 self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
         checks = assess(passing_reports(BASE_LANES), jobs, "candidate", "same-source", "pr")
-        self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
+        self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial", "containers"])
 
     def test_only_selected_profile_requires_a_successful_counted_receipt(self):
         for tier in ("financial", "research"):

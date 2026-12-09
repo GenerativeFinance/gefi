@@ -3,6 +3,9 @@
 //   WEB_TEST_URL=http://127.0.0.1:3217 CHROMIUM_EXECUTABLE_PATH=... node scripts/payment-quote-recovery-browser-check.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { readFileSync } from "node:fs";
+// A digest that appears only in the retained replies module, whatever its chunk is called.
+const replyMarker = JSON.parse(readFileSync(new URL("../src/lib/m8/payment-quote-recovery-replies.json", import.meta.url), "utf8")).replies[0].inputSha256;
 
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3217";
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
@@ -18,9 +21,13 @@ try {
     let release;
     const held = new Promise((resolve) => { release = resolve; });
     let holding = true;
-    await page.route(/recovery-replies/, async (route) => {
-      if (holding) { holding = false; await held; }
-      await route.continue();
+    // Match the chunk by its content: production builds name chunks by number, not by module path.
+    await page.route(/\/_next\/static\/.*\.js(\?|$)/, async (route) => {
+      if (!holding) return route.continue();
+      const response = await route.fetch();
+      const body = await response.text();
+      if (holding && body.includes(replyMarker)) { holding = false; await held; }
+      await route.fulfill({ response, body });
     });
     await page.goto(base + "/models/cross-border-payment-router");
     const panel = page.getByRole("region", { name: "Recover from an expired quote" });

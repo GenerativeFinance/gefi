@@ -26,7 +26,7 @@ authorized `evidence.get`, `runs.run` and `runs.retrieve`, which enforce current
 membership and project grants on every call. It does not admit, grant or activate
 anything.
 
-`readDepositResult(ports, { scope, resultId, modelVersionId })` checks:
+`readDepositResult(ports, { scope, resultId, modelVersionId, cohortId? })` checks:
 
 - **Result:** passed computation; result, run, attempt, receipt and manifest
   identities and lineage in the selected project.
@@ -41,6 +41,8 @@ anything.
   segments and cohort/source ids (retention) or currency and minor digits
   (balances) match that input. Retention output that carries `currency` or
   `minorDigits` is refused.
+- **Selected cohort:** when the caller names `cohortId`, the retained output
+  must be that cohort. A balance forecast has no cohort, so naming one is refused.
 - **Access after the byte read:** the result is re-read through the authorized
   port.
 
@@ -49,6 +51,7 @@ anything.
 | `deposit_model_identity` | The result's manifest binds the other version or another engine |
 | `deposit_output_version` | Digest-valid bytes are the other version's output |
 | `deposit_configuration_mismatch` | Bytes from another input, for example another cohort or cutoff |
+| `deposit_cohort_selection` | The result is another cohort than the one selected, or a cohort was named for a balance forecast |
 | `deposit_retention_carries_money` | A retention output carries currency fields |
 | `deposit_receipt_identity`, `deposit_artifact_identity` | Receipt or bytes do not belong to the result's attempt |
 
@@ -75,6 +78,19 @@ digest-valid cohort output filed under a balance-forecast run.
      - grant removal gives 404 and the reader refuses;
      - restoring the grant returns the same bytes;
      - membership removal stops access.
+- `packages/db/tests/deposit-readback-restart.test.ts` runs in the same script
+  after `docker restart` of the PostgreSQL server, in a fresh process. The first
+  phase hands it the retained identities. It checks:
+  - `pg_postmaster_start_time()` changed, so the server really restarted;
+  - the membership removal from before the restart still holds. Restoring the
+    membership alone is not enough, because removing it cascaded to the grants;
+  - each of cohort A, cohort B and the balance forecast returns exactly its
+    retained run, attempt, manifest, receipt, artifact digest, version and cohort;
+  - a mismatched cohort or version selection is refused, and so is the crossed upload;
+  - an unknown result id, a run or receipt id given as a result id, another
+    project, another tenant and another subject all resolve to nothing;
+  - revoking the grant after the restart stops the next read; restoring it
+    returns the same receipt.
 
   It is not in `ci/run.py`, like the GF-M92 sibling test, because that
   harness belongs to Session 02.

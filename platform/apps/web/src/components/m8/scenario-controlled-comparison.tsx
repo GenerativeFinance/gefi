@@ -7,6 +7,7 @@ import {
   readPairSelection, receiptsReduction, verifyControlledPair, type ControlledPair, type PairCondition,
 } from "@/lib/m8/scenario-controlled-comparison";
 import { scenarioMoney } from "@/lib/m8/scenario-reference";
+import { EXACT_PATHS_ID, ScenarioTailView } from "./scenario-tail-view";
 
 type Read = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; pair: ControlledPair };
 type Run = { role: "Base" | "Comparison"; condition: PairCondition; item: ControlledPair["variants"][PairCondition] };
@@ -121,12 +122,13 @@ function ComparisonBody({ pair, runs, path, swap, choosePath }: {
       </table>
     </div>
     <MonthlyPair runs={runs} />
+    <ScenarioTailView runs={runs.map(run => ({ label: runName(run), output: run.item.output }))} onInspect={choosePath} />
     <label className="col sm">Paired trajectory to inspect
       <select className="btn" value={path} onChange={event => choosePath(event.target.value)}>
         {Array.from({ length: 40 }, (_, i) => <option key={i} value={i + 1}>Path {i + 1} · same recorded draw index, both conditions</option>)}
       </select>
     </label>
-    <div className="tw" role="region" tabIndex={0} aria-label="Exact paired synthetic cash paths" style={{ minWidth: 0, width: "100%", maxWidth: "100%" }}>
+    <div className="tw" role="region" tabIndex={0} id={EXACT_PATHS_ID} aria-label="Exact paired synthetic cash paths" style={{ minWidth: 0, width: "100%", maxWidth: "100%" }}>
       <table className="tbl sm">
         <caption>Path {path} · exact USD · previous cash + receipts − payments = closing cash, each condition separately</caption>
         <colgroup span={1} />{runs.map(run => <colgroup key={run.role} span={3} />)}

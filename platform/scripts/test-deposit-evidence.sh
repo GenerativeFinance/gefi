@@ -5,9 +5,10 @@ source scripts/postgres-test-report.sh
 
 fixture="gefi-deposit-evidence-test-$$"
 dump=$(mktemp)
+handoff=$(mktemp)
 cleanup() {
   docker rm -fv "$fixture" >/dev/null 2>&1 || true
-  rm -f "$dump"
+  rm -f "$dump" "$handoff"
 }
 trap cleanup EXIT
 docker run -d --name "$fixture" -e POSTGRES_USER=gefi -e POSTGRES_PASSWORD=fixture-only \
@@ -22,6 +23,11 @@ ready() {
 
 ready
 docker exec "$fixture" psql -U gefi -d gefi_deposit_evidence_test -Atc 'show server_version'
-port=$(docker port "$fixture" 5432/tcp | sed 's/.*://')
-TEST_DEPOSIT_EVIDENCE_URL="postgres://gefi:fixture-only@127.0.0.1:$port/gefi_deposit_evidence_test" \
+url() { echo "postgres://gefi:fixture-only@127.0.0.1:$(docker port "$fixture" 5432/tcp | sed 's/.*://')/gefi_deposit_evidence_test"; }
+TEST_DEPOSIT_EVIDENCE_URL=$(url) TEST_DEPOSIT_RESTART_EVIDENCE="$handoff" \
   run_suite postgres-deposit-evidence tests/deposit-retention-evidence.test.ts --reporter=verbose
+# Restart the database server itself, then read back from a fresh process.
+docker restart "$fixture" >/dev/null
+ready
+TEST_DEPOSIT_EVIDENCE_URL=$(url) TEST_DEPOSIT_RESTART_EVIDENCE="$handoff" \
+  run_suite postgres-deposit-readback-restart tests/deposit-readback-restart.test.ts --reporter=verbose

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PaymentQuoteRecovery } from "@/components/m8/payment-quote-recovery";
+import { FactorConfigurationPolicy } from "@/components/m8/factor-configuration-policy";
 import { PaymentQuoteStates } from "@/components/m8/payment-quote-states";
 import { PaymentReadback } from "@/components/m8/payment-readback";
+import { GrowthEquityDefinitionHelp } from "@/components/m8/growth-equity-definition-help";
 import { Shell } from "@/components/m8/shell";
 import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
 import { StatePanel } from "@/components/m8/state-panel";
@@ -40,13 +42,17 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
       </dl>
       <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
       {model.experimentId === "GF-M28" && <Link className="btn" href={purchaseReviewHref}>Review recorded purchase price allocation</Link>}
+      {model.experimentId === "GF-M10" && <Link className="btn" href="/models/fraud-graph/alert-history">Inspect retained alert decision histories</Link>}
     </section>
     {model.experimentId === "GF-M09" && <VendorAlertReadback />}
+    {model.experimentId === "GF-M12" && <Link className="btn" href="/models/claim-fraud-vision/screening">Inspect retained claim screening states</Link>}
     {model.slug === "renewable-project-modeler" && <section className="card col" aria-labelledby="renewable-recorded-results">
       <h2 id="renewable-recorded-results">Recorded renewable results</h2>
       <p>Inspect accepted synthetic generation, negative-price cash and construction financing cases. Recorded evidence is available; an authorized project run is not supplied by this view.</p>
       <Link className="btn" href="/models/renewable-project-modeler/results">Inspect recorded renewable results</Link>
     </section>}
+    {model.slug === "multifactor-ranking-engine" && <FactorConfigurationPolicy />}
+    {model.slug === "growth-equity-model" && <GrowthEquityDefinitionHelp />}
     {definition && <section className="card col" aria-labelledby="accepted-definition">
       <h2 id="accepted-definition">{vc ? "Original registry requirements" : "Registry requirements"}</h2>
       <p>{definition.purpose}</p>
