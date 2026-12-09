@@ -170,7 +170,7 @@ if (!database) {
         expect((await reconcile(committedRound, withoutRound.input)).input.differences).toEqual([
           { path: "$.funding[0]", kind: "absent_in_history", historical: undefined, recorded: approved.input.funding[0] }]);
         expect((await reconcile(conditionalRound, committedRound.input)).input.differences).toEqual([
-          { path: "$.funding[1]", kind: "absent_in_history", historical: undefined, recorded: conditionalRound.input.funding[1] }]);
+          { path: "$.funding[1]", kind: "absent_in_history", historical: undefined, recorded: (conditionalRound.input.funding as unknown[])[1] }]);
         expect(retainedOutput(committedRound)).not.toEqual(retainedOutput(withoutRound));
         // A result is never read as another model version.
         await expect(reconcile(committedRound, committedRound.input, "runway-1_0_0")).rejects.toThrow("valuation_scenario_model_identity");
