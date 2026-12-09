@@ -232,6 +232,13 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
           <dl className="kvs sm">
             <dt>Expected output</dt><dd>{listing.output}</dd>
             <dt>Evidence available</dt><dd>{listing.evidence}</dd>
+            <dt>Evaluation record</dt>
+            <dd>{listing.evaluation
+              // A document navigation, not client routing: the record sits in a collapsed reference section,
+              // and only a real fragment navigation opens it.
+              ? <><a href={listing.evaluation.href}>{listing.evaluation.label}</a> · static reference example on Evaluation</>
+              : "No evaluation record exists for this listing."}</dd>
+            <dt>Limitations</dt><dd>{listing.limitations}</dd>
             <dt>Research availability</dt>
             <dd>
               <strong>{demoResearchAvailability(model.capability)}</strong>.{" "}

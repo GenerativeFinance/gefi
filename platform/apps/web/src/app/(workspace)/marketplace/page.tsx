@@ -13,7 +13,7 @@ export default function MarketplacePage() {
 <div><h2>Marketplace</h2><p>Find templates and models by what they do and what has been shown about them. Popularity and ratings are not validation.</p></div>
 <div className="acts"><a className="btn" href="#pub">Publish a listing</a><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Set preferences (optional)</span></div>
 </div>
-<div className="call sim"><Icon name="info" size={14} /><span className="sm">Prices and licences are <b>demo records</b>. No payments, invoices or refunds are processed.</span></div>
+<div className="call sim"><Icon name="info" size={14} /><span className="sm">Licences are <b>demo records</b>. No price has been approved, and no payments, invoices or refunds are processed.</span></div>
 
 <div className="split">
 <aside className="nar" style={{flexBasis: "240px", maxWidth: "260px"}} aria-label="Filters">
@@ -36,14 +36,14 @@ export default function MarketplacePage() {
 <div className="row"><span className="chip or">Predictive</span><span className="chip wa">Listing draft · in review</span><span className="sp"></span><span className="mono xs mu2">LST-0031</span></div>
 <h3 style={{fontSize: "16px", marginTop: "10px"}}>SME 12-month default classifier</h3>
 <p className="xs mu">Northwind Analytics (demo) · v0.5 · gradient-boosted trees</p>
-<dl className="kvs xs" style={{marginTop: "10px"}}><dt>Evaluation</dt><dd>AUC 0.781 · out-of-time Jan–Jun 2025 · n = 12,480</dd><dt>Review</dt><dd>Approved w/ conditions · research & paper</dd><dt>Proof</dt><dd>Not integrated</dd><dt>Runtime</dt><dd>Federated / local (simulated)</dd><dt>Licence</dt><dd>Research · $0 demo</dd></dl>
+<dl className="kvs xs" style={{marginTop: "10px"}}><dt>Evaluation</dt><dd>AUC 0.781 · out-of-time Jan–Jun 2025 · n = 12,480</dd><dt>Review</dt><dd>Approved w/ conditions · research & paper</dd><dt>Proof</dt><dd>Not integrated</dd><dt>Runtime</dt><dd>Federated / local (simulated)</dd><dt>Licence</dt><dd>Research · price unavailable; no approved price</dd></dl>
 <div className="row" style={{marginTop: "12px"}}><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">View details</span><label className="row xs"><input disabled title="Prototype input — not connected" type="checkbox" defaultChecked /> Compare</label></div>
 </article>
 <article className="card">
 <div className="row"><span className="chip or">Predictive</span><span className="chip ok">Published</span><span className="sp"></span><span className="mono xs mu2">LST-0029</span></div>
 <h3 style={{fontSize: "16px", marginTop: "10px"}}>SME probability-of-default model</h3>
 <p className="xs mu">Orbit Risk Labs (demo) · v2.1 · logistic + scorecard</p>
-<dl className="kvs xs" style={{marginTop: "10px"}}><dt>Evaluation</dt><dd>AUC 0.752 · random split 2019–2023 · n = 40,100</dd><dt>Review</dt><dd>Publisher self-review only</dd><dt>Proof</dt><dd>Not integrated</dd><dt>Runtime</dt><dd>Hosted (simulated)</dd><dt>Licence</dt><dd>Paper / internal · $120 / month demo</dd></dl>
+<dl className="kvs xs" style={{marginTop: "10px"}}><dt>Evaluation</dt><dd>AUC 0.752 · random split 2019–2023 · n = 40,100</dd><dt>Review</dt><dd>Publisher self-review only</dd><dt>Proof</dt><dd>Not integrated</dd><dt>Runtime</dt><dd>Hosted (simulated)</dd><dt>Licence</dt><dd>Paper / internal · price unavailable; no approved price</dd></dl>
 <div className="row" style={{marginTop: "12px"}}><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">View details</span><label className="row xs"><input disabled title="Prototype input — not connected" type="checkbox" defaultChecked /> Compare</label></div>
 </article>
 </div>
@@ -66,7 +66,7 @@ export default function MarketplacePage() {
 <div className="split">
 <section className="card wide" aria-labelledby="h-lic">
 <div className="ch"><h3 id="h-lic">Licence review · LST-0029 · paper / internal</h3><ol className="steps" style={{listStyle: "none", margin: "0", padding: "0"}} aria-label="Licence steps"><li className="stp done"><b>1</b>Scope</li><li className="stp on" aria-current="step"><b>2</b>Review terms</li><li className="stp"><b>3</b>Demo licence</li><li className="stp"><b>4</b>Open in paper workspace</li></ol></div>
-<dl className="kvs sm"><dt>Scope</dt><dd>SME Credit Pilot · up to 10,000 scores / month</dd><dt>Billing</dt><dd>$120.00 / month demo · renews Jan 1, 2027 · tax not calculated</dd><dt>Cancellation</dt><dd>Access continues to end of paid period</dd><dt>Deployment</dt><dd>Paper only. Live use not permitted by licence or platform.</dd><dt>Data</dt><dd>Runs on your hosted inputs; publisher sees aggregate usage counts only</dd></dl>
+<dl className="kvs sm"><dt>Scope</dt><dd>SME Credit Pilot · up to 10,000 scores / month</dd><dt>Billing</dt><dd>Unavailable; no approved price or term, so no renewal, tax or charge applies</dd><dt>Cancellation</dt><dd>No paid period exists, so there is nothing to cancel</dd><dt>Deployment</dt><dd>Paper only. Live use not permitted by licence or platform.</dd><dt>Data</dt><dd>Runs on your hosted inputs; publisher sees aggregate usage counts only</dd></dl>
 <div className="row" style={{marginTop: "12px"}}><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Create demo licence</button><span className="xs mu2">No charge is made. Receipt will say “Simulated”.</span></div>
 <div className="row" style={{marginTop: "12px"}}><span className="chip ol">Trial</span><span className="chip ok">Active</span><span className="chip wa">Paused</span><span className="chip">Canceled · ends at period end</span><span className="chip bad">Expired</span></div>
 </section>
