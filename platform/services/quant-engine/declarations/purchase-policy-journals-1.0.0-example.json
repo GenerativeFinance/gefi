@@ -1,0 +1,466 @@
+{
+  "input": {
+    "stepup": {
+      "allocation": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "valuationDate": "2026-01-01",
+        "amortizationStartDate": "2026-01-01",
+        "horizonMonths": 3,
+        "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+        "cashConsiderationMinor": "100",
+        "stockFairValueMinor": "50",
+        "contingentFairValueMinor": "20",
+        "noncontrollingFairValueMinor": "0",
+        "previousInterestFairValueMinor": "0",
+        "transactionExpenseMinor": "5",
+        "deferredTaxLiabilityMinor": "10",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "taxBaseMinor": "0",
+            "amortizationPolicy": "straight_line_month_end",
+            "usefulLifeMonths": 3
+          }
+        ],
+        "liabilities": [
+          {
+            "id": "debt",
+            "fairValueMinor": "20"
+          }
+        ]
+      },
+      "bookAssets": [
+        {
+          "id": "technology",
+          "bookValueMinor": "60",
+          "remainingLifeMonths": 3,
+          "amortizationPolicy": "straight_line_month_end"
+        }
+      ],
+      "bookLiabilities": [
+        {
+          "id": "debt",
+          "bookValueMinor": "15"
+        }
+      ],
+      "bookDeferredTaxLiabilityMinor": "5",
+      "bookEquityMinor": "40",
+      "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+    },
+    "policy": {
+      "id": "synthetic-consolidation-policy-1",
+      "basis": "100pct_book_equity_elimination_all_fees_expensed_supplied_deferred_tax",
+      "effectiveDate": "2026-01-01",
+      "financingFeesMinor": "5"
+    },
+    "evidence": [
+      {
+        "id": "synthetic-document-1",
+        "kind": "carrying_values",
+        "subjectId": "transaction",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "bde72ab77d35ecc7eed011293de49662478afdbf319a8f3c2e3bc6e0c228de9e",
+        "contentSha256": "7d2d7bc52d390f8899b9bbcae62c6557c1b20411c65b99f37d8a616aa4a9b051",
+        "content": "Synthetic reference: carrying_values:transaction\n{\"bookAssets\": [{\"amortizationPolicy\": \"straight_line_month_end\", \"bookValueMinor\": \"60\", \"id\": \"technology\", \"remainingLifeMonths\": 3}], \"bookDeferredTaxLiabilityMinor\": \"5\", \"bookEquityMinor\": \"40\", \"bookLiabilities\": [{\"bookValueMinor\": \"15\", \"id\": \"debt\"}]}\nNot a professional valuation, tax opinion or approval."
+      },
+      {
+        "id": "synthetic-document-2",
+        "kind": "accounting_policy",
+        "subjectId": "transaction",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "5ecfd39b847bd17548078c1d896870ac29ef0ef41a6d861f72f70b9ed4e242f8",
+        "contentSha256": "1006c8dbe476b07aa36f0e8d8946bfa23c9742767f6a50da461c7e1b937c4c7b",
+        "content": "Synthetic reference: accounting_policy:transaction\n{\"basis\": \"100pct_book_equity_elimination_all_fees_expensed_supplied_deferred_tax\", \"effectiveDate\": \"2026-01-01\", \"financingFeesMinor\": \"5\", \"id\": \"synthetic-consolidation-policy-1\"}\nNot a professional valuation, tax opinion or approval."
+      },
+      {
+        "id": "synthetic-document-3",
+        "kind": "consideration",
+        "subjectId": "transaction",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "f4c526215f5094469692a42342d00312d98648b7e9b42999f16b42bfeb99b476",
+        "contentSha256": "329f02cea72d2a621c809bdaee45dedfec83219f04fe3f003792443626ac86f5",
+        "content": "Synthetic reference: consideration:transaction\n{\"cashConsiderationMinor\": \"100\", \"contingentFairValueMinor\": \"20\", \"stockFairValueMinor\": \"50\", \"transactionExpenseMinor\": \"5\"}\nNot a professional valuation, tax opinion or approval."
+      },
+      {
+        "id": "synthetic-document-4",
+        "kind": "tax_policy",
+        "subjectId": "transaction",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "0e0a0fbfab749a0fbee5e09ed4a0dbd70fc1dd0673e2e76485abc97990a93654",
+        "contentSha256": "5aaa29c883b4c6a6fe0320d4607216ecb828b207a2b60ad14138c17733dd59d4",
+        "content": "Synthetic reference: tax_policy:transaction\n{\"bookDeferredTaxLiabilityMinor\": \"5\", \"fairDeferredTaxLiabilityMinor\": \"10\", \"taxBases\": [{\"id\": \"technology\", \"taxBaseMinor\": \"0\"}]}\nNot a professional valuation, tax opinion or approval."
+      },
+      {
+        "id": "synthetic-document-5",
+        "kind": "fair_value",
+        "subjectId": "technology",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "f5fef8931b46684fd9e7af56c90910adaafaf1cb3be23b0c45784004fab4d029",
+        "contentSha256": "41612225b9aeba0deb0b459c6c7440d9cc248c44ae25881b3fbdc04db65ae955",
+        "content": "Synthetic reference: fair_value:technology\n{\"amortizationPolicy\": \"straight_line_month_end\", \"fairValueMinor\": \"100\", \"id\": \"technology\", \"taxBaseMinor\": \"0\", \"usefulLifeMonths\": 3}\nNot a professional valuation, tax opinion or approval."
+      },
+      {
+        "id": "synthetic-document-6",
+        "kind": "useful_life",
+        "subjectId": "technology",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "50a587a51d3d2db131766bb69934cd8c4f32acd479dd770214095f65ae958e9b",
+        "contentSha256": "49ac2109e2027e3a14743dbe3b8b5c02d95e41bfc2998b7a4cbcd3d64fb35399",
+        "content": "Synthetic reference: useful_life:technology\n{\"amortizationPolicy\": \"straight_line_month_end\", \"usefulLifeMonths\": 3}\nNot a professional valuation, tax opinion or approval."
+      },
+      {
+        "id": "synthetic-document-7",
+        "kind": "liability_value",
+        "subjectId": "debt",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "05e1f4bc6770a7236c0b08fff6e86ace0e61d9d0c4b881d366051fa71b9bc36b",
+        "contentSha256": "4a091de701dd42a86dcd1afedb284026595dfd33e43acf2351684b897ec153e3",
+        "content": "Synthetic reference: liability_value:debt\n{\"fairValueMinor\": \"20\", \"id\": \"debt\"}\nNot a professional valuation, tax opinion or approval."
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M28",
+    "modelVersion": "purchase-policy-journals-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "purchaseAccountingStepup": {
+      "model": "GF-M28",
+      "modelVersion": "purchase-allocation-stepup-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "purchaseAllocation": {
+        "model": "GF-M28",
+        "modelVersion": "purchase-allocation-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "considerationMinor": "170",
+        "measurementTotalMinor": "170",
+        "netIdentifiableAssetsMinor": "70",
+        "signedResidualMinor": "100",
+        "goodwillMinor": "100",
+        "bargainAmountRequiringReviewMinor": "0",
+        "allocationResidualMinor": "0",
+        "assets": [
+          {
+            "id": "technology",
+            "fairValueMinor": "100",
+            "schedule": [
+              {
+                "date": "2026-01-31",
+                "chargeMinor": "33",
+                "closingBookMinor": "67"
+              },
+              {
+                "date": "2026-02-28",
+                "chargeMinor": "34",
+                "closingBookMinor": "33"
+              },
+              {
+                "date": "2026-03-31",
+                "chargeMinor": "33",
+                "closingBookMinor": "0"
+              }
+            ],
+            "amortizationResidualMinor": "0"
+          }
+        ],
+        "amortizationByMonthMinor": [
+          "33",
+          "34",
+          "33"
+        ],
+        "transactionExpenseExcludedFromConsiderationMinor": "5",
+        "unresolvedValuationIds": [],
+        "computationStatus": "computed_provisional",
+        "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+      },
+      "unresolvedBookIds": [],
+      "taxTreatment": "pre_tax_incremental_charges_no_tax_shield_inferred",
+      "computationStatus": "computed_provisional",
+      "bookNetIdentifiableMinor": "40",
+      "fairValueNetAdjustmentMinor": "30",
+      "goodwillBridgeResidualMinor": "0",
+      "months": [
+        {
+          "date": "2026-01-31",
+          "fairValueChargeMinor": "33",
+          "standaloneBookChargeMinor": "20",
+          "incrementalChargeMinor": "13",
+          "cumulativeIncrementalChargeMinor": "13"
+        },
+        {
+          "date": "2026-02-28",
+          "fairValueChargeMinor": "34",
+          "standaloneBookChargeMinor": "20",
+          "incrementalChargeMinor": "14",
+          "cumulativeIncrementalChargeMinor": "27"
+        },
+        {
+          "date": "2026-03-31",
+          "fairValueChargeMinor": "33",
+          "standaloneBookChargeMinor": "20",
+          "incrementalChargeMinor": "13",
+          "cumulativeIncrementalChargeMinor": "40"
+        }
+      ],
+      "assetBookSchedules": [
+        {
+          "id": "technology",
+          "schedule": [
+            {
+              "date": "2026-01-31",
+              "chargeMinor": "20",
+              "closingBookMinor": "40"
+            },
+            {
+              "date": "2026-02-28",
+              "chargeMinor": "20",
+              "closingBookMinor": "20"
+            },
+            {
+              "date": "2026-03-31",
+              "chargeMinor": "20",
+              "closingBookMinor": "0"
+            }
+          ]
+        }
+      ],
+      "chargeBridgeResidualMinor": "0"
+    },
+    "reviewStatus": "requires_authorized_accounting_review",
+    "taxJournalPolicy": "supplied_opening_deferred_tax_only_no_tax_rate_or_reversal_inferred",
+    "computationStatus": "computed_provisional",
+    "policy": {
+      "id": "synthetic-consolidation-policy-1",
+      "basis": "100pct_book_equity_elimination_all_fees_expensed_supplied_deferred_tax",
+      "effectiveDate": "2026-01-01",
+      "financingFeesMinor": "5"
+    },
+    "evidenceBindings": [
+      {
+        "id": "synthetic-document-2",
+        "kind": "accounting_policy",
+        "subjectId": "transaction",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "5ecfd39b847bd17548078c1d896870ac29ef0ef41a6d861f72f70b9ed4e242f8",
+        "contentSha256": "1006c8dbe476b07aa36f0e8d8946bfa23c9742767f6a50da461c7e1b937c4c7b"
+      },
+      {
+        "id": "synthetic-document-1",
+        "kind": "carrying_values",
+        "subjectId": "transaction",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "bde72ab77d35ecc7eed011293de49662478afdbf319a8f3c2e3bc6e0c228de9e",
+        "contentSha256": "7d2d7bc52d390f8899b9bbcae62c6557c1b20411c65b99f37d8a616aa4a9b051"
+      },
+      {
+        "id": "synthetic-document-3",
+        "kind": "consideration",
+        "subjectId": "transaction",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "f4c526215f5094469692a42342d00312d98648b7e9b42999f16b42bfeb99b476",
+        "contentSha256": "329f02cea72d2a621c809bdaee45dedfec83219f04fe3f003792443626ac86f5"
+      },
+      {
+        "id": "synthetic-document-5",
+        "kind": "fair_value",
+        "subjectId": "technology",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "f5fef8931b46684fd9e7af56c90910adaafaf1cb3be23b0c45784004fab4d029",
+        "contentSha256": "41612225b9aeba0deb0b459c6c7440d9cc248c44ae25881b3fbdc04db65ae955"
+      },
+      {
+        "id": "synthetic-document-7",
+        "kind": "liability_value",
+        "subjectId": "debt",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "05e1f4bc6770a7236c0b08fff6e86ace0e61d9d0c4b881d366051fa71b9bc36b",
+        "contentSha256": "4a091de701dd42a86dcd1afedb284026595dfd33e43acf2351684b897ec153e3"
+      },
+      {
+        "id": "synthetic-document-4",
+        "kind": "tax_policy",
+        "subjectId": "transaction",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "0e0a0fbfab749a0fbee5e09ed4a0dbd70fc1dd0673e2e76485abc97990a93654",
+        "contentSha256": "5aaa29c883b4c6a6fe0320d4607216ecb828b207a2b60ad14138c17733dd59d4"
+      },
+      {
+        "id": "synthetic-document-6",
+        "kind": "useful_life",
+        "subjectId": "technology",
+        "asOfDate": "2026-01-01",
+        "contextSha256": "50a587a51d3d2db131766bb69934cd8c4f32acd479dd770214095f65ae958e9b",
+        "contentSha256": "49ac2109e2027e3a14743dbe3b8b5c02d95e41bfc2998b7a4cbcd3d64fb35399"
+      }
+    ],
+    "evidenceStatus": "supplied_content_and_input_context_digests_verified_not_professional_approval",
+    "openingAdjustmentJournal": {
+      "id": "opening_purchase_adjustment",
+      "date": "2026-01-01",
+      "lines": [
+        {
+          "account": "asset:technology",
+          "debitMinor": "40",
+          "creditMinor": "0"
+        },
+        {
+          "account": "goodwill",
+          "debitMinor": "100",
+          "creditMinor": "0"
+        },
+        {
+          "account": "eliminate_target_book_equity",
+          "debitMinor": "40",
+          "creditMinor": "0"
+        },
+        {
+          "account": "liability:debt",
+          "debitMinor": "0",
+          "creditMinor": "5"
+        },
+        {
+          "account": "deferred_tax_liability",
+          "debitMinor": "0",
+          "creditMinor": "5"
+        },
+        {
+          "account": "cash_consideration",
+          "debitMinor": "0",
+          "creditMinor": "100"
+        },
+        {
+          "account": "issued_equity",
+          "debitMinor": "0",
+          "creditMinor": "50"
+        },
+        {
+          "account": "contingent_consideration",
+          "debitMinor": "0",
+          "creditMinor": "20"
+        }
+      ],
+      "debitTotalMinor": "180",
+      "creditTotalMinor": "180",
+      "residualMinor": "0",
+      "journalStatus": "proposed_requires_authorized_review"
+    },
+    "closingExpenseJournals": [
+      {
+        "id": "transaction_expense",
+        "date": "2026-01-01",
+        "lines": [
+          {
+            "account": "transaction_expense",
+            "debitMinor": "5",
+            "creditMinor": "0"
+          },
+          {
+            "account": "cash_fees",
+            "debitMinor": "0",
+            "creditMinor": "5"
+          }
+        ],
+        "debitTotalMinor": "5",
+        "creditTotalMinor": "5",
+        "residualMinor": "0",
+        "journalStatus": "proposed_requires_authorized_review"
+      },
+      {
+        "id": "financing_expense",
+        "date": "2026-01-01",
+        "lines": [
+          {
+            "account": "financing_expense",
+            "debitMinor": "5",
+            "creditMinor": "0"
+          },
+          {
+            "account": "cash_fees",
+            "debitMinor": "0",
+            "creditMinor": "5"
+          }
+        ],
+        "debitTotalMinor": "5",
+        "creditTotalMinor": "5",
+        "residualMinor": "0",
+        "journalStatus": "proposed_requires_authorized_review"
+      }
+    ],
+    "incrementalAmortizationJournals": [
+      {
+        "id": "incremental_amortization_1",
+        "date": "2026-01-31",
+        "lines": [
+          {
+            "account": "incremental_amortization_expense:technology",
+            "debitMinor": "13",
+            "creditMinor": "0"
+          },
+          {
+            "account": "asset_fair_value_adjustment:technology",
+            "debitMinor": "0",
+            "creditMinor": "13"
+          }
+        ],
+        "debitTotalMinor": "13",
+        "creditTotalMinor": "13",
+        "residualMinor": "0",
+        "journalStatus": "proposed_requires_authorized_review",
+        "incrementalChargeMinor": "13"
+      },
+      {
+        "id": "incremental_amortization_2",
+        "date": "2026-02-28",
+        "lines": [
+          {
+            "account": "incremental_amortization_expense:technology",
+            "debitMinor": "14",
+            "creditMinor": "0"
+          },
+          {
+            "account": "asset_fair_value_adjustment:technology",
+            "debitMinor": "0",
+            "creditMinor": "14"
+          }
+        ],
+        "debitTotalMinor": "14",
+        "creditTotalMinor": "14",
+        "residualMinor": "0",
+        "journalStatus": "proposed_requires_authorized_review",
+        "incrementalChargeMinor": "14"
+      },
+      {
+        "id": "incremental_amortization_3",
+        "date": "2026-03-31",
+        "lines": [
+          {
+            "account": "incremental_amortization_expense:technology",
+            "debitMinor": "13",
+            "creditMinor": "0"
+          },
+          {
+            "account": "asset_fair_value_adjustment:technology",
+            "debitMinor": "0",
+            "creditMinor": "13"
+          }
+        ],
+        "debitTotalMinor": "13",
+        "creditTotalMinor": "13",
+        "residualMinor": "0",
+        "journalStatus": "proposed_requires_authorized_review",
+        "incrementalChargeMinor": "13"
+      }
+    ],
+    "journalBasis": "adjustments_to_supplied_target_books_not_a_second_full_amortization_charge"
+  }
+}
