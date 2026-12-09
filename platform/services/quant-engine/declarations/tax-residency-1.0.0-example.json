@@ -1,0 +1,318 @@
+{
+  "model": "tax-residency-1.0.0",
+  "entry": "gefi_quant.tax_residency.classify_tax_residency",
+  "description": "Fictional case under the hypothetical rule set SYN-AB (jurisdictions AA and BB, 183-day tests, partial days counted, treaty tie-breaker on). Nothing here states any real jurisdiction's law or treaty. In leap year 2028 the person is in AA from 1 January to 1 July and in BB from 1 July to 31 December, sharing the 1 July travel day; both day-count tests are met, the permanent home is in both, and the centre of vital interests in BB decides. Nationality is recorded after the as-of date and is withheld; it is not reached.",
+  "handDerivation": [
+    "Period 2028-01-01..2028-12-31 is a leap year: 366 days; every day is covered by a stay, so 0 unaccounted.",
+    "AA: January 31 + February 29 + March 31 + April 30 + May 31 + June 30 = 182, plus 1 July = 183 >= 183: met (exactly at threshold).",
+    "BB: 1 July..31 December = 31 + 31 + 30 + 31 + 30 + 31 = 184 >= 183: met. 1 July counts for both because partial days count.",
+    "Both met and the treaty tie-breaker is on: permanent_home lists AA and BB, so it is not decisive.",
+    "centre_of_vital_interests names BB: decided, outcome resident in BB via tie_breaker:centre_of_vital_interests.",
+    "Nationality, recorded 2029-02-10 after the 2029-01-31 as-of date, is withheld (1 fact); habitual_abode and nationality are never reached."
+  ],
+  "input": {
+    "asOfDate": "2029-01-31",
+    "period": {
+      "start": "2028-01-01",
+      "end": "2028-12-31"
+    },
+    "ruleSets": [
+      {
+        "id": "SYN-AB",
+        "version": "hypothetical-v1",
+        "effectiveFrom": "2020-01-01",
+        "effectiveTo": null,
+        "jurisdictions": [
+          "AA",
+          "BB"
+        ],
+        "dayCountTests": [
+          {
+            "jurisdiction": "AA",
+            "thresholdDays": 183
+          },
+          {
+            "jurisdiction": "BB",
+            "thresholdDays": 183
+          }
+        ],
+        "partialDaysCount": true,
+        "treatyTieBreaker": true,
+        "tieBreakerOrder": [
+          "permanent_home",
+          "centre_of_vital_interests",
+          "habitual_abode",
+          "nationality",
+          "mutual_agreement"
+        ]
+      }
+    ],
+    "ruleSetRef": {
+      "id": "SYN-AB",
+      "version": "hypothetical-v1"
+    },
+    "facts": {
+      "presence": [
+        {
+          "id": "stay-aa",
+          "jurisdiction": "AA",
+          "arrival": "2028-01-01",
+          "departure": "2028-07-01",
+          "sourceId": "synthetic-travel",
+          "recordedDate": "2029-01-15"
+        },
+        {
+          "id": "stay-bb",
+          "jurisdiction": "BB",
+          "arrival": "2028-07-01",
+          "departure": "2028-12-31",
+          "sourceId": "synthetic-travel",
+          "recordedDate": "2029-01-15"
+        }
+      ],
+      "permanentHome": {
+        "id": "home",
+        "value": [
+          "AA",
+          "BB"
+        ],
+        "sourceId": "synthetic-declaration",
+        "recordedDate": "2029-01-15"
+      },
+      "centreOfVitalInterests": {
+        "id": "vital",
+        "value": "BB",
+        "sourceId": "synthetic-declaration",
+        "recordedDate": "2029-01-15"
+      },
+      "habitualAbode": null,
+      "nationality": {
+        "id": "nationality",
+        "value": [
+          "AA"
+        ],
+        "sourceId": "synthetic-declaration",
+        "recordedDate": "2029-02-10"
+      }
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M16",
+    "modelVersion": "tax-residency-1.0.0",
+    "configurationSha256": "772b28b42b2fc6a13ce1553e4d2d4110ce63c8832fdc18db80a7abbb764708e3",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "days": "calendar days (integer), counted inside the inclusive assessment period",
+      "dates": "ISO calendar dates (proleptic Gregorian, leap days counted)",
+      "rates": "fraction of evaluated cases (exact ratio)"
+    },
+    "rules": {
+      "ruleSetSelection": "ruleSetRef {id, version} must name exactly one declared rule set; unknown -> UNKNOWN_RULE_SET",
+      "effectiveDates": "effectiveFrom <= asOfDate <= effectiveTo (null = open-ended), else RULE_SET_NOT_EFFECTIVE",
+      "pointInTime": "facts recorded after asOfDate are withheld, counted and treated as missing",
+      "stays": "arrival <= departure; stays (any jurisdiction) may share only a boundary travel day, else OVERLAPPING_STAYS",
+      "dayCount": "partialDaysCount true: arrival..departure inclusive; false: only days strictly between arrival and departure; days in one jurisdiction counted once; only days inside the period",
+      "unaccountedDays": "period days covered by no stay (arrival..departure inclusive, any jurisdiction)",
+      "dayCountTest": "counted >= threshold -> met; counted + unaccounted >= threshold -> indeterminate; else not_met",
+      "domesticStage": "any indeterminate -> insufficient_information; none met -> not_resident_in_declared_jurisdictions; one met -> resident (decisive day_count:<J>); both met -> tie-breaker stage",
+      "tieBreakerStage": "treatyTieBreaker false -> dual_resident; true -> steps in order permanent_home, centre_of_vital_interests, habitual_abode, nationality, mutual_agreement",
+      "tieBreakerSteps": "missing fact -> insufficient_information; permanent_home / nationality decide when exactly one jurisdiction is listed; centre_of_vital_interests / habitual_abode decide when one jurisdiction is named; otherwise not_decisive and the next step applies; reaching mutual_agreement -> unresolved_mutual_agreement_required",
+      "reportability": "not assessed; kept separate from residency"
+    },
+    "limitation": "Not tax advice. This is an indication computed from caller-declared rule sets and caller-supplied facts; it is not a legal conclusion, does not state any real jurisdiction's law or treaty, and requires review by a qualified professional. Residency is assessed separately from reportability, which is not assessed.",
+    "notTaxAdvice": true,
+    "reportability": "not_assessed",
+    "asOfDate": "2029-01-31",
+    "period": {
+      "start": "2028-01-01",
+      "end": "2028-12-31"
+    },
+    "ruleSet": {
+      "id": "SYN-AB",
+      "version": "hypothetical-v1",
+      "effectiveFrom": "2020-01-01",
+      "effectiveTo": null,
+      "jurisdictions": [
+        "AA",
+        "BB"
+      ],
+      "thresholdDays": {
+        "AA": 183,
+        "BB": 183
+      },
+      "partialDaysCount": true,
+      "treatyTieBreaker": true,
+      "tieBreakerOrder": [
+        "permanent_home",
+        "centre_of_vital_interests",
+        "habitual_abode",
+        "nationality",
+        "mutual_agreement"
+      ],
+      "declaration": "caller-declared configuration; not a statement of any real jurisdiction's law"
+    },
+    "outcome": "resident",
+    "residentJurisdiction": "BB",
+    "domesticResidence": [
+      "AA",
+      "BB"
+    ],
+    "decisiveRule": "tie_breaker:centre_of_vital_interests",
+    "trace": [
+      {
+        "step": "day_count:AA",
+        "unaccountedDays": 0,
+        "countedDays": 183,
+        "thresholdDays": 183,
+        "result": "met",
+        "factsUsed": [
+          "stay-aa"
+        ]
+      },
+      {
+        "step": "day_count:BB",
+        "unaccountedDays": 0,
+        "countedDays": 184,
+        "thresholdDays": 183,
+        "result": "met",
+        "factsUsed": [
+          "stay-bb"
+        ]
+      },
+      {
+        "step": "tie_breaker:permanent_home",
+        "value": [
+          "AA",
+          "BB"
+        ],
+        "result": "not_decisive",
+        "factsUsed": [
+          "home"
+        ]
+      },
+      {
+        "step": "tie_breaker:centre_of_vital_interests",
+        "value": "BB",
+        "result": "decided",
+        "factsUsed": [
+          "vital"
+        ]
+      }
+    ],
+    "factsUsed": [
+      "home",
+      "stay-aa",
+      "stay-bb",
+      "vital"
+    ],
+    "staysInPeriod": [
+      "stay-aa",
+      "stay-bb"
+    ],
+    "missingFacts": [],
+    "withheldFactIds": [
+      "nationality"
+    ],
+    "withheldFactCount": 1,
+    "periodDays": 366,
+    "unaccountedDays": 0
+  },
+  "refusal": {
+    "description": "The same case referencing hypothetical-v2, a rule version that is not declared: the call is refused rather than falling back to another version.",
+    "input": {
+      "asOfDate": "2029-01-31",
+      "period": {
+        "start": "2028-01-01",
+        "end": "2028-12-31"
+      },
+      "ruleSets": [
+        {
+          "id": "SYN-AB",
+          "version": "hypothetical-v1",
+          "effectiveFrom": "2020-01-01",
+          "effectiveTo": null,
+          "jurisdictions": [
+            "AA",
+            "BB"
+          ],
+          "dayCountTests": [
+            {
+              "jurisdiction": "AA",
+              "thresholdDays": 183
+            },
+            {
+              "jurisdiction": "BB",
+              "thresholdDays": 183
+            }
+          ],
+          "partialDaysCount": true,
+          "treatyTieBreaker": true,
+          "tieBreakerOrder": [
+            "permanent_home",
+            "centre_of_vital_interests",
+            "habitual_abode",
+            "nationality",
+            "mutual_agreement"
+          ]
+        }
+      ],
+      "ruleSetRef": {
+        "id": "SYN-AB",
+        "version": "hypothetical-v2"
+      },
+      "facts": {
+        "presence": [
+          {
+            "id": "stay-aa",
+            "jurisdiction": "AA",
+            "arrival": "2028-01-01",
+            "departure": "2028-07-01",
+            "sourceId": "synthetic-travel",
+            "recordedDate": "2029-01-15"
+          },
+          {
+            "id": "stay-bb",
+            "jurisdiction": "BB",
+            "arrival": "2028-07-01",
+            "departure": "2028-12-31",
+            "sourceId": "synthetic-travel",
+            "recordedDate": "2029-01-15"
+          }
+        ],
+        "permanentHome": {
+          "id": "home",
+          "value": [
+            "AA",
+            "BB"
+          ],
+          "sourceId": "synthetic-declaration",
+          "recordedDate": "2029-01-15"
+        },
+        "centreOfVitalInterests": {
+          "id": "vital",
+          "value": "BB",
+          "sourceId": "synthetic-declaration",
+          "recordedDate": "2029-01-15"
+        },
+        "habitualAbode": null,
+        "nationality": {
+          "id": "nationality",
+          "value": [
+            "AA"
+          ],
+          "sourceId": "synthetic-declaration",
+          "recordedDate": "2029-02-10"
+        }
+      },
+      "requestedAssurance": "none"
+    },
+    "error": {
+      "errorCode": "UNKNOWN_RULE_SET",
+      "field": "ruleSetRef"
+    }
+  }
+}
