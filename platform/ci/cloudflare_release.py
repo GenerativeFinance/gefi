@@ -11,6 +11,11 @@ uploading bundles or calling wrangler belongs to the workflow that uses this mod
   the manifest must name them (`manifest_identity_mismatch`).
 - `candidate`: only `refs/heads/main`, a SHA on main, `Platform / Required` and `verify` both a single
   completed success on that SHA; prod also needs a staging success with the same manifest digest.
+- `candidate-check`: the read-only gate a dispatched run applies before `deploy`. From saved API responses it decides
+  main ancestry (`compare/main...<sha>` is `identical` or `behind` with the SHA as merge base), takes exact-head
+  evidence (`Platform / Required` check runs on that SHA; this run's own `verify` job), verifies the downloaded
+  `verify` artifact (`artifact_missing`, `bundle_missing`, `manifest_digest_mismatch`, `manifest_identity_mismatch`)
+  and then applies `candidate`. It always writes its decision, refusals included.
 - `readback`: each component's `/health` must say `ok: true` and name this manifest's source SHA and digest;
   `ok: true` from another version is `version_mismatch`.
 
@@ -121,8 +126,7 @@ def _single_success(check_runs, name, sha):
     return len(matching) == 1 and matching[0].get("status") == "completed" and matching[0].get("conclusion") == "success"
 
 
-def candidate(*, ref, sha, on_main, check_runs, environment, manifest_digest=None, staged=()):
-    """Refuse a deploy candidate unless it is main's, green under Required and verify, and (prod) staged."""
+def _gate(*, ref, sha, on_main, check_runs, environment):
     if environment not in ENVIRONMENTS:
         raise Refused("environment_invalid", f"{environment!r} is not one of {ENVIRONMENTS}")
     if ref != MAIN:
@@ -133,6 +137,11 @@ def candidate(*, ref, sha, on_main, check_runs, environment, manifest_digest=Non
         raise Refused("candidate_required_not_success", f"{REQUIRED} is not one completed success on {sha}")
     if not _single_success(check_runs, VERIFY, sha):
         raise Refused("candidate_verify_not_success", f"{VERIFY} is not one completed success on {sha}")
+
+
+def candidate(*, ref, sha, on_main, check_runs, environment, manifest_digest=None, staged=()):
+    """Refuse a deploy candidate unless it is main's, green under Required and verify, and (prod) staged."""
+    _gate(ref=ref, sha=sha, on_main=on_main, check_runs=check_runs, environment=environment)
     if environment == "prod":
         if not _DIGEST.match(str(manifest_digest)):
             raise Refused("manifest_not_staged", "prod needs the manifest digest that staging deployed")
@@ -140,6 +149,59 @@ def candidate(*, ref, sha, on_main, check_runs, environment, manifest_digest=Non
                    and item.get("outcome") == "success" for item in staged):
             raise Refused("manifest_not_staged", f"no staging success for manifest {manifest_digest}")
     return {"status": "accepted", "ref": ref, "sha": sha, "environment": environment, "manifest_digest": manifest_digest}
+
+
+def on_main_from_compare(compare, sha):
+    """True only when `GET compare/main...<sha>` shows the SHA is main's head or one of its ancestors."""
+    if not isinstance(compare, dict) or not _SHA.match(sha or ""):
+        return False
+    return compare.get("status") in ("identical", "behind") and (compare.get("merge_base_commit") or {}).get("sha") == sha
+
+
+def evidence(required_api, jobs_api, run_id):
+    """Check-run-shaped evidence: `Platform / Required` runs from the check-runs API, and this run's own verify job."""
+    found = [{"name": run.get("name"), "head_sha": run.get("head_sha"), "app_slug": (run.get("app") or {}).get("slug"),
+              "status": run.get("status"), "conclusion": run.get("conclusion")}
+             for run in (required_api or {}).get("check_runs", []) if run.get("name") == REQUIRED]
+    found += [{"name": VERIFY, "head_sha": job.get("head_sha"), "app_slug": "github-actions", "status": job.get("status"),
+               "conclusion": job.get("conclusion")}
+              for job in (jobs_api or {}).get("jobs", []) if job.get("name") == VERIFY and str(job.get("run_id")) == str(run_id)]
+    return found
+
+
+def verify_downloaded(root, environment, *, source_sha, run_id):
+    """Verify `verify`'s downloaded artifact for one environment: <root>/<env>/{release-manifest.json,bundles,configs}."""
+    if environment not in ENVIRONMENTS:
+        raise Refused("environment_invalid", f"{environment!r} is not one of {ENVIRONMENTS}")
+    base = Path(root) / environment
+    path = base / "release-manifest.json"
+    if not path.is_file():
+        raise Refused("artifact_missing", f"no release manifest at {path}")
+    try:
+        manifest = json.loads(path.read_text())
+    except ValueError as error:
+        raise Refused("manifest_invalid", f"{path} is not JSON: {error}")
+    if not isinstance(manifest, dict) or manifest.get("environment") != environment:
+        raise Refused("manifest_invalid", f"{path} is not the {environment} manifest")
+    names = tuple(item.get("component") for item in manifest.get("components", []))
+    if names != COMPONENTS[environment]:
+        raise Refused("manifest_invalid", f"{environment} manifest lists {names}, expected {COMPONENTS[environment]}")
+    components = {}
+    for name in names:
+        config = base / "configs" / name / "wrangler.jsonc"
+        if not config.is_file():
+            raise Refused("artifact_missing", f"no {name} configuration at {config}")
+        components[name] = {"bundle": base / "bundles" / name, "config": config}
+    return verify(manifest, components, source_sha=source_sha, run_id=run_id)
+
+
+def candidate_check(*, ref, sha, environment, run_id, compare, required_api, jobs_api, artifact_root, staged=()):
+    """The read-only deploy gate: ancestry, exact-head evidence, downloaded bytes, then `candidate`."""
+    on_main, check_runs = on_main_from_compare(compare, sha), evidence(required_api, jobs_api, run_id)
+    _gate(ref=ref, sha=sha, on_main=on_main, check_runs=check_runs, environment=environment)
+    digest = verify_downloaded(artifact_root, environment, source_sha=sha, run_id=run_id)
+    return candidate(ref=ref, sha=sha, on_main=on_main, check_runs=check_runs, environment=environment,
+                     manifest_digest=digest, staged=staged)
 
 
 def readback(manifest, health):
@@ -171,6 +233,13 @@ def _components(values):
     return found
 
 
+def _load(path):
+    """A saved API response; a missing or empty file (a failed fetch) reads as {} and refuses downstream."""
+    path = Path(path)
+    text = path.read_text().strip() if path.is_file() else ""
+    return json.loads(text) if text else {}
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
@@ -188,6 +257,10 @@ def main(argv=None):
     check.add_argument("--component", action="append", default=[])
     check.add_argument("--source-sha", help="refuse unless the manifest names this source SHA")
     check.add_argument("--run-id", help="refuse unless the manifest names this run id")
+    check_gate = commands.add_parser("candidate-check")
+    for flag in ("--ref", "--sha", "--environment", "--run-id", "--compare", "--required", "--jobs", "--artifact", "--output"):
+        check_gate.add_argument(flag, required=True)
+    check_gate.add_argument("--staged", help="JSON list of staging deployment outcomes; none yet exist (#93 rows 8 and 10)")
     gate = commands.add_parser("candidate")
     gate.add_argument("--input", required=True, help="JSON: ref, sha, on_main, check_runs, environment, manifest_digest, staged")
     back = commands.add_parser("readback")
@@ -205,6 +278,24 @@ def main(argv=None):
             digest = verify(json.loads(Path(args.manifest).read_text()), _components(args.component),
                             source_sha=args.source_sha, run_id=args.run_id)
             print(json.dumps({"status": "verified", "manifest_digest": digest}))
+        elif args.command == "candidate-check":
+            context = {"ref": args.ref, "sha": args.sha, "environment": args.environment, "run_id": str(args.run_id)}
+            # The downloaded bytes are always checked and recorded, even when an earlier check refuses the candidate.
+            try:
+                context["artifact"] = {"status": "verified", "manifest_digest": verify_downloaded(
+                    args.artifact, args.environment, source_sha=args.sha, run_id=args.run_id)}
+            except Refused as refusal:
+                context["artifact"] = {"status": "refused", "code": refusal.code, "detail": refusal.detail}
+            try:
+                decision = {**context, **candidate_check(
+                    ref=args.ref, sha=args.sha, environment=args.environment, run_id=args.run_id,
+                    compare=_load(args.compare), required_api=_load(args.required), jobs_api=_load(args.jobs),
+                    artifact_root=args.artifact, staged=_load(args.staged) if args.staged else ())}
+            except Refused as refusal:
+                decision = {**context, "status": "refused", "code": refusal.code, "detail": refusal.detail}
+            Path(args.output).write_text(json.dumps(decision, indent=2) + "\n")
+            print(json.dumps(decision))
+            return 0 if decision["status"] == "accepted" else 1
         elif args.command == "candidate":
             print(json.dumps(candidate(**json.loads(Path(args.input).read_text()))))
         else:
