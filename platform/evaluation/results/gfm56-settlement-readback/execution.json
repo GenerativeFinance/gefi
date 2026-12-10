@@ -1,0 +1,63 @@
+[
+  {
+    "name": "observed.json",
+    "command": [
+      "/tmp/gefi-s03-115-validation-venv/bin/python",
+      "-B",
+      "platform/evaluation/gfm56_settlement_readback.py"
+    ],
+    "cwd": ".",
+    "exitCode": 0
+  },
+  {
+    "name": "python-tests.txt",
+    "command": [
+      "/tmp/gefi-s03-115-validation-venv/bin/python",
+      "-B",
+      "-c",
+      "from pathlib import Path\nimport runpy\nrun=runpy.run_path('platform/ci/run.py')\nfor folder,pattern in [('platform/evaluation/tests','test_gfm56_settlement_readback.py'),('platform/services/quant-engine/tests','test_carry_trade.py')]:\n code,counts=run['run_python_suite'](Path(folder).resolve(),pattern,(Path('platform/services/quant-engine').resolve(),))\n print(folder,pattern,code,counts)\n assert code==0 and counts['collected']>0 and counts['failed']==counts['skipped']==0\n"
+    ],
+    "cwd": ".",
+    "exitCode": 0
+  },
+  {
+    "name": "api-tests.txt",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "src/model-results/carry-settlement-readback.test.mjs"
+    ],
+    "cwd": "platform/apps/api",
+    "exitCode": 0
+  },
+  {
+    "name": "api-typecheck.txt",
+    "command": [
+      "npm",
+      "run",
+      "typecheck"
+    ],
+    "cwd": "platform/apps/api",
+    "exitCode": 0
+  },
+  {
+    "name": "shared-tests.txt",
+    "command": [
+      "npm",
+      "test",
+      "--",
+      "src/domain/manifests.test.ts",
+      "src/domain/evidence.test.ts"
+    ],
+    "cwd": "platform/packages/schemas",
+    "exitCode": 0
+  },
+  {
+    "node": "v26.8.1",
+    "python": "/tmp/gefi-s03-115-validation-venv/bin/python",
+    "sourceRevision": "ba556d4db631373fdb0b350cca304dc449d02c1e",
+    "sourceDirty": false,
+    "checks": 146
+  }
+]

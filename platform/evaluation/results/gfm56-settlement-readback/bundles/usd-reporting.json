@@ -1,0 +1,356 @@
+{
+  "bundle": {
+    "manifest": {
+      "manifestId": "b8ffbf386ea530a51ae95299b46fd2a97a4e7fc413665f3544563cf1e5b43673",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "synthetic-carry-tenant",
+          "projectId": "synthetic-settlement-project"
+        },
+        "modelDefinitionId": "model-carry-trade-optimizer",
+        "modelVersionId": "carry-trade-1_0_0",
+        "sourceRevision": "ba556d4db631373fdb0b350cca304dc449d02c1e",
+        "sourceDigest": "b552617b785df0c4e463f1c85e442607400dbb997e640218fbe94de7d73f0d29",
+        "environmentDigest": "2b36635130010731aa4c211cea23e4c16fc46201872ed618e543f7171cb23354",
+        "engine": {
+          "id": "carry-trade-reference",
+          "sha256": "b552617b785df0c4e463f1c85e442607400dbb997e640218fbe94de7d73f0d29",
+          "mediaType": "text/x-python",
+          "bytes": 11156
+        },
+        "datasets": [],
+        "transforms": [],
+        "numericalSemanticsId": "gfm56-settlement-readback-v1",
+        "parameters": {
+          "scope": "synthetic_settlement_readback_not_empirical_or_live_settlement",
+          "input": {
+            "dayCounts": {
+              "base": "ACT/360",
+              "quote": "ACT/360"
+            },
+            "marks": [
+              {
+                "baseRate": "0.024",
+                "date": "2028-01-31",
+                "quoteRate": "0.012",
+                "spot": "100"
+              },
+              {
+                "baseRate": "0.024",
+                "date": "2028-03-31",
+                "quoteRate": "0.012",
+                "spot": "100"
+              },
+              {
+                "baseRate": "0.024",
+                "date": "2028-06-29",
+                "quoteRate": "0.012",
+                "spot": "100"
+              },
+              {
+                "baseRate": "0.024",
+                "date": "2028-09-27",
+                "quoteRate": "0.012",
+                "spot": "100"
+              },
+              {
+                "baseRate": "0.024",
+                "date": "2028-12-26",
+                "quoteRate": "0.012",
+                "spot": "100"
+              }
+            ],
+            "minorDigits": 0,
+            "pair": {
+              "base": "AUD",
+              "quote": "JPY"
+            },
+            "position": {
+              "baseNotional": "1000000",
+              "capitalQuote": "25000000",
+              "entryCostBps": "5",
+              "exitCostBps": "5",
+              "hedgeCostBps": "2",
+              "hedged": false,
+              "maxLeverage": "4"
+            },
+            "quote": {
+              "asOf": "2028-01-01",
+              "baseRate": "0.024",
+              "forwardOutright": "98.828125",
+              "maturity": "2028-12-26",
+              "maxBasisBps": "0.000001",
+              "maxQuoteAgeDays": 1,
+              "quoteRate": "0.012",
+              "quotedOn": "2028-01-01",
+              "spot": "100"
+            },
+            "requestedAssurance": "none",
+            "risk": {
+              "annualVolatility": "0.12",
+              "tailZ": "2.326"
+            },
+            "scenarios": [
+              {
+                "baseRateShiftBps": "0",
+                "id": "unchanged",
+                "quoteRateShiftBps": "0",
+                "spotMove": "0",
+                "volatilityMultiplier": "1"
+              }
+            ]
+          },
+          "settlement": {
+            "reportingCurrency": "USD",
+            "reportingFixing": {
+              "date": "2028-12-26",
+              "fromCurrency": "JPY",
+              "id": "SYN-JPYUSD-20281226",
+              "rate": "0.01",
+              "sourceVersion": "authored-reporting-v1",
+              "toCurrency": "USD"
+            },
+            "reportingMinorDigits": 2,
+            "settlementFixing": {
+              "date": "2028-12-26",
+              "fromCurrency": "AUD",
+              "id": "SYN-AUDJPY-20281226",
+              "rate": "100",
+              "sourceVersion": "authored-settlement-v1",
+              "toCurrency": "JPY"
+            },
+            "settlementOn": "2028-12-26"
+          }
+        },
+        "policies": [
+          "643d888c487654f318f23c1d75a5e08782edb2708de73a00b8759937be3f596e"
+        ],
+        "ceilings": {
+          "cpuSeconds": 10,
+          "memoryBytes": 268435456,
+          "wallSeconds": 15,
+          "artifactBytes": 1048576,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    },
+    "plan": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "GF-M56-SETTLEMENT-READBACK",
+      "version": "usd-reporting",
+      "scope": {
+        "tenantId": "synthetic-carry-tenant",
+        "projectId": "synthetic-settlement-project"
+      },
+      "manifestId": "b8ffbf386ea530a51ae95299b46fd2a97a4e7fc413665f3544563cf1e5b43673",
+      "criteria": [
+        {
+          "id": "settlement-ready",
+          "metricId": "settlement-ready",
+          "unit": "indicator",
+          "operator": "eq",
+          "threshold": 1,
+          "description": "Exact synthetic maturity cash available with explicit dated fixings; no empirical or payment approval."
+        }
+      ],
+      "requiredArtifactRoles": [
+        "carry_settlement"
+      ],
+      "requiredSuite": false
+    },
+    "result": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "settlement-result-usd-reporting",
+      "experimentId": "GF-M56-SETTLEMENT-READBACK",
+      "experimentVersion": "usd-reporting",
+      "scope": {
+        "tenantId": "synthetic-carry-tenant",
+        "projectId": "synthetic-settlement-project"
+      },
+      "wire": {
+        "schemaVersion": "gefi.contracts.v1",
+        "runId": "settlement-run-usd-reporting",
+        "status": "passed",
+        "sourceRevision": "ba556d4db631373fdb0b350cca304dc449d02c1e",
+        "reason": "Synthetic settlement readback; settled. No policy/empirical/execution acceptance."
+      },
+      "attemptId": "settlement-attempt-usd-reporting",
+      "parentAttemptId": null,
+      "manifestId": "b8ffbf386ea530a51ae95299b46fd2a97a4e7fc413665f3544563cf1e5b43673",
+      "environmentDigest": "2b36635130010731aa4c211cea23e4c16fc46201872ed618e543f7171cb23354",
+      "dataVersions": [],
+      "configurationDigest": "df1a3ff7472effd1bc6be66cd841e8fa8f151811a7151f252447f56080605a47",
+      "criteriaDigest": "3d9ef3ee1e24a50b17a53190ad331c3108b5d5426adf4bf04e6a3740ef828621",
+      "metrics": [
+        {
+          "id": "settlement-ready",
+          "value": 1,
+          "unit": "indicator",
+          "denominator": 1,
+          "interval": null
+        }
+      ],
+      "artifacts": [
+        {
+          "role": "carry_settlement",
+          "receiptId": "settlement-receipt-usd-reporting"
+        }
+      ],
+      "suite": null,
+      "processExitCode": 0,
+      "startedAt": "2026-12-08T13:18:21.365387Z",
+      "completedAt": "2026-12-08T13:18:21.371275Z",
+      "states": {
+        "computation": "passed",
+        "proof": "not_run",
+        "privacy": "not_run",
+        "review": "unreviewed"
+      },
+      "limitations": [
+        "Synthetic fixture identities and in-memory admission; not durable activation, qualified fixing or payment.",
+        "Signed exact settlement money stays strings; readiness is the only scalar metric. No crisis/funding study or final holdout rerun.",
+        "Legacy hedged/risk floats retained separately; actual hedged settlement policy and source rights are unavailable."
+      ]
+    },
+    "attempt": {
+      "id": "settlement-attempt-usd-reporting",
+      "runId": "settlement-run-usd-reporting",
+      "manifestId": "b8ffbf386ea530a51ae95299b46fd2a97a4e7fc413665f3544563cf1e5b43673",
+      "parentAttemptId": null,
+      "createdAt": "2026-12-08T13:18:21.365387Z"
+    },
+    "receipts": [
+      {
+        "id": "settlement-receipt-usd-reporting",
+        "scope": {
+          "tenantId": "synthetic-carry-tenant",
+          "projectId": "synthetic-settlement-project"
+        },
+        "runId": "settlement-run-usd-reporting",
+        "attemptId": "settlement-attempt-usd-reporting",
+        "manifestId": "b8ffbf386ea530a51ae95299b46fd2a97a4e7fc413665f3544563cf1e5b43673",
+        "modelVersionId": "carry-trade-1_0_0",
+        "artifact": {
+          "id": "settlement-artifact-usd-reporting",
+          "sha256": "bc7c0456fa1160c7147d8ad0c7151d0b86f4cb311be890d28b653a51995b3408",
+          "mediaType": "application/json",
+          "bytes": 4843
+        },
+        "createdAt": "2026-12-08T13:18:21.371275Z"
+      }
+    ]
+  },
+  "artifactContent": "{\"attemptId\":\"settlement-attempt-usd-reporting\",\"manifestId\":\"b8ffbf386ea530a51ae95299b46fd2a97a4e7fc413665f3544563cf1e5b43673\",\"modelVersionId\":\"carry-trade-1_0_0\",\"output\":{\"configurationSha256\":\"50abc90a633812d8dae3aa95935db9ce55e9da58d191c829ab03e1890481f342\",\"format\":\"gfm56-settlement-readback-v1\",\"nativeOutput\":{\"assetFamily\":\"fx_forward_carry\",\"assurance\":\"unsupported_complete_workload\",\"cip\":{\"basisBps\":0,\"quotedForward\":98.828125,\"theoreticalForward\":98.828125,\"withinTolerance\":true},\"computationStatus\":\"computed_provisional\",\"configurationSha256\":\"50abc90a633812d8dae3aa95935db9ce55e9da58d191c829ab03e1890481f342\",\"expected\":{\"annualisedCarryBps\":118.57707509881423,\"carryQuote\":1200000,\"forwardImpliedCarryBps\":118.57707509881423,\"volatilityAdjustedCarry\":0.1},\"experimentStatus\":\"not_run\",\"hedged\":{\"hedgeCost\":20000,\"netPnl\":-70000,\"note\":\"locks quoted forward; residual equals CIP basis less costs\",\"requested\":false},\"horizon\":{\"baseYearFraction\":{\"denominator\":\"1\",\"numerator\":\"1\"},\"end\":\"2028-12-26\",\"quoteYearFraction\":{\"denominator\":\"1\",\"numerator\":\"1\"},\"start\":\"2028-01-01\"},\"leverage\":4,\"limitations\":[\"Single FX carry position; bond and futures carry are different definitions and are not covered\",\"Caller-supplied quotes and marks; no market data provenance is verified\",\"Normal tail loss is a declared-z sensitivity, not a forecast\",\"Full GF-M56 experiment not_run; complete-workload proof unsupported\"],\"model\":\"GF-M56\",\"modelVersion\":\"carry-trade-1.0.0\",\"pair\":\"AUD/JPY\",\"permittedUse\":\"research_signal_and_risk_only_not_execution\",\"quoteAgeDays\":0,\"realised\":{\"accruedCarry\":2400000,\"daily\":[{\"accruedCarry\":200000,\"date\":\"2028-01-31\",\"fundingCost\":100000,\"markToMarket\":0,\"pnl\":100000,\"spot\":100},{\"accruedCarry\":400000,\"date\":\"2028-03-31\",\"fundingCost\":200000,\"markToMarket\":0,\"pnl\":200000,\"spot\":100},{\"accruedCarry\":600000,\"date\":\"2028-06-29\",\"fundingCost\":300000,\"markToMarket\":0,\"pnl\":300000,\"spot\":100},{\"accruedCarry\":600000,\"date\":\"2028-09-27\",\"fundingCost\":300000,\"markToMarket\":0,\"pnl\":300000,\"spot\":100},{\"accruedCarry\":600000,\"date\":\"2028-12-26\",\"fundingCost\":300000,\"markToMarket\":0,\"pnl\":300000,\"spot\":100}],\"decompositionResidual\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"entryCost\":50000,\"exitCost\":50000,\"fundingCost\":1200000,\"markToMarket\":0,\"maxDrawdown\":0,\"totalNetPnl\":1100000,\"totalNetPnlMinor\":\"1100000\",\"totalNetReturn\":0.044},\"roundingPolicy\":\"exact_rational_internal; posted_JPY_minor_half_even_0_digits\",\"scenarios\":[{\"carry\":1200000,\"id\":\"unchanged\",\"markToMarket\":0,\"netPnl\":1100000,\"netPnlMinor\":\"1100000\",\"netReturn\":0.044,\"tailLossAtDeclaredZ\":27912000}],\"sourceIdentityStatus\":\"caller_declared_not_registry_verified\",\"units\":{\"amounts\":\"JPY\",\"carry\":\"basis_points_of_quote_notional\",\"rates\":\"annual_simple_fraction\",\"returns\":\"fraction_of_capital\",\"spot\":\"JPY_per_AUD\"}},\"projection\":{\"availability\":\"settled\",\"baseCurrency\":\"AUD\",\"basePrincipal\":\"1000000\",\"carryAtMarkQuote\":\"2400000\",\"cashBridgeResidual\":\"0\",\"convertedDepositQuote\":\"102400000\",\"convertedInterestResidual\":\"0\",\"depositInterestBase\":\"24000\",\"entryCostQuote\":\"50000\",\"exitCostQuote\":\"50000\",\"fundingQuote\":\"1200000\",\"interestAtSettlementQuote\":\"2400000\",\"interestFxQuote\":\"0\",\"intervals\":[{\"baseRate\":\"3/125\",\"days\":30,\"depositInterestBase\":\"2000\",\"from\":\"2028-01-01\",\"fundingQuote\":\"100000\",\"quoteRate\":\"3/250\",\"through\":\"2028-01-31\"},{\"baseRate\":\"3/125\",\"days\":60,\"depositInterestBase\":\"4000\",\"from\":\"2028-01-31\",\"fundingQuote\":\"200000\",\"quoteRate\":\"3/250\",\"through\":\"2028-03-31\"},{\"baseRate\":\"3/125\",\"days\":90,\"depositInterestBase\":\"6000\",\"from\":\"2028-03-31\",\"fundingQuote\":\"300000\",\"quoteRate\":\"3/250\",\"through\":\"2028-06-29\"},{\"baseRate\":\"3/125\",\"days\":90,\"depositInterestBase\":\"6000\",\"from\":\"2028-06-29\",\"fundingQuote\":\"300000\",\"quoteRate\":\"3/250\",\"through\":\"2028-09-27\"},{\"baseRate\":\"3/125\",\"days\":90,\"depositInterestBase\":\"6000\",\"from\":\"2028-09-27\",\"fundingQuote\":\"300000\",\"quoteRate\":\"3/250\",\"through\":\"2028-12-26\"}],\"loanRepaymentQuote\":\"101200000\",\"netQuote\":\"1100000\",\"netQuoteMinor\":\"1100000\",\"netReportingMinor\":\"1100000\",\"observedThrough\":\"2028-12-26\",\"principalFxQuote\":\"0\",\"quoteCurrency\":\"JPY\",\"quoteMinorDigits\":0,\"quotePrincipal\":\"100000000\",\"reporting\":{\"convertedDeposit\":\"1024000\",\"entryCost\":\"500\",\"exitCost\":\"500\",\"funding\":\"12000\",\"loanRepayment\":\"1012000\",\"net\":\"11000\"},\"reportingCurrency\":\"USD\",\"reportingFixing\":{\"date\":\"2028-12-26\",\"fromCurrency\":\"JPY\",\"id\":\"SYN-JPYUSD-20281226\",\"rate\":\"0.01\",\"sourceVersion\":\"authored-reporting-v1\",\"toCurrency\":\"USD\"},\"reportingMinorDigits\":2,\"settlementFixing\":{\"date\":\"2028-12-26\",\"fromCurrency\":\"AUD\",\"id\":\"SYN-AUDJPY-20281226\",\"rate\":\"100\",\"sourceVersion\":\"authored-settlement-v1\",\"toCurrency\":\"JPY\"},\"settlementOn\":\"2028-12-26\"},\"scope\":\"synthetic_settlement_readback_not_empirical_or_live_settlement\"},\"runId\":\"settlement-run-usd-reporting\"}",
+  "readback": {
+    "resultId": "settlement-result-usd-reporting",
+    "runId": "settlement-run-usd-reporting",
+    "attemptId": "settlement-attempt-usd-reporting",
+    "manifestId": "b8ffbf386ea530a51ae95299b46fd2a97a4e7fc413665f3544563cf1e5b43673",
+    "receiptId": "settlement-receipt-usd-reporting",
+    "artifactSha256": "bc7c0456fa1160c7147d8ad0c7151d0b86f4cb311be890d28b653a51995b3408",
+    "modelVersion": "carry-trade-1.0.0",
+    "configurationSha256": "50abc90a633812d8dae3aa95935db9ce55e9da58d191c829ab03e1890481f342",
+    "projection": {
+      "availability": "settled",
+      "settlementOn": "2028-12-26",
+      "observedThrough": "2028-12-26",
+      "baseCurrency": "AUD",
+      "quoteCurrency": "JPY",
+      "quoteMinorDigits": 0,
+      "reportingCurrency": "USD",
+      "reportingMinorDigits": 2,
+      "settlementFixing": {
+        "id": "SYN-AUDJPY-20281226",
+        "sourceVersion": "authored-settlement-v1",
+        "date": "2028-12-26",
+        "fromCurrency": "AUD",
+        "toCurrency": "JPY",
+        "rate": "100"
+      },
+      "reportingFixing": {
+        "id": "SYN-JPYUSD-20281226",
+        "sourceVersion": "authored-reporting-v1",
+        "date": "2028-12-26",
+        "fromCurrency": "JPY",
+        "toCurrency": "USD",
+        "rate": "0.01"
+      },
+      "basePrincipal": "1000000",
+      "quotePrincipal": "100000000",
+      "depositInterestBase": "24000",
+      "fundingQuote": "1200000",
+      "intervals": [
+        {
+          "from": "2028-01-01",
+          "through": "2028-01-31",
+          "days": 30,
+          "baseRate": "3/125",
+          "quoteRate": "3/250",
+          "depositInterestBase": "2000",
+          "fundingQuote": "100000"
+        },
+        {
+          "from": "2028-01-31",
+          "through": "2028-03-31",
+          "days": 60,
+          "baseRate": "3/125",
+          "quoteRate": "3/250",
+          "depositInterestBase": "4000",
+          "fundingQuote": "200000"
+        },
+        {
+          "from": "2028-03-31",
+          "through": "2028-06-29",
+          "days": 90,
+          "baseRate": "3/125",
+          "quoteRate": "3/250",
+          "depositInterestBase": "6000",
+          "fundingQuote": "300000"
+        },
+        {
+          "from": "2028-06-29",
+          "through": "2028-09-27",
+          "days": 90,
+          "baseRate": "3/125",
+          "quoteRate": "3/250",
+          "depositInterestBase": "6000",
+          "fundingQuote": "300000"
+        },
+        {
+          "from": "2028-09-27",
+          "through": "2028-12-26",
+          "days": 90,
+          "baseRate": "3/125",
+          "quoteRate": "3/250",
+          "depositInterestBase": "6000",
+          "fundingQuote": "300000"
+        }
+      ],
+      "convertedDepositQuote": "102400000",
+      "loanRepaymentQuote": "101200000",
+      "entryCostQuote": "50000",
+      "exitCostQuote": "50000",
+      "interestAtSettlementQuote": "2400000",
+      "principalFxQuote": "0",
+      "carryAtMarkQuote": "2400000",
+      "interestFxQuote": "0",
+      "netQuote": "1100000",
+      "netQuoteMinor": "1100000",
+      "reporting": {
+        "convertedDeposit": "1024000",
+        "loanRepayment": "1012000",
+        "funding": "12000",
+        "entryCost": "500",
+        "exitCost": "500",
+        "net": "11000"
+      },
+      "netReportingMinor": "1100000",
+      "cashBridgeResidual": "0",
+      "convertedInterestResidual": "0"
+    },
+    "scope": "synthetic_settlement_readback_not_empirical_or_live_settlement"
+  }
+}
