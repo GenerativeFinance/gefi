@@ -61,12 +61,20 @@ POSTGRES_FIXTURES = {
         "postgres-datasets": "tests/dataset-rights.test.ts",
         "postgres-generated-snapshots": "tests/generated-snapshots.test.ts",
     },
+    # #194/#195: the GF-M82 restart readback and the GF-M83 retained-evidence suites ran only by hand.
+    "test-irrbb-runs.sh": {
+        "postgres-irrbb": "tests/irrbb-runs.test.ts",
+    },
+    "test-deposit-evidence.sh": {
+        "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
+        "postgres-deposit-readback-restart": "tests/deposit-readback-restart.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
-    "postgres-cash", "postgres-runway", "postgres-generated-snapshots",
+    "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb",
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
@@ -284,6 +292,8 @@ def postgres_checks():
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
         env.setdefault("TEST_RUNWAY_PYTHON", sys.executable)
+        env.setdefault("TEST_IRRBB_PYTHON", sys.executable)
+        env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)

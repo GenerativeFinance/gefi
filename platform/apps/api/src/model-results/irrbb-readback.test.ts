@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
+import { createHash } from "node:crypto";
 import { DOMAIN_VERSION, authorize, bytesDigest, canonical, digest, type Admission } from "@gefi/schemas/domain/common";
 import { EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { ManifestRepository, buildManifest, type OutputReceipt } from "@gefi/schemas/domain/manifests";
@@ -20,8 +21,11 @@ const context: Admission = { subjectId: "synthetic-irrbb-reader", tenantId: scop
   permissions: ["runs:read", "runs:write", "evidence:read", "evidence:write"] };
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
-async function admitted(row: Case, output: unknown = row.observed, engineSha256: string = declaration.producer.sha256) {
-  const configuration = { id: "irrbb-1_0_0-declaration", sha256: await bytesDigest(declarationBytes), bytes: declarationBytes.length, mediaType: "application/json" };
+// Optional overrides for the queue checks below: a different declaration digest, a failed attempt or another input.
+type Over = { configurationSha256?: string; status?: "passed" | "failed"; input?: Record<string, any> };
+async function admitted(row: Case, output: unknown = row.observed, engineSha256: string = declaration.producer.sha256, over: Over = {}) {
+  row = over.input ? { ...row, input: over.input } : row;
+  const configuration = { id: "irrbb-1_0_0-declaration", sha256: over.configurationSha256 ?? await bytesDigest(declarationBytes), bytes: declarationBytes.length, mediaType: "application/json" };
   const manifest = await buildManifest({ schemaVersion: DOMAIN_VERSION, scope, modelDefinitionId: declaration.modelDefinitionId,
     modelVersionId: "irrbb-1_0_0", sourceRevision: "0".repeat(40), sourceDigest: await digest("irrbb-source", { producer: engineSha256 }),
     environmentDigest: await digest("environment", { python: "synthetic" }),
@@ -48,13 +52,13 @@ async function admitted(row: Case, output: unknown = row.observed, engineSha256:
   const criteriaDigest = await evidence.registerPlan(context, clone(plan));
   const result: ExperimentResult = { schemaVersion: DOMAIN_VERSION, id: `result-${row.id}`, experimentId: plan.id,
     experimentVersion: plan.version, scope,
-    wire: { schemaVersion: "gefi.contracts.v1", runId: attempt.runId, status: "passed", sourceRevision: manifest.body.sourceRevision },
+    wire: { schemaVersion: "gefi.contracts.v1", runId: attempt.runId, status: over.status ?? "passed", sourceRevision: manifest.body.sourceRevision },
     attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId, environmentDigest: manifest.body.environmentDigest,
     dataVersions: [], configurationDigest: await digest("configuration", manifest.body.parameters), criteriaDigest,
-    metrics: [{ id: "producer-output", value: 1, unit: "outputs", denominator: 1, interval: null }],
+    metrics: [{ id: "producer-output", value: over.status === "failed" ? 0 : 1, unit: "outputs", denominator: 1, interval: null }],
     artifacts: [{ role: IRRBB_ARTIFACT_ROLE, receiptId: receipt.id }], suite: null, processExitCode: 0,
     startedAt: attempt.createdAt, completedAt: receipt.createdAt,
-    states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+    states: { computation: over.status ?? "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
     limitations: ["Synthetic consumer-test attempt; not GF-M82 acceptance or ALM policy approval."] };
   await evidence.ingest(context, clone(result));
   let access = context;
@@ -132,4 +136,71 @@ it("refuses another engine, another version and a reader without current evidenc
   await expect(readIrrbbResult(f.ports, { ...f.selection, modelVersionId: "irrbb-gap-ledger-1_0_0" as never })).rejects.toThrow();
   f.setAccess({ ...context, permissions: ["runs:read"] });
   await expect(readIrrbbResult(f.ports, f.selection)).rejects.toThrow("not_found");
+});
+
+// Queue checks for #194 (Session 02): gap periods and units, input and declaration digests, wrong version, missing
+// curve and the absence of review sign-off. Synthetic fixtures only.
+const untouched: IrrbbReadPorts = {
+  getResult: () => { throw new Error("store read"); }, getRun: () => { throw new Error("store read"); },
+  retrieveArtifact: () => { throw new Error("store read"); } };
+
+it("queue 02-063 binds repricing gap periods and units to the curve fixture", async () => {
+  for (const row of computed) {
+    const f = await admitted(row);
+    const read = await readIrrbbResult(f.ports, f.selection);
+    expect(read.repricingGap.map(g => g.upToPeriod)).toEqual([...row.input.gapBucketsPeriods, null]);
+    expect({ currency: read.currency, minorDigits: read.minorDigits }).toEqual({ currency: row.input.currency, minorDigits: row.input.minorDigits });
+    for (const g of read.repricingGap) for (const k of ["assetsMinor", "liabilitiesMinor", "gapMinor", "cumulativeGapMinor"] as const)
+      expect(g[k]).toMatch(/^(?:0|-?[1-9][0-9]*)$/);
+  }
+  const tampered = async (mutate: (o: any) => void, code: string) => {
+    const o = clone(reference.observed); mutate(o);
+    const f = await admitted(reference, o);
+    await expect(readIrrbbResult(f.ports, f.selection)).rejects.toThrow(`irrbb_${code}`);
+  };
+  await tampered(o => { o.repricingGap[0].upToPeriod += 1; }, "gap_reconciliation");
+  await tampered(o => { o.minorDigits = o.minorDigits + 1; }, "configuration_mismatch");
+  await tampered(o => { o.currency = "EUR"; }, "configuration_mismatch");
+});
+
+it("queue 02-064 binds curve/shock input digest and declaration digest in the readback", async () => {
+  const f = await admitted(reference);
+  const read = await readIrrbbResult(f.ports, f.selection);
+  const inputDigest = createHash("sha256").update(canonical(reference.input)).digest("hex");
+  expect((read.output as any).configurationSha256).toBe(inputDigest);
+  expect(read.declarationSha256).toBe(await bytesDigest(declarationBytes));
+  expect(read.engineSha256).toBe(declaration.producer.sha256);
+  expect(read.eve.byShock.map(s => s.shockId)).toEqual(["base", ...reference.input.shocks.map((s: any) => s.id)]);
+  // No top-level curve/shock digest field is returned (only inside output).
+  expect(Object.keys(read)).not.toContain("inputSha256");
+  const wrongDeclaration = await admitted(reference, reference.observed, declaration.producer.sha256, { configurationSha256: "a".repeat(64) });
+  await expect(readIrrbbResult(wrongDeclaration.ports, wrongDeclaration.selection)).rejects.toThrow("irrbb_declaration_identity");
+  const otherShocks = { ...reference.input, shocks: reference.input.shocks.slice(0, 1) };
+  const shockMismatch = await admitted(reference, reference.observed, declaration.producer.sha256, { input: otherShocks });
+  await expect(readIrrbbResult(shockMismatch.ports, shockMismatch.selection)).rejects.toThrow("irrbb_configuration_mismatch");
+});
+
+it("queue 02-065 refuses a wrong version before reading any store", async () => {
+  for (const modelVersionId of ["irrbb-gap-ledger-1_0_0", "irrbb-1_1_0", "deposit-behavior-1_0_0"]) {
+    const error = await readIrrbbResult(untouched, { scope, resultId: "r", modelVersionId } as never).then(() => null, e => e as Error);
+    expect(error).not.toBeNull();
+    // The selection schema refuses it; no port was called, so nothing was read or recorded.
+    expect(error!.message).not.toContain("store read");
+  }
+});
+
+it("queue 02-067 refuses a failed or curve-less result instead of reading zero", async () => {
+  const failed = await admitted(reference, reference.observed, declaration.producer.sha256, { status: "failed" });
+  await expect(readIrrbbResult(failed.ports, failed.selection)).rejects.toThrow("irrbb_computed_result_required");
+  const noCurve = await admitted(reference, reference.observed, declaration.producer.sha256, { input: { ...reference.input, baseCurvePpm: [] } });
+  // Refused today by the input schema, without an irrbb_* code. An explicit code would be a reader change for its owner.
+  await expect(readIrrbbResult(noCurve.ports, noCurve.selection)).rejects.toThrow();
+});
+
+it("queue 02-068 numerical conformance carries no review sign-off", async () => {
+  const f = await admitted(reference);
+  const read = await readIrrbbResult(f.ports, f.selection);
+  expect(read.scope).toBe("synthetic_numerical_readback_not_alm_policy_approval");
+  expect(read.unevaluated).toEqual({ supervisoryOutlierTest: "not_evaluated", behaviouralAssumptions: "supplied_not_estimated" });
+  for (const key of ["review", "reviewState", "approval", "signOff", "approved"]) expect(read).not.toHaveProperty(key);
 });

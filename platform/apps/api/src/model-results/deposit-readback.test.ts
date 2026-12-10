@@ -135,3 +135,20 @@ it("returns a retained cohort only when it is the cohort the caller selected", a
   await expect(readDepositResult(balance.ports, { ...select(balance.resultId, "deposit-behavior-1_0_0"), cohortId: "synthetic-cohort" }))
     .rejects.toThrow("deposit_cohort_selection");
 });
+
+// Queue check for #195 (Session 02): stored bytes are what the receipt binds, not a recomputation.
+it("queue 02-075 returns stored receipt-bound bytes and refuses recomputed/altered bytes that do not match the receipt", async () => {
+  const f = await admitted(retention, example.input, outputs.retention, "stored");
+  const read = await readDepositResult(f.ports, select(f.resultId, "deposit-retention-grouped-1_0_0"));
+  // Stored provenance is carried on every read.
+  expect(read).toMatchObject({ receiptId: f.receipt.id, artifactSha256: f.receipt.artifact.sha256,
+    scope: "retained_research_output_not_forecast_validation" });
+  // A recomputation from the same pinned producer equals the stored bytes ...
+  const recomputed = produce(retention.declaration.producer.entry, example.input);
+  expect(Buffer.from(recomputed).equals(Buffer.from(outputs.retention))).toBe(true);
+  // ... but any byte that differs from the stored receipt (e.g. a recomputation with other formatting) is refused.
+  const reformatted = new TextEncoder().encode(JSON.stringify(JSON.parse(new TextDecoder().decode(recomputed)), null, 1));
+  const swapped: DepositReadPorts = { ...f.ports,
+    retrieveReceipt: async (s, id) => ({ ...(await f.ports.retrieveReceipt(s, id)), bytes: reformatted }) };
+  await expect(readDepositResult(swapped, select(f.resultId, "deposit-retention-grouped-1_0_0"))).rejects.toThrow("deposit_artifact_identity");
+});
