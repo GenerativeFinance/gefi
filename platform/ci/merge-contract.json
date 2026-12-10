@@ -268,14 +268,20 @@
     },
     "pages-fork-cleanup.yml": {
       "triggers": [
-        "pull_request_target"
+        "schedule",
+        "workflow_dispatch"
       ],
       "paths": {},
       "jobs": {
+        "plan": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Hourly read-only classification of reserved pages-fork-pr-* mirrors; a dispatch only reports (#964)."
+        },
         "cleanup": {
           "decision": "not_merge_check",
           "gated_by_required": false,
-          "reason": "Fork preview cleanup on pull_request_target close (#964)."
+          "reason": "Scheduled SHA-guarded deletion of mirrors of closed fork PRs in the publisher's concurrency group (#964)."
         }
       }
     },
