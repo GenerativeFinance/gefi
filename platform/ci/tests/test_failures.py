@@ -86,6 +86,77 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(len(failures.clip("x" * 2000)), failures.MESSAGE_LIMIT)
 
 
+# A Python lane log shaped like hosted job 148848151337: two tests drive nested unittest and node:test runs that fail
+# on purpose, and only then does an outer test really fail.
+NESTED_LOG = """test_alpha (test_runner.RunnerTests.test_alpha) ... ok
+test_routes_imports (test_runner.RunnerTests.test_routes_imports) ... test_a (test_other.T.test_a) ... ok
+test_m62_broken (unittest.loader._FailedTest.test_m62_broken) ... ERROR
+
+======================================================================
+ERROR: test_m62_broken (unittest.loader._FailedTest.test_m62_broken)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_m62_broken
+ModuleNotFoundError: No module named 'missing_module_for_runner_test'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+FAILED (errors=1)
+ok
+test_node_summaries (test_runner.RunnerTests.test_node_summaries) ... TAP version 13
+not ok 1 - fail
+  ---
+  error: 'deliberate'
+  ...
+1..1
+# fail 1
+ok
+test_zeta (test_wire.WireTests.test_zeta) ... FAIL
+
+======================================================================
+FAIL: test_zeta (test_wire.WireTests.test_zeta)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "REPO/platform/ci/tests/test_wire.py", line 12, in test_zeta
+    self.assertEqual(1, 2)
+AssertionError: 1 != 2
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.010s
+
+FAILED (failures=1)
+""".replace("REPO", str(failures.REPOSITORY))
+
+
+class NestedOutputTests(unittest.TestCase):
+    """#967 task 23: the first actionable failure is the outer run's, not one a test printed from a nested run."""
+
+    def test_nested_runs_are_not_the_first_failure(self):
+        found = failures.from_output(NESTED_LOG)
+        self.assertEqual(found["test_id"], "test_wire.WireTests.test_zeta")
+        self.assertEqual((found["file"], found["line"], found["message"]), ("platform/ci/tests/test_wire.py", 12, "AssertionError: 1 != 2"))
+        self.assertEqual(failures.unittest_failure(NESTED_LOG)["test_id"], "test_wire.WireTests.test_zeta")
+        self.assertIsNone(failures.tap_failure(NESTED_LOG))
+
+    def test_a_passing_outer_run_names_no_failure(self):
+        passing = NESTED_LOG[:NESTED_LOG.index("test_zeta")] + "test_zeta (test_wire.WireTests.test_zeta) ... ok\n\nRan 4 tests\n\nOK\n"
+        self.assertIsNone(failures.from_output(passing))
+
+    def test_top_level_tap_and_unclosed_progress_keep_their_failures(self):
+        tap = "TAP version 13\nnot ok 1 - real\n  ---\n  error: 'boom'\n  ...\n"
+        self.assertEqual(failures.tap_failure(tap)["test_id"], "real")
+        unclosed = NESTED_LOG[:NESTED_LOG.index("ok\ntest_node_summaries")]
+        self.assertEqual(failures.outer_output(unclosed), unclosed)
+        self.assertEqual(failures.unittest_failure(unclosed)["test_id"], "unittest.loader._FailedTest.test_m62_broken")
+
+    def test_outer_output_keeps_every_outer_line(self):
+        outer = failures.outer_output(NESTED_LOG).splitlines()
+        self.assertIn("test_routes_imports (test_runner.RunnerTests.test_routes_imports) ...", outer)
+        self.assertNotIn("not ok 1 - fail", outer)
+        self.assertEqual(outer.count("ok"), 2)
+        self.assertEqual(outer[-1], "FAILED (failures=1)")
+
+
 class LaneReportTests(unittest.TestCase):
     def setUp(self):
         self.directory = tempfile.TemporaryDirectory()
