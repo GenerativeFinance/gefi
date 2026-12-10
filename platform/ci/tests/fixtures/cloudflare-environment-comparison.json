@@ -1,0 +1,114 @@
+{
+  "description": "#93 row 10 design input: digests only, from two local `release-bundles.sh build` runs (wrangler 4.169.1 --dry-run) of one commit. No bundle bytes are stored. Regenerate with infrastructure/cloudflare/scripts/release-bundles.sh build OUT <sha> 1 1, then python3 platform/ci/cloudflare_release_link.py OUT --source-sha <sha> --run-id 1.",
+  "source_sha": "4d3ed55f0909d7ca49f5329eb1e8569f3ab3087a",
+  "run_id": "1",
+  "wrangler": "4.169.1",
+  "manifest_digests_builds": {
+    "staging": [
+      "b9f4c77309eb094589f0c93523e9063f03d2252ed90a18c7a9ba4f4f1fa80500",
+      "3cd93a0732b9ceaf8a89abf865ce8e7183937c9aa14255996fbe9da5ed4ffd98"
+    ],
+    "prod": [
+      "7275a4a14b022fb4e7d29b8b5585dc1b8afdeedf255f527423e5fa8b56271d3a",
+      "4e0af75c0fb631d074acf7e75bf2466acc6eb217d8cef02503f812cc4055185d"
+    ]
+  },
+  "components": [
+    {
+      "environment": "staging",
+      "component": "auth",
+      "worker": "gefi-auth-staging",
+      "executable_sha256": "b19536c85469926a3b83a555683ee0875033c5dfcddf55867e15d6402dacbb56",
+      "config_sha256": "3b7e91257b9b8fd1917ae5ab3bbb6c071ef20f4aea145f85d22e83034a8a648c",
+      "d1_migrations_sha256": null,
+      "bundle_sha256_builds": [
+        "e685da3084d96564308bda8f72b8d7b7343be4aaf6340f0d73dd6b3d4feadf7d",
+        "38b4add6e5566a9cb4a5d605df0dacb87ca7bb08be06a1231f93f15f599a815b"
+      ]
+    },
+    {
+      "environment": "staging",
+      "component": "compliance",
+      "worker": "gefi-compliance-staging",
+      "executable_sha256": "25ae500626c4740bf19a64fdc9926b2f0e562002cb9c5129f411ff5e2caffcd4",
+      "config_sha256": "c5263cf57369012b3efc23597271833b41487f6707afb79aef5c165a21ba7097",
+      "d1_migrations_sha256": "ce3886f07fa346958b2c790a203a1e3cf8fb81a4efd09c9df705590fbd9c786e",
+      "bundle_sha256_builds": [
+        "75400087e25972b929473e6c977817fd289a01d6ea41557d36907739c924372c",
+        "b152732aa6b6f548aeaef6cd88874b868a9104b0f259007a28926f55d4b20203"
+      ]
+    },
+    {
+      "environment": "staging",
+      "component": "api",
+      "worker": "gefi-api-staging",
+      "executable_sha256": "914d18c9c1d29845f2ccda94b96ccc47c1e310b7c88787fb7138ea8057fb1526",
+      "config_sha256": "305e05d230d4c727fda4dcbaf4600970928feab42c97677c240fef1a38ea9bee",
+      "d1_migrations_sha256": "1bf72313530600b2f49a0d20605b4f2c4118f6638a67b1ac8f24be2dd16fec35",
+      "bundle_sha256_builds": [
+        "b6ef8125e6ccf4448acf28b3045839f5fec409d37c27a6c8f71d821bb37a39b7",
+        "e0f11b739818a9c798838bb6134761f59bb731ce64154f8a1c223dc36f5521f6"
+      ]
+    },
+    {
+      "environment": "prod",
+      "component": "auth",
+      "worker": "gefi-auth-prod",
+      "executable_sha256": "b19536c85469926a3b83a555683ee0875033c5dfcddf55867e15d6402dacbb56",
+      "config_sha256": "3b7e91257b9b8fd1917ae5ab3bbb6c071ef20f4aea145f85d22e83034a8a648c",
+      "d1_migrations_sha256": null,
+      "bundle_sha256_builds": [
+        "e071caab64b3cc270e83f61f4a998a3fc9aaea9f727c6a91533cdd1a95649afb",
+        "9b09d20eea303c40301d3cd255bb78a2f8e5aea4d7b31299fe911edb33afca83"
+      ]
+    },
+    {
+      "environment": "prod",
+      "component": "compliance",
+      "worker": "gefi-compliance-prod",
+      "executable_sha256": "25ae500626c4740bf19a64fdc9926b2f0e562002cb9c5129f411ff5e2caffcd4",
+      "config_sha256": "c5263cf57369012b3efc23597271833b41487f6707afb79aef5c165a21ba7097",
+      "d1_migrations_sha256": "ce3886f07fa346958b2c790a203a1e3cf8fb81a4efd09c9df705590fbd9c786e",
+      "bundle_sha256_builds": [
+        "aea8653658009fb9d3d874eabcfcbb1e59ab1929c38d0ebe645eb9892b70459c",
+        "b73d722c0b0962b1a4c3e6ca0c398ede30dc677e745718ca82e7917b279d0ed3"
+      ]
+    },
+    {
+      "environment": "prod",
+      "component": "api-eu",
+      "worker": "gefi-api-eu",
+      "executable_sha256": "914d18c9c1d29845f2ccda94b96ccc47c1e310b7c88787fb7138ea8057fb1526",
+      "config_sha256": "305e05d230d4c727fda4dcbaf4600970928feab42c97677c240fef1a38ea9bee",
+      "d1_migrations_sha256": "1bf72313530600b2f49a0d20605b4f2c4118f6638a67b1ac8f24be2dd16fec35",
+      "bundle_sha256_builds": [
+        "31ffff61538ba621450c488493db12e648d182dc4c88c02d988d205d45c3d983",
+        "1533c1aba735c748a8b432ee0aa663d94d32ea9103157efbeb24432a02a2c0f9"
+      ]
+    },
+    {
+      "environment": "prod",
+      "component": "api-us",
+      "worker": "gefi-api-us",
+      "executable_sha256": "914d18c9c1d29845f2ccda94b96ccc47c1e310b7c88787fb7138ea8057fb1526",
+      "config_sha256": "305e05d230d4c727fda4dcbaf4600970928feab42c97677c240fef1a38ea9bee",
+      "d1_migrations_sha256": "1bf72313530600b2f49a0d20605b4f2c4118f6638a67b1ac8f24be2dd16fec35",
+      "bundle_sha256_builds": [
+        "5a9c0e55a771ad6d92a5d81678e2502868b1f264a781406e14f8e0611ab39814",
+        "92d1c5beb9b92576bff5583377cced2d712f86fe39e9bb81d02c71f80f800bc8"
+      ]
+    },
+    {
+      "environment": "prod",
+      "component": "api",
+      "worker": "gefi-api-prod",
+      "executable_sha256": "914d18c9c1d29845f2ccda94b96ccc47c1e310b7c88787fb7138ea8057fb1526",
+      "config_sha256": "305e05d230d4c727fda4dcbaf4600970928feab42c97677c240fef1a38ea9bee",
+      "d1_migrations_sha256": "1bf72313530600b2f49a0d20605b4f2c4118f6638a67b1ac8f24be2dd16fec35",
+      "bundle_sha256_builds": [
+        "7eebb8bb51565c60238ff78553cdd089a7f779be765c7ff5140fe8e5a35d5860",
+        "a3c66f9bf78734c1f4f59e8876b40355748aebc1cdd1d992b00d532ac9c4054c"
+      ]
+    }
+  ]
+}
