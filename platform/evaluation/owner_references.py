@@ -155,6 +155,7 @@ def main():
     revision = git("rev-parse", "HEAD").decode().strip()
     source_tree = git("ls-tree", "-r", "HEAD", "--", "evaluation", "services/quant-engine")
     from black_variance_curve_reference import run_black_variance_curve_reference
+    from gfm73_execution_references import run_gfm73_execution_references
     from irrbb_nmd_admission import run_irrbb_nmd_reference
     from liquidity_reference import run_liquidity_reference
     from portfolio_optimiser_reference import run_portfolio_reference
@@ -173,6 +174,7 @@ def main():
         run_treasury_reference(), *run_s02_model_references(), *run_s03_model_references(), run_irrbb_nmd_reference(),
         *run_s06_model_references(),
         *run_s07_model_references(),
+        *run_gfm73_execution_references(),
     ]
     with args.output.open("x") as file:
         json.dump({"source_revision": revision, "source_tree_sha256": sha256(source_tree).hexdigest(),
