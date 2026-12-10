@@ -93,6 +93,10 @@ class SampleSourceTests(unittest.TestCase):
         self.assertIn('"Node agent — sample status"', self.source)
         self.assertIn('["Last heartbeat", "42s ago (sample)"]', self.source)
         self.assertIn("no node agent is connected", plain(read("dashboard.md")))
+        # No hardware attestation exists (proof-profile: "Unsupported"); no reward method or payout (#90).
+        self.assertNotIn('"AWS Nitro — attested"', self.source)
+        self.assertIn('"AWS Nitro — sample, not attested"', self.source)
+        self.assertIn("no payout has been made", plain(read("dashboard.md")))
 
     def test_federation_runtime_features_are_not_claimed(self):
         # #78 READINESS.md: aggregation is refused (503) and no revocation/re-train path exists.

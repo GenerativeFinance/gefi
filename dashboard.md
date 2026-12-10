@@ -72,6 +72,7 @@ sitemap: false
       <div class="fedp-card" data-fedp-attest></div>
     </div>
     <h2 class="dash-panel__subtitle">Round participation &amp; earnings</h2>
+    <p class="muted small">Sample figures. No contribution reward method is approved and no payout has been made; "paid" and "pending" illustrate states only.</p>
     <table class="dash-table" data-fedp-table>
       <thead>
         <tr><th>Round</th><th>Date</th><th>Participated</th><th>Shapley share</th><th>Earnings</th><th>Payout</th></tr>

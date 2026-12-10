@@ -1204,7 +1204,7 @@
     att.appendChild(h2);
     var badge = document.createElement("span");
     badge.className = "fedp-attest fedp-attest--ok";
-    badge.textContent = "AWS Nitro — attested";
+    badge.textContent = "AWS Nitro — sample, not attested";
     att.appendChild(badge);
     att.appendChild(fedpKv([
       ["Enclave measurement", "PCR0 9f31…c2ae"],
