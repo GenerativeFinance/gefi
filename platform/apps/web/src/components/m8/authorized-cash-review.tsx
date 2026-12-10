@@ -100,7 +100,13 @@ export function AuthorizedCashReview() {
   const [loadedProject, setLoadedProject] = useState("");
   const [loadedVersion, setLoadedVersion] = useState("");
 
-  useEffect(() => { if (recovery) recoveryRegion.current?.focus(); }, [recovery]);
+  // Move focus to a recovery only after the reader acted (focus is on a control). A failure of the automatic
+  // read on page load is announced by the region without taking focus, so the first Tab still reaches the skip link (#96).
+  useEffect(() => {
+    if (!recovery) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) recoveryRegion.current?.focus();
+  }, [recovery]);
 
   const fail = useCallback((status: number, error: string, clear = false, operation: "read" | "decision" = "read") => {
     const next = recoveryFor(status, error, projectId || undefined, operation);

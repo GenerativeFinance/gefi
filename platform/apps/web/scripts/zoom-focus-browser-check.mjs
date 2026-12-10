@@ -10,7 +10,8 @@
 //      previous one in document order; each stop has a visible focus indicator, a non-zero box, and at least
 //      part of it is on screen and not covered by another element (WCAG 2.4.11); no stop repeats (no trap),
 //      except Tab moving between the sub-fields of one date or time input. On /data, opening another version by
-//      keyboard must still move focus to that version's heading. An indicator drawn by a wrapper
+//      keyboard must still move focus to that version's heading; on /reviews/cash (nested set) a keyboard Retry
+//      must move focus to the recovery. An indicator drawn by a wrapper
 //      through :focus-within (up to three levels up) counts.
 // ZOOM_FOCUS_ROUTES=nested runs the same checks on every deeper workspace page (35 on main 7a6ce559).
 //   GEFI_MODE=demo npx next start -p 3328
@@ -162,6 +163,18 @@ for (const zoom of ZOOMS) {
         const focused = await page.waitForFunction(() => document.activeElement?.id === "h-selected-version", null, { timeout: 5000 }).then(() => true, () => false);
         if (!focused) fail(zoom, route, "selection-focus", "focus did not move to the newly selected version");
         row.selectionFocus = focused;
+      }
+      if (route === "/reviews/cash") {
+        // Without an owner API the automatic read fails: the alert does not take focus on load (checked by the
+        // walk above), but a keyboard Retry still moves focus to the recovery.
+        await page.goto(base + route, { waitUntil: "networkidle" });
+        const recovery = page.locator('[aria-label="Recovery"]');
+        await recovery.waitFor();
+        await recovery.getByRole("button").first().focus();
+        await page.keyboard.press("Enter");
+        const focused = await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Recovery", null, { timeout: 5000 }).then(() => true, () => false);
+        if (!focused) fail(zoom, route, "recovery-focus", "a keyboard retry did not move focus to the recovery");
+        row.recoveryFocus = focused;
       }
       await page.goto(base + route, { waitUntil: "networkidle" });
     }
