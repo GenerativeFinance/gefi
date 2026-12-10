@@ -12,7 +12,8 @@ const participant = ctx("participant-1", ["rewards:dispute", "rewards:read"]);
 const measured: ValueEvidence = { status: "measured", method: "exact-uniform-fixed-predictor-coalition-shapley", methodVersion: "v1",
   measures: "declared_evaluation_payoff", payoffDefinition: "zero-baseline MSE minus uniform coalition MSE", unit: "synthetic_target^2",
   evaluation: { resultId: "result-1", manifestId: "a".repeat(64), attemptId: "attempt-1", reportReceiptId: "receipt-1", reportSha256: "b".repeat(64),
-    reviewPolicyDigest: "c".repeat(64), protocolDigest: "d".repeat(64), evaluationSnapshotDigest: "e".repeat(64) } };
+    reviewPolicyDigest: "c".repeat(64), protocolDigest: "d".repeat(64), evaluationSnapshotDigest: "e".repeat(64),
+    datasetRights: { policyDigest: "9".repeat(64), use: "evaluation" } } };
 const record = (change: Partial<RewardRecord> = {}): RewardRecord => ({ schemaVersion: DOMAIN_VERSION, id: "reward-1", scope, roundId: "round-1",
   policy: { id: "reward-policy", version: 1, digest: "f".repeat(64) }, allocationMethod: "exact-uniform-fixed-predictor-coalition-shapley",
   valueEvidence: measured, currency: "USD", minorDigits: 2,
@@ -23,6 +24,17 @@ const proxy = (status: "not_measured" | "unavailable") => record({ allocationMet
   : { status, method: null, reason: "evaluation_data_not_permitted" } });
 
 describe("receipt value semantics", () => {
+  it("binds measured evidence to the dataset rights policy and the evaluation use it relied on", async () => {
+    const m = measured as Extract<ValueEvidence, { status: "measured" }>;
+    const { datasetRights: _d, ...unbound } = m.evaluation;
+    expect(RewardRecord.safeParse(record({ valueEvidence: { ...m, evaluation: unbound } as never })).success).toBe(false);
+    for (const use of ["training", "derived_artifact", "marketplace_redistribution"])
+      expect(RewardRecord.safeParse(record({ valueEvidence: { ...m, evaluation: { ...m.evaluation, datasetRights: { policyDigest: "9".repeat(64), use } } } as never })).success).toBe(false);
+    expect(RewardRecord.safeParse(record({ valueEvidence: { ...m, evaluation: { ...m.evaluation, datasetRights: { policyDigest: "not-a-digest", use: "evaluation" } } } as never })).success).toBe(false);
+    // A different rights policy is a different record: its digest changes, so a decision on the old digest does not carry over.
+    const other = record({ valueEvidence: { ...m, evaluation: { ...m.evaluation, datasetRights: { policyDigest: "8".repeat(64), use: "evaluation" } } } });
+    expect(await digest("reward-record", other)).not.toBe(await digest("reward-record", record()));
+  });
   it("names the allocation method and derives the model-value claim from the evidence status only", async () => {
     const repo = new RewardDecisionRepository();
     const receipt = await repo.recordEvaluation(producer, record());
