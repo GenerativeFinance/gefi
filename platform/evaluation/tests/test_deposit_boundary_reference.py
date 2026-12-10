@@ -197,6 +197,47 @@ class DepositCohortSelection(unittest.TestCase):
             deposit_behavior(book)
         self.assertEqual((raised.exception.code, raised.exception.field), ("ACCOUNT_TERMS", "x1"))
 
+    def test_same_day_exit_is_day_zero_under_the_recorded_cohort(self):
+        # z1 opens and closes on 1 Dec (age 0, closure); z2 opens 1 Dec and stays open (censored at 30).
+        cohort = {**deepcopy(RETENTION), "accounts": [
+            {"id": "z1", "segment": "retail", "openDate": "2026-12-01", "exit": {"date": "2026-12-01", "kind": CLOSE}},
+            {"id": "z2", "segment": "retail", "openDate": "2026-12-01", "exit": None},
+        ]}
+        out = deposit_retention(cohort)
+        retail = out["segments"][0]
+        self.assertEqual((out["cohortId"], out["sourceId"]), ("fictional-cohort", "authored-fixture"))
+        self.assertEqual(retail["accounts"], {"inCohort": 2, "customerClosures": 1, "internalMigrations": 0, "openAtCutoff": 1})
+        self.assertEqual([(r["day"], r["atRisk"], r["customerClosures"], r["administrativeCensors"]) for r in retail["removalTable"]],
+                         [(0, 2, 1, 0), (30, 1, 0, 1)])
+        self.assertEqual([(s["day"], s["survival"]) for s in retail["customerRetention"]["steps"]], [(0, q(F(1, 2)))])
+        # The cohort label is required and must be an identifier; it is never inferred.
+        for bad in (None, ""):
+            with self.assertRaises(NumericalError) as raised:
+                deposit_retention({**cohort, "cohortId": bad})
+            self.assertEqual((raised.exception.code, raised.exception.field), ("INVALID_ID", "cohortId"))
+        missing = deepcopy(cohort)
+        del missing["cohortId"]
+        with self.assertRaises(NumericalError) as raised:
+            deposit_retention(missing)
+        self.assertEqual(raised.exception.code, "INPUT_FIELDS")
+
+    def test_empty_cohort_zero_balance_and_zero_movement_stay_distinct(self):
+        # retail has no accounts; sme holds one account at 0 both days; flat holds 500 both days.
+        book = {**deepcopy(BOOK), "segments": ["retail", "sme", "flat"], "accounts": [
+            acct("z0", "sme", "2026-01-01", None, [snap("2026-06-30", "0"), snap("2026-12-31", "0")]),
+            acct("f1", "flat", "2026-01-01", None, [snap("2026-06-30", "500"), snap("2026-12-31", "500")]),
+        ]}
+        retail, sme, flat = deposit_behavior(book)["segments"]
+        self.assertEqual((retail["accounts"]["inCohort"], retail["balances"]["denominatorAccounts"], retail["retention"]["atHorizons"]),
+                         (0, 0, []))
+        self.assertIsNone(retail["balances"]["allBalancesMinor"]["growth"])
+        # A held zero balance is in the cohort, but growth on a zero base is undefined (null), not zero.
+        self.assertEqual((sme["accounts"]["inCohort"], sme["balances"]["allBalancesMinor"]),
+                         (1, {"reference": "0", "cutoff": "0", "growth": None}))
+        # Unchanged non-zero balances are zero movement: growth exactly 0, never null.
+        self.assertEqual(flat["balances"]["allBalancesMinor"], {"reference": "500", "cutoff": "500", "growth": q(0)})
+        self.assertEqual(flat["balances"]["excludingSurgeMinor"]["growth"], q(0))
+
 
 if __name__ == "__main__":
     unittest.main()
