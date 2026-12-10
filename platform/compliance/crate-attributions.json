@@ -1,0 +1,16 @@
+{
+  "purpose": "Attribution texts that a crate's own data terms require but the crate archive does not ship. Each entry is pinned to the locked crate checksum and the text digest; a mismatch, a missing text or an unused entry refuses packaging. This adds required attribution; it is not a rights decision.",
+  "entries": [
+    {
+      "crate": "webpki-roots",
+      "version": "1.0.12",
+      "crateChecksum": "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297",
+      "declaredLicense": "CDLA-Permissive-2.0",
+      "attributionTo": "Common CA Database (CCADB)",
+      "requirement": "https://www.ccadb.org/rootstores/usage#ccadb-data-usage-terms",
+      "shippedName": "CCADB-ATTRIBUTION",
+      "file": "crate-attributions/webpki-roots-ccadb.txt",
+      "sha256": "7238a52d47a10c48479316ea0578c52a807893748ee27bfe22fa71ac4166c048"
+    }
+  ]
+}

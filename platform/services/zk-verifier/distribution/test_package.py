@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tarfile
 import unittest
-from package import FIRST_PARTY_LICENSE, HERE, RECOVERED, TOOLCHAIN_LIBRARY_LICENSE, TOOLCHAIN_LIBRARY_TEXTS, first_party_texts, toolchain_library_texts, recovered_notice, scanner, tar_bytes, verify, sha
+from package import ATTRIBUTIONS, FIRST_PARTY_LICENSE, HERE, RECOVERED, crate_attributions, TOOLCHAIN_LIBRARY_LICENSE, TOOLCHAIN_LIBRARY_TEXTS, first_party_texts, toolchain_library_texts, recovered_notice, scanner, tar_bytes, verify, sha
 import tempfile
 
 APACHE_2_0_SHA256 = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'  # apache.org LICENSE-2.0.txt
@@ -135,6 +135,52 @@ class ExactPackageTests(unittest.TestCase):
                 toolchain_library_texts(docs)
             (docs/TOOLCHAIN_LIBRARY_TEXTS[-1]).write_text('u')
             self.assertEqual([r for r,_,_ in toolchain_library_texts(docs)],list(TOOLCHAIN_LIBRARY_TEXTS))
+
+    def test_webpki_roots_ships_the_ccadb_attribution_beside_its_cdla_license(self):
+        # Owner decision on #656: CCADB's data usage terms require attribution; the crate archive carries none.
+        component=next(c for c in self.inventory['components'] if c['name']=='webpki-roots')
+        self.assertEqual((component['version'],component['softwareLicenseExpression']),('1.0.12','CDLA-Permissive-2.0'))
+        record=next(e for e in json.loads((self.out/'license-evidence.json').read_text()) if e['componentId']==component['id'])
+        shipped={Path(t['path']).name:t for t in record['shippedEvidence']}
+        self.assertEqual(sorted(shipped),['CCADB-ATTRIBUTION','LICENSE'])
+        self.assertEqual(shipped['LICENSE']['origin'],'crate_source_archive')
+        self.assertIn(b'Community Data License Agreement - Permissive - Version 2.0',self.files[shipped['LICENSE']['path']])
+        attribution=shipped['CCADB-ATTRIBUTION']
+        self.assertEqual(attribution['origin'],'gefi_attribution:https://www.ccadb.org/rootstores/usage#ccadb-data-usage-terms')
+        self.assertEqual(attribution['role'],'notice')
+        committed=(ATTRIBUTIONS.parent/'crate-attributions/webpki-roots-ccadb.txt').read_bytes()
+        self.assertEqual(self.files[attribution['path']],committed)
+        self.assertIn(b'Common CA Database (CCADB)',committed)
+        self.assertEqual(sha(committed),attribution['sha256'])
+        self.assertEqual(record['unresolvedInterpretation'],[])
+        report=json.loads((self.out/'report.json').read_text())
+        self.assertEqual(report['crateAttributions'],['webpki-roots@1.0.12'])
+        self.assertEqual(report['crateAttributionManifestSha256'],sha(ATTRIBUTIONS.read_bytes()))
+        mentions=[n for n,data in self.files.items() if n.startswith('notices/') and b'CCADB' in data]
+        self.assertEqual(mentions,[attribution['path']])
+
+    def test_missing_ccadb_attribution_in_archive_and_inventory(self):
+        component=next(c for c in self.inventory['components'] if c['name']=='webpki-roots')
+        path=next(t['path'] for t in component['requiredTexts'] if t['path'].endswith('/CCADB-ATTRIBUTION'))
+        files=dict(self.files);del files[path]
+        self.check_rejected('package_file_coverage_mismatch',files)
+        inventory=deepcopy(self.inventory);inventory['files']=[f for f in inventory['files'] if f['path']!=path]
+        self.check_rejected('required_notice_missing_or_changed',files,inventory)
+
+    def test_crate_attribution_must_match_pinned_crate_and_text(self):
+        manifest=json.loads(ATTRIBUTIONS.read_text());entry=manifest['entries'][0]
+        text=(ATTRIBUTIONS.parent/entry['file']).read_bytes()
+        self.assertEqual([d for _,d in crate_attributions('webpki-roots','1.0.12',entry['crateChecksum'])],[text])
+        self.assertEqual(crate_attributions('webpki-roots','1.0.11',entry['crateChecksum']),[])
+        with self.assertRaisesRegex(ValueError,'crate_attribution_crate_mismatch'):
+            crate_attributions('webpki-roots','1.0.12','0'*64)
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp);copy=base/'attributions.json';copy.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError,'crate_attribution_missing:'+entry['file']):
+                crate_attributions('webpki-roots','1.0.12',entry['crateChecksum'],copy)
+            (base/entry['file']).parent.mkdir(parents=True);(base/entry['file']).write_bytes(text.replace(b'CCADB',b'CA DB'))
+            with self.assertRaisesRegex(ValueError,'crate_attribution_hash_mismatch'):
+                crate_attributions('webpki-roots','1.0.12',entry['crateChecksum'],copy)
 
     def test_missing_recovered_notice_in_archive_and_inventory(self):
         # The package and its own file list agree, but vsimd's declared MIT text is absent.

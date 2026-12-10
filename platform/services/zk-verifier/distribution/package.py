@@ -18,6 +18,7 @@ CONTRACT_SOURCE = '4e29ade5200b4ac1ec609635ce3b775d53eca13f'
 UPSTREAM = '1a8192fb1552ae4e124ef305841e81f540079d43'
 HERE = Path(__file__).resolve().parent
 SCOPE = {'tenantId': 'service-release', 'projectId': 'native-service'}
+ATTRIBUTIONS = HERE.parents[2]/'compliance/crate-attributions.json'
 RECOVERED = HERE.parents[2]/'compliance/recovered-crate-notices.json'  # outside every crate tree, so no crate scan adopts it
 
 
@@ -60,6 +61,24 @@ def recovered_notice(name, version, checksum, base, manifest=RECOVERED):
     if sha(data) != entry['sha256']:
         raise ValueError('recovered_notice_hash_mismatch')
     return entry, data
+
+
+def crate_attributions(name, version, checksum, manifest=ATTRIBUTIONS):
+    """GeFi-committed attribution a crate's data terms require but its archive omits, pinned to the locked crate."""
+    found = []
+    for entry in json.loads(manifest.read_text())['entries']:
+        if entry['crate'] != name or entry['version'] != version:
+            continue
+        if entry['crateChecksum'] != checksum:
+            raise ValueError('crate_attribution_crate_mismatch')
+        path = manifest.parent/entry['file']
+        if not path.is_file():
+            raise ValueError('crate_attribution_missing:'+entry['file'])
+        data = path.read_bytes()
+        if sha(data) != entry['sha256']:
+            raise ValueError('crate_attribution_hash_mismatch')
+        found.append((entry, data))
+    return found
 
 
 FIRST_PARTY_LICENSE = 'Apache-2.0'
@@ -172,7 +191,7 @@ def main():
     locked=tomllib.loads((manifest.parent/'Cargo.lock').read_text())['package']
     compiled={x['package_id'] for x in artifacts}; problems=[]; files={'bin/gefi-zk-verifier':binary}; owners={'bin/gefi-zk-verifier':[]}; components=[]
     old=json.loads((upstream/'compliance/rust-dependencies.json').read_text())['dependencies']
-    evidence=[]; recovered_used=[]
+    evidence=[]; recovered_used=[]; attributed=[]
 
     def add_component(identity,name,kind,version,license,origin,revision,digest,path,texts):
         component={'id':identity,'name':name,'kind':kind,'version':version,'scope':SCOPE,
@@ -233,6 +252,10 @@ def main():
             if found:
                 entry,data=found; recovered_used.append(f"{entry['crate']}@{entry['version']}")
                 texts.append((entry['upstreamPath'],data,'recovered_upstream_vcs:'+entry['repository']+'@'+entry['vcsCommit']))
+        if checksum:
+            for entry,data in crate_attributions(package['name'],package['version'],checksum):
+                attributed.append(f"{entry['crate']}@{entry['version']}")
+                texts.append((entry['shippedName'],data,'gefi_attribution:'+entry['requirement']))
         add_component(identity,package['name'],'code' if local else 'dependency',package['version'],package['license'],
           'https://github.com/GenerativeFinance/gefi' if local else 'https://github.com/FZKML/fzkml' if package['name']=='fzkml-core' else 'https://crates.io/crates/'+package['name'],
           source if local else UPSTREAM if package['name']=='fzkml-core' else None,checksum or source_hash,
@@ -245,6 +268,7 @@ def main():
                   'https://github.com/rust-lang/rust',None,sha(encoded({n:sha(b) for n,b,_ in texts})),'library',texts)
     entries={f"{e['crate']}@{e['version']}" for e in json.loads(RECOVERED.read_text())['entries']}
     if entries-set(recovered_used):raise ValueError('recovered_notice_entry_unused')
+    if {f"{e['crate']}@{e['version']}" for e in json.loads(ATTRIBUTIONS.read_text())['entries']}-set(attributed):raise ValueError('crate_attribution_entry_unused')
     archive=tar_bytes(files); scan=reader.scan_bytes(archive)
     inventory={'schemaVersion':'gefi.domain.v1','id':'normal-native-service','sourceRevision':source,
       'candidate':{'id':'normal-native-service-tar','sha256':scan['artifactDigest'],'bytes':scan['artifactBytes'],'mediaType':'application/x-tar'},
@@ -258,7 +282,8 @@ def main():
       'cargoLockSha256':sha((manifest.parent/'Cargo.lock').read_bytes()),'normalBinarySha256':sha(binary),'normalBinaryBytes':len(binary),
       'artifactSha256':sha(archive),'artifactBytes':len(archive),'componentCount':len(components),'packagedFiles':len(files),
       'compilerArtifactPackageCount':len(compiled),'recoveredNotices':sorted(recovered_used),
-      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
+      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),
+      'crateAttributions':sorted(attributed),'crateAttributionManifestSha256':sha(ATTRIBUTIONS.read_bytes()),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
       'integrity':'passed','releaseEligibility':'blocked','blockingFindings':problems,
       'rights':'No exact-candidate trusted software rights decisions supplied. Dataset/model permissions are separate; none are packaged.',
       'roles':['root verifier','resident native worker dispatched by the SAME normal executable'],
