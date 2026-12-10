@@ -11,6 +11,21 @@ function readDraft(key: string): SavedDraft | null {
     && typeof draft.text === "string" && draft.text.trim() && draft.text.length <= textLimit ? draft : null;
 }
 
+/** Unsaved editor text for the same exact result. It is never shown as a saved revision. */
+function readUnsaved(key: string): string | null {
+  const value = JSON.parse(sessionStorage.getItem(key) ?? "null") as { text?: unknown } | null;
+  return value && typeof value.text === "string" && value.text.length <= textLimit ? value.text : null;
+}
+
+function writeUnsaved(key: string, text: string | null) {
+  try {
+    if (text === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, JSON.stringify({ text }));
+  } catch {
+    /* Storage unavailable: the text stays in the editor for this page only. */
+  }
+}
+
 export function RemediationDraft({ binding, artifact, source, proposal }: {
   binding: readonly string[];
   artifact: string;
@@ -18,6 +33,7 @@ export function RemediationDraft({ binding, artifact, source, proposal }: {
   proposal: string;
 }) {
   const key = `gefi:remediation-draft:v1:${JSON.stringify(binding)}`;
+  const unsavedKey = `gefi:remediation-draft-unsaved:v1:${JSON.stringify(binding)}`;
   const textId = useId();
   const [saved, setSaved] = useState<SavedDraft | null>(null);
   const [ready, setReady] = useState(false);
@@ -28,6 +44,8 @@ export function RemediationDraft({ binding, artifact, source, proposal }: {
   const editButton = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const restoreFocus = useRef(false);
+  // Reopening restored unsaved text must not take focus on page load.
+  const skipFocus = useRef(false);
 
   useEffect(() => {
     try {
@@ -35,11 +53,23 @@ export function RemediationDraft({ binding, artifact, source, proposal }: {
     } catch {
       setNotice("The browser could not restore a remediation draft.");
     }
+    try {
+      const unsaved = readUnsaved(unsavedKey);
+      if (unsaved !== null) {
+        skipFocus.current = true;
+        setText(unsaved);
+        setEditing(true);
+        setNotice("Unsaved remediation text from earlier in this tab was restored. It has not been saved.");
+      }
+    } catch {
+      writeUnsaved(unsavedKey, null);
+    }
     setReady(true);
-  }, [key]);
+  }, [key, unsavedKey]);
 
   useEffect(() => {
-    if (editing) input.current?.focus();
+    if (editing && skipFocus.current) skipFocus.current = false;
+    else if (editing) input.current?.focus();
     else if (restoreFocus.current) {
       editButton.current?.focus();
       restoreFocus.current = false;
@@ -47,6 +77,7 @@ export function RemediationDraft({ binding, artifact, source, proposal }: {
   }, [editing]);
 
   function endEdit(message: string) {
+    writeUnsaved(unsavedKey, null);
     restoreFocus.current = true;
     setEditing(false);
     setError("");
@@ -76,7 +107,7 @@ export function RemediationDraft({ binding, artifact, source, proposal }: {
     <section className="col" aria-label="Reviewer remediation draft" data-testid="remediation-draft">
       <p className="sm"><b>Reviewer remediation draft</b> · {artifact}</p>
       <p className="sm">Source passage · {source}</p>
-      <p className="xs mu">Saved drafts can reopen in this tab while this exact result is available. Saving a draft leaves the finding open and records no decision.</p>
+      <p className="xs mu">Saved drafts, and text being edited, can reopen in this tab while this exact result is available. Saving a draft leaves the finding open and records no decision.</p>
       {saved && (
         <p className="sm" data-testid="saved-remediation-draft" style={{ overflowWrap: "anywhere", whiteSpace: "pre-wrap" }}>
           <b>Unsubmitted draft revision {saved.version}</b> · {saved.text}
@@ -87,7 +118,7 @@ export function RemediationDraft({ binding, artifact, source, proposal }: {
           <label htmlFor={textId}>Proposed remediation</label>
           <textarea className="btn" id={textId} rows={4} ref={input} maxLength={textLimit}
             value={text} aria-invalid={Boolean(error)} aria-describedby={error ? `${textId}-error` : undefined}
-            onChange={(event) => { setText(event.target.value); setError(""); }} />
+            onChange={(event) => { setText(event.target.value); setError(""); writeUnsaved(unsavedKey, event.target.value); }} />
           {error && <p role="alert" className="sm bad-t" id={`${textId}-error`}>{error}</p>}
           <div className="row" style={{ flexWrap: "wrap" }}>
             <button className="btn" type="submit">Save remediation draft</button>
