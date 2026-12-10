@@ -49,12 +49,12 @@ try {
     await earlier.press("Enter");
     await page.waitForURL(/revision=technology-allocation-v1/);
     await revision.locator("dd").first().getByText("technology-allocation-v1", { exact: true }).waitFor();
-    assert.match(await text(revision), /synthetic-technology-allocation-schedule · r1 Source release date 2026-02-12/);
+    assert.match(await text(revision), /synthetic-technology-allocation-schedule · r1 Effective valuation date 2026-01-01 Source release date 2026-02-12/);
     assert.notEqual(await revision.locator("dd").nth(-3).innerText(), revisedSha);
     await page.reload();
     assert.match(await text(revision), /^Allocation revision technology-allocation-v1.*2026-02-12/);
     assert.deepEqual(await money("^Signed residual"), ["100", "-20", "-120"]);
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0);
 
     await comparison.getByRole("link", { name: "Open the retained original allocation" }).press("Enter");
     const original = page.getByRole("region", { name: "Purchase allocation case" });

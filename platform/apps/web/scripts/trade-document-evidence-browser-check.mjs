@@ -43,7 +43,7 @@ try {
         await page.getByRole('status').filter({ hasText: 'Page unavailable in this fixture' }).waitFor();
         assert.equal(await page.locator('figure').count(), 0);
         assert.equal(await page.getByText('0.27000000, 0.18000000, 0.64000000, 0.23000000', { exact: true }).count(), 0);
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0);
 
         await page.reload();
         await verifyHeading(page, 'Inspection certificate · page 1', 'trade-annotation');
