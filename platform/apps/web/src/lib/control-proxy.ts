@@ -36,6 +36,16 @@ export async function forwardControlRequest(request: Request, path: string[], en
       responseHeaders.set("x-content-sha256", artifactDigest);
       const etag = upstream.headers.get("etag");
       if (etag === `"sha256-${artifactDigest}"`) responseHeaders.set("etag", etag);
+      // The existing document-export operation returns a scoped JSON artifact.
+      // Preserve only its selected-revision filename, never arbitrary headers.
+      const disposition = upstream.headers.get("content-disposition");
+      const attachment = /^attachment; filename="gefi-document-([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})-[a-f0-9]{64}\.json"$/.exec(disposition ?? "");
+      if (request.method === "POST" && path.length === 5 && path[0] === "v1" &&
+          path[1] === "generative" && path[2] === "drafts" && path[4] === "exports" &&
+          attachment?.[1] === path[3] && contentType?.split(";")[0].trim().toLowerCase() === "application/json") {
+        responseHeaders.set("content-disposition", disposition!);
+        responseHeaders.set("x-content-type-options", "nosniff");
+      }
       const [api, domain, resource, runId, reviews, reviewId, operation] = path;
       if (path.length === 7 && api === "v1" && domain === "financial" && resource === "cash-runs"
           && reviews === "reviews" && operation === "export") {
