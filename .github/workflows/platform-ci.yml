@@ -70,12 +70,15 @@ jobs:
           accountant_root="$PWD/services/privacy-accountant"
           "$ACCOUNTANT_PYTHON" -m venv "$RUNNER_TEMP/accountant-python"
           "$RUNNER_TEMP/accountant-python/bin/python" -m pip install --require-hashes --only-binary=:all: -r "$accountant_root/requirements.lock"
+          "$ACCOUNTANT_PYTHON" -m venv "$RUNNER_TEMP/mechanism-python"
+          "$RUNNER_TEMP/mechanism-python/bin/python" -m pip install --require-hashes --only-binary=:all: -r "$accountant_root/mechanism/requirements.lock"
           rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
           cargo build --locked --manifest-path services/zk-verifier/Cargo.toml --target-dir "$RUNNER_TEMP/verifier-build"
           printf '%s\n' \
             "TEST_ACCOUNTANT_ROOT=$accountant_root" \
             "TEST_ACCOUNTANT_SOURCE_REVISION=$candidate_revision" \
             "TEST_ACCOUNTANT_PYTHON=$RUNNER_TEMP/accountant-python/bin/python" \
+            "TEST_MECHANISM_PYTHON=$RUNNER_TEMP/mechanism-python/bin/python" \
             "TEST_NATIVE_VERIFIER_SOURCE_REVISION=$candidate_revision" \
             "TEST_NATIVE_VERIFIER_BIN=$RUNNER_TEMP/verifier-build/debug/gefi-zk-verifier" >> "$GITHUB_ENV"
       - name: Counted tests, typecheck, lint and production build
@@ -511,5 +514,22 @@ jobs:
         with:
           name: native-proof-${{ github.sha }}
           path: platform/ci-results/native.json
+          if-no-files-found: error
+          retention-days: 7
+      # #78: the upstream aggregate reference fixture, counted. Single-process fixture: every role runs in one native
+      # process on public synthetic inputs, from the upstream checkout pinned above. A missing binary, failed native run
+      # or reference mismatch fails the job; the result is never skipped.
+      - name: Build pinned aggregate fixture binary (locked)
+        if: always()
+        working-directory: ${{ runner.temp }}/fzkml
+        run: cargo build --release --locked -p fzkml-core --bin fzkml-aggregate-demo
+      - name: Count single-process aggregate reference fixture; missing binary or mismatch fails
+        if: always()
+        run: python ci/aggregate_fixture_gate.py --upstream "$RUNNER_TEMP/fzkml" --output "$RUNNER_TEMP/aggregate-fixture"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: aggregate-fixture-${{ github.sha }}
+          path: platform/ci-results/aggregate-fixture.json
           if-no-files-found: error
           retention-days: 7
