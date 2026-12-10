@@ -3,9 +3,9 @@
 A tag such as `@v4` can be moved to other code after review; a 40-hex commit SHA cannot. Each external
 `uses: owner/repo[/path]@<ref>` must name a full commit SHA and carry its version as a trailing comment
 (`# v4.2.2`), so a reader and Dependabot can tell which release it is. Local workflows (`./...`) are not
-external. Three native workflows were pinned in place (16 references, same actions and versions). The fourth,
-native-service-distribution.yml, stays exempt while #1068 edits it (its 6 tag references belong to the native
-track); it is reported as such, never silently skipped.
+external. All four native workflows are pinned in place with the same actions and versions: 16 references first,
+then native-service-distribution.yml's 6 once #1068 had merged. EXEMPT is empty. A workflow named there would be
+reported as exempt, never silently skipped.
 
 It also reports, without failing, declared-toolchain drift in the same workflows: a floating `node-version` or
 `python-version` (not an exact X.Y.Z or a version file), `runs-on: ubuntu-latest`, and an action used at more
@@ -21,7 +21,7 @@ import re
 import sys
 
 WORKFLOWS = Path(__file__).resolve().parents[2] / ".github" / "workflows"
-EXEMPT = ("native-service-distribution.yml",)
+EXEMPT = ()
 _USES = re.compile(r"^\s*(?:-\s+)?uses:\s*(?P<ref>[^\s#]+)\s*(?:#\s*(?P<comment>.*))?$")
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 _VERSION = re.compile(r"^v\d+(?:\.\d+){0,2}\b")

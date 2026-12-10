@@ -1,6 +1,6 @@
 # Weekly action updates (#970 scope 4). Each update is an ordinary pull request through Platform / Required.
-# The four native workflows are excluded: their tag references belong to the native track
-# (the same list as platform/ci/action_pins.py EXEMPT; platform/ci/dependency_updates.py keeps them equal).
+# The four native workflows are excluded: their pinned references are updated with the native track
+# (the same list as NATIVE_TRACK in platform/ci/dependency_updates.py, which keeps them equal).
 version: 2
 updates:
   - package-ecosystem: github-actions

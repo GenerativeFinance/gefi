@@ -4,7 +4,6 @@ import shutil
 import tempfile
 import unittest
 
-import action_pins
 import dependency_updates as du
 
 
@@ -16,7 +15,7 @@ class DependencyUpdateTests(unittest.TestCase):
         (directory / ".github/workflows").mkdir(parents=True)
         for name in ("dependabot.yml",):
             shutil.copy(du.REPOSITORY / ".github" / name, directory / ".github" / name)
-        for name in (*du.WORKFLOWS, *action_pins.EXEMPT):
+        for name in (*du.WORKFLOWS, *du.NATIVE_TRACK):
             shutil.copy(du.REPOSITORY / ".github/workflows" / name, directory / ".github/workflows" / name)
         if edit:
             for path in [directory / ".github/dependabot.yml", *(directory / ".github/workflows").glob("*.yml")]:
