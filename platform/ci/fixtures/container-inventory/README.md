@@ -110,6 +110,28 @@ These tests cover the fixture:
   or the image itself has to change before a real image can be assessed.
 - **Owner decisions.** Licence expressions, rights decisions and release approval stay with the owner.
 
+### Fourth image: `api/` (shaped like `infra/docker/Dockerfile.api`)
+
+`build_layout.py ... api` writes three layers: Debian packages with a Node runtime and the global `pnpm`; a filtered
+`pnpm install` of a workspace; and the API sources.
+
+- **Mixed attribution.** Debian files belong to Debian packages and store files to Node packages. The workspace
+  package `app/packages/schemas` is not in `node_modules`, so it is first-party and stays in the image component.
+- **Overlap.** Every file has exactly one owner. A file claimed by two components refuses the whole inventory with
+  `component_attribution_overlap`, for example two Debian packages or a Debian package and a Node package.
+- **Missing notices.** Each package's `noticeStatus` in `license-evidence.json` is `shipped`, `empty` (only empty
+  licence files) or `absent`. Both `empty` and `absent` report `required_notice_unavailable`; an empty file is never a
+  required text. The fixture has one of each per Debian and Node: `libempty-notice1` and `@fixture/server-adapter` are
+  empty, `fixture-tzdata` and `fixture-schema` are absent.
+- **Byte-stable reruns.** The layout rebuilds byte for byte. Three CLI runs under different `PYTHONHASHSEED` values
+  write identical outputs, equal to `expected/`.
+
+```bash
+python3 ci/container_inventory.py ci/fixtures/container-inventory/api/layout --out ci/fixtures/container-inventory/api/expected \
+  --source-revision ffffffffffffffffffffffffffffffffffffffff --image api-fixture \
+  --dockerfile platform/infra/docker/Dockerfile.api --check
+```
+
 ## Evidence matrix (#92)
 
 The `evidence-matrix.json` file is checked by the `EvidenceMatrix` tests. Each image row is derived from its
@@ -120,7 +142,7 @@ tests fail.
 
 | Image | Runtime contents | Fixture | Covered by collector | Image-owned (owner item) |
 |---|---|---|---|---|
-| `Dockerfile.api` | Debian, Node packages (pnpm store v9, global pnpm), Node runtime | `web/` | dpkg, node | Node runtime |
+| `Dockerfile.api` | Debian, Node packages (pnpm store v9, global pnpm), Node runtime | `api/` | dpkg, node | Node runtime |
 | `Dockerfile.quant` | Debian, pip distributions, CPython | `quant/` | dpkg, python | CPython runtime |
 | `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `./` (Debian) | dpkg | Rust binary, see handoff |
 | `Dockerfile.web` | Debian, Node packages, Node runtime, `.next` build | `web/` | dpkg, node | Node runtime |
@@ -134,6 +156,7 @@ All base images are tag-pinned, not digest-pinned (`digestPinnedBases: false`).
 | `./` | `3f3f4553…` | 10,240 | 9 | image, 2 deb | 1 missing notice |
 | `quant/` | `18b2ccdf…` | 20,480 | 18 | image, 1 deb, 2 py | 1 missing notice, 1 absent RECORD file |
 | `web/` | `2e1262a6…` | 40,960 | 31 | image, 1 deb, 6 npm | 1 missing notice, 2 not in lockfile, 1 absent lockfile entry |
+| `api/` | `8194d37b…` | 30,720 | 29 | image, 3 deb, 4 npm | 4 missing notices (2 empty, 2 absent), 1 not in lockfile |
 
 Every component in every fixture reports `software_license_not_declared`, with no licence expression and no
 rights decision.
@@ -150,7 +173,7 @@ revision's own rules; #656 adds the first-party licence.
 
 ### Handoff for the API and verifier images
 
-- **API.** Same Node and pnpm shape as `Dockerfile.web`, which the `web/` fixture covers. The workspace sources
+- **API.** The `api/` fixture has this image's shape: Debian packages beside a pnpm workspace store. The workspace sources
   copied from `packages/` and `apps/api` are first-party files in the image component; their licence is the
   owner's #656 decision.
 - **Verifier.**

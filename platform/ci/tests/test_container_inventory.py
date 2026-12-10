@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -472,6 +473,95 @@ class WebImage(unittest.TestCase):
                                 capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout)["components"], 8)
+
+
+API = FIXTURE/"api"
+API_ARGS = dict(source_revision=REVISION, image_name="api-fixture", dockerfile="platform/infra/docker/Dockerfile.api")
+
+
+class ApiImage(unittest.TestCase):
+    """A fourth image, shaped like Dockerfile.api: Debian packages and a pnpm workspace store side by side."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.declared = json.loads((API/"expected"/"inventory.json").read_text())
+        self.evidence = json.loads((API/"expected"/"license-evidence.json").read_text())
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def layout(self, **layers):
+        return build_layout.write_api_layout(Path(self.tmp.name)/f"layout-{len(list(Path(self.tmp.name).iterdir()))}", **layers)
+
+    def refused(self, reason, **layers):
+        with self.assertRaises(inventory.InventoryRefused) as caught:
+            inventory.build(self.layout(**layers), **API_ARGS)
+        self.assertEqual(caught.exception.reason, reason, str(caught.exception))
+        return str(caught.exception)
+
+    def base(self, path, data):
+        return [(name, kind, data if name == path else value) for name, kind, value in build_layout.API_BASE]
+
+    def test_mixed_debian_and_node_attribution(self):
+        owner = {f["path"]: f["componentIds"] for f in self.declared["files"]}
+        ids = {c["name"]: c["id"] for c in self.declared["components"]}
+        kinds = {c["name"]: c["id"].split("-")[0] for c in self.declared["components"]}
+        self.assertEqual(sorted(kinds.items()), [
+            ("@fixture/server-adapter", "npm"), ("api-fixture", "image"), ("fixture-http", "npm"), ("fixture-schema", "npm"),
+            ("fixture-tzdata", "deb"), ("libempty-notice1", "deb"), ("libfixture1", "deb"), ("pnpm", "npm")])
+        self.assertTrue(all(len(c) == 1 for c in owner.values()))  # every file has exactly one owner
+        self.assertEqual(owner["usr/share/zoneinfo/Fixture/Zone"], [ids["fixture-tzdata"]])
+        self.assertEqual(owner[f"{build_layout.ADAPTER}/dist/index.js"], [ids["@fixture/server-adapter"]])
+        for path in ("app/packages/schemas/src/index.ts", "app/apps/api/src/serve.ts", "usr/local/bin/node", "app/pnpm-lock.yaml"):
+            self.assertEqual(owner[path], [ids["api-fixture"]])  # first-party workspace and runtime stay with the image
+        locks = {e["name"]: e.get("lockfile") for e in self.evidence["components"] if e["componentId"].startswith("npm-")}
+        self.assertEqual(locks, {"@fixture/server-adapter": "app/pnpm-lock.yaml", "fixture-http": "app/pnpm-lock.yaml",
+                                 "fixture-schema": "app/pnpm-lock.yaml", "pnpm": None})
+
+    def test_missing_notices_are_classified_absent_or_empty(self):
+        status = {e["name"]: e.get("noticeStatus") for e in self.evidence["components"]}
+        self.assertEqual(status, {"api-fixture": None, "fixture-tzdata": "absent", "libempty-notice1": "empty", "libfixture1": "shipped",
+                                  "@fixture/server-adapter": "empty", "fixture-http": "shipped", "fixture-schema": "absent", "pnpm": "shipped"})
+        ids = {c["name"]: c["id"] for c in self.declared["components"]}
+        missing = {f["component"] for f in self.evidence["findings"] if f["reason"] == "required_notice_unavailable"}
+        self.assertEqual(missing, {ids[n] for n, s in status.items() if s in ("absent", "empty")})
+        texts = {c["name"]: c["requiredTexts"] for c in self.declared["components"]}
+        self.assertEqual((texts["libempty-notice1"], texts["@fixture/server-adapter"]), ([], []))  # an empty file is never a notice
+
+    def test_a_file_claimed_by_debian_and_a_node_package_is_refused(self):
+        listing = (b"/.\n/usr/share/zoneinfo/Fixture/Zone\n/app/node_modules/.pnpm/fixture-http@4.1.0/node_modules/fixture-http/index.js\n")
+        detail = self.refused("component_attribution_overlap", base=self.base("var/lib/dpkg/info/fixture-tzdata.list", listing))
+        self.assertIn("fixture-http/index.js", detail)
+
+    def test_a_file_claimed_by_two_debian_packages_is_refused(self):
+        listing = b"/.\n/usr/share/zoneinfo/Fixture/Zone\n/usr/lib/libfixture.so.1\n"
+        detail = self.refused("component_attribution_overlap", base=self.base("var/lib/dpkg/info/fixture-tzdata.list", listing))
+        self.assertIn("usr/lib/libfixture.so.1", detail)
+
+    def test_reruns_are_byte_stable(self):
+        rebuilt = self.layout()
+        self.assertEqual({p.relative_to(rebuilt): p.read_bytes() for p in rebuilt.rglob("*") if p.is_file()},
+                         {p.relative_to(API/"layout"): p.read_bytes() for p in (API/"layout").rglob("*") if p.is_file()})
+        outputs = []
+        for seed in ("0", "1", "4242"):  # set and dict ordering must not leak into the output
+            out = Path(self.tmp.name)/f"out-{seed}"
+            result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(API/"layout"), "--source-revision", REVISION,
+                                     "--image", "api-fixture", "--dockerfile", API_ARGS["dockerfile"], "--out", str(out)],
+                                    capture_output=True, text=True, timeout=60, env={**os.environ, "PYTHONHASHSEED": seed})
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            outputs.append({p.name: p.read_bytes() for p in out.iterdir()})
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertEqual(outputs[0], outputs[2])
+        self.assertEqual(outputs[0], {p.name: p.read_bytes() for p in (API/"expected").iterdir()})
+
+    def test_counts_digests_and_scanner_binding(self):
+        archive = (API/"expected"/"rootfs.tar").read_bytes()
+        scan = scan_release.scan_bytes(archive)
+        self.assertEqual((scan["artifactDigest"], scan["artifactBytes"]), (self.declared["candidate"]["sha256"], self.declared["candidate"]["bytes"]))
+        self.assertEqual(scan["files"], [{k: f[k] for k in ("path", "sha256", "bytes")} for f in self.declared["files"]])
+        self.assertEqual((len(self.declared["files"]), len(self.declared["components"])), (29, 8))
+        for component in self.declared["components"]:
+            self.assertEqual((component["softwareLicenseExpression"], component["rightsDecisionId"]), (None, None))
 
 
 DOCKER = CI.parent/"infra"/"docker"

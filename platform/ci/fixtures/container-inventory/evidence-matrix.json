@@ -54,6 +54,24 @@
         "required_notice_unavailable": 1,
         "software_license_not_declared": 8
       }
+    },
+    "api": {
+      "path": "platform/ci/fixtures/container-inventory/api",
+      "manifestDigest": "sha256:fd91441183f142eba7459a62192feaae4e8782512d301422fe9dba061852fde1",
+      "rootfsSha256": "8194d37beedba38721b46f802918bbb1eaac799bc1b468b74bd5f7447922ce0f",
+      "rootfsBytes": 30720,
+      "regularFiles": 29,
+      "excluded": 3,
+      "components": {
+        "deb": 3,
+        "image": 1,
+        "npm": 4
+      },
+      "findings": {
+        "node_package_not_in_lockfile": 1,
+        "required_notice_unavailable": 4,
+        "software_license_not_declared": 8
+      }
     }
   },
   "images": [
@@ -68,7 +86,7 @@
         "node",
         "node_runtime"
       ],
-      "fixture": "web",
+      "fixture": "api",
       "covered": [
         "dpkg",
         "node"
@@ -77,8 +95,8 @@
         "node_runtime"
       ],
       "handoff": [
-        "Same Node and pnpm shape as Dockerfile.web: pnpm-lock.yaml v9 store under /app/node_modules/.pnpm plus the global pnpm in /usr/local/lib/node_modules; the web fixture covers both.",
-        "The workspace packages copied from packages/ and apps/api are first-party files owned by the image component; their licence is the owner's #656 decision, not inferred here.",
+        "The api fixture has this image's shape: Debian packages and a pnpm workspace store side by side, with the workspace packages copied from packages/ and apps/api as first-party files in the image component (their licence is the owner's #656 decision, not inferred here).",
+        "A file claimed by two components (two Debian packages, or a Debian package and a Node package) refuses the inventory (component_attribution_overlap).",
         "A real inventory needs an OCI layout of this image at an exact revision (docker buildx build --output type=oci) and a scanner limit above 32 MiB."
       ]
     },
