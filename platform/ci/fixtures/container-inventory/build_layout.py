@@ -27,7 +27,6 @@ The committed `layout/`, `quant/layout/` and `web/layout/` were written by this 
 directory to mutate them.
 """
 import base64
-import gzip
 import hashlib
 import io
 import json
@@ -35,6 +34,7 @@ from pathlib import Path
 import posixpath
 import sys
 import tarfile
+import zlib
 
 STATUS = b"""Package: libfixture1
 Status: install ok installed
@@ -103,6 +103,19 @@ APP = [
     ("opt/app/new.txt", "file", b"kept\n"),
     ("usr/local/bin/gefi-fixture-service", "file", b"synthetic first-party service\n"),
 ]
+
+
+def gzip_stored(data):
+    """A gzip member of stored (uncompressed) deflate blocks, the same bytes on every Python and zlib version.
+
+    `gzip.compress` output depends on the interpreter and zlib build, so a layout it writes would not regenerate
+    byte for byte on another runner. Stored blocks are fully specified by RFC 1951, and the header fixes
+    MTIME 0, no flags and OS 255 (unknown)."""
+    blocks = [data[i:i + 65535] for i in range(0, len(data), 65535)] or [b""]
+    body = b"".join(bytes([int(i == len(blocks) - 1)]) + len(chunk).to_bytes(2, "little") + (0xFFFF ^ len(chunk)).to_bytes(2, "little") + chunk
+                    for i, chunk in enumerate(blocks))
+    return (b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff" + body + zlib.crc32(data).to_bytes(4, "little")
+            + (len(data) & 0xFFFFFFFF).to_bytes(4, "little"))
 
 
 def blob(root, data):
@@ -259,7 +272,7 @@ def write_layers(root, entries, reference):
     for members, compressed in entries:
         data = layer(members)
         diff_ids.append("sha256:" + hashlib.sha256(data).hexdigest())
-        stored = gzip.compress(data, mtime=0) if compressed else data
+        stored = gzip_stored(data) if compressed else data
         media_type = "application/vnd.oci.image.layer.v1.tar" + ("+gzip" if compressed else "")
         layers.append({"mediaType": media_type, "digest": blob(root, stored), "size": len(stored)})
     config = json.dumps({"architecture": "amd64", "os": "linux", "rootfs": {"type": "layers", "diff_ids": diff_ids}}, sort_keys=True).encode()
