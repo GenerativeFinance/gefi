@@ -7655,5 +7655,487 @@
         }
       }
     }
+  },
+  {
+    "id": "execution-sim-2026-12-04",
+    "modelDefinitionId": "model-rl-execution-agent",
+    "producer": "gefi_quant.execution_sim.simulate_execution",
+    "fixtureSha256": "fd41437d9a66b0fb1311bd95042153496a905cd7355a9c07c2769a768149165f",
+    "protocolDigest": "25b998aee187d609568fb2532ceea9d16a98160538aa77411cfb2bf687da3c14",
+    "population": [
+      "cap-clipped-incomplete",
+      "invalid-participation-cap",
+      "linear-impact",
+      "missing-liquidity",
+      "proof-required-blocked",
+      "zero-impact-buy",
+      "zero-impact-sell"
+    ],
+    "metrics": {
+      "averageFillPriceMinor": {
+        "unit": "minor currency units per share (exact ratio)",
+        "denominator": 1
+      },
+      "buckets.0.executedShares": {
+        "unit": "shares (integer)",
+        "denominator": 1
+      },
+      "buckets.0.fillPriceMinor": {
+        "unit": "minor currency units per share (exact ratio)",
+        "denominator": 1
+      },
+      "buckets.1.fillPriceMinor": {
+        "unit": "minor currency units per share (exact ratio)",
+        "denominator": 1
+      },
+      "buckets.1.impactedMidMinor": {
+        "unit": "minor currency units per share (exact ratio)",
+        "denominator": 1
+      },
+      "buckets.1.state": {
+        "unit": "tagged bucket state",
+        "denominator": 1
+      },
+      "cashMinor": {
+        "unit": "minor currency units, + received, - paid (exact ratio)",
+        "denominator": 2
+      },
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "executionShortfallBps": {
+        "unit": "basis points of filled arrival notional (exact ratio)",
+        "denominator": 3
+      },
+      "executionStatus": {
+        "unit": "tagged completion status",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "refused input field path",
+        "denominator": 1
+      },
+      "finalImpactedMidMinor": {
+        "unit": "minor currency units per share (exact ratio)",
+        "denominator": 1
+      },
+      "missingLiquidityBuckets": {
+        "unit": "bucket indices",
+        "denominator": 1
+      },
+      "opportunityCostMinor": {
+        "unit": "minor currency units, positive = cost (exact ratio)",
+        "denominator": 2
+      },
+      "totalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 3
+      },
+      "unfilledShares": {
+        "unit": "shares (integer)",
+        "denominator": 1
+      },
+      "violations.over_participation_cap": {
+        "unit": "count of clipped slices",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "61c0f608172c6e4265221771f5dd1257bbdf8bcb72d7f89c155d43f004b62b37",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M73",
+      "algorithmVersion": "execution-sim-1.0.0",
+      "unitlessOutcomes": {
+        "invalid-participation-cap": {
+          "errorCode": "PARTICIPATION_CAP_RANGE",
+          "field": "participationCap"
+        }
+      }
+    }
+  },
+  {
+    "id": "execution-policy-2026-12-04",
+    "modelDefinitionId": "model-rl-execution-agent",
+    "producer": "gefi_quant.execution_policy.train_and_evaluate_policy",
+    "fixtureSha256": "098509b7fb1ae01e8341597f9e3916984d1f7eba0c283013cc630bc0e7c087f6",
+    "protocolDigest": "fed0d20bbeb04093cf9b68b76d2ab1c1c58646692c5aac8c02a0b05609f6c48c",
+    "population": [
+      "episode-bound",
+      "falling-wait",
+      "held-out-isolation-counters",
+      "missing-liquidity-incomplete",
+      "proof-required-blocked",
+      "rising-trade-now",
+      "square-root-held-out",
+      "training-family-not-linear"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 2
+      },
+      "field": {
+        "unit": "refused input field path",
+        "denominator": 2
+      },
+      "heldOut.byFamily.linear.learnedMinusBaseline.twap.meanTotalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "heldOut.byFamily.square_root.trainedOnFamily": {
+        "unit": "training-family flag",
+        "denominator": 1
+      },
+      "heldOut.results.0.learnedSchedule": {
+        "unit": "shares per bucket (integers)",
+        "denominator": 3
+      },
+      "heldOut.results.0.schedules.learned.executionStatus": {
+        "unit": "tagged completion status",
+        "denominator": 1
+      },
+      "heldOut.results.0.schedules.learned.totalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 4
+      },
+      "heldOut.results.0.schedules.learned.unfilledShares": {
+        "unit": "shares (integer)",
+        "denominator": 1
+      },
+      "heldOut.results.0.schedules.twap.totalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 3
+      },
+      "heldOut.summary.schedules.learned.completionRate": {
+        "unit": "filled shares / order quantity (exact ratio)",
+        "denominator": 1
+      },
+      "scenarioAccess.evaluation": {
+        "unit": "count of scenario accesses",
+        "denominator": 1
+      },
+      "scenarioAccess.training": {
+        "unit": "count of scenario accesses",
+        "denominator": 1
+      },
+      "training.curve.0.meanEpisodeReturnBps": {
+        "unit": "basis points of arrival notional, negative shortfall (exact ratio)",
+        "denominator": 1
+      },
+      "training.curve.1.meanEpisodeReturnBps": {
+        "unit": "basis points of arrival notional, negative shortfall (exact ratio)",
+        "denominator": 1
+      },
+      "training.qTable.3.actionValues": {
+        "unit": "expected remaining return in bps (IEEE-754 double)",
+        "denominator": 2
+      },
+      "training.qTable.3.visits": {
+        "unit": "count of state visits",
+        "denominator": 2
+      }
+    },
+    "archivedObservationsSha256": "9c642c19f1a998881eabe91cedf83c957c772a7dcc2caef43a3747d87e7f7c5d",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M73",
+      "algorithmVersion": "execution-policy-1.0.0",
+      "unitlessOutcomes": {
+        "episode-bound": {
+          "errorCode": "EPISODE_BOUND",
+          "field": "learning.episodes"
+        },
+        "training-family-not-linear": {
+          "errorCode": "TRAINING_FAMILY_NOT_LINEAR",
+          "field": "trainScenarios.impactFamily"
+        }
+      }
+    }
+  },
+  {
+    "id": "execution-stress-2026-12-04",
+    "modelDefinitionId": "model-rl-execution-agent",
+    "producer": "gefi_quant.execution_stress.evaluate_execution_stress",
+    "fixtureSha256": "60bd8111862c54f2f7e34b4a8d69638f3156740c02ee7ceb8122882021a6593a",
+    "protocolDigest": "8f47f1511c813597da754361e96d0ac8c6eaecfdea339129c1b93949a0a50364",
+    "population": [
+      "buy-shock-gap-penalty-tail",
+      "invalid-tail-quantile",
+      "learned-policy-same-cases",
+      "proof-required-blocked",
+      "sell-negative-shock",
+      "supplied-wait-vs-twap-worst-tail",
+      "unavailable-and-infeasible-retained",
+      "zero-penalty-vwap-front-loaded"
+    ],
+    "metrics": {
+      "baselineSchedules.vwap": {
+        "unit": "shares per bucket (integers)",
+        "denominator": 1
+      },
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "experimentStatus": {
+        "unit": "tagged experiment status",
+        "denominator": 1
+      },
+      "field": {
+        "unit": "refused input field path",
+        "denominator": 1
+      },
+      "learnedPolicyProvenance.modelVersion": {
+        "unit": "producer version identity",
+        "denominator": 1
+      },
+      "policies.arrival_front_loaded.runs.1.totalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.arrival_front_loaded.runs.2.completionPenaltyMinor": {
+        "unit": "minor currency units (exact ratio)",
+        "denominator": 1
+      },
+      "policies.arrival_front_loaded.runs.2.penalisedShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.learned.runs.0.proposedSchedule": {
+        "unit": "shares per bucket (integers)",
+        "denominator": 1
+      },
+      "policies.learned.runs.1.totalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.twap.runs.0.filledShares": {
+        "unit": "shares (integer)",
+        "denominator": 1
+      },
+      "policies.twap.runs.0.totalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 2
+      },
+      "policies.twap.runs.1.penalisedShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 2
+      },
+      "policies.twap.runs.1.totalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 2
+      },
+      "policies.twap.runs.2.penalisedShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.twap.summary.completionRate": {
+        "unit": "filled shares / order quantity (exact ratio)",
+        "denominator": 1
+      },
+      "policies.twap.summary.tail.penalisedShortfallBps.conditionalValueAtRiskBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.twap.summary.tail.totalShortfallBps.conditionalValueAtRiskBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.twap.summary.tail.totalShortfallBps.valueAtRiskBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.vwap.runs.1.totalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.vwap.summary.tail.penalisedShortfallBps.conditionalValueAtRiskBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.wait.runs.1.penalisedShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policies.wait.summary.tail.penalisedShortfallBps.tailResolution": {
+        "unit": "tagged tail resolution",
+        "denominator": 1
+      },
+      "policyMinusBaseline.learned.twap.meanTotalShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policyMinusBaseline.wait.twap.completionRate": {
+        "unit": "difference of filled fractions (exact ratio)",
+        "denominator": 1
+      },
+      "policyMinusBaseline.wait.twap.cvarPenalisedShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "policyMinusBaseline.wait.twap.meanPenalisedShortfallBps": {
+        "unit": "basis points of arrival notional, positive = cost (exact ratio)",
+        "denominator": 1
+      },
+      "scenarios.0.capacityShares": {
+        "unit": "shares (integer)",
+        "denominator": 1
+      },
+      "scenarios.0.scenarioStatus": {
+        "unit": "tagged scenario status",
+        "denominator": 1
+      },
+      "scenarios.1.marketVolumes": {
+        "unit": "shares per bucket (integers or null)",
+        "denominator": 1
+      },
+      "scenarios.1.midPricesMinor": {
+        "unit": "minor currency units per share per bucket",
+        "denominator": 1
+      },
+      "scenarios.1.scenarioStatus": {
+        "unit": "tagged scenario status",
+        "denominator": 1
+      },
+      "scenarios.2.scenarioStatus": {
+        "unit": "tagged scenario status",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "5ed65ec02eec871359ff22db506bc04ad8fd0f610badef9feac562d25ee50f2a",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M73",
+      "algorithmVersion": "execution-stress-1.0.0",
+      "unitlessOutcomes": {
+        "invalid-tail-quantile": {
+          "errorCode": "TAIL_QUANTILE_RANGE",
+          "field": "tailQuantile"
+        }
+      }
+    }
+  },
+  {
+    "id": "stat-arb-causal-2026-12-09",
+    "modelDefinitionId": "model-statistical-arbitrage-engine",
+    "producer": "gefi_quant.stat_arb_causal.stat_arb_causal",
+    "fixtureSha256": "3b68a1c25e9be59be98d8ec2a393c47db19cf5388ba65cb71b3131e30304ce40",
+    "protocolDigest": "e6c86c6eb415c2320041a00678979fa410a46fadf3ff5dc830c01848b10d627c",
+    "population": [
+      "held_out_delisting_keeps_formation",
+      "missing_delisting_return_rejected",
+      "no_delisting_all_names_formed",
+      "proof_required_blocked",
+      "relisting_rejected",
+      "train_test_overlap_rejected",
+      "training_delisting_drops_outer_name_only"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "refused input field path",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 2
+      },
+      "modelVersion": {
+        "unit": "producer version identity",
+        "denominator": 1
+      },
+      "separation.universeAndFits": {
+        "unit": "tagged separation rule",
+        "denominator": 1
+      },
+      "separation.thresholdSelection": {
+        "unit": "tagged separation rule",
+        "denominator": 1
+      },
+      "folds.0.train": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.test": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerTrain": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerValidation": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerFormationNames": {
+        "unit": "asset identifiers (sorted)",
+        "denominator": 3
+      },
+      "folds.0.outerFormationNames": {
+        "unit": "asset identifiers (sorted)",
+        "denominator": 3
+      },
+      "folds.0.multipleTestingSensitivity.none.candidateCount": {
+        "unit": "count of names",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "1abc08d42bd1d8c604b7d0da977300fb88f7e0e9e59dc5517e771886fa65a036",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M57",
+      "algorithmVersion": "stat-arb-causal-1.0.0",
+      "unitlessOutcomes": {
+        "train_test_overlap_rejected": {
+          "errorCode": "TRAIN_TEST_OVERLAP",
+          "field": "folds"
+        },
+        "missing_delisting_return_rejected": {
+          "errorCode": "DELISTING_RETURN_REQUIRED",
+          "field": "assets.delistingReturn"
+        },
+        "relisting_rejected": {
+          "errorCode": "RELISTING_NOT_SUPPORTED",
+          "field": "assets.prices"
+        }
+      }
+    }
   }
 ]
