@@ -80,6 +80,11 @@ test("reintroducing the retired public claim is reported against L10", () => {
   assert.deepEqual(problems, ["packages/schemas/src/index.ts reintroduces the secure-aggregation or tracked (ε,δ) claim"]);
 });
 
+test("a row relabelled as a gap is reported, since no recorded gap remains", () => {
+  const regapped = structuredClone(crosswalk); regapped.labels.find((r) => r.id === "L10")!.state = "gap";
+  assert.deepEqual(verifyCopy(() => {}, regapped), ["recorded gaps changed: packages/schemas/src/index.ts"]);
+});
+
 test("pending rows are not yet on main, and each one is named when its change lands", () => {
   assert.deepEqual(crosswalk.pending.map((p) => p.pr), [1106]);
   assert.deepEqual(verifyCopy((root) => writeFileSync(join(root, "ci/tests/test_public_privacy_copy.py"), "# LEGACY_ACCOUNTING fixture\n")),

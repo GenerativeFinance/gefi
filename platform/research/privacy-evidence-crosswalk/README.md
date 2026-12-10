@@ -38,6 +38,7 @@ change them, and require the exact problem list. They cover:
 - each pending PR's change landing;
 - runtime-label drift at each row's source, reported against exactly that row (or the rows sharing that line);
 - the retired public-claim wording reintroduced into `packages/schemas/src/index.ts`.
+- a row relabelled as a gap.
 
 On main `ae0ee67f`, with #1058, #1062, #1064 and #1080 merged, `verify` reports
 no problems.
