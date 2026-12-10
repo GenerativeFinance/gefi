@@ -1,0 +1,101 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "openingCashMinor": "50000",
+    "openingPrincipalMinor": "0",
+    "commitmentMinor": "1010000",
+    "annualCouponPpm": 100000,
+    "dayCount": "ACT/365F",
+    "maturityDate": "2030-01-01",
+    "periods": [
+      {
+        "startDate": "2027-01-01",
+        "endExclusive": "2027-03-15",
+        "constructionCapexMinor": "1000000",
+        "sponsorFundingMinor": "0",
+        "requestedDrawMinor": "1000000"
+      },
+      {
+        "startDate": "2027-03-15",
+        "endExclusive": "2027-05-27",
+        "constructionCapexMinor": "0",
+        "sponsorFundingMinor": "0",
+        "requestedDrawMinor": "5000"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M48",
+    "modelVersion": "debt-construction-capitalization-1.0.0",
+    "configurationSha256": "bfccf0f265c5f22a72711b26a0ab13e9c19ea83768dff16c756731da3c3766df",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "moneyUnit": "integer_minor_units",
+    "computationStatus": "computed",
+    "code": null,
+    "periods": [
+      {
+        "startDate": "2027-01-01",
+        "endExclusive": "2027-03-15",
+        "openingCashMinor": "50000",
+        "sponsorFundingMinor": "0",
+        "constructionCapexMinor": "1000000",
+        "drawMinor": "1000000",
+        "deniedDrawMinor": "0",
+        "closingCashMinor": "40000",
+        "openingPrincipalMinor": "0",
+        "accruedInterestMinor": "20000",
+        "capitalizedInterestMinor": "10000",
+        "cashInterestDueMinor": "10000",
+        "cashInterestPaidMinor": "10000",
+        "unpaidInterestMinor": "0",
+        "closingPrincipalMinor": "1010000",
+        "undrawnCapacityMinor": "0",
+        "fundingShortfallMinor": "0",
+        "cashResidualMinor": "0",
+        "principalResidualMinor": "0",
+        "interestResidualMinor": "0"
+      },
+      {
+        "startDate": "2027-03-15",
+        "endExclusive": "2027-05-27",
+        "openingCashMinor": "40000",
+        "sponsorFundingMinor": "0",
+        "constructionCapexMinor": "0",
+        "drawMinor": "0",
+        "deniedDrawMinor": "5000",
+        "closingCashMinor": "19800",
+        "openingPrincipalMinor": "1010000",
+        "accruedInterestMinor": "20200",
+        "capitalizedInterestMinor": "0",
+        "cashInterestDueMinor": "20200",
+        "cashInterestPaidMinor": "20200",
+        "unpaidInterestMinor": "0",
+        "closingPrincipalMinor": "1010000",
+        "undrawnCapacityMinor": "0",
+        "fundingShortfallMinor": "0",
+        "cashResidualMinor": "0",
+        "principalResidualMinor": "0",
+        "interestResidualMinor": "0"
+      }
+    ],
+    "operatingHandoff": {
+      "startDate": "2027-05-27",
+      "openingCashMinor": "19800",
+      "openingPrincipalMinor": "1010000",
+      "openingUnpaidInterestMinor": "0",
+      "openingUnpaidFeesMinor": "0"
+    },
+    "permittedUse": "caller_supplied_contractual_research_analysis",
+    "limitations": [
+      "One fixed-rate construction facility. Draws post at period start; current coupon capitalizes at period end.",
+      "Excess current coupon is due in cash. Arrears, fees, amortization, covenant decisions and refinancing require separate terms.",
+      "The handoff contains opening balances for a separately specified operating debt schedule."
+    ]
+  }
+}
