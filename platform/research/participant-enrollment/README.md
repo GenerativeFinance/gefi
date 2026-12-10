@@ -7,7 +7,7 @@ project scope, frozen-roster history, later revocation, retries and restore.
 
 - `reference.mts`: an in-memory model of the proposed append-only decision chain, roster freeze and admission. Options
   are switches; `RECOMMENDED` holds the default proposed for each choice.
-- `matrix.test.mts`: rows E1–E14, run once for each option where the choice changes observable behaviour.
+- `matrix.test.mts`: rows E1–E17, run once for each option where the choice changes observable behaviour.
 
 Fixtures are synthetic organizations, projects and participants. Keys are 64-hex fingerprints, so there is no key
 material, signature or secret. Presenting the frozen fingerprint stands in for the existing Ed25519 check in
@@ -39,6 +39,9 @@ pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../research/parti
 | E12 | Contribution bound to another round's policy hash | Refused | — |
 | E13 | Backup and restore | The restored state is byte-identical and gives the same reads, refusals and receipt replays. A snapshot missing a roster's decision, with an altered policy, or with a second chain head is refused | — |
 | E14 | Negative controls | Bypassing the project check, the fingerprint check or the revocation check each lets the guarded case through | — |
+| E15 | Enrolment after freeze | A participant enrolled after a round froze is refused by that round (403). The frozen policy, its hash and its denominator are unchanged. A new round admits the participant. | — |
+| E16 | Repeated revocation | The same idempotency key replays the decision. A new key gets 409 `not_enrolled`, and changed content gets 409 `idempotency_conflict`. The chain grows once. | — |
+| E17 | Point-in-time restore | An older snapshot lacks the later revocation and receipt. Replaying both under their keys gives identical decision and receipt ids, and the restored state then matches the original byte for byte. | — |
 
 ## Findings for the owner
 
@@ -52,6 +55,11 @@ pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../research/parti
    reconciliation.
 3. **Replay after revocation is refused (E4)**, matching main's behaviour after organization suspension (#846). If the
    owner wants already-accepted receipts to replay after revocation, E4 and the admission order must change.
+4. **Restore is point-in-time (E17).** A snapshot taken before a revocation re-admits that participant until the
+   later decision is replayed. Decision and receipt ids are deterministic, so replaying under the original idempotency
+   keys converges exactly. The owner should decide whether admission stays closed after a restore until decisions
+   recorded after the backup are replayed, for example from a decision journal kept outside the backup. This
+   reference does not choose.
 
 ## Migration ownership (for the owner's migration, not added here)
 

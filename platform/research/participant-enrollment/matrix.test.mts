@@ -226,3 +226,46 @@ test("E14: each roster or admission check is load-bearing (negative controls)", 
   for (const mutation of ["skip_project_check", "skip_fingerprint_check", "skip_revocation_check"] as const)
     await assert.doesNotReject(run(mutation), `${mutation} should let the guarded case through`);
 });
+
+// E15–E17 extend the matrix for frozen-roster history, repeated revocation and point-in-time restore. Reference-only.
+test("E15: a participant enrolled after a round froze is not admitted to it; the frozen policy is unchanged; a new round admits it", async () => {
+  const ref = fixture(); await enrol(ref, "alpha");
+  const frozen = ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people.slice(0, 3) });
+  await enrol(ref, "alpha", ["p4"]);
+  const late = { roundId: "r1", participantId: "p4", keyFingerprint: fp(4), policyHash: frozen.policyHash, contentDigest: "digest-p4" };
+  assert.throws(() => ref.submit(late), refusal("invalid_contribution", 403));
+  assert.deepEqual(ref.round("r1"), frozen);
+  assert.equal(ref.round("r1").policy.denominator, 3);
+  ref.createRound(admin, { roundId: "r2", modelId: "model-alpha", participantIds: ["p1", "p2", "p4"] });
+  assert.equal(ref.submit(contribution(ref, "r2", "p4")).status, 201);
+  assert.equal(ref.receipts("r1").length, 0);
+});
+
+test("E16: a repeated revocation under the same key replays; a second revocation with a new key is refused; the chain grows once", async () => {
+  const ref = fixture(); await enrol(ref, "alpha");
+  const input = { projectId: "alpha", participantId: "p2", decision: "revoked" as const, reason: "synthetic revocation", decidedAt: at(), idempotencyKey: "revoke-once" };
+  const first = await ref.decide(admin, input);
+  assert.deepEqual(await ref.decide(admin, input), first);
+  await assert.rejects(ref.decide(admin, { ...input, idempotencyKey: "revoke-again", decidedAt: at() }), refusal("not_enrolled", 409));
+  await assert.rejects(ref.decide(admin, { ...input, reason: "changed" }), refusal("idempotency_conflict", 409));
+  assert.deepEqual(ref.history(admin, "alpha", "p2").map((d) => d.decision), ["enrolled", "revoked"]);
+});
+
+test("E17: restore is point-in-time; replaying later decisions and contributions under their keys converges to the same state", async () => {
+  const ref = fixture(); await enrol(ref, "alpha");
+  ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people.slice(0, 3) });
+  ref.submit(contribution(ref, "r1", "p1"));
+  const snapshot = ref.backup();
+  // After the backup: a revocation and a receipt that the snapshot does not hold.
+  const later = { projectId: "alpha", participantId: "p2", decision: "revoked" as const, reason: "synthetic revocation", decidedAt: at(), idempotencyKey: "revoke-after-backup" };
+  const revoked = await ref.decide(admin, later);
+  const accepted = ref.submit(contribution(ref, "r1", "p3"));
+  const restored = EnrollmentReference.restore(snapshot);
+  // Finding for the owner: until the later revocation is replayed, the restored state would admit p2 again.
+  assert.equal(restored.history(admin, "alpha", "p2").at(-1)!.decision, "enrolled");
+  // Replaying the same decision and contribution yields identical identifiers, so the restored chain converges.
+  assert.deepEqual(await restored.decide(admin, later), revoked);
+  assert.deepEqual(restored.submit(contribution(restored, "r1", "p3")), accepted);
+  assert.throws(() => restored.submit(contribution(restored, "r1", "p2")), refusal("enrollment_revoked", 403));
+  assert.equal(restored.backup(), ref.backup());
+});
