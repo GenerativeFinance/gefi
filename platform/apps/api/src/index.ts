@@ -28,6 +28,7 @@ import {
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
 import type { Readiness } from "./readiness.js";
+import { visibleAuditEvents } from "./audit-visibility.js";
 
 class RequestRollback extends Error {}
 
@@ -536,8 +537,8 @@ export function createApp(
   });
 
   app.get("/v1/audit", (c) => {
-    // Cash runs carry project permissions and current dataset rights.
-    const items = c.get("store").auditEvents.filter(event => event.subjectType !== "cash_run").slice(-100);
+    // Each event's subject is checked against the caller's current read scope before the limit applies.
+    const items = visibleAuditEvents(c.get("store"), c.get("principal"));
     return c.json({ items }, 200, { "Cache-Control": "private, no-store" });
   });
 
