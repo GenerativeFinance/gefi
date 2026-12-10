@@ -11,7 +11,8 @@ import { createApp } from "../../../apps/api/src/index";
 const url = process.env.TEST_AUDIT_SCOPE_DATABASE_URL;
 const org = randomUUID(), other = randomUUID();
 const member = randomUUID(), viewer = randomUUID(), owner = randomUUID(), outsider = randomUUID();
-const subjects: Record<string, string> = { gho_member: "github|9101", gho_viewer: "github|9102", gho_owner: "github|9103", gho_outsider: "github|9104" };
+const subjects: Record<string, string> = { gho_member: "github|9101", gho_viewer: "github|9102", gho_owner: "github|9103", gho_outsider: "github|9104",
+  gho_pager: "github|9105", gho_empty: "github|9106" };
 const mAlpha = randomUUID(), mArchived = randomUUID(), mRevoked = randomUUID(), mLegacy = randomUUID(), mOther = randomUUID();
 const artAlpha = randomUUID(), reviewMember = randomUUID(), reviewOwner = randomUUID();
 const HIDDEN = 150;
@@ -144,3 +145,81 @@ describe.skipIf(!url)("subject-scoped audit feed against PostgreSQL", () => {
     } finally { await offline.close(); }
   });
 });
+
+// Paging, empty page and repeated reads (#83/#112, the contract #1109 renders). Separate tenant, so counts above are unaffected.
+describe.skipIf(!url)("audit feed paging, empty page and repeated reads against PostgreSQL", () => {
+  const tenant = randomUUID(), pager = randomUUID(), empty = randomUUID(), mPaged = randomUUID();
+  const request = (token: string, path = "/v1/audit") =>
+    createApp(store, tenant, security).request(path, { headers: { Authorization: `Bearer ${token}` } });
+  const page = async (token: string, path?: string) => {
+    const response = await request(token, path);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("cache-control")).toBe("private, no-store");
+    return { text: await response.clone().text(), items: ((await response.json()) as { items: { kind: string }[] }).items };
+  };
+  let second = 0;
+  const event = async (kind: string, subjectType: string, subjectId: string) =>
+    db`insert into audit_events(organization_id,actor_id,kind,subject_type,subject_id,payload,created_at)
+      values(${tenant},${pager},${kind},${subjectType},${subjectId},'{}',${new Date(Date.UTC(2026, 11, 2, 0, 0, second++)).toISOString()})`;
+  const rows = async () => Number((await db`select count(*)::int as n from audit_events where organization_id=${tenant}`)[0]!.n);
+
+  let db: ReturnType<typeof postgres>, store: ReturnType<typeof postgresRepository>;
+  beforeAll(async () => {
+    db = postgres(url!, { onnotice: () => {} }); store = postgresRepository(url!);
+    await db`insert into organizations(id,name,slug) values(${tenant},'Paging','paging')`;
+    await db`insert into users(id,email,display_name,identity_subject) values
+      (${pager},'pager@example.test','Pager','github|9105'),(${empty},'empty@example.test','Empty','github|9106')`;
+    await db`insert into memberships(organization_id,user_id,role) values(${tenant},${pager},'analyst'),(${tenant},${empty},'analyst')`;
+    await db`insert into domain_projects(organization_id,id,archived_at) values(${tenant},'alpha',null)`;
+    await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions,expires_at,revoked_at)
+      values(${tenant},'alpha',${pager},ARRAY['models:read'],null,null)`;
+    await db`insert into models(id,organization_id,project_id,name) values(${mPaged},${tenant},'alpha','Paged')`;
+    // 100 visible events, each followed by an event hidden from both callers (billing needs owner or admin).
+    for (let i = 1; i <= 100; i++) {
+      await event(`visible.${i}`, "model", mPaged);
+      await event(`hidden.${i}`, "billing_operation", randomUUID());
+    }
+  });
+
+  afterAll(async () => { await store?.close(); await db?.end(); });
+
+  it("returns exactly 100 visible events, oldest first, when 100 are visible among 200", async () => {
+    const { items } = await page("gho_pager");
+    expect(items.map(item => item.kind)).toEqual(Array.from({ length: 100 }, (_, i) => `visible.${i + 1}`));
+  });
+
+  it("drops the oldest visible event when the 101st arrives, and a new hidden event changes nothing", async () => {
+    await event("visible.101", "model", mPaged);
+    const after = await page("gho_pager");
+    expect(after.items).toHaveLength(100);
+    expect(after.items[0]!.kind).toBe("visible.2");
+    expect(after.items.at(-1)!.kind).toBe("visible.101");
+    await event("hidden.101", "billing_operation", randomUUID());
+    expect((await page("gho_pager")).text).toBe(after.text);
+  });
+
+  it("ignores paging and filter parameters: none widens, shifts or narrows the page", async () => {
+    const plain = await page("gho_pager");
+    for (const query of ["?limit=1000", "?limit=1", "?cursor=visible.1", "?before=2026-12-02T00:00:10Z", "?offset=50&page=2",
+      "?subjectType=billing_operation", `?organizationId=${org}`, "?all=true"]) {
+      expect((await page("gho_pager", `/v1/audit${query}`)).text, query).toBe(plain.text);
+    }
+  });
+
+  it("gives a member with no readable subjects an empty page, not an error, however it is asked", async () => {
+    for (const path of ["/v1/audit", "/v1/audit?limit=1000", "/v1/audit?subjectType=model"]) {
+      const { text, items } = await page("gho_empty", path);
+      expect(items).toEqual([]);
+      expect(JSON.parse(text)).toEqual({ items: [] });
+    }
+  });
+
+  it("is a stable, side-effect-free read: repeated reads return identical bytes and write no audit rows", async () => {
+    const before = await rows();
+    const first = await page("gho_pager"), again = await page("gho_pager");
+    await page("gho_empty"); await page("gho_empty");
+    expect(again.text).toBe(first.text);
+    expect(await rows()).toBe(before);
+  });
+});
+
