@@ -2,7 +2,8 @@
 // only changes the fixture count; it never produces a startable run.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { POLICY, federationState } from "./federation-readiness.ts";
+import { POLICY, federationState, participantReadiness } from "./federation-readiness.ts";
+import { DATASETS } from "./data-workspace.ts";
 
 test("the fixture run is blocked by quorum, authorization and the unintegrated service, in that order", () => {
   const state = federationState();
@@ -30,6 +31,21 @@ test("dropout removes the only eligible participant; restoring it returns to the
   assert.match(harbor.recovery, /A fixture toggle cannot do this/);
   assert.deepEqual(federationState({ dropped: [] }), federationState());
   assert.ok(federationState().blockers.length > 0, "restoring never makes the run startable");
+});
+
+test("a superseded roster version is rebound to its successor, never sent to connector recovery", () => {
+  const harbor = DATASETS.find((d) => d.id === "DS-0102");
+  assert.equal(participantReadiness(harbor, false).condition, "ready");
+  const stale = participantReadiness({ ...harbor, supersededBy: "DS-0102@4" }, false);
+  assert.equal(stale.condition, "superseded");
+  assert.deepEqual(stale.failing, ["Stale version: superseded by DS-0102 v4; it is kept only to reproduce earlier results."]);
+  assert.match(stale.recovery, /binds the current version, DS-0102 v4/);
+  assert.doesNotMatch(stale.recovery, /connector/i);
+  assert.equal(stale.nextOwner, "Federation operator (rebind the run to the current version)");
+  // Superseded outranks the old version's own consent or connection failures, which are kept but not acted on first.
+  const both = participantReadiness({ ...DATASETS.find((d) => d.id === "DS-0108"), supersededBy: "DS-0108@6" }, true);
+  assert.equal(both.condition, "superseded");
+  assert.ok(both.failing.length > 2, "every failing reason is still listed");
 });
 
 test("requiring proof adds a separate unsupported-verification blocker", () => {
