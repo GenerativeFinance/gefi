@@ -1,0 +1,165 @@
+{
+  "experimentId": "GF-M54-THRESHOLD-DEV",
+  "experimentVersion": "v1",
+  "issue": 166,
+  "scope": "previously_inspected_synthetic_reference_development_only",
+  "fullModelExperimentStatus": "not_run",
+  "admission": "not_admitted",
+  "baseMain": "9fbae2dc9d5dd0e72390589f3dd4c6d2123c0d21",
+  "registration": "Commit and push these population, grid, baselines, metrics and zero-error mechanical criteria BEFORE executing new grid. All cells retained; never select a winner. No independent population has been approved.",
+  "population": {
+    "profile": "reversal-detector-2026-12-04",
+    "inputPath": "platform/services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-inputs.json",
+    "computedCaseIds": [
+      "hand_labels_purge_and_trade",
+      "zigzag_perfect_signals"
+    ],
+    "excludedCases": [
+      "overlapping_partitions_rejected",
+      "proof_required_blocked"
+    ],
+    "rule": "The original two noncomputed cases are rerun only as part of unchanged reference admission, never interpreted as zero-alert evaluated observations.",
+    "regimes": [
+      "calm",
+      "volatile"
+    ],
+    "labels": "Caller-declared synthetic regimes. Original test-role bars are development-only here; no new chronological split, final holdout or independent validation.",
+    "scores": "Supplied original scores unchanged. Zigzag high scores were constructed using future local extrema: oracle-like test fixture, not causal/calibrated predictions. Hand case also has authored outcome-aligned score.",
+    "seed": null,
+    "randomness": "none; accepted frozen inputs only"
+  },
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/reversal_detector.py": "6882f4a9965dbee116714638ecfba1b84da5250349318a66c7c629510afc672a",
+    "platform/services/quant-engine/gefi_quant/strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/gefi_quant/__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "platform/services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-inputs.json": "572e6329570dda9a1d5b56ca129ea69a79509088002c2dfbece5eae20ef532f6",
+    "platform/services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-observed.json": "099ffba14732cf94e9cdfa3e86a9c7dfd30a7233ee654cd2d2350de8f634ad87",
+    "platform/services/quant-engine/tests/reference_studies/reversal-detector-2026-12-04-tests.txt": "e0de7e1ec7d8969e1404bd5ac2d5c356f349a1d41aaca59093527bef668fcac1"
+  },
+  "preservedStudy": {
+    "pr": 880,
+    "head": "d6c4bfd5aa71055356598d7091080c13d5798dec",
+    "executed": false,
+    "sourcePins": {
+      "platform/evaluation/protocols/gfm54-purged-replay-v1.json": "0cac16e3028c549eb7791aae7a70c379d758024c616b0044ebed675df453d5ac",
+      "platform/evaluation/fixtures/gfm54-purged-replay-v1.json": "cc7b0f4fa96c5e2b70f7b1c36d4a6e3fe53ffcb7ef9e6b5c673cda4834310248",
+      "platform/evaluation/results/gfm54-purged-replay/attempt-1.json": "d0ece3b0bf9ca2dedbddf6157b30749deec8636bfd03c521687b9abeefc7e244"
+    }
+  },
+  "thresholdGrid": [
+    "0.05",
+    "0.1",
+    "0.100000000001",
+    "0.5",
+    "0.8",
+    "0.800000000001",
+    "0.9",
+    "0.900000000001",
+    "1"
+  ],
+  "alarmRule": "Supplied score >= threshold inclusive, at most one raw alert per scorable bar; no deduplication or refractory period. Threshold is a decision cutoff, not a calibrated probability.",
+  "controls": {
+    "originalThreshold": "0.5",
+    "noAlarm": "No alert irrespective of score, with same scorable/test denominator and null lead distribution. Grid threshold1 is also expected to emit none on these exact inputs.",
+    "partitionAudit": "Native partitions, label separation and original score/calibration/Brier fields must be identical across the grid. The accepted defaults replay unchanged against archive; no original audit/result file is rewritten.",
+    "fixedConfiguration": "Only evaluation.threshold may change; original prices/regimes/signals/features/event/horizon/costs/delay/partitions/embargo are unchanged."
+  },
+  "matching": {
+    "policy": "Nearest same-direction native test-role turning label within original matchToleranceBars=1; earlier turning bar wins ties; many alerts may match one reversal.",
+    "labelReference": "Independently reconstruct first confirming price with rational arithmetic under original event definition. Targets at test-role bars only.",
+    "regimeAssignment": "Alert and lead distributions use signal-bar regime, with event regime retained on every matched pair. No dropping cross-regime matches.",
+    "censoring": "Original native labels may have targetWindow ending beyond final bar if confirmation already occurred. Count this explicitly; do not change original labels or the separate chronological split audit."
+  },
+  "metrics": {
+    "load": [
+      "testBars",
+      "scorableBars",
+      "abstainedBars",
+      "alertCount",
+      "exact alert fraction of scorable and all test bars",
+      "thresholdSuppressedBars",
+      "alert bar identities and original scores"
+    ],
+    "lead": [
+      "matched/unmatched alert counts",
+      "signed turning lag = signalBar - turningBar (negative early)",
+      "confirmation lead = confirmationBar - signalBar (positive before confirmation)",
+      "full matched-pair list and histograms",
+      "nearest-rank q25/q50/q75, range, exact rational mean, sample size",
+      "existing native upper-median lag retained separately"
+    ],
+    "deltas": "Per-case/per-signal-regime alert-count and load delta versus frozen0.5; distribution samples/histogram count delta retained without selecting a preferred threshold.",
+    "uncertainty": "not_estimated; constructed, overlapping, previously inspected reference observations are not independent market samples",
+    "notMeasured": [
+      "out-of-sample prediction",
+      "calibration improvement",
+      "profitability",
+      "capital-constrained portfolio outcomes"
+    ]
+  },
+  "criteria": [
+    {
+      "id": "reference-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Accepted four-case reference admission passes unchanged"
+    },
+    {
+      "id": "event-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Independent rational turning/confirmation facts match native labels"
+    },
+    {
+      "id": "load-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Counts, denominators and alarm membership match independent exact score comparisons"
+    },
+    {
+      "id": "lead-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Full nearest-match lag list and native aggregate lead statistics reconcile"
+    },
+    {
+      "id": "fixed-input-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Only threshold changes; original0.5 output, partitions, scores/calibration and legacy results preserved"
+    },
+    {
+      "id": "monotonicity-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Raising threshold cannot add alerts and all cells/regimes are retained"
+    }
+  ],
+  "bounds": {
+    "computedCases": 2,
+    "thresholdCells": 18,
+    "expectedRegimeRows": 27,
+    "maxProducerCalls": 22,
+    "wallSeconds": 30,
+    "memoryBytes": 268435456
+  },
+  "remaining": "Reviewed policy, permitted independent point-in-time population and preregistered empirical evaluation, exact-version authorized durable execution/admission and product availability remain.",
+  "contextPinsAtRegistration": {
+    "platform/evaluation/s07_model_references.py": "659bf4b40c96d339a2270652b4cb9546ee3ebe62ffe554f6f923c15560542127",
+    "platform/ci/financial-owner-reference-plans.json": "046430892727911dc2990011cafacef9fd4035d34b3b7499d605d58b741ea83d"
+  },
+  "referenceAdmissionPlan": {
+    "id": "reversal-detector-2026-12-04",
+    "path": "platform/ci/financial-owner-reference-plans.json",
+    "canonicalSha256": "3ad3a3a75fc4b5c0857da7493796d4d00cccbf2676fb2e1eb1c8b2cf598fe55b",
+    "rule": "Freeze the owned plan entry; unrelated shared plan additions do not invalidate this model-specific diagnostic. Whole shared-file hashes above are registration context only, not runtime immutability requirements."
+  }
+}
