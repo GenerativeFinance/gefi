@@ -89,6 +89,27 @@ class Gfm05ResearchHandoff(unittest.TestCase):
             with self.assertRaises(handoff.HandoffMismatch, msg=field):
                 handoff.read_stage(PLAN, "final", json.dumps(report).encode(), protocol_sha)
 
+    def test_missing_quantity_and_its_reasons_survive_readback(self):
+        # Every retained observation keeps why quantity is absent at the cutoff: each reported voyage has one merged
+        # duplicate and one late revision not yet received; unreported manifest voyages are the missing quantity.
+        from fractions import Fraction
+        for stage in ("development", "final"):
+            report = json.loads((handoff.RESULTS / handoff.ATTEMPTS[stage]).read_bytes())
+            rows = list(mq.data(PLAN, stage))
+            self.assertEqual(len(rows), len(report["observations"]))
+            for row, obs in zip(rows, report["observations"], strict=True):
+                with self.subTest(stage=stage, port=row["port"], week=row["weekStart"]):
+                    self.assertEqual(obs["origin"], row)
+                    reported, actual = row["reportedCount"], row["actualBarrels"]
+                    self.assertEqual(obs["knownManifestCount"], len(actual))
+                    self.assertEqual(obs["asOfObserved"]["voyages"], reported)
+                    self.assertEqual(obs["counts"], {"mergedDuplicates": reported, "notYetReceived": reported,
+                                                     "provisionalArrival": 0, "supersededRevisions": 0, "unmappedLane": 0})
+                    self.assertEqual(Fraction(obs["asOfObserved"]["observedQuantity"]), sum(actual[:reported]))
+                    self.assertEqual(Fraction(obs["realizedTotalBarrels"]), sum(actual))
+                    self.assertGreater(len(actual) - reported, 0)
+            self.assertEqual(report["priceImpact"], {"status": "unavailable", "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"})
+
     def test_retained_files_are_not_written(self):
         paths = [mq.PROTOCOL, *(handoff.RESULTS / name for name in handoff.ATTEMPTS.values())]
         before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
