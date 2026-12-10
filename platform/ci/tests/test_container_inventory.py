@@ -648,6 +648,11 @@ class VerifierImage(unittest.TestCase):
         replaced = [f for f in evidence["findings"] if f["reason"] == "package_file_replaced_by_later_layer"]
         self.assertEqual(replaced, [{"component": curl, "reason": "package_file_replaced_by_later_layer", "path": "usr/bin/curl",
                                      "diffId": binding["layers"][2]["diffId"]}])
+        # the package keeps the path, but the inventory records the bytes the final layer left there
+        replaced_file = next(f for f in declared["files"] if f["path"] == "usr/bin/curl")
+        self.assertEqual((replaced_file["sha256"], replaced_file["bytes"], replaced_file["componentIds"]),
+                         (hashlib.sha256(b"replaced by COPY\n").hexdigest(), 17, [curl]))
+        self.assertIn("usr/bin/curl", self.packages(declared)["fixture-curl"]["payloadPaths"])
         self.assertFalse([f for f in self.evidence["findings"] if f["reason"] == "package_file_replaced_by_later_layer"])
         # the same file written in the layer that last wrote the dpkg status is the package's own
         _, _, evidence = self.build(apt=build_layout.VERIFIER_APT + [("usr/lib/libfixture.so.1", "file", b"reinstalled\n")])
