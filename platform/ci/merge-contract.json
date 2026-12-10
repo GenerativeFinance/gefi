@@ -205,6 +205,7 @@
     "native-service-distribution.yml": {
       "triggers": [
         "pull_request",
+        "push",
         "workflow_call",
         "workflow_dispatch"
       ],
@@ -212,6 +213,17 @@
         "pull_request": [
           "platform/services/zk-verifier/**",
           "platform/packages/service-contracts/**",
+          "platform/packages/schemas/src/domain/**",
+          "platform/ci/scan_release.py",
+          "platform/compliance/**",
+          ".github/workflows/native-service-distribution.yml"
+        ],
+        "push": [
+          "platform/services/zk-verifier/**",
+          "platform/packages/service-contracts/**",
+          "platform/packages/schemas/src/domain/**",
+          "platform/ci/scan_release.py",
+          "platform/compliance/**",
           ".github/workflows/native-service-distribution.yml"
         ]
       },
