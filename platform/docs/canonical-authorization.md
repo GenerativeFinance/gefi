@@ -60,6 +60,8 @@ unavailable (503) until the relay is back.
 The tests cover startup, a verified user identity, revocation, missing verifier
 configuration, an unreachable upstream, redirects, oversized or non-JSON
 answers, header stripping, unsafe configuration, a stale socket and shutdown.
+`src/identity-readiness.test.ts` connects the relay to the API's `/ready`
+state and startup refusals (see the handoff checklist below).
 
 The repository owner decides how a deployed relay reaches the private
 `gefi-auth` Worker, which has no public route. That includes access-controlled
@@ -112,6 +114,35 @@ Use these diagnostics during staging qualification:
 | Owner startup reports missing OAuth app or audience configuration | The private relay answered the credential-free probe and the Worker reported missing bindings. Check `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` and `AUTH_USER_AUDIENCE` on the private Worker. |
 | Owner startup reports an unavailable relay or invalid startup response | Check the socket and the fixed private `POST /v1/verify` relay. |
 | The private probe succeeds, but a known current fixture user gets `503 identity_verifier_unavailable` from owner `/v1/auth/me` during the controlled outage | The credentialed verifier call failed. A successful readiness probe checks the relay and bindings without calling GitHub. Use the staged fixture to confirm a provider outage and recovery. |
+
+#### Handoff checklist for staged provider settings
+
+The operator fills in this checklist before hosted qualification. Record only
+where a setting lives and who set it. Never record values, tokens or secrets.
+The "Offline check" column says which local fixture test shows the expected
+behaviour without credentials, provider calls or deployment.
+`src/identity-readiness.test.ts` runs the real relay, `createNodeIdentity`,
+`createReadiness` and `serve.ts` startup against the actual `gefi-auth` Worker
+module on loopback. Its probe never calls GitHub.
+
+| # | Setting | Supplied by / stored in | If missing or wrong | Offline check |
+| --- | --- | --- | --- | --- |
+| 1 | `GITHUB_OAUTH_CLIENT_ID` | Owner; a binding on the private staging `gefi-auth` Worker | Startup: "missing its OAuth app or audience configuration"; `/ready` identity `unavailable` | readiness and startup tests, one case per missing binding |
+| 2 | `GITHUB_OAUTH_CLIENT_SECRET` | Owner; a Worker secret only (never in the API, relay, web app or this repository) | Same as 1 | Same as 1 |
+| 3 | `AUTH_USER_AUDIENCE` | Owner; a binding on the Worker | Same as 1 | Same as 1 |
+| 4 | `GEFI_IDENTITY_AUDIENCE` | Operator; the API process environment, equal to item 3 | The API refuses to start without it. A mismatch still passes startup and `/ready`, because the probe carries no credential, but every user envelope gets 401 `unauthorized`. Compare item 3 with item 4 directly. | `identity-readiness.test.ts` API-side settings |
+| 5 | `GEFI_AUTH_ORIGIN` | Operator; the relay environment. Routing to the private Worker belongs to the owner. | The relay exits 1 on an unsafe origin. An unreachable origin gives the relay 503 `auth_unavailable`, startup "relay is unavailable or returned an invalid startup response" and `/ready` identity `unavailable`. | `identity-relay.test.ts` unsafe configuration; readiness and startup unreachable case |
+| 6 | `GEFI_IDENTITY_RELAY_SOCKET` = `GEFI_IDENTITY_SOCKET` | Operator; the same absolute path for the relay and the API, in a 0700 directory owned by the relay user | The API refuses a relative path. An absent socket, a stopped relay, a non-socket file or an answer outside the probe contract gives "relay is unavailable …" and `/ready` identity `unavailable`. | `identity-readiness.test.ts` absent, stopped, file and invalid-answer cases |
+| 7 | `GEFI_IDENTITY_RELAY_SOCKET_MODE` | Operator; `0660` only when the API runs as another user in the relay group | The relay exits 1 on any other mode | `identity-relay.test.ts` unsafe configuration |
+| 8 | `DATABASE_URL`, `GEFI_ORGANIZATION_ID` | Operator; the API environment, for a migrated staging database | Startup: "PostgreSQL, the migrated schema and the configured organization are required" | `serve-startup.test.ts` |
+| 9 | Web `GEFI_MODE`, `API_INTERNAL_URL` | Operator; the web service environment | `503 runtime_not_configured` or `control_api_unavailable` | `apps/web/scripts/runtime-config.test.mjs` |
+| 10 | Staging OAuth app, test account and revocable token | Owner; outside this repository | Hosted only: a probe that succeeds while `/v1/auth/me` returns 503 during the arranged outage | Not testable offline. Owner gate. |
+
+Start order: relay (items 5–7), then the API (items 4, 6 and 8), then the
+web service (item 9). A successful startup and `/ready` identity `ready` prove
+only that the relay is reachable and the Worker bindings are present. They do
+not prove the OAuth app works for a real user. That check is item 10 and stays
+with the owner.
 
 The browser workspace access route still returns a generic, non-cacheable
 503 for infrastructure failure. Capture status and error code only. Keep bearer
