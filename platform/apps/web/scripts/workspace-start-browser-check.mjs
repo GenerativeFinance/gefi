@@ -60,10 +60,10 @@ try {
     await page.screenshot({ path: `${output}/home-resume-${width}.png`, fullPage: width <= 390 });
     // The run ID is shown above; the action label stays short enough to fit inside the button at 320 px.
     const resumeLink = start.getByRole("link", { name: "Resume this run" });
-    assert.equal(await resumeLink.getAttribute("href"), `/models/builder?run=${runId}`);
+    assert.equal(await resumeLink.getAttribute("href"), `/models/builder?model=MDL-0007&source=demo&run=${runId}`);
     assert.ok(await resumeLink.evaluate((el) => el.scrollWidth <= el.clientWidth + 1), `${width}: resume label fits its button`);
     await resumeLink.click();
-    await page.waitForURL(new RegExp(`/models/builder\\?run=${runId}$`));
+    await page.waitForURL(new RegExp(`/models/builder\\?model=MDL-0007&source=demo&run=${runId}$`));
 
     // Failure and recovery: a reload loses the tab-only run; Home offers the sample again instead of a stale resume.
     await page.goto(base + "/home", { waitUntil: "networkidle" });

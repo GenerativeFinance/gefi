@@ -1,0 +1,303 @@
+{
+  "input": {
+    "assets": [
+      {
+        "exposures": {
+          "growth": "0.5",
+          "inflation": "1"
+        },
+        "id": "usd"
+      },
+      {
+        "exposures": {
+          "growth": "-0.5",
+          "inflation": "-1"
+        },
+        "id": "bonds"
+      },
+      {
+        "exposures": {
+          "growth": "1"
+        },
+        "id": "equities"
+      }
+    ],
+    "baselines": {
+      "simpleSurpriseSeries": "cpi",
+      "unchangedExposure": {
+        "bonds": "0",
+        "equities": "0",
+        "usd": "0.5"
+      }
+    },
+    "consensus": [
+      {
+        "period": "2025-12",
+        "series": "cpi",
+        "snapshotOn": "2026-01-10",
+        "value": "3.0"
+      },
+      {
+        "period": "2025-12",
+        "series": "payrolls",
+        "snapshotOn": "2026-01-05",
+        "value": "200"
+      },
+      {
+        "period": "2026-01",
+        "series": "payrolls",
+        "snapshotOn": "2026-02-01",
+        "value": "200"
+      },
+      {
+        "period": "2026-01",
+        "series": "cpi",
+        "snapshotOn": "2026-02-08",
+        "value": "3.0"
+      }
+    ],
+    "events": [
+      {
+        "forwardReturns": {
+          "bonds": "-0.02",
+          "equities": "0.03",
+          "usd": "0.01"
+        },
+        "id": "jan",
+        "signalOn": "2026-01-15",
+        "tradeOn": "2026-01-16"
+      },
+      {
+        "forwardReturns": {
+          "bonds": "0.01",
+          "equities": "-0.02",
+          "usd": "-0.01"
+        },
+        "id": "feb",
+        "signalOn": "2026-02-14",
+        "tradeOn": "2026-02-15"
+      }
+    ],
+    "policy": {
+      "costPerUnitTurnover": "0.001",
+      "maxGrossPosition": "1",
+      "maxStalenessDays": 40,
+      "positionScale": "0.1",
+      "tradeLagDays": 1
+    },
+    "releases": [
+      {
+        "period": "2025-12",
+        "publishedOn": "2026-01-14",
+        "series": "cpi",
+        "value": "3.2"
+      },
+      {
+        "period": "2025-12",
+        "publishedOn": "2026-01-09",
+        "series": "payrolls",
+        "value": "250"
+      },
+      {
+        "period": "2026-01",
+        "publishedOn": "2026-02-06",
+        "series": "payrolls",
+        "value": "150"
+      },
+      {
+        "period": "2025-12",
+        "publishedOn": "2026-02-06",
+        "series": "payrolls",
+        "value": "100"
+      },
+      {
+        "period": "2026-01",
+        "publishedOn": "2026-02-12",
+        "series": "cpi",
+        "value": "2.9"
+      }
+    ],
+    "requestedAssurance": "none",
+    "series": [
+      {
+        "id": "cpi",
+        "scale": "0.1",
+        "sign": 1,
+        "theme": "inflation"
+      },
+      {
+        "id": "payrolls",
+        "scale": "50",
+        "sign": 1,
+        "theme": "growth"
+      }
+    ]
+  },
+  "output": {
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "382a5feaa9d21dfa9cfc47f95e07221e4eb90291e15089192630ac1e20b3859b",
+    "events": [
+      {
+        "baselines": {
+          "simpleSurprise": 0.027999999999999997,
+          "unchangedExposure": 0.0045000000000000005
+        },
+        "cost": 0.0006000000000000003,
+        "coverage": 1.0,
+        "grossExposure": 0.6000000000000003,
+        "grossReturn": 0.010500000000000006,
+        "grossScaleFactor": 1.0,
+        "id": "jan",
+        "informationCoefficient": 0.4999999999999999,
+        "inputsUsed": [
+          {
+            "consensus": 3.0,
+            "firstPublishedOn": "2026-01-14",
+            "firstReleaseValue": 3.2,
+            "latestVintageOn": "2026-01-14",
+            "period": "2025-12",
+            "series": "cpi",
+            "standardisedSurprise": 2.0000000000000018
+          },
+          {
+            "consensus": 200.0,
+            "firstPublishedOn": "2026-01-09",
+            "firstReleaseValue": 250.0,
+            "latestVintageOn": "2026-01-09",
+            "period": "2025-12",
+            "series": "payrolls",
+            "standardisedSurprise": 1.0
+          }
+        ],
+        "netExposure": 0.1,
+        "netReturn": 0.009900000000000006,
+        "positions": {
+          "bonds": -0.25000000000000017,
+          "equities": 0.1,
+          "usd": 0.25000000000000017
+        },
+        "signalOn": "2026-01-15",
+        "themeAttribution": {
+          "growth": 0.0045000000000000005,
+          "inflation": 0.006000000000000005
+        },
+        "themeScores": {
+          "growth": 1.0,
+          "inflation": 2.0000000000000018
+        },
+        "tradeOn": "2026-01-16",
+        "turnover": 0.6000000000000003
+      },
+      {
+        "baselines": {
+          "simpleSurprise": 0.016,
+          "unchangedExposure": -0.005
+        },
+        "cost": 0.0010000000000000005,
+        "coverage": 1.0,
+        "grossExposure": 0.40000000000000024,
+        "grossReturn": 0.005000000000000003,
+        "grossScaleFactor": 1.0,
+        "id": "feb",
+        "informationCoefficient": 0.4999999999999999,
+        "inputsUsed": [
+          {
+            "consensus": 3.0,
+            "firstPublishedOn": "2026-02-12",
+            "firstReleaseValue": 2.9,
+            "latestVintageOn": "2026-02-12",
+            "period": "2026-01",
+            "series": "cpi",
+            "standardisedSurprise": -1.0000000000000009
+          },
+          {
+            "consensus": 200.0,
+            "firstPublishedOn": "2026-02-06",
+            "firstReleaseValue": 150.0,
+            "latestVintageOn": "2026-02-06",
+            "period": "2026-01",
+            "series": "payrolls",
+            "standardisedSurprise": -1.0
+          }
+        ],
+        "netExposure": -0.1,
+        "netReturn": 0.004000000000000002,
+        "positions": {
+          "bonds": 0.1500000000000001,
+          "equities": -0.1,
+          "usd": -0.1500000000000001
+        },
+        "signalOn": "2026-02-14",
+        "themeAttribution": {
+          "growth": 0.003,
+          "inflation": 0.0020000000000000018
+        },
+        "themeScores": {
+          "growth": -1.0,
+          "inflation": -1.0000000000000009
+        },
+        "tradeOn": "2026-02-15",
+        "turnover": 1.0000000000000004
+      }
+    ],
+    "experimentStatus": "not_run",
+    "limitations": [
+      "Caller-supplied releases, consensus and returns; no data vendor provenance is verified",
+      "Linear theme mapping; no generated narrative replaces the empirical link",
+      "Full GF-M55 experiment not_run; complete-workload proof unsupported"
+    ],
+    "missingValuePolicy": "series_without_visible_release_or_consensus_excluded_and_coverage_reported",
+    "model": "GF-M55",
+    "modelVersion": "macro-signal-1.0.0",
+    "permittedUse": "research_replay_only_not_investment_advice",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "summary": {
+      "events": 2,
+      "informationCoefficientCount": 2,
+      "meanInformationCoefficient": 0.4999999999999999,
+      "signal": {
+        "maxDrawdown": 0.0,
+        "perEvent": {
+          "count": 2,
+          "mean": 0.006950000000000004,
+          "standardError": 0.002950000000000002
+        },
+        "total": 0.013900000000000008
+      },
+      "simpleSurprise": {
+        "maxDrawdown": 0.0,
+        "perEvent": {
+          "count": 2,
+          "mean": 0.022,
+          "standardError": 0.005999999999999998
+        },
+        "total": 0.044
+      },
+      "themeAttribution": {
+        "growth": 0.007500000000000001,
+        "inflation": 0.008000000000000007
+      },
+      "turnover": 1.6000000000000008,
+      "unchangedExposure": {
+        "maxDrawdown": 0.005,
+        "perEvent": {
+          "count": 2,
+          "mean": -0.0002499999999999998,
+          "standardError": 0.004750000000000001
+        },
+        "total": -0.0004999999999999996
+      }
+    },
+    "tradeLagDays": 1,
+    "units": {
+      "position": "fraction_of_capital",
+      "returns": "fraction_per_event_window",
+      "surprise": "consensus_deviation_per_declared_scale",
+      "tradeLag": "calendar_days",
+      "turnover": "sum_abs_position_change"
+    },
+    "vintagePolicy": "first_release_vs_pre_release_consensus; vintages_after_signal_invisible"
+  },
+  "scope": "Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or trading signal."
+}

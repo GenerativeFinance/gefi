@@ -233,11 +233,12 @@ test("shows GF-M58's recorded inconclusive outcome as discovered, apart from mis
   const pairs = discovered.studies.find(s => s.studyId === "gfm58-frozen-pairs")!;
   assert.equal(model.registeredStudies.length, 1);
   const [view] = model.registeredStudies;
-  // Parity: the view carries the discovered outcome, attempt digest, binding and admission unchanged.
+  // Parity: the view carries the discovered outcome, attempt digest, binding, contract check and admission unchanged.
+  // The attempt's #73 contract (attempt-1.contract.json) recomputes the same inconclusive outcome under the shared rule.
   assert.deepEqual(view.outcome, pairs.outcome);
   assert.deepEqual(view.outcome, { attempt: "attempt-1.json", recordedStatus: "inconclusive", kind: "single" });
   assert.deepEqual(view.attempts.map(a => [a.sha256, a.recordedStatus, a.protocolBinding, a.contractVerified]),
-    [["af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9", "inconclusive", "bound", false]]);
+    [["af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9", "inconclusive", "bound", true]]);
   assert.equal(view.admission, "not_admitted");
   // A registered study is never an admitted experiment: GF-M58 has no admitted evidence of its own.
   assert.equal(model.experiment, null);

@@ -1,0 +1,154 @@
+{
+  "input": {
+    "currency": "EUR",
+    "minorDigits": 2,
+    "valuationDate": "2026-03-15",
+    "amortizationStartDate": "2026-04-01",
+    "horizonMonths": 4,
+    "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+    "cashConsiderationMinor": "300",
+    "stockFairValueMinor": "0",
+    "contingentFairValueMinor": "45",
+    "noncontrollingFairValueMinor": "60",
+    "previousInterestFairValueMinor": "15",
+    "transactionExpenseMinor": "12",
+    "deferredTaxLiabilityMinor": "25",
+    "assets": [
+      {
+        "id": "brand",
+        "fairValueMinor": "90",
+        "taxBaseMinor": "0",
+        "amortizationPolicy": "none",
+        "usefulLifeMonths": null
+      },
+      {
+        "id": "customer-relationships",
+        "fairValueMinor": "200",
+        "taxBaseMinor": "50",
+        "amortizationPolicy": "straight_line_month_end",
+        "usefulLifeMonths": 3
+      },
+      {
+        "id": "software",
+        "fairValueMinor": "70",
+        "taxBaseMinor": "0",
+        "amortizationPolicy": "straight_line_month_end",
+        "usefulLifeMonths": 6
+      }
+    ],
+    "liabilities": [
+      {
+        "id": "lease-obligation",
+        "fairValueMinor": "40"
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M28",
+    "modelVersion": "purchase-allocation-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "considerationMinor": "345",
+    "measurementTotalMinor": "420",
+    "netIdentifiableAssetsMinor": "295",
+    "signedResidualMinor": "125",
+    "goodwillMinor": "125",
+    "bargainAmountRequiringReviewMinor": "0",
+    "allocationResidualMinor": "0",
+    "assets": [
+      {
+        "id": "brand",
+        "fairValueMinor": "90",
+        "schedule": [
+          {
+            "date": "2026-04-30",
+            "chargeMinor": "0",
+            "closingBookMinor": "90"
+          },
+          {
+            "date": "2026-05-31",
+            "chargeMinor": "0",
+            "closingBookMinor": "90"
+          },
+          {
+            "date": "2026-06-30",
+            "chargeMinor": "0",
+            "closingBookMinor": "90"
+          },
+          {
+            "date": "2026-07-31",
+            "chargeMinor": "0",
+            "closingBookMinor": "90"
+          }
+        ],
+        "amortizationResidualMinor": "0"
+      },
+      {
+        "id": "customer-relationships",
+        "fairValueMinor": "200",
+        "schedule": [
+          {
+            "date": "2026-04-30",
+            "chargeMinor": "67",
+            "closingBookMinor": "133"
+          },
+          {
+            "date": "2026-05-31",
+            "chargeMinor": "66",
+            "closingBookMinor": "67"
+          },
+          {
+            "date": "2026-06-30",
+            "chargeMinor": "67",
+            "closingBookMinor": "0"
+          },
+          {
+            "date": "2026-07-31",
+            "chargeMinor": "0",
+            "closingBookMinor": "0"
+          }
+        ],
+        "amortizationResidualMinor": "0"
+      },
+      {
+        "id": "software",
+        "fairValueMinor": "70",
+        "schedule": [
+          {
+            "date": "2026-04-30",
+            "chargeMinor": "12",
+            "closingBookMinor": "58"
+          },
+          {
+            "date": "2026-05-31",
+            "chargeMinor": "11",
+            "closingBookMinor": "47"
+          },
+          {
+            "date": "2026-06-30",
+            "chargeMinor": "12",
+            "closingBookMinor": "35"
+          },
+          {
+            "date": "2026-07-31",
+            "chargeMinor": "12",
+            "closingBookMinor": "23"
+          }
+        ],
+        "amortizationResidualMinor": "0"
+      }
+    ],
+    "amortizationByMonthMinor": [
+      "79",
+      "77",
+      "79",
+      "12"
+    ],
+    "transactionExpenseExcludedFromConsiderationMinor": "12",
+    "unresolvedValuationIds": [],
+    "computationStatus": "computed_provisional",
+    "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+  }
+}

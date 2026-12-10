@@ -8,9 +8,13 @@ import postgres from "postgres";
 import { expect, it } from "vitest";
 import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createApp } from "../../../apps/api/src/index.js";
+import { readIrrbbResult, type IrrbbReadPorts } from "../../../apps/api/src/model-results/irrbb-readback.js";
+import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
+import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
 import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
@@ -98,7 +102,8 @@ if (!database) {
         return bytes;
       }
       // One attempt's chain: stored input (curve) -> reviewed engine and declaration -> receipt -> exact bytes.
-      async function attemptChain(created: { manifest: unknown; attempt: unknown; receipt: unknown; artifact: { uri: string } }, input: unknown) {
+      async function attemptChain(created: { manifest: unknown; attempt: unknown; receipt: unknown; artifact: { uri: string };
+        result: { id: string } }, input: unknown) {
         const manifest = await verifyManifest(created.manifest as never);
         const attempt = Attempt.parse(created.attempt);
         const receipt = OutputReceipt.parse(created.receipt);
@@ -111,7 +116,7 @@ if (!database) {
         const envelope = JSON.parse(bytes.toString("utf8"));
         expect({ runId: envelope.runId, attemptId: envelope.attemptId, manifestId: envelope.manifestId, modelVersionId: envelope.modelVersionId })
           .toEqual({ runId: attempt.runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId });
-        return { manifest, attempt, receipt, bytes, output: envelope.output, uri: created.artifact.uri };
+        return { manifest, attempt, receipt, bytes, output: envelope.output, uri: created.artifact.uri, resultId: created.result.id };
       }
 
       if (reader) {
@@ -136,6 +141,42 @@ if (!database) {
         try {
           expect((await app.request(first.artifactUri, { headers: as(ownerToken) })).status).toBe(403);
           expect((await run("after-downgrade", request(approved.input))).status).toBe(404);
+        } finally {
+          await sql`update domain_project_grants set permissions=${permissions} where organization_id=${org} and project_id=${projectId} and user_id=${owner}`;
+        }
+        expect(await counts()).toEqual(before);
+
+        // The GF-M82 result reader on the restarted authorized stores: each retained attempt reads back bound to its
+        // own curve and receipt, with EVE, NII and the repricing gap reconciled and returned separately.
+        const services = { ...projectEvidenceServices(repo), checkBindings: () => true };
+        const principal = { subject: subjects[ownerToken], organizationId: org };
+        const runStore = createRunManifestRepository(repo, principal, services);
+        const evidenceStore = createExperimentEvidenceRepository(repo, principal, services);
+        const ports: IrrbbReadPorts = { getResult: (s, id) => evidenceStore.get(s, id), getRun: (s, id) => runStore.run(s, id),
+          retrieveArtifact: (s, id, role) => evidenceStore.retrieveArtifact(s, id, role) };
+        type Kept = { key: string; input: { baseCurvePpm: number[] }; receipt: OutputReceipt; manifestId: string; resultId: string };
+        const readBack = (kept: Kept) => readIrrbbResult(ports, { scope, resultId: kept.resultId, modelVersionId: versionId });
+        const reads = new Map<string, Awaited<ReturnType<typeof readBack>>>();
+        for (const kept of prior.attempts as Kept[]) {
+          const read = await readBack(kept);
+          const retained = JSON.parse(readFileSync(`${evidencePath}.${kept.key}.json`, "utf8")).output;
+          expect(read).toMatchObject({ resultId: kept.resultId, manifestId: kept.manifestId, receiptId: kept.receipt.id,
+            attemptId: kept.receipt.attemptId, artifactSha256: kept.receipt.artifact.sha256, engineSha256: producer.engine.sha256,
+            declarationSha256: producer.configuration.sha256, baseCurvePpm: kept.input.baseCurvePpm });
+          expect(read.output).toEqual(retained);
+          reads.set(kept.key, read);
+        }
+        // The admitted curve reproduces the frozen observation per measure; a retry agrees; another curve is its own result.
+        const admittedRead = reads.get("admitted-curve")!;
+        expect(admittedRead.eve.byShock.map(s => s.eveMinor)).toEqual(approved.observed.results.map((r: { eveMinor: string }) => r.eveMinor));
+        expect(admittedRead.nii.byShock.map(s => s.niiMinor)).toEqual(approved.observed.results.map((r: { niiMinor: string }) => r.niiMinor));
+        expect(admittedRead.repricingGap).toEqual(approved.observed.repricingGap);
+        expect(reads.get("admitted-curve-retry")!.eve).toEqual(admittedRead.eve);
+        expect(reads.get("steeper-curve")!.eve.byShock[0]!.shockedCurvePpm).not.toEqual(admittedRead.eve.byShock[0]!.shockedCurvePpm);
+        // Current rights apply to the reader too: without evidence:read the next read is refused.
+        await sql`update domain_project_grants set permissions=ARRAY['runs:read'] where organization_id=${org} and project_id=${projectId} and user_id=${owner}`;
+        try {
+          await expect(readBack(prior.attempts[0])).rejects.toThrow("not_found");
         } finally {
           await sql`update domain_project_grants set permissions=${permissions} where organization_id=${org} and project_id=${projectId} and user_id=${owner}`;
         }
@@ -270,7 +311,8 @@ if (!database) {
       const kept = [["admitted-curve", one, approved.input], ["admitted-curve-retry", two, approved.input], ["steeper-curve", three, steeper]] as const;
       for (const [key, chain] of kept) writeFileSync(`${evidencePath}.${key}.json`, chain.bytes);
       writeFileSync(evidencePath, JSON.stringify({ writerPid: process.pid, evidenceBundleSha256: hash(bundle),
-        attempts: kept.map(([key, chain, input]) => ({ key, input, artifactUri: chain.uri, receipt: chain.receipt, manifestId: chain.manifest.manifestId })),
+        attempts: kept.map(([key, chain, input]) => ({ key, input, artifactUri: chain.uri, receipt: chain.receipt,
+          manifestId: chain.manifest.manifestId, resultId: chain.resultId })),
       }, null, 2) + "\n");
     } finally {
       await Promise.all([repo.close(), sql.end()]);

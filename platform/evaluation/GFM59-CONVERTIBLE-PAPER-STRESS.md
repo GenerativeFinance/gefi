@@ -21,7 +21,7 @@ Amounts are synthetic currency units per bond. Conversion exposure is the equity
 | +35% equity jump | 0 | +27.60908 | −21.80388 | 0 | 0 | 0 | −0.14054 | +5.66466 |
 | Quarter year, −25% equity, +250 bp credit | −0.95091 | −10.18429 | +15.57420 | −1.57616 | −1.09393 | −0.31148 | −0.14054 | +1.31689 |
 
-All three rows matched the independent direct ledger and its attributed sum. The path is a conditional mark and frozen hedge, with no claim about implied-volatility value, executable financing or default behavior. [Full retained results](results/gfm59-convertible-paper-stress-v1.json)
+All three rows matched the independent direct ledger and its attributed sum. The path is a conditional mark and frozen hedge, with no claim about implied-volatility value, executable financing or default behavior. [Full retained results](results/gfm59-convertible-paper-stress/attempt-1.json)
 
 ## Verify and replay
 
@@ -30,10 +30,10 @@ Registration `6b69597cd583a660ff77a09c8a478d107ef66a24` was published before sco
 ```bash
 PYTHONPATH=evaluation python -m unittest discover -s evaluation/tests -p 'test_convertible_paper_stress.py'
 PYTHONPATH=services/quant-engine python -m unittest discover -s services/quant-engine/tests -p 'test_convertible_arb.py'
-python evaluation/convertible_paper_stress.py --verify evaluation/results/gfm59-convertible-paper-stress-v1.json
+python evaluation/convertible_paper_stress.py --verify evaluation/results/gfm59-convertible-paper-stress/attempt-1.json
 out=$(mktemp -d)
 timeout 30s python evaluation/convertible_paper_stress.py --out "$out/replay.json"
-cmp "$out/replay.json" evaluation/results/gfm59-convertible-paper-stress-v1.json
+cmp "$out/replay.json" evaluation/results/gfm59-convertible-paper-stress/attempt-1.json
 ```
 
 Empirical GF-M59 remains `not_run`. Remaining gates include permitted point-in-time security terms, equity and credit marks and financing/borrow data, contractual support for soft calls and resets, independent empirical hedge and valuation evaluation with execution costs, authorized runtime, durable attempts and genuine workspace availability. [#171](https://github.com/GenerativeFinance/gefi/issues/171)
