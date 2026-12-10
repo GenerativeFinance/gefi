@@ -1,0 +1,726 @@
+{
+  "bundle": {
+    "manifest": {
+      "manifestId": "6f5deeb23c37716dc4b75720a0a3b69f005b1ed5156db1f26849e6f969c0c71a",
+      "body": {
+        "schemaVersion": "gefi.domain.v1",
+        "scope": {
+          "tenantId": "synthetic-macro-tenant",
+          "projectId": "synthetic-theme-project"
+        },
+        "modelDefinitionId": "model-global-macro-signal-engine",
+        "modelVersionId": "macro-signal-1_0_0",
+        "sourceRevision": "8fd3191635beafbc8a128235a1aa9f9216eae37d",
+        "sourceDigest": "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb",
+        "environmentDigest": "2b36635130010731aa4c211cea23e4c16fc46201872ed618e543f7171cb23354",
+        "engine": {
+          "id": "macro-signal-reference",
+          "sha256": "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb",
+          "mediaType": "text/x-python",
+          "bytes": 12207
+        },
+        "datasets": [],
+        "transforms": [],
+        "numericalSemanticsId": "gfm55-theme-exposure-v1",
+        "parameters": {
+          "scope": "synthetic_macro_theme_exposure_readback",
+          "input": {
+            "series": [
+              {
+                "id": "cpi",
+                "theme": "inflation",
+                "sign": 1,
+                "scale": "0.1"
+              },
+              {
+                "id": "payrolls",
+                "theme": "growth",
+                "sign": 1,
+                "scale": "50"
+              }
+            ],
+            "releases": [
+              {
+                "series": "cpi",
+                "period": "2025-12",
+                "value": "3.2",
+                "publishedOn": "2026-01-14"
+              },
+              {
+                "series": "payrolls",
+                "period": "2025-12",
+                "value": "250",
+                "publishedOn": "2026-01-09"
+              },
+              {
+                "series": "payrolls",
+                "period": "2026-01",
+                "value": "150",
+                "publishedOn": "2026-02-06"
+              },
+              {
+                "series": "payrolls",
+                "period": "2025-12",
+                "value": "100",
+                "publishedOn": "2026-02-06"
+              },
+              {
+                "series": "cpi",
+                "period": "2026-01",
+                "value": "2.9",
+                "publishedOn": "2026-02-12"
+              }
+            ],
+            "consensus": [
+              {
+                "series": "cpi",
+                "period": "2025-12",
+                "value": "3.0",
+                "snapshotOn": "2026-01-10"
+              },
+              {
+                "series": "payrolls",
+                "period": "2025-12",
+                "value": "200",
+                "snapshotOn": "2026-01-05"
+              },
+              {
+                "series": "payrolls",
+                "period": "2026-01",
+                "value": "200",
+                "snapshotOn": "2026-02-01"
+              },
+              {
+                "series": "cpi",
+                "period": "2026-01",
+                "value": "3.0",
+                "snapshotOn": "2026-02-08"
+              }
+            ],
+            "assets": [
+              {
+                "id": "usd",
+                "exposures": {
+                  "inflation": "0",
+                  "growth": "0"
+                }
+              },
+              {
+                "id": "bonds",
+                "exposures": {
+                  "inflation": "0",
+                  "growth": "0"
+                }
+              },
+              {
+                "id": "equities",
+                "exposures": {
+                  "growth": "0",
+                  "inflation": "0"
+                }
+              }
+            ],
+            "events": [
+              {
+                "id": "jan",
+                "signalOn": "2026-01-15",
+                "tradeOn": "2026-01-16",
+                "forwardReturns": {
+                  "usd": "0.01",
+                  "bonds": "-0.02",
+                  "equities": "0.03"
+                }
+              }
+            ],
+            "policy": {
+              "tradeLagDays": 1,
+              "maxStalenessDays": 40,
+              "positionScale": "0.1",
+              "maxGrossPosition": "1",
+              "costPerUnitTurnover": "0.001"
+            },
+            "baselines": {
+              "unchangedExposure": {
+                "usd": "0.5",
+                "bonds": "0",
+                "equities": "0"
+              },
+              "simpleSurpriseSeries": "cpi"
+            },
+            "requestedAssurance": "none"
+          },
+          "definition": {
+            "id": "synthetic-zero-book",
+            "version": "v1",
+            "effectiveFrom": "2026-01-01",
+            "effectiveThrough": "2026-01-31",
+            "themes": [
+              "growth",
+              "inflation"
+            ],
+            "constituents": [
+              {
+                "id": "usd-US",
+                "assetId": "usd",
+                "issuerId": "SYN-A",
+                "countryId": "US",
+                "weight": "0.5",
+                "loadings": {
+                  "growth": "0",
+                  "inflation": "0"
+                }
+              },
+              {
+                "id": "usd-CA",
+                "assetId": "usd",
+                "issuerId": "SYN-B",
+                "countryId": "CA",
+                "weight": "0.5",
+                "loadings": {
+                  "growth": "0",
+                  "inflation": "0"
+                }
+              },
+              {
+                "id": "bonds-DE",
+                "assetId": "bonds",
+                "issuerId": "SYN-C",
+                "countryId": "DE",
+                "weight": "1",
+                "loadings": {
+                  "growth": "0",
+                  "inflation": "0"
+                }
+              },
+              {
+                "id": "equities-US",
+                "assetId": "equities",
+                "issuerId": "SYN-D",
+                "countryId": "US",
+                "weight": "1",
+                "loadings": {
+                  "growth": "0",
+                  "inflation": "0"
+                }
+              }
+            ]
+          }
+        },
+        "policies": [
+          "f2ed9a0b6b77c543827b6d9607afedb7cb67fb7eb3f0e0bc4bc755afd50fcb61"
+        ],
+        "ceilings": {
+          "cpuSeconds": 10,
+          "memoryBytes": 268435456,
+          "wallSeconds": 15,
+          "artifactBytes": 1048576,
+          "gpuCount": 0,
+          "spendingMicros": "0"
+        },
+        "requestedAssurance": "none"
+      }
+    },
+    "plan": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "GF-M55-THEME-READBACK",
+      "version": "zero-book",
+      "scope": {
+        "tenantId": "synthetic-macro-tenant",
+        "projectId": "synthetic-theme-project"
+      },
+      "manifestId": "6f5deeb23c37716dc4b75720a0a3b69f005b1ed5156db1f26849e6f969c0c71a",
+      "criteria": [
+        {
+          "id": "full-lookthrough",
+          "metricId": "full-lookthrough-ready",
+          "unit": "indicator",
+          "operator": "eq",
+          "threshold": 1,
+          "description": "All active constituent identities/loadings resolved for this synthetic exposure, not market/model acceptance."
+        }
+      ],
+      "requiredArtifactRoles": [
+        "macro_theme_exposure"
+      ],
+      "requiredSuite": false
+    },
+    "result": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "theme-result-zero-book",
+      "experimentId": "GF-M55-THEME-READBACK",
+      "experimentVersion": "zero-book",
+      "scope": {
+        "tenantId": "synthetic-macro-tenant",
+        "projectId": "synthetic-theme-project"
+      },
+      "wire": {
+        "schemaVersion": "gefi.contracts.v1",
+        "runId": "theme-run-zero-book",
+        "status": "passed",
+        "sourceRevision": "8fd3191635beafbc8a128235a1aa9f9216eae37d",
+        "reason": "Synthetic exposure readback; no_active_exposure. No policy/empirical/execution acceptance."
+      },
+      "attemptId": "theme-attempt-zero-book",
+      "parentAttemptId": null,
+      "manifestId": "6f5deeb23c37716dc4b75720a0a3b69f005b1ed5156db1f26849e6f969c0c71a",
+      "environmentDigest": "2b36635130010731aa4c211cea23e4c16fc46201872ed618e543f7171cb23354",
+      "dataVersions": [],
+      "configurationDigest": "fd0f149d8627ca0ae9586d4bae8d21ec1198d69870cfa1a660c5838ff485fcca",
+      "criteriaDigest": "ade64fbc3aa291c343567b0129e3329dd1a168b7bd10e3c1e56976b86d9bc9fa",
+      "metrics": [
+        {
+          "id": "gross-capital",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "net-capital",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "unresolved-active-gross",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "full-lookthrough-ready",
+          "value": 1,
+          "unit": "indicator",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "theme-growth-knownPartial",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "theme-growth-full",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "native-asset-map-growth",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "theme-inflation-knownPartial",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "theme-inflation-full",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "native-asset-map-inflation",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-A-known-net",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-A-known-growth",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-A-known-inflation",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-B-known-net",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-B-known-growth",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-B-known-inflation",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-C-known-net",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-C-known-growth",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-C-known-inflation",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-D-known-net",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-D-known-growth",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "issuers-SYN-D-known-inflation",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-CA-known-net",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-CA-known-growth",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-CA-known-inflation",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-DE-known-net",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-DE-known-growth",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-DE-known-inflation",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-US-known-net",
+          "value": 0,
+          "unit": "fraction_of_capital",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-US-known-growth",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        },
+        {
+          "id": "countries-US-known-inflation",
+          "value": 0,
+          "unit": "capital_x_theme_loading",
+          "denominator": 1,
+          "interval": null
+        }
+      ],
+      "artifacts": [
+        {
+          "role": "macro_theme_exposure",
+          "receiptId": "theme-receipt-zero-book"
+        }
+      ],
+      "suite": null,
+      "processExitCode": 0,
+      "startedAt": "2026-12-08T12:44:37.410677Z",
+      "completedAt": "2026-12-08T12:44:37.414639Z",
+      "states": {
+        "computation": "passed",
+        "proof": "not_run",
+        "privacy": "not_run",
+        "review": "unreviewed"
+      },
+      "limitations": [
+        "Authored synthetic constituent/issuer/country labels and in-memory admission only; no durable activation, source permission or current-use grant.",
+        "Consumes the unchanged kernel's selected source identities; does not replace the vintage replay or reference-admission lanes.",
+        "Country/issuer values are known allocation, not a claim about unresolved constituents. Full and known-partial theme exposures remain separate."
+      ]
+    },
+    "attempt": {
+      "id": "theme-attempt-zero-book",
+      "runId": "theme-run-zero-book",
+      "manifestId": "6f5deeb23c37716dc4b75720a0a3b69f005b1ed5156db1f26849e6f969c0c71a",
+      "parentAttemptId": null,
+      "createdAt": "2026-12-08T12:44:37.410677Z"
+    },
+    "receipts": [
+      {
+        "id": "theme-receipt-zero-book",
+        "scope": {
+          "tenantId": "synthetic-macro-tenant",
+          "projectId": "synthetic-theme-project"
+        },
+        "runId": "theme-run-zero-book",
+        "attemptId": "theme-attempt-zero-book",
+        "manifestId": "6f5deeb23c37716dc4b75720a0a3b69f005b1ed5156db1f26849e6f969c0c71a",
+        "modelVersionId": "macro-signal-1_0_0",
+        "artifact": {
+          "id": "theme-artifact-zero-book",
+          "sha256": "a209f2840cd7ba1bc96c4dd765de539d66d606b80024822290fd414f38104d03",
+          "mediaType": "application/json",
+          "bytes": 5109
+        },
+        "createdAt": "2026-12-08T12:44:37.414639Z"
+      }
+    ]
+  },
+  "artifactContent": "{\"attemptId\":\"theme-attempt-zero-book\",\"manifestId\":\"6f5deeb23c37716dc4b75720a0a3b69f005b1ed5156db1f26849e6f969c0c71a\",\"modelVersionId\":\"macro-signal-1_0_0\",\"output\":{\"configurationSha256\":\"7f3fc57455f17c872cffa4e78c3c1bf8a977bb4570d216ac7b25ba39cd135cbf\",\"format\":\"gfm55-theme-exposure-v1\",\"nativeOutput\":{\"assurance\":\"unsupported_complete_workload\",\"computationStatus\":\"computed_provisional\",\"configurationSha256\":\"7f3fc57455f17c872cffa4e78c3c1bf8a977bb4570d216ac7b25ba39cd135cbf\",\"events\":[{\"baselines\":{\"simpleSurprise\":0,\"unchangedExposure\":0.0045000000000000005},\"cost\":0,\"coverage\":1,\"grossExposure\":0,\"grossReturn\":0,\"grossScaleFactor\":1,\"id\":\"jan\",\"informationCoefficient\":null,\"inputsUsed\":[{\"consensus\":3,\"firstPublishedOn\":\"2026-01-14\",\"firstReleaseValue\":3.2,\"latestVintageOn\":\"2026-01-14\",\"period\":\"2025-12\",\"series\":\"cpi\",\"standardisedSurprise\":2.0000000000000018},{\"consensus\":200,\"firstPublishedOn\":\"2026-01-09\",\"firstReleaseValue\":250,\"latestVintageOn\":\"2026-01-09\",\"period\":\"2025-12\",\"series\":\"payrolls\",\"standardisedSurprise\":1}],\"netExposure\":0,\"netReturn\":0,\"positions\":{\"bonds\":0,\"equities\":0,\"usd\":0},\"signalOn\":\"2026-01-15\",\"themeAttribution\":{\"growth\":0,\"inflation\":0},\"themeScores\":{\"growth\":1,\"inflation\":2.0000000000000018},\"tradeOn\":\"2026-01-16\",\"turnover\":0}],\"experimentStatus\":\"not_run\",\"limitations\":[\"Caller-supplied releases, consensus and returns; no data vendor provenance is verified\",\"Linear theme mapping; no generated narrative replaces the empirical link\",\"Full GF-M55 experiment not_run; complete-workload proof unsupported\"],\"missingValuePolicy\":\"series_without_visible_release_or_consensus_excluded_and_coverage_reported\",\"model\":\"GF-M55\",\"modelVersion\":\"macro-signal-1.0.0\",\"permittedUse\":\"research_replay_only_not_investment_advice\",\"sourceIdentityStatus\":\"caller_declared_not_registry_verified\",\"summary\":{\"events\":1,\"informationCoefficientCount\":0,\"meanInformationCoefficient\":null,\"signal\":{\"maxDrawdown\":0,\"perEvent\":{\"count\":1,\"mean\":0,\"standardError\":null},\"total\":0},\"simpleSurprise\":{\"maxDrawdown\":0,\"perEvent\":{\"count\":1,\"mean\":0,\"standardError\":null},\"total\":0},\"themeAttribution\":{\"growth\":0,\"inflation\":0},\"turnover\":0,\"unchangedExposure\":{\"maxDrawdown\":0,\"perEvent\":{\"count\":1,\"mean\":0.0045000000000000005,\"standardError\":null},\"total\":0.0045000000000000005}},\"tradeLagDays\":1,\"units\":{\"position\":\"fraction_of_capital\",\"returns\":\"fraction_per_event_window\",\"surprise\":\"consensus_deviation_per_declared_scale\",\"tradeLag\":\"calendar_days\",\"turnover\":\"sum_abs_position_change\"},\"vintagePolicy\":\"first_release_vs_pre_release_consensus; vintages_after_signal_invisible\"},\"projection\":{\"availability\":\"no_active_exposure\",\"constituents\":[{\"assetId\":\"usd\",\"countryId\":\"US\",\"grossCapital\":\"0\",\"id\":\"usd-US\",\"issuerId\":\"SYN-A\",\"loadings\":{\"growth\":\"0\",\"inflation\":\"0\"},\"netCapital\":\"0\",\"themes\":{\"growth\":\"0\",\"inflation\":\"0\"},\"weight\":\"0.5\"},{\"assetId\":\"usd\",\"countryId\":\"CA\",\"grossCapital\":\"0\",\"id\":\"usd-CA\",\"issuerId\":\"SYN-B\",\"loadings\":{\"growth\":\"0\",\"inflation\":\"0\"},\"netCapital\":\"0\",\"themes\":{\"growth\":\"0\",\"inflation\":\"0\"},\"weight\":\"0.5\"},{\"assetId\":\"bonds\",\"countryId\":\"DE\",\"grossCapital\":\"0\",\"id\":\"bonds-DE\",\"issuerId\":\"SYN-C\",\"loadings\":{\"growth\":\"0\",\"inflation\":\"0\"},\"netCapital\":\"0\",\"themes\":{\"growth\":\"0\",\"inflation\":\"0\"},\"weight\":\"1\"},{\"assetId\":\"equities\",\"countryId\":\"US\",\"grossCapital\":\"0\",\"id\":\"equities-US\",\"issuerId\":\"SYN-D\",\"loadings\":{\"growth\":\"0\",\"inflation\":\"0\"},\"netCapital\":\"0\",\"themes\":{\"growth\":\"0\",\"inflation\":\"0\"},\"weight\":\"1\"}],\"countries\":{\"knownGroups\":{\"CA\":{\"grossCapitalKnown\":\"0\",\"netCapitalKnown\":\"0\",\"themeKnownPartial\":{\"growth\":\"0\",\"inflation\":\"0\"}},\"DE\":{\"grossCapitalKnown\":\"0\",\"netCapitalKnown\":\"0\",\"themeKnownPartial\":{\"growth\":\"0\",\"inflation\":\"0\"}},\"US\":{\"grossCapitalKnown\":\"0\",\"netCapitalKnown\":\"0\",\"themeKnownPartial\":{\"growth\":\"0\",\"inflation\":\"0\"}}},\"status\":\"complete\",\"unresolvedGrossCapital\":\"0\",\"unresolvedNetCapital\":\"0\"},\"definitionId\":\"synthetic-zero-book\",\"definitionSha256\":\"f2ed9a0b6b77c543827b6d9607afedb7cb67fb7eb3f0e0bc4bc755afd50fcb61\",\"definitionVersion\":\"v1\",\"effectiveFrom\":\"2026-01-01\",\"effectiveThrough\":\"2026-01-31\",\"eventId\":\"jan\",\"gross\":\"0\",\"issuers\":{\"knownGroups\":{\"SYN-A\":{\"grossCapitalKnown\":\"0\",\"netCapitalKnown\":\"0\",\"themeKnownPartial\":{\"growth\":\"0\",\"inflation\":\"0\"}},\"SYN-B\":{\"grossCapitalKnown\":\"0\",\"netCapitalKnown\":\"0\",\"themeKnownPartial\":{\"growth\":\"0\",\"inflation\":\"0\"}},\"SYN-C\":{\"grossCapitalKnown\":\"0\",\"netCapitalKnown\":\"0\",\"themeKnownPartial\":{\"growth\":\"0\",\"inflation\":\"0\"}},\"SYN-D\":{\"grossCapitalKnown\":\"0\",\"netCapitalKnown\":\"0\",\"themeKnownPartial\":{\"growth\":\"0\",\"inflation\":\"0\"}}},\"status\":\"complete\",\"unresolvedGrossCapital\":\"0\",\"unresolvedNetCapital\":\"0\"},\"nativeThemes\":{\"growth\":\"0\",\"inflation\":\"0\"},\"net\":\"0\",\"positions\":{\"bonds\":\"0\",\"equities\":\"0\",\"usd\":\"0\"},\"resolvedActiveGross\":\"0\",\"resolvedGrossFraction\":null,\"signalOn\":\"2026-01-15\",\"themes\":{\"growth\":{\"full\":\"0\",\"knownPartial\":\"0\"},\"inflation\":{\"full\":\"0\",\"knownPartial\":\"0\"}},\"tradeOn\":\"2026-01-16\",\"unresolvedActiveGross\":\"0\"},\"scope\":\"synthetic_macro_theme_exposure_readback\"},\"runId\":\"theme-run-zero-book\"}",
+  "readback": {
+    "resultId": "theme-result-zero-book",
+    "runId": "theme-run-zero-book",
+    "attemptId": "theme-attempt-zero-book",
+    "manifestId": "6f5deeb23c37716dc4b75720a0a3b69f005b1ed5156db1f26849e6f969c0c71a",
+    "receiptId": "theme-receipt-zero-book",
+    "artifactSha256": "a209f2840cd7ba1bc96c4dd765de539d66d606b80024822290fd414f38104d03",
+    "modelVersion": "macro-signal-1.0.0",
+    "configurationSha256": "7f3fc57455f17c872cffa4e78c3c1bf8a977bb4570d216ac7b25ba39cd135cbf",
+    "projection": {
+      "definitionId": "synthetic-zero-book",
+      "definitionVersion": "v1",
+      "definitionSha256": "f2ed9a0b6b77c543827b6d9607afedb7cb67fb7eb3f0e0bc4bc755afd50fcb61",
+      "effectiveFrom": "2026-01-01",
+      "effectiveThrough": "2026-01-31",
+      "eventId": "jan",
+      "signalOn": "2026-01-15",
+      "tradeOn": "2026-01-16",
+      "positions": {
+        "usd": "0",
+        "bonds": "0",
+        "equities": "0"
+      },
+      "gross": "0",
+      "net": "0",
+      "nativeThemes": {
+        "growth": "0",
+        "inflation": "0"
+      },
+      "themes": {
+        "growth": {
+          "knownPartial": "0",
+          "full": "0"
+        },
+        "inflation": {
+          "knownPartial": "0",
+          "full": "0"
+        }
+      },
+      "constituents": [
+        {
+          "id": "usd-US",
+          "assetId": "usd",
+          "issuerId": "SYN-A",
+          "countryId": "US",
+          "weight": "0.5",
+          "loadings": {
+            "growth": "0",
+            "inflation": "0"
+          },
+          "netCapital": "0",
+          "grossCapital": "0",
+          "themes": {
+            "growth": "0",
+            "inflation": "0"
+          }
+        },
+        {
+          "id": "usd-CA",
+          "assetId": "usd",
+          "issuerId": "SYN-B",
+          "countryId": "CA",
+          "weight": "0.5",
+          "loadings": {
+            "growth": "0",
+            "inflation": "0"
+          },
+          "netCapital": "0",
+          "grossCapital": "0",
+          "themes": {
+            "growth": "0",
+            "inflation": "0"
+          }
+        },
+        {
+          "id": "bonds-DE",
+          "assetId": "bonds",
+          "issuerId": "SYN-C",
+          "countryId": "DE",
+          "weight": "1",
+          "loadings": {
+            "growth": "0",
+            "inflation": "0"
+          },
+          "netCapital": "0",
+          "grossCapital": "0",
+          "themes": {
+            "growth": "0",
+            "inflation": "0"
+          }
+        },
+        {
+          "id": "equities-US",
+          "assetId": "equities",
+          "issuerId": "SYN-D",
+          "countryId": "US",
+          "weight": "1",
+          "loadings": {
+            "growth": "0",
+            "inflation": "0"
+          },
+          "netCapital": "0",
+          "grossCapital": "0",
+          "themes": {
+            "growth": "0",
+            "inflation": "0"
+          }
+        }
+      ],
+      "issuers": {
+        "status": "complete",
+        "knownGroups": {
+          "SYN-A": {
+            "netCapitalKnown": "0",
+            "grossCapitalKnown": "0",
+            "themeKnownPartial": {
+              "growth": "0",
+              "inflation": "0"
+            }
+          },
+          "SYN-B": {
+            "netCapitalKnown": "0",
+            "grossCapitalKnown": "0",
+            "themeKnownPartial": {
+              "growth": "0",
+              "inflation": "0"
+            }
+          },
+          "SYN-C": {
+            "netCapitalKnown": "0",
+            "grossCapitalKnown": "0",
+            "themeKnownPartial": {
+              "growth": "0",
+              "inflation": "0"
+            }
+          },
+          "SYN-D": {
+            "netCapitalKnown": "0",
+            "grossCapitalKnown": "0",
+            "themeKnownPartial": {
+              "growth": "0",
+              "inflation": "0"
+            }
+          }
+        },
+        "unresolvedNetCapital": "0",
+        "unresolvedGrossCapital": "0"
+      },
+      "countries": {
+        "status": "complete",
+        "knownGroups": {
+          "CA": {
+            "netCapitalKnown": "0",
+            "grossCapitalKnown": "0",
+            "themeKnownPartial": {
+              "growth": "0",
+              "inflation": "0"
+            }
+          },
+          "DE": {
+            "netCapitalKnown": "0",
+            "grossCapitalKnown": "0",
+            "themeKnownPartial": {
+              "growth": "0",
+              "inflation": "0"
+            }
+          },
+          "US": {
+            "netCapitalKnown": "0",
+            "grossCapitalKnown": "0",
+            "themeKnownPartial": {
+              "growth": "0",
+              "inflation": "0"
+            }
+          }
+        },
+        "unresolvedNetCapital": "0",
+        "unresolvedGrossCapital": "0"
+      },
+      "unresolvedActiveGross": "0",
+      "resolvedActiveGross": "0",
+      "resolvedGrossFraction": null,
+      "availability": "no_active_exposure"
+    },
+    "scope": "synthetic_macro_theme_exposure_readback"
+  }
+}
