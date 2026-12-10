@@ -204,3 +204,29 @@ it("queue 02-068 numerical conformance carries no review sign-off", async () => 
   expect(read.unevaluated).toEqual({ supervisoryOutlierTest: "not_evaluated", behaviouralAssumptions: "supplied_not_estimated" });
   for (const key of ["review", "reviewState", "approval", "signOff", "approved"]) expect(read).not.toHaveProperty(key);
 });
+
+// #194: measure labels, signed shocks, and what the result still does not carry (no periodsPerYear, no curve date).
+it("binds EVE/NII horizon labels to the manifest input and signed shocks to the retained curves (#194)", async () => {
+  const tampered = async (mutate: (output: any) => void, code: string) => {
+    const output = clone(reference.observed); mutate(output);
+    const f = await admitted(reference, output);
+    await expect(readIrrbbResult(f.ports, f.selection)).rejects.toThrow(`irrbb_${code}`);
+  };
+  const h = reference.input.niiHorizonPeriods as number;
+  await tampered(o => { o.measures.nii = `interest_over_${h + 1}_periods_${reference.input.balanceSheetTreatment}`; }, "configuration_mismatch");
+  await tampered(o => { o.measures.eve = `interest_over_${h}_periods_run_off`; }, "output_schema");
+  await tampered(o => { o.balanceSheetTreatment.eve = "constant_balance_sheet"; }, "output_schema");
+  // Flipping the sign of a declared shock in the manifest input no longer matches the retained curves.
+  const flipped = { ...reference.input, shocks: reference.input.shocks.map((s: any) =>
+    ({ ...s, bps: Array.isArray(s.bps) ? s.bps.map((b: number) => 0 - b || 0) : 0 - s.bps || 0 })) };
+  const f = await admitted({ ...reference, input: flipped }, reference.observed);
+  await expect(readIrrbbResult(f.ports, f.selection)).rejects.toThrow(/irrbb_(configuration_mismatch|curve_binding)/);
+  const ok = await admitted(reference);
+  const read = await readIrrbbResult(ok.ports, ok.selection);
+  expect(read.nii.measure).toBe(`interest_over_${h}_periods_${reference.input.balanceSheetTreatment}`);
+  expect(read.eve.measure).toBe("discounted_run_off_cash_flows_assets_minus_liabilities");
+  // Observation: neither the reader result nor the producer output carries periodsPerYear or a curve date.
+  expect(read).not.toHaveProperty("periodsPerYear");
+  expect(read.output as object).not.toHaveProperty("periodsPerYear");
+  for (const key of ["valuationDate", "curveDate", "effectiveDate", "asOf"]) expect(read.output as object).not.toHaveProperty(key);
+});
