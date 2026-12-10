@@ -84,7 +84,7 @@ houses with proprietary, regulated datasets. Contribute via federated
 training and earn a share of every inference call your data improves —
 without your raw data ever leaving your perimeter.
 
-- Differential-privacy budgets per dataset, surfaced in the dashboard.
+- A per-model epsilon reservation counter; differential-privacy accounting is not established yet.
 - Hash-chained provenance for every gradient contribution.
 - Revocation in one click, with automatic re-train.
 

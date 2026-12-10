@@ -13,9 +13,11 @@ permissions:
   contents: read
   security-events: write
 
+# Scheduled and push runs on main use separate groups, so a push cannot cancel the weekly scan. Only pull request
+# runs cancel a superseded run; a newer push to main waits for the running analysis instead of discarding it.
 concurrency:
-  group: codeql-${{ github.ref }}
-  cancel-in-progress: true
+  group: codeql-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   analyze:
