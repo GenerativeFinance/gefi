@@ -46,6 +46,24 @@
         }
       }
     },
+    "cloudflare-verify.yml": {
+      "triggers": [
+        "pull_request",
+        "workflow_call"
+      ],
+      "paths": {
+        "pull_request": [
+          ".github/workflows/cloudflare-verify.yml"
+        ]
+      },
+      "jobs": {
+        "verify": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Verify-only callable interface (#966 scope 3): typecheck, unit, workerd auth/artifact runtime, dashboard and dry-run builds; no environment or secrets. Standalone it runs only when this file changes; the Cloudflare lane's blocking decision stays with deploy-cloudflare.yml verify until the canonical caller runs this interface."
+        }
+      }
+    },
     "dependency-security.yml": {
       "triggers": [
         "pull_request",
@@ -425,7 +443,8 @@
     "playground-ci.yml": {
       "triggers": [
         "pull_request",
-        "push"
+        "push",
+        "workflow_call"
       ],
       "paths": {
         "pull_request": [
