@@ -92,13 +92,19 @@ The script checks the following, in order:
    audience" message.
 3. With the placeholders staged, the API listens. `/ready` reports identity
    and PostgreSQL `ready` without calling the provider. A fixture user
-   resolves on `/v1/auth/me`.
+   resolves on `/v1/auth/me`. The response has exactly `userId`, `email`,
+   `organizationId` and `roles`, and the role is in the caller contract.
+   Participant and service credentials get 401 without a provider call. A
+   revoked synthetic identity (the provider stub answers 404) gets 401.
 4. When the relay stops (SIGTERM, exit 0, socket removed), `/ready` reports
    identity `unavailable` and `/v1/auth/me` returns `503
    identity_verifier_unavailable`.
 5. When the relay restarts, the API recovers without a restart.
 6. Teardown: the API exits 0 on SIGTERM, then the relay exits 0 on SIGINT, and
    the socket is removed.
+
+The captured relay and API diagnostics never contain the bearer, the
+placeholder secret, the socket path or the database URL.
 
 The overall `/ready` status stays 503 in this rehearsal, because the demo
 quant and verifier services are not running. The script refuses a non-loopback

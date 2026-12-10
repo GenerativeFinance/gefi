@@ -37,10 +37,14 @@ const userId = "61000000-0000-4000-8000-0000000000a2";
 const bearer = "gho_RehearsalFixture";
 let bindings: Record<string, string> = staged;
 let providerCalls = 0;
+let revoked = false;
+// The caller contract's membership roles (authorization.ts currentPrincipal).
+const CONTRACT_ROLES = ["owner", "admin", "analyst", "developer", "regulator", "viewer", "reviewer", "support"];
 const realFetch = globalThis.fetch;
 const children: ChildProcess[] = [];
 const servers: Server[] = [];
 const observed: Record<string, unknown> = {};
+let diagnostics = "";
 const db = postgres(databaseUrl, { max: 1, onnotice: () => {} });
 const directory = await mkdtemp(join(tmpdir(), "gefi-handoff-"));
 await chmod(directory, 0o700);
@@ -51,6 +55,7 @@ function start(args: string[], env: Record<string, string>) {
   children.push(child);
   let logs = "";
   for (const stream of [child.stdout!, child.stderr!]) stream.on("data", (bytes) => { logs += bytes; });
+  (child as ChildProcess & { logs?: () => string }).logs = () => logs;
   return { child, logs: () => logs };
 }
 async function until(process: ReturnType<typeof start>, text: string) {
@@ -86,6 +91,7 @@ try {
   globalThis.fetch = async (input: RequestInfo | URL) => {
     assert.equal(String(input), "https://api.github.com/applications/placeholder-client/token");
     providerCalls++;
+    if (revoked) return new Response(null, { status: 404 });
     return Response.json({ app: { client_id: "placeholder-client" }, user: { id: 6199, type: "User" }, expires_at: null });
   };
   const auth = createServer(async (incoming, outgoing) => {
@@ -123,6 +129,21 @@ try {
   observed.readyCalledProvider = providerCalls !== probesBefore;
   const signedIn = await me();
   observed.meStaged = { status: signedIn.status, userId: signedIn.body?.userId, organizationId: signedIn.body?.organizationId, roles: signedIn.body?.roles };
+  observed.meAttributes = Object.keys(signedIn.body ?? {}).sort();
+  observed.rolesInContract = (signedIn.body?.roles ?? []).every((role: string) => CONTRACT_ROLES.includes(role));
+
+  // Participant and service credentials are not user identities: refused before the verifier, no provider call.
+  const beforeOther = providerCalls;
+  const asOther = async (authorization: string) => { const r = await realFetch(`${base}/v1/auth/me`, { headers: { authorization } }); return { status: r.status, body: await r.text() }; };
+  observed.participantCredential = await asOther("Participant fixture-participant-credential");
+  observed.serviceCredential = await asOther("Bearer fixture-service-credential");
+  observed.otherCredentialsCalledProvider = providerCalls !== beforeOther;
+
+  // A revoked synthetic identity is refused (the stub provider answers 404, as GitHub does for a revoked token).
+  revoked = true;
+  const revokedMe = await me();
+  observed.meRevoked = { status: revokedMe.status, error: revokedMe.body?.error };
+  revoked = false;
 
   // 4. Relay stopped while the API runs: /ready unavailable within the 2 s probe, /v1/auth/me 503, socket removed.
   observed.relayStop = await stop(relay);
@@ -142,7 +163,10 @@ try {
   observed.apiStop = await stop(api);
   observed.relayFinalStop = await stop(relay, "SIGINT");
   observed.relaySocketAfterTeardown = await lstat(socket).then(() => "present", () => "removed");
-  observed.providerCalls = providerCalls; // one per credentialed /v1/auth/me that reached the Worker; none from probes
+  observed.providerCalls = providerCalls; // one per credentialed user /v1/auth/me that reached the Worker; none from probes
+  // Diagnostics never carry the bearer, the placeholder secret, the socket path or the database URL.
+  diagnostics = children.map((child) => (child as ChildProcess & { logs?: () => string }).logs?.() ?? "").join("\n");
+  observed.diagnosticsLeak = [bearer, "gho_", staged.GITHUB_OAUTH_CLIENT_SECRET, socket, databaseUrl!].filter((value) => diagnostics.includes(value));
   console.log(JSON.stringify(observed, null, 2));
 
   assert.deepEqual(observed.apiWithoutRelay, { exit: 1, message: "The private identity verifier relay is unavailable or returned an invalid startup response", listened: false });
@@ -162,7 +186,15 @@ try {
   assert.equal((observed.apiStop as { code: number }).code, 0);
   assert.equal((observed.relayFinalStop as { code: number }).code, 0);
   assert.equal(observed.relaySocketAfterTeardown, "removed");
-  assert.equal(observed.providerCalls, 2);
+  assert.deepEqual(observed.meAttributes, ["email", "organizationId", "roles", "userId"]);
+  assert.equal(observed.rolesInContract, true);
+  assert.deepEqual(observed.participantCredential, { status: 401, body: JSON.stringify({ error: "unauthorized" }) });
+  assert.deepEqual(observed.serviceCredential, { status: 401, body: JSON.stringify({ error: "unauthorized" }) });
+  assert.equal(observed.otherCredentialsCalledProvider, false);
+  assert.deepEqual(observed.meRevoked, { status: 401, error: "unauthorized" });
+  assert.deepEqual(observed.diagnosticsLeak, []);
+  assert.ok(diagnostics.includes("gefi-api listening") && diagnostics.includes("gefi identity relay listening"), "diagnostics were captured");
+  assert.equal(observed.providerCalls, 3);
   console.log("PASS: offline operator handoff rehearsal");
 } finally {
   globalThis.fetch = realFetch;
