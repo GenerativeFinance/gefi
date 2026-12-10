@@ -1,0 +1,106 @@
+{
+  "id": "gfm48-construction-capitalization-v1",
+  "experimentId": "GF-M48",
+  "issue": 160,
+  "registeredAt": "2026-12-10",
+  "registeredBy": "Session 07",
+  "declaredBeforeExecution": true,
+  "registrationNote": "Fixtures, hand-derived expectations, criteria and status rule are committed before the scorer exists or the producer is run on these cases. Thresholds are exact invariants only.",
+  "engine": "gefi_quant.debt_construction.construction_capitalization",
+  "producerVersion": "debt-construction-capitalization-1.0.0",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/debt_construction.py",
+    "sha256": "230183f76f1dcbe349478ad783cc4ee548b4ff358d07ab876f9b42eececa2865"
+  },
+  "dependencies": [
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/debt.py",
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/reference_common.py",
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    }
+  ],
+  "fixtures": {
+    "path": "evaluation/fixtures/gfm48-construction-capitalization-v1.json",
+    "sha256": "be425c25be49a992e572b7e6b5f6972386f8b7ccf54947739579a46b7d8742fd"
+  },
+  "dataRights": "public synthetic hand-constructed cases; no customer, lender, market or personal data",
+  "informationCutoff": "Not applicable: invented contractual terms, no observed data.",
+  "baseline": "No comparative baseline. Expectations are hand-derived literals; the scorer also recomputes each row independently from the stated contract with exact rationals and half-even posting.",
+  "criteria": [
+    {
+      "id": "exact-rows",
+      "measure": "Every expected field of every period row, computationStatus, code and handoff equals the hand-derived literal.",
+      "threshold": "all equal"
+    },
+    {
+      "id": "independent-recomputation",
+      "measure": "Each produced row equals an independent recomputation from the stated contract.",
+      "threshold": "all equal"
+    },
+    {
+      "id": "closure",
+      "measure": "cash, principal and interest residuals are 0 in every row; a computed path's handoff equals its last row's closing cash and principal at its endExclusive with zero unpaid coupon and fees.",
+      "threshold": "all hold"
+    },
+    {
+      "id": "capitalization-timing",
+      "measure": "Period k accrual uses opening principal plus period k draw, excluding period k capitalization; period k+1 opening principal includes it.",
+      "threshold": "all hold"
+    },
+    {
+      "id": "commitment-bound",
+      "measure": "closing principal <= commitment and undrawn = commitment - closing principal in every row.",
+      "threshold": "all hold"
+    },
+    {
+      "id": "denied-draw",
+      "measure": "A draw above remaining capacity is reported as deniedDrawMinor and never posted.",
+      "threshold": "all hold"
+    },
+    {
+      "id": "half-even",
+      "measure": "Exact .5 accruals post half-even (1.5 -> 2, 2.5 -> 2).",
+      "threshold": "all hold"
+    },
+    {
+      "id": "blocked-prefix",
+      "measure": "The first positive funding shortfall ends the path with status blocked, code CONSTRUCTION_FUNDING_REQUIRED, no later rows and a null handoff.",
+      "threshold": "all hold"
+    },
+    {
+      "id": "explicit-refusal",
+      "measure": "Each refusal case raises its exact NumericalError code and field, or for proof_required returns blocked/UNSUPPORTED_CAPABILITY without rows.",
+      "threshold": "all match"
+    },
+    {
+      "id": "v1-preserved",
+      "measure": "debt.py bytes equal the GF-M48 v1 measured producer; the GF-M48 v1 protocol and the 2026-12-07 construction observation are byte-identical and the observation replays.",
+      "threshold": "all hold"
+    }
+  ],
+  "preserved": {
+    "gfM48Protocol": {
+      "path": "evaluation/gfm_protocols/GF-M48.json",
+      "sha256": "450a55fd342e3b8006360a0d4dfbd7baf7bc16395ee2d59121cd1eac3d6cc3d4"
+    },
+    "v1DebtProducerSha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+    "constructionObservation": {
+      "path": "services/quant-engine/tests/reference_studies/debt-construction-capitalization-2026-12-07-observed.json",
+      "sha256": "46e3eec2db70dad408453ff681f9d1f73a7bbe3f20d800d9be08793bde5f02fe"
+    }
+  },
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion cannot be measured; otherwise passed. A retry appends attempt-N and never replaces an earlier attempt.",
+  "admission": "Not admitted. This is model-local synthetic conformance evidence; registry declaration, activation, authorised runs and retained service attempts remain with their owners.",
+  "proofStatus": "unsupported_complete_workload",
+  "limitations": [
+    "Invented contractual cases only; no financing-cost, refinancing or lender-term validity is measured.",
+    "One fixed-rate construction facility per case, as the producer supports."
+  ]
+}
