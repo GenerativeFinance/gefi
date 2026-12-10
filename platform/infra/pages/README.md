@@ -81,6 +81,8 @@ A PR reopened between the recheck and the push is a residual cross-system race. 
 
 This workflow changes GitHub branches only. It makes no Cloudflare calls. Deleting a mirror does not delete the `gefi-pr-previews` deployments built from it, nor necessarily their `pages-fork-pr-<N>.gefi-pr-previews.pages.dev` alias or immutable URLs. Cloudflare keeps preview deployments under its own retention and deletion rules. Check the alias behaviour on a disposable preview before relying on it, and delete deployments separately, as an owner action.
 
+**Offline lifecycle fixtures.** `platform/ci/tests/test_pages_lifecycle.py` runs `select-target.py`, `stage-fork.py`, the publisher's push step (read verbatim from `pages-publish.yml`) and `reconcile_forks.py` against a local bare repository in place of github.com. It covers a closed or reopened PR, a stale head, a repeated attempt with an unchanged tree, a retry facing a different tree, a missing, ambiguous or moved ref, a failed lookup, mirror provenance, and statuses read from the source head. The smoke probes of the landing page and dashboard are covered by `test_pages_smoke.py`. Until a real fork PR has gone through build, publish, verify and cleanup, these fixtures are the only end-to-end evidence.
+
 **Post-merge test (repository owner; nothing here has run in production).**
 
 1. Dispatch the workflow on `main`. Expect a normal runner start with jobs `plan` (success) and `cleanup` (skipped), and a summary with `0 reserved ref(s)` while no fork PR exists.
