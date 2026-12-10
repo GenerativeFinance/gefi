@@ -87,5 +87,34 @@ class Gfm07ResearchHandoff(unittest.TestCase):
         self.assertEqual({p: p.read_bytes() for p in sorted(handoff.RESULTS.iterdir())}, before)
 
 
+    def test_final_cohort_and_label_boundaries(self):
+        # From the public generator only. The held-out cohort is a firm namespace (entity rule, no time rule): ids are
+        # exactly PREFIX-F0000..F(n-1). The warning label is strict: covered days < horizonDays (30), so a firm
+        # covering 29 days is a failure and one covering exactly 30 is not; the frozen final draw has such edge firms.
+        dgp = handoff.dgp
+        seed, horizon = PROTOCOL["dgp"]["seeds"]["final"], PROTOCOL["warning"]["horizonDays"]
+        order = PROTOCOL["ladder"]["settlementOrder"]
+        self.assertEqual((seed, horizon, order), (7, 30, "inflows_before_outflows"))
+        expected = {"training": ("TR", 300, 65, 124, 1, 1), "holdout": ("HO", 600, 152, 286, 2, 2)}
+        ids = {}
+        for name, (prefix, n, within, within90, edge29, edge30) in expected.items():
+            part = PROTOCOL["partitions"][name]
+            self.assertEqual((part["prefix"], part["firms"]), (prefix, n))
+            pop = dgp.population(prefix, seed, n)
+            ids[name] = {f["id"] for f in pop}
+            self.assertEqual(ids[name], {f"{prefix}-F{i:04d}" for i in range(n)})
+            covered = [dgp.realise(seed, f, order) for f in pop]
+            days = [r["daysCovered"] for r in covered]
+            self.assertEqual((days.count(horizon - 1), days.count(horizon)), (edge29, edge30))
+            self.assertEqual(sum(d < horizon for d in days), within)
+            self.assertEqual(sum(r["failedAccount"] is not None for r in covered), within90)
+            # Failing inside the 30-day warning horizon implies failing inside the 90-day realisation.
+            self.assertTrue(all(r["failedAccount"] is not None for r in covered if r["daysCovered"] < horizon))
+        self.assertFalse(ids["training"] & ids["holdout"])
+        final = next(a for a in json.loads(handoff.HANDOFF.read_bytes())["attempts"] if a["stage"] == "final")
+        self.assertEqual({k: v["failedWithinHorizon"] for k, v in final["partitions"].items()}, {"training": 65, "holdout": 152})
+        self.assertEqual(json.loads(handoff.HANDOFF.read_bytes())["cohortRule"]["holdout"], "entity")
+
+
 if __name__ == "__main__":
     unittest.main()
