@@ -6,7 +6,7 @@
 //   2. long labels: every heading, button, link, label, badge, table header and term gets a long unbroken
 //      suffix, and the page must still not scroll sideways;
 //   3. focus order (100 % and 400 %, page as loaded): Tab from the top of the page until focus leaves it. The
-//      first stop is the skip link and it moves focus into main; no positive tabindex; each stop follows the
+//      first stop is the skip link (or, when the page focuses its own h1 in main on load, a stop inside main) and the skip link moves focus into main; no positive tabindex; each stop follows the
 //      previous one in document order; each stop has a visible focus indicator, a non-zero box, and at least
 //      part of it is on screen and not covered by another element (WCAG 2.4.11); no stop repeats (no trap),
 //      except Tab moving between the sub-fields of one date or time input. On /data, opening another version by
@@ -88,7 +88,6 @@ const stop = (page) => page.evaluate(() => {
   const backward = Boolean(prev && prev !== el && prev.isConnected && (prev.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING));
   window.__prev = el;
   const r = el.getBoundingClientRect();
-  const s = getComputedStyle(el);
   // The indicator may be drawn by a wrapper through :focus-within (the workspace search field does this).
   const drawn = (n) => { const c = getComputedStyle(n); return (c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0) || (c.boxShadow && c.boxShadow !== "none"); };
   let ringed = drawn(el);
@@ -123,7 +122,12 @@ for (const zoom of ZOOMS) {
     await page.goto(base + route, { waitUntil: "networkidle" });
 
     if (FOCUS_ZOOMS.has(zoom)) {
-      await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); delete window.__prev; });
+      // A page may move focus to its own h1 inside main on load (the workspace not-found page, #999, does this on
+      // purpose). That also bypasses the navigation, so the walk then starts there and its first stop must be in main.
+      const loadFocus = await page.evaluate(() => { const el = document.activeElement; return el?.tagName === "H1" && el.closest("main") ? `h1 "${el.textContent.trim().slice(0, 40)}"` : "body"; });
+      row.loadFocus = loadFocus;
+      if (loadFocus === "body") await page.evaluate(() => { document.activeElement?.blur?.(); window.scrollTo(0, 0); });
+      await page.evaluate(() => { delete window.__prev; });
       const stops = [];
       for (let i = 0; i < MAX_STOPS; i++) {
         await page.keyboard.press("Tab");
@@ -131,7 +135,8 @@ for (const zoom of ZOOMS) {
         if (s.repeat && s.segmented && stops.at(-1)?.key === s.key) continue; // date fields: Tab moves between sub-fields
         if (s.end || s.repeat) { if (s.repeat && s.key !== 1) fail(zoom, route, "focus-trap", `returned to stop ${s.key} ${s.label}`); break; }
         stops.push(s);
-        if (i === 0 && !s.skip) fail(zoom, route, "skip-link", `first stop is ${s.label}`);
+        if (i === 0 && loadFocus === "body" && !s.skip) fail(zoom, route, "skip-link", `first stop is ${s.label}`);
+        if (i === 0 && loadFocus !== "body" && !s.inMain) fail(zoom, route, "skip-link", `focus starts on ${loadFocus} but the first stop leaves main: ${s.label}`);
         if (s.positive) fail(zoom, route, "positive-tabindex", s.label);
         if (s.backward) fail(zoom, route, "order", `${s.label} comes before the previous stop in the document`);
         if (!s.size) fail(zoom, route, "invisible-target", s.label);
@@ -142,8 +147,10 @@ for (const zoom of ZOOMS) {
       row.stops = stops.length;
       // The skip link moves focus into main.
       await page.goto(base + route, { waitUntil: "networkidle" });
-      await page.evaluate(() => document.activeElement?.blur?.());
-      await page.keyboard.press("Tab");
+      if (loadFocus === "body") {
+        await page.evaluate(() => document.activeElement?.blur?.());
+        await page.keyboard.press("Tab");
+      } else await page.locator(".skip-link").first().focus();
       await page.keyboard.press("Enter");
       await page.keyboard.press("Tab");
       const inMain = await page.evaluate(() => Boolean(document.activeElement?.closest("main")));
