@@ -72,7 +72,7 @@ try {
     assert.match(await normalized(result.locator("details")), /vc-valuation-2026-12-04.*24 reference checks in 15 executions/);
     const registry = result.getByRole("link", { name: "Check authorized project availability" });
     assert.equal(await registry.getAttribute("href"), "/workspace/models");
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth) <= 0);
     if (width === 1440) {
       await registry.press("Enter");
       await page.getByRole("heading", { name: "Authorized models", exact: true }).waitFor();
