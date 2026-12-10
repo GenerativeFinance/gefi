@@ -50,6 +50,7 @@
       "triggers": [
         "pull_request",
         "push",
+        "schedule",
         "workflow_dispatch"
       ],
       "paths": {
@@ -118,11 +119,13 @@
       "paths": {
         "pull_request": [
           "infrastructure/cloudflare/**",
-          ".github/workflows/deploy-cloudflare.yml"
+          ".github/workflows/deploy-cloudflare.yml",
+          "platform/ci/cloudflare_release.py"
         ],
         "push": [
           "infrastructure/cloudflare/**",
-          ".github/workflows/deploy-cloudflare.yml"
+          ".github/workflows/deploy-cloudflare.yml",
+          "platform/ci/cloudflare_release.py"
         ]
       },
       "jobs": {
@@ -202,6 +205,7 @@
     "native-service-distribution.yml": {
       "triggers": [
         "pull_request",
+        "push",
         "workflow_call",
         "workflow_dispatch"
       ],
@@ -209,6 +213,17 @@
         "pull_request": [
           "platform/services/zk-verifier/**",
           "platform/packages/service-contracts/**",
+          "platform/packages/schemas/src/domain/**",
+          "platform/ci/scan_release.py",
+          "platform/compliance/**",
+          ".github/workflows/native-service-distribution.yml"
+        ],
+        "push": [
+          "platform/services/zk-verifier/**",
+          "platform/packages/service-contracts/**",
+          "platform/packages/schemas/src/domain/**",
+          "platform/ci/scan_release.py",
+          "platform/compliance/**",
           ".github/workflows/native-service-distribution.yml"
         ]
       },
@@ -373,6 +388,7 @@
       "triggers": [
         "pull_request",
         "push",
+        "schedule",
         "workflow_dispatch"
       ],
       "paths": {
