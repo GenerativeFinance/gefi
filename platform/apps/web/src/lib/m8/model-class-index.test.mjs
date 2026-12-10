@@ -33,6 +33,20 @@ test("result links point at the evidence page sections and protocols carry their
   for (const s of all) assert.match(s.protocol, /(sha256|commit) [0-9a-f]{12}$/, s.experimentId);
 });
 
+test("each study links its pinned protocol file, which exists with the recorded SHA-256", async () => {
+  const { createHash } = await import("node:crypto");
+  const root = new URL("../../../../../../", import.meta.url);
+  const recorded = Object.fromEntries([evidence.runway.experiment, evidence.generator, ...evidence.supplemental]
+    .map((s) => [s.experimentId, Object.values(s.source).find((f) => /^platform\/evaluation\/(gfm_)?protocols\//.test(f.path))]));
+  for (const s of index.classes.flatMap((c) => c.studies)) {
+    const pinned = recorded[s.experimentId];
+    assert.equal(s.protocolHref, `https://github.com/GenerativeFinance/gefi/blob/main/${pinned.path}`);
+    assert.equal(s.protocolFile, pinned.path.replace(/^platform\//, ""));
+    const bytes = readFileSync(new URL(pinned.path, root));
+    assert.equal(createHash("sha256").update(bytes).digest("hex"), pinned.sha256, s.experimentId);
+  }
+});
+
 test("strategy backtesting is empty on main and names, but does not link, the open PRs", () => {
   const backtest = byId.strategy_backtesting;
   assert.equal(backtest.studies.length, 0);
@@ -41,7 +55,8 @@ test("strategy backtesting is empty on main and names, but does not link, the op
 
 test("a malformed extract makes the whole index unavailable, never partial", () => {
   for (const broken of [null, {}, { ...evidence, schema: "v0" }, { ...evidence, supplemental: [{ experimentId: "X" }] },
-    { ...evidence, generator: { ...evidence.generator, protocolCommit: "not-a-digest" } }]) {
+    { ...evidence, generator: { ...evidence.generator, protocolCommit: "not-a-digest" } },
+    { ...evidence, generator: { ...evidence.generator, source: { results: evidence.generator.source.generatorFinal } } }]) {
     const result = modelClassIndex(broken);
     assert.equal(result.state, "unavailable");
     assert.equal("classes" in result, false);

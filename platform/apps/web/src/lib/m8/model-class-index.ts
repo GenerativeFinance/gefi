@@ -21,6 +21,9 @@ export type IndexedStudy = Readonly<{
   status: string;
   attempt: string;
   protocol: string;
+  /** The pinned protocol file in the repository, the same link /evaluation/evidence gives under Sources. */
+  protocolFile: string;
+  protocolHref: string;
   resultHref: string;
 }>;
 export type ClassEntry = Readonly<{
@@ -31,25 +34,40 @@ export type ModelClassIndex =
   | { state: "unavailable"; reason: string };
 
 const digest = z.string().regex(/^[0-9a-f]{40,64}$/);
+const pinned = z.object({ path: z.string().regex(/^platform\/[\w./-]+$/), sha256: z.string().regex(/^[0-9a-f]{64}$/) });
+// A study's sources must hold exactly one protocol file; the index links that file.
+const protocolSource = z.record(z.string(), pinned).transform((files, ctx) => {
+  const protocols = Object.values(files).filter((f) => /^platform\/evaluation\/(gfm_)?protocols\//.test(f.path));
+  if (protocols.length !== 1) {
+    ctx.addIssue({ code: "custom", message: "expected exactly one protocol source" });
+    return z.NEVER;
+  }
+  return { protocol: protocols[0] };
+});
+// The same repository link the evidence page uses for its source files.
+const REPO = "https://github.com/GenerativeFinance/gefi/blob/main/";
 const extract = z.object({
   schema: z.literal("gefi.web.evaluation-evidence.v1"),
   runway: z.object({
     experiment: z.object({
       experimentId: z.string().min(1), protocolVersion: z.string().min(1), status: z.string().min(1),
-      source: z.object({ protocol: z.object({ path: z.string().min(1), sha256: digest }) }),
+      source: protocolSource,
     }),
   }),
   generator: z.object({
     experimentId: z.string().min(1), protocolId: z.string().min(1), protocolVersion: z.string().min(1),
     protocolCommit: digest, stage: z.string().min(1), attempt: z.union([z.string(), z.number()]), status: z.string().min(1),
+    source: protocolSource,
   }),
   supplemental: z.array(z.object({
     experimentId: z.string().min(1), protocolId: z.string().min(1), protocolVersion: z.string().min(1),
     protocolCommit: digest, stage: z.string().min(1), attempt: z.union([z.string(), z.number()]), status: z.string().min(1),
+    source: protocolSource,
   })),
 });
 
 const short = (value: string) => value.slice(0, 12);
+const file = (protocol: { path: string }) => ({ protocolFile: protocol.path.replace(/^platform\//, ""), protocolHref: REPO + protocol.path });
 // Which class each recorded protocol belongs to. A study the extract adds later stays out of the index until it is
 // classified here, and the unit test fails so that it is not silently dropped.
 export const PROTOCOL_CLASS: Record<string, ModelClassId> = {
@@ -81,17 +99,17 @@ export function modelClassIndex(input: unknown): ModelClassIndex {
   const m38 = data.runway.experiment;
   studies.push({ key: m38.experimentId, study: {
     experimentId: m38.experimentId, title: TITLE[m38.experimentId] ?? m38.experimentId, status: m38.status, attempt: "registered study",
-    protocol: `${m38.source.protocol.path} ${m38.protocolVersion} · sha256 ${short(m38.source.protocol.sha256)}`,
-    resultHref: "/evaluation/evidence#m38-heading" } });
+    protocol: `${m38.experimentId} ${m38.protocolVersion} · sha256 ${short(m38.source.protocol.sha256)}`,
+    ...file(m38.source.protocol), resultHref: "/evaluation/evidence#m38-heading" } });
   const g = data.generator;
   studies.push({ key: g.protocolId, study: {
     experimentId: g.experimentId, title: TITLE[g.protocolId] ?? g.protocolId, status: g.status, attempt: `${g.stage} attempt ${g.attempt}`,
     protocol: `${g.protocolId} ${g.protocolVersion} · commit ${short(g.protocolCommit)}`,
-    resultHref: "/evaluation/evidence#eng28-heading" } });
+    ...file(g.source.protocol), resultHref: "/evaluation/evidence#eng28-heading" } });
   for (const s of data.supplemental) studies.push({ key: s.protocolId, study: {
     experimentId: s.experimentId, title: TITLE[s.protocolId] ?? s.protocolId, status: s.status, attempt: `${s.stage} attempt ${s.attempt}`,
     protocol: `${s.protocolId} ${s.protocolVersion} · commit ${short(s.protocolCommit)}`,
-    resultHref: `/evaluation/evidence#${s.experimentId.toLowerCase()}-heading` } });
+    ...file(s.source.protocol), resultHref: `/evaluation/evidence#${s.experimentId.toLowerCase()}-heading` } });
   const classes = MODEL_CLASSES.map((c) => {
     const inClass = studies.filter(({ key }) => PROTOCOL_CLASS[key] === c.id).map(({ study }) => study);
     return { ...c, studies: inClass, emptyNote: inClass.length ? null : EMPTY_NOTE[c.id] };

@@ -27,18 +27,19 @@ export function ModelClassIndexView({ index }: { index: ModelClassIndex }) {
           <p className="sm mu">{c.asks}</p>
           {c.studies.length === 0 ? (
             <p className="sm" data-testid={`class-${c.id}-empty`}>
-              <span className="chip wa">No recorded study</span> {c.emptyNote}
+              <span className="chip wa">Evidence unavailable</span> {c.emptyNote}
             </p>
           ) : (
             <ul className="col" style={{ listStyle: "none", padding: 0, gap: 8 }}>
               {c.studies.map((s) => (
                 <li key={s.experimentId} className="col" data-testid={`study-${s.experimentId}`}>
                   <span>
-                    <b>{s.experimentId}</b> · {s.title} ·{" "}
+                    <Link href={s.resultHref} aria-label={`${s.experimentId} recorded result`}><b>{s.experimentId}</b></Link> · {s.title} ·{" "}
                     <span className={`chip ${STATUS_CHIP[s.status] ?? "wa"}`}>{s.status}</span> · {s.attempt}
                   </span>
-                  <span className="xs mu" style={{ overflowWrap: "anywhere" }}>Protocol: {s.protocol}</span>
-                  <Link className="sm" href={s.resultHref}>Inspect the {s.experimentId} result and its protocol</Link>
+                  <span className="xs mu" style={{ overflowWrap: "anywhere" }}>
+                    Protocol: {s.protocol} · <a href={s.protocolHref} aria-label={`${s.experimentId} protocol file ${s.protocolFile}`}>{s.protocolFile}</a>
+                  </span>
                 </li>
               ))}
             </ul>
