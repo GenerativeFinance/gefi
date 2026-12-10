@@ -96,6 +96,22 @@ The module proves a canonical encode, decode and display cycle in memory. A real
 
 Until items 1–4 exist, the `/data` draft (#1081) keeps markings in the tab. Nothing in the web claims that a marking was stored or reviewed.
 
+### Binding examples (fixture level only)
+
+`apps/web/src/lib/m8/field-classification-binding-examples.ts` shows items 1 and 5 as synthetic fixtures. A record is bound to tenant, project, dataset, schema hash and revision. It is not wired to a table, route or the shared schema. Its tests pin how a reader of `SYN-LOANS` resolves the stored records:
+
+| Stored | Reader sees |
+| --- | --- |
+| nothing | `not_recorded`, which is not the same as nothing sensitive |
+| only an older format-1 record, bound to `datasetVersion` and unscoped | `older_record_only`, not applied |
+| a record for an earlier schema hash of the same project and dataset | `schema_changed`, not applied |
+| a record with the same dataset and hash, but in another project | `other_project_only`, not applied |
+| pending-review records for the exact binding | the highest revision; `none marked` when it marks nothing |
+| two records claiming the highest revision | `conflicting_revisions`; neither is shown |
+| markings outside the schema, a non-pending status or a revision below 1 | `unreadable`; nothing is shown as classified |
+
+These are proposals for the #85 owner. A real tenant and project come from the authenticated scope, never from the client.
+
 ## What this does not establish
 
 A marking is a provider's declaration. It does not prove that the data actually contains sensitive values, that an unmarked field is safe, or that any privacy control applies. No connected service reads these markings.
