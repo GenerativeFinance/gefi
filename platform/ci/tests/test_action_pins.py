@@ -1,4 +1,4 @@
-"""#970: external actions are pinned to commits; native workflows are reported as exempt."""
+"""#970: external actions are pinned to commits; an exempt workflow is reported, and none is exempt now."""
 import contextlib
 import io
 from pathlib import Path
@@ -65,9 +65,15 @@ class ActionPinTests(unittest.TestCase):
 
     def test_native_workflows_are_reported_exempt_not_skipped(self):
         native = PINNED.replace(f"actions/checkout@{SHA} # v4.2.2", "actions/checkout@v4.2.2")
-        code, result = self.check({name: native for name in action_pins.EXEMPT} | {"w.yml": PINNED})
-        self.assertEqual(code, 0)
-        self.assertEqual(result["exempt"], {name: 1 for name in action_pins.EXEMPT})
+        with tempfile.TemporaryDirectory() as directory:
+            for name, text in {"native.yml": native, "w.yml": PINNED}.items():
+                (Path(directory) / name).write_text(text)
+            result = action_pins.check(directory, exempt=("native.yml",))
+            self.assertEqual((result["problems"], result["exempt"]), ([], {"native.yml": 1}))
+            self.assertIn("native.yml", action_pins.check(directory, exempt=())["problems"][0])
+
+    def test_no_workflow_is_exempt_any_more(self):
+        self.assertEqual(action_pins.EXEMPT, ())
 
     def test_toolchain_drift_is_reported_and_fails_only_when_strict(self):
         drifted = PINNED.replace("runs-on: ubuntu-24.04", "runs-on: ubuntu-latest").replace(
