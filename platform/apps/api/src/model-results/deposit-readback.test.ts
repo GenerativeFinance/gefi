@@ -152,3 +152,28 @@ it("queue 02-075 returns stored receipt-bound bytes and refuses recomputed/alter
     retrieveReceipt: async (s, id) => ({ ...(await f.ports.retrieveReceipt(s, id)), bytes: reformatted }) };
   await expect(readDepositResult(swapped, select(f.resultId, "deposit-retention-grouped-1_0_0"))).rejects.toThrow("deposit_artifact_identity");
 });
+
+it("refuses horizon tables and balance dates that are not the manifest's (#195)", async () => {
+  const read = async (which: typeof retention, input: unknown, payload: unknown, key: string, id: DepositModelVersionId) => {
+    const f = await admitted(which, input, new TextEncoder().encode(JSON.stringify(payload)), key);
+    return readDepositResult(f.ports, select(f.resultId, id));
+  };
+  const cohort = JSON.parse(new TextDecoder().decode(outputs.retention));
+  const balance = JSON.parse(new TextDecoder().decode(outputs.balance));
+  // Unchanged bytes read back, with every horizon table listing exactly the declared horizons.
+  for (const segment of cohort.segments) for (const table of [segment.customerRetention.atHorizons, segment.migrationAsExitSensitivity.atHorizons])
+    if (table.length) expect(table.map((h: { day: number }) => h.day)).toEqual(example.input.retentionHorizonsDays);
+  await expect(read(retention, example.input, cohort, "horizons-ok", "deposit-retention-grouped-1_0_0")).resolves.toBeTruthy();
+  const shifted = clone(cohort);
+  shifted.segments[0].customerRetention.atHorizons[1].day += 1;
+  await expect(read(retention, example.input, shifted, "horizons-shifted", "deposit-retention-grouped-1_0_0")).rejects.toThrow("deposit_horizon_identity");
+  const dropped = clone(cohort);
+  dropped.segments[0].migrationAsExitSensitivity.atHorizons.pop();
+  await expect(read(retention, example.input, dropped, "horizons-dropped", "deposit-retention-grouped-1_0_0")).rejects.toThrow("deposit_horizon_identity");
+  const redated = clone(balance);
+  redated.segments.find((s: { balances?: unknown }) => s.balances).balances.referenceDate = "1999-01-01";
+  await expect(read(behaviour, balanceInput, redated, "balance-redated", "deposit-behavior-1_0_0")).rejects.toThrow("deposit_horizon_identity");
+  const horizonless = clone(balance);
+  horizonless.segments.find((s: { retention?: { atHorizons: unknown[] } }) => s.retention?.atHorizons.length).retention.atHorizons.reverse();
+  await expect(read(behaviour, balanceInput, horizonless, "balance-reordered", "deposit-behavior-1_0_0")).rejects.toThrow("deposit_horizon_identity");
+});

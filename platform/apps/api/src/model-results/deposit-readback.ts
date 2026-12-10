@@ -103,6 +103,19 @@ export async function readDepositResult(ports: DepositReadPorts, rawSelection: D
   if ("cohortId" in output && (output.cohortId !== input.cohortId || output.sourceId !== input.sourceId)) fail("cohort_identity");
   if (selected.cohortId !== undefined && (!("cohortId" in output) || output.cohortId !== selected.cohortId)) fail("cohort_selection");
   if ("currency" in output && (output.currency !== input.currency || output.minorDigits !== input.minorDigits)) fail("currency_identity");
+  // Horizon and date labels are part of the result's meaning: every per-segment horizon table must list exactly the
+  // manifest's retentionHorizonsDays (or be empty for a segment without accounts), and balance dates must be the
+  // manifest's reference date and cutoff. The configuration digest alone binds the input, not these labels (#195).
+  const horizons = canonical(input.retentionHorizonsDays);
+  for (const segment of output.segments as Record<string, any>[]) {
+    const tables = [segment.customerRetention?.atHorizons, segment.migrationAsExitSensitivity?.atHorizons,
+      segment.retention?.atHorizons, segment.retentionMigrationAsExit].filter(t => t !== undefined);
+    for (const table of tables) {
+      if (!Array.isArray(table) || (table.length > 0 && canonical(table.map((h: { day?: unknown }) => h?.day)) !== horizons)) fail("horizon_identity");
+    }
+    if (segment.balances !== undefined && (segment.balances?.referenceDate !== input.balanceReferenceDate
+      || segment.balances?.cutoffDate !== input.informationCutoff)) fail("horizon_identity");
+  }
 
   // Recheck current evidence permission after a possibly delayed byte read.
   if (!same(await ports.getResult(selected.scope, selected.resultId), result)) fail("result_changed");
