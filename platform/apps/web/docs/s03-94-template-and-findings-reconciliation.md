@@ -23,16 +23,16 @@ Rule for an added template, in order:
 
 | Design issue | 4 December | Added since | Open PRs |
 |---|---:|---:|---:|
-| #94 shared brief | 1 | 0 | 0 |
+| #94 shared brief | 1 | 0 | 1 |
 | #95 shell and onboarding | 3 | 0 | 0 |
 | #96 design system | 1 | 0 | 0 |
 | #97 registry and builder | 6 | 5 | 1 |
 | #98 reviews | 1 | 1 | 0 |
 | #99 scenarios | 2 | 0 | 0 |
-| #100 data | 2 | 1 | 0 |
+| #100 data | 2 | 1 | 1 |
 | #101 evidence | 2 | 1 | 0 |
 | #102 federation | 2 | 0 | 0 |
-| #103 evaluation | 4 | 10 | 5 |
+| #103 evaluation | 4 | 10 | 6 |
 | #104 governance | 2 | 0 | 1 |
 | #105 operations | 2 | 2 | 0 |
 | #106 marketplace | 1 | 1 | 0 |
@@ -41,11 +41,11 @@ Rule for an added template, in order:
 | #109 collaboration | 1 | 0 | 0 |
 | #110 funding | 1 | 0 | 0 |
 | #111 learning and resources | 3 | 5 | 2 |
-| #112 administration | 2 | 0 | 0 |
+| #112 administration | 2 | 0 | 1 |
 | #328 public pages | 10 | 2 | 1 |
-| **Total** | **49** | **32** | **10** |
+| **Total** | **49** | **32** | **14** |
 
-Every design, model and product issue number was read through the GitHub API on 9 December 2026. Each introducing PR was found from the commit that added the page file.
+Every design, model and product issue number was read through the GitHub API on 9 December 2026. On 10 December, four templates proposed since then were added to the open-PR column. Each introducing PR references its design issue: `/data/connector-recovery` (#1119, #100), `/evaluation/model-classes` (#1112, #103), `/admin/activity` (#1109, #112), and the test-only `/programme/recovery-check` (#1095, #94). Each introducing PR was found from the commit that added the page file.
 
 `template-coverage.test.mjs` walks `src/app` and fails in four situations:
 

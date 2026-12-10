@@ -121,7 +121,7 @@ export const COORDINATOR_17_AT_8FF9AB76: readonly string[] = [
   "(workspace)/reviews/cash/page.tsx", "(workspace)/reviews/operation/page.tsx",
 ];
 
-/** Templates proposed by open PRs (9 December 2026). Each may or may not exist on a given revision. */
+/** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
@@ -133,6 +133,12 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/resources/methods/strategy-construction-engine/page.tsx", "/resources", 111, 789, 187),
   near("(public)/resources/methods/reversal-detector/page.tsx", "/resources", 111, 744, 166),
   near("(public)/explore/models/securitization-modeler/page.tsx", "/explore/models", 328, 741, 162),
+  // Proposed on 10 December 2026; each introducing PR references the design issue.
+  named("(workspace)/data/connector-recovery/page.tsx", 100, 1119),
+  named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
+  named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
+  named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
