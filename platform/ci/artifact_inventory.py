@@ -33,10 +33,10 @@ import urllib.request
 
 API = "https://api.github.com"
 PER_PAGE = 100
-# (pattern, group). Release evidence: #1054's Worker bundles, #93's future deploy record, and platform-ci's release
-# gate and recovery drill. Native: the four native workflows and platform-ci's genuine native proof.
+# (pattern, group). Release evidence: #1054's Worker bundles, #1070's candidate decisions, #93's future deploy record,
+# and platform-ci's release gate and recovery drill. Native: the four native workflows and platform-ci's genuine native proof.
 _RULES = (
-    (re.compile(r"^cloudflare-(bundles|release)-"), "release"),
+    (re.compile(r"^cloudflare-(bundles|candidate|release)-"), "release"),
     (re.compile(r"^release-(assessment|recovery-drill)$"), "release"),
     (re.compile(r"^(native-proof|admitted-native|durable-native|bounded-checks|native-resource|service-distribution)-"), "native"),
 )

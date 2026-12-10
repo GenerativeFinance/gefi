@@ -12,7 +12,7 @@ import artifact_inventory as inventory
 ROOT = Path(__file__).resolve().parents[3]
 SHA = "a" * 40
 NATIVE_WORKFLOWS = {"admitted-native-artifact.yml", "durable-native-job.yml", "native-resource-limits.yml", "native-service-distribution.yml"}
-RELEASE_NAMES = {"cloudflare-bundles-attempt-<n>", "release-assessment", "release-recovery-drill"}
+RELEASE_NAMES = {"cloudflare-bundles-attempt-<n>", "cloudflare-candidate-attempt-<n>", "release-assessment", "release-recovery-drill"}
 # Run 48346608360 (platform-ci, pull_request, 2026-12-09): the summary and the seven lane artifacts, in bytes.
 RUN = 48346608360
 RUN_ARTIFACTS = {"financial-conformance-summary": 1842551, "platform-typescript": 1160, "platform-python": 755, "platform-containers": 532,
@@ -63,6 +63,9 @@ class ClassifyTests(unittest.TestCase):
         cases = {f"platform-production-advisories-{SHA}": ("platform-production-advisories-<sha>", "ci"),
                  "pages-48346608360-2": ("pages-<n>-<n>", "ci"), "dependency-audit-ruby": ("dependency-audit-ruby", "ci"),
                  "cloudflare-bundles-attempt-3": ("cloudflare-bundles-attempt-<n>", "release"),
+                 # #1070's candidate decision (run 48430835562, artifact 16348780654) and #93's future deploy record.
+                 "cloudflare-candidate-attempt-1": ("cloudflare-candidate-attempt-<n>", "release"),
+                 "cloudflare-release-staging": ("cloudflare-release-staging", "release"),
                  "release-recovery-drill": ("release-recovery-drill", "release"),
                  f"native-proof-{SHA}": ("native-proof-<sha>", "native"), f"bounded-checks-{SHA}": ("bounded-checks-<sha>", "native"),
                  "gfm65-v2-results": ("gfm65-v2-results", "ci")}
@@ -100,6 +103,20 @@ class AggregateTests(unittest.TestCase):
         self.assertEqual((2200, 22, [1, 2], 0.005), (coverage["total_count"], coverage["pages_listed"], coverage["pages_read"], coverage["fraction"]))
         self.assertEqual(("2026-12-02T10:00:00Z", "2026-12-09T21:20:00Z"), (coverage["oldest"], coverage["newest"]))
         self.assertEqual(1, self.rows["platform-docker-<sha>"]["count"])
+
+    def test_an_incremental_page_adds_only_artifacts_not_already_counted(self):
+        # A later read overlaps the saved snapshot (as page 3 did on 10 Dec: 40 of 100 ids, all unchanged); only the
+        # new ids count, and #1070's candidate decision joins the release group, not ci.
+        snapshot = run_snapshot()
+        before = inventory.aggregate(snapshot)
+        later = [artifact(30, "cloudflare-candidate-attempt-1", 21429, 10, "claude/zen-brown-yfupay-93-candidate", "2026-12-09T23:28:45Z",
+                          "2027-03-09T23:28:45Z"), snapshot["pages"]["2"][-1], snapshot["pages"]["1"][0]]
+        after = inventory.aggregate(dict(snapshot, pages=dict(snapshot["pages"], **{"3": later})))
+        self.assertEqual(before["coverage"]["sampled"] + 1, after["coverage"]["sampled"])
+        self.assertEqual(before["groups"]["ci"]["bytes"], after["groups"]["ci"]["bytes"])
+        rows = {row["class"]: row for row in after["classes"]}
+        self.assertEqual(("release", 1, 21429), (rows["cloudflare-candidate-attempt-<n>"]["group"], rows["cloudflare-candidate-attempt-<n>"]["count"],
+                                                 rows["cloudflare-candidate-attempt-<n>"]["bytes"]))
 
     def test_run_48346608360_summary_dominates_the_ci_group(self):
         summary = self.rows["financial-conformance-summary"]
