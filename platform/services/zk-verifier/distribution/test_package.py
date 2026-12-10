@@ -160,6 +160,17 @@ class ExactPackageTests(unittest.TestCase):
         mentions=[n for n,data in self.files.items() if n.startswith('notices/') and b'CCADB' in data]
         self.assertEqual(mentions,[attribution['path']])
 
+    def test_ccadb_attribution_is_not_a_rights_decision(self):
+        # Shipping a required attribution satisfies a notice obligation only: webpki-roots stays undecided
+        # and blocked exactly like every other component until the owner records a rights decision.
+        component=next(c for c in self.inventory['components'] if c['name']=='webpki-roots')
+        self.assertIsNone(component['rightsDecisionId'])
+        assessment=json.loads((self.out/'owner-assessment.json').read_text())
+        self.assertEqual(assessment['status'],'blocked')
+        reasons=[f['reason'] for f in assessment['failures'] if f['componentId']==component['id']]
+        self.assertEqual(reasons,['exact_component_rights_unresolved_or_prohibited'],component['id'])
+        self.assertEqual({f['componentId'] for f in assessment['failures']},{c['id'] for c in self.inventory['components']})
+
     def test_missing_ccadb_attribution_in_archive_and_inventory(self):
         component=next(c for c in self.inventory['components'] if c['name']=='webpki-roots')
         path=next(t['path'] for t in component['requiredTexts'] if t['path'].endswith('/CCADB-ATTRIBUTION'))
