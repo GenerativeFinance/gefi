@@ -32,6 +32,7 @@ POSTGRES_FIXTURES = {
         "postgres-tools": "tests/tools.test.ts",
         "postgres-tool-projects": "tests/tool-projects.test.ts",
         "postgres-acceptance": "tests/acceptance.test.ts",
+        "postgres-run-lineage": "tests/run-attempt-lineage.test.ts",
         "postgres-governance": "tests/governance.test.ts",
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
