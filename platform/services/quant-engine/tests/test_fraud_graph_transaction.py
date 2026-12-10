@@ -129,6 +129,52 @@ class TransactionLatencyTests(unittest.TestCase):
         blocked = ft.measure_transaction_latency({**latency_config(), "requestedAssurance": "proof_required"})
         self.assertEqual((blocked["computationStatus"], blocked["code"]), ("blocked", "UNSUPPORTED_CAPABILITY"))
 
+    def test_compute_bound_is_inclusive_and_checked_before_any_graph_is_built(self):
+        # One size of 2,000 edges x (1000 repetitions + 0 warmup) = 2,000,000 = the declared bound: admitted.
+        # 2,001 edges is one evaluation set over: refused before a synthetic graph is built or anything is timed.
+        from gefi_quant import fraud_graph_latency as fgl
+        self.assertEqual(fgl.MAX_EDGE_EVALUATIONS, 2_000_000)
+
+        class Reached(Exception):
+            pass
+
+        def stop(*_):
+            raise Reached
+
+        original = fgl.synthetic_config
+        fgl.synthetic_config = stop
+        try:
+            for payments, admitted in ((1000, True), (1001, False)):
+                c = latency_config(reps=1000, warm=0)
+                c["graphSizes"] = [{"id": "edge", "accounts": 500, "devices": 10, "merchants": 10,
+                                    "accountLinks": 500, "payments": payments}]
+                with self.subTest(edges=1000 + payments):
+                    if admitted:
+                        with self.assertRaises(Reached):
+                            ft.measure_transaction_latency(c)
+                    else:
+                        with self.assertRaises(NumericalError) as raised:
+                            ft.measure_transaction_latency(c)
+                        self.assertEqual((raised.exception.code, raised.exception.field), ("COMPUTE_BOUND", "graphSizes"))
+        finally:
+            fgl.synthetic_config = original
+
+    def test_units_are_integer_nanoseconds_and_older_evidence_stays_unmeasured(self):
+        out = ft.measure_transaction_latency(latency_config(reps=2, warm=0))
+        self.assertEqual(out["units"]["latency"], "integer nanoseconds of wall-clock time (time.perf_counter_ns)")
+        self.assertEqual((out["computationStatus"], out["serviceLevelObjective"], out["experimentStatus"]),
+                         ("measured_environment_dependent", "none_claimed", "not_run"))
+        for row in out["sizes"]:
+            for summary in (row["decisionPerTransaction"], row["graphUpdatePerEdge"]):
+                self.assertEqual(sorted(summary), ["maxNs", "minNs", "p50Ns", "p95Ns", "p99Ns", "samples"])
+                self.assertTrue(all(type(summary[k]) is int for k in summary))
+        # The retained slice-3 producer still measures one whole evaluate_time_split call and says it is not
+        # per-decision latency, and the slice-2 evaluation still reports latency as not measured: this entry
+        # adds a separate measurement and relabels neither.
+        source = (ENGINE / "gefi_quant/fraud_graph_latency.py").read_text()
+        self.assertIn("not per-transaction decision latency", source)
+        self.assertIn("'latency': 'not_measured'", (ENGINE / "gefi_quant/fraud_graph_eval.py").read_text())
+
 
 if __name__ == "__main__":
     unittest.main()
