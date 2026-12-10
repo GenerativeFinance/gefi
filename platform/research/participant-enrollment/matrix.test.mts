@@ -324,3 +324,26 @@ test("E21: the quorum subset is distinct from the participating roster and the d
   await revoke(ref, "alpha", "p2");
   assert.deepEqual(ref.aggregate("r1").denominator, 4);
 });
+
+test("E22: a round's quorum and roster are fixed once opened; an identical request replays, any change is a conflict", async () => {
+  const opened = async (options: Options) => {
+    const ref = fixture(options); await enrol(ref, "alpha", people);
+    const round = ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people, quorum: 3 });
+    ref.submit(contribution(ref, "r1", "p1")); ref.submit(contribution(ref, "r1", "p3"));
+    return { ref, round };
+  };
+  const { ref, round } = await opened(RECOMMENDED);
+  assert.deepEqual(ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people, quorum: 3 }), round);
+  assert.throws(() => ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people, quorum: 2 }), refusal("round_exists", 409));
+  assert.throws(() => ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people.slice(0, 3), quorum: 2 }), refusal("round_exists", 409));
+  assert.deepEqual(ref.round("r1"), round);
+  assert.throws(() => ref.aggregate("r1"), refusal("quorum_not_met", 409));
+  // Contributions bound to the opened policy keep being admitted; receipts are unchanged by the refused requests.
+  assert.equal(ref.receipts("r1").length, 2);
+  ref.submit(contribution(ref, "r1", "p4"));
+  assert.deepEqual(ref.aggregate("r1"), { accepted: 3, quorum: 3, denominator: 4, participating: ["p1", "p3", "p4"], roster: people });
+  // Negative control: if an open round could be redefined, lowering the quorum would release the aggregate early.
+  const mutant = await opened({ ...RECOMMENDED, mutations: new Set(["redefine_open_round"]) });
+  mutant.ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people, quorum: 2 });
+  assert.equal(mutant.ref.aggregate("r1").quorum, 2);
+});

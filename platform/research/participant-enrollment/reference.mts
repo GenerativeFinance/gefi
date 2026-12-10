@@ -23,7 +23,7 @@ export type Options = {
   /** D5: whether a re-enrolment re-admits a participant to rounds frozen under an earlier, revoked decision. */
   reenrollment: "new_rounds_only" | "readmit_frozen";
   /** Negative controls for the matrix's mutation row (E14). Never set outside tests. */
-  mutations?: ReadonlySet<"skip_project_check" | "skip_fingerprint_check" | "skip_revocation_check">;
+  mutations?: ReadonlySet<"skip_project_check" | "skip_fingerprint_check" | "skip_revocation_check" | "redefine_open_round">;
 };
 export const RECOMMENDED: Options = { binding: "policy_v2", legacyModels: "refuse", enrollPermission: "participants:enroll", reenrollment: "new_rounds_only" };
 
@@ -154,6 +154,14 @@ export class EnrollmentReference {
     };
     const round: Round = { id: input.roundId, modelId: model!.id, organizationId: actor.organizationId, projectId: model!.projectId, policy,
       policyHash: sha("gefi/round-policy", policy) };
+    // Once opened, a round's policy (roster, quorum, denominator) is fixed: an identical request replays it; any other
+    // policy under the same round id is a conflict, never a second definition.
+    const opened = this.state.rounds.find((r) => r.id === input.roundId);
+    if (opened && !this.options.mutations?.has("redefine_open_round")) {
+      if (opened.policyHash === round.policyHash) return freeze(opened);
+      refuse(409, "round_exists");
+    }
+    if (opened) { this.state.rounds.splice(this.state.rounds.indexOf(opened), 1); }
     this.state.rounds.push(freeze(round));
     return freeze(round);
   }

@@ -7,7 +7,7 @@ project scope, frozen-roster history, later revocation, retries and restore.
 
 - `reference.mts`: an in-memory model of the proposed append-only decision chain, roster freeze and admission. Options
   are switches; `RECOMMENDED` holds the default proposed for each choice.
-- `matrix.test.mts`: rows E1–E21, run once for each option where the choice changes observable behaviour.
+- `matrix.test.mts`: rows E1–E22, run once for each option where the choice changes observable behaviour.
 
 Fixtures are synthetic organizations, projects and participants. Keys are 64-hex fingerprints, so there is no key
 material, signature or secret. Presenting the frozen fingerprint stands in for the existing Ed25519 check in
@@ -46,6 +46,7 @@ pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../research/parti
 | E19 | Pending enrolment | A `pending` decision never enters an approved roster (403), and no round is written. A later `enrolled` decision is appended, and only then is the participant admitted. | — |
 | E20 | Repeat reads | The frozen roster, its decision-id cutoff and its policy hash read identically, including after later revocation, re-enrolment and new enrolments. The history is append-only: an earlier read is a prefix. | — |
 | E21 | Quorum versus roster | `quorum` is the minimum participating subset (1 to the roster size, otherwise 400 `invalid_quorum`). The denominator stays the whole approved roster. `aggregate` reports participating and roster separately. A later revocation changes neither. | — |
+| E22 | Round opened once | A round's policy (roster, quorum, denominator) is fixed when it opens. An identical `createRound` replays the opened round. A different quorum or roster under the same round id is 409 `round_exists`, and the refused request changes neither the round nor its receipts. Negative control: with redefinition allowed, lowering the quorum releases the aggregate early. | — |
 
 ## Findings for the owner
 
@@ -72,7 +73,7 @@ pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../research/parti
 | D1 project binding | E3 (both variants), E12 | E1, E2, E15 |
 | D2 organization-level models | E11 (both variants) | E1 |
 | D3 enrol permission | E7 | E10 |
-| D4 revocation after freeze | E4 | E16, E21 |
+| D4 revocation after freeze | E4 | E16, E21, E22 |
 | D5 re-enrolment | E5 (both variants) | E18 |
 | D6 key rotation | E6 | E8, E20 |
 | (no decision: invariants) | — | E8, E9, E9b, E13, E14, E17, E19 |
@@ -90,7 +91,7 @@ pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../research/parti
 
 Today nothing imports this reference, so no case gates main. Once the owner records D1–D6 and an implementation
 lands, these rows become blocking tests against the real repository and API:
-- **Always:** E1, E2, E4, E8, E9, E9b, E10, E13, E14, E15, E16, E17, E18, E19, E20, E21.
+- **Always:** E1, E2, E4, E8, E9, E9b, E10, E13, E14, E15, E16, E17, E18, E19, E20, E21, E22.
 - **The chosen variant only:** E3, E5, E6, E7, E11, E12. The other variant's row is dropped.
 
 The decision on E17 (whether admission stays closed after a restore until decisions recorded after the backup are
