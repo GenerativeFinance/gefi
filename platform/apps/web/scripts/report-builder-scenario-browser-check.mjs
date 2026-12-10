@@ -61,8 +61,9 @@ try {
     assert.match(comparison, /^Base RUN-2291 closes Dec 2028 USD 2,643,025 higher than comparison RUN-2292\. Closing-cash difference USD 2,643,025 Convention base closing cash minus comparison closing cash, Dec 2028, USD/);
     assert.match(comparison, /Changed inputs Revenue growth: 6% per month → 2% per month$/);
     const preview = await text(rb.getByTestId("rb-preview"));
-    assert.match(preview, /RUN-2291 · Cash-flow run · MDL-0007 v1\.3 · ASM-0007 v4 · demo fixture/);
-    assert.match(preview, /RUN-2292 · Cash-flow run · MDL-0007 v1\.3 · ASM-0007 v4 \+ A-03 override · demo fixture/);
+    // Each cited run keeps its role in the preview and its print, not only in the builder.
+    assert.match(preview, /Base RUN-2291 · Cash-flow run · MDL-0007 v1\.3 · ASM-0007 v4 · demo fixture/);
+    assert.match(preview, /Comparison RUN-2292 · Cash-flow run · MDL-0007 v1\.3 · ASM-0007 v4 \+ A-03 override · demo fixture/);
     const [file] = await Promise.all([page.waitForEvent("download"), press(download)]);
     const saved = `${output}/scenario-comparison-${width}.json`;
     await file.saveAs(saved);
@@ -72,6 +73,20 @@ try {
     assert.equal(json.comparison.comparison, "RUN-2292");
     assert.deepEqual(json.comparison.changedInputs.map((c) => c.id), ["A-03"]);
     assert.equal(typeof json.comparison.closingDifferenceUsd, "number");
+
+    // Reload: the same address rebuilds the same pinned runs and period.
+    const pinned = () => rb.getByTestId("rb-preview").locator("dl dt").evaluateAll((terms) =>
+      Object.fromEntries(terms.filter((term) => ["Period", "Sources"].includes(term.textContent)).map((term) => [term.textContent, term.nextElementSibling.textContent])));
+    const beforeReload = await pinned();
+    assert.match(beforeReload.Period, /Monthly horizon of the two cited runs/);
+    await page.reload();
+    await rb.scrollIntoViewIfNeeded();
+    await press(scenarioRadio, "Space");
+    await rb.getByLabel("Purpose (required)").fill("Brief the credit committee on downside runway");
+    await press(rb.getByRole("button", { name: "Generate preview" }));
+    await rb.getByTestId("rb-preview").waitFor();
+    assert.equal(await exportState(), "ready");
+    assert.deepEqual(await pinned(), beforeReload, "runs and period stay pinned after reload");
 
     // Print shows the comparison with its cited runs.
     await page.emulateMedia({ media: "print" });
