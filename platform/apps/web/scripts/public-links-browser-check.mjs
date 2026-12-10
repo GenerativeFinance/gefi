@@ -101,6 +101,12 @@ try {
       const response = await page.goto(`${base}${href}`);
       assert.equal(response.status(), 200, href);
     }
+    // The runway example's standalone privacy link is a full 24 px tap target (WCAG 2.5.8), not a 21 px text line.
+    await page.goto(`${base}/explore/models/cash-flow-runway`);
+    const privacy = page.locator('main a.xs[href="/privacy"]', { hasText: "Privacy overview" });
+    const box = await privacy.boundingBox();
+    assert.ok(box && box.height >= 24, `${width}: runway privacy link is ${box?.height}px tall`);
+    actions.push(`runway example: privacy link tap target ${Math.round(box.height)}px`);
     await page.goto(`${base}/`);
     actions.push("home: published guides link to /resources/guides/<slug> with reading time; none points to in-preparation");
     await page.screenshot({ path: `${output}/${width}-home.png` });

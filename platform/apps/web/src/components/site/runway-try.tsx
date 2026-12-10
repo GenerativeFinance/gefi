@@ -175,7 +175,7 @@ export function RunwayTry() {
             <dt className="b">Kept</dt><dd style={{ margin: 0 }} className="mu">Nothing after reload</dd>
             <dt className="b">Download holds</dt><dd style={{ margin: 0 }} className="mu">Inputs, 24 monthly rows, summary, explanation</dd>
           </dl>
-          <Link className="xs" href="/privacy" style={{ display: "inline-block", marginTop: 8 }}>Privacy overview</Link>
+          <Link className="xs" href="/privacy" style={{ display: "inline-flex", alignItems: "center", minHeight: 24, marginTop: 8 }}>Privacy overview</Link>
         </div>
       </div>
     </div>
