@@ -1,0 +1,133 @@
+{
+  "admission": "not_admitted_here",
+  "attempts": [
+    {
+      "attempt": 1,
+      "cohortRule": "entity_and_time",
+      "originTiming": {
+        "eventBeforeOrigin": 24,
+        "offsetsFromWeekStartDays": {
+          "event": 2,
+          "lateRevisions": 9,
+          "origin": 6,
+          "realisedAvailable": 10,
+          "reportsReceived": 3
+        },
+        "rows": 24,
+        "timingSha256": "d2496cc47d6da400d9a1d0048aeed52ce307dd823ce08058c290f90348ddf210"
+      },
+      "pairedCrpsInterval": [
+        -7914.109537760417,
+        -5609.163920084636
+      ],
+      "partitions": {
+        "development": {
+          "ports": [
+            "dev-large",
+            "dev-small"
+          ],
+          "rows": 24,
+          "rowsSha256": "1d658d194f1220023a1e76d3d7b969b4144a29c3407d928aa0b372150aa490dd",
+          "seed": 11820,
+          "weekStarts": [
+            "2024-09-02",
+            "2024-11-18"
+          ]
+        },
+        "train": {
+          "latestAvailableOn": "2024-08-01",
+          "ports": [
+            "train-large",
+            "train-small"
+          ],
+          "rows": 60,
+          "rowsSha256": "9b34ad801b3221a12e751c5cf2172031deb33f533324fc78ef224a7c579c18bc",
+          "seed": 11810,
+          "weekStarts": [
+            "2024-01-01",
+            "2024-07-22"
+          ]
+        }
+      },
+      "recordedStatus": "passed",
+      "rederivedStatus": "passed",
+      "reportSha256": "93dc4319278df65037f5e9b614f72d491ef4c9fe7f4ff645f4e0a0289646ac68",
+      "sourceRevision": "96c7d901bdf327156f3a71110e760cfac4c9cfd1",
+      "stage": "development"
+    },
+    {
+      "attempt": 1,
+      "cohortRule": "entity_and_time",
+      "originTiming": {
+        "eventBeforeOrigin": 48,
+        "offsetsFromWeekStartDays": {
+          "event": 2,
+          "lateRevisions": 9,
+          "origin": 6,
+          "realisedAvailable": 10,
+          "reportsReceived": 3
+        },
+        "rows": 48,
+        "timingSha256": "32c29f76e968df218a83e3edab4310c57400b74c88bf093b621ee0175818e0d9"
+      },
+      "pairedCrpsInterval": [
+        -7861.390640258789,
+        -6323.582824707031
+      ],
+      "partitions": {
+        "final": {
+          "ports": [
+            "final-large",
+            "final-small"
+          ],
+          "rows": 48,
+          "rowsSha256": "5bc4d7fe88b4ddc522fa8e478d98e845b37f9ae25513b2cf9b45b8a508200ce2",
+          "seed": 11830,
+          "weekStarts": [
+            "2025-01-06",
+            "2025-06-16"
+          ]
+        },
+        "train": {
+          "latestAvailableOn": "2024-08-01",
+          "ports": [
+            "train-large",
+            "train-small"
+          ],
+          "rows": 60,
+          "rowsSha256": "9b34ad801b3221a12e751c5cf2172031deb33f533324fc78ef224a7c579c18bc",
+          "seed": 11810,
+          "weekStarts": [
+            "2024-01-01",
+            "2024-07-22"
+          ]
+        }
+      },
+      "recordedStatus": "passed",
+      "rederivedStatus": "passed",
+      "reportSha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc",
+      "sourceRevision": "bb9498753b8f9ada226dd467158493ebbb7ea130",
+      "stage": "final"
+    }
+  ],
+  "experimentId": "GF-M05-MQ",
+  "id": "gfm05-research-handoff-1",
+  "issue": 118,
+  "modelExecution": "not_run",
+  "protocol": {
+    "modelDefinitionId": "model-commodities-flow-nowcast",
+    "path": "evaluation/protocols/gfm05-missing-quantity-v1.json",
+    "registeredAt": "2026-12-07",
+    "sha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a"
+  },
+  "scope": "model_local_digest_and_cutoff_readback",
+  "scoring": "not_run",
+  "sharedRouteBlocker": {
+    "check": "ci/gfm-research-admission.mts research_target_before_origin (target eventTime must follow its origin)",
+    "finding": "every scored origin has eventTime (week start + 2) before originAt (week start + 6); the target is a nowcast of already-arrived cargo whose realised total becomes available at week start + 10",
+    "ownerDecisions": [
+      "restate the target eventTime as a publication or week-close time (study owner)",
+      "add an opt-in nowcast profile requiring availableAt > originAt (evaluation/admission owner)"
+    ]
+  }
+}
