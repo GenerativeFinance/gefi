@@ -97,6 +97,26 @@ class KybGraph110Tests(unittest.TestCase):
                           org("s", "North Star Holdings Ltd", "reg-xa", "8")], "p")
         same_apart_from_version(self, distinct)
 
+    def test_review_tie_keeps_every_record_source_and_candidate_score(self):
+        # Routing a tie to review drops no evidence: every record stays in exactly one entity with its source
+        # and identifiers, and 1.1.0 lists the same candidate pairs with the same scores as 1.0.0; only the
+        # tied pairs change decision. A downstream reader that blocks on decision == "review" sees both.
+        records = [org("d-a", "Delta Trading Ltd", "reg-xa", "500"), org("d-b", "Delta Trading Ltd"),
+                   org("d-c", "Delta Trading Ltd", "reg-xa", "501")]
+        config = graph(records, "d-a")
+        old, new = v100.analyse_kyb_graph(copy.deepcopy(config)), v110.analyse_kyb_graph(copy.deepcopy(config))
+        members = sorted(m for e in new["entities"] for m in e["memberRecordIds"])
+        self.assertEqual(members, sorted(r["id"] for r in records))
+        self.assertEqual({e["entityId"]: (e["sourceIds"], e["identifiers"]) for e in new["entities"]},
+                         {"d-a": (["src-reg"], [{"registry": "reg-xa", "registryId": "500"}]),
+                          "d-b": (["src-reg"], []),
+                          "d-c": (["src-reg"], [{"registry": "reg-xa", "registryId": "501"}])})
+        pairs = lambda out: {(c["recordA"], c["recordB"]): c["score"] for c in out["matchCandidates"]}
+        self.assertEqual(pairs(old), pairs(new))
+        self.assertEqual(sorted((c["recordA"], c["recordB"]) for c in new["matchCandidates"] if c["decision"] == "review"),
+                         [("d-a", "d-b"), ("d-b", "d-c")])
+        self.assertTrue(all(e["mergeEvidence"] == [] for e in new["entities"]))
+
     def test_matching_evaluation_counts_a_review_tie_as_unmerged(self):
         records = [org("d-a", "Delta Trading Ltd", "reg-xa", "500"), org("d-b", "Delta Trading Ltd"),
                    org("d-c", "Delta Trading Ltd", "reg-xa", "501")]
