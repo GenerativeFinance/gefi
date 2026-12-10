@@ -33,6 +33,7 @@ TEST_AUTH_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_rout
 # #83/#112 subject-scoped audit feed: member, viewer and unavailable cases filter before the 100-event limit.
 docker exec "$container" createdb -U gefi gefi_audit_scope_test
 TEST_AUDIT_SCOPE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_scope_test" \
+TEST_AUDIT_SCOPE_EVIDENCE="$artifacts/audit-scope.json" \
   run_suite postgres-audit-scope tests/audit-scope.test.ts
 # Recovery reconciliation across additive migrations (#93): only a rewrite or backfill reads as changed state.
 docker exec "$container" createdb -U gefi gefi_recovery_driver_test
@@ -115,6 +116,12 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_governance_restored_test 
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
 RESTORE_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_restored_test" \
   run_suite postgres-governance-restore tests/governance.test.ts -t 'restored governance history'
+docker exec "$container" pg_dump -U gefi -d gefi_audit_scope_test -Fc > "$artifacts/audit-scope.dump"
+docker exec "$container" createdb -U gefi gefi_audit_scope_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_audit_scope_restored_test --exit-on-error < "$artifacts/audit-scope.dump"
+RESTORE_AUDIT_SCOPE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_audit_scope_restored_test" \
+TEST_AUDIT_SCOPE_EVIDENCE="$artifacts/audit-scope.json" \
+  run_suite postgres-audit-scope-restore tests/audit-scope.test.ts
 docker exec "$container" pg_dump -U gefi -d gefi_grounded_test -Fc > "$artifacts/grounding.dump"
 docker exec "$container" createdb -U gefi gefi_grounded_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_grounded_restored_test --exit-on-error < "$artifacts/grounding.dump"

@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createHash, randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
@@ -8,11 +9,14 @@ import { postgresRepository } from "../src/repository";
 import { createApp } from "../../../apps/api/src/index";
 
 // #83/#112: GET /v1/audit returns only events whose subject the caller may read now. Synthetic identities only.
-const url = process.env.TEST_AUDIT_SCOPE_DATABASE_URL;
+const url = process.env.TEST_AUDIT_SCOPE_DATABASE_URL, restore = process.env.RESTORE_AUDIT_SCOPE_DATABASE_URL;
+// The write phase records the scoped feeds here; the restore phase reads them back from a pg_restore copy.
+const evidence = process.env.TEST_AUDIT_SCOPE_EVIDENCE;
 const org = randomUUID(), other = randomUUID();
 const member = randomUUID(), viewer = randomUUID(), owner = randomUUID(), outsider = randomUUID();
+const orgAdmin = randomUUID(), support = randomUUID();
 const subjects: Record<string, string> = { gho_member: "github|9101", gho_viewer: "github|9102", gho_owner: "github|9103", gho_outsider: "github|9104",
-  gho_pager: "github|9105", gho_empty: "github|9106" };
+  gho_pager: "github|9105", gho_empty: "github|9106", gho_admin: "github|9107", gho_support: "github|9108" };
 const mAlpha = randomUUID(), mArchived = randomUUID(), mRevoked = randomUUID(), mLegacy = randomUUID(), mOther = randomUUID();
 const artAlpha = randomUUID(), reviewMember = randomUUID(), reviewOwner = randomUUID();
 const HIDDEN = 150;
@@ -44,9 +48,11 @@ describe.skipIf(!url)("subject-scoped audit feed against PostgreSQL", () => {
     await admin`insert into organizations(id,name,slug) values(${org},'Fixture','fixture'),(${other},'Other','other')`;
     await admin`insert into users(id,email,display_name,identity_subject) values
       (${member},'member@example.test','Member','github|9101'),(${viewer},'viewer@example.test','Viewer','github|9102'),
-      (${owner},'owner@example.test','Owner','github|9103'),(${outsider},'outsider@example.test','Outsider','github|9104')`;
+      (${owner},'owner@example.test','Owner','github|9103'),(${outsider},'outsider@example.test','Outsider','github|9104'),
+      (${orgAdmin},'admin@example.test','Admin','github|9107'),(${support},'support@example.test','Support','github|9108')`;
     await admin`insert into memberships(organization_id,user_id,role) values
-      (${org},${member},'analyst'),(${org},${viewer},'viewer'),(${org},${owner},'owner'),(${other},${outsider},'owner')`;
+      (${org},${member},'analyst'),(${org},${viewer},'viewer'),(${org},${owner},'owner'),(${other},${outsider},'owner'),
+      (${org},${orgAdmin},'admin'),(${org},${support},'support')`;
     await admin`insert into domain_projects(organization_id,id,archived_at) values
       (${org},'alpha',null),(${org},'archived',now()),(${org},'revoked',null),(${other},'alpha',null)`;
     await admin`insert into domain_project_grants(organization_id,project_id,user_id,permissions,expires_at,revoked_at) values
@@ -125,6 +131,32 @@ describe.skipIf(!url)("subject-scoped audit feed against PostgreSQL", () => {
     } finally {
       await admin`update domain_project_grants set revoked_at=null where organization_id=${org} and user_id=${member} and project_id='alpha'`;
     }
+  });
+
+  it("admin: the same review and billing scope as an owner, without project data", async () => {
+    expect((await call("gho_admin")).headers.get("cache-control")).toBe("private, no-store");
+    expect(kinds(await feed("gho_admin"))).toEqual(kinds(await feed("gho_owner")));
+  });
+
+  it("support: refused with permission_denied and no items", async () => {
+    const response = await call("gho_support");
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ error: "permission_denied" });
+  });
+
+  it("audit history is append-only: update and delete are refused and nothing changes", async () => {
+    const before = await admin`select count(*)::int as n from audit_events where organization_id=${org}`;
+    await expect(admin`update audit_events set kind='fixture.rewritten' where organization_id=${org}`).rejects.toMatchObject({ code: "23514" });
+    await expect(admin`delete from audit_events where organization_id=${org}`).rejects.toMatchObject({ code: "23514" });
+    expect(await admin`select count(*)::int as n from audit_events where organization_id=${org}`).toEqual(before);
+    expect(kinds(await feed("gho_member"))).toContain("fixture.review.member");
+  });
+
+  it("records the scoped feeds for the restore phase", async () => {
+    const feeds: Record<string, string> = {};
+    for (const token of ["gho_member", "gho_viewer", "gho_owner", "gho_admin"]) feeds[token] = await (await call(token)).text();
+    expect(JSON.parse(feeds.gho_member!).items).toHaveLength(6);
+    if (evidence) writeFileSync(evidence, JSON.stringify({ org, member, feeds }));
   });
 
   it("unavailable: a non-member, the identity verifier or the database being unavailable returns no items", async () => {
@@ -223,3 +255,35 @@ describe.skipIf(!url)("audit feed paging, empty page and repeated reads against 
   });
 });
 
+// #83/#112 (queue S02-T13): the scoped feed after a real database restart and a pg_dump/pg_restore copy.
+describe.skipIf(!restore)("restored audit scope against PostgreSQL", () => {
+  let written: { org: string; member: string; feeds: Record<string, string> };
+  let db: ReturnType<typeof postgres>, store: ReturnType<typeof postgresRepository>;
+  const read = (token: string) =>
+    createApp(store, written.org, security).request("/v1/audit", { headers: { Authorization: `Bearer ${token}` } });
+  beforeAll(() => {
+    if (!new URL(restore!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
+    written = JSON.parse(readFileSync(evidence!, "utf8"));
+    db = postgres(restore!, { onnotice: () => {} }); store = postgresRepository(restore!);
+  });
+  afterAll(async () => { await store?.close(); await db?.end(); });
+
+  it("returns byte-identical scoped feeds for member, viewer, owner and admin", async () => {
+    for (const [token, text] of Object.entries(written.feeds)) {
+      const response = await read(token);
+      expect(response.status, token).toBe(200);
+      expect(await response.text(), token).toBe(text);
+    }
+    expect((await read("gho_support")).status).toBe(403);
+  });
+
+  it("applies a grant revoked after the restore on the next read", async () => {
+    await db`update domain_project_grants set revoked_at=now() where organization_id=${written.org} and user_id=${written.member} and project_id='alpha'`;
+    const items = ((await (await read("gho_member")).json()) as { items: { kind: string }[] }).items;
+    expect(kinds(items)).toEqual(["fixture.review.member", "fixture.model.legacy", "fixture.tool.member", "fixture.model.last"]);
+  });
+
+  it("keeps restored audit history append-only", async () => {
+    await expect(db`delete from audit_events where organization_id=${written.org}`).rejects.toMatchObject({ code: "23514" });
+  });
+});
