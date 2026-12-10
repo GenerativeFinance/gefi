@@ -204,3 +204,21 @@ it("reads an empty historical cohort as explicit no_cohort output and refuses em
   invented.segments[0].customerRetention.atHorizons = input.retentionHorizonsDays.map((day: number) => ({ day }));
   await expect(read(invented, "horizons-invented")).rejects.toThrow("deposit_horizon_identity");
 });
+
+it("keeps unestimated behavioural assumptions explicit in a historical read and refuses them nulled or dropped (#195)", async () => {
+  const read = async (payload: unknown, key: string) => {
+    const f = await admitted(retention, example.input, new TextEncoder().encode(JSON.stringify(payload)), key);
+    return readDepositResult(f.ports, select(f.resultId, "deposit-retention-grouped-1_0_0"));
+  };
+  const cohort = JSON.parse(new TextDecoder().decode(outputs.retention));
+  const explicit = { censoringAssumption: "independent_noninformative_unverified", confidenceIntervals: "not_computed",
+    forecastAccuracy: "not_evaluated_no_holdout", target: "account_count_retention_not_balance_runoff" };
+  expect(cohort).toMatchObject(explicit);
+  expect((await read(cohort, "assumptions-ok")).output).toMatchObject(explicit);
+  for (const key of Object.keys(explicit)) {
+    const nulled = clone(cohort); nulled[key] = null;
+    await expect(read(nulled, `assumption-null-${key}`), key).rejects.toThrow("deposit_");
+    const dropped = clone(cohort); delete dropped[key];
+    await expect(read(dropped, `assumption-dropped-${key}`), key).rejects.toThrow("deposit_");
+  }
+});

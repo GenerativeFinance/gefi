@@ -22,21 +22,22 @@ const context: Admission = { subjectId: "synthetic-irrbb-reader", tenantId: scop
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
 // Optional overrides for the queue checks below: a different declaration digest, a failed attempt or another input.
-type Over = { configurationSha256?: string; status?: "passed" | "failed"; input?: Record<string, any> };
+type Over = { configurationSha256?: string; status?: "passed" | "failed"; input?: Record<string, any>;
+  sourceRevision?: string; wallSeconds?: number; createdAt?: string };
 async function admitted(row: Case, output: unknown = row.observed, engineSha256: string = declaration.producer.sha256, over: Over = {}) {
   row = over.input ? { ...row, input: over.input } : row;
   const configuration = { id: "irrbb-1_0_0-declaration", sha256: over.configurationSha256 ?? await bytesDigest(declarationBytes), bytes: declarationBytes.length, mediaType: "application/json" };
   const manifest = await buildManifest({ schemaVersion: DOMAIN_VERSION, scope, modelDefinitionId: declaration.modelDefinitionId,
-    modelVersionId: "irrbb-1_0_0", sourceRevision: "0".repeat(40), sourceDigest: await digest("irrbb-source", { producer: engineSha256 }),
+    modelVersionId: "irrbb-1_0_0", sourceRevision: over.sourceRevision ?? "0".repeat(40), sourceDigest: await digest("irrbb-source", { producer: engineSha256 }),
     environmentDigest: await digest("environment", { python: "synthetic" }),
     engine: { id: "gefi_quant-irrbb", sha256: engineSha256, bytes: 1, mediaType: "text/x-python" },
     datasets: [], transforms: [], numericalSemanticsId: "irrbb-1_0_0", parameters: { input: row.input, configuration },
-    policies: [configuration.sha256], ceilings: { cpuSeconds: 10, memoryBytes: 268435456, wallSeconds: 15, artifactBytes: 4194304,
+    policies: [configuration.sha256], ceilings: { cpuSeconds: 10, memoryBytes: 268435456, wallSeconds: over.wallSeconds ?? 15, artifactBytes: 4194304,
       gpuCount: 0, spendingMicros: "0" }, requestedAssurance: "none" });
   const runs = new ManifestRepository(), evidence = new EvidenceRepository(runs);
   await runs.admit(context, clone(manifest));
   const attempt = { id: `attempt-${row.id}`, runId: `run-${row.id}`, manifestId: manifest.manifestId, parentAttemptId: null,
-    createdAt: "2026-12-09T00:00:00.000Z" };
+    createdAt: over.createdAt ?? "2026-12-09T00:00:00.000Z" };
   runs.attempt(context, clone(attempt));
   const bytes = new TextEncoder().encode(canonical({ runId: attempt.runId, attemptId: attempt.id, manifestId: manifest.manifestId,
     modelVersionId: "irrbb-1_0_0", output }));
@@ -241,4 +242,22 @@ it("refuses the frozen unsupported (proof-required) case rather than reading it 
   // The same blocked bytes under a computable manifest are refused as output, not read as empty measures.
   const relabelled = await admitted(reference, unsupported.observed);
   await expect(readIrrbbResult(relabelled.ports, relabelled.selection)).rejects.toThrow("irrbb_output_schema");
+});
+
+it("keeps scenario identity and per-scenario EVE/NII stable when only request metadata changes (#194)", async () => {
+  const base = await admitted(reference);
+  const first = await readIrrbbResult(base.ports, base.selection);
+  const other = await admitted(reference, reference.observed, declaration.producer.sha256,
+    { sourceRevision: "1".repeat(40), wallSeconds: 20, createdAt: "2026-12-08T23:00:00.000Z" });
+  const second = await readIrrbbResult(other.ports, other.selection);
+  // Different manifest and receipt, same scenarios.
+  expect(other.receipt.manifestId).not.toBe(base.receipt.manifestId);
+  expect((second.output as any).configurationSha256).toBe((first.output as any).configurationSha256);
+  expect(second.eve).toEqual(first.eve);
+  expect(second.nii).toEqual(first.nii);
+  expect(second.eve.byShock.map(s => s.shockId)).toEqual(["base", ...reference.input.shocks.map((s: any) => s.id)]);
+  // Renaming a scenario is an input change, not metadata: the retained curves no longer bind.
+  const renamed = { ...reference.input, shocks: reference.input.shocks.map((s: any, i: number) => i === 0 ? { ...s, id: `${s.id}-renamed` } : s) };
+  const relabelled = await admitted(reference, reference.observed, declaration.producer.sha256, { input: renamed });
+  await expect(readIrrbbResult(relabelled.ports, relabelled.selection)).rejects.toThrow(/irrbb_(configuration_mismatch|curve_binding)/);
 });

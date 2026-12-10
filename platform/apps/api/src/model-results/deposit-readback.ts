@@ -34,6 +34,8 @@ const retentionOutput = z.object({
   model: z.literal("GF-M83"), modelVersion: z.literal("deposit-retention-grouped-1.0.0"), configurationSha256: z.string(),
   cohortId: z.string(), sourceId: z.string(), informationCutoff: z.string(),
   target: z.literal("account_count_retention_not_balance_runoff"), experimentStatus: z.literal("not_run"),
+  // #195: unestimated behavioural assumptions stay explicit statuses in a historical read, never null or absent.
+  censoringAssumption: z.string().min(1), confidenceIntervals: z.string().min(1), forecastAccuracy: z.string().min(1),
   segments: z.array(z.object({ segment: z.string() }).passthrough()),
 }).passthrough();
 const behaviourOutput = z.object({
