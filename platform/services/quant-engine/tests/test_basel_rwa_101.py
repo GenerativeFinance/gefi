@@ -111,6 +111,31 @@ class BaselRwa101Tests(unittest.TestCase):
                 row = next(r for r in result["exposures"] if r["id"] == mortgage["id"])
                 self.assertEqual(row["rwaMinor"], rwa)
 
+    def test_rule_pack_currency_and_approach_identity_is_kept(self):
+        # The fields a capital-context reader binds (rule-pack identity and digest, book currency and minor
+        # digits, per-exposure approach) come back from 1.0.1 exactly as supplied; only modelVersion differs.
+        config = copy.deepcopy(BOOK)
+        result = v101.basel_rwa(copy.deepcopy(config))
+        pack = config["rulePack"]
+        self.assertEqual(result["rulePack"], {
+            "id": pack["id"], "version": pack["version"], "jurisdiction": pack["jurisdiction"],
+            "sha256": sha256(json.dumps(pack, sort_keys=True, separators=(",", ":")).encode()).hexdigest(),
+            "effectiveFrom": pack["effectiveFrom"], "effectiveUntil": pack["effectiveUntil"]})
+        self.assertEqual((result["modelVersion"], result["currency"], result["minorDigits"]),
+                         ("basel-rwa-1.0.1", config["currency"], config["minorDigits"]))
+        self.assertEqual({r["id"]: r["approach"] for r in result["exposures"]},
+                         {e["id"]: e["approach"] for e in config["exposures"]})
+        # A refused pack yields no partial result; under proof_required the request is blocked before the
+        # pack is read, exactly as in 1.0.0, so the null edge never reaches an output.
+        bad = with_bands([{"maxLtv": None, "riskWeight": "0.2"}, {"maxLtv": "0.8", "riskWeight": "0.4"},
+                          {"maxLtv": None, "riskWeight": "0.7"}])
+        self.assertEqual(outcome(v101.basel_rwa, bad), ("refused", ("LTV_BANDS", "ltvBands")))
+        blocked = {**bad, "requestedAssurance": "proof_required"}
+        kind_a, a = outcome(v100.basel_rwa, blocked)
+        kind_b, b = outcome(v101.basel_rwa, blocked)
+        self.assertEqual((kind_a, kind_b, a["computationStatus"], b["computationStatus"]), ("computed", "computed", "blocked", "blocked"))
+        self.assertEqual((a["modelVersion"], b["modelVersion"]), ("basel-rwa-1.0.0", "basel-rwa-1.0.1"))
+
 
 if __name__ == "__main__":
     unittest.main()
