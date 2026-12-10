@@ -804,6 +804,34 @@ export const domainDatasetSnapshots = pgTable("domain_dataset_snapshots", {
     foreignColumns: [table.organizationId, table.projectId, table.datasetId, table.id] }),
 ]);
 
+/**
+ * #85: a lapsed dataset policy's existing-artifact action, recorded once per cash run and policy version when an
+ * authorized read is refused. It records that the action is due, not that the bytes were deleted or quarantined.
+ */
+export const domainDatasetArtifactHandling = pgTable("domain_dataset_artifact_handling", {
+  id: uuid("id").primaryKey(),
+  organizationId: uuid("organization_id").notNull().references(() => organizations.id),
+  projectId: text("project_id").notNull(),
+  cashRunId: uuid("cash_run_id").notNull().references(() => domainCashRuns.id),
+  receiptId: text("receipt_id"),
+  datasetId: text("dataset_id").notNull(),
+  snapshotId: text("snapshot_id").notNull(),
+  policyVersion: integer("policy_version").notNull(),
+  policyDigest: text("policy_digest").notNull(),
+  existingArtifactAction: text("existing_artifact_action").notNull(),
+  reason: text("reason").notNull(),
+  recordedBy: uuid("recorded_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+}, table => [
+  unique("domain_dataset_artifact_handling_once").on(table.organizationId, table.cashRunId, table.datasetId, table.policyDigest),
+  foreignKey({ name: "domain_dataset_artifact_handling_receipt", columns: [table.organizationId, table.receiptId],
+    foreignColumns: [domainRunOutputs.organizationId, domainRunOutputs.id] }),
+  foreignKey({ name: "domain_dataset_artifact_handling_policy", columns: [table.organizationId, table.projectId, table.datasetId, table.policyDigest],
+    foreignColumns: [domainDatasetPolicies.organizationId, domainDatasetPolicies.projectId, domainDatasetPolicies.datasetId, domainDatasetPolicies.policyDigest] }),
+  foreignKey({ name: "domain_dataset_artifact_handling_snapshot", columns: [table.organizationId, table.projectId, table.datasetId, table.snapshotId],
+    foreignColumns: [domainDatasetSnapshots.organizationId, domainDatasetSnapshots.projectId, domainDatasetSnapshots.datasetId, domainDatasetSnapshots.id] }),
+]);
+
 export const domainProjects = pgTable("domain_projects", {
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),

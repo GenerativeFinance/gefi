@@ -215,3 +215,30 @@ those vectors:
 
 A matching digest shows only that the metadata is consistent. It does not
 show truthful records, representativeness or a lawful data right.
+
+## Existing cash artifacts after rights lapse (#85)
+
+Sometimes an authorized reader opens a cash run after one of its snapshots' current dataset policy has lapsed: revoked, expired, past retention, or not yet valid. The read is still refused with 403 `cash_use_not_authorized`. In addition, the API appends one row to `domain_dataset_artifact_handling` (migration 0030) for each lapsed policy version. The row names:
+- the run and its receipt;
+- the dataset and snapshot;
+- the policy version and digest;
+- the policy's own `existingArtifactAction`;
+- the reason.
+
+The refusal body returns those rows as `artifactHandling`. A later successful read of the run returns them too.
+
+This covers the run read, its artifact, historical retrieval, explanations and reviews in `apps/api/src/cash-runs.ts`:
+- **Second transaction:** the refused read rolls back, so the rows are written in a second transaction under the same tenant lock. That transaction re-checks the reader's grants and the lapse.
+- **Once only:** a run, dataset and policy digest get at most one row. Repeated or concurrent reads add nothing.
+- **Not recorded:** the cash run list skips refused runs without recording anything. The generic `/v1/projects/:projectId/receipts/:receiptId/artifact` route refuses but does not record.
+- **Database guarantees:** the database makes rows append-only and unique, ties each row to the run's own receipt, and requires the action to equal the recorded policy version's `existingArtifactAction`.
+
+A row records that the action is due. It does not show that bytes were quarantined, deleted or reviewed. Carrying out the action stays an operator decision.
+
+`packages/db/tests/cash-runs.test.ts` covers `quarantine` (revocation) and `require_review` (an expired successor version):
+- concurrent and repeated reads;
+- a scoped read-only reviewer;
+- database refusals of an update, a delete, a duplicate, another run's row and a mismatched action;
+- the restored database after a container restart and `pg_restore`, which returns the same rows and adds none.
+
+Valuation-run dataset binding (#736) and the client (#814) are separate.

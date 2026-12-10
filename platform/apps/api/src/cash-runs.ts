@@ -1,24 +1,78 @@
 import { createHash, randomUUID } from "node:crypto";
-import type { CashReplayRow, CashRunRow, MemoryStore, Repository } from "@gefi/db";
+import type { CashReplayRow, CashRunRow, DatasetArtifactHandlingRow, MemoryStore, Repository } from "@gefi/db";
 import { CONTRACT_VERSION } from "@gefi/schemas";
 import { authorize, bytesDigest, canonical, Digest, digest, Id, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { Attempt, buildManifest, DatasetBinding, OutputReceipt, verifyManifest } from "@gefi/schemas/domain/manifests";
 import type { ReplayBinding, ReplayReceipt } from "@gefi/schemas/domain/replay";
 import { ModelVersion } from "@gefi/schemas/domain/models";
+import { DataPolicy } from "@gefi/schemas/domain/datasets";
 import { admitCashFlowArtifactV1, CashFlowArtifactV1, CashInputV1 } from "@gefi/schemas/financial-cash-v1";
 import { z } from "zod";
 import { AccessError, currentPrincipal, type Principal } from "./authorization.js";
 import type { CashProducer } from "./cash-producer.js";
 import { scopedDomainId, type DomainGrants } from "./domain-access.js";
 import { boundModelEvidence } from "./registry-model-versions.js";
-import { matchesCurrentDatasetBindings } from "./dataset-rights.js";
+import { currentDatasetUse, matchesCurrentDatasetBindings } from "./dataset-rights.js";
 import { cashReviewMethods } from "./cash-reviews.js";
 import { assumptionChanges, assumptionConflicts, assumptionInputs, firstShortfall, type AssumptionConflict } from "./cash-explanations.js";
 
 /** A caller input that disagrees with the scenario assumptions recorded at the requested model version (#88). */
 export class AssumptionInputConflict extends Error {
   constructor(readonly conflicts: AssumptionConflict[]) { super("cash_input_assumption_conflict"); }
+}
+
+/** One recorded existing-artifact action of a lapsed dataset policy, as returned to an authorized reader (#85). */
+export type ArtifactHandlingView = {
+  recordId: string; runId: string; receiptId: string | null; datasetId: string; snapshotId: string;
+  policyVersion: number; policyDigest: string; existingArtifactAction: DatasetArtifactHandlingRow["existingArtifactAction"];
+  reason: DatasetArtifactHandlingRow["reason"]; recordedAt: string;
+};
+type Lapse = Pick<DatasetArtifactHandlingRow, "datasetId" | "snapshotId" | "policyVersion" | "policyDigest" | "existingArtifactAction" | "reason">;
+
+/**
+ * An authorized read refused because a dataset policy the run used has lapsed. The refusal keeps the existing
+ * `cash_use_not_authorized` code; `handling` carries the durable records written for it (#85 criterion 3).
+ */
+export class DatasetRightsLapsed extends AccessError {
+  handling: ArtifactHandlingView[] = [];
+  constructor(readonly runId: string) { super(403, "cash_use_not_authorized"); }
+}
+
+const unscoped = (projectId: string, id: string) => id.startsWith(`${projectId}:`) ? id.slice(projectId.length + 1) : id;
+
+/** The run's recorded snapshots whose current dataset policy no longer permits use and names an existing-artifact action. */
+function lapsedDatasetPolicies(state: MemoryStore, scope: Scope, bindings: readonly z.infer<typeof DatasetBinding>[], now: Date): Lapse[] {
+  const lapses = new Map<string, Lapse>();
+  for (const binding of bindings) {
+    const snapshot = state.datasetSnapshots.find(row => row.organizationId === scope.tenantId && row.projectId === scope.projectId &&
+      row.id === scopedDomainId(scope.projectId, binding.snapshotId));
+    if (!snapshot) continue;
+    const decision = currentDatasetUse(state, scope, binding.snapshotId, "derived_artifact", "derived_artifact", now);
+    if (decision.status !== "blocked" || !("existingArtifactAction" in decision) || !decision.existingArtifactAction) continue;
+    const current = state.datasetPolicies.reduce<(typeof state.datasetPolicies)[number] | undefined>((latest, row) =>
+      row.organizationId === scope.tenantId && row.projectId === scope.projectId && row.datasetId === snapshot.datasetId &&
+      (!latest || latest.version < row.version) ? row : latest, undefined);
+    if (!current) continue;
+    const terms = DataPolicy.parse(current.policy);
+    if (terms.existingArtifactAction !== decision.existingArtifactAction) throw new Error("dataset_policy_integrity_failed");
+    const at = now.getTime();
+    const reason = terms.revoked ? "revoked" : at < Date.parse(terms.validFrom) ? "not_yet_valid"
+      : at >= Date.parse(terms.expiresAt) ? "expired" : "retention_ended";
+    lapses.set(`${snapshot.datasetId}\u0000${current.policyDigest}`, { datasetId: snapshot.datasetId, snapshotId: snapshot.id,
+      policyVersion: current.version, policyDigest: current.policyDigest, existingArtifactAction: terms.existingArtifactAction, reason });
+  }
+  return [...lapses.values()];
+}
+
+function artifactHandling(state: MemoryStore, row: CashRunRow): ArtifactHandlingView[] {
+  return state.datasetArtifactHandling.filter(record => record.organizationId === row.organizationId && record.cashRunId === row.id)
+    .map(record => ({
+      recordId: record.id, runId: record.cashRunId, receiptId: record.receiptId && unscoped(row.projectId, record.receiptId),
+      datasetId: unscoped(row.projectId, record.datasetId), snapshotId: unscoped(row.projectId, record.snapshotId),
+      policyVersion: record.policyVersion, policyDigest: record.policyDigest, existingArtifactAction: record.existingArtifactAction,
+      reason: record.reason, recordedAt: new Date(record.createdAt).toISOString(),
+    }));
 }
 
 const Identity = z.object({
@@ -50,7 +104,35 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
   const { producer } = options;
   const engine = { id: "cashflow-1-0-0", sha256: producer.engineDigest, bytes: producer.engineBytes, mediaType: "application/x-python" };
 
-  function tx<T>(principal: Principal, work: (state: MemoryStore, actor: Principal, accessFor: (projectId?: string) => Admission) => Promise<T>) {
+  type Work<T> = (state: MemoryStore, actor: Principal, accessFor: (projectId?: string) => Admission) => Promise<T>;
+  /**
+   * A refusal for lapsed dataset rights rolls back the read, so its handling is appended in a second transaction
+   * under the same tenant lock, re-checked there, and at most once per run, dataset and policy version.
+   */
+  async function tx<T>(principal: Principal, work: Work<T>): Promise<T> {
+    try {
+      return await transact(principal, work);
+    } catch (error) {
+      if (!(error instanceof DatasetRightsLapsed)) throw error;
+      error.handling = await transact(principal, async (state, actor, accessFor) => {
+        const row = find(state, error.runId);
+        const scope = { tenantId: tenant, projectId: row.projectId };
+        allowed(accessFor(row.projectId), scope, "runs:read", "evidence:read", "models:read");
+        const manifest = await verifyManifest(state.runManifests.find(record => record.id === row.manifestId)?.manifest);
+        const createdAt = new Date();
+        for (const lapse of lapsedDatasetPolicies(state, scope, manifest.body.datasets, createdAt)) {
+          if (state.datasetArtifactHandling.some(record => record.organizationId === tenant && record.cashRunId === row.id &&
+            record.datasetId === lapse.datasetId && record.policyDigest === lapse.policyDigest)) continue;
+          state.datasetArtifactHandling.push({ id: randomUUID(), organizationId: tenant, projectId: row.projectId, cashRunId: row.id,
+            receiptId: row.receiptId, ...lapse, recordedBy: actor.userId, createdAt });
+        }
+        return artifactHandling(state, row);
+      });
+      throw error;
+    }
+  }
+
+  function transact<T>(principal: Principal, work: Work<T>) {
     return repo.transaction(tenant, state => {
       const actor = currentPrincipal(state, principal.subject, tenant);
       if (actor.userId !== principal.userId || principal.organizationId !== tenant) throw new AccessError(403, "cash_identity_revoked");
@@ -163,7 +245,10 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       modelVersion: parameters.modelVersion, input: parameters.input, proofRequired: manifest.body.requestedAssurance === "genuine_proof",
     });
     const policy = await options.resolvePolicy(state, actor, Identity.parse(input));
-    if (!policy) throw new AccessError(403, "cash_use_not_authorized");
+    if (!policy) {
+      if (lapsedDatasetPolicies(state, scope, manifest.body.datasets, new Date()).length) throw new DatasetRightsLapsed(row.id);
+      throw new AccessError(403, "cash_use_not_authorized");
+    }
     const current = Policy.parse(policy);
     requireDatasetRights(state, scope, current);
     if (await digest("cash-policy-v1", current) !== parameters.policyIdentity || canonical(current.datasets) !== canonical(manifest.body.datasets)) {
@@ -176,6 +261,7 @@ export function cashRunService(repo: Repository, tenant: string, options: CashRu
       runId: row.id, input, manifest, attempt, receipt, evidenceId: result.id, wire: result.wire, assurance: result.states,
       artifact: receipt ? { ...receipt.artifact, uri: `/v1/financial/cash-runs/${row.id}/artifact` } : null,
       limitations: result.limitations,
+      artifactHandling: artifactHandling(state, row),
       revision: await revisionOf(state, row, parameters as { modelVersion: number; modelSnapshotDigest: string; inputDigest: string }),
     };
   }

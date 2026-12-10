@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { Repository } from "@gefi/db";
 import type { AppEnv } from "./index.js";
 import { AccessError, type Principal } from "./authorization.js";
-import { AssumptionInputConflict, cashRunService, type CashRunOptions } from "./cash-runs.js";
+import { AssumptionInputConflict, cashRunService, DatasetRightsLapsed, type CashRunOptions } from "./cash-runs.js";
 
 const base = "/v1/financial/cash-runs";
 const tool = "/v1/ai/tools/project_cash";
@@ -20,6 +20,7 @@ export function registerCashRoutes(app: Hono<AppEnv>, repo: Repository, tenant: 
     try {
       return await fn(service, principal);
     } catch (error) {
+      if (error instanceof DatasetRightsLapsed) return c.json({ error: error.message, artifactHandling: error.handling }, error.status);
       if (error instanceof AccessError) return c.json({ error: error.message }, error.status);
       if (error instanceof AssumptionInputConflict) return c.json({ error: error.message, conflicts: error.conflicts }, 409);
       if (error instanceof z.ZodError || error instanceof SyntaxError) return c.json({ error: "invalid_exact_cash_input" }, 400);
