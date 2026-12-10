@@ -120,7 +120,8 @@ async function exerciseDecision(width) {
   assert.match(retainedText, /Retained publication record in this tab/);
   assert.equal(await flow.locator('[data-testid="listing-preview"][data-status="published"]').count(), 0);
   const retainedOverflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  assert.equal(retainedOverflow, 0, `overflow with retained withdrawal at ${width}px`);
+  // scrollbar-gutter: stable makes the difference negative on a tall page; only a positive value is overflow.
+  assert.ok(retainedOverflow <= 0, `overflow with retained withdrawal at ${width}px: ${retainedOverflow}`);
   results.push({ width, step: "redraft retains withdrawn version", result: await result.innerText(), retained: retainedText });
 
   await flow.getByRole("radio", { name: /v0\.5/ }).check();

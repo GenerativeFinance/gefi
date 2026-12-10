@@ -1,0 +1,57 @@
+{
+  "components": [
+    {
+      "componentId": "image-fixture",
+      "copyright": null,
+      "copyrightLicenseNames": [],
+      "name": "fixture",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "sha256:012661ec170c0c7eeb3804b126e690ac5174926f585b2afc9d4e6a487c0bfcc7"
+    },
+    {
+      "architecture": "amd64",
+      "componentId": "deb-da68d1e1dd8c1e94",
+      "copyright": null,
+      "copyrightLicenseNames": [],
+      "name": "fixture-tool",
+      "unresolvedInterpretation": [
+        "software_license_not_declared",
+        "required_notice_unavailable"
+      ],
+      "version": "0.9"
+    },
+    {
+      "architecture": "amd64",
+      "componentId": "deb-76adea239754dc74",
+      "copyright": "usr/share/doc/libfixture1/copyright",
+      "copyrightLicenseNames": [
+        "MIT"
+      ],
+      "name": "libfixture1",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "1.2-3"
+    }
+  ],
+  "findings": [
+    {
+      "component": "image-fixture",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-da68d1e1dd8c1e94",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-da68d1e1dd8c1e94",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "deb-76adea239754dc74",
+      "reason": "software_license_not_declared"
+    }
+  ]
+}
