@@ -43,7 +43,10 @@ const observation = {
   supported: true, manifestDigest: sha("m"), datasetDigests: [sha("d")], policyDigest: sha("p"), monitoringPolicyDigest: sha("mon"),
   proof: { status: "passed", artifactDigest: sha("proof") }, evaluation: { status: "passed", artifactDigest: sha("eval") }, allowedEnvironments: ["research", "paper"],
 };
-// The deployment adapter is read at request time, so the check can remove it or script its reply.
+// The deployment adapter is read at request time, so the check can remove it or script its reply. A report echoes the
+// request's whole identity (organization, authorization, monitoring policy, target) and confirms monitoring, as the
+// API's deploymentReportSchema has required since 58738273; without that every execution is recorded as outcome unknown.
+const confirmed = (request) => ({ state: request.action === "retire" ? "retired" : "active", evidenceRef: "fixture/monitoring/" + request.environment });
 let deployMode = "throw";
 const deployRequests = [];
 const adapter = {
@@ -52,10 +55,10 @@ const adapter = {
     deployRequests.push(request);
     if (deployMode === "throw") throw new Error("adapter reply lost");
     if (deployMode === "fail")
-      return { state: "failed", executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: request.artifactDigest, deploymentRef: null, detailCode: "quota_exceeded" };
+      return { ...request, state: "failed", deploymentRef: null, monitoring: null, detailCode: "quota_exceeded" };
     if (deployMode === "mismatch")
-      return { state: "completed", executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: sha("other artifact"), deploymentRef: "fixture/other", detailCode: "deployed" };
-    return { state: "completed", executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: request.artifactDigest, deploymentRef: "fixture/research/1", detailCode: "deployed" };
+      return { ...request, artifactDigest: sha("other artifact"), state: "completed", deploymentRef: "fixture/other", monitoring: confirmed(request), detailCode: "deployed" };
+    return { ...request, state: "completed", deploymentRef: "fixture/research/1", monitoring: confirmed(request), detailCode: "deployed" };
   },
 };
 const deploy = adapter.deploy;
