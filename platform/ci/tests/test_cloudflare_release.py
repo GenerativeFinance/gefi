@@ -516,5 +516,180 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(self.run_cli("candidate", "--input", str(gate))[0], 2)
 
 
+PRIOR_SHA, PRIOR_DIGEST = "a" * 40, "b" * 64
+
+
+def health_of(manifest, names=None, sha=None, digest=None):
+    return {name: {"ok": True, "release": {"source_sha": sha or manifest["source_sha"], "manifest_digest": digest or manifest["manifest_digest"]}}
+            for name in (names or release.COMPONENTS[manifest["environment"]])}
+
+
+class DeploymentRecordTests(unittest.TestCase):
+    """Row 8 offline: a deploy's recorded outcome, from exact downloaded bytes and a readback, feeds prod's gate."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = directory.name
+        self.manifest = artifact_tree(self.root)
+        self.verified = release.verify_downloaded(self.root, "staging", source_sha=MAIN_SHA, run_id=RUN_ID)
+
+    def test_verified_bytes_and_full_readback_record_success(self):
+        record = release.deployment_record(self.manifest, health_of(self.manifest), verified_digest=self.verified, run_id=RUN_ID)
+        self.assertEqual(record["outcome"], "success")
+        self.assertEqual((record["environment"], record["source_sha"], record["manifest_digest"], record["run_id"]),
+                         ("staging", MAIN_SHA, self.manifest["manifest_digest"], RUN_ID))
+        self.assertEqual(record["readback"], [f"readback gefi-{n}-staging version={MAIN_SHA} match" for n in release.COMPONENTS["staging"]])
+        self.assertNotIn("code", record)
+
+    def test_tampered_downloaded_bytes_cannot_be_recorded_as_success(self):
+        (Path(self.root) / "staging" / "bundles" / "api" / "index.js").write_text("export default {};\n")
+        with self.assertRaises(release.Refused) as refused:
+            release.verify_downloaded(self.root, "staging", source_sha=MAIN_SHA, run_id=RUN_ID)
+        self.assertEqual(refused.exception.code, "manifest_digest_mismatch")
+        for verified in (None, "0" * 64):
+            record = release.deployment_record(self.manifest, health_of(self.manifest), verified_digest=verified, run_id=RUN_ID)
+            self.assertEqual((record["outcome"], record["code"], record["readback"]), ("failure", "record_unverified_bytes", []))
+
+    def test_stale_missing_or_unusable_readback_is_kept_as_a_failure(self):
+        cases = ((health_of(self.manifest, sha=OTHER), "version_mismatch"), ({**health_of(self.manifest), "auth": None}, "readback_missing"),
+                 ({**health_of(self.manifest), "api": {"ok": True}}, "version_mismatch"), ([], "readback_missing"))
+        for health, code in cases:
+            with self.subTest(code=code):
+                record = release.deployment_record(self.manifest, health, verified_digest=self.verified, run_id=RUN_ID)
+                self.assertEqual((record["outcome"], record["code"]), ("failure", code))
+                self.assertEqual(record["manifest_digest"], self.manifest["manifest_digest"])
+
+    def test_only_a_successful_staging_record_of_the_same_digest_admits_prod(self):
+        success = release.deployment_record(self.manifest, health_of(self.manifest), verified_digest=self.verified, run_id=RUN_ID)
+        failure = release.deployment_record(self.manifest, health_of(self.manifest, sha=OTHER), verified_digest=self.verified, run_id=RUN_ID)
+        gate = dict(ref=release.MAIN, sha=MAIN_SHA, on_main=True, check_runs=runs(sha=MAIN_SHA), environment="prod")
+        self.assertEqual(release.candidate(**gate, manifest_digest=success["manifest_digest"], staged=[success])["status"], "accepted")
+        for staged in ([failure], [dict(success, environment="prod")], []):
+            with self.assertRaises(release.Refused) as refused:
+                release.candidate(**gate, manifest_digest=success["manifest_digest"], staged=staged)
+            self.assertEqual(refused.exception.code, "manifest_not_staged")
+
+    def test_prod_manifest_of_the_same_commit_is_not_staged_by_the_staging_record(self):
+        # Owner design decision (#93 row 10): staging and prod list different components, so their manifest
+        # digests differ and a staging record can never match prod's own manifest as built today.
+        success = release.deployment_record(self.manifest, health_of(self.manifest), verified_digest=self.verified, run_id=RUN_ID)
+        with tempfile.TemporaryDirectory() as other:
+            prod = artifact_tree(other, environment="prod")
+        self.assertNotEqual(prod["manifest_digest"], success["manifest_digest"])
+        with self.assertRaises(release.Refused) as refused:
+            release.candidate(ref=release.MAIN, sha=MAIN_SHA, on_main=True, check_runs=runs(sha=MAIN_SHA), environment="prod",
+                              manifest_digest=prod["manifest_digest"], staged=[success])
+        self.assertEqual(refused.exception.code, "manifest_not_staged")
+
+
+class DrillTests(unittest.TestCase):
+    """Row 9 offline: prior readback, partial deploy, restore and prior readback decide `rolled_back`."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.manifest = artifact_tree(directory.name)
+        self.prior = release.prior_versions("staging", health_of(self.manifest, sha=PRIOR_SHA, digest=PRIOR_DIGEST))
+        self.restored = health_of(self.manifest, sha=PRIOR_SHA, digest=PRIOR_DIGEST)
+        self.monitoring = {"approved": True, "reference": "synthetic-approval-1"}
+
+    def decide(self, **change):
+        values = dict(prior=self.prior, deployed=["auth", "compliance"], restored=self.restored, monitoring=self.monitoring)
+        values.update(change)
+        return release.drill_decision(self.manifest, **values)
+
+    def refused(self, code, manifest=None, **change):
+        with self.assertRaises(release.Refused) as refused:
+            if manifest is None:
+                self.decide(**change)
+            else:
+                release.drill_decision(manifest, **dict(dict(prior=self.prior, deployed=["auth"], restored=self.restored,
+                                                             monitoring=self.monitoring), **change))
+        self.assertEqual(refused.exception.code, code)
+
+    def test_prior_versions_are_read_back_before_the_deploy(self):
+        self.assertEqual(self.prior, {n: {"source_sha": PRIOR_SHA, "manifest_digest": PRIOR_DIGEST} for n in release.COMPONENTS["staging"]})
+        good = health_of(self.manifest, sha=PRIOR_SHA, digest=PRIOR_DIGEST)
+        for health in ({**good, "auth": None}, {**good, "api": {"ok": True}}, {**good, "compliance": {"ok": False, "release": good["compliance"]["release"]}},
+                       {**good, "api": {"ok": True, "release": {"source_sha": "short", "manifest_digest": PRIOR_DIGEST}}}, [], {}):
+            with self.subTest(health=health):
+                with self.assertRaises(release.Refused) as refused:
+                    release.prior_versions("staging", health)
+                self.assertEqual(refused.exception.code, "prior_version_unknown")
+        with self.assertRaises(release.Refused) as refused:  # prod reads back all five, including eu and us
+            release.prior_versions("prod", good)
+        self.assertEqual(refused.exception.code, "prior_version_unknown")
+
+    def test_partial_deploy_restored_everywhere_is_rolled_back_and_stays_failed(self):
+        decision = self.decide()
+        self.assertEqual((decision["status"], decision["outcome"], decision["stopped_before"]), ("failed", "rolled_back", "api"))
+        self.assertEqual(decision["deployed"], ["auth", "compliance"])
+        self.assertEqual(decision["readback"], [f"readback gefi-{n}-staging version={PRIOR_SHA} prior match" for n in release.COMPONENTS["staging"]])
+        self.assertEqual(decision["d1"], {"policy": "forward_only", "migrations": self.manifest["d1_migrations"]})
+        self.assertEqual((decision["monitoring"], decision["manifest_digest"]), ("synthetic-approval-1", self.manifest["manifest_digest"]))
+        self.assertEqual(self.decide(deployed=["auth"])["stopped_before"], "compliance")
+
+    def test_absent_monitoring_approval_is_a_clean_refusal(self):
+        for monitoring in (None, {}, {"approved": False, "reference": "x"}, {"approved": "true", "reference": "x"},
+                           {"approved": True}, {"approved": True, "reference": "  "}):
+            with self.subTest(monitoring=monitoring):
+                self.refused("drill_monitoring_absent", monitoring=monitoring)
+
+    def test_drill_runs_in_staging_only(self):
+        with tempfile.TemporaryDirectory() as other:
+            prod = artifact_tree(other, environment="prod")
+        self.refused("drill_environment_not_staging", manifest=prod)
+        self.refused("drill_environment_not_staging", manifest=prod, monitoring=None)  # environment is checked first
+
+    def test_missing_or_candidate_prior_versions_are_refused(self):
+        self.refused("prior_version_unknown", prior={})
+        self.refused("prior_version_unknown", prior=None)
+        self.refused("prior_version_unknown", prior={**self.prior, "api": {"source_sha": PRIOR_SHA}})
+        self.refused("drill_prior_is_candidate", prior={**self.prior, "auth": {"source_sha": MAIN_SHA, "manifest_digest": self.manifest["manifest_digest"]}})
+
+    def test_the_deploy_must_stop_before_the_edge_in_deploy_order(self):
+        for deployed in ([], ["compliance"], ["auth", "api"], ["auth", "compliance", "api"], ["auth", "auth"]):
+            with self.subTest(deployed=deployed):
+                self.refused("drill_order_invalid", deployed=deployed)
+
+    def test_any_component_not_on_its_prior_version_is_restore_incomplete(self):
+        candidate = health_of(self.manifest)
+        for name in release.COMPONENTS["staging"]:  # deployed ones and the untouched edge alike
+            for body in (candidate[name], None, {"ok": False, "release": self.restored[name]["release"]}, {"ok": True}):
+                with self.subTest(name=name, body=body):
+                    self.refused("restore_incomplete", restored={**self.restored, name: body})
+        self.refused("restore_incomplete", restored=[])
+
+    def test_cli_records_prior_outcome_and_drill_decisions(self):
+        run = CommandLineTests.run_cli
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            (base / "m.json").write_text(json.dumps(self.manifest))
+            (base / "prior-health.json").write_text(json.dumps(self.restored))
+            code, out = run(self, "prior", "--environment", "staging", "--health", str(base / "prior-health.json"))
+            self.assertEqual((code, json.loads(out)), (0, self.prior))
+            (base / "prior.json").write_text(out)
+            (base / "restored.json").write_text(json.dumps(self.restored))
+            (base / "monitoring.json").write_text(json.dumps(self.monitoring))
+            drill = ["drill", "--manifest", str(base / "m.json"), "--prior", str(base / "prior.json"), "--deployed", '["auth", "compliance"]',
+                     "--restored", str(base / "restored.json"), "--output", str(base / "drill.json")]
+            code, out = run(self, *drill, "--monitoring", str(base / "monitoring.json"))
+            self.assertEqual((code, json.loads((base / "drill.json").read_text())["outcome"]), (0, "rolled_back"))
+            code, out = run(self, *drill)  # no monitoring approval: the refusal is still written
+            self.assertEqual((code, json.loads((base / "drill.json").read_text())["code"]), (1, "drill_monitoring_absent"))
+            code, out = run(self, *drill, "--monitoring", str(base / "absent.json"))
+            self.assertEqual((code, json.loads((base / "drill.json").read_text())["code"]), (1, "drill_monitoring_absent"))
+            bad = list(drill); bad[bad.index("--deployed") + 1] = "auth,compliance"
+            self.assertEqual(run(self, *bad, "--monitoring", str(base / "monitoring.json"))[0], 2)
+            (base / "health.json").write_text(json.dumps(health_of(self.manifest)))
+            record = ["record", "--manifest", str(base / "m.json"), "--health", str(base / "health.json"), "--run-id", RUN_ID,
+                      "--output", str(base / "record.json")]
+            code, out = run(self, *record, "--verified-digest", self.manifest["manifest_digest"])
+            self.assertEqual((code, json.loads((base / "record.json").read_text())["outcome"]), (0, "success"))
+            code, out = run(self, *record, "--verified-digest", "0" * 64)
+            self.assertEqual((code, json.loads((base / "record.json").read_text())["code"]), (1, "record_unverified_bytes"))
+
+
 if __name__ == "__main__":
     unittest.main()
