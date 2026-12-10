@@ -13,6 +13,31 @@ import time
 
 PIN = "1a8192fb1552ae4e124ef305841e81f540079d43"
 
+def independent_reference():
+    """Exact integer reference for the public synthetic fixture; no upstream evaluate/local_update call."""
+    w=8
+    updates=[]
+    for x,y in [(16,16),(-8,-16),(24,8)]:
+        prediction=round(Fraction(w*x,16))
+        gradient=round(Fraction((prediction-y)*x,16))
+        updates.append(w-round(Fraction(gradient,4)))
+    weighted=sum(a*b for a,b in zip(updates,[1,2,1]))
+    expected={"model":round(Fraction(weighted,4)),"weighted_sum":weighted,"denominator":4,
+              "accepted_clients":3,"recipients":3,"threshold":2,"reference_match":True}
+    return updates,expected
+
+def reference_mismatches(report,expected):
+    """Every field whose observed value differs from the reference; absent fields are observed as None."""
+    observed=report if isinstance(report,dict) else {}
+    # type() as well as value: True == 1 would otherwise let a boolean stand in for a count.
+    return [{"field":key,"expected":value,"observed":observed.get(key)}
+            for key,value in expected.items()
+            if type(observed.get(key)) is not type(value) or observed.get(key) != value]
+
+def describe_mismatches(mismatches):
+    return "independent reference mismatch: "+"; ".join(
+        f"{m['field']} expected {json.dumps(m['expected'])} observed {json.dumps(m['observed'])}" for m in mismatches)
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--upstream", type=Path, required=True)
@@ -37,19 +62,10 @@ def main():
     if result.returncode:
         raise RuntimeError(f"native fixture failed: {result.returncode}")
     report=json.loads(result.stdout)
-    # Independent exact integer reference; no upstream evaluate/local_update call.
-    w=8
-    updates=[]
-    for x,y in [(16,16),(-8,-16),(24,8)]:
-        prediction=round(Fraction(w*x,16))
-        gradient=round(Fraction((prediction-y)*x,16))
-        updates.append(w-round(Fraction(gradient,4)))
-    weighted=sum(a*b for a,b in zip(updates,[1,2,1]))
-    expected={"model":round(Fraction(weighted,4)),"weighted_sum":weighted,"denominator":4,
-              "accepted_clients":3,"recipients":3,"threshold":2,"reference_match":True}
-    for key,value in expected.items():
-        if report.get(key) != value:
-            raise ValueError(f"independent reference mismatch: {key}")
+    updates,expected=independent_reference()
+    mismatches=reference_mismatches(report,expected)
+    if mismatches:
+        raise ValueError(describe_mismatches(mismatches))
     # Measures this fresh runner's waited children, including tiny git validation
     # subprocesses. Excludes the earlier compiler and all network/TLS traffic.
     peak=resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss

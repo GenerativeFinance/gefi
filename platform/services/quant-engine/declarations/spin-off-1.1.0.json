@@ -1,0 +1,1205 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-spin-off-model",
+  "experimentId": "GF-M25",
+  "issue": 138,
+  "producer": {
+    "version": "spin-off-1.1.0",
+    "modelVersionId": "spin-off-1_1_0",
+    "module": "gefi_quant.spin_off_perimeter",
+    "entry": "gefi_quant.spin_off_perimeter.spin_off_perimeter",
+    "path": "services/quant-engine/gefi_quant/spin_off_perimeter.py",
+    "sha256": "c2799c9f23e27f51e826702fe3b38a30d16ce92bb0e099d4599089924dc3e5ad",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/spin_off.py",
+        "sha256": "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/waterfall.py",
+        "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+      }
+    ]
+  },
+  "evidence": {
+    "historical": {
+      "version": "spin-off-1.0.0",
+      "profile": "spin-off-2026-12-04",
+      "declaration": {
+        "path": "services/quant-engine/declarations/spin-off-1.0.0.json",
+        "sha256": "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386"
+      },
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M25.json",
+        "sha256": "8c6acf7adc6333cdcd529a5253eb72fc6fb1a34669133379646084145b1688bf"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/spin-off-2026-12-04-inputs.json",
+        "sha256": "9feec00b016096e2d4ef22ffbf5c4e4b61ecf53d24e1aaa9d547e39f58d88a00"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+        "sha256": "1b8cbdf28267ec50d07fdf9c0b0061fc44501f078949b8493dcfbb9dd3ece76f"
+      },
+      "meaning": "The registered GF-M25 v1 result measured gefi_quant.spin_off (spin-off-1.0.0) only. This version calls that producer unchanged and returns its output verbatim under spinOff; the six frozen cases are replayed through spin-off-1.1.0 with balanceSheet null in tests/test_spin_off_perimeter.py, including the two controlled refusals. The registered result says nothing about the perimeter."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "workedCases": [
+        "hand-reconciled-separation-2026-01-01 (declarations/spin-off-1.1.0-example.json)"
+      ],
+      "tests": [
+        "services/quant-engine/tests/test_spin_off_perimeter.py",
+        "evaluation/tests/test_spin_off_perimeter_declaration.py"
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "units": "As spin-off-1.0.0: one caller-supplied currency with 0-6 minor digits; money and drivers as canonical integer strings. Balance-sheet line amounts are nonnegative carrying amounts in the same currency, classified as cash, operating_asset, operating_liability or debt. No FX conversion.",
+  "horizon": "One separation balance sheet dated asOf, which must equal separation.historicalPeriodEndExclusive (the first forecast day). The 1.0.0 forecast periods are unchanged; the perimeter's post-separation cash must equal the 1.0.0 parent and spin opening cash.",
+  "rounding": "Specific and explicit lines are not rounded. pro_rata_driver lines split amountMinor minus repaidAtSeparationMinor by exact rational driver shares and largest remainder, equal remainders to parent before spin (ascending key). A revenue basis must use the 1.0.0 historical parent and spin revenues as drivers. All totals are exact signed 64-bit integer sums.",
+  "missingValues": "balanceSheet is required and may be null: then perimeterStatus is not_supplied, perimeter is null and spinOff is identical to spin-off-1.0.0. A line with method unmapped is never allocated or zero-filled: it still enters the combined reconciliation, its id is listed in unmappedBalanceIds and the perimeter is null (blocked_unmapped_balance). Allocation terms that do not apply to a method must be null.",
+  "permittedUse": [
+    "Allocate a caller-supplied combined balance sheet and explicit separation financing between parent and SpinCo, and reconcile it to the spin-off-1.0.0 opening cash, for research on synthetic or permitted data; no legal, accounting, tax, lender, rating or transaction approval."
+  ],
+  "limitations": [
+    "Line classification, allocation method and drivers are caller inputs, not policy: no approved source-to-perimeter mapping, legal-entity transfer, debt-assumption or guarantee analysis is provided. Equal-value line swaps cannot be detected by aggregate reconciliation.",
+    "Debt repaid at separation reduces the debt line and is paid from parent-perimeter cash; SpinCo new debt adds SpinCo cash and debt; the distribution moves cash from SpinCo to parent. Fees, original issue discount, hedges, interest and covenants are not modelled; the 1.0.0 forecast does not include interest or debt service.",
+    "Balance checks: the combined balance sheet must equal supplied equity (BALANCE_SHEET_RECONCILIATION); each line conserves parent + spin + repaid = amount (LINE_CONSERVATION); post-separation cash must equal the 1.0.0 opening cash (PERIMETER_CASH_LINK); parent net assets + SpinCo net assets = combined equity (EQUITY_CONSERVATION). The three residual fields are 0 whenever a perimeter is returned.",
+    "Opening equity split is an arithmetic consequence of the supplied allocation and financing, not a fair-value, tax-basis or accounting-policy determination. A negative SpinCo or parent opening cash is retained and reported by spin-off-1.0.0 as blocked_funding.",
+    "No authorised project execution, dataset permission, catalogue activation or complete-workload proof is established. The registered GF-M25 v1 result does not cover this version.",
+    "JSON Schema validates structure; the producer additionally enforces the asOf date, revenue-basis drivers, positive driver totals, unique ids, signed 64-bit sums and every spin-off-1.0.0 check, which runs first."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "modelCodes": [
+      "ALLOCATION_DRIVER",
+      "ALLOCATION_TERMS",
+      "BALANCE_CLASSIFICATION",
+      "BALANCE_LINE_LIMIT",
+      "BALANCE_SHEET_DATE",
+      "BALANCE_SHEET_RECONCILIATION",
+      "DUPLICATE_BALANCE_LINE",
+      "EQUITY_CONSERVATION",
+      "LINE_CONSERVATION",
+      "PERIMETER_CASH_LINK",
+      "REPAYMENT_NOT_DEBT"
+    ],
+    "spinOffCodes": [
+      "DOUBLE_OR_UNKNOWN_POOL",
+      "DUPLICATE_POOL",
+      "MISSING_POOL_OUTCOME",
+      "POOL_DRIVER",
+      "POOL_LIMIT",
+      "POOL_OUTCOME_CONSERVATION",
+      "REPORTED_HISTORY_RECONCILIATION",
+      "SEPARATION_DATES",
+      "SEPARATION_PERIOD_LIMIT",
+      "SEPARATION_PERIOD_ORDER"
+    ],
+    "sharedCodes": [
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "AMOUNT_RANGE",
+      "NEGATIVE_DOMAIN",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "INVALID_CURRENCY",
+      "LEDGER_ID"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "separation100": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "historicalPeriodStart": {
+            "$ref": "#/$defs/date"
+          },
+          "historicalPeriodEndExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "history": {
+            "type": "object",
+            "properties": {
+              "parentRevenueMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "spinRevenueMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "parentDirectCostMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "spinDirectCostMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "reportedRevenueMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "reportedCostMinor": {
+                "$ref": "#/$defs/nonnegative"
+              }
+            },
+            "required": [
+              "parentRevenueMinor",
+              "spinRevenueMinor",
+              "parentDirectCostMinor",
+              "spinDirectCostMinor",
+              "reportedRevenueMinor",
+              "reportedCostMinor"
+            ],
+            "additionalProperties": false
+          },
+          "pools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "costMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "basis": {
+                  "enum": [
+                    "revenue",
+                    "headcount",
+                    "usage"
+                  ]
+                },
+                "parentDriver": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinDriver": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              },
+              "required": [
+                "id",
+                "costMinor",
+                "basis",
+                "parentDriver",
+                "spinDriver"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "parentOpeningCashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "spinOpeningCashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "transitionStartDate": {
+            "$ref": "#/$defs/date"
+          },
+          "transitionEndExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "endExclusive": {
+                  "$ref": "#/$defs/date"
+                },
+                "parentRevenueMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinRevenueMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "parentDirectCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinDirectCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "poolOutcomes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "poolId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "unseparatedCostMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "parentCostMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "spinCostMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "eliminatedMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "parentStrandedSubsetMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      }
+                    },
+                    "required": [
+                      "poolId",
+                      "unseparatedCostMinor",
+                      "parentCostMinor",
+                      "spinCostMinor",
+                      "eliminatedMinor",
+                      "parentStrandedSubsetMinor"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 100
+                },
+                "spinNewCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "parentOneTimeCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinOneTimeCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "fullPeriodTransitionFeeMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              },
+              "required": [
+                "startDate",
+                "endExclusive",
+                "parentRevenueMinor",
+                "spinRevenueMinor",
+                "parentDirectCostMinor",
+                "spinDirectCostMinor",
+                "poolOutcomes",
+                "spinNewCostMinor",
+                "parentOneTimeCostMinor",
+                "spinOneTimeCostMinor",
+                "fullPeriodTransitionFeeMinor"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 120
+          }
+        },
+        "required": [
+          "currency",
+          "minorDigits",
+          "historicalPeriodStart",
+          "historicalPeriodEndExclusive",
+          "history",
+          "pools",
+          "parentOpeningCashMinor",
+          "spinOpeningCashMinor",
+          "transitionStartDate",
+          "transitionEndExclusive",
+          "periods"
+        ],
+        "additionalProperties": false
+      },
+      "balanceLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "amountMinor",
+          "method",
+          "basis",
+          "parentDriver",
+          "spinDriver",
+          "parentMinor",
+          "spinMinor",
+          "repaidAtSeparationMinor"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "category": {
+            "enum": [
+              "cash",
+              "operating_asset",
+              "operating_liability",
+              "debt"
+            ]
+          },
+          "amountMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "method": {
+            "enum": [
+              "specific_parent",
+              "specific_spin",
+              "explicit_amounts",
+              "pro_rata_driver",
+              "unmapped"
+            ]
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "revenue",
+                  "headcount",
+                  "usage",
+                  "asset_register"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parentDriver": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/nonnegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spinDriver": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/nonnegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parentMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/nonnegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spinMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/nonnegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repaidAtSeparationMinor": {
+            "$ref": "#/$defs/nonnegative"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "method": {
+                  "enum": [
+                    "specific_parent",
+                    "specific_spin",
+                    "unmapped"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "basis": {
+                  "type": "null"
+                },
+                "parentDriver": {
+                  "type": "null"
+                },
+                "spinDriver": {
+                  "type": "null"
+                },
+                "parentMinor": {
+                  "type": "null"
+                },
+                "spinMinor": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "method": {
+                  "enum": [
+                    "explicit_amounts"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "basis": {
+                  "type": "null"
+                },
+                "parentDriver": {
+                  "type": "null"
+                },
+                "spinDriver": {
+                  "type": "null"
+                },
+                "parentMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "method": {
+                  "enum": [
+                    "pro_rata_driver"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "parentMinor": {
+                  "type": "null"
+                },
+                "spinMinor": {
+                  "type": "null"
+                },
+                "basis": {
+                  "enum": [
+                    "revenue",
+                    "headcount",
+                    "usage",
+                    "asset_register"
+                  ]
+                },
+                "parentDriver": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinDriver": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "not": {
+                "properties": {
+                  "category": {
+                    "const": "debt"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "repaidAtSeparationMinor": {
+                  "const": "0"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "method": {
+                  "const": "unmapped"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "repaidAtSeparationMinor": {
+                  "const": "0"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "balanceSheet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asOf",
+          "combinedEquityMinor",
+          "lines",
+          "spinNewDebtMinor",
+          "spinDistributionToParentMinor"
+        ],
+        "properties": {
+          "asOf": {
+            "$ref": "#/$defs/date"
+          },
+          "combinedEquityMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/$defs/balanceLine"
+            }
+          },
+          "spinNewDebtMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "spinDistributionToParentMinor": {
+            "$ref": "#/$defs/nonnegative"
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "separation",
+      "balanceSheet"
+    ],
+    "properties": {
+      "separation": {
+        "$ref": "#/$defs/separation100"
+      },
+      "balanceSheet": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/balanceSheet"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "spinOff100": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M25"
+          },
+          "modelVersion": {
+            "const": "spin-off-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "historicalAllocations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "basis": {
+                  "enum": [
+                    "revenue",
+                    "headcount",
+                    "usage"
+                  ]
+                },
+                "parentAllocatedMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinAllocatedMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              },
+              "required": [
+                "id",
+                "basis",
+                "parentAllocatedMinor",
+                "spinAllocatedMinor"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "historicalResidualMinor": {
+            "const": "0"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "endExclusive": {
+                  "$ref": "#/$defs/date"
+                },
+                "parentOperatingCashMinor": {
+                  "$ref": "#/$defs/money"
+                },
+                "spinOperatingCashMinor": {
+                  "$ref": "#/$defs/money"
+                },
+                "unseparatedOperatingCashMinor": {
+                  "$ref": "#/$defs/money"
+                },
+                "documentedSeparationAdjustmentMinor": {
+                  "$ref": "#/$defs/money"
+                },
+                "combinedResidualMinor": {
+                  "const": "0"
+                },
+                "parentStrandedCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "transitionFeeMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "parentClosingCashMinor": {
+                  "$ref": "#/$defs/money"
+                },
+                "spinClosingCashMinor": {
+                  "$ref": "#/$defs/money"
+                },
+                "parentFundingGapMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinFundingGapMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              },
+              "required": [
+                "endExclusive",
+                "parentOperatingCashMinor",
+                "spinOperatingCashMinor",
+                "unseparatedOperatingCashMinor",
+                "documentedSeparationAdjustmentMinor",
+                "combinedResidualMinor",
+                "parentStrandedCostMinor",
+                "transitionFeeMinor",
+                "parentClosingCashMinor",
+                "spinClosingCashMinor",
+                "parentFundingGapMinor",
+                "spinFundingGapMinor"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 120
+          },
+          "forecastStatus": {
+            "const": "explicit_standalone_assumptions_not_historical_allocations"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed",
+              "blocked_funding"
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "historicalAllocations",
+          "historicalResidualMinor",
+          "periods",
+          "forecastStatus",
+          "computationStatus"
+        ],
+        "additionalProperties": false
+      },
+      "allocatedLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "category",
+          "method",
+          "basis",
+          "parentDriver",
+          "spinDriver",
+          "parentMinor",
+          "spinMinor",
+          "repaidAtSeparationMinor"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "category": {
+            "enum": [
+              "cash",
+              "operating_asset",
+              "operating_liability",
+              "debt"
+            ]
+          },
+          "method": {
+            "enum": [
+              "specific_parent",
+              "specific_spin",
+              "explicit_amounts",
+              "pro_rata_driver"
+            ]
+          },
+          "basis": {
+            "anyOf": [
+              {
+                "enum": [
+                  "revenue",
+                  "headcount",
+                  "usage",
+                  "asset_register"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parentDriver": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/nonnegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "spinDriver": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/nonnegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parentMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "spinMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "repaidAtSeparationMinor": {
+            "$ref": "#/$defs/nonnegative"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "method": {
+                  "const": "pro_rata_driver"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "revenue",
+                    "headcount",
+                    "usage",
+                    "asset_register"
+                  ]
+                },
+                "parentDriver": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinDriver": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "basis": {
+                  "type": "null"
+                },
+                "parentDriver": {
+                  "type": "null"
+                },
+                "spinDriver": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "not": {
+                "properties": {
+                  "category": {
+                    "const": "debt"
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "repaidAtSeparationMinor": {
+                  "const": "0"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "entity": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cashMinor",
+          "operatingAssetsMinor",
+          "operatingLiabilitiesMinor",
+          "debtMinor",
+          "netDebtMinor",
+          "netAssetsMinor"
+        ],
+        "properties": {
+          "cashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "operatingAssetsMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "operatingLiabilitiesMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "debtMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "netDebtMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "netAssetsMinor": {
+            "$ref": "#/$defs/money"
+          }
+        }
+      },
+      "perimeter": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asOf",
+          "lines",
+          "combined",
+          "separationFinancing",
+          "parent",
+          "spin",
+          "equityTransferToParentMinor",
+          "combinedBalanceResidualMinor",
+          "equityConservationResidualMinor",
+          "cashLinkResidualMinor"
+        ],
+        "properties": {
+          "asOf": {
+            "$ref": "#/$defs/date"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/$defs/allocatedLine"
+            }
+          },
+          "combined": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cashMinor",
+              "operatingAssetsMinor",
+              "operatingLiabilitiesMinor",
+              "debtMinor",
+              "equityMinor"
+            ],
+            "properties": {
+              "cashMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "operatingAssetsMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "operatingLiabilitiesMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "debtMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "equityMinor": {
+                "$ref": "#/$defs/money"
+              }
+            }
+          },
+          "separationFinancing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "debtRepaidAtSeparationMinor",
+              "spinNewDebtMinor",
+              "spinDistributionToParentMinor"
+            ],
+            "properties": {
+              "debtRepaidAtSeparationMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "spinNewDebtMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "spinDistributionToParentMinor": {
+                "$ref": "#/$defs/nonnegative"
+              }
+            }
+          },
+          "parent": {
+            "$ref": "#/$defs/entity"
+          },
+          "spin": {
+            "$ref": "#/$defs/entity"
+          },
+          "equityTransferToParentMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "combinedBalanceResidualMinor": {
+            "const": "0"
+          },
+          "equityConservationResidualMinor": {
+            "const": "0"
+          },
+          "cashLinkResidualMinor": {
+            "const": "0"
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "spinOff",
+      "perimeterStatus",
+      "unmappedBalanceIds",
+      "perimeter"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M25"
+      },
+      "modelVersion": {
+        "const": "spin-off-1.1.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "spinOff": {
+        "$ref": "#/$defs/spinOff100"
+      },
+      "perimeterStatus": {
+        "enum": [
+          "not_supplied",
+          "blocked_unmapped_balance",
+          "computed"
+        ]
+      },
+      "unmappedBalanceIds": {
+        "type": "array",
+        "maxItems": 1000,
+        "uniqueItems": true,
+        "items": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "perimeter": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/perimeter"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "perimeterStatus": {
+              "const": "not_supplied"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "perimeter": {
+              "type": "null"
+            },
+            "unmappedBalanceIds": {
+              "maxItems": 0
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "perimeterStatus": {
+              "const": "blocked_unmapped_balance"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "perimeter": {
+              "type": "null"
+            },
+            "unmappedBalanceIds": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "perimeterStatus": {
+              "const": "computed"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "perimeter": {
+              "$ref": "#/$defs/perimeter"
+            },
+            "unmappedBalanceIds": {
+              "maxItems": 0
+            }
+          }
+        }
+      }
+    ]
+  }
+}

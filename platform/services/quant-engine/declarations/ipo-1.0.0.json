@@ -1,0 +1,549 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-ipo-model",
+  "experimentId": "GF-M30",
+  "issue": 143,
+  "producer": {
+    "version": "ipo-1.0.0",
+    "modelVersionId": "ipo-1_0_0",
+    "module": "gefi_quant.ipo",
+    "entry": "gefi_quant.ipo.ipo",
+    "path": "services/quant-engine/gefi_quant/ipo.py",
+    "sha256": "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "ipo-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M30.json",
+        "sha256": "28783ae4c02d6f2654bae124e40afa1216b5db9952b35459b75c7ad8887506a7"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/ipo-2026-12-04-inputs.json",
+        "sha256": "f5e6e7c96b221a86acc218f2f3b3addc843fbddb8592f251de169f7f8fca2692"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/ipo-2026-12-04-observed.json",
+        "sha256": "6bc3266c0dccd1c7adb9067acd8f1cdaf18697133d4597b9f98cdba1a476958b"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "Seven supplied synthetic conversion and offering cases reconcile exactly under the registered arithmetic criteria (four computed price grids, three controlled refusals). No offering price, demand, valuation or aftermarket outcome is validated.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts.",
+      "separateProducers": [
+        "ipo_comparables (ipo-comparables-2026-12-07) and the ipo-result-validation-v1 checker are separate modules with their own evidence; this declaration does not cover them."
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "One caller-supplied currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings. Price points are positive integer minor units per post-split common share. No FX conversion.",
+    "shares": "Whole common shares as canonical integer strings after the supplied conversion ratio and split.",
+    "fees": "Underwriting fee in ppm of gross proceeds (1000000 = 100%); fixed fees in minor units.",
+    "ratios": "Public ownership and primary dilution are exact rationals of post-offering common shares."
+  },
+  "horizon": "One offering date and one lock-up expiry date, on or after the offering and at most 3660 days later. 1-100 securities and 1-20 strictly increasing price points.",
+  "rounding": "Conversion and split must produce whole shares or the call is refused; no share is rounded. Underwriting fees are rounded half-even to minor units separately on primary and secondary gross proceeds at each price point. All other amounts are exact integer sums; proceedsResidualMinor and shareResidual are exactly 0.",
+  "missingValues": "Every input key is required and none defaults. Each security needs a supplied approved conversion; an unresolved or fractional conversion is refused, never estimated. Extra (over-allotment) shares are supplied as exercised; zero means not exercised. A negative issuer closing cash or seller net proceeds is kept at that price point with its gap and computationStatus blocked_fee_funding; other price points are still reported.",
+  "permittedUse": [
+    "Compute share counts, ownership, dilution, gross and net proceeds and fee gaps for supplied conversion terms, offering sizes and indicative price points on synthetic or permitted research data; no pricing, legal, securities or investment approval."
+  ],
+  "limitations": [
+    "Price points are indicative assumptions, not actual or recommended pricing (pricingStatus). Demand, allocation, aftermarket trading and valuation are not modelled.",
+    "Over-allotment is limited to explicitly exercised new primary and existing secondary shares; borrowed shares, stabilisation and greenshoe settlement are excluded by the declared policy.",
+    "Lock-up expiry is a permission date, not a predicted sale. Multi-holder lock-up schedules and holder-level rights are outside this version.",
+    "JSON Schema validates structure; the producer additionally requires whole converted shares, unique security ids, a positive pre-offering total, secondary shares not above it, at least one offered share, strictly increasing prices and signed 64-bit sums.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "modelCodes": [
+      "DUPLICATE_SECURITY",
+      "IPO_PRICE_LIMIT",
+      "IPO_PRICE_ORDER",
+      "IPO_SECURITY_LIMIT",
+      "IPO_SHARE_DOMAIN",
+      "IPO_TIMELINE_POLICY",
+      "UNRESOLVED_OR_FRACTIONAL_CONVERSION"
+    ],
+    "sharedCodes": [
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "AMOUNT_RANGE",
+      "NEGATIVE_DOMAIN",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "INVALID_CURRENCY",
+      "LEDGER_ID"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "positive": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "security": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "units",
+          "commonNumerator",
+          "commonDenominator",
+          "conversionStatus"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "units": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "commonNumerator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "commonDenominator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "conversionStatus": {
+            "const": "supplied_approved_conversion"
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "offeringDate",
+      "securities",
+      "splitNumerator",
+      "splitDenominator",
+      "primaryShares",
+      "secondaryShares",
+      "extraPrimaryShares",
+      "extraSecondaryShares",
+      "overAllotmentPolicy",
+      "pricePointsMinor",
+      "underwritingFeePpm",
+      "issuerFixedFeesMinor",
+      "sellerFixedFeesMinor",
+      "issuerOpeningCashMinor",
+      "lockupExpiryDate"
+    ],
+    "properties": {
+      "currency": {
+        "$ref": "#/$defs/currency"
+      },
+      "minorDigits": {
+        "$ref": "#/$defs/minorDigits"
+      },
+      "offeringDate": {
+        "$ref": "#/$defs/date"
+      },
+      "securities": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "$ref": "#/$defs/security"
+        }
+      },
+      "splitNumerator": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      },
+      "splitDenominator": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 1000000
+      },
+      "primaryShares": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "secondaryShares": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "extraPrimaryShares": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "extraSecondaryShares": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "overAllotmentPolicy": {
+        "const": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares"
+      },
+      "pricePointsMinor": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "$ref": "#/$defs/positive"
+        }
+      },
+      "underwritingFeePpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "issuerFixedFeesMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "sellerFixedFeesMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "issuerOpeningCashMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "lockupExpiryDate": {
+        "$ref": "#/$defs/date"
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "positive": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "priceRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "priceMinorPerShare",
+          "primaryGrossMinor",
+          "secondaryGrossMinor",
+          "issuerUnderwritingMinor",
+          "sellerUnderwritingMinor",
+          "issuerNetProceedsMinor",
+          "sellerNetProceedsMinor",
+          "issuerClosingCashMinor",
+          "issuerFundingGapMinor",
+          "sellerFeeGapMinor",
+          "computationStatus",
+          "proceedsResidualMinor"
+        ],
+        "properties": {
+          "priceMinorPerShare": {
+            "$ref": "#/$defs/positive"
+          },
+          "primaryGrossMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "secondaryGrossMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerUnderwritingMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "sellerUnderwritingMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerNetProceedsMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "sellerNetProceedsMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "issuerClosingCashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "issuerFundingGapMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "sellerFeeGapMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed",
+              "blocked_fee_funding"
+            ]
+          },
+          "proceedsResidualMinor": {
+            "const": "0"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "computationStatus": {
+                  "const": "computed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "issuerFundingGapMinor": {
+                  "const": "0"
+                },
+                "sellerFeeGapMinor": {
+                  "const": "0"
+                },
+                "issuerClosingCashMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "sellerNetProceedsMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              }
+            },
+            "else": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "issuerFundingGapMinor": {
+                      "$ref": "#/$defs/positive"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "sellerFeeGapMinor": {
+                      "$ref": "#/$defs/positive"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "convertedSecurities",
+      "preOfferingCommonShares",
+      "postOfferingCommonShares",
+      "publicOfferedShares",
+      "retainedExistingShares",
+      "shareResidual",
+      "publicOwnership",
+      "primaryDilutionFraction",
+      "lockup",
+      "priceSensitivity",
+      "pricingStatus"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M30"
+      },
+      "modelVersion": {
+        "const": "ipo-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "$ref": "#/$defs/currency"
+      },
+      "minorDigits": {
+        "$ref": "#/$defs/minorDigits"
+      },
+      "convertedSecurities": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "postSplitCommonShares"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "postSplitCommonShares": {
+              "$ref": "#/$defs/nonnegative"
+            }
+          }
+        }
+      },
+      "preOfferingCommonShares": {
+        "$ref": "#/$defs/positive"
+      },
+      "postOfferingCommonShares": {
+        "$ref": "#/$defs/positive"
+      },
+      "publicOfferedShares": {
+        "$ref": "#/$defs/positive"
+      },
+      "retainedExistingShares": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "shareResidual": {
+        "const": "0"
+      },
+      "publicOwnership": {
+        "$ref": "#/$defs/ratio"
+      },
+      "primaryDilutionFraction": {
+        "$ref": "#/$defs/ratio"
+      },
+      "lockup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "expiryDate",
+          "retainedShares",
+          "interpretation"
+        ],
+        "properties": {
+          "expiryDate": {
+            "$ref": "#/$defs/date"
+          },
+          "retainedShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "interpretation": {
+            "const": "expiry_is_permission_not_a_predicted_sale"
+          }
+        }
+      },
+      "priceSensitivity": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "$ref": "#/$defs/priceRow"
+        }
+      },
+      "pricingStatus": {
+        "const": "indicative_assumptions_not_actual_pricing"
+      }
+    }
+  }
+}

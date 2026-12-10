@@ -30,6 +30,7 @@ import {
   type Finding,
 } from "@/lib/m8/review-packet";
 import { StatePanel } from "./state-panel";
+import { PACKET_STATUS_LABEL, packetContents, packetCounts } from "@/lib/m8/packet-contents";
 import { ComparisonOutcome } from "./comparison-outcome";
 import { ComparisonReportPreview } from "./comparison-report-preview";
 import { compatibilityChecks } from "@/lib/m8/report-comparison";
@@ -486,7 +487,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             How is this calculated?
           </Link>
         </div>
-        <div className="kpi">
+        <div className="kpi" id="c01-reconciliation" tabIndex={-1}>
           <div className="kl">C-01 reconciliation</div>
           <div className="kv">{summary.reconciled ? "Pass" : "Fail"}</div>
           <div className="ks">
@@ -656,10 +657,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       )}
       {(view === "reviews" || view === "reports" || view === "governance") && (
         <section className="card col">
-          <h2 className="b" id="snapshot-inputs">
+          <h2 className="b" id="snapshot-inputs" tabIndex={-1}>
             Exact input and review packet
           </h2>
-          <div className="tw">
+          <div className="tw" role="region" tabIndex={0} aria-labelledby="snapshot-inputs">
             <table className="tbl">
               <caption>
                 {run.id} · {run.assumptionVersion} · {run.modelId} v
@@ -694,13 +695,16 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               </tbody>
             </table>
           </div>
-          <p className="sm mu">
+          <p className="sm mu" id="packet-scope" tabIndex={-1}>
             Review scope: local model v1.3 and this run snapshot only. Numerical
             reconciliation is separate from source diligence, uncertainty, data
             rights and financial suitability. No authenticated reviewer
             identity, external policy approval, proof or deployment eligibility
             is established.
           </p>
+          {view === "reviews" && (
+            <PacketContents run={run} reconciled={summary.reconciled} guide={help} />
+          )}
           {view === "reviews" && (
             <ReviewFindings
               findings={findings}
@@ -905,7 +909,7 @@ function ReviewFindings({
       <h3 className="b sm" id="findings" tabIndex={-1}>
         Findings · {findings.length}
       </h3>
-      <StatePanel title="AI review provider not connected" tone="warning">
+      <StatePanel title="AI review provider not connected" tone="warning" headingLevel={4}>
         No model provider is configured, so there are no AI suggestions in this
         packet and none can approve anything. Each finding below is a
         deterministic template over this run’s frozen values. Suggested roles
@@ -966,6 +970,47 @@ function ReviewFindings({
           );
         })}
       </ol>
+    </section>
+  );
+}
+
+// #98 criterion 1: the seven packet items for the selected run, each marked and linked to where it is shown.
+function PacketContents({
+  run,
+  reconciled,
+  guide,
+}: {
+  run: RunSnapshot;
+  reconciled: boolean;
+  guide: (metric: "closing" | "reconciliation") => string;
+}) {
+  const items = packetContents(run, reconciled);
+  const counts = packetCounts(items);
+  return (
+    <section className="col" aria-labelledby="packet-contents" data-testid="packet-contents">
+      <h3 className="b sm" id="packet-contents">
+        Packet contents for {run.id} · {counts.present} present · {counts.missing} missing ·{" "}
+        {counts.not_established} not established
+      </h3>
+      <ul className="col sm" style={{ listStyle: "none", padding: 0, gap: 6 }}>
+        {items.map((item) => (
+          <li key={item.key} data-testid={`packet-item-${item.key}`}>
+            <b>{item.label}</b> ·{" "}
+            <span className={`chip ${item.status === "present" ? "ok" : item.status === "missing" ? "bad" : "wa"}`}>
+              {PACKET_STATUS_LABEL[item.status]}
+            </span>{" "}
+            {item.detail}{" "}
+            {item.shownAt && "anchor" in item.shownAt && (
+              <FocusLink target={item.shownAt.anchor}>
+                Show {item.label.toLowerCase()} on this page
+              </FocusLink>
+            )}
+            {item.shownAt && "guide" in item.shownAt && (
+              <Link href={guide(item.shownAt.guide)}>Open the {item.label.toLowerCase()} for {run.id}</Link>
+            )}
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
