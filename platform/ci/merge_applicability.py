@@ -1,4 +1,4 @@
-"""Offline applicability matrix for #966 scopes 2-5 (prototype: nothing imports it and no workflow runs it).
+"""Applicability matrix for #966 scopes 2-5; `lane_gate.py` (the `changes` job and Required) uses `proposed`.
 
 Scope 2 adds a `changes` job whose per-lane output says whether each new `Platform / ...` lane applies; scope 3 runs
 the lanes as called workflows, where GitHub's own `paths` filters no longer apply (a called workflow inherits the
