@@ -81,8 +81,9 @@ class CallableInterfaceTests(unittest.TestCase):
             self.assertIn(evidence, interface)
         for worker in ("auth", "web", "api", "compliance"):
             self.assertIn(f"pnpm --filter @gefi/worker-{worker} run build", "\n".join(interface))
-        # One copy of the steps: the interface adds nothing deploy-cloudflare.yml's verify lacks (#1054 may add more there).
-        self.assertEqual([step for step in interface if step not in standalone], [])
+        # One copy of the steps: the interface runs no command deploy-cloudflare.yml's verify lacks (#1054 adds more there).
+        commands = lambda steps: [line for step in steps for line in step.splitlines() if not line.startswith("#")]  # noqa: E731
+        self.assertEqual([line for line in commands(interface) if line not in commands(standalone)], [])
 
     def test_playground_interface_keeps_lint_typecheck_test_and_builds(self):
         steps = run_steps(job_lines("playground-ci.yml", "ci"))
