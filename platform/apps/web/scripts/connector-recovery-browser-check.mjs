@@ -45,10 +45,13 @@ try {
 
     // Entry from the static /data sample, by keyboard.
     await page.goto(base + "/data");
-    // The static samples sit in a collapsed reference section; open it by keyboard.
+    // The static samples sit in a collapsed reference section; open it by keyboard. A keypress made while the
+    // page is still hydrating can be lost, so wait for the network to settle and confirm the section opened.
+    await page.waitForLoadState("networkidle");
     const reference = page.getByText("Original static M8 reference example · no live service observation", { exact: true });
     await reference.focus();
     await page.keyboard.press("Enter");
+    await page.locator("details", { has: reference }).and(page.locator("details[open]")).waitFor();
     const entry = page.getByRole("link", { name: "Try the synthetic recovery fixture" });
     await entry.focus();
     assert.ok(await focusVisible(page), "entry link shows a focus indicator");
