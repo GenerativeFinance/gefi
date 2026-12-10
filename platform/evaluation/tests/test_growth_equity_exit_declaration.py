@@ -142,6 +142,28 @@ class GrowthEquityExitDeclaration(unittest.TestCase):
             self.assertEqual({k: v for k, v in case.items() if k != "drawCount"}, original)
         self.assertEqual(sum(c["drawCount"] for c in other["cases"].values()), EXAMPLE["input"]["draws"])
 
+    def test_embedded_schemas_cannot_drift_from_growth_equity_1_0_0(self):
+        # #1052 declares growth-equity-1.0.0. Once that file is present, the embedded copies must equal it exactly.
+        base_path = QUANT / "declarations" / "growth-equity-1.0.0.json"
+        defs = DECLARATION["inputSchema"]["$defs"]
+        self.assertEqual(defs, DECLARATION["outputSchema"]["$defs"])
+        self.assertNotIn("exitDate", defs["entry"]["properties"])
+        self.assertNotIn("exitEquityProceedsMinor", defs["entry"]["required"])
+        if not base_path.exists():
+            self.assertIn("#1052", DECLARATION["contracts"]["transaction"])
+            return
+        base = json.loads(base_path.read_bytes())
+        strip = lambda schema: {k: v for k, v in schema.items() if k not in ("$schema", "$defs")}
+        self.assertEqual(defs["transaction"], strip(base["outputSchema"]))
+        entry = strip(base["inputSchema"])
+        for key in ("exitDate", "exitEquityProceedsMinor"):
+            entry["properties"].pop(key)
+            entry["required"].remove(key)
+        self.assertEqual(defs["entry"], entry)
+        for part in ("inputSchema", "outputSchema"):
+            for name, schema in base[part]["$defs"].items():
+                self.assertEqual(defs[name], schema, name)
+
     def test_refusals_agree_with_the_schema_where_it_can_express_them(self):
         def case(mutate):
             return lambda c: mutate(c["cases"]["base"])
