@@ -8,7 +8,7 @@ import json
 from random import Random
 import unittest
 
-from gfm04_joint_scenarios import PROTOCOL, data, sample
+from gfm04_joint_scenarios import PROTOCOL, curve, data, sample
 
 
 def row(month, regime, change):
@@ -50,6 +50,20 @@ class JointScenarioVintage(unittest.TestCase):
             self.assertGreaterEqual(layout[stage]["firstMonth"], last_maturity, stage)
         self.assertLess(layout["development"]["firstMonth"] + layout["development"]["size"], layout["final"]["firstMonth"])
         self.assertEqual({r["regime"] for r in train}, {"calm", "stressed"})
+
+
+    def test_registered_negative_yields_stay_supported(self):
+        # "Negative yields are permitted." Training origins include negative zero rates; each parses through the
+        # declared curve (round-trip and rate-domain checks) and a negative rate gives a discount factor above 1.
+        self.assertIn("Negative yields are permitted.", " ".join(self.plan["limitations"]))
+        train = list(data(self.plan, "train"))
+        negative = [r for r in train if min(r["currentBp"]) < 0]
+        self.assertTrue(negative)
+        for r in negative:
+            parsed = curve(self.plan, r, r["currentBp"])
+            for (tenor, rate), df in zip(parsed["points"], parsed["dfs"]):
+                self.assertEqual(rate < 0, df > 1, (r["id"], tenor))
+        self.assertEqual(min(min(r["currentBp"]) for r in train), -50)
 
 
 if __name__ == "__main__":
