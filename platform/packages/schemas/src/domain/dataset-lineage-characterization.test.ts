@@ -1,7 +1,7 @@
 // Characterization of the reference dataset contract for #85 (queue 02-022, 02-023, 02-024).
 // Synthetic fixtures only. These tests pin current behaviour; they change no source and decide no policy.
 import { describe, expect, it } from "vitest";
-import { DatasetRepository } from "./datasets";
+import { DatasetRepository, evaluateUse } from "./datasets";
 import { DOMAIN_VERSION, digest } from "./common";
 import { admission, scope } from "./fixtures";
 
@@ -95,5 +95,34 @@ describe("02-024: expired, revoked, incompatible, missing and unknown permission
     await expect(repository.snapshot(admission, body)).rejects.toThrow("snapshot_binding_mismatch");
     expect(() => repository.resolve(admission, "snapshot-unknown")).toThrow("not_found");
     await expect(repository.admitUse(admission, "snapshot-unknown", "training", "commitment", now)).rejects.toThrow("not_found");
+  });
+});
+
+describe("#85 overnight: effective boundaries and metadata corrections", () => {
+  it("treats validFrom as inclusive and expiresAt and retentionUntil as exclusive effective boundaries (#85)", async () => {
+    const { policy } = await setup();
+    const at = (now: string, p = policy) => evaluateUse(p as never, "training", "commitment", now);
+    expect(at("2025-12-31T23:59:59.999Z")).toEqual({ status: "blocked", existingArtifactAction: "quarantine" });
+    expect(at(policy.validFrom)).toEqual({ status: "permitted", existingArtifactAction: null });
+    expect(at("2026-12-31T23:59:59.999Z")).toEqual({ status: "permitted", existingArtifactAction: null });
+    expect(at(policy.expiresAt)).toEqual({ status: "blocked", existingArtifactAction: "quarantine" });
+    // Retention ending before expiry closes new use at its own instant.
+    const shortRetention = { ...policy, retentionUntil: "2026-07-01T00:00:00Z" };
+    expect(at("2026-06-30T23:59:59.999Z", shortRetention).status).toBe("permitted");
+    expect(at(shortRetention.retentionUntil, shortRetention)).toEqual({ status: "blocked", existingArtifactAction: "quarantine" });
+  });
+  it("keeps the original revision's data and metadata when a correction changes records and quality (#85)", async () => {
+    const { repository, body } = await setup();
+    const original = structuredClone(repository.resolve(admission, body.id));
+    const correction = { ...body, id: "snapshot-corrected", asOf: "2026-12-03T00:00:00Z", parentSnapshotId: body.id,
+      correctionReason: "Synthetic data and metadata correction", contentDigest: "c".repeat(64),
+      records: [...body.records, { id: "record-2", eventTime: "2026-07-01T00:00:00Z", availableAt: "2026-07-02T00:00:00Z", vintageId: "v2" }],
+      quality: [{ checkId: "synthetic-structure", status: "failed", limitation: "Synthetic corrected quality finding" }] };
+    const corrected = await repository.snapshot(admission, correction);
+    expect(repository.resolve(admission, body.id)).toEqual(original);
+    expect(repository.resolve(admission, correction.id).body).toMatchObject({ parentSnapshotId: body.id,
+      quality: correction.quality, records: correction.records, contentDigest: "c".repeat(64) });
+    expect(corrected.snapshotDigest).not.toBe(original.snapshotDigest);
+    await expect(repository.snapshot(admission, { ...correction, quality: body.quality })).rejects.toThrow();
   });
 });
