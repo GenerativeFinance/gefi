@@ -40,7 +40,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 
 <div className="wide">
 <section className="card" aria-labelledby="h-fd">
-<div className="ch"><h3 id="h-fd">Findings</h3><div className="seg" role="group" aria-label="Filter findings"><span className="on"  aria-disabled="true" title="Prototype only — this interaction is not connected">All 5</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Open 3</span><span  aria-disabled="true" title="Prototype only — this interaction is not connected">Resolved 2</span></div></div>
+<div className="ch"><h3 id="h-fd">Findings</h3><div className="seg" role="group" aria-label="Filter findings"><span className="on"  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">All 5</span><span  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Open 3</span><span  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Resolved 2</span></div></div>
 <div className="tw" role="region" tabIndex={0} aria-labelledby="h-fd" style={{border: "0"}}><table className="tbl">
 <thead><tr><th>#</th><th>Finding</th><th>Source</th><th>Severity</th><th>Ref</th><th>Owner · status</th></tr></thead>
 <tbody>
@@ -72,7 +72,7 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 <div><span className="av" style={{width: "26px", height: "26px"}}>KM</span><div><b>Kenji Mori</b> <span className="xs mu2">Nov 29, 10:02</span><p>Done in v0.5, EVAL-0440 attached. AUC dropped as expected.</p></div></div>
 <div><span className="av" style={{width: "26px", height: "26px"}}>LH</span><div><b>Leila Haddad</b> <span className="xs mu2">Nov 30, 16:45</span><p>I disagree with releasing before DS-0115 consent is resolved — see GOV-0019.</p></div></div>
 </div>
-<label className="col sm" style={{marginTop: "10px"}}>Reply<textarea disabled className="resize-none" title="Prototype input — not connected" rows={2} style={{padding: "10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} placeholder="Reference a finding with F-#" /></label>
+<label className="col sm" style={{marginTop: "10px"}}>Reply<textarea disabled aria-describedby="prototype-unavailable-note" className="resize-none" title="Prototype input — not connected" rows={2} style={{padding: "10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} placeholder="Reference a finding with F-#" /></label>
 </section>
 </div>
 
@@ -80,14 +80,14 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 <section className="card" aria-labelledby="h-dec">
 <div className="ch"><h3 id="h-dec">Decision · risk reviewer</h3></div>
 <fieldset style={{border: "0", padding: "0", margin: "0"}} className="col sm"><legend className="sm mu" style={{marginBottom: "6px"}}>Outcome</legend>
-<label className="row"><input disabled title="Prototype input — not connected" type="radio" name="o" /> Approve</label>
-<label className="row"><input disabled title="Prototype input — not connected" type="radio" name="o" /> Approve with conditions</label>
-<label className="row"><input disabled title="Prototype input — not connected" type="radio" name="o" /> Request changes</label>
-<label className="row"><input disabled title="Prototype input — not connected" type="radio" name="o" /> Reject</label></fieldset>
-<label className="col sm" style={{marginTop: "10px"}}>Scope<select disabled title="Prototype filter — not connected" style={{height: "38px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A", padding: "0 8px"}}><option>Research & paper use only</option></select></label>
-<label className="col sm" style={{marginTop: "10px"}}>Conditions<textarea disabled className="resize-none" title="Prototype input — not connected" rows={3} style={{padding: "10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} defaultValue="Exclude DS-0115 until GOV-0019 closes. Remove claim F-3 before listing." /></label>
+<label className="row"><input disabled aria-describedby="prototype-unavailable-note" title="Prototype input — not connected" type="radio" name="o" /> Approve</label>
+<label className="row"><input disabled aria-describedby="prototype-unavailable-note" title="Prototype input — not connected" type="radio" name="o" /> Approve with conditions</label>
+<label className="row"><input disabled aria-describedby="prototype-unavailable-note" title="Prototype input — not connected" type="radio" name="o" /> Request changes</label>
+<label className="row"><input disabled aria-describedby="prototype-unavailable-note" title="Prototype input — not connected" type="radio" name="o" /> Reject</label></fieldset>
+<label className="col sm" style={{marginTop: "10px"}}>Scope<select disabled aria-describedby="prototype-unavailable-note" title="Prototype filter — not connected" style={{height: "38px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A", padding: "0 8px"}}><option>Research & paper use only</option></select></label>
+<label className="col sm" style={{marginTop: "10px"}}>Conditions<textarea disabled aria-describedby="prototype-unavailable-note" className="resize-none" title="Prototype input — not connected" rows={3} style={{padding: "10px", borderRadius: "8px", border: "1px solid #353D60", background: "#0B0E1A"}} defaultValue="Exclude DS-0115 until GOV-0019 closes. Remove claim F-3 before listing." /></label>
 <div className="call wa" style={{marginTop: "10px"}}><Icon name="warn" size={14} /><span className="xs">Sample F-2 illustrates a release blocker. No approval was recorded in this prototype.</span></div>
-<button disabled title="Prototype only — this action is not connected" className="btn p" type="button" style={{width: "100%", marginTop: "12px"}}>Recording unavailable in prototype</button>
+<button disabled aria-describedby="prototype-unavailable-note" title="Prototype only — this action is not connected" className="btn p" type="button" style={{width: "100%", marginTop: "12px"}}>Recording unavailable in prototype</button>
 <p className="xs mu2" style={{marginTop: "8px"}}>The author can&apos;t approve their own model. An AI response can&apos;t record a decision.</p>
 </section>
 <section className="card" aria-labelledby="h-sum">
@@ -102,11 +102,11 @@ export default async function ReviewPage({searchParams}: {searchParams: Promise<
 <div className="g4">
 <div className="st"><span className="chip ol">Provider not configured</span><h4>AI assistance unavailable</h4><p>Deterministic checks and human review still work.</p></div>
 <div className="st"><span className="chip inf">Generating</span><div className="sk" style={{width: "90%"}}></div><div className="sk" style={{width: "70%"}}></div><p>Streaming is shown only if the provider supports it.</p></div>
-<div className="st err"><span className="chip bad">Provider failed</span><h4>Review request timed out</h4><p>No findings were added. <span  aria-disabled="true" title="Prototype only — this interaction is not connected">Retry</span></p></div>
+<div className="st err"><span className="chip bad">Provider failed</span><h4>Review request timed out</h4><p>No findings were added. <span  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Retry</span></p></div>
 <div className="st warn"><span className="chip wa">Rate limited</span><h4>Try again after 14:30 CET</h4><p>Your packet is kept.</p></div>
 <div className="st warn"><span className="chip wa">Stale review</span><h4>Artifact changed after review</h4><p>v0.5 digest differs from the reviewed v0.4. Findings need re-confirmation.</p></div>
 <div className="st err"><span className="chip bad">Unresolved critical</span><h4>Approval blocked</h4><p>A blocking finding requires a recorded resolution before approval.</p></div>
-<div className="st"><span className="chip">Reviewer conflict</span><h4>Kenji Mori authored v0.5</h4><p>Assign a different reviewer.</p><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Reassign</span></div>
+<div className="st"><span className="chip">Reviewer conflict</span><h4>Kenji Mori authored v0.5</h4><p>Assign a different reviewer.</p><span className="btn s"  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Reassign</span></div>
 <div className="st err"><span className="chip bad">No access</span><h4>Packet restricted</h4><p>Only assigned reviewers and the author can view DS-0102 lineage.</p></div>
 </div>
 </section>
