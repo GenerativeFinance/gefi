@@ -1,10 +1,20 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { admissionBundleOptionsFromEnvironment } from "../../../apps/api/src/admission-bundle-runtime.js";
+import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
+import { createApp } from "../../../apps/api/src/index.js";
+import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
+import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
+import { valuationOptionsFromEnvironment } from "../../../apps/api/src/valuation-producer.js";
+import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
+import { validateRegistry } from "../../schemas/src/domain/models.js";
+import { postgresRepository } from "../src/repository.js";
 
 // #113 criterion 4 (retry lineage for project runs): what the current schema allows before any API change.
 // A valuation run id derives from (scope, subject, idempotency key), so a retry under a new key is a new run.
@@ -153,6 +163,109 @@ describe.skipIf(!url || !!restoreUrl)("run attempt lineage constraints against P
       expect((await sql`select count(*)::int as n from domain_run_retries`)[0]!.n).toBe(2);
     });
   });
+});
+
+// #113 on the product path: GF-M38 runway-1_0_0 through POST /runs, with the 2026-12-10 same-run decision unimplemented.
+// An interruption before the single write transaction commits leaves nothing, so the same key recovers. Once an attempt
+// is committed (even failed), the same key replays that attempt; a new key starts a new run whose root carries no parent.
+const runwayPython = process.env.TEST_RUNWAY_PYTHON;
+describe.skipIf(!url || !!restoreUrl || !runwayPython)("runway retry lifecycle through the valuation route against PostgreSQL", () => {
+  const root = fileURLToPath(new URL("../../../", import.meta.url));
+  const hash = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
+  const rorg = "e4381130-0000-4000-8000-000000000001", ruser = "e4381130-0000-4000-8000-000000000002";
+  const rmodel = "e4381130-0000-4000-8000-000000000003", project = "runway-retry-fixture", versionId = "runway-1_0_0";
+  const subject = "github|113113", token = "Bearer gho_runwayRetryFixture";
+  const headers = { Authorization: token, "Content-Type": "application/json" };
+  const base = `/v1/projects/${project}/model-registry/${versionId}`;
+  const permissions = ["models:read", "models:write", "models:activate", "runs:read", "runs:write", "evidence:read", "evidence:write"];
+  const study = JSON.parse(readFileSync(join(root, "services/quant-engine/tests/reference_studies/runway-2026-12-04-observed.json"), "utf8"));
+  const worked = study.cases.find((entry: { id: string }) => entry.id === "collection-delay-15-days");
+  const request = { modelId: rmodel, modelVersion: 1, input: worked.input, proofRequired: false };
+  let db: ReturnType<typeof postgres>, repo: ReturnType<typeof postgresRepository>, app: ReturnType<typeof createApp>;
+  let failing: ReturnType<typeof createApp>;
+  const run = (target: ReturnType<typeof createApp>, key: string) => target.request(`${base}/runs`, {
+    method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(request) });
+  const rows = () => db`select a.run_id, a.id, a.parent_attempt_id as parent, r.result->'wire'->>'status' as status,
+      (select count(*)::int from domain_run_outputs o where o.organization_id=a.organization_id and o.attempt_id=a.id) as receipts
+    from domain_run_attempts a join domain_experiment_results r on r.organization_id=a.organization_id and r.attempt_id=a.id
+    join domain_run_manifests m on m.organization_id=a.organization_id and m.id=a.manifest_id
+    where a.organization_id=${rorg} and m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1'
+    order by a.created_at, a.id`;
+
+  beforeAll(async () => {
+    db = postgres(url!, { onnotice: () => {} });
+    repo = postgresRepository(url!);
+    const producers = await valuationOptionsFromEnvironment({ GEFI_VALUATION_PYTHON: runwayPython });
+    const producer = producers!.get(versionId)!;
+    // A producer that dies mid-run: executeValuation retains a failed attempt with no artifact.
+    const interrupted = new Map(producers!);
+    interrupted.set(versionId, { ...producer, async produce() { throw new Error("worker interrupted"); } });
+    const bundles = await admissionBundleOptionsFromEnvironment({ GEFI_SOURCE_ROOT: root });
+    const security: ApiSecurity = {
+      mode: "authenticated", audience: "runway-retry-test",
+      verifyIdentity: async req => req.headers.get("authorization") === token
+        ? { active: true, credential_type: "user", claims: { iss: "https://github.com", sub: subject, aud: "runway-retry-test",
+            iat: Math.floor(Date.now() / 1000) - 1, exp: Math.floor(Date.now() / 1000) + 60 } }
+        : { active: false },
+    };
+    app = createApp(repo, rorg, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
+    failing = createApp(repo, rorg, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, interrupted);
+    await db`insert into organizations(id,name,slug) values (${rorg},'Runway retry','runway-retry')`;
+    await db`insert into users(id,email,display_name,identity_subject) values (${ruser},'runway-retry@example.test','Owner',${subject})`;
+    await db`insert into memberships(organization_id,user_id,role) values (${rorg},${ruser},'owner')`;
+    await db`insert into domain_projects(organization_id,id) values (${rorg},${project})`;
+    await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions) values (${rorg},${project},${ruser},${permissions})`;
+    await repo.transaction(rorg, async state => {
+      const content = '{"fixture":"runway-retry"}', sha = hash(content), artifact = randomUUID(), stamp = new Date();
+      state.models.push({ id: rmodel, organizationId: rorg, projectId: project, name: "Runway retry fixture", version: 1, status: "draft",
+        contentHash: sha, createdAt: stamp, updatedAt: stamp });
+      state.artifacts.push({ id: artifact, organizationId: rorg, modelId: rmodel, modelVersion: 1, kind: "version_snapshot", content,
+        sha256: sha, mediaType: "application/json", createdBy: ruser, createdAt: stamp });
+      state.modelVersions.push({ id: randomUUID(), modelId: rmodel, version: 1, contentHash: sha, artifactUri: `/v1/artifacts/${artifact}`, createdAt: stamp });
+    });
+    const bundle = readFileSync(join(root, "ci/fixtures/gfm-admission-GF-M38.json"));
+    const adoption = await app.request(`/v1/projects/${project}/model-evidence/admission-bundles`, {
+      method: "POST", headers: { ...headers, "X-Content-SHA256": hash(bundle) }, body: new Uint8Array(bundle) });
+    expect(adoption.status).toBe(201);
+    const admitted = await adoption.json();
+    const definitions = validateRegistry(catalogue);
+    await createRegistryModelVersions(repo, { organizationId: rorg, subject }, {
+      resolveGrants: resolveProjectGrants, resolveDefinition: id => definitions.find(row => row.id === id), approveImplementation: () => false,
+    }).append({ tenantId: rorg, projectId: project }, { schemaVersion: "gefi.domain.v1", id: versionId, definitionId: producer.definitionId,
+      version: producer.tag, engine: producer.engine, configuration: producer.configuration,
+      environment: { id: "runway-reference-environment", sha256: admitted.version.environmentDigest, bytes: 0, mediaType: "application/json" },
+      acceptedEvidenceIds: [admitted.resultId], capabilities: ["deterministic"] });
+    const activation = await app.request(`${base}/activations`, {
+      method: "POST", headers: { ...headers, "Idempotency-Key": "runway-retry-activation" },
+      body: JSON.stringify({ capability: "deterministic", experimentResultId: admitted.resultId, permittedUse: ["Public reference fixture"],
+        limitations: ["No forecast calibration"], reason: "Registered reference comparison" }) });
+    expect(activation.status).toBe(201);
+  }, 60_000);
+  afterAll(async () => { await Promise.all([repo?.close(), db?.end()]); });
+
+  it("keeps a committed failed attempt under its key, and a new key is a new run with no invented parent", async () => {
+    const before = await rows();
+    const failed = await run(failing, "interrupted-worker");
+    expect(failed.status).toBe(201);
+    const lost = await failed.json();
+    expect(lost).toMatchObject({ replayed: false, receipt: null, attempt: { parentAttemptId: null },
+      result: { wire: { status: "failed", reason: "valuation_producer_or_artifact_validation_failed" }, parentAttemptId: null } });
+    // Retrying the same request with a healthy worker returns the retained failure: same run, same attempt id.
+    const replay = await run(app, "interrupted-worker");
+    expect(replay.status).toBe(200);
+    expect(await replay.json()).toMatchObject({ replayed: true, runId: lost.runId, attempt: lost.attempt, result: lost.result, receipt: null });
+    // A new key is a new action: a new run id and a new root attempt. Nothing links it to the failed attempt.
+    const next = await run(app, "after-interrupted-worker");
+    expect(next.status).toBe(201);
+    const fresh = await next.json();
+    expect(fresh).toMatchObject({ replayed: false, attempt: { parentAttemptId: null }, result: { wire: { status: "passed" }, parentAttemptId: null } });
+    expect(fresh.runId).not.toBe(lost.runId);
+    expect(fresh.attempt.id).not.toBe(lost.attempt.id);
+    expect(await rows()).toEqual([...before,
+      { run_id: lost.runId, id: `${project}:${lost.attempt.id}`, parent: null, status: "failed", receipts: 0 },
+      { run_id: fresh.runId, id: `${project}:${fresh.attempt.id}`, parent: null, status: "passed", receipts: 1 }]);
+
+  }, 60_000);
 });
 
 describe.skipIf(!restoreUrl)("restored run attempt lineage against PostgreSQL", () => {
