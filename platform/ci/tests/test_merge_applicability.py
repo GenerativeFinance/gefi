@@ -125,14 +125,24 @@ class MatrixTests(unittest.TestCase):
                     dropped.append((path, workflow))
         self.assertEqual([], dropped)
 
-    def test_a_contract_path_added_later_is_caught(self):
-        # #1054 adds platform/ci/cloudflare_release.py to deploy-cloudflare's filters; once it lands, the
-        # cloudflare-verify lane must add it too, or that file would start the standalone run but not the lane.
+    def test_a_contract_path_added_later_reaches_its_single_lane_in_any_merge_order(self):
+        # #1054 adds platform/ci/cloudflare_release.py to deploy-cloudflare's filters. The lane reads the contract,
+        # so it applies whether #1054 or this change merges first.
         later = copy.deepcopy(CONTRACT)
         later["workflows"]["deploy-cloudflare.yml"]["paths"]["pull_request"].append("platform/ci/cloudflare_release.py")
         path = "platform/ci/cloudflare_release.py"
         self.assertIn("deploy-cloudflare.yml", applicability.current([path], later))
-        self.assertFalse(applicability.proposed([path])["cloudflare-verify"]["applies"])
+        self.assertTrue(applicability.proposed([path], contract=later)["cloudflare-verify"]["applies"])
+        self.assertFalse(applicability.proposed([path], contract=CONTRACT)["cloudflare-verify"]["applies"])
+
+    def test_split_lanes_keep_their_own_patterns_inside_the_workflow_filter(self):
+        # Only dependency-security is split per root; its lanes' patterns must each be recorded workflow filters.
+        recorded = set(CONTRACT["workflows"]["dependency-security.yml"]["paths"]["pull_request"])
+        for lane, (workflow, _, _, patterns) in applicability.LANES.items():
+            if patterns is not None:
+                with self.subTest(lane=lane):
+                    self.assertEqual("dependency-security.yml", workflow)
+                    self.assertLessEqual(set(patterns), recorded)
 
     def test_markdown_matrix_lists_each_case(self):
         text = applicability.matrix({case: paths for case, (paths, _, _) in CASES.items()}, CONTRACT)

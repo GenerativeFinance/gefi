@@ -23,19 +23,21 @@ _CLOUDFLARE_MANIFESTS = ("infrastructure/cloudflare/**/package.json", "infrastru
                          "infrastructure/cloudflare/pnpm-workspace.yaml")
 _PLAYGROUND_MANIFESTS = ("playground/**/package.json", "playground/pnpm-lock.yaml", "playground/pnpm-workspace.yaml")
 _ROOT_MANIFESTS = ("package*.json", "Gemfile*", ".ruby-version")
-# lane -> (workflow, job, decision, paths). A lane also applies when its own workflow file changes.
+# lane -> (workflow, job, decision, paths). A lane also applies when its own workflow file changes. `None` means the
+# lane is its workflow's only lane, so it takes that workflow's recorded `pull_request` paths from the contract: a path
+# added there (e.g. #1054's `platform/ci/cloudflare_release.py`) reaches the lane without a second edit here.
 LANES = {
-    "platform-dependency": ("platform-dependency-security.yml", "advisory-inventory+dependency-compatibility", "blocking", ("platform/**",)),
+    "platform-dependency": ("platform-dependency-security.yml", "advisory-inventory+dependency-compatibility", "blocking", None),
     "audit-platform": ("dependency-security.yml", "pnpm[platform]", "blocking", ("platform/**",)),
-    "cloudflare-verify": ("deploy-cloudflare.yml", "verify", "blocking", ("infrastructure/cloudflare/**",)),
+    "cloudflare-verify": ("deploy-cloudflare.yml", "verify", "blocking", None),
     "audit-cloudflare": ("dependency-security.yml", "pnpm[cloudflare]", "blocking", _CLOUDFLARE_MANIFESTS),
-    "playground": ("playground-ci.yml", "ci", "blocking", ("playground/**",)),
+    "playground": ("playground-ci.yml", "ci", "blocking", None),
     "audit-playground": ("dependency-security.yml", "pnpm[playground]", "blocking", _PLAYGROUND_MANIFESTS),
     "root-tooling": ("dependency-security.yml", "npm-root", "blocking", _ROOT_MANIFESTS),
     "marketing-site": ("dependency-security.yml", "ruby", "blocking", _ROOT_MANIFESTS),
     "archived-advisories": ("dependency-security.yml", "archived-inventory", "informational",
                             ("legacy/package*.json", "legacy/compat/**", "legacy/.npmrc")),
-    "service-contracts": ("service-contracts.yml", "contracts", "informational", ("platform/**",)),
+    "service-contracts": ("service-contracts.yml", "contracts", "informational", None),
 }
 
 
@@ -84,11 +86,22 @@ def current(paths, contract=None):
     return found
 
 
-def proposed(paths, lanes=None):
+def lane_patterns(lane, contract=None, lanes=None):
+    """A lane's path patterns: its own, or its workflow's recorded `pull_request` paths."""
+    workflow, _, _, patterns = (LANES if lanes is None else lanes)[lane]
+    if patterns is not None:
+        return tuple(patterns)
+    contract = json.loads(CONTRACT.read_text()) if contract is None else contract
+    return tuple(contract["workflows"][workflow]["paths"]["pull_request"])
+
+
+def proposed(paths, lanes=None, contract=None):
     """{lane: {applies, matched, reason}} for every lane, as scope 2's `changes` job would report it."""
     lanes = LANES if lanes is None else lanes
+    contract = json.loads(CONTRACT.read_text()) if contract is None else contract
     result = {}
-    for lane, (workflow, _, _, patterns) in lanes.items():
+    for lane in lanes:
+        workflow, patterns = lanes[lane][0], lane_patterns(lane, contract, lanes)
         own = f".github/workflows/{workflow}"
         hits = [path for path in paths if path in ALL_LANES or path == own or matches(path, patterns)]
         reason = f"applies: {len(hits)} of {len(paths)} changed paths" if hits else "not applicable (0 matched paths)"
@@ -102,6 +115,6 @@ def matrix(cases, contract=None, lanes=None):
     rows = ["| Case | Started today (path filters) | Lanes applying (proposed) |", "|---|---|---|"]
     for case, paths in cases.items():
         started = ", ".join(current(paths, contract)) or "none"
-        applying = ", ".join(lane for lane, item in proposed(paths, lanes).items() if item["applies"]) or "none"
+        applying = ", ".join(lane for lane, item in proposed(paths, lanes, contract).items() if item["applies"]) or "none"
         rows.append(f"| {case} | {started} | {applying} |")
     return "\n".join(rows)
