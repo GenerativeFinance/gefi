@@ -104,14 +104,18 @@ export async function readDepositResult(ports: DepositReadPorts, rawSelection: D
   if (selected.cohortId !== undefined && (!("cohortId" in output) || output.cohortId !== selected.cohortId)) fail("cohort_selection");
   if ("currency" in output && (output.currency !== input.currency || output.minorDigits !== input.minorDigits)) fail("currency_identity");
   // Horizon and date labels are part of the result's meaning: every per-segment horizon table must list exactly the
-  // manifest's retentionHorizonsDays (or be empty for a segment without accounts), and balance dates must be the
-  // manifest's reference date and cutoff. The configuration digest alone binds the input, not these labels (#195).
+  // manifest's retentionHorizonsDays, and balance dates must be the manifest's reference date and cutoff. The
+  // configuration digest alone binds the input, not these labels (#195). A table is empty exactly when its segment has
+  // no accounts (retention `cohortStatus: "no_cohort"`, behaviour `accounts.inCohort: 0`), so an emptied table on an
+  // observed segment, or a table invented for an empty one, is refused rather than read as "no history".
   const horizons = canonical(input.retentionHorizonsDays);
   for (const segment of output.segments as Record<string, any>[]) {
     const tables = [segment.customerRetention?.atHorizons, segment.migrationAsExitSensitivity?.atHorizons,
       segment.retention?.atHorizons, segment.retentionMigrationAsExit].filter(t => t !== undefined);
+    const empty = segment.cohortStatus === "no_cohort" || segment.accounts?.inCohort === 0;
     for (const table of tables) {
-      if (!Array.isArray(table) || (table.length > 0 && canonical(table.map((h: { day?: unknown }) => h?.day)) !== horizons)) fail("horizon_identity");
+      if (!Array.isArray(table) || (table.length === 0) !== empty
+        || (table.length > 0 && canonical(table.map((h: { day?: unknown }) => h?.day)) !== horizons)) fail("horizon_identity");
     }
     if (segment.balances !== undefined && (segment.balances?.referenceDate !== input.balanceReferenceDate
       || segment.balances?.cutoffDate !== input.informationCutoff)) fail("horizon_identity");

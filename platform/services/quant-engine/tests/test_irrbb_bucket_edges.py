@@ -50,6 +50,33 @@ class IrrbbBucketEdges(unittest.TestCase):
         self.assertLess(int(r["up100"]["deltaEveMinor"]), 0)   # fixed asset loses value when rates rise
         self.assertGreater(int(r["down100"]["deltaEveMinor"]), 0)
 
+    def test_contractual_principal_reprices_at_maturity_and_unsupported_stays_blocked(self):
+        n = len(BOOK["baseCurvePpm"])
+        def gap_for(instrument, buckets):
+            c = copy.deepcopy(BOOK); c["instruments"] = [instrument]; c["gapBucketsPeriods"] = buckets
+            return {g["upToPeriod"]: int(g["assetsMinor"]) for g in irrbb(c)["repricingGap"]}
+        fixed = next(i for i in BOOK["instruments"] if i["kind"] == "fixed")
+        bullet = {**fixed, "notionalMinor": "900", "maturityPeriods": n, "amortisation": "bullet"}
+        edges = list(range(1, n))
+        # A fixed bullet reprices only in the bucket that holds its maturity period (the open bucket past the last edge).
+        self.assertEqual(gap_for(bullet, edges), {**{e: 0 for e in edges}, None: 900})
+        self.assertEqual(gap_for({**bullet, "maturityPeriods": 2}, edges)[2], 900)
+        # Linear amortisation reprices one equal share per period up to maturity.
+        linear = gap_for({**bullet, "amortisation": "linear", "maturityPeriods": 3}, [1, 2, 3])
+        self.assertEqual(linear, {1: 300, 2: 300, 3: 300, None: 0})
+        # A floater reprices at the next reset whatever its maturity.
+        floater = next(i for i in BOOK["instruments"] if i["kind"] == "floating")
+        self.assertEqual(gap_for({**floater, "notionalMinor": "700", "maturityPeriods": n}, [1])[1], 700)
+        # Contractual NMD treatment repays the whole balance in period 1 (EVE/NII contractual sensitivity);
+        # the zero shock reports no contractual change.
+        sens = irrbb(copy.deepcopy(BOOK))["behaviouralSensitivity"]
+        self.assertEqual((sens[0]["deltaEveContractualMinor"], sens[0]["deltaNiiContractualMinor"]), ("0", "0"))
+        # Requested proof is an explicit unsupported capability, not a computed result with empty measures.
+        c = copy.deepcopy(BOOK); c["requestedAssurance"] = "proof_required"
+        out = irrbb(c)
+        self.assertEqual((out["computationStatus"], out["code"]), ("blocked", "UNSUPPORTED_CAPABILITY"))
+        self.assertNotIn("repricingGap", out); self.assertNotIn("results", out)
+
 
 if __name__ == "__main__":
     unittest.main()

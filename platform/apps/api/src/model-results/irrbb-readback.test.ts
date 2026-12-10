@@ -230,3 +230,15 @@ it("binds EVE/NII horizon labels to the manifest input and signed shocks to the 
   expect(read.output as object).not.toHaveProperty("periodsPerYear");
   for (const key of ["valuationDate", "curveDate", "effectiveDate", "asOf"]) expect(read.output as object).not.toHaveProperty(key);
 });
+
+it("refuses the frozen unsupported (proof-required) case rather than reading it as a computed result (#194)", async () => {
+  const unsupported = study.cases.find((c: Case) => c.id === "proof-required-blocked")!;
+  expect(unsupported.observed).toMatchObject({ computationStatus: "blocked", code: "UNSUPPORTED_CAPABILITY" });
+  // Even under a passed attempt and an exact receipt, blocked bytes are not a GF-M82 measure. The reader's input
+  // schema admits only requestedAssurance "none", so the proof-required manifest is refused before any output is read.
+  const f = await admitted(unsupported, unsupported.observed);
+  await expect(readIrrbbResult(f.ports, f.selection)).rejects.toThrow("requestedAssurance");
+  // The same blocked bytes under a computable manifest are refused as output, not read as empty measures.
+  const relabelled = await admitted(reference, unsupported.observed);
+  await expect(readIrrbbResult(relabelled.ports, relabelled.selection)).rejects.toThrow("irrbb_output_schema");
+});

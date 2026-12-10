@@ -177,3 +177,30 @@ it("refuses horizon tables and balance dates that are not the manifest's (#195)"
   horizonless.segments.find((s: { retention?: { atHorizons: unknown[] } }) => s.retention?.atHorizons.length).retention.atHorizons.reverse();
   await expect(read(behaviour, balanceInput, horizonless, "balance-reordered", "deposit-behavior-1_0_0")).rejects.toThrow("deposit_horizon_identity");
 });
+
+it("reads an empty historical cohort as explicit no_cohort output and refuses emptied or invented horizon tables (#195)", async () => {
+  // The public example's input shape with no historical accounts, through the real producer.
+  const input = { ...clone(example.input), accounts: [] };
+  const bytes = produce(retention.declaration.producer.entry, input);
+  const empty = JSON.parse(new TextDecoder().decode(bytes));
+  expect(empty.computationStatus).toBe("computed_research");
+  expect(empty.segments.map((s: { cohortStatus: string }) => s.cohortStatus)).toEqual(["no_cohort"]);
+  const f = await admitted(retention, input, bytes, "empty-history");
+  const got = await readDepositResult(f.ports, select(f.resultId, "deposit-retention-grouped-1_0_0"));
+  expect(got).toMatchObject({ cohortId: input.cohortId, receiptId: f.receipt.id, artifactSha256: f.receipt.artifact.sha256 });
+  expect((got.output as typeof empty).segments[0]).toMatchObject({ cohortStatus: "no_cohort",
+    customerRetention: { steps: [], atHorizons: [] }, migrationAsExitSensitivity: { steps: [], atHorizons: [] } });
+
+  const read = async (payload: unknown, key: string, which = input) => {
+    const g = await admitted(retention, which, new TextEncoder().encode(JSON.stringify(payload)), key);
+    return readDepositResult(g.ports, select(g.resultId, "deposit-retention-grouped-1_0_0"));
+  };
+  // An observed cohort whose horizon table was emptied is not "no history".
+  const emptied = JSON.parse(new TextDecoder().decode(outputs.retention));
+  emptied.segments[0].customerRetention.atHorizons = [];
+  await expect(read(emptied, "horizons-emptied", example.input)).rejects.toThrow("deposit_horizon_identity");
+  // An empty cohort cannot carry a horizon table.
+  const invented = clone(empty);
+  invented.segments[0].customerRetention.atHorizons = input.retentionHorizonsDays.map((day: number) => ({ day }));
+  await expect(read(invented, "horizons-invented")).rejects.toThrow("deposit_horizon_identity");
+});
