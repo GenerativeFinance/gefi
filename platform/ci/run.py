@@ -45,6 +45,9 @@ POSTGRES_FIXTURES = {
     "test-privacy-ledger.sh": {
         "postgres-privacy": "tests/privacy-ledger.test.ts",
     },
+    "test-privacy-mechanism.sh": {
+        "postgres-privacy-mechanism": "tests/privacy-mechanism-ledger.test.ts",
+    },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
     },
@@ -67,6 +70,11 @@ POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots",
+}
+# #64: phases a script runs between seeding and restore, each reported to "<check>-<phase>.json". Every phase reports
+# the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
+POSTGRES_EXTRA_PHASES = {
+    "postgres-privacy": ("restart",),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
@@ -294,6 +302,7 @@ def postgres_checks():
                 shared = dict(shared, message=failures.clip(f"{script}: {shared['message']}"))
             for name, suite in suites.items():
                 paths = [Path(directory) / f"{name}.json"]
+                paths += [Path(directory) / f"{name}-{phase}.json" for phase in POSTGRES_EXTRA_PHASES.get(name, ())]
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
                 value = postgres_counts([postgres_phase(path, suite) for path in paths])
