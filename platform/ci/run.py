@@ -37,6 +37,7 @@ POSTGRES_FIXTURES = {
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
+        "postgres-migration-order": "tests/migration-order.test.ts",
         "postgres-restore": "src/restore.test.ts",
     },
     "test-genuine-verifier-live.sh": {
