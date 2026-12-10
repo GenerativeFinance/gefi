@@ -1,5 +1,6 @@
 """#968 scope 7: observed coverage from saved runs (missing, duplicate and superseded runs) and the policy model."""
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -153,6 +154,75 @@ class CompareTests(unittest.TestCase):
             with contextlib.redirect_stdout(output):
                 self.assertEqual(alt.main([str(saved), "--seeds", "3"]), 0)
             self.assertIn("| supersede-pending |", output.getvalue())
+
+
+FIXTURE = Path(__file__).resolve().parent.parent / "fixtures" / "968-cancellation"
+
+
+def _picked(result):
+    observed = result["observed"]
+    keys = ("runs", "heads", "covered", "superseded_runs", "wait_p50", "wait_p95", "wait_n", "result_p50", "result_p95", "result_n",
+            "time_unknown", "trailing_uncovered", "job_min", "cancelled_job_min")
+    return {"window": result["window"], "run_ids": result["run_ids"],
+            "observed": {key: observed[key] for key in keys} | {"missing_heads": len(observed["missing_heads"])},
+            "simulated_median_seed": {policy: {key: value[1] for key, value in row.items() if key != "heads"} | {"heads": row["heads"]}
+                                      for policy, row in result["simulated"].items()}}
+
+
+class CompactInputTests(unittest.TestCase):
+    RUNS = [run(1, "a", 0, "cancelled", job_min=1), run(2, "b", 1, "success", required_at=11, job_min=10),
+            run(3, "c", 40, "failure", required_at=52, job_min=12)]
+
+    def test_compact_round_trip_gives_the_same_comparison(self):
+        source = data(self.RUNS)
+        small = alt.compact(source, first_parent=["z", "a", "b", "x", "c", "y"])
+        self.assertEqual(small["first_parent"], ["a", "b", "x", "c"])
+        self.assertEqual(set(small["runs"][0]), {"id", "head_sha", "created_at", "conclusion", "required_completed_at", "job_min"})
+        self.assertEqual(json.loads(alt.dump(small)), small)
+        self.assertEqual(alt.compare(alt.expand(small), 5, small["first_parent"]), alt.compare(source, 5, small["first_parent"]))
+        with self.assertRaises(ValueError):
+            alt.expand(source)
+
+    def test_cli_writes_and_reads_the_compact_input(self):
+        with tempfile.TemporaryDirectory() as directory:
+            saved, small = Path(directory) / "runs.json", Path(directory) / "small.json"
+            saved.write_text(json.dumps(data(self.RUNS)))
+            parents = Path(directory) / "fp.txt"
+            parents.write_text("a\nb\nx\nc\n")
+            self.assertEqual(alt.main([str(saved), "--first-parent", str(parents), "--write-input", str(small)]), 0)
+            outputs = []
+            for argv in ([str(saved), "--first-parent", str(parents)], [str(small)]):  # the compact file carries its span
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    alt.main(argv + ["--seeds", "3", "--json"])
+                outputs.append(json.loads(output.getvalue()))
+            self.assertEqual(outputs[0], outputs[1])
+            self.assertEqual(outputs[1]["observed"]["missing_heads"], ["x"])
+
+
+class Committed968EvidenceTests(unittest.TestCase):
+    """The committed #968 input reproduces every number its index records, with no network and no git history."""
+
+    def test_input_digest_and_denominators(self):
+        index = json.loads((FIXTURE / "index.json").read_text())
+        raw = (FIXTURE / index["input"]["file"]).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), index["input"]["sha256"])
+        source = json.loads(raw)
+        self.assertEqual((len(source["runs"]), len(source["first_parent"])), (index["input"]["runs"], index["input"]["first_parent_span"]))
+        self.assertEqual(len({run["id"] for run in source["runs"]}), len(source["runs"]))
+        added = index["provenance"]["confirmed_additions"]["push"]
+        self.assertTrue(set(added) <= {run["id"] for run in source["runs"]})
+
+    def test_index_windows_are_reproduced(self):
+        index = json.loads((FIXTURE / "index.json").read_text())
+        source = json.loads((FIXTURE / index["input"]["file"]).read_text())
+        runs = alt.expand(source)["workflows"]["platform-ci.yml"]["push"]
+        for name, window in index["windows"].items():
+            excluded = set(window.get("excluded_run_ids", []))
+            subset = {"workflows": {"platform-ci.yml": {"push": [r for r in runs if r["id"] not in excluded]}}}
+            result = alt.compare(subset, 100, source["first_parent"], until=window["until"])
+            expected = {key: window[key] for key in ("window", "run_ids", "observed", "simulated_median_seed")}
+            self.assertEqual(json.loads(json.dumps(_picked(result))), expected, name)
 
 
 if __name__ == "__main__":

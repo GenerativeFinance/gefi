@@ -23,6 +23,9 @@ concluded run, over `--seeds` seeds; the median seed and the 5th-95th percentile
   pending run per group, and a newer push replaces the pending one;
 - `run-all`: no group, every push runs to completion.
 
+`--write-input FILE` writes the sanitized compact input (run id, head, created, conclusion, Required completion,
+job-min; plus the first-parent span) that the comparison needs, so a posted result can be committed and reproduced.
+
 A cancelled run is charged job-min in proportion to the share of its duration that elapsed. Runner capacity is
 treated as unlimited (no added queue), so `run-all` waits are a lower bound. Percentiles are nearest-rank.
 """
@@ -34,15 +37,54 @@ import sys
 
 from actions_baseline import REQUIRED, job_minutes, minutes, nearest_rank, parse
 
+SCHEMA = "gefi-968-cancellation-input/1"
 POLICIES = ("cancel-in-progress", "supersede-pending", "run-all")
 CONCLUDED = ("success", "failure")
 
 
 def _required_done(run):
+    if "required_completed_at" in run:  # compact input
+        return run["required_completed_at"]
     for job in run.get("jobs", []):
         if job.get("name") == REQUIRED and job.get("completed_at") and job.get("conclusion") != "skipped":
             return job["completed_at"]
     return None
+
+
+def _job_min(run):
+    return run["job_min"] if "job_min" in run else job_minutes(run["jobs"])
+
+
+def compact(data, workflow="platform-ci.yml", event="push", first_parent=None):
+    """The fields this comparison reads, per run, with no job names, logs or actors (a sanitized, committable input)."""
+    runs = push_runs(data, workflow, event)
+    out = {"schema": SCHEMA, "workflow": workflow, "event": event, "repo": data.get("repo"), "fetched_at": data.get("fetched_at"),
+           "runs": [{"id": run["id"], "head_sha": run["head_sha"], "created_at": run["created_at"], "conclusion": run.get("conclusion"),
+                     "required_completed_at": _required_done(run), "job_min": _job_min(run)} for run in runs]}
+    if first_parent:
+        heads = {run["head_sha"] for run in runs}
+        position = [i for i, sha in enumerate(first_parent) if sha in heads]
+        if position:
+            out["first_parent"] = first_parent[min(position):max(position) + 1]
+    return out
+
+
+def dump(source):
+    """Compact input as JSON with one run (and one first-parent SHA) per line, for small reviewable diffs."""
+    head = {key: value for key, value in source.items() if key not in ("runs", "first_parent")}
+    lines = ["{" + json.dumps(head)[1:-1] + ","]
+    lines.append('"runs": [\n' + ",\n".join(json.dumps(run) for run in source["runs"]) + "\n]" + ("," if "first_parent" in source else ""))
+    if "first_parent" in source:
+        lines.append('"first_parent": [\n' + ",\n".join(json.dumps(sha) for sha in source["first_parent"]) + "\n]")
+    return "\n".join(lines) + "\n}\n"
+
+
+def expand(source):
+    """A compact input as the `--save` shape (runs carry `required_completed_at` and `job_min` instead of jobs)."""
+    if source.get("schema") != SCHEMA:
+        raise ValueError(f"not a {SCHEMA} file")
+    runs = [dict(run, jobs=[]) for run in source["runs"]]
+    return {"repo": source.get("repo"), "fetched_at": source.get("fetched_at"), "workflows": {source["workflow"]: {source["event"]: runs}}}
 
 
 def push_runs(data, workflow="platform-ci.yml", event="push", since=None, until=None):
@@ -98,8 +140,8 @@ def observed(runs, first_parent=None):
     return {"runs": len(runs), "heads": len(heads), "covered": covered, "missing": missing,
             "superseded": len(cancelled_runs), "waits": waits, "to_required": to_required, "unknown": unknown,
             "trailing_uncovered": len(pending),
-            "concluded_job_min": sum(job_minutes(run["jobs"]) for run in concluded_runs),
-            "cancelled_job_min": sum(job_minutes(run["jobs"]) for run in cancelled_runs)}
+            "concluded_job_min": sum(_job_min(run) for run in concluded_runs),
+            "cancelled_job_min": sum(_job_min(run) for run in cancelled_runs)}
 
 
 def samples(runs):
@@ -108,7 +150,7 @@ def samples(runs):
     for run in runs:
         done = _required_done(run)
         if run.get("conclusion") in CONCLUDED and done:
-            out.append((minutes(run["created_at"], done), job_minutes(run["jobs"])))
+            out.append((minutes(run["created_at"], done), _job_min(run)))
     return out
 
 
@@ -227,19 +269,25 @@ def render(result):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("source", help="file written by actions_baseline.py --save")
-    parser.add_argument("--first-parent", help="file of first-parent commit SHAs, oldest first")
+    parser.add_argument("source", help=f"file written by actions_baseline.py --save, or a {SCHEMA} file")
+    parser.add_argument("--first-parent", help="file of first-parent commit SHAs, oldest first (default: the compact input's own)")
     parser.add_argument("--seeds", type=int, default=100)
     parser.add_argument("--since", help="only runs created at or after this ISO time")
     parser.add_argument("--until", help="only runs created before this ISO time")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument("--write-input", help=f"write the {SCHEMA} form of the source here and stop")
     args = parser.parse_args(argv)
     data = json.loads(Path(args.source).read_text())
     first_parent = Path(args.first_parent).read_text().split() if args.first_parent else None
+    if args.write_input:
+        Path(args.write_input).write_text(dump(compact(data, first_parent=first_parent)))
+        return 0
+    if data.get("schema") == SCHEMA:
+        first_parent = first_parent or data.get("first_parent")
+        data = expand(data)
     result = compare(data, args.seeds, first_parent, since=args.since, until=args.until)
     print(json.dumps(result, indent=2) if args.json else render(result))
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

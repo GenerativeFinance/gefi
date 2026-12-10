@@ -1,0 +1,249 @@
+{
+ "issue": "#968 scope 7",
+ "input": {
+  "file": "platform-ci-push.json",
+  "schema": "gefi-968-cancellation-input/1",
+  "sha256": "9268224088311bfc2e738b84d95624ce77e2c290fe07702db49206a3428dd2aa",
+  "runs": 304,
+  "first_parent_span": 304
+ },
+ "provenance": {
+  "collector": "platform/ci/actions_baseline.py at 7a6ce559 (#1005), unchanged; fetch(repo, 300) finished 2026-12-09T23:20Z",
+  "saved_baseline_sha256": "c14997fe894401e0a8c34c3707ec2c547e875d0542403ac054772fcb54c95d39",
+  "saved_baseline_fetched_at": "2026-12-09T22:43:33Z",
+  "confirmed_additions": {
+   "reason": "the status=completed run list omitted these completed runs (#1083); each was read by GET /actions/runs/{id} and /actions/runs/{id}/jobs?filter=latest",
+   "push": [
+    47854510964,
+    48052697439,
+    48168139934,
+    48300233016
+   ],
+   "pull_request_not_in_this_input": [
+    47961383252,
+    47961799049,
+    47965260221,
+    47972664740,
+    48093752561,
+    48099596718,
+    48174524207,
+    48175652420,
+    48177357873,
+    48311597056,
+    48314768019,
+    48324932472,
+    48371601637,
+    48407564422
+   ]
+  },
+  "augmented_sha256": "d7bcccec1e7a235b1edeb1bfb29266c9f33a4d11617756a9fbe2fc1861e21e26",
+  "write_command": "python3 platform/ci/cancellation_alternatives.py <augmented save file> --first-parent <(git rev-list --first-parent --reverse 7a6ce5594f791e05617acfd673f31625609403cd) --write-input platform/ci/fixtures/968-cancellation/platform-ci-push.json"
+ },
+ "first_parent_anchor": "7a6ce5594f791e05617acfd673f31625609403cd",
+ "first_parent_command": "git rev-list --first-parent --reverse 7a6ce5594f791e05617acfd673f31625609403cd",
+ "run_command": "python3 platform/ci/cancellation_alternatives.py platform/ci/fixtures/968-cancellation/platform-ci-push.json [--until 2026-12-09T13:38:00Z] --json",
+ "windows": {
+  "primary": {
+   "until": "2026-12-09T13:38:00Z",
+   "why": "ends before 076c8b3e (Containers lane) changed run duration",
+   "window": [
+    "2026-12-07T11:26:59Z",
+    "2026-12-09T13:32:42Z"
+   ],
+   "run_ids": [
+    47810201059,
+    48313468599
+   ],
+   "observed": {
+    "runs": 275,
+    "heads": 275,
+    "covered": 50,
+    "superseded_runs": 225,
+    "wait_p50": 13.22,
+    "wait_p95": 69.68,
+    "wait_n": 203,
+    "result_p50": 11.93,
+    "result_p95": 68.02,
+    "result_n": 253,
+    "time_unknown": {
+     "no_retained_run": 0,
+     "no_required_completion": 0
+    },
+    "trailing_uncovered": 22,
+    "job_min": 1466.3,
+    "cancelled_job_min": 515.8,
+    "missing_heads": 0
+   },
+   "simulated_median_seed": {
+    "cancel-in-progress": {
+     "covered": 55,
+     "job_min": 1404.52,
+     "result_p50": 11.67,
+     "result_p95": 26.68,
+     "uncovered_wait_p50": 12.47,
+     "uncovered_wait_p95": 27.18,
+     "heads": 275
+    },
+    "supersede-pending": {
+     "covered": 104,
+     "job_min": 1980.83,
+     "result_p50": 17.77,
+     "result_p95": 28.67,
+     "uncovered_wait_p50": 18.8,
+     "uncovered_wait_p95": 30.1,
+     "heads": 275
+    },
+    "run-all": {
+     "covered": 275,
+     "job_min": 5219.97,
+     "result_p50": 9.92,
+     "result_p95": 19.25,
+     "uncovered_wait_p50": null,
+     "uncovered_wait_p95": null,
+     "heads": 275
+    }
+   }
+  },
+  "full": {
+   "until": null,
+   "window": [
+    "2026-12-07T11:26:59Z",
+    "2026-12-09T20:42:32Z"
+   ],
+   "run_ids": [
+    47810201059,
+    48400751368
+   ],
+   "observed": {
+    "runs": 304,
+    "heads": 304,
+    "covered": 54,
+    "superseded_runs": 250,
+    "wait_p50": 16.82,
+    "wait_p95": 202.22,
+    "wait_n": 250,
+    "result_p50": 13.68,
+    "result_p95": 201.3,
+    "result_n": 304,
+    "time_unknown": {
+     "no_retained_run": 0,
+     "no_required_completion": 0
+    },
+    "trailing_uncovered": 0,
+    "job_min": 2011.5,
+    "cancelled_job_min": 956.2,
+    "missing_heads": 0
+   },
+   "simulated_median_seed": {
+    "cancel-in-progress": {
+     "covered": 59,
+     "job_min": 1567.55,
+     "result_p50": 12.27,
+     "result_p95": 27.22,
+     "uncovered_wait_p50": 13.38,
+     "uncovered_wait_p95": 28.07,
+     "heads": 304
+    },
+    "supersede-pending": {
+     "covered": 112,
+     "job_min": 2202.03,
+     "result_p50": 18.33,
+     "result_p95": 34.28,
+     "uncovered_wait_p50": 19.48,
+     "uncovered_wait_p95": 35.35,
+     "heads": 304
+    },
+    "run-all": {
+     "covered": 304,
+     "job_min": 5925.13,
+     "result_p50": 10.35,
+     "result_p95": 19.48,
+     "uncovered_wait_p50": null,
+     "uncovered_wait_p95": null,
+     "heads": 304
+    }
+   }
+  },
+  "full_before_collector_fix": {
+   "until": null,
+   "excluded_run_ids": [
+    47854510964,
+    48052697439,
+    48168139934,
+    48300233016
+   ],
+   "window": [
+    "2026-12-07T11:26:59Z",
+    "2026-12-09T20:42:32Z"
+   ],
+   "run_ids": [
+    47810201059,
+    48400751368
+   ],
+   "observed": {
+    "runs": 300,
+    "heads": 304,
+    "covered": 54,
+    "superseded_runs": 246,
+    "wait_p50": 16.95,
+    "wait_p95": 202.22,
+    "wait_n": 246,
+    "result_p50": 13.65,
+    "result_p95": 201.3,
+    "result_n": 300,
+    "time_unknown": {
+     "no_retained_run": 4,
+     "no_required_completion": 0
+    },
+    "trailing_uncovered": 0,
+    "job_min": 1990.3,
+    "cancelled_job_min": 935.1,
+    "missing_heads": 4
+   },
+   "simulated_median_seed": {
+    "cancel-in-progress": {
+     "covered": 59,
+     "job_min": 1569.23,
+     "result_p50": 12.22,
+     "result_p95": 27.33,
+     "uncovered_wait_p50": 13.35,
+     "uncovered_wait_p95": 28.35,
+     "heads": 300
+    },
+    "supersede-pending": {
+     "covered": 112,
+     "job_min": 2185.58,
+     "result_p50": 18.22,
+     "result_p95": 34.15,
+     "uncovered_wait_p50": 19.48,
+     "uncovered_wait_p95": 35.4,
+     "heads": 300
+    },
+    "run-all": {
+     "covered": 300,
+     "job_min": 5849.53,
+     "result_p50": 10.35,
+     "result_p95": 19.48,
+     "uncovered_wait_p50": null,
+     "uncovered_wait_p95": null,
+     "heads": 300
+    }
+   }
+  }
+ },
+ "pull_request_reference": {
+  "note": "from the saved baseline plus the 14 confirmed PR runs; not reproducible from this input",
+  "window": [
+   "2026-12-08T00:49:18Z",
+   "2026-12-09T22:29:40Z"
+  ],
+  "concluded_to_required_p50": 11.55,
+  "concluded_to_required_p95": 125.82,
+  "n": 296
+ },
+ "not_observed": [
+  "runs created before 2026-12-07T11:26:59Z",
+  "runner queue contention (the model adds none)",
+  "run durations after 076c8b3e: 4 concluded runs, too few to draw from"
+ ]
+}
