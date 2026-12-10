@@ -230,7 +230,24 @@ if (database) it("binds the computed model, permitted pack snapshot and currency
     expect(served.output.sourceReferences.missing.length).toBeGreaterThan(0);
     expect(input.reportingDate).toBe(parameters.reportingDate);
 
-    await datasets.policy({ ...policy, version: 2, revoked: true });
+    // #196: a new non-revoked policy revision changes the current binding digest; the admitted version provenance stays pinned.
+    const revisedPolicyDigest = await datasets.policy({ ...policy, version: 2, retentionUntil: "2098-01-01T00:00:00Z" });
+    expect(revisedPolicyDigest).not.toBe(policyDigest);
+    const revised = await (await get(selection)).json();
+    expect(revised.decision).toMatchObject({ status: "permitted", binding: { snapshotDigest: snapshot.snapshotDigest, policyDigest: revisedPolicyDigest } });
+    const afterRevision = await createRunManifestRepository(reader, principal, projectEvidenceServices(reader)).run(scope, attempt.runId);
+    expect(afterRevision.manifest).toEqual(reopened.manifest);
+    expect(afterRevision.manifest.body.policies).toEqual([rulePackSha256, policyDigest]);
+    expect(afterRevision.manifest.body.parameters).toMatchObject({ rulePack: expected.rulePack, currency: "EUR", minorDigits: 2 });
+    expect(afterRevision.attempts).toEqual([attempt]);
+    expect(await (await get(resultPath)).json()).toEqual(result);
+    expect(OutputReceipt.parse(await (await get(receiptPath)).json())).toEqual(receipt);
+    // Artifact bytes are released only under the exact admitted policy digest, so even a benign revision withholds them (fail closed).
+    expect((await get(`${receiptPath}/artifact`)).status).toBe(403);
+    await expect(runs.attempt({ ...attempt, id: "revised-retry", parentAttemptId: attempt.id, createdAt: new Date().toISOString() }))
+      .rejects.toThrow("run_binding_unavailable");
+
+    await datasets.policy({ ...policy, version: 3, revoked: true });
     expect(await (await get(selection)).json()).toMatchObject({
       decision: { status: "blocked", reason: "rights_expired_revoked_or_incompatible", existingArtifactAction: "quarantine" },
     });
