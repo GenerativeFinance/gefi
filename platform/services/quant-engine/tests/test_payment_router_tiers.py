@@ -130,6 +130,27 @@ class PaymentRouterTierTests(unittest.TestCase):
         self.assertEqual(out['feeModel'], 'versioned_tier_schedule_half_even')
         self.assertEqual(out['paymentInitiation'], 'not_supported_recommendation_only')
 
+    def test_a_recommendation_is_fixed_by_its_request_time_and_stays_historical(self):
+        case = next(c for c in self.fx['cases'] if c['id'] == 'tier1-lower-edge')
+        req = request(self.fx, case)
+        first = recommend_route(req)
+        frozen = copy.deepcopy(first)
+        # No wall clock is read: the same request recomputed later is the same recommendation.
+        self.assertEqual(recommend_route(copy.deepcopy(req)), frozen)
+        self.assertEqual(first['result'], 'route_recommended')
+        expiry = first['recommendedRoute']['earliestQuoteExpiry']
+        self.assertGreater(expiry, first['requestTime'])
+        # Requested at the reported expiry, the same payment is a new request: the quote is expired and nothing is
+        # recommended. The earlier recommendation is neither revised nor relabelled.
+        later = copy.deepcopy(req)
+        later['payment']['requestTime'] = expiry
+        stale = recommend_route(later)
+        self.assertEqual((stale['result'], stale['recommendedRoute'], stale['requestTime']), ('no_feasible_route', None, expiry))
+        self.assertIn({'hopId': 'H1', 'reason': 'expired_quote'}, stale['rejectedRoutes'][0]['rejectionReasons'])
+        self.assertNotEqual(stale['configurationSha256'], first['configurationSha256'])
+        self.assertEqual(first, frozen)
+        self.assertEqual(first['paymentInitiation'], 'not_supported_recommendation_only')
+
     def test_invalid_schedules_raise_specific_codes(self):
         case = next(c for c in self.fx['cases'] if c['id'] == 'tier0-upper-edge')
         edits = [
