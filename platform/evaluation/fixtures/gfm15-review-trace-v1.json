@@ -1,0 +1,1196 @@
+{
+  "id": "gfm15-review-trace-v1",
+  "dataKind": "synthetic",
+  "labelAuthority": "Independent authored arithmetic and explicit reviewer rules, not qualified compliance judgments",
+  "cases": [
+    {
+      "id": "nested-complete",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "H",
+            "type": "organisation",
+            "name": "Keystone Holdings",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "H",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "Q",
+            "type": "person",
+            "name": "Blair Winters",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "hs",
+            "owner": "H",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.6",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "ph",
+            "owner": "P",
+            "owned": "H",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "qs",
+            "owner": "Q",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.4",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "complete",
+        "reviewCoverageStatus": "complete",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "blockingReasons": [],
+        "personShares": {
+          "P": {
+            "numerator": "3",
+            "denominator": "5"
+          },
+          "Q": {
+            "numerator": "2",
+            "denominator": "5"
+          }
+        },
+        "personPaths": {
+          "P": [
+            [
+              "P",
+              "H",
+              "S"
+            ]
+          ],
+          "Q": [
+            [
+              "Q",
+              "S"
+            ]
+          ]
+        }
+      },
+      "rationale": "P owns H entirely, H owns60% ofS; Q owns40%. Direct and indirect interest are distinct."
+    },
+    {
+      "id": "ownership-cycle",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "H",
+            "type": "organisation",
+            "name": "Keystone Holdings",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "H",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "hs",
+            "owner": "H",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "sh",
+            "owner": "S",
+            "owned": "H",
+            "kind": "shareholding",
+            "share": "0.5",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "ph",
+            "owner": "P",
+            "owned": "H",
+            "kind": "shareholding",
+            "share": "0.5",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "cycle_detected",
+        "reviewCoverageStatus": "incomplete",
+        "arithmeticUnattributedShare": null,
+        "blockingReasons": [
+          "ownership_cycle_detected"
+        ],
+        "personShares": {
+          "P": null
+        },
+        "personPaths": {
+          "P": null
+        }
+      },
+      "rationale": "S-H cycle must terminate, preserve cycle evidence and leave P effective interest undefined."
+    },
+    {
+      "id": "ambiguous-competing-name",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "X",
+            "type": "person",
+            "name": "Alex Stone North",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "complete",
+        "reviewCoverageStatus": "incomplete",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "blockingReasons": [
+          "unresolved_identity_match"
+        ],
+        "personShares": {
+          "P": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "personPaths": {
+          "P": [
+            [
+              "P",
+              "S"
+            ]
+          ]
+        }
+      },
+      "rationale": "Token overlap2/3 is in review band. Numeric attribution alone cannot resolve whether X and P are the same person."
+    },
+    {
+      "id": "ambiguous-name-only-merge",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "X",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "complete",
+        "reviewCoverageStatus": "incomplete",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "blockingReasons": [
+          "name_only_entity_merge"
+        ],
+        "personShares": {
+          "P": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "personPaths": {
+          "P": [
+            [
+              "P",
+              "S"
+            ]
+          ]
+        }
+      },
+      "rationale": "Accepted resolver merges same-name persons without identifiers. Retain that arithmetic but require identity review; no calibrated probability claim."
+    },
+    {
+      "id": "conflicting-registry-ownership",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.6",
+            "sourceId": "registry-A",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "psB",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.8",
+            "sourceId": "registry-B",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "conflicting_evidence",
+        "reviewCoverageStatus": "incomplete",
+        "arithmeticUnattributedShare": null,
+        "blockingReasons": [
+          "ownership_conflicting_evidence"
+        ],
+        "personShares": {
+          "P": null
+        },
+        "personPaths": {
+          "P": null
+        }
+      },
+      "rationale": "Two permitted fixture sources disagree on same legal share: preserve0.6 and0.8, choose neither. No active/dissolved state is available in schema."
+    },
+    {
+      "id": "unresolved-beneficial-owner",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "H",
+            "type": "organisation",
+            "name": "Keystone Holdings",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "H",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "hs",
+            "owner": "H",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "incomplete_unattributed",
+        "reviewCoverageStatus": "incomplete",
+        "arithmeticUnattributedShare": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "blockingReasons": [
+          "ownership_incomplete_unattributed"
+        ],
+        "personShares": {},
+        "personPaths": {}
+      },
+      "rationale": "H owns all of S but H has no known owners; no person is identified and exposure is100%."
+    },
+    {
+      "id": "stale-owner-day31",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2025-12-31"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "incomplete_unattributed",
+        "reviewCoverageStatus": "incomplete",
+        "arithmeticUnattributedShare": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "blockingReasons": [
+          "ownership_incomplete_unattributed",
+          "stale_chain_evidence"
+        ],
+        "personShares": {},
+        "personPaths": {}
+      },
+      "rationale": "Person age31 exceeds max30; remove ps edge, preserve exclusion and unresolved exposure."
+    },
+    {
+      "id": "stale-subject",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2025-12-31"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "undetermined_subject_stale",
+        "reviewCoverageStatus": "undetermined",
+        "arithmeticUnattributedShare": null,
+        "blockingReasons": [
+          "ownership_undetermined_subject_stale",
+          "stale_chain_evidence"
+        ],
+        "personShares": {},
+        "personPaths": {}
+      },
+      "rationale": "Subject age31 means no fresh graph; never display blank graph as complete."
+    },
+    {
+      "id": "fresh-owner-day30",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "complete",
+        "reviewCoverageStatus": "complete",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "blockingReasons": [],
+        "personShares": {
+          "P": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "personPaths": {
+          "P": [
+            [
+              "P",
+              "S"
+            ]
+          ]
+        }
+      },
+      "rationale": "January1..31 age30 equals maximum, so fresh (inclusive maximum)."
+    },
+    {
+      "id": "future-owner-and-report",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-02-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-02-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "incomplete_unattributed",
+        "reviewCoverageStatus": "incomplete",
+        "arithmeticUnattributedShare": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "blockingReasons": [
+          "ownership_incomplete_unattributed"
+        ],
+        "personShares": {},
+        "personPaths": {}
+      },
+      "rationale": "Future record and report are withheld, not observed owners. Subject remains wholly unresolved."
+    },
+    {
+      "id": "excluded-conflict-zero-numeric-exposure",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "Q",
+            "type": "person",
+            "name": "Blair Winters",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2025-12-31"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "qs",
+            "owner": "Q",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "0.4",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "numericCoverageStatus": "incomplete_stale_evidence_excluded",
+        "reviewCoverageStatus": "incomplete",
+        "arithmeticUnattributedShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "blockingReasons": [
+          "ownership_incomplete_stale_evidence_excluded",
+          "stale_chain_evidence"
+        ],
+        "personShares": {
+          "P": {
+            "numerator": "1",
+            "denominator": "1"
+          }
+        },
+        "personPaths": {
+          "P": [
+            [
+              "P",
+              "S"
+            ]
+          ]
+        }
+      },
+      "rationale": "Fresh-only graph attributes100% toP; stale conflictingQ evidence means coverage remains incomplete despite numeric exposure0."
+    },
+    {
+      "id": "unsupported-legal-registry-status",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          },
+          {
+            "registry": null,
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01",
+            "registryStatus": "active"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "INPUT_FIELDS",
+        "field": "records"
+      },
+      "rationale": "Current canonical record schema cannot represent active/dissolved registry states. Reject additional field; legal status remains not_available. Smallest change requires owner-versioned status assertions with source/effective/observed dates, not inference from names."
+    },
+    {
+      "id": "missing-freshness-policy",
+      "input": {
+        "informationCutoff": "2026-01-31",
+        "asOfDate": "2026-01-31",
+        "freshnessPolicy": [
+          {
+            "registry": "REG",
+            "maxAgeDays": 30
+          }
+        ],
+        "matchRules": {
+          "mergeThreshold": "0.8",
+          "reviewThreshold": "0.5",
+          "legalFormTokens": [
+            "ltd"
+          ]
+        },
+        "records": [
+          {
+            "id": "S",
+            "type": "organisation",
+            "name": "Zenith Trading",
+            "jurisdiction": "SYN",
+            "registry": "REG",
+            "registryId": "S",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          },
+          {
+            "id": "P",
+            "type": "person",
+            "name": "Alex Stone",
+            "jurisdiction": "SYN",
+            "registry": null,
+            "registryId": null,
+            "sourceId": "onboarding-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "ownershipEdges": [
+          {
+            "id": "ps",
+            "owner": "P",
+            "owned": "S",
+            "kind": "shareholding",
+            "share": "1",
+            "sourceId": "registry-fixture",
+            "observedDate": "2026-01-01"
+          }
+        ],
+        "subject": "S",
+        "beneficialOwnerPolicy": {
+          "policyId": "synthetic-bo-25",
+          "jurisdiction": "SYN",
+          "threshold": "0.25",
+          "effectiveFrom": "2025-01-01"
+        },
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "MISSING_FRESHNESS_POLICY",
+        "field": "freshnessPolicy.None"
+      },
+      "rationale": "Do not default freshness for identifier-less persons."
+    }
+  ]
+}

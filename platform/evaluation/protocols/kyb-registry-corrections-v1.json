@@ -1,0 +1,20 @@
+{
+  "id": "kyb-registry-corrections-v1",
+  "issue": 128,
+  "scope": "authored synthetic temporal conformance, no matching-quality/holdout scoring",
+  "population": "two independent old-to-corrected registry sequences: link and split; four reviewer snapshots; two illustrative investigation annotations",
+  "informationCutoff": "old 2026-01-31; corrected evidence available 2026-02-10 even though its asserted effective date is 2026-01-01",
+  "baseline": "exact old-source reviewer packet replay; never substitute latest source or carry an old finding by surviving entityId alone",
+  "units": "ownership as exact dimensionless fractions; dates as calendar days; source/packet digests use existing model-local metadata serializer",
+  "acceptance": {
+    "oldReplayMismatchCount": 0,
+    "annotationRebindAcceptedCount": 0,
+    "futureCorrectionAtOldCutoffAcceptedCount": 0,
+    "changedMembershipMissedCount": 0,
+    "newUnresolvedPresentedCompleteCount": 0
+  },
+  "expected": "link retains competing 0.6/0.4 claims, null unresolved arithmetic; split retains 0.3 B plus 0.4 U unattributed = 0.7. Both new reviewCoverageStatus incomplete; both remain unreviewed/not_assessed",
+  "reviewAuthority": "synthetic fixture annotations only; no actual human review, legal authenticity, registry operating-state assertion or approval transfer",
+  "reuse": "unchanged kyb-review-trace-1.0.0; original #640 and #858 results remain immutable; no final generation/training/selection/scoring",
+  "remaining": "approved registry revision/effective/availability assertion contract, current source rights, durable versioned review/artifact admission, qualified reviewer and real-registry evidence"
+}
