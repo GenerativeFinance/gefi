@@ -151,6 +151,42 @@ class PaymentRouterTierTests(unittest.TestCase):
         self.assertEqual(first, frozen)
         self.assertEqual(first['paymentInitiation'], 'not_supported_recommendation_only')
 
+    def test_a_newer_quote_reports_its_own_expiry_and_the_earlier_recommendation_keeps_its_own(self):
+        case = next(c for c in self.fx['cases'] if c['id'] == 'tier1-lower-edge')
+        req = request(self.fx, case)
+        first = recommend_route(req)
+        frozen = copy.deepcopy(first)
+        old = first['recommendedRoute']['hops'][0]['quote']
+        self.assertEqual((old['quoteId'], old['expiresAt']), ('q-usd-eur', '2027-01-02T00:00:00Z'))
+        # After the first quote expires, a newer quote for the same hop is the one in force.
+        later = copy.deepcopy(req)
+        later['payment']['requestTime'] = '2027-01-03T10:00:00Z'
+        later['hops'][0]['fxQuote'] = {**req['hops'][0]['fxQuote'], 'quoteId': 'q-usd-eur-2',
+                                       'quotedAt': '2027-01-03T09:00:00Z', 'expiresAt': '2027-02-03T00:00:00Z'}
+        later['hops'][0]['feeSchedule']['effectiveTo'] = '2028-01-01T00:00:00Z'
+        second = recommend_route(later)
+        self.assertEqual(second['result'], 'route_recommended')
+        new = second['recommendedRoute']['hops'][0]['quote']
+        self.assertEqual((new['quoteId'], new['quotedAt'], new['expiresAt']),
+                         ('q-usd-eur-2', '2027-01-03T09:00:00Z', '2027-02-03T00:00:00Z'))
+        self.assertEqual(second['recommendedRoute']['earliestQuoteExpiry'], '2027-02-03T00:00:00Z')
+        self.assertEqual(second['recommendedRoute']['quoteExpiries'],
+                         [{'hopId': 'H1', 'quoteId': 'q-usd-eur-2', 'expiresAt': '2027-02-03T00:00:00Z'}])
+        # The earlier recommendation is not revised: it keeps the expired quote and its expiry.
+        self.assertEqual(first, frozen)
+        self.assertEqual(first['recommendedRoute']['earliestQuoteExpiry'], '2027-01-02T00:00:00Z')
+
+    def test_each_rule_records_the_pack_it_comes_from(self):
+        case = next(c for c in self.fx['cases'] if c['id'] == 'tier1-lower-edge')
+        out = recommend_route(request(self.fx, case))
+        self.assertEqual((out['modelVersion'], out['baseProducerVersion']), (VERSION, payment_router.VERSION))
+        overridden = {k for k in out['rules'] if out['rules'][k] != payment_router.RULES.get(k)}
+        # Only the fee rule and the schedule rule come from the tier pack; every other rule is payment-router-1.0.0's.
+        self.assertEqual(overridden, {'fee', 'feeSchedule'})
+        self.assertIn('ceil(percentageFee * amountIn)', out['rules']['fee'])
+        self.assertEqual({k: v for k, v in out['rules'].items() if k not in overridden},
+                         {k: v for k, v in payment_router.RULES.items() if k not in overridden})
+
     def test_one_tier_schedule_reconciles_with_payment_router_1_0_0(self):
         """A one-tier schedule is the declared base producer (#1076) hop for hop: same rate basis, same fee.
 
