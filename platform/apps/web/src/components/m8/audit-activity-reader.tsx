@@ -1,0 +1,108 @@
+"use client";
+// #112 / #83: organization activity as GET /v1/audit returns it for the current caller. No client-side filtering.
+import { useEffect, useRef, useState } from "react";
+import { AUDIT_FEED_LIMIT, auditView, type AuditView } from "@/lib/m8/audit-activity";
+
+export function AuditActivityReader() {
+  const [view, setView] = useState<AuditView>({ phase: "idle" });
+  const request = useRef<AbortController | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moveFocus = useRef(false);
+
+  async function load(fromRetry = false) {
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    moveFocus.current = fromRetry;
+    setView({ phase: "loading" });
+    let next: AuditView;
+    try {
+      const response = await fetch("/api/control/v1/audit", {
+        cache: "no-store", signal: controller.signal, headers: { accept: "application/json" },
+      });
+      next = auditView(response.status, await response.json().catch(() => null));
+    } catch {
+      if (controller.signal.aborted) return;
+      next = auditView(503, null);
+    }
+    if (request.current === controller) setView(next);
+  }
+
+  useEffect(() => {
+    void load();
+    return () => request.current?.abort();
+  }, []);
+
+  useEffect(() => {
+    if (moveFocus.current && view.phase !== "loading") {
+      moveFocus.current = false;
+      heading.current?.focus();
+    }
+  }, [view]);
+
+  return (
+    <section className="card col" aria-labelledby="activity-title" data-testid="audit-activity">
+      <h2 className="b" id="activity-title" ref={heading} tabIndex={-1}>
+        Organization activity you can view
+      </h2>
+      <p className="sm mu">
+        The server returns at most the {AUDIT_FEED_LIMIT} newest events your current access allows, oldest first. Older
+        events cannot be paged here, so this is not the complete history.
+      </p>
+      <div role="status" aria-live="polite" data-testid="audit-activity-status">
+        {view.phase === "loading" && <p className="sm">Reading activity…</p>}
+        {view.phase === "empty" && (
+          <p className="sm">
+            <b>No activity you can view.</b> The server found no events your current access allows. Events may exist
+            that you cannot see.
+          </p>
+        )}
+        {view.phase === "loaded" && (
+          <p className="sm">
+            {view.items.length} event{view.items.length === 1 ? "" : "s"} you can view.
+          </p>
+        )}
+      </div>
+      {(view.phase === "refused" || view.phase === "unavailable") && (
+        <section className={`st${view.phase === "unavailable" ? " warn" : " err"}`} role="alert" data-testid="audit-activity-problem">
+          <h3 className="sm b">{view.title}</h3>
+          <div className="sm mu">
+            {view.detail} (HTTP {view.status}{view.phase === "refused" ? ` · ${view.error}` : ""})
+          </div>
+          {view.phase === "unavailable" && (
+            <button className="btn s" type="button" onClick={() => void load(true)}>
+              Try again
+            </button>
+          )}
+        </section>
+      )}
+      {view.phase === "loaded" && (
+        <div className="tw" role="region" tabIndex={0} aria-labelledby="activity-caption">
+          <table className="tbl">
+            <caption id="activity-caption">Activity events returned for your access, oldest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">When (UTC)</th>
+                <th scope="col">Event</th>
+                <th scope="col">Subject</th>
+                <th scope="col">Actor</th>
+              </tr>
+            </thead>
+            <tbody>
+              {view.items.map((item) => (
+                <tr key={item.id}>
+                  <td className="mono xs">{item.createdAt}</td>
+                  <th scope="row" className="sm">{item.kind}</th>
+                  <td className="sm">
+                    {item.subjectType} · <span className="mono xs">{item.subjectId}</span>
+                  </td>
+                  <td className="mono xs">{item.actorId ?? "System"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
