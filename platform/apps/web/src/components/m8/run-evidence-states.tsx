@@ -1,5 +1,6 @@
 "use client";
 // #101: capability states for the run the reader selects. Synthetic fixtures only; see run-evidence-states.ts.
+import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   CAPABILITY_LABEL,
@@ -35,10 +36,25 @@ export function RunEvidenceStates() {
   const pathname = usePathname();
   const params = useSearchParams();
   // The selection lives in ?run= so it survives reload and can be linked; an unknown id reads as no selection.
-  const requested = params.get("run") ?? "";
+  const fromUrl = params.get("run") ?? "";
+  // The choice updates at once; the URL follows. Without this a controlled select snaps back to the old value until the
+  // router catches up, so a second arrow key pressed in that window is lost.
+  const [requested, setRequested] = useState(fromUrl);
+  const written = useRef<string[]>([]);
+  useEffect(() => {
+    const own = written.current.indexOf(fromUrl);
+    if (own >= 0) {
+      written.current = written.current.slice(own + 1);
+      return;
+    }
+    written.current = [];
+    setRequested(fromUrl);
+  }, [fromUrl]);
   const run = SYNTHETIC_RUNS.find((item) => item.id === requested);
   const selected = run ? run.id : "";
   const setSelected = (id: string) => {
+    setRequested(id);
+    written.current.push(id);
     const next = new URLSearchParams(params.toString());
     if (id) next.set("run", id);
     else next.delete("run");

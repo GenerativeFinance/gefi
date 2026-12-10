@@ -84,7 +84,37 @@ try {
     await select.selectOption("");
     await status.filter({ hasText: "No run selected." }).waitFor();
     assert.equal(await area.locator("table").count(), 0);
-    assert.doesNotMatch(page.url(), /[?&]run=/);
+    await page.waitForURL((url) => !url.searchParams.has("run"));
+
+    // Keyboard-only change from recorded to absent assurance: nothing from the recorded run survives the change.
+    await page.goto(`${base}/evidence`, { waitUntil: "networkidle" });
+    await select.focus();
+    await page.keyboard.press("ArrowDown"); // FR-118
+    await page.keyboard.press("ArrowDown"); // CASH-SYN-RECORDED
+    await page.waitForURL(/[?&]run=CASH-SYN-RECORDED/);
+    await area.getByTestId("run-evidence-mode").getByRole("heading", { name: "Recorded owner fields · synthetic fixture" }).waitFor();
+    const receiptDetail = await area.locator("tbody tr", { hasText: "Output integrity receipt" }).locator("td.sm").innerText();
+    assert.match(receiptDetail, /^Receipt .* binds artifact SHA-256/);
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press("ArrowDown"); // simulated, passed claim, absent
+    await page.waitForURL(/[?&]run=CASH-SYN-ABSENT/);
+    await area.getByTestId("run-evidence-mode").getByRole("heading", { name: "Assurance absent from the record" }).waitFor();
+    assert.equal(await select.evaluate((el) => el === document.activeElement), true, "focus stays on the run select");
+    const absentText = await area.innerText();
+    assert.equal(absentText.includes(receiptDetail), false, "the recorded receipt binding is cleared");
+    assert.doesNotMatch(absentText, /Recorded owner fields|CASH-SYN-RECORDED|Simulation requested|Supported\b(?! for)/);
+    assert.match(await area.getByRole("region").getAttribute("aria-labelledby").then((id) => page.locator(`#${id}`).innerText()),
+      /assurance absent from the record$/);
+    assert.equal((await rowsOf(area)).filter(([, state]) => state === "Supported").length, 0);
+
+    // From the recorded run to a run id that is not available: the earlier mode panel and table go, not only the table.
+    await page.goto(`${base}/evidence?run=CASH-SYN-RECORDED`, { waitUntil: "networkidle" });
+    await area.locator("table").waitFor();
+    await page.goto(`${base}/evidence?run=CASH-SYN-MISSING`, { waitUntil: "networkidle" });
+    await status.filter({ hasText: "No run named CASH-SYN-MISSING is available here." }).waitFor();
+    assert.equal(await area.getByTestId("run-evidence-mode").count(), 0);
+    assert.equal(await area.getByRole("region").count(), 0);
+    assert.equal(await select.inputValue(), "");
+    assert.equal((await area.innerText()).includes(receiptDetail), false);
 
     // The legend opens by keyboard, and no element claims verification.
     const legend = area.locator("summary", { hasText: "What each state means" });
