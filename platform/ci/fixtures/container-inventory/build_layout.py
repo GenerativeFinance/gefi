@@ -32,7 +32,14 @@ then a filtered `pnpm install` of a workspace with first-party packages), with t
   workspace package `app/packages/schemas` (first-party, not in `node_modules`) and pnpm's links.
 - app (uncompressed): `app/apps/api` sources.
 
-The committed `layout/`, `quant/layout/`, `web/layout/` and `api/layout/` were written by this script; tests rebuild them in a temporary
+A fifth, Rust verifier image shaped like `platform/infra/docker/Dockerfile.verifier` (a `debian:bookworm-slim` runtime,
+`apt-get install curl ca-certificates` with the apt lists removed, then `COPY` of the release binary), with three layers:
+- base (gzip): Debian metadata for `libfixture1` (copyright shipped) and `libfixture-nodoc0` (none), and an apt list.
+- apt (gzip): an updated dpkg status adding `fixture-curl` and `fixture-ca-certificates` (copyright shipped), a CA bundle
+  that no package lists, and a whiteout of the apt list.
+- binary (uncompressed): `usr/local/bin/gefi-zk-verifier`, synthetic bytes that no package lists.
+
+The committed `layout/`, `quant/layout/`, `web/layout/`, `api/layout/` and `verifier/layout/` were written by this script; tests rebuild them in a temporary
 directory to mutate them.
 """
 import base64
@@ -348,6 +355,54 @@ def write_api_layout(root, base=API_BASE, install=API_INSTALL, app=API_APP):
     return write_layers(root, [(base, True), (install, True), (app, False)], "api-fixture")
 
 
+VERIFIER_STATUS = (STATUS.split(b"\n\n")[0] + b"\n\n" + b"""Package: libfixture-nodoc0
+Status: install ok installed
+Architecture: amd64
+Version: 0.4-1
+""")
+VERIFIER_APT_STATUS = VERIFIER_STATUS + b"""
+Package: fixture-curl
+Status: install ok installed
+Architecture: amd64
+Version: 7.88.1-10+fixture1
+
+Package: fixture-ca-certificates
+Status: install ok installed
+Architecture: all
+Version: 20230311+fixture1
+"""
+CURL_COPYRIGHT = COPYRIGHT.replace(b"libfixture", b"fixture-curl").replace(b"License: MIT", b"License: curl")
+CA_COPYRIGHT = COPYRIGHT.replace(b"libfixture", b"fixture-ca-certificates").replace(b"License: MIT", b"License: MPL-2.0")
+VERIFIER_BINARY = b"\x7fELF\x02\x01\x01\x00" + b"synthetic gefi-zk-verifier release binary stand-in, not built from source\n"
+VERIFIER_BASE = [
+    ("usr/lib/libfixture.so.1", "file", b"synthetic shared library\n"),
+    ("usr/share/doc/libfixture1/copyright", "file", COPYRIGHT),
+    ("usr/lib/libnodoc.so.0", "file", b"synthetic runtime library that ships no copyright file\n"),
+    ("var/lib/dpkg/status", "file", VERIFIER_STATUS),
+    ("var/lib/dpkg/info/libfixture1:amd64.list", "file", b"/.\n/usr/lib/libfixture.so.1\n/usr/share/doc/libfixture1/copyright\n"),
+    ("var/lib/dpkg/info/libfixture-nodoc0:amd64.list", "file", b"/.\n/usr/lib/libnodoc.so.0\n"),
+    ("var/lib/apt/lists/fixture_bookworm_main_Packages", "file", b"synthetic apt list, removed by the next layer\n"),
+]
+VERIFIER_APT = [
+    ("var/lib/dpkg/status", "file", VERIFIER_APT_STATUS),
+    ("usr/bin/curl", "file", b"synthetic curl stand-in\n"),
+    ("usr/share/doc/fixture-curl/copyright", "file", CURL_COPYRIGHT),
+    ("var/lib/dpkg/info/fixture-curl.list", "file", b"/.\n/usr/bin/curl\n/usr/share/doc/fixture-curl/copyright\n"),
+    ("usr/share/ca-certificates/fixture/Fixture_Root.crt", "file", b"synthetic certificate, not a real CA\n"),
+    ("usr/share/doc/fixture-ca-certificates/copyright", "file", CA_COPYRIGHT),
+    ("var/lib/dpkg/info/fixture-ca-certificates.list", "file",
+     b"/.\n/usr/share/ca-certificates/fixture/Fixture_Root.crt\n/usr/share/doc/fixture-ca-certificates/copyright\n"),
+    ("etc/ssl/certs/ca-certificates.crt", "file", b"synthetic bundle generated at install time; no package lists it\n"),
+    ("etc/ssl/certs/Fixture_Root.pem", "symlink", "/usr/share/ca-certificates/fixture/Fixture_Root.crt"),
+    ("var/lib/apt/lists/.wh.fixture_bookworm_main_Packages", "file", b""),
+]
+VERIFIER_COPY = [("usr/local/bin/gefi-zk-verifier", "file", VERIFIER_BINARY)]
+
+
+def write_verifier_layout(root, base=VERIFIER_BASE, apt=VERIFIER_APT, copy=VERIFIER_COPY):
+    return write_layers(root, [(base, True), (apt, True), (copy, False)], "verifier-fixture")
+
+
 def write_layout(root, base=BASE, app=APP):
     return write_layers(root, [(base, True), (app, False)], "fixture")
 
@@ -378,4 +433,4 @@ def write_layers(root, entries, reference):
 
 
 if __name__ == "__main__":
-    {"quant": write_quant_layout, "web": write_web_layout, "api": write_api_layout}.get((sys.argv[2:] or [None])[0], write_layout)(Path(sys.argv[1]))
+    {"quant": write_quant_layout, "web": write_web_layout, "api": write_api_layout, "verifier": write_verifier_layout}.get((sys.argv[2:] or [None])[0], write_layout)(Path(sys.argv[1]))

@@ -14,7 +14,8 @@ Components use the current inventory contract (``ComponentInventory``):
 - the image itself, a ``native_package`` that owns every file no Debian package lists;
 - each installed Debian package (``var/lib/dpkg/status``), embedded in the image, owning the files its
   ``var/lib/dpkg/info/<package>.list`` names, with ``usr/share/doc/<package>/copyright`` as its required
-  license text when the image ships it;
+  license text when the image ships it. A listed file that a layer after the one that last wrote the dpkg status
+  replaced keeps its package but is a finding, ``package_file_replaced_by_later_layer``, naming the layer's diff_id;
 - each installed Python distribution (``*/site-packages/*.dist-info`` or ``dist-packages``), embedded in the
   image, owning the files its ``RECORD`` names. Every ``RECORD`` row is bound to the flattened file it names:
   a path that escapes the root, or a stated sha256 or size that differs from the packaged bytes, refuses the
@@ -143,9 +144,12 @@ def bind_layout(layout):
             "reference": (manifests[0].get("annotations") or {}).get("org.opencontainers.image.ref.name"), "layers": layers}
 
 
-def flatten(layers):
-    """Apply layers in order with OCI whiteouts; return regular files and the entries left out."""
+def flatten(layers, origins=None):
+    """Apply layers in order with OCI whiteouts; return regular files and the entries left out.
+
+    When given, ``origins`` is filled with the index of the layer that last wrote each regular file."""
     files, other = {}, {}
+    origins = {} if origins is None else origins
 
     def remove(prefix, keep_self=False):
         for table in (files, other):
@@ -153,7 +157,7 @@ def flatten(layers):
                 if not (keep_self and path == prefix):
                     del table[path]
 
-    for layer in layers:
+    for number, layer in enumerate(layers):
         with tarfile.open(fileobj=io.BytesIO(layer["tar"]), mode="r:") as archive:
             for member in archive:
                 path = canonical(member.name)
@@ -166,18 +170,20 @@ def flatten(layers):
                     continue
                 remove(path)
                 if member.isfile():
-                    files[path] = archive.extractfile(member).read()
+                    files[path], origins[path] = archive.extractfile(member).read(), number
                 elif member.islnk():
                     target = canonical(member.linkname)
                     if target not in files:
                         raise InventoryRefused("oci_hardlink_target_missing", f"{path} -> {target}")
-                    files[path] = files[target]
+                    files[path], origins[path] = files[target], number
                 elif member.isdir():
                     other[path] = "directory"
                 elif member.issym():
                     other[path] = "symlink"
                 else:
                     raise InventoryRefused("oci_entry_unsupported", path)
+    for path in [p for p in origins if p not in files]:
+        del origins[path]
     return files, {path: kind for path, kind in other.items() if kind != "directory"}
 
 
@@ -378,7 +384,8 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", image_name):
         raise InventoryRefused("image_name_invalid", image_name)
     bound = bind_layout(layout)
-    files, excluded = flatten(bound["layers"])
+    origins = {}
+    files, excluded = flatten(bound["layers"], origins)
     if not files:
         raise InventoryRefused("rootfs_empty")
     archive = flat_tar(files)
@@ -414,6 +421,11 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
                   f"deb:{package['name']}:{package['architecture']}", payload, image_id, texts)
         unresolved = ["software_license_not_declared"] + ([] if texts else ["required_notice_unavailable"])
         findings.extend({"component": identity, "reason": reason} for reason in unresolved)
+        # dpkg recorded these bytes when it last wrote its status; a later layer (a COPY of a release binary, say) that
+        # replaced one keeps the package's attribution but not its provenance, so the replacement is shown, never hidden.
+        findings.extend({"component": identity, "reason": "package_file_replaced_by_later_layer", "path": path,
+                         "diffId": bound["layers"][origins[path]]["diffId"]}
+                        for path in sorted(set(payload) | set(texts)) if origins[path] > origins["var/lib/dpkg/status"])
         evidence.append({"componentId": identity, "name": package["name"], "version": package["version"],
                          "architecture": package["architecture"], "copyright": copyright_path if texts else None,
                          "copyrightLicenseNames": copyright_licenses(files[copyright_path]) if texts else [],

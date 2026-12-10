@@ -72,6 +72,22 @@
         "required_notice_unavailable": 4,
         "software_license_not_declared": 8
       }
+    },
+    "verifier": {
+      "path": "platform/ci/fixtures/container-inventory/verifier",
+      "manifestDigest": "sha256:8dc2e9bbd60b4300ffa2469f5de94e723411c6c9783550d6c9a9f5d266d19061",
+      "rootfsSha256": "66e5fce97123e781b6824d04a2263d9ae44451b2f8186f408bdc6adce0eba227",
+      "rootfsBytes": 20480,
+      "regularFiles": 14,
+      "excluded": 1,
+      "components": {
+        "deb": 4,
+        "image": 1
+      },
+      "findings": {
+        "required_notice_unavailable": 1,
+        "software_license_not_declared": 5
+      }
     }
   },
   "images": [
@@ -134,7 +150,7 @@
         "dpkg",
         "rust_binary"
       ],
-      "fixture": "debian",
+      "fixture": "verifier",
       "covered": [
         "dpkg"
       ],
@@ -143,9 +159,10 @@
       ],
       "copiesRustToolchain": false,
       "handoff": [
-        "The runtime stage is Debian packages (curl, ca-certificates and the base set), which the Debian fixture covers, plus /usr/local/bin/gefi-zk-verifier, which the collector can only attribute to the image component: a release binary carries no package metadata.",
-        "The binary's crate components are the native distribution inventory (#1068, with #656's first-party licence), but that inventory describes the pinned candidate tar, not this binary: the builder stage does not copy platform/rust-toolchain.toml (1.91.1), so cargo uses the floating rust:1 toolchain.",
-        "Joining the two needs the container binary's sha256 to equal the native candidate's binary entry, which requires building the image from the same pinned toolchain and source; that Dockerfile change and the join are owner/release-path decisions outside this fixture."
+        "The verifier fixture (verifier/) has the runtime stage's shape: Debian packages from debian:bookworm-slim and apt-get install curl ca-certificates (one without its copyright file, a required_notice_unavailable finding), the apt lists whited out, and a COPY of usr/local/bin/gefi-zk-verifier as the last layer.",
+        "The release binary carries no package metadata, so the collector attributes it to the image component only, identified by its own file sha256, distinct from the manifest, config, rootfs and every package digest; a package that also lists it is refused (component_attribution_overlap), and a later layer that replaces a file a package lists is a finding (package_file_replaced_by_later_layer) naming that layer's diff_id.",
+        "The binary's crate components are the native distribution inventory (#1068, with #656's first-party licence), but that inventory describes the pinned candidate tar, not this binary: the builder stage does not copy platform/rust-toolchain.toml (1.91.1), so cargo uses the floating rust:1 toolchain, and the image ships none of the candidate's notices/ texts.",
+        "Joining the two needs the container binary's sha256 to equal the native candidate's binary entry, which requires building the image from the same pinned toolchain and source; that Dockerfile change, the join and any notice files the image must ship are owner/release-path decisions outside this fixture."
       ]
     },
     {

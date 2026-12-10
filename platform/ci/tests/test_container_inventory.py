@@ -564,6 +564,130 @@ class ApiImage(unittest.TestCase):
             self.assertEqual((component["softwareLicenseExpression"], component["rightsDecisionId"]), (None, None))
 
 
+VERIFIER = FIXTURE/"verifier"
+VERIFIER_ARGS = dict(source_revision=REVISION, image_name="verifier-fixture", dockerfile="platform/infra/docker/Dockerfile.verifier")
+BINARY = "usr/local/bin/gefi-zk-verifier"
+
+
+class VerifierImage(unittest.TestCase):
+    """A fifth image, shaped like Dockerfile.verifier: Debian runtime packages and a copied release binary."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.declared = json.loads((VERIFIER/"expected"/"inventory.json").read_text())
+        self.binding = json.loads((VERIFIER/"expected"/"image-binding.json").read_text())
+        self.evidence = json.loads((VERIFIER/"expected"/"license-evidence.json").read_text())
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def build(self, **layers):
+        layout = build_layout.write_verifier_layout(Path(self.tmp.name)/f"layout-{len(list(Path(self.tmp.name).iterdir()))}", **layers)
+        _, declared, binding, evidence = inventory.build(layout, **VERIFIER_ARGS)
+        return declared, binding, evidence
+
+    @staticmethod
+    def packages(declared):
+        return {c["name"]: c for c in declared["components"] if c["id"].startswith("deb-")}
+
+    @staticmethod
+    def file_sha(declared, path):
+        return next(f["sha256"] for f in declared["files"] if f["path"] == path)
+
+    def test_binary_licence_and_digest_provenance_stay_distinct(self):
+        image = self.declared["components"][0]
+        owner = {f["path"]: f["componentIds"] for f in self.declared["files"]}
+        self.assertEqual(owner[BINARY], [image["id"]])  # the release binary carries no package metadata
+        binary = self.file_sha(self.declared, BINARY)
+        self.assertEqual(binary, hashlib.sha256(build_layout.VERIFIER_BINARY).hexdigest())
+        digests = {self.declared["candidate"]["sha256"], self.binding["manifestDigest"].removeprefix("sha256:"),
+                   self.binding["configDigest"].removeprefix("sha256:")} | {c["source"]["artifactDigest"] for c in self.declared["components"]}
+        self.assertNotIn(binary, digests)  # the binary is identified by its own bytes, never by the image or a package
+        self.assertEqual((image["source"]["path"], image["source"]["revision"], image["requiredTexts"], image["softwareLicenseExpression"]),
+                         (VERIFIER_ARGS["dockerfile"], REVISION, [], None))
+        self.assertTrue(all(c["source"]["revision"] is None and c["embeddedIn"] == image["id"] for c in self.packages(self.declared).values()))
+        names = {e["name"]: e["copyrightLicenseNames"] for e in self.evidence["components"]}
+        self.assertEqual(names, {"verifier-fixture": [], "fixture-ca-certificates": ["MPL-2.0"], "fixture-curl": ["curl"],
+                                 "libfixture-nodoc0": [], "libfixture1": ["MIT"]})  # recorded for review, declared for none
+
+    def test_changing_only_the_binary_moves_only_image_provenance(self):
+        declared, binding, _ = self.build(copy=[(BINARY, "file", build_layout.VERIFIER_BINARY + b"rebuilt\n")])
+        self.assertNotEqual(self.file_sha(declared, BINARY), self.file_sha(self.declared, BINARY))
+        for key in ("manifestDigest", "rootfsSha256"):
+            self.assertNotEqual(binding[key], self.binding[key])
+        self.assertEqual([l["digest"] for l in binding["layers"][:2]], [l["digest"] for l in self.binding["layers"][:2]])
+        self.assertNotEqual(binding["layers"][2]["digest"], self.binding["layers"][2]["digest"])
+        self.assertEqual(self.packages(declared), self.packages(self.declared))
+
+    def test_changing_only_a_notice_moves_only_its_package(self):
+        notice = "usr/share/doc/fixture-curl/copyright"
+        apt = [(n, k, v + b"Additional synthetic notice line.\n" if n == notice else v) for n, k, v in build_layout.VERIFIER_APT]
+        declared, binding, _ = self.build(apt=apt)
+        before, after = self.packages(self.declared), self.packages(declared)
+        self.assertNotEqual(after["fixture-curl"]["source"]["artifactDigest"], before["fixture-curl"]["source"]["artifactDigest"])
+        self.assertNotEqual(after["fixture-curl"]["requiredTexts"], before["fixture-curl"]["requiredTexts"])
+        self.assertEqual({k: v for k, v in after.items() if k != "fixture-curl"}, {k: v for k, v in before.items() if k != "fixture-curl"})
+        self.assertEqual(self.file_sha(declared, BINARY), self.file_sha(self.declared, BINARY))
+        self.assertEqual(binding["layers"][2], self.binding["layers"][2])
+
+    def test_a_missing_notice_is_a_finding_and_the_removed_apt_list_is_not_packaged(self):
+        status = {e["name"]: e.get("noticeStatus") for e in self.evidence["components"]}
+        self.assertEqual(status, {"verifier-fixture": None, "fixture-ca-certificates": "shipped", "fixture-curl": "shipped",
+                                  "libfixture-nodoc0": "absent", "libfixture1": "shipped"})
+        ids = {c["name"]: c["id"] for c in self.declared["components"]}
+        self.assertEqual([f["component"] for f in self.evidence["findings"] if f["reason"] == "required_notice_unavailable"],
+                         [ids["libfixture-nodoc0"]])
+        self.assertEqual(self.packages(self.declared)["libfixture-nodoc0"]["requiredTexts"], [])
+        paths = {f["path"] for f in self.declared["files"]}
+        self.assertFalse({p for p in paths if p.startswith("var/lib/apt/lists/")})
+        self.assertIn("etc/ssl/certs/ca-certificates.crt", paths)  # generated at install time: the image's, not a package's
+
+    def test_a_later_layer_replacing_a_package_file_is_a_finding_with_its_layer(self):
+        declared, binding, evidence = self.build(copy=build_layout.VERIFIER_COPY + [("usr/bin/curl", "file", b"replaced by COPY\n")])
+        curl = self.packages(declared)["fixture-curl"]["id"]
+        replaced = [f for f in evidence["findings"] if f["reason"] == "package_file_replaced_by_later_layer"]
+        self.assertEqual(replaced, [{"component": curl, "reason": "package_file_replaced_by_later_layer", "path": "usr/bin/curl",
+                                     "diffId": binding["layers"][2]["diffId"]}])
+        self.assertFalse([f for f in self.evidence["findings"] if f["reason"] == "package_file_replaced_by_later_layer"])
+        # the same file written in the layer that last wrote the dpkg status is the package's own
+        _, _, evidence = self.build(apt=build_layout.VERIFIER_APT + [("usr/lib/libfixture.so.1", "file", b"reinstalled\n")])
+        self.assertFalse([f for f in evidence["findings"] if f["reason"] == "package_file_replaced_by_later_layer"])
+
+    def test_a_package_claiming_the_binary_or_another_package_file_is_refused(self):
+        for listing, path in ((b"/.\n/usr/bin/curl\n/usr/lib/libnodoc.so.0\n", "usr/lib/libnodoc.so.0"),
+                              (b"/.\n/usr/bin/curl\n/usr/share/doc/libfixture1/copyright\n", "usr/share/doc/libfixture1/copyright")):
+            apt = [(n, k, listing if n == "var/lib/dpkg/info/fixture-curl.list" else v) for n, k, v in build_layout.VERIFIER_APT]
+            with self.subTest(path=path), self.assertRaises(inventory.InventoryRefused) as caught:
+                self.build(apt=apt)
+            self.assertEqual(caught.exception.reason, "component_attribution_overlap")
+            self.assertIn(path, str(caught.exception))
+
+    def test_reruns_are_byte_stable(self):
+        rebuilt = build_layout.write_verifier_layout(Path(self.tmp.name)/"rebuilt")
+        self.assertEqual({p.relative_to(rebuilt): p.read_bytes() for p in rebuilt.rglob("*") if p.is_file()},
+                         {p.relative_to(VERIFIER/"layout"): p.read_bytes() for p in (VERIFIER/"layout").rglob("*") if p.is_file()})
+        outputs = []
+        for seed in ("0", "1", "4242"):
+            out = Path(self.tmp.name)/f"out-{seed}"
+            result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(VERIFIER/"layout"), "--source-revision", REVISION,
+                                     "--image", "verifier-fixture", "--dockerfile", VERIFIER_ARGS["dockerfile"], "--out", str(out)],
+                                    capture_output=True, text=True, timeout=60, env={**os.environ, "PYTHONHASHSEED": seed})
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            outputs.append({p.name: p.read_bytes() for p in out.iterdir()})
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertEqual(outputs[0], outputs[2])
+        self.assertEqual(outputs[0], {p.name: p.read_bytes() for p in (VERIFIER/"expected").iterdir()})
+
+    def test_counts_digests_rights_and_scanner_binding(self):
+        archive = (VERIFIER/"expected"/"rootfs.tar").read_bytes()
+        scan = scan_release.scan_bytes(archive)
+        self.assertEqual((scan["artifactDigest"], scan["artifactBytes"]), (self.declared["candidate"]["sha256"], self.declared["candidate"]["bytes"]))
+        self.assertEqual(scan["files"], [{k: f[k] for k in ("path", "sha256", "bytes")} for f in self.declared["files"]])
+        self.assertEqual((len(self.declared["files"]), len(self.declared["components"]), len(self.binding["layers"])), (14, 5, 3))
+        for component in self.declared["components"]:
+            self.assertEqual((component["softwareLicenseExpression"], component["rightsDecisionId"]), (None, None))
+
+
 DOCKER = CI.parent/"infra"/"docker"
 KIND_PREFIX = {"dpkg": "deb", "python": "py", "node": "npm"}
 

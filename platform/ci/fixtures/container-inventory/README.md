@@ -99,7 +99,7 @@ These tests cover the fixture:
 
 - `ci/tests/test_container_inventory.py` covers digest binding, flattening, missing notices, the scanner and, for
   `quant/`, RECORD binding and, for `web/`, lockfile attribution and nested packages, with deterministic output.
-- `apps/api/src/container-inventory.test.ts` covers the TypeScript contract assessment of all three fixtures.
+- `apps/api/src/container-inventory.test.ts` covers the TypeScript contract assessment of every fixture.
 
 ## Not covered here
 
@@ -132,6 +132,33 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/api/layout --o
   --dockerfile platform/infra/docker/Dockerfile.api --check
 ```
 
+### Fifth image: `verifier/` (shaped like `infra/docker/Dockerfile.verifier`)
+
+`build_layout.py ... verifier` writes three layers: a `debian:bookworm-slim`-like base; `apt-get install curl
+ca-certificates` with the apt lists removed; and a `COPY` of `usr/local/bin/gefi-zk-verifier` (synthetic bytes, not
+built from source).
+
+- **Distinct provenance.** The binary has no package metadata, so it belongs to the image component only. It is
+  identified by its own file sha256, which differs from the manifest, config, rootfs and every package digest.
+  Changing only the binary moves the binary, its layer, the manifest and the rootfs, and no package. Changing only a
+  copyright file moves that package's digest and required text, and not the binary or its layer.
+- **Licence evidence.** `License:` names from the shipped copyright files (`MIT`, `curl`, `MPL-2.0`) are recorded for
+  review; no component declares a licence expression.
+- **Missing notices.** `libfixture-nodoc0` ships no copyright file (`noticeStatus: absent`,
+  `required_notice_unavailable`). If the owner requires notice files for the binary, as #656 ships beside the native
+  candidate, an image without them is refused with `required_license_notice_or_attribution_missing` (vitest).
+- **Replaced package files.** A file a Debian package lists, written again by a layer after the one that last wrote
+  the dpkg status (a later `COPY`), keeps its package but is a finding, `package_file_replaced_by_later_layer`,
+  naming that layer's `diff_id`. A package that lists the binary or another package's file is refused with
+  `component_attribution_overlap`.
+- **Byte-stable reruns.** As for `api/`.
+
+```bash
+python3 ci/container_inventory.py ci/fixtures/container-inventory/verifier/layout --out ci/fixtures/container-inventory/verifier/expected \
+  --source-revision ffffffffffffffffffffffffffffffffffffffff --image verifier-fixture \
+  --dockerfile platform/infra/docker/Dockerfile.verifier --check
+```
+
 ## Evidence matrix (#92)
 
 The `evidence-matrix.json` file is checked by the `EvidenceMatrix` tests. Each image row is derived from its
@@ -144,7 +171,7 @@ tests fail.
 |---|---|---|---|---|
 | `Dockerfile.api` | Debian, Node packages (pnpm store v9, global pnpm), Node runtime | `api/` | dpkg, node | Node runtime |
 | `Dockerfile.quant` | Debian, pip distributions, CPython | `quant/` | dpkg, python | CPython runtime |
-| `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `./` (Debian) | dpkg | Rust binary, see handoff |
+| `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `verifier/` | dpkg | Rust binary, see handoff |
 | `Dockerfile.web` | Debian, Node packages, Node runtime, `.next` build | `web/` | dpkg, node | Node runtime |
 
 All base images are tag-pinned, not digest-pinned (`digestPinnedBases: false`).
@@ -157,6 +184,7 @@ All base images are tag-pinned, not digest-pinned (`digestPinnedBases: false`).
 | `quant/` | `18b2ccdf…` | 20,480 | 18 | image, 1 deb, 2 py | 1 missing notice, 1 absent RECORD file |
 | `web/` | `2e1262a6…` | 40,960 | 31 | image, 1 deb, 6 npm | 1 missing notice, 2 not in lockfile, 1 absent lockfile entry |
 | `api/` | `8194d37b…` | 30,720 | 29 | image, 3 deb, 4 npm | 4 missing notices (2 empty, 2 absent), 1 not in lockfile |
+| `verifier/` | `66e5fce9…` | 20,480 | 14 | image, 4 deb | 1 missing notice |
 
 Every component in every fixture reports `software_license_not_declared`, with no licence expression and no
 rights decision.
@@ -168,8 +196,8 @@ revision's own rules; #656 adds the first-party licence.
 
 | | Candidate | Rights failures | Gate |
 |---|---|---|---|
-| main | `705aba9b…`, 416 files | 224 (plus 4 software licence failures) | exits 2 |
-| #656 + #1068 | `5a64e0e3…` | 224 (rights only) | exits 2 |
+| #1068 alone (`ee45a10c`) | `7c4ae2b5…`, 28,129,280 bytes, 416 files | 224 (plus 4 software licence failures) | exits 2 |
+| main `7a6ce559` + #1068 + #656 (`e333cbe0`) | `13b1cc70…`, 15,011,840 bytes, 411 files | 224 (rights only) | exits 2 |
 
 ### Handoff for the API and verifier images
 
@@ -178,13 +206,15 @@ revision's own rules; #656 adds the first-party licence.
   owner's #656 decision.
 - **Verifier.**
   - The runtime stage is Debian packages, which the collector covers, plus `/usr/local/bin/gefi-zk-verifier`. A
-    release binary carries no package metadata, so the collector can only attribute it to the image component.
+    release binary carries no package metadata, so the collector can only attribute it to the image component;
+    the `verifier/` fixture checks that attribution and its distinct digest.
   - Its crate components are the native distribution inventory (#1068). That inventory describes the pinned
     candidate tar, not this binary: the builder stage does not copy `platform/rust-toolchain.toml` (1.91.1), so
     `cargo` uses the floating `rust:1` toolchain (`copiesRustToolchain: false`).
   - Joining the two needs the container binary's sha256 to equal the native candidate's binary entry. That needs
     the image built from the same pinned toolchain and source. That Dockerfile change and the join are decisions
-    for the owner and the release path, outside these fixtures.
+    for the owner and the release path, outside these fixtures. The image also ships none of the native
+    candidate's `notices/` texts; which notices it must ship is the same owner decision.
 - **Both.** A real inventory needs an OCI layout built at an exact revision on a host with a Docker daemon, and a
   scanner archive limit above 32 MiB.
 - **Owner decisions.** Licence choices, the 224 native rights approvals, any container rights decisions and
