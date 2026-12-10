@@ -14,7 +14,8 @@ const producerFile = readFileSync(fileURLToPath(new URL("./valuation-producer.ts
 const relativeImports = (name: string) => [...source(name).toString().matchAll(/^from \.([a-z_]+) import/gm)].map(match => match[1]!);
 const reference = JSON.parse(readFileSync(join(quant, "tests/reference_studies/lease-buy-2026-12-04-inputs.json"), "utf8")) as
   { module: string; entry: string; cases: { id: string; input: Record<string, unknown>; checks: { path: string; expected: unknown }[] }[] };
-const python = process.env.TEST_LEASE_BUY_PYTHON;
+// Like the other api suites, fall back to the runner's python3 so CI never reports these as skipped.
+const python = process.env.TEST_LEASE_BUY_PYTHON ?? execFileSync("python3", ["-c", "import sys;print(sys.executable)"], { encoding: "utf8" }).trim();
 
 /** The producer's isolated module set: `__init__`, `cash`, the module and its declared dependencies only. */
 function runIsolated(input: Record<string, unknown>, dependencies: readonly string[]) {
@@ -24,7 +25,7 @@ function runIsolated(input: Record<string, unknown>, dependencies: readonly stri
     for (const name of ["__init__", "cash", candidate.module, ...dependencies]) copyFileSync(join(quant, "gefi_quant", `${name}.py`), join(dir, "gefi_quant", `${name}.py`));
     const program = "import importlib,json,sys\nsys.path.insert(0,sys.argv[1])\nm=importlib.import_module('gefi_quant.'+sys.argv[2])\n" +
       "json.dump(getattr(m,sys.argv[3])(json.load(sys.stdin)),sys.stdout,separators=(',',':'),allow_nan=False)";
-    return JSON.parse(execFileSync(python!, ["-I", "-c", program, dir, candidate.module, candidate.entry], { input: JSON.stringify(input) }).toString());
+    return JSON.parse(execFileSync(python, ["-I", "-c", program, dir, candidate.module, candidate.entry], { input: JSON.stringify(input) }).toString());
   } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
@@ -72,7 +73,7 @@ describe("GF-M47 dispatch candidate (#159)", () => {
     expect(() => checkLeaseBuyOutput(candidate.tag, input, candidateOutput)).toThrow("valuation_output_identity_mismatch");
   });
 
-  it.skipIf(!python)("runs every public reference case in the isolated module set: computed outputs pass, refusals keep their code", () => {
+  it("runs every public reference case in the isolated module set: computed outputs pass, refusals keep their code", () => {
     const outcomes = reference.cases.map(study => {
       const refusal = study.checks.find(check => check.path === "errorCode")?.expected as string | undefined;
       if (refusal) {
@@ -84,7 +85,7 @@ describe("GF-M47 dispatch candidate (#159)", () => {
     expect(outcomes).toEqual(["computed", "computed", "computed", "computed", "refused", "refused"]);
   });
 
-  it.skipIf(!python)("fails to import with #713's dependency list, which omits debt", () => {
+  it("fails to import with #713's dependency list, which omits debt", () => {
     expect(() => runIsolated(reference.cases[0]!.input, ["discounting"])).toThrow(/No module named 'gefi_quant\.debt'/);
   });
 });
