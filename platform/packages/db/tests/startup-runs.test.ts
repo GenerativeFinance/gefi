@@ -121,15 +121,25 @@ if (!database) {
         expect(process.pid).not.toBe(prior.writerPid);
         const before = await counts();
         // Every retained attempt reopens with its own receipt and exact bytes; none was overwritten.
+        let warningsSeen = 0;
         for (const kept of prior.attempts) {
           const receipt = OutputReceipt.parse(kept.receipt);
           const downloaded = await verifiedBytes(kept.artifactUri, receipt);
           expect(downloaded.equals(readFileSync(`${evidencePath}.${kept.key}.json`))).toBe(true);
+          // #82: the producer's warnings reach the API result envelope after restart, bound to this receipt.
+          const warningsRes = await app.request(kept.artifactUri.replace(/\/artifact$/, "/warnings"), { headers: as(ownerToken) });
+          expect(warningsRes.status).toBe(200);
+          const produced = JSON.parse(downloaded.toString("utf8")).output.warnings;
+          expect(Array.isArray(produced)).toBe(true);
+          warningsSeen += produced.length;
+          expect(await warningsRes.json()).toEqual({ receiptId: receipt.id, runId: receipt.runId, attemptId: receipt.attemptId,
+            artifactSha256: receipt.artifact.sha256, warningsStatus: produced.length ? "reported" : "none_reported", warnings: produced });
           const replay = await run(kept.key, request(kept.input));
           expect(replay.status).toBe(200);
           expect(await replay.json()).toMatchObject({ replayed: true, receipt, attempt: { id: receipt.attemptId },
             manifest: { body: { engine: producer.engine, parameters: { input: kept.input, configuration: producer.configuration } } } });
         }
+        console.info(`startup warnings view: ${prior.attempts.length} receipts, ${warningsSeen} producer warnings`);
         expect(new Set(prior.attempts.map((kept: { receipt: { id: string } }) => kept.receipt.id)).size).toBe(prior.attempts.length);
         expect(await counts()).toEqual(before);
         const first = prior.attempts[0];
@@ -137,6 +147,7 @@ if (!database) {
         await sql`update domain_project_grants set permissions=ARRAY['runs:read'] where organization_id=${org} and project_id=${projectId} and user_id=${owner}`;
         try {
           expect((await app.request(first.artifactUri, { headers: as(ownerToken) })).status).toBe(403);
+          expect((await app.request(first.artifactUri.replace(/\/artifact$/, "/warnings"), { headers: as(ownerToken) })).status).toBe(403);
           expect((await run("after-downgrade", request(approved.input))).status).toBe(404);
         } finally {
           await sql`update domain_project_grants set permissions=${permissions} where organization_id=${org} and project_id=${projectId} and user_id=${owner}`;
@@ -340,6 +351,23 @@ if (!database) {
       }
       expect(await (await run("proof-required", request(approved.input, true))).json()).toMatchObject({
         result: { wire: { status: "blocked", reason: "UNSUPPORTED_CAPABILITY" } }, receipt: null });
+
+      // #82: the same stale source under allow_with_warning computes, and the producer's warning reaches the
+      // API result envelope through the receipt-bound warnings view; the committed run reports none.
+      const staleAllowed = { ...frozen("stale-source-blocked").input, stalePolicy: "allow_with_warning" };
+      const warned = await run("stale-source-allowed", request(staleAllowed));
+      expect(warned.status).toBe(201);
+      const warnedChain = await attemptChain(await warned.json(), staleAllowed);
+      expect(warnedChain.output.warnings).toEqual(["stale_source_observation"]);
+      const warningsOf = async (uri: string) => (await app.request(uri.replace(/\/artifact$/, "/warnings"), { headers: as(ownerToken) })).json();
+      expect(await warningsOf(warnedChain.uri)).toEqual({ receiptId: warnedChain.receipt.id, runId: warnedChain.attempt.runId,
+        attemptId: warnedChain.attempt.id, artifactSha256: warnedChain.receipt.artifact.sha256,
+        warningsStatus: "reported", warnings: ["stale_source_observation"] });
+      expect(await warningsOf(one.uri)).toMatchObject({ receiptId: one.receipt.id, warningsStatus: "none_reported", warnings: [] });
+      // Access follows the artifact read exactly, for each caller.
+      for (const token of [ownerToken, viewerToken, "Bearer gho_unknown"])
+        expect((await app.request(warnedChain.uri.replace(/\/artifact$/, "/warnings"), { headers: as(token) })).status)
+          .toBe((await app.request(warnedChain.uri, { headers: as(token) })).status);
 
       // Revocation stops new attempts without touching retained ones.
       const revoked = await app.request(`${base}/activations/${active.activationId}/revocations`, {

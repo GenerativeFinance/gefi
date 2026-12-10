@@ -10,6 +10,7 @@ import { createRunManifestRepository, type RunManifestServices } from "./run-man
 import { scopedDomainId } from "./domain-access.js";
 import { z } from "zod";
 import { valuationExecution } from "./valuation-runs.js";
+import { runWarnings } from "./run-warnings.js";
 
 const datasetPath = z.object({ projectId: Id, datasetId: Id.optional() });
 const datasetQuery = z.strictObject({ after: Id.optional(), snapshotId: Id.optional(),
@@ -113,6 +114,12 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
           "X-Content-SHA256": Digest.parse(receipt.artifact.sha256),
           ETag: `"sha256-${receipt.artifact.sha256}"`, "X-Content-Type-Options": "nosniff",
         });
+      }
+      if (resource === "receipts" && view === "warnings") {
+        // #82: the same authorized, digest-checked read as the artifact view; only the producer's warnings are returned.
+        const { receipt, bytes } = await runs.retrieve(scope, id);
+        return c.json({ receiptId: receipt.id, runId: receipt.runId, attemptId: receipt.attemptId,
+          artifactSha256: receipt.artifact.sha256, ...runWarnings(bytes, receipt.artifact.mediaType) });
       }
       if (resource === "evidence" && !view) return c.json(await evidence.get(scope, id));
       if (resource === "experiments" && !view) return c.json({ results: await evidence.history(scope, id) });
