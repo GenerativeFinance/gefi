@@ -1,0 +1,175 @@
+{
+  "issue": 92,
+  "note": "Checked by ci/tests/test_container_inventory.py (EvidenceMatrix). Facts under each Dockerfile are derived from it; fixture numbers are recomputed from the committed expected/ outputs. Licence choices, rights decisions and release approval are owner decisions and appear here only as unresolved.",
+  "fixtures": {
+    "debian": {
+      "path": "platform/ci/fixtures/container-inventory",
+      "manifestDigest": "sha256:012661ec170c0c7eeb3804b126e690ac5174926f585b2afc9d4e6a487c0bfcc7",
+      "rootfsSha256": "3f3f45533acd90e96ffa39d4ce0fd97ca7b961783ce02cc084e05921b1c58e10",
+      "rootfsBytes": 10240,
+      "regularFiles": 9,
+      "excluded": 1,
+      "components": {
+        "deb": 2,
+        "image": 1
+      },
+      "findings": {
+        "required_notice_unavailable": 1,
+        "software_license_not_declared": 3
+      }
+    },
+    "quant": {
+      "path": "platform/ci/fixtures/container-inventory/quant",
+      "manifestDigest": "sha256:e229b52bd8da681d08c4c5046e3f236ab9b262b1abb8e74fbaee17b5c41c6799",
+      "rootfsSha256": "18b2ccdf3452210c2802d7dc732ce64de2e6ed7e608ce0d6eed17d4cf7a39814",
+      "rootfsBytes": 20480,
+      "regularFiles": 18,
+      "excluded": 1,
+      "components": {
+        "deb": 1,
+        "image": 1,
+        "py": 2
+      },
+      "findings": {
+        "python_record_file_absent": 1,
+        "required_notice_unavailable": 1,
+        "software_license_not_declared": 4
+      }
+    },
+    "web": {
+      "path": "platform/ci/fixtures/container-inventory/web",
+      "manifestDigest": "sha256:258b0b02b4be7b1470f42a924941487b3936f66e458cfc7cc828267be411cae2",
+      "rootfsSha256": "2e1262a61cac8c3c42252339bf436b01ceb4d5b411666891f0ffab7590055a2a",
+      "rootfsBytes": 40960,
+      "regularFiles": 31,
+      "excluded": 3,
+      "components": {
+        "deb": 1,
+        "image": 1,
+        "npm": 6
+      },
+      "findings": {
+        "node_lockfile_package_absent": 1,
+        "node_package_not_in_lockfile": 2,
+        "required_notice_unavailable": 1,
+        "software_license_not_declared": 8
+      }
+    },
+    "api": {
+      "path": "platform/ci/fixtures/container-inventory/api",
+      "manifestDigest": "sha256:fd91441183f142eba7459a62192feaae4e8782512d301422fe9dba061852fde1",
+      "rootfsSha256": "8194d37beedba38721b46f802918bbb1eaac799bc1b468b74bd5f7447922ce0f",
+      "rootfsBytes": 30720,
+      "regularFiles": 29,
+      "excluded": 3,
+      "components": {
+        "deb": 3,
+        "image": 1,
+        "npm": 4
+      },
+      "findings": {
+        "node_package_not_in_lockfile": 1,
+        "required_notice_unavailable": 4,
+        "software_license_not_declared": 8
+      }
+    }
+  },
+  "images": [
+    {
+      "dockerfile": "platform/infra/docker/Dockerfile.api",
+      "bases": [
+        "node:24.22.3-bookworm-slim"
+      ],
+      "digestPinnedBases": false,
+      "contents": [
+        "dpkg",
+        "node",
+        "node_runtime"
+      ],
+      "fixture": "api",
+      "covered": [
+        "dpkg",
+        "node"
+      ],
+      "uncovered": [
+        "node_runtime"
+      ],
+      "handoff": [
+        "The api fixture has this image's shape: Debian packages and a pnpm workspace store side by side, with the workspace packages copied from packages/ and apps/api as first-party files in the image component (their licence is the owner's #656 decision, not inferred here).",
+        "A file claimed by two components (two Debian packages, or a Debian package and a Node package) refuses the inventory (component_attribution_overlap).",
+        "A real inventory needs an OCI layout of this image at an exact revision (docker buildx build --output type=oci) and a scanner limit above 32 MiB."
+      ]
+    },
+    {
+      "dockerfile": "platform/infra/docker/Dockerfile.quant",
+      "bases": [
+        "python:3.12-slim-bookworm"
+      ],
+      "digestPinnedBases": false,
+      "contents": [
+        "dpkg",
+        "python",
+        "python_runtime"
+      ],
+      "fixture": "quant",
+      "covered": [
+        "dpkg",
+        "python"
+      ],
+      "uncovered": [
+        "python_runtime"
+      ],
+      "handoff": [
+        "CPython built into /usr/local by the base image is listed by no package database and stays in the image component."
+      ]
+    },
+    {
+      "dockerfile": "platform/infra/docker/Dockerfile.verifier",
+      "bases": [
+        "rust:1-bookworm",
+        "debian:bookworm-slim"
+      ],
+      "digestPinnedBases": false,
+      "contents": [
+        "dpkg",
+        "rust_binary"
+      ],
+      "fixture": "debian",
+      "covered": [
+        "dpkg"
+      ],
+      "uncovered": [
+        "rust_binary"
+      ],
+      "copiesRustToolchain": false,
+      "handoff": [
+        "The runtime stage is Debian packages (curl, ca-certificates and the base set), which the Debian fixture covers, plus /usr/local/bin/gefi-zk-verifier, which the collector can only attribute to the image component: a release binary carries no package metadata.",
+        "The binary's crate components are the native distribution inventory (#1068, with #656's first-party licence), but that inventory describes the pinned candidate tar, not this binary: the builder stage does not copy platform/rust-toolchain.toml (1.91.1), so cargo uses the floating rust:1 toolchain.",
+        "Joining the two needs the container binary's sha256 to equal the native candidate's binary entry, which requires building the image from the same pinned toolchain and source; that Dockerfile change and the join are owner/release-path decisions outside this fixture."
+      ]
+    },
+    {
+      "dockerfile": "platform/infra/docker/Dockerfile.web",
+      "bases": [
+        "node:24.22.3-bookworm-slim"
+      ],
+      "digestPinnedBases": false,
+      "contents": [
+        "dpkg",
+        "node",
+        "node_runtime"
+      ],
+      "fixture": "web",
+      "covered": [
+        "dpkg",
+        "node"
+      ],
+      "uncovered": [
+        "node_runtime"
+      ],
+      "handoff": [
+        "The Next.js build output (.next) is first-party and owned by the image component."
+      ]
+    }
+  ]
+}

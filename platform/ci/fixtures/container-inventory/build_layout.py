@@ -23,7 +23,16 @@ A third, Node image shaped like `platform/infra/docker/Dockerfile.web` (a Node b
   nested `node_modules` and a `package-lock.json` entry for a package that is not installed.
 - app (uncompressed): the built web app files.
 
-The committed `layout/`, `quant/layout/` and `web/layout/` were written by this script; tests rebuild them in a temporary
+A fourth, Node API image shaped like `platform/infra/docker/Dockerfile.api` (the same Node base and global `pnpm`,
+then a filtered `pnpm install` of a workspace with first-party packages), with three layers:
+- base (gzip): three Debian packages whose copyright file is shipped (`libfixture1`), empty (`libempty-notice1`)
+  or absent (`fixture-tzdata`), a Node runtime stand-in and the global `pnpm` package.
+- install (gzip): `app/pnpm-lock.yaml` (v9) and its store with `fixture-http` (licence shipped),
+  `@fixture/server-adapter` (peer-suffixed store key, empty `LICENSE`) and `fixture-schema` (no licence file), the
+  workspace package `app/packages/schemas` (first-party, not in `node_modules`) and pnpm's links.
+- app (uncompressed): `app/apps/api` sources.
+
+The committed `layout/`, `quant/layout/`, `web/layout/` and `api/layout/` were written by this script; tests rebuild them in a temporary
 directory to mutate them.
 """
 import base64
@@ -256,6 +265,89 @@ def write_web_layout(root, base=WEB_BASE, install=WEB_INSTALL, app=WEB_APP):
     return write_layers(root, [(base, True), (install, True), (app, False)], "web-fixture")
 
 
+API_STATUS = (STATUS.split(b"\n\n")[0] + b"\n\n" + b"""Package: libempty-notice1
+Status: install ok installed
+Architecture: amd64
+Version: 3.0.1-1
+
+Package: fixture-tzdata
+Status: install ok installed
+Architecture: all
+Version: 2026a-1
+""")
+API_STORE = "app/node_modules/.pnpm"
+ADAPTER = f"{API_STORE}/@fixture+server-adapter@2.1.0_fixture-http@4.1.0/node_modules/@fixture/server-adapter"
+API_LOCK = b"""lockfileVersion: '9.0'
+
+importers:
+
+  apps/api:
+    dependencies:
+      '@fixture/server-adapter':
+        specifier: ^2.1.0
+        version: 2.1.0(fixture-http@4.1.0)
+      fixture-http:
+        specifier: ^4.1.0
+        version: 4.1.0
+      fixture-schema:
+        specifier: ^4.6.0
+        version: 4.6.7
+
+packages:
+
+  '@fixture/server-adapter@2.1.0':
+    resolution: {integrity: sha512-YWRhcHRlcg==}
+
+  fixture-http@4.1.0:
+    resolution: {integrity: sha512-aHR0cA==}
+
+  fixture-schema@4.6.7:
+    resolution: {integrity: sha512-c2NoZW1h}
+"""
+API_BASE = [
+    ("usr/lib/libfixture.so.1", "file", b"synthetic shared library\n"),
+    ("usr/share/doc/libfixture1/copyright", "file", COPYRIGHT),
+    ("usr/lib/libempty-notice.so.3", "file", b"synthetic library whose copyright file is empty\n"),
+    ("usr/share/doc/libempty-notice1/copyright", "file", b""),
+    ("usr/share/zoneinfo/Fixture/Zone", "file", b"synthetic zone data\n"),
+    ("var/lib/dpkg/status", "file", API_STATUS),
+    ("var/lib/dpkg/info/libfixture1:amd64.list", "file", b"/.\n/usr/lib/libfixture.so.1\n/usr/share/doc/libfixture1/copyright\n"),
+    ("var/lib/dpkg/info/libempty-notice1:amd64.list", "file", b"/.\n/usr/lib/libempty-notice.so.3\n/usr/share/doc/libempty-notice1/copyright\n"),
+    ("var/lib/dpkg/info/fixture-tzdata.list", "file", b"/.\n/usr/share/zoneinfo/Fixture/Zone\n"),
+    ("usr/local/bin/node", "file", b"synthetic node runtime stand-in\n"),
+    ("usr/local/lib/node_modules/pnpm/package.json", "file", package_json("pnpm", "10.33.3", "MIT")),
+    ("usr/local/lib/node_modules/pnpm/bin/pnpm.cjs", "file", b"// synthetic pnpm entry\n"),
+    ("usr/local/lib/node_modules/pnpm/LICENSE", "file", b"Synthetic licence text for the global pnpm stand-in.\n"),
+    ("usr/local/bin/pnpm", "symlink", "../lib/node_modules/pnpm/bin/pnpm.cjs"),
+]
+API_INSTALL = [
+    ("app/package.json", "file", package_json("gefi-platform-fixture", "0.1.0", private=True)),
+    ("app/pnpm-lock.yaml", "file", API_LOCK),
+    ("app/pnpm-workspace.yaml", "file", b"packages:\n  - packages/*\n  - apps/*\n"),
+    ("app/node_modules/.modules.yaml", "file", b"layoutVersion: 5\nnodeLinker: isolated\n"),
+    (f"{API_STORE}/fixture-http@4.1.0/node_modules/fixture-http/package.json", "file", package_json("fixture-http", "4.1.0", "MIT")),
+    (f"{API_STORE}/fixture-http@4.1.0/node_modules/fixture-http/index.js", "file", b"export const serve = () => 0;\n"),
+    (f"{API_STORE}/fixture-http@4.1.0/node_modules/fixture-http/LICENSE", "file", b"Synthetic MIT-style text for fixture-http.\n"),
+    (f"{ADAPTER}/package.json", "file", package_json("@fixture/server-adapter", "2.1.0", "MIT")),
+    (f"{ADAPTER}/dist/index.js", "file", b"export const adapter = 1;\n"),
+    (f"{ADAPTER}/LICENSE", "file", b""),
+    (f"{API_STORE}/fixture-schema@4.6.7/node_modules/fixture-schema/package.json", "file", package_json("fixture-schema", "4.6.7", "MIT")),
+    (f"{API_STORE}/fixture-schema@4.6.7/node_modules/fixture-schema/index.js", "file", b"export const object = () => ({});\n"),
+    ("app/packages/schemas/package.json", "file", package_json("@gefi/schemas-fixture", "0.1.0", private=True)),
+    ("app/packages/schemas/src/index.ts", "file", b"export const schemaVersion = 'fixture';\n"),
+    ("app/apps/api/node_modules/fixture-http", "symlink", "../../../node_modules/.pnpm/fixture-http@4.1.0/node_modules/fixture-http"),
+    ("app/apps/api/node_modules/@gefi/schemas-fixture", "symlink", "../../../../packages/schemas"),
+]
+API_APP = [
+    ("app/apps/api/package.json", "file", package_json("@gefi/api-fixture", "0.1.0", private=True)),
+    ("app/apps/api/src/serve.ts", "file", b"import { serve } from 'fixture-http';\nserve();\n"),
+]
+
+
+def write_api_layout(root, base=API_BASE, install=API_INSTALL, app=API_APP):
+    return write_layers(root, [(base, True), (install, True), (app, False)], "api-fixture")
+
+
 def write_layout(root, base=BASE, app=APP):
     return write_layers(root, [(base, True), (app, False)], "fixture")
 
@@ -286,4 +378,4 @@ def write_layers(root, entries, reference):
 
 
 if __name__ == "__main__":
-    {"quant": write_quant_layout, "web": write_web_layout}.get((sys.argv[2:] or [None])[0], write_layout)(Path(sys.argv[1]))
+    {"quant": write_quant_layout, "web": write_web_layout, "api": write_api_layout}.get((sys.argv[2:] or [None])[0], write_layout)(Path(sys.argv[1]))

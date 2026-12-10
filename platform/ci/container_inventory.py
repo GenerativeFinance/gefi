@@ -262,12 +262,14 @@ def python_distributions(files):
                 raise InventoryRefused("python_record_size_mismatch", f"{record}: {path} is {len(files[path])} bytes, RECORD says {size}")
             owned.add(path)
         owned.add(record)
-        texts = sorted(p for p in owned if p.startswith(info + "/") and PYTHON_TEXT.fullmatch(p[len(info) + 1:]) and files[p])
+        candidates = sorted(p for p in owned if p.startswith(info + "/") and PYTHON_TEXT.fullmatch(p[len(info) + 1:]))
+        texts = [p for p in candidates if files[p]]
         declared = {"licenseExpression": (metadata.get("License-Expression") or "").strip() or None,
                     "license": (metadata.get("License") or "").strip().splitlines()[0] if (metadata.get("License") or "").strip() else None,
                     "classifiers": sorted(c.strip() for c in metadata.get_all("Classifier") or [] if c.strip().startswith("License ::"))}
         distributions.append({"name": name, "version": version, "site": site, "info": info, "files": sorted(owned),
-                              "texts": texts, "absent": sorted(absent), "declared": declared})
+                              "texts": texts, "noticeStatus": notice_status(candidates, texts),
+                              "absent": sorted(absent), "declared": declared})
     return distributions
 
 
@@ -352,9 +354,16 @@ def node_packages(files):
         if keys is not None and f"{package['name']}@{package['version']}" in keys:
             package.update(lockfile=lock_path, lockEntry={"version": package["version"], "resolved": None, "integrity": None, "license": None})
     for package in packages.values():
-        package["texts"] = sorted(p for p in package["files"] if NODE_TEXT.fullmatch(p[len(package["directory"]) + 1:]) and files[p])
+        candidates = sorted(p for p in package["files"] if NODE_TEXT.fullmatch(p[len(package["directory"]) + 1:]))
+        package["texts"] = [p for p in candidates if files[p]]
+        package["noticeStatus"] = notice_status(candidates, package["texts"])
         package.pop("store")
     return sorted(packages.values(), key=lambda p: p["directory"]), absent
+
+
+def notice_status(candidates, texts):
+    """How a package's required notice stands: `shipped`, `empty` (only empty licence files) or `absent`."""
+    return "shipped" if texts else "empty" if candidates else "absent"
 
 
 def copyright_licenses(text):
@@ -408,6 +417,7 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
         evidence.append({"componentId": identity, "name": package["name"], "version": package["version"],
                          "architecture": package["architecture"], "copyright": copyright_path if texts else None,
                          "copyrightLicenseNames": copyright_licenses(files[copyright_path]) if texts else [],
+                         "noticeStatus": notice_status([copyright_path] if copyright_path in files else [], texts),
                          "unresolvedInterpretation": unresolved})
     for distribution in python_distributions(files):
         identity = "py-" + sha(f"{distribution['info']}:{distribution['name']}:{distribution['version']}".encode())[:16]
@@ -422,7 +432,8 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
         findings.extend({"component": identity, "reason": reason} for reason in unresolved)
         evidence.append({"componentId": identity, "name": distribution["name"], "version": distribution["version"],
                          "distInfo": distribution["info"], "licenseTexts": texts, "declaredLicenseMetadata": distribution["declared"],
-                         "recordFilesAbsent": distribution["absent"], "unresolvedInterpretation": unresolved})
+                         "recordFilesAbsent": distribution["absent"], "noticeStatus": distribution["noticeStatus"],
+                         "unresolvedInterpretation": unresolved})
     installed, lock_absent = node_packages(files)
     for package in installed:
         identity = "npm-" + sha(package["directory"].encode())[:16]
@@ -439,7 +450,13 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
                          "directory": package["directory"], "installedAs": package["installedAs"], "licenseTexts": texts,
                          "declaredLicenseMetadata": {"packageJson": package["declared"],
                                                      "lockfile": (package["lockEntry"] or {}).get("license")},
-                         "lockfile": package["lockfile"], "lockEntry": package["lockEntry"], "unresolvedInterpretation": unresolved})
+                         "lockfile": package["lockfile"], "lockEntry": package["lockEntry"], "noticeStatus": package["noticeStatus"],
+                         "unresolvedInterpretation": unresolved})
+    overlapping = {path: ids for path, ids in owners.items() if len(ids) > 1}
+    if overlapping:
+        path = min(overlapping)
+        raise InventoryRefused("component_attribution_overlap", f"{path} is claimed by {', '.join(sorted(overlapping[path]))}"
+                               + (f" and {len(overlapping) - 1} more files" if len(overlapping) > 1 else ""))
     image_payload = sorted(set(files) - owned)
     if not image_payload:
         raise InventoryRefused("image_payload_empty", "every file belongs to a package; nothing identifies the image")
