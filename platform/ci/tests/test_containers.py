@@ -191,11 +191,10 @@ class RequiredContainersTests(unittest.TestCase):
         for result in ("skipped", "cancelled", "failure", None):
             with self.subTest(job=result):
                 check = self.containers_check(good, result)
-                self.assertEqual(check["status"], "failed")
-                self.assertIn(f"job {result or 'missing'}", check["reason"])
+                self.assertEqual((check["status"], check["reason"], check["job_result"]), ("failed", "job_failed", result or "missing"))
         check = self.containers_check(None)
-        self.assertEqual(check["status"], "failed")
-        self.assertIn("decision missing", check["reason"])
+        self.assertEqual((check["status"], check["reason"]), ("failed", "report_missing"))
+        self.assertIn("decision missing", check["detail"])
 
     def test_not_affected_without_reason_or_affected_without_smoke_fails(self):
         smoke_failed = dict(SMOKE, status="failed", exit_code=1)
@@ -207,8 +206,12 @@ class RequiredContainersTests(unittest.TestCase):
                 self.assertEqual(self.containers_check(lane_report(checks))["status"], "failed")
         report = lane_report([decision(True, "affected: 1 of 1 changed paths reach web"), smoke_failed])
         check = self.containers_check(report)
-        self.assertEqual(check["status"], "failed")
-        self.assertIn("container-smoke missing or failed", check["reason"])
+        self.assertEqual((check["status"], check["reason"]), ("failed", "check_failed:container-smoke"))
+        self.assertIn("container-smoke missing or failed", check["detail"])
+        check = self.containers_check(lane_report([decision(True, "affected: 1 of 1 changed paths reach web")]))
+        self.assertEqual(check["reason"], "evidence_absent:container-smoke")
+        check = self.containers_check(lane_report([decision(False, "")]))
+        self.assertEqual(check["reason"], "evidence_absent:container-applicability")
         self.assertEqual(containers_decision(None), (False, "container applicability decision missing or malformed"))
 
     def test_stale_or_dirty_container_report_fails(self):

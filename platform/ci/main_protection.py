@@ -13,6 +13,9 @@ import sys
 
 CI = Path(__file__).resolve().parent
 DEFINITION = CI / "main-ruleset.json"
+CONTRACT = CI / "merge-contract.json"
+# Merge decisions that Platform / Required enforces today (#966); "blocking" is proposed until its lane exists.
+GATED_DECISIONS = ("required_check", "required_lane")
 WORKFLOWS = CI.parents[1] / ".github" / "workflows"
 ACTIONS_APP_ID = 15368
 REQUIRED_RULES = ("deletion", "non_fast_forward", "pull_request", "required_status_checks")
@@ -107,11 +110,74 @@ def producer_problems(context, workflows=WORKFLOWS):
     return [f"{found[0][0]}: {problem}" for problem in found[0][1]]
 
 
-def static_problems(ruleset=None, workflows=WORKFLOWS):
+def _list_value(lines, start):
+    """The YAML list under or inline after lines[start] (`key: [a, b]` or `key:` then `- a` items)."""
+    inline = lines[start].split(":", 1)[1].strip()
+    if inline.startswith("["):
+        return [item.strip().strip("'\"") for item in inline.strip("[]").split(",") if item.strip()]
+    return [line.strip()[1:].strip().strip("'\"") for line in _block(lines, start) if line.strip().startswith("- ")]
+
+
+def workflow_shape(text):
+    """(triggers, {event: paths}, jobs) read with the same indentation rules as the producer check."""
+    lines = text.splitlines()
+    on = [i for i, line in enumerate(lines) if line.rstrip() in ("on:", '"on":', "'on':")]
+    if not on:
+        return None
+    triggers = _keys(_block(lines, on[0]))
+    paths = {}
+    block = _block(lines, on[0])
+    for i, line in enumerate(block):
+        event = line.strip().split(":", 1)[0]
+        if event in ("pull_request", "push") and line.strip().startswith(event) and len(line) - len(line.lstrip()) == 2:
+            for j, inner in enumerate(_block(block, i)):
+                if inner.strip().startswith("paths:"):
+                    paths[event] = _list_value(_block(block, i), j)
+    start = [i for i, line in enumerate(lines) if line.rstrip() == "jobs:"]
+    jobs = _keys(_block(lines, start[0])) if start else set()
+    return triggers, paths, jobs
+
+
+def contract_problems(contract=None, workflows=WORKFLOWS):
+    """#966: every workflow and job has a merge decision, recorded for the paths it actually triggers on."""
+    contract = json.loads(CONTRACT.read_text()) if contract is None else contract
+    problems, files = [], {path.name: path for path in sorted(Path(workflows).glob("*.y*ml"))}
+    decisions, recorded = contract.get("decisions", {}), contract.get("workflows", {})
+    for name in sorted(set(recorded) - set(files)):
+        problems.append(f"merge contract lists {name}, which does not exist")
+    for name, path in files.items():
+        if name not in recorded:
+            problems.append(f"{name}: unclassified workflow; add it to ci/merge-contract.json")
+            continue
+        shape = workflow_shape(path.read_text())
+        if shape is None:
+            problems.append(f"{name}: no `on:` block could be read")
+            continue
+        triggers, paths, jobs = shape
+        entry = recorded[name]
+        if set(entry.get("triggers", [])) != triggers:
+            problems.append(f"{name}: trigger drift: contract {sorted(entry.get('triggers', []))}, workflow {sorted(triggers)}")
+        for event in sorted(set(paths) | set(entry.get("paths", {}))):
+            if paths.get(event) != entry.get("paths", {}).get(event):
+                problems.append(f"{name}: {event} paths drift: contract {entry.get('paths', {}).get(event)}, workflow {paths.get(event)}")
+        for job in sorted(jobs - set(entry.get("jobs", {}))):
+            problems.append(f"{name}: unclassified job {job}")
+        for job in sorted(set(entry.get("jobs", {})) - jobs):
+            problems.append(f"{name}: contract lists job {job}, which does not exist")
+        for job, decided in sorted(entry.get("jobs", {}).items()):
+            if decided.get("decision") not in decisions or not str(decided.get("reason", "")).strip():
+                problems.append(f"{name}: job {job} needs a known decision and a reason")
+            elif decided.get("gated_by_required") is not (decided["decision"] in GATED_DECISIONS):
+                problems.append(f"{name}: job {job} gated_by_required disagrees with decision {decided['decision']}")
+    return problems
+
+
+def static_problems(ruleset=None, workflows=WORKFLOWS, contract=None):
     ruleset = load_definition() if ruleset is None else ruleset
     problems = definition_problems(ruleset)
     for check in required_contexts(ruleset):
         problems += producer_problems(check["context"], workflows)
+    problems += contract_problems(contract, workflows)
     return problems
 
 
