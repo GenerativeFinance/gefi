@@ -333,3 +333,76 @@ it("an empty exposure cohort is a typed refusal with no result, never a computed
   const forged = await admitted({ ...base, id: "empty-cohort", input }, r => { r.output.exposures = []; r.output.allowanceMinor = "0"; });
   await expect(readEclResult(forged.ports, forged.selection)).rejects.toThrow();
 });
+
+// #193 L2 regressions. #1179 pins the producer exactly on the SICR ratio and DPD backstop; these read those outputs back.
+const boundary = (origination: string, dpd: number) => {
+  const input = clone(exported.cases.find(c => c.id === "dpd-backstop-transfer")!.input) as any;
+  Object.assign(input.exposures.find((e: any) => e.id === "loan-b"), { originationLifetimePd: origination, daysPastDue: dpd });
+  return { id: `boundary-${origination.replace(".", "_")}-${dpd}`, input, output: runEcl(input), origin: "candidate" } as Sample;
+};
+
+it("reads back #1179's threshold-boundary staging under its effective rule and refuses a revised rule under the retained output (#193)", async () => {
+  for (const [sample, stage, reasons, allowance, residual, movements] of [
+    [boundary("0.037", 0), 2, ["lifetime_pd_ratio"], "482776", { numerator: "-104", denominator: "121" },
+      { derecognised: "-5000", new_exposures: "440000", transfer_stage_1_to_2: "17776" }],
+    [boundary("0.0371", 29), 1, ["no_significant_increase"], "474843", { numerator: "3", denominator: "121" },
+      { derecognised: "-5000", new_exposures: "440000", remeasurement: "455", transfer_stage_1_to_2: "9388" }],
+  ] as const) {
+    const f = await admitted(sample), read = await readEclResult(f.ports, f.selection), out = read.output as Sample["output"];
+    const b = out.exposures.find((e: any) => e.id === "loan-b");
+    expect([b.stage, b.stageReasons]).toEqual([stage, reasons]);
+    expect([out.allowanceMinor, out.postingRoundingResidual, out.bridge.movements]).toEqual([allowance, residual, movements]);
+    expect(Object.keys(out.scenarioOnlyEcl).sort()).toEqual(["base", "down"]);
+    expect((f.manifest.body.parameters.input as any).policy).toEqual({ stageAssignment: "lifetime_pd_ratio_rule", sicrLifetimePdRatio: "2", dpdBackstop: 30 });
+    expect(out.configurationSha256).toBe(await bytesDigest(new TextEncoder().encode(canonical(sample.input))));
+    // The same retained output under a revised staging rule or relabelled scenarios is not this result.
+    for (const change of [
+      (r: Sample) => { (r.input as any).policy.sicrLifetimePdRatio = "2.0001"; },
+      (r: Sample) => { (r.input as any).policy.dpdBackstop = 29; },
+      (r: Sample) => { (r.input as any).policy.stageAssignment = "supplied"; },
+      (r: Sample) => { for (const s of (r.input as any).scenarios) s.id = s.id === "base" ? "down" : "base"; },
+    ]) { const g = await admitted(sample, change); await expect(readEclResult(g.ports, g.selection)).rejects.toThrow("ecl_configuration_mismatch"); }
+  }
+});
+
+it("reads equal decimal weight spellings exactly and refuses numeric weights or amounts instead of coercing them (#193)", async () => {
+  const base = exported.cases.find(c => c.id === "reference-ifrs9-stages-bridge")!;
+  const padded = clone(base.input) as any; padded.scenarios = [{ id: "base", weight: "0.600" }, { id: "down", weight: "0.400000000000" }];
+  const sample: Sample = { id: "padded-weights", input: padded, output: runEcl(padded), origin: "candidate" };
+  const f = await admitted(sample), out = (await readEclResult(f.ports, f.selection)).output as Sample["output"];
+  for (const key of ["allowanceMinor", "exactWeightedEcl", "scenarioOnlyEcl", "postingRoundingResidual", "bridge", "exposures"]) expect(out[key], key).toEqual(base.output[key]);
+  expect(out.configurationSha256).not.toBe(base.output.configurationSha256);
+  // The producer refuses a JSON-number weight; a stored one is refused by the reader rather than read as 0.6.
+  const numeric = clone(base.input) as any; numeric.scenarios = [{ id: "base", weight: 0.6 }, { id: "down", weight: 0.4 }];
+  const refusal = (() => { try { execFileSync(process.env.TEST_ECL_PYTHON ?? "python3", ["-B", "-c",
+    "import json,sys; from gefi_quant.ecl import ecl; ecl(json.load(sys.stdin))"], { cwd: fileURLToPath(quant),
+    env: { ...process.env, PYTHONPATH: "." }, input: JSON.stringify(numeric), stdio: "pipe" }); return ""; }
+    catch (error) { return String((error as { stderr?: Buffer }).stderr); } })();
+  expect(refusal).toContain("NumericalError: INVALID_DECIMAL: base");
+  for (const change of [
+    (r: Sample) => { r.output.exactWeightedEcl = { numerator: 57456000, denominator: 121 }; },
+    (r: Sample) => { r.output.exposures[0].weightedEcl = { numerator: Number(r.output.exposures[0].weightedEcl.numerator), denominator: r.output.exposures[0].weightedEcl.denominator }; },
+    (r: Sample) => { r.output.postingRoundingResidual = { numerator: "6", denominator: "242" }; },
+  ]) { const g = await admitted(base, change); await expect(readEclResult(g.ports, g.selection)).rejects.toThrow(); }
+  // A stored numeric weight is refused at the input projection, before the configuration digest is even compared.
+  const g = await admitted(base, r => { (r.input as any).scenarios = numeric.scenarios; });
+  await expect(readEclResult(g.ports, g.selection)).rejects.toThrow(/"scenarios",\s*0,\s*"weight"/);
+});
+
+it("a blocked (inapplicable) result keeps its incomplete status and is refused by the result-state gate itself (#193)", async () => {
+  const blockedInput = { ...clone(exported.cases.find(c => c.id === "reference-ifrs9-stages-bridge")!.input), requestedAssurance: "proof_required" };
+  const blocked: Sample = { id: "state-blocked", input: blockedInput, output: runEcl(blockedInput), origin: "candidate" };
+  expect(blocked.output).toMatchObject({ computationStatus: "blocked", code: "UNSUPPORTED_CAPABILITY", experimentStatus: "not_run" });
+  const f = await admitted(blocked);
+  const attempt = { ...f.attempt, id: "state-blocked-attempt-2", runId: "state-blocked-run-2" };
+  f.runs.attempt(context, clone(attempt));
+  const stored = await f.evidence.ingest(context, { ...clone(f.result), id: "state-blocked-result", attemptId: attempt.id,
+    wire: { ...f.result.wire, runId: attempt.runId, status: "blocked", reason: "UNSUPPORTED_CAPABILITY: proof_required" },
+    metrics: [], artifacts: [], processExitCode: 0, states: { ...f.result.states, computation: "blocked" } });
+  for (const resultId of [stored.id]) {
+    await expect(readEclResult(f.ports, { ...f.selection, resultId })).rejects.toThrow("ecl_computed_result_required");
+    expect(f.evidence.get(context, resultId)).toMatchObject({ wire: { status: "blocked" }, states: { computation: "blocked", proof: "not_run" }, artifacts: [] });
+  }
+  // The same gate holds if a store reports a passed wire with a non-passed computation state.
+  await expect(readEclResult({ ...f.ports, getResult: async () => ({ ...f.result, states: { ...f.result.states, computation: "inconclusive" } }) }, f.selection)).rejects.toThrow();
+});
