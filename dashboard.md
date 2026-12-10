@@ -66,7 +66,7 @@ sitemap: false
   </div>
 
   <div data-fed-participant hidden>
-    <p class="muted small">Your institution's standing in the <strong>credit-oracle</strong> federation — Alpine Credit Union's seat, not the operator's.</p>
+    <p class="muted small">Your institution's standing in the <strong>credit-oracle</strong> federation — Alpine Credit Union's seat, not the operator's. Every value in this view is a fixed sample; no node agent is connected.</p>
     <div class="fedp-grid">
       <div class="fedp-card" data-fedp-node></div>
       <div class="fedp-card" data-fedp-attest></div>

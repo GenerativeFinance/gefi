@@ -87,6 +87,13 @@ class SampleSourceTests(unittest.TestCase):
         self.assertRegex(page, re.compile(r"^title: Dashboard preview$", re.M))
         self.assertRegex(page, re.compile(r"^sitemap: false$", re.M))
 
+    def test_participant_node_status_is_labelled_as_a_sample(self):
+        # The participant view's node card is fixed copy; it must not read as a connected agent.
+        self.assertNotIn('"Node agent — connected"', self.source)
+        self.assertIn('"Node agent — sample status"', self.source)
+        self.assertIn('["Last heartbeat", "42s ago (sample)"]', self.source)
+        self.assertIn("no node agent is connected", plain(read("dashboard.md")))
+
     def test_surfaces_do_not_present_counts_as_runtime_evidence(self):
         for name in (*SURFACES, DASHBOARD_JS):
             with self.subTest(surface=name):
