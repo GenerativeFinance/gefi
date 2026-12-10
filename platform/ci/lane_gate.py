@@ -16,8 +16,12 @@ result and never fails Required. For a gated lane:
 - not applicable: it passes with the reason "not applicable (0 matched paths)", whatever its caller did.
 - a missing, failed, malformed or stale `changes.json` fails every gated lane (`changes_*`), never passes it.
 
-Reasons follow `aggregate.classify` (#967): `job_failed`, `report_missing`, `report_stale`, `check_failed:<check>`,
-`counts_invalid:<check>`; `first_failure` names the lane and check, separately from missing evidence.
+Reasons follow `aggregate.classify` (#967): `job_failed`, `report_missing`, `report_stale`, `evidence_absent:<check>`
+(a check that never ran), `check_failed:<check>` (a failed assertion), `counts_invalid:<check>` (zero tests);
+`first_failure` names the lane and check.
+
+`report` (a step in the leaf workflow) writes `lane-<lane>.json` from vitest JSON reports and command exit codes,
+bound to GITHUB_SHA and GITHUB_RUN_ATTEMPT (a called workflow sees the caller's).
 
 The caller of a lane is the platform-ci job that runs its leaf workflow through `workflow_call` (the leaf interface,
 owned by the leaf's workflow). One caller can serve several lanes: the dependency audits fan out per root, so each
@@ -30,7 +34,7 @@ from pathlib import Path
 import sys
 
 import merge_applicability
-from run import valid_counts
+from run import ABSENT_REASONS, counts as make_counts, valid_counts, vitest_report
 
 SCHEMA = "gefi.lane-changes/v1"
 GATED = "required_lane"
@@ -110,11 +114,15 @@ def _report_problem(lane, report, revision, attempt):
         name = check.get("name") if isinstance(check, dict) else None
         if not isinstance(name, str) or not name:
             return "report_missing", None
+        if check.get("status") == "blocked" or str(check.get("reason") or "").startswith(ABSENT_REASONS):
+            return f"evidence_absent:{name}", check
+        if check.get("status") != "passed" and check.get("reason") == "counts_invalid":
+            return f"counts_invalid:{name}", check
         if check.get("status") != "passed" or check.get("exit_code", 0) != 0:
             return f"check_failed:{name}", check
-        if "counts" in check and not valid_counts(check["counts"]):
+        if check.get("counts") is not None and not valid_counts(check["counts"]):
             return f"counts_invalid:{name}", check
-    if not any("counts" in check for check in report["checks"]):
+    if not any(check.get("counts") is not None for check in report["checks"]):
         return "counts_invalid:<none>", None
     return None, None
 
@@ -151,13 +159,52 @@ def assess(changes, jobs, reports, revision, attempt, contract=None, lanes=None)
         if failed:
             entry["status"] = "failed"
             report = reports.get(lane) if isinstance(reports.get(lane), dict) else {}
-            check = reason.split(":", 1)[1] if reason.startswith(("check_failed:", "counts_invalid:")) else None
+            check = reason.split(":", 1)[1] if reason.startswith(("check_failed:", "counts_invalid:", "evidence_absent:")) else None
             entry["first_failure"] = {"lane": lane, "check": check,
                                       "message": f"{reason} (job {result})" if check is None else
                                       str((report.get("first_failure") or {}).get("message") or reason),
                                       "source_sha": revision}
         checks.append(entry)
     return checks
+
+
+def lane_report(lane, revision, attempt, vitest=(), commands=()):
+    """The leaf's `lane-<lane>.json` (the interface `assess` reads), from vitest JSON reports and command exit codes.
+
+    `vitest`: (check, path) pairs; a missing or unreadable report is `blocked`/`not_run` (absent evidence, never a
+    failed assertion). `commands`: (check, exit code) pairs; a command that did not run is passed as "" -> `not_run`."""
+    checks = []
+    for name, path in vitest:
+        raw, value = vitest_report(Path(path))
+        if not raw:
+            checks.append({"name": name, "status": "blocked", "reason": "not_run", "counts": None})
+            continue
+        broken = raw.get("success") is False or value["failed"] > 0
+        passed = not broken and valid_counts(value)
+        checks.append({"name": name, "status": "passed" if passed else "failed", "counts": value,
+                       **({} if passed else {"reason": "test_failed" if broken else "counts_invalid"})})
+    for name, code in commands:
+        if str(code).strip() == "":
+            checks.append({"name": name, "status": "blocked", "reason": "not_run", "counts": None})
+        else:
+            checks.append({"name": name, "status": "passed" if int(code) == 0 else "failed", "exit_code": int(code), "counts": None})
+    report = {"lane": lane, "revision": revision, "run_attempt": str(attempt), "checks": checks,
+              "status": "passed" if checks and all(c["status"] == "passed" for c in checks) else "failed"}
+    failed = next((c for c in checks if c["status"] != "passed"), None)
+    if failed:
+        report["first_failure"] = {"lane": lane, "check": failed["name"], "message": failed.get("reason") or f"exit {failed.get('exit_code')}",
+                                   "source_sha": revision}
+    return report
+
+
+def _pairs(values):
+    found = []
+    for value in values or ():
+        name, sep, rest = value.partition("=")
+        if not sep or not name:
+            raise SystemExit(f"expected NAME=VALUE, got {value!r}")
+        found.append((name, rest))
+    return found
 
 
 def load(results, lanes=None):
@@ -173,14 +220,29 @@ def load(results, lanes=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    sub = parser.add_subparsers(dest="command", required=True)
+    sub = parser.add_subparsers(dest="action", required=True)
     write = sub.add_parser("changes", help="write changes.json for the tested commit (HEAD^1..HEAD)")
     write.add_argument("--out", type=Path, required=True)
     write.add_argument("--revision", default=os.environ.get("GITHUB_SHA"))
     write.add_argument("--base", default="HEAD^1")
     write.add_argument("--head", default="HEAD")
     write.add_argument("--github-output", type=Path, default=os.environ.get("GITHUB_OUTPUT"))
+    leaf = sub.add_parser("report", help="write a leaf lane's lane-<lane>.json from vitest reports and command exits")
+    leaf.add_argument("--lane", required=True, choices=sorted(merge_applicability.LANES))
+    leaf.add_argument("--out", type=Path, required=True)
+    leaf.add_argument("--vitest", action="append", metavar="CHECK=PATH")
+    leaf.add_argument("--command", action="append", dest="commands", metavar="CHECK=EXIT")
     args = parser.parse_args(argv)
+    if args.action == "report":
+        revision, attempt = os.environ.get("GITHUB_SHA"), os.environ.get("GITHUB_RUN_ATTEMPT")
+        if not revision or not attempt:
+            print("report: GITHUB_SHA and GITHUB_RUN_ATTEMPT are required", file=sys.stderr)
+            return 2
+        report = lane_report(args.lane, revision, attempt, _pairs(args.vitest), _pairs(args.commands))
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(report, indent=2) + "\n")
+        print(json.dumps({"lane": args.lane, "status": report["status"]}))
+        return 0 if report["status"] == "passed" else 1
     import containers  # deferred: only the `changes` job needs git
     args.out.parent.mkdir(parents=True, exist_ok=True)
     try:

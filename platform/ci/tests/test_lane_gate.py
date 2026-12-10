@@ -92,6 +92,10 @@ class FixtureCases(unittest.TestCase):
                          {"audit-platform", "audit-cloudflare", "audit-playground", "root-tooling", "marketing-site",
                           "archived-advisories"})
 
+    def test_a_callable_leaf_edit_applies_the_lane_it_runs(self):
+        # #1155's verify-only interface: once the caller runs it, editing it changes the Cloudflare lane.
+        self.assertEqual(applying([".github/workflows/cloudflare-verify.yml"]), {"cloudflare-verify"})
+
     def test_every_lane_has_a_caller_and_a_contract_decision(self):
         self.assertEqual(set(lane_gate.CALLERS), set(merge_applicability.LANES))
         for lane in merge_applicability.LANES:
@@ -183,6 +187,65 @@ class GatedLaneTests(unittest.TestCase):
                                                           {"audit-playground": report("audit-playground")}, SHA, "1", contract)}
         self.assertEqual(checks["lane:audit-playground"]["status"], "passed")
         self.assertEqual((checks["lane:audit-platform"]["status"], checks["lane:audit-platform"]["reason"]), ("passed", NOT_APPLICABLE))
+
+
+class LeafReportTests(unittest.TestCase):
+    """`lane_gate.py report`: the leaf's lane-<lane>.json; absent evidence stays distinct from a failed assertion."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.contract = gated("playground")
+        self.changes = lane_gate.changes_report(["playground/src/App.tsx"], SHA, self.contract)
+
+    def vitest(self, name, total, passed, failed=0, success=True):
+        path = Path(self.directory.name) / f"{name}.json"
+        path.write_text(json.dumps({"numTotalTests": total, "numPassedTests": passed, "numFailedTests": failed,
+                                    "numPendingTests": total - passed - failed, "success": success}))
+        return str(path)
+
+    def judge(self, vitest=(), commands=()):
+        body = lane_gate.lane_report("playground", SHA, "1", vitest, commands)
+        entry = next(c for c in lane_gate.assess(self.changes, {"lane_playground": {"result": "success"}},
+                                                 {"playground": body}, SHA, "1", self.contract) if c["name"] == "lane:playground")
+        return body, entry
+
+    def test_counted_tests_and_clean_commands_pass(self):
+        body, entry = self.judge([("playground-tests", self.vitest("ok", 12, 12))], [("lint", "0"), ("build", "0")])
+        self.assertEqual((body["status"], entry["status"]), ("passed", "passed"))
+        self.assertEqual(body["run_attempt"], "1")
+
+    def test_an_applicable_failed_result_is_a_failed_check(self):
+        body, entry = self.judge([("playground-tests", self.vitest("bad", 12, 11, failed=1, success=False))])
+        self.assertEqual((entry["status"], entry["reason"]), ("failed", "check_failed:playground-tests"))
+        self.assertEqual(entry["first_failure"]["message"], "test_failed")
+        _, entry = self.judge([("playground-tests", self.vitest("ok", 3, 3))], [("build", "1")])
+        self.assertEqual(entry["reason"], "check_failed:build")
+
+    def test_an_applicable_missing_result_is_absent_evidence_not_a_failure(self):
+        missing = str(Path(self.directory.name) / "never-written.json")
+        _, entry = self.judge([("playground-tests", missing)])
+        self.assertEqual((entry["status"], entry["reason"]), ("failed", "evidence_absent:playground-tests"))
+        _, entry = self.judge([("playground-tests", self.vitest("ok", 3, 3))], [("build", "")])
+        self.assertEqual(entry["reason"], "evidence_absent:build")
+
+    def test_zero_tests_are_counts_invalid(self):
+        _, entry = self.judge([("playground-tests", self.vitest("none", 0, 0))])
+        self.assertEqual(entry["reason"], "counts_invalid:playground-tests")
+
+    def test_cli_binds_the_report_to_this_commit_and_attempt(self):
+        out = Path(self.directory.name) / "lane-playground.json"
+        args = ["report", "--lane", "playground", "--out", str(out), "--vitest", f"playground-tests={self.vitest('ok', 4, 4)}",
+                "--command", "lint=0"]
+        with patch.dict(os.environ, {"GITHUB_SHA": SHA, "GITHUB_RUN_ATTEMPT": "2"}), redirect_stdout(io.StringIO()):
+            self.assertEqual(lane_gate.main(args), 0)
+        written = json.loads(out.read_text())
+        self.assertEqual((written["revision"], written["run_attempt"]), (SHA, "2"))
+        entry = next(c for c in lane_gate.assess(self.changes, {"lane_playground": {"result": "success"}}, {"playground": written},
+                                                 SHA, "1", self.contract) if c["name"] == "lane:playground")
+        self.assertEqual(entry["reason"], "report_stale")  # a report from attempt 2 never satisfies attempt 1
+        with patch.dict(os.environ, {"GITHUB_SHA": "", "GITHUB_RUN_ATTEMPT": ""}), redirect_stderr(io.StringIO()):
+            self.assertEqual(lane_gate.main(args), 2)
 
 
 class UngatedLaneTests(unittest.TestCase):
